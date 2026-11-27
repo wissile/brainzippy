@@ -171,13 +171,14 @@ export function focusSoon(root: () => HTMLElement | null, ...sels: string[]) {
   const a = document.activeElement as HTMLElement | null;
   const inside = !a || a === document.body || !!root()?.contains(a) || !!a.closest(".tray");
   if (!inside) return;
-  let tries = 0;
+  // keep watching for ~0.5 s even while focus looks fine: the control under focus (e.g. Ready) may turn disabled a render
+  // or two later, once the board publishes that nothing is ready to check
+  let frames = 0;
   const step = () => {
     const now = document.activeElement as HTMLElement | null;
     const stuck = !now || now === document.body || !now.isConnected || now.getAttribute("aria-disabled") === "true" || now.tabIndex < 0;
-    if (!stuck) return;
-    if (focusSel(root(), ...sels) || ++tries > 30) return;
-    requestAnimationFrame(step);
+    if (stuck && focusSel(root(), ...sels)) return;
+    if (++frames < 30) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
