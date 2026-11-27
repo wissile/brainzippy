@@ -11,10 +11,10 @@ import { useCommon, useMissFocus } from "./shared";
  * First miss: the chip greys out and Rumble says why; second miss: the cause pulses in both tests and its chip glows.
  */
 const PANEL_SAYS: Record<string, [string, string]> = {
-  push: ["a wagon given a hard push, which rolled far", "the same wagon given a soft push, which rolled a short way"],
-  ramp: ["a car from a high ramp, which rolled far", "the same car from a low ramp, which rolled a short way"],
+  push: ["a wagon given a hard push, which rolled far", "a wagon of the same size given a soft push, which rolled a short way"],
+  ramp: ["a car from a high ramp, which rolled far", "a car of the same size from a low ramp, which rolled a short way"],
   drum: ["a small drum, which made a high sound", "a big drum, which made a low sound"],
-  freezer: ["a cup of juice in the freezer: frozen", "the same cup of juice on a warm table: runny"],
+  freezer: ["a cup of juice in the freezer: frozen", "the same amount of juice on a warm table: runny"],
   shadow: ["a cardboard puppet: a dark shadow", "a clear plastic puppet: hardly any shadow"],
   magnet: ["a steel clip: the magnet picked it up", "an aluminium clip of the same size: the magnet did not"],
 };

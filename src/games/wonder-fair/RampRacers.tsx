@@ -29,7 +29,6 @@ export function RampBoard({ st, act }: BoardProps) {
   const [zoneRef, zone] = useSize<HTMLDivElement>();
   const grid = fitGrid(options.length, zone.w - 8, zone.h - 8, 3.1, 10, 170);
   useMissFocus(st, root, '[data-testid="choice"].is-model', '[data-testid="choice"]:not(.is-out)');
-  const n = options.length;
   const farthest = options[ranks.indexOf(form === "mass" ? 0 : 2)]?.id;
   return (
     <div ref={root} className={`wf-board mode-ramp ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="wf-board" data-mode={form} data-tested={tested}>
@@ -53,9 +52,10 @@ export function RampBoard({ st, act }: BoardProps) {
                 {...(ex.tutorial && o.id === correct ? { "data-wf-tutorial": "" } : {})}
                 aria-disabled={!canAct || out}
                 tabIndex={out ? -1 : 0}
-                aria-label={`${laneWord(o.id, n)} lane: ${describeLane(form, rank)}${state}`}
+                aria-label={`${laneWord(o.id)}: ${describeLane(form, rank)}${state}`}
                 onClick={() => canAct && !out && act({ type: "SUBMIT", value: o.id })}
               >
+                <span className="wf-lane-tag" aria-hidden="true">{i + 1}</span>
                 <LaneArt form={form} rank={rank} colour={colour} rolled={tested} dist={rollDistance(form, rank)} reveal={tested} />
               </button>
             );
@@ -67,7 +67,7 @@ export function RampBoard({ st, act }: BoardProps) {
         {tested
           ? form === "needs"
             ? "Test: both wagons reached the flag. The heaviest wagon needed the biggest push."
-            : `Test: the ${laneWord(farthest ?? "a", n)} lane's ${form === "ramp" ? "car" : "wagon"} rolled farthest.`
+            : `Test: the ${form === "ramp" ? "car" : "wagon"} in ${laneWord(farthest ?? "a")} rolled farthest.`
           : ""}
       </p>
     </div>

@@ -112,8 +112,8 @@ function PushArrow({ x, y, rank, unknown = false, glow = false }: { x: number; y
     return (
       <g>
         <path d={`M${x - 34} ${y} H${x - 8} M${x - 14} ${y - 7} L${x - 4} ${y} L${x - 14} ${y + 7}`} fill="none" stroke={INK} strokeWidth="3" strokeDasharray="4 3" strokeLinecap="round" />
-        <circle cx={x - 22} cy={y - 14} r="8" fill="#fff" stroke={INK} strokeWidth="2.5" />
-        <text x={x - 22} y={y - 10} textAnchor="middle" className="wf-svg-q">?</text>
+        <circle cx={x + 8} cy={y - 4} r="9" fill="#fff" stroke={INK} strokeWidth="2.5" />
+        <text x={x + 8} y={y + 1.5} textAnchor="middle" className="wf-svg-q">?</text>
       </g>
     );
   return (
@@ -127,9 +127,9 @@ function PushArrow({ x, y, rank, unknown = false, glow = false }: { x: number; y
 
 /** Rumble's push paddle: a round paw on a stick. */
 const Paddle = ({ x, y }: { x: number; y: number }) => (
-  <g>
+  <g transform={`rotate(18 ${x} ${y + 20})`}>
     <rect x={x - 3} y={y - 2} width="6" height="22" rx="3" fill={WF.woodDeep} stroke={INK} strokeWidth="2.5" />
-    <circle cx={x} cy={y - 6} r="8" fill={CREW.rumble} stroke={INK} strokeWidth="3" />
+    <ellipse cx={x + 2} cy={y - 4} rx="6" ry="9" fill={CREW.rumble} stroke={INK} strokeWidth="3" />
   </g>
 );
 
@@ -139,11 +139,14 @@ export type LaneForm = "push" | "ramp" | "mass" | "needs";
  * One lane of Ramp Racers (viewBox 320 × 100). `rolled` moves the wagon to `dist` (fraction of the track) and draws
  * its trail; `reveal` (needs) shows the push each wagon needed. Ticks every 40 units make distance countable.
  */
-export function LaneArt({ form, rank, colour, rolled, dist, reveal = false, glow = false }: { form: LaneForm; rank: number; colour: string; rolled: boolean; dist: number; reveal?: boolean; glow?: boolean }) {
+export function LaneArt({ form, rank, colour, rolled, dist, reveal = false, glow = false, keepPush = false }: { form: LaneForm; rank: number; colour: string; rolled: boolean; dist: number; reveal?: boolean; glow?: boolean; keepPush?: boolean }) {
   const ramp = form === "ramp";
   const h = [20, 36, 54][rank]!;
-  const startX = ramp ? 4 : 36;
-  const startY = ramp ? TRACK.ground - h - 26 : TRACK.ground - 30;
+  // on a ramp the car's wheels rest on the slope (from (2, ground − h) down to (96, ground)) and it tilts with it
+  const slopeX = 30;
+  const slopeY = TRACK.ground - (h * (96 - slopeX)) / 94;
+  const startX = ramp ? slopeX - 23 : 36;
+  const startY = ramp ? slopeY - 31 : TRACK.ground - 30;
   const endX = TRACK.x0 + dist * TRACK.len - 24;
   const dx = rolled ? endX - startX : 0;
   const dy = rolled ? TRACK.ground - 30 - startY : 0;
@@ -162,12 +165,12 @@ export function LaneArt({ form, rank, colour, rolled, dist, reveal = false, glow
       )}
       {ramp && <path className={glow ? "wf-cause" : undefined} d={`M2 ${TRACK.ground} V${TRACK.ground - h} L96 ${TRACK.ground} Z`} fill={WF.wood} stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />}
       {rolled && <path d={`M${startX + 24} ${TRACK.ground + 6} H${endX + 24}`} stroke={INK} strokeWidth="2.5" strokeDasharray="5 5" opacity="0.6" />}
-      {!ramp && !rolled && <Paddle x={14} y={TRACK.ground - 20} />}
-      {!ramp && (form !== "needs" || reveal) && !rolled && <PushArrow x={34} y={TRACK.ground - 34} rank={pushRank} glow={glow} />}
-      {!ramp && form === "needs" && !reveal && !rolled && <PushArrow x={34} y={TRACK.ground - 34} rank={1} unknown />}
-      {form === "needs" && reveal && rolled && <PushArrow x={startX + dx - 2} y={TRACK.ground - 34} rank={pushRank} glow={glow} />}
+      {!ramp && (!rolled || keepPush) && <Paddle x={14} y={TRACK.ground - 20} />}
+      {!ramp && (form !== "needs" || reveal) && (!rolled || keepPush) && <PushArrow x={40} y={TRACK.ground - 48} rank={pushRank} glow={glow} />}
+      {!ramp && form === "needs" && !reveal && !rolled && <PushArrow x={40} y={TRACK.ground - 48} rank={1} unknown />}
+      {form === "needs" && reveal && rolled && <PushArrow x={startX + dx + 4} y={TRACK.ground - 48} rank={pushRank} glow={glow} />}
       <g className="wf-roll" style={{ transform: `translate(${dx}px, ${dy}px)` }}>
-        <g transform={ramp && !rolled ? `translate(${startX} ${startY}) rotate(${Math.atan2(h, 94) * 57.3} 23 24)` : `translate(${startX} ${startY})`}>
+        <g transform={ramp && !rolled ? `translate(${startX} ${startY}) rotate(${Math.atan2(h, 94) * 57.3} 23 31)` : `translate(${startX} ${startY})`}>
           <Wagon colour={colour} load={load} car={ramp} />
         </g>
       </g>
@@ -208,19 +211,26 @@ function Drum({ s = 1, colour = WF.red, shaking = false, cx = 60, base = 108 }: 
 
 /** A rubber band stretched over an open box. thick: band width · loose: sags · shaking: several blurred band lines. */
 function BandBox({ thick = false, loose = false, shaking = false, hard = false }: { thick?: boolean; loose?: boolean; shaking?: boolean; hard?: boolean }) {
-  const y = 62;
-  const band = (dy: number, op = 1) => <path d={loose ? `M18 ${y + dy} Q60 ${y + 16 + dy} 102 ${y + dy}` : `M18 ${y + dy} H102`} fill="none" stroke="#B5475A" strokeWidth={thick ? 7 : 2.6} strokeLinecap="round" opacity={op} />;
+  const y = 74;
+  const d = (dy: number) => (loose ? `M18 ${y + dy} Q60 ${y + 18 + dy} 102 ${y + dy}` : `M18 ${y + dy} H102`);
+  const w = thick ? 9 : 3.4;
+  const band = (dy: number, op = 1) => (
+    <g opacity={op}>
+      <path d={d(dy)} fill="none" stroke={INK} strokeWidth={w + 4} strokeLinecap="round" />
+      <path d={d(dy)} fill="none" stroke="#FF5C8A" strokeWidth={w} strokeLinecap="round" />
+    </g>
+  );
   return (
     <g>
-      <rect x="10" y="56" width="100" height="48" rx="8" fill={WF.wood} stroke={INK} strokeWidth={SW} />
-      <ellipse cx="60" cy="80" rx="18" ry="11" fill={WF.woodDeep} stroke={INK} strokeWidth="3" />
-      {/* a peg at each end: turned (tight) or not */}
-      <circle cx="16" cy={y} r="5" fill={WF.metal} stroke={INK} strokeWidth="2.5" />
-      <circle cx="104" cy={y} r="5" fill={WF.metal} stroke={INK} strokeWidth="2.5" />
+      <rect x="10" y="50" width="100" height="54" rx="8" fill={WF.wood} stroke={INK} strokeWidth={SW} />
+      <ellipse cx="60" cy="76" rx="20" ry="13" fill={WF.woodDeep} stroke={INK} strokeWidth="3" />
+      {/* a peg at each end holds the band */}
+      <circle cx="16" cy={y} r="5.5" fill={WF.metal} stroke={INK} strokeWidth="2.5" />
+      <circle cx="104" cy={y} r="5.5" fill={WF.metal} stroke={INK} strokeWidth="2.5" />
       {shaking ? (
         <g className="wf-pluck">{band(-3, 0.45)}{band(0)}{band(3, 0.45)}</g>
       ) : band(0)}
-      {shaking && <Wiggles cx={60} cy={y - 4} r={hard ? 24 : 18} big={hard} />}
+      {shaking && <Wiggles cx={60} cy={y - 6} r={hard ? 26 : 20} big={hard} />}
     </g>
   );
 }
@@ -383,7 +393,7 @@ export function PuppetArt({ kind, look, colour }: { kind: Puppet; look: "puppet"
   return (
     <g>
       <rect x="47" y="80" width="6" height="20" rx="3" fill={WF.woodDeep} stroke={INK} strokeWidth="2" />
-      <PuppetShape kind={kind} fill={look === "clear" ? "rgba(217, 243, 255, 0.55)" : colour ?? PUPPET_FILL[kind]} face={look !== "clear"} stroke={INK} />
+      <PuppetShape kind={kind} fill={look === "clear" ? (colour ? `${colour}40` : "rgba(217, 243, 255, 0.55)") : colour ?? PUPPET_FILL[kind]} face={look !== "clear"} stroke={INK} />
     </g>
   );
 }
@@ -594,17 +604,25 @@ export function AfterArt({ art }: { art: string | undefined }) {
 
 // ---------------------------------------------------------------- Magnet Fishing
 
+const CLIP = "M34 24 V70 Q34 82 46 82 Q58 82 58 70 V30 Q58 22 50 22 Q42 22 42 30 V66";
+const CLIP_FLAT = "M24 34 H70 Q82 34 82 46 Q82 58 70 58 H30 Q22 58 22 50 Q22 42 30 42 H66";
 export function ThingArt({ art }: { art: string | undefined }) {
   const t = thingOf(art);
   const steel = { fill: WF.metal, stroke: INK, strokeWidth: 3.5 };
   return (
     <svg viewBox="0 0 100 100" className="wf-art" aria-hidden="true">
-      {t === "clip" && <path d="M34 24 V70 Q34 82 46 82 Q58 82 58 70 V30 Q58 22 50 22 Q42 22 42 30 V66" fill="none" stroke={WF.metalDeep} strokeWidth="6" strokeLinecap="round" />}
-      {t === "clip" && <path d="M34 24 V70 Q34 82 46 82 Q58 82 58 70 V30 Q58 22 50 22 Q42 22 42 30 V66" fill="none" stroke="#E4EAF0" strokeWidth="2" strokeLinecap="round" />}
+      {t === "clip" && <path d={CLIP} fill="none" stroke={INK} strokeWidth="9" strokeLinecap="round" />}
+      {t === "clip" && <path d={CLIP} fill="none" stroke={WF.metal} strokeWidth="4" strokeLinecap="round" />}
       {t === "spoon" && <g><ellipse cx="50" cy="28" rx="14" ry="18" {...steel} /><rect x="46" y="44" width="8" height="44" rx="4" {...steel} /><path d="M44 20 Q46 14 52 14" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" /></g>}
       {t === "nail" && <g transform="rotate(-30 50 50)"><rect x="30" y="16" width="40" height="8" rx="3" fill="#9AA6B2" stroke={INK} strokeWidth="3" /><path d="M45 24 H55 V76 L50 88 L45 76 Z" fill="#9AA6B2" stroke={INK} strokeWidth="3" strokeLinejoin="round" /></g>}
       {t === "bolt" && <g><path d="M30 20 H70 L76 32 L70 44 H30 L24 32 Z" {...steel} strokeLinejoin="round" /><rect x="42" y="44" width="16" height="40" rx="3" {...steel} /><path d="M42 54 L58 50 M42 64 L58 60 M42 74 L58 70" stroke={INK} strokeWidth="2.5" /></g>}
-      {t === "pin" && <g fill="none" stroke={WF.metalDeep} strokeWidth="5" strokeLinecap="round"><path d="M24 70 H70 Q82 70 82 60 Q82 50 70 50 H30" /><circle cx="22" cy="60" r="10" /><rect x="64" y="44" width="20" height="14" rx="5" fill={WF.metal} stroke={INK} strokeWidth="3" /></g>}
+      {t === "pin" && (
+        <g fill="none" strokeLinecap="round">
+          <path d="M24 70 H70 Q82 70 82 60 Q82 50 70 50 H30" stroke={INK} strokeWidth="8" /><circle cx="22" cy="60" r="10" stroke={INK} strokeWidth="8" />
+          <path d="M24 70 H70 Q82 70 82 60 Q82 50 70 50 H30" stroke={WF.metal} strokeWidth="3.5" /><circle cx="22" cy="60" r="10" stroke={WF.metal} strokeWidth="3.5" />
+          <rect x="64" y="44" width="20" height="14" rx="5" fill={WF.metal} stroke={INK} strokeWidth="3" />
+        </g>
+      )}
       {t === "can" && <g><rect x="28" y="16" width="44" height="70" rx="8" fill="#E2E8EE" stroke={INK} strokeWidth="3.5" /><rect x="28" y="36" width="44" height="28" fill={WF.teal} stroke={INK} strokeWidth="3" /><ellipse cx="50" cy="18" rx="20" ry="5" fill="#CBD3DB" stroke={INK} strokeWidth="3" /></g>}
       {t === "foil" && <path d="M28 52 L34 32 L50 24 L68 30 L76 48 L70 68 L52 78 L32 72 Z" fill="#E6EBF0" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />}
       {t === "foil" && <path d="M40 40 L50 48 L62 38 M44 62 L54 54 L64 64" stroke="#A9B4BF" strokeWidth="3" fill="none" />}
@@ -635,7 +653,7 @@ export function ReasonArt({ id }: { id: string }) {
     <svg viewBox="0 0 64 64" className="wf-reason-art" aria-hidden="true">
       {id === "push" && <path d="M6 26 H40 V16 L58 32 L40 48 V38 H6 Z" fill={WF.red} stroke={INK} strokeWidth="3" strokeLinejoin="round" />}
       {id === "height" && <g><path d="M6 54 V14 L58 54 Z" fill={WF.wood} stroke={INK} strokeWidth="3" strokeLinejoin="round" /><path d="M14 10 V30 M9 15 L14 9 L19 15" stroke={INK} strokeWidth="3" fill="none" strokeLinecap="round" /></g>}
-      {id === "size" && <g><Drum s={0.36} colour={WF.teal} cx={18} base={56} /><Drum s={0.62} colour={WF.teal} cx={42} base={56} /></g>}
+      {id === "size" && <g><Drum s={0.28} colour={WF.teal} cx={14} base={54} /><Drum s={0.46} colour={WF.teal} cx={45} base={54} /></g>}
       {id === "cold" && <g stroke={WF.blue} strokeWidth="4.5" strokeLinecap="round">{[0, 60, 120].map((a) => <path key={a} d="M32 8 V56" transform={`rotate(${a} 32 32)`} />)}<circle cx="32" cy="32" r="5" fill="#fff" stroke={INK} strokeWidth="2.5" /></g>}
       {id === "material" && <g><rect x="8" y="12" width="22" height="40" rx="4" fill="#C98E55" stroke={INK} strokeWidth="3" /><rect x="34" y="12" width="22" height="40" rx="4" fill="rgba(205,238,255,0.7)" stroke={INK} strokeWidth="3" /><path d="M40 20 L48 16" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></g>}
       {id === "colour" && <g><path d="M32 6 Q50 30 50 40 A18 18 0 0 1 14 40 Q14 30 32 6 Z" fill="#FF8FB1" stroke={INK} strokeWidth="3" /><circle cx="24" cy="40" r="5" fill={WF.yellow} /><circle cx="38" cy="44" r="5" fill={WF.blue} /></g>}
@@ -653,7 +671,7 @@ export function ReasonArt({ id }: { id: string }) {
  * result shows it). `colour` is its colour; `glow` pulses the cause (worked model).
  */
 export function TicketPanel({ stall, win, colour, glow }: { stall: TicketStall; win: boolean; colour: string; glow: boolean }) {
-  if (stall === "push" || stall === "ramp") return <LaneArt form={stall} rank={win ? 2 : 0} colour={colour} rolled dist={win ? 0.84 : 0.3} glow={glow} />;
+  if (stall === "push" || stall === "ramp") return <LaneArt form={stall} rank={win ? 2 : 0} colour={colour} rolled dist={win ? 0.84 : 0.3} glow={glow} keepPush />;
   return (
     <svg viewBox="0 0 320 100" className="wf-lane-svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
       <rect x="0" y="86" width="320" height="14" fill={WF.track} />
@@ -704,10 +722,11 @@ export function TicketPanel({ stall, win, colour, glow }: { stall: TicketStall; 
         <g>
           <path d="M60 4 V20" stroke={INK} strokeWidth="3" />
           <Magnet x={60} y={46} s={0.9} />
-          <g className={glow ? "wf-cause" : undefined} transform={win ? "translate(36 54) scale(0.42)" : "translate(150 46) scale(0.42) rotate(80 50 50)"}>
-            <path d="M34 24 V70 Q34 82 46 82 Q58 82 58 70 V30 Q58 22 50 22 Q42 22 42 30 V66" fill="none" stroke={colour} strokeWidth="9" strokeLinecap="round" />
+          <g className={glow ? "wf-cause" : undefined} transform={win ? "translate(39 52) scale(0.42)" : "translate(40 62) scale(0.42)"}>
+            <path d={win ? CLIP : CLIP_FLAT} fill="none" stroke={INK} strokeWidth="14" strokeLinecap="round" />
+            <path d={win ? CLIP : CLIP_FLAT} fill="none" stroke={colour} strokeWidth="8" strokeLinecap="round" />
           </g>
-          <text x={win ? 100 : 200} y="80" className="wf-svg-tag">{win ? "steel" : "aluminium"}</text>
+          <text x="104" y="60" className="wf-svg-tag">{win ? "steel clip" : "aluminium clip"}</text>
         </g>
       )}
     </svg>
@@ -724,7 +743,7 @@ export function FairIcon({ kind }: { kind: string }) {
       {kind === "band" && <g transform="scale(0.53)"><BandBox /></g>}
       {kind === "bell" && <g transform="scale(0.53)"><Bell /></g>}
       {kind === "chime" && <g transform="translate(17 0) scale(0.5)"><ChimeTube x={30} len={100} /></g>}
-      {kind === "puppet" && <g transform="translate(6 4) scale(0.56)"><PuppetArt kind="bunny" look="puppet" /></g>}
+      {kind.startsWith("puppet") && <g transform="translate(6 4) scale(0.56)"><PuppetArt kind={(kind.split("-")[1] ?? "bunny") as Puppet} look="puppet" /></g>}
       {kind === "torch" && <g><path d="M30 32 L62 18 V46 Z" fill="#FFF3A6" /><Torch x={24} y={32} s={0.8} /></g>}
       {kind === "lolly" && <g transform="translate(-8 -6) scale(0.95)"><Food k="ice lolly" /></g>}
       {kind === "chocolate" && <g transform="translate(-8 -8)"><Food k="chocolate" /></g>}

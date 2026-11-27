@@ -59,8 +59,8 @@ export const STALL_TITLE: Record<Stall, string> = {
 
 export const LANES = ["a", "b", "c"] as const;
 export type Lane = (typeof LANES)[number];
-/** Lane names, top to bottom: two lanes are top and bottom; three are top, middle and bottom. */
-export const laneWord = (id: string, n: number): string => (id === "a" ? "top" : id === "c" || n === 2 ? "bottom" : "middle");
+/** Lanes are numbered (a badge on each), because they stack in tall boxes and sit side by side in wide ones. */
+export const laneWord = (id: string, _n?: number): string => `lane ${LANES.indexOf(id as Lane) + 1}`;
 export const WAGON_COLOURS = ["red", "blue", "green", "purple"] as const;
 export type WagonColour = (typeof WAGON_COLOURS)[number];
 
@@ -226,7 +226,7 @@ export function rampExercise(form: RampForm, level: number, rng: Rng, index: num
   const perm = rng.shuffle([...ranks]);
   const colour = rng.pick(WAGON_COLOURS);
   const ids = LANES.slice(0, lanes);
-  const options: AnswerOption[] = ids.map((id) => ({ id, text: `${laneWord(id, lanes)} lane` }));
+  const options: AnswerOption[] = ids.map((id) => ({ id, text: laneWord(id) }));
   const want = form === "mass" ? 0 : 2; // mass: the lightest goes farthest; push/ramp: the biggest; needs: the heaviest needs the biggest push
   const correct = ids[perm.indexOf(want)]!;
   const params: Record<string, number> = { mode: mode(form), n: lanes, col: WAGON_COLOURS.indexOf(colour) };
@@ -259,7 +259,7 @@ export function rampExercise(form: RampForm, level: number, rng: Rng, index: num
     objectKind: thing,
     params,
     prompt: { ...prompts[form], vars: { how } },
-    a11yDescription: `Ramp Racers: ${lanes} lanes. ${perm.map((r, i) => `${laneWord(ids[i]!, lanes)} lane: ${what(r)}`).join("; ")}.${form === "mass" ? " Rumble gives every wagon the same push." : ""}${form === "needs" ? " Each wagon must reach the flag." : ""} Choose a lane.`,
+    a11yDescription: `Ramp Racers: ${lanes} lanes. ${perm.map((r, i) => `${laneWord(ids[i]!)}: ${what(r)}`).join("; ")}.${form === "mass" ? " Rumble gives every wagon the same push." : ""}${form === "needs" ? " Each wagon must reach the flag." : ""} Choose a lane.`,
     ...(tutorial ? { tutorial: true } : {}),
   };
 }
@@ -383,7 +383,7 @@ export function shadowExercise(level: number, rng: Rng, index: number): Gen {
     skillId: SKILL.light,
     objective: "Predict the shadow an object makes when it blocks light",
     answer: { kind: "choice", correct: "dark", options },
-    objectKind: "puppet",
+    objectKind: `puppet-${puppet}`,
     params: { mode: mode("shadow"), pup: PUPPETS.indexOf(puppet), oth: PUPPETS.indexOf(other) },
     prompt: { line: "wf.prompt.shadow", vars: { puppet }, text: `Which shadow will the ${puppet} puppet make?` },
     a11yDescription: `The torch shines on a ${puppet} puppet. Three pictures: ${options.map((o) => (o.id === "dark" ? `a dark ${puppet} shape` : o.id === "mirror" ? `a colourful ${puppet} picture, like a mirror` : `a dark ${other} shape`)).join("; ")}. Choose the shadow.`,
@@ -583,10 +583,10 @@ export function ticketExercise(level: number, rng: Rng, index: number, spec: Lev
     magnet: `The magnet picked up only the ${lane} clip. What made the difference?`,
   };
   const results: Record<TicketStall, [string, string]> = {
-    push: ["a wagon given a hard push rolled far", "the same wagon given a soft push rolled a short way"],
-    ramp: ["a car from a high ramp rolled far", "the same car from a low ramp rolled a short way"],
+    push: ["a wagon given a hard push rolled far", "a wagon of the same size given a soft push rolled a short way"],
+    ramp: ["a car from a high ramp rolled far", "a car of the same size from a low ramp rolled a short way"],
     drum: ["a small drum made a high sound", "a big drum made a low sound"],
-    freezer: ["a cup of juice in the freezer froze", "the same cup of juice on a warm table stayed runny"],
+    freezer: ["a cup of juice in the freezer froze", "the same amount of juice on a warm table stayed runny"],
     shadow: ["a cardboard puppet made a dark shadow", "a clear plastic puppet made hardly any shadow"],
     magnet: ["the magnet picked up a steel clip", "it did not pick up an aluminium clip of the same size"],
   };

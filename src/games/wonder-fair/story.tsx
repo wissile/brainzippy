@@ -65,9 +65,9 @@ export const fairIntro: StoryBeat[] = [
     scene: () =>
       scene(<>
         <Actor x={26} y={92} w={22} enter="left"><Rumble state="encouraging" size="100%" /></Actor>
-        <Actor x={30} y={62} w={30}><Lane /></Actor>
+        <Actor x={46} y={90} w={26}><Lane /></Actor>
         <Actor x={74} y={92} w={22} enter="right"><Zuzu state="celebrating" size="100%" /></Actor>
-        <Actor x={74} y={58} w={14} float><InstrumentArt art="inst~drum~1~1" /></Actor>
+        <Actor x={60} y={92} w={13}><InstrumentArt art="inst~drum~1~1" /></Actor>
       </>),
   },
   {
