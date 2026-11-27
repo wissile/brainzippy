@@ -26,7 +26,9 @@ export function SortBoard({ st, alongIndex, busy }: BoardProps) {
   const [binsRef, binsBox] = useSize<HTMLDivElement>();
   const [poolRef, poolBox] = useSize<HTMLDivElement>();
   const cardAspect = light ? 1.25 : 2;
-  const binGrid = fitGrid(targets.length, binsBox.w - 12, binsBox.h - 10, light ? 1.25 : 1.9, 10, 240);
+  // boxes share the row: as wide as there is room for (capped), as tall as the zone (never under 64 px)
+  const binW = Math.max(64, Math.min(light ? 230 : 280, Math.floor((binsBox.w - 12 - 10 * (targets.length - 1)) / targets.length)));
+  const binGrid = { cols: targets.length, cw: binW, ch: Math.max(64, Math.min(200, Math.floor(binsBox.h - 10))) };
   const cardGrid = fitGrid(items.length, poolBox.w - 12, poolBox.h - 10, cardAspect, 10, 150);
   const [assign, setAssign] = useState<Record<string, string>>({});
   const [okLocked, setOkLocked] = useState<string[]>([]);
@@ -100,7 +102,7 @@ export function SortBoard({ st, alongIndex, busy }: BoardProps) {
                   {light ? <LightBinArt cls={t.id as LightClass} /> : <ChangeBinArt bin={t.id === "back" ? "back" : "noBack"} />}
                   <span className="wf-bin-word">{binName(t)}</span>
                 </span>
-                <span className="wf-bin-in" aria-hidden="true">
+                <span className="wf-bin-in" aria-hidden="true" style={{ "--n": Math.max(2, inside.length) } as React.CSSProperties}>
                   {inside.map((it) => (
                     <span key={it.id} className={`wf-chip ${light ? "" : "is-wide"} ${okLocked.includes(it.id) ? "is-ok" : ""} ${model ? "is-model" : ""}`} data-testid="placed" data-value={it.id}>
                       <SortPic light={light} art={it.art} />

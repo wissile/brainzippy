@@ -570,17 +570,17 @@ export function fishingExercise(level: number, rng: Rng, index: number, n: 5 | 6
 export function ticketExercise(level: number, rng: Rng, index: number, spec: Level["ticket"]): Gen {
   const stall = rng.pick(spec.stalls);
   const t = TICKET[stall];
-  const lane: "top" | "bottom" = rng.chance(0.5) ? "top" : "bottom";
+  const lane: "1" | "2" = rng.chance(0.5) ? "1" : "2"; // the two tests carry number tags (they stack or sit side by side)
   const ids = rng.shuffle([t.cause, ...t.others]);
   const options: AnswerOption[] = ids.map((id) => ({ id, art: `reason~${id}`, text: REASONS[id]! }));
   const extra = spec.extra || stall === "shadow"; // a card puppet and a clear one never share a colour
   const prompts: Record<TicketStall, string> = {
-    push: `The ${lane} wagon rolled farther. What made the difference?`,
-    ramp: `The ${lane} car rolled farther. What made the difference?`,
-    drum: `The ${lane} drum made the higher sound. What made the difference?`,
-    freezer: `Only the ${lane} juice froze. What made the difference?`,
-    shadow: `Only the ${lane} puppet made a dark shadow. What made the difference?`,
-    magnet: `The magnet picked up only the ${lane} clip. What made the difference?`,
+    push: `In test ${lane}, the wagon rolled farther. What made the difference?`,
+    ramp: `In test ${lane}, the car rolled farther. What made the difference?`,
+    drum: `In test ${lane}, the drum sounded higher. What made the difference?`,
+    freezer: `Only the juice in test ${lane} froze. What made the difference?`,
+    shadow: `Only the puppet in test ${lane} made a dark shadow. What made the difference?`,
+    magnet: `The magnet picked up only the clip in test ${lane}. What made the difference?`,
   };
   const results: Record<TicketStall, [string, string]> = {
     push: ["a wagon given a hard push rolled far", "a wagon of the same size given a soft push rolled a short way"],
@@ -600,9 +600,9 @@ export function ticketExercise(level: number, rng: Rng, index: number, spec: Lev
     answer: { kind: "choice", correct: t.cause, options },
     objectKind: "ticket",
     closer: true,
-    params: { mode: mode("ticket"), st: TICKET_STALLS.indexOf(stall), lane: lane === "top" ? 0 : 1, extra: extra ? 1 : 0, col: rng.int(0, WAGON_COLOURS.length - 1) },
+    params: { mode: mode("ticket"), st: TICKET_STALLS.indexOf(stall), lane: lane === "1" ? 0 : 1, extra: extra ? 1 : 0, col: rng.int(0, WAGON_COLOURS.length - 1) },
     prompt: { line: `wf.prompt.ticket.${stall}`, vars: { lane }, text: prompts[stall] },
-    a11yDescription: `Golden Ticket: two tests. ${lane === "top" ? "Top" : "Bottom"}: ${win}. ${lane === "top" ? "Bottom" : "Top"}: ${lose}.${extra ? " Their colours are different too." : " Everything else looks the same."} Choose what made the difference.`,
+    a11yDescription: `Golden Ticket: two tests. Test ${lane}: ${win}. Test ${lane === "1" ? "2" : "1"}: ${lose}.${extra ? " Their colours are different too." : " Everything else looks the same."} Choose what made the difference.`,
   };
 }
 

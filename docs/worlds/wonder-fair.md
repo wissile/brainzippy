@@ -20,7 +20,7 @@ The Golden Ticket credits the skill of the stall its two tests come from. Prereq
 Intro: "Toot toot! Dabble's Wonder Fair has rolled onto the island." · "But the stalls are dark. Each one needs a science puzzle solved." · "Rumble rolled in the ramps. Zuzu brought her biggest drum!" · "Predict, test and watch. Let's light up the fair!" Between items (after 2, 4, 6): a stall lights up · half the fair is glowing · one more, then the Golden Ticket. Outro: "Every stall is glowing. The Wonder Fair is open!" · "You predicted, tested and looked closely, just like a scientist." · "Here's your **Golden Ticket** sticker!"
 
 ## Five stalls and the finale
-Every item names its form in `params.mode`. The stall's striped awning (name on it) sits in a reserved strip above the board, never over it (hidden on short boards). Index 0–6 of each band rotate through the level's forms (the newest first); index 7 is the Golden Ticket (`closer: true`, R5a), so **every round ends with the ticket**. Each stall is **predict → test → watch**: after a right answer (and as the worked model after a second miss) the test runs on the board.
+Every item names its form in `params.mode`. Ramp Racers lanes carry number badges (they stack or sit side by side). The stall's striped awning (name on it) sits in a reserved strip above the board, never over it (hidden on short boards). Index 0–6 of each band rotate through the level's forms (the newest first); index 7 is the Golden Ticket (`closer: true`, R5a), so **every round ends with the ticket**. Each stall is **predict → test → watch**: after a right answer (and as the worked model after a second miss) the test runs on the board.
 
 | Stall · form | Scene | Interaction | Answer | Why this interaction |
 |---|---|---|---|---|
@@ -40,7 +40,7 @@ Every item names its form in `params.mode`. The stall's striped awning (name on 
 | · refreeze | a melted lolly going back in the freezer, or melted chocolate cooling | what happens? set again / still runny / all gone | `choice` (3) | targets "melted ice is gone" |
 | **Magnet Fishing** · magnet | three things, one iron/steel, one aluminium or copper, one non-metal; material on each label | which will the magnet pick up? | `choice` (3) | targets "magnets attract all metals" |
 | · fishing | 5–6 things (2–3 iron/steel, 1–2 other metals) | tap all, then Fish | `set` | the full judgement, with partial-credit marking |
-| **Golden Ticket** (finale) | two tests (top, bottom) from an unlocked stall, results drawn | which change made the difference? picture chips in the tray | `choice` (3) | fair-test reasoning: from L5 the colours differ too, so the child must use what the stall taught, not spot a difference |
+| **Golden Ticket** (finale) | two tests tagged 1 and 2 (stacked, or side by side on wide short boards) from an unlocked stall, results drawn; the prompt names the test by its tag | which change made the difference? picture chips in the tray | `choice` (3) | fair-test reasoning: from L5 the colours differ too, so the child must use what the stall taught, not spot a difference |
 
 ## Levels (screen shows level + 1)
 | Lv | New ideas (≤ 3) | Forms (rotation) | Parameters |

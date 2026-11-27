@@ -33,7 +33,7 @@ export function TicketBoard({ st }: BoardProps) {
     const ci = colours[top ? 0 : 1]!;
     const says = PANEL_SAYS[stall]![win ? 0 : 1];
     return (
-      <div className="wf-test" role="img" aria-label={`${top ? "Top" : "Bottom"} test: ${says}${extra ? `, coloured ${COLOUR_WORD[ci % 4]}` : ""}.`}>
+      <div className="wf-test" role="img" aria-label={`Test ${top ? 1 : 2}: ${says}${extra ? `, coloured ${COLOUR_WORD[ci % 4]}` : ""}.`}>
         <span className="wf-test-tag" aria-hidden="true">{top ? "1" : "2"}</span>
         <TicketPanel stall={stall} win={win} colour={wagonFill(ci)} glow={locked} />
       </div>
