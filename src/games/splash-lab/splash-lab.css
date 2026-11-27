@@ -86,20 +86,20 @@
 .sl-drop svg { width: 100%; height: 100%; overflow: visible; display: block; }
 .sl-drop.is-hover { --y: max(0px, calc(33cqh - var(--tw))); }
 .sl-drop.is-hover svg { animation: sl-dangle 2.4s ease-in-out infinite; transform-origin: 50% 0; }
-.sl-drop.is-float { --y: calc(46.5cqh - 0.84 * var(--tw)); }
+.sl-drop.is-float { --y: calc(46.5cqh - 0.6 * var(--tw)); }
 .sl-drop.is-float svg { animation: sl-bob 2.6s ease-in-out 900ms infinite; }
 .sl-drop.is-sink { --y: calc(96cqh - var(--tw)); transition-duration: 1500ms; transition-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
 .sl-splash { position: absolute; left: 50%; bottom: 0; width: 120%; aspect-ratio: 3; translate: -50% 30%; border-radius: 50%; border: 4px dotted #fff; opacity: 0; animation: sl-splash 700ms ease-out 250ms both; }
 
 /* guess: the tank, and Floats / Sinks beside it (below it in tall boxes) */
 .mode-guess { grid-template-columns: minmax(0, 1fr) auto; }
-.mode-guess .sl-choices { display: flex; gap: 12px; align-items: stretch; }
-.sl-fs { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; width: clamp(110px, 20cqw, 200px); padding: 8px; }
+.mode-guess .sl-choices { display: flex; gap: 12px; align-items: center; }
+.sl-fs { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; width: clamp(110px, 20cqw, 200px); height: min(100%, 280px); padding: 8px; }
 .sl-fs .sl-fs-pic { width: 82%; max-height: 70%; }
 @container sl (aspect-ratio < 1.2) {
   .mode-guess { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .mode-guess .sl-choices { height: clamp(110px, 24cqh, 200px); }
-  .mode-guess .sl-fs { flex: 1; width: auto; }
+  .mode-guess .sl-fs { flex: 1; width: auto; height: 100%; }
 }
 
 /* spot / hat / parade: a bench of picks and a scene that shows each test */
@@ -228,6 +228,7 @@
 .sl-story-in.is-sink { bottom: 2%; }
 .sl-story-in svg { width: 100%; height: 100%; }
 .sl-story-stream { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: linear-gradient(var(--water, #8fd8f0), #4fb6da); border-top: 6px solid #fff; }
+.sl-story-stream.is-pond { left: 44%; border-top-left-radius: 60px; border-left: 6px solid #fff; }
 .sl-story.is-rainy::after { content: ""; position: absolute; inset: 0; background: rgba(60, 90, 140, 0.16); pointer-events: none; }
 .sl-story-ride { position: relative; display: block; }
 .sl-story-ride > svg { width: 100%; height: auto; display: block; }

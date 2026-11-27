@@ -26,7 +26,8 @@ const BenchTank = () => (
     <span className="sl-story-in is-sink" style={{ left: "74%" }}><ThingArt thing="pebble" /></span>
   </span>
 );
-const Stream = () => <span className="sl-story-stream" aria-hidden="true" />;
+/** The parade stream; `pond` keeps it to the right so the characters stand on the dry floor. */
+const Stream = ({ pond = false }: { pond?: boolean }) => <span className={`sl-story-stream ${pond ? "is-pond" : ""}`} aria-hidden="true" />;
 
 export const labIntro: StoryBeat[] = [
   {
@@ -44,8 +45,8 @@ export const labIntro: StoryBeat[] = [
     camera: "pan-right",
     scene: () =>
       scene(<>
-        <Stream />
-        <Actor x={26} y={90} w={26}><Bobbo state="greeting" size="100%" /></Actor>
+        <Stream pond />
+        <Actor x={22} y={90} w={26}><Bobbo state="greeting" size="100%" /></Actor>
         {[[56, 86, "red"], [72, 84, "blue"], [88, 86, "yellow"]].map(([x, y, c], i) => (
           <Actor key={i} x={x as number} y={y as number} w={13} enter="right" float><ToyBoat colour={c as "red" | "blue" | "yellow"} /></Actor>
         ))}
@@ -56,10 +57,10 @@ export const labIntro: StoryBeat[] = [
     camera: "shake",
     scene: () =>
       scene(<>
-        <Stream />
-        <Actor x={50} y={30} w={30} enter="drop"><RainCloud /></Actor>
-        <Actor x={50} y={92} w={26}><Bobbo state="thinking" size="100%" /></Actor>
-        <Actor x={80} y={88} w={14}><ParadeBoat hull="wood" roof="none" /></Actor>
+        <Stream pond />
+        <Actor x={30} y={30} w={30} enter="drop"><RainCloud /></Actor>
+        <Actor x={26} y={92} w={26}><Bobbo state="thinking" size="100%" /></Actor>
+        <Actor x={72} y={88} w={14}><ParadeBoat hull="wood" roof="none" /></Actor>
       </>),
   },
   {
