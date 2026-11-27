@@ -117,7 +117,7 @@ export function ParkBackground({ dusk = false }: { dusk?: boolean }) {
     </svg>
   );
 }
-const TRACK = "M80 700 L280 200 Q330 140 380 260 Q440 420 520 440 Q600 450 640 360 Q680 290 740 360 Q800 440 900 470 L1000 500";
+const TRACK = "M80 700 L280 200 Q330 140 380 260 Q440 420 520 440 Q600 450 640 360 Q680 290 740 360 Q800 440 900 470 Q1000 500 1040 600 L1080 700";
 /** Approximate track height for a support at x (background only). */
 function trackY(x: number): number {
   if (x <= 280) return 700 - ((x - 80) / 200) * 500;

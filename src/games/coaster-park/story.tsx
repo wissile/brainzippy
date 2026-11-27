@@ -2,7 +2,7 @@ import { Brix, Dabble, Zephy } from "../../characters/library";
 import type { MascotState } from "../../engine/types";
 import { Actor } from "../../game/scenes";
 import type { StoryBeat } from "../../game/story";
-import { CoasterCar, InspectorSticker, ParkBackground } from "./art";
+import { InspectorSticker, ParkBackground } from "./art";
 
 /**
  * "Opening Day at Thrill Ridge Park" (fictional park) — Dabble, the park's chief scientist, and Brix, the ride
@@ -10,10 +10,9 @@ import { CoasterCar, InspectorSticker, ParkBackground } from "./art";
  */
 const calm = (s: MascotState): MascotState => (s === "celebrating" ? "encouraging" : s);
 const park = (children: React.ReactNode, dusk = false) => <div className="scene cp-scene-story"><ParkBackground dusk={dusk} />{children}</div>;
-const car = <svg viewBox="0 0 80 44" aria-hidden="true"><CoasterCar /></svg>;
 
 export const cpIntro: StoryBeat[] = [
-  { line: "cp.story.intro1", camera: "wide", holdMs: 2600, scene: () => park(<Actor x={50} y={60} w={14}>{car}</Actor>, true) },
+  { line: "cp.story.intro1", camera: "wide", holdMs: 2600, scene: () => park(null, true) },
   { line: "cp.story.intro2", camera: "pan-right", scene: ({ speaking }) => park(<Actor x={66} y={90} w={24}><Dabble state="thinking" talking={speaking} size="100%" /></Actor>) },
   {
     line: "cp.story.intro3",
@@ -27,7 +26,7 @@ export const cpIntro: StoryBeat[] = [
 ];
 
 export const cpOutro: StoryBeat[] = [
-  { line: "cp.story.outro1", camera: "rise", holdMs: 2400, scene: () => park(<Actor x={40} y={62} w={16} enter="left">{car}</Actor>, true) },
+  { line: "cp.story.outro1", camera: "rise", holdMs: 2400, scene: () => park(null, true) },
   {
     line: "cp.story.outro2",
     camera: "close",

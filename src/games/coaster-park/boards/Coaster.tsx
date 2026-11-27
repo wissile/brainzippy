@@ -78,23 +78,23 @@ function Level({ h, k, text, cls = "", x0 = 44, x1 = W - 70 }: { h: number; k: n
   );
 }
 
-/** Mini energy bars (percent of the starting energy): GPE, KE, heat. */
+/** Mini energy bars (percent of the starting energy), one row each: GPE, KE, heat. */
 function EnergyBars({ x, title, pct, show }: { x: number; title: string; pct: readonly [number, number, number]; show: boolean }) {
   const cols = [CP.gpe, CP.ke, CP.thermal];
   const names = ["GPE", "KE", "Heat"];
-  const hMax = 70;
+  const bw = 44;
   return (
-    <g transform={`translate(${x} 34)`} className="cp-ebars">
-      <rect x="-6" y="-14" width="64" height="112" rx="6" fill="#fff" stroke={INK} strokeWidth="1.5" opacity="0.92" />
-      <text x="26" y="-2" textAnchor="middle" className="cp-svg-mini">{title}</text>
+    <g transform={`translate(${x} 30)`} className="cp-ebars">
+      <rect x="0" y="0" width="84" height="92" rx="6" fill="#fff" stroke={INK} strokeWidth="1.5" opacity="0.94" />
+      <text x="42" y="16" textAnchor="middle" className="cp-svg-mini">{title}</text>
       {pct.map((v, i) => (
-        <g key={i}>
-          {show && v > 0 && <rect x={i * 18} y={8 + hMax - (v / 100) * hMax} width="14" height={(v / 100) * hMax} fill={cols[i]} stroke={INK} strokeWidth="1.2" />}
-          {!show && i === 0 && <text x="26" y="50" textAnchor="middle" className="cp-svg-strong">?</text>}
-          <text x={i * 18 + 7} y="92" textAnchor="middle" className="cp-svg-mini">{names[i]}</text>
+        <g key={i} transform={`translate(0 ${30 + i * 22})`}>
+          <text x="6" y="5" className="cp-svg-mini" dominantBaseline="central">{names[i]}</text>
+          <rect x="34" y="-6" width={bw} height="12" fill="#EEF1F6" stroke="#9AA5B4" strokeWidth="1" />
+          {show && v > 0 && <rect x="34" y="-6" width={(v / 100) * bw} height="12" fill={cols[i]} stroke={INK} strokeWidth="1" />}
         </g>
       ))}
-      <path d={`M-2 ${8 + hMax} H54`} stroke={INK} strokeWidth="1.5" />
+      {!show && <text x="56" y="56" textAnchor="middle" className="cp-svg-strong cp-halo">?</text>}
     </g>
   );
 }
@@ -109,7 +109,7 @@ export function CoasterBoard({ st, act, alongIndex, busy }: BoardProps) {
   const card =
     mode === "pe" ? <DataCard title="Ride card" rows={[["Mass, m", `${p(ex, "mass")} kg`], ["Height, h", `${p(ex, "h")} m`], ["g", "10 N/kg"]]} note="GPE = m × g × h · g rounded from 9.8 · 1 kJ = 1000 J" />
       : mode === "drop" ? <DataCard title="Ride card" rows={[["Mass, m", `${p(ex, "mass")} kg`], ["Start (at rest)", `${p(ex, "h1")} m`], ["Bottom of dip", `${p(ex, "h2")} m`]]} note={`No friction · ${g}`} />
-        : mode === "clear" ? <DataCard title="Ride card" rows={[["Start (at rest)", `${p(ex, "h1")} m`], ["Next crest", `${p(ex, "h2")} m`], ["Friction", p(ex, "loss") ? `${p(ex, "loss")}% of the start energy → heat` : "none"]]} note={p(ex, "loss") ? "Friction rate: simplified and made up" : undefined} />
+        : mode === "clear" ? <DataCard title="Ride card" rows={[["Start (at rest)", `${p(ex, "h1")} m`], ["Next crest", `${p(ex, "h2")} m`], ["Friction", p(ex, "loss") ? `${p(ex, "loss")}% → heat` : "none"]]} note={p(ex, "loss") ? "Friction rate: simplified and made up" : undefined} />
           : <DataCard title="Ride card" rows={[["Lighter car", `${p(ex, "m1")} kg`], ["Heavier car", `${p(ex, "m2")} kg`], ["Start (at rest)", `${p(ex, "h")} m`]]} note="No friction" />;
   return (
     <Stage
@@ -132,22 +132,23 @@ function CoasterScene({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
   if (mode === "pe") {
     const h = p(ex, "h"), mass = p(ex, "mass");
     const hmax = niceMax(h), k = scaleFor(hmax);
-    const d = trackPath([[50, 0], [150, h], [240, 4], [310, 0]], k);
+    const d = trackPath([[50, 0], [140, h], [230, 4], [296, 0]], k);
     return (
       <svg className="cp-diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Track profile: a ${mass} kilogram car at the top of a ${h} metre lift hill. Height axis in metres.${reveal ? ` Its gravitational potential energy: ${fmtNum(peKJ(mass, h))} kilojoules.` : ""}`} data-testid="cp-diagram">
         <Axis hmax={hmax} />
         <Track d={d} />
-        <path d={`M170 ${GY} V${GY - h * k}`} className="cp-dim" markerEnd="" />
-        <text x="176" y={GY - (h * k) / 2} className="cp-svg-strong cp-halo" dominantBaseline="central">h = {h} m</text>
-        <Car x={150} h={h} k={k} label={`${mass} kg`} />
-        <EnergyBars x={334} title={reveal ? `${fmtNum(peKJ(mass, h))} kJ` : "At the top"} pct={[100, 0, 0]} show={reveal} />
+        <path d={`M140 ${GY - h * k} H262`} className="cp-dim" />
+        <path d={`M256 ${GY} V${GY - h * k}`} className="cp-dim" />
+        <text x="252" y={GY - (h * k) / 2} className="cp-svg-strong cp-halo" textAnchor="end" dominantBaseline="central">h = {h} m</text>
+        <Car x={140} h={h} k={k} label={`${mass} kg`} />
+        <EnergyBars x={310} title={reveal ? `${fmtNum(peKJ(mass, h))} kJ` : "At the top"} pct={[100, 0, 0]} show={reveal} />
       </svg>
     );
   }
   if (mode === "drop") {
     const h1 = p(ex, "h1"), h2 = p(ex, "h2"), mass = p(ex, "mass");
     const hmax = niceMax(h1), k = scaleFor(hmax);
-    const d = trackPath([[50, 0], [110, h1], [210, h2], [290, h1 * 0.6], [316, h1 * 0.5]], k);
+    const d = trackPath([[50, 0], [110, h1], [200, h2], [270, h1 * 0.6], [298, h1 * 0.5]], k);
     const pk = ((h1 - h2) / h1) * 100;
     return (
       <svg className="cp-diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Track profile: a ${mass} kilogram car released from rest at ${h1} metres; the bottom of the dip is ${h2} metres above the ground. No friction.${reveal ? ` Kinetic energy in the dip: ${fmtNum(dropKJ(mass, h1, h2))} kilojoules.` : ""}`} data-testid="cp-diagram">
@@ -155,9 +156,9 @@ function CoasterScene({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
         <Level h={h1} k={k} text={`${h1} m`} x0={44} x1={250} />
         <Level h={h2} k={k} text={`${h2} m`} x0={150} x1={250} />
         <Track d={d} />
-        {reveal && <path d={`M230 ${GY - h2 * k} V${GY - h1 * k}`} className="cp-dim is-model" />}
+        {reveal && <path d={`M228 ${GY - h2 * k} V${GY - h1 * k}`} className="cp-dim is-model" />}
         <Car x={110} h={h1} k={k} cls={reveal ? "to-dip" : ""} label={`${mass} kg`} />
-        <EnergyBars x={334} title="In the dip" pct={[100 - pk, pk, 0]} show={reveal} />
+        <EnergyBars x={310} title="In the dip" pct={[100 - pk, pk, 0]} show={reveal} />
       </svg>
     );
   }
@@ -180,19 +181,19 @@ function CoasterScene({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
   const e = energyHeight(h1, loss);
   const out = clearOutcome(h1, h2, loss);
   const hmax = niceMax(Math.max(h1, h2)), k = scaleFor(hmax);
-  const d = trackPath([[50, 0], [100, h1], [170, 3], [250, h2], [316, 2]], k);
-  const endX = out === "rolls" ? 220 : 250;
+  const d = trackPath([[50, 0], [100, h1], [165, 3], [240, h2], [298, 2]], k);
+  const endX = out === "rolls" ? 212 : 240;
   const endH = out === "rolls" ? Math.max(4, e * 0.98 - 1) : h2;
   const ke = out === "clears" ? Math.round(((e - h2) / h1) * 100) : 0;
   const gpeAt = out === "rolls" ? 100 - loss : Math.round((h2 / h1) * 100);
   return (
     <svg className="cp-diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Track profile: the car is released from rest at the top of a ${h1} metre lift hill; the next crest is ${h2} metres.${loss ? ` Friction turns ${loss} percent of the starting energy into heat.` : " No friction."}${reveal ? ` The car can reach ${fmtNum(e)} metres.` : ""}`} data-testid="cp-diagram">
       <Axis hmax={hmax} />
-      <Level h={h2} k={k} text={`crest ${h2} m`} x0={200} x1={300} />
+      <Level h={h2} k={k} text={`crest ${h2} m`} x0={196} x1={296} />
       {reveal && <Level h={e} k={k} text={`can reach ${fmtNum(e)} m`} x0={60} x1={170} cls="is-model" />}
       <Track d={d} />
       <Car x={reveal ? endX : 100} h={reveal ? endH : h1} k={k} cls="is-run" />
-      <EnergyBars x={334} title={reveal ? "At the crest" : "Start: GPE"} pct={reveal ? [gpeAt, ke, loss] : [100, 0, 0]} show />
+      <EnergyBars x={310} title={reveal ? "At the crest" : "Start: GPE"} pct={reveal ? [gpeAt, ke, loss] : [100, 0, 0]} show />
     </svg>
   );
 }
@@ -253,7 +254,7 @@ export function SignoffBoard({ st, act, alongIndex, busy }: BoardProps) {
       sub={`${n} hills${p(ex, "dec") ? " · one won't fit" : ""}`}
       scene={<SignoffScene st={st} hills={shown.map((id) => (id ? heightOf(id) : null))} reveal={f.solved || f.modelOn} />}
       panel={<>
-        <DataCard title="Sign-off card" rows={[["Start (at rest)", `${p(ex, "h0")} m`], ["Friction", `${p(ex, "loss")}% of the start energy per section`]]} note="Friction rate: simplified and made up" />
+        <DataCard title="Sign-off card" rows={[["Start (at rest)", `${p(ex, "h0")} m`], ["Friction per section", `${p(ex, "loss")}% of start`]]} note="Friction rate: simplified and made up" />
         <Method ex={ex} st={st} />
         <div className="cp-tray" role="group" aria-label="Hill cards" data-cp-idle="true">
           {inTray.length === 0 && <p className="cp-tray-empty">All hills placed</p>}

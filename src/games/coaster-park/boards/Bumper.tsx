@@ -57,19 +57,20 @@ function Rink({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
       <rect x="6" y="6" width={W - 12} height={H - 12} rx="26" fill="#E7ECF2" stroke={INK} strokeWidth="4" />
       <rect x="18" y="18" width={W - 36} height={H - 36} rx="18" fill="none" stroke={CP.steel} strokeWidth="2" strokeDasharray="8 8" />
       {/* red car (left, facing right) and blue car (right, facing left) */}
-      <g transform="translate(98 104)"><BumperCar colour={CP.red} /></g>
-      <g transform="translate(302 154) rotate(180)"><BumperCar colour={CP.blue} /></g>
-      <text x="133" y="86" className="cp-svg-strong cp-halo" textAnchor="middle">Red: {tag("red")}</text>
-      <text x="267" y="186" className="cp-svg-strong cp-halo" textAnchor="middle">Blue: {tag("blue")}</text>
-      {!accel && speed.red > 0 && <Arrow x={100} y={164} len={arrowLen(speed.red)} dir={1} colour={CP.steelDark} />}
-      {!accel && speed.blue > 0 && <Arrow x={300} y={86} len={arrowLen(speed.blue)} dir={-1} colour={CP.steelDark} />}
+      <g transform="translate(66 94)"><BumperCar colour={CP.red} /></g>
+      <g transform="translate(334 144) rotate(180)"><BumperCar colour={CP.blue} /></g>
+      <text x="101" y="74" className="cp-svg-strong cp-halo" textAnchor="middle">Red: {tag("red")}</text>
+      <text x="299" y="178" className="cp-svg-strong cp-halo" textAnchor="middle">Blue: {tag("blue")}</text>
+      {!accel && speed.red > 0 && <Arrow x={70} y={168} len={arrowLen(speed.red)} dir={1} colour={CP.steelDark} />}
+      {!accel && speed.blue > 0 && <Arrow x={330} y={70} len={arrowLen(speed.blue)} dir={-1} colour={CP.steelDark} />}
       {reveal && (
         <g className="cp-forces">
-          <Arrow x={196} y={128} len={60} dir={-1} colour={CP.coralDeep} thick />
-          <Arrow x={204} y={128} len={60} dir={1} colour={CP.coralDeep} thick />
-          <text x="200" y="150" className="cp-svg-strong cp-halo" textAnchor="middle">{force} each</text>
-          {mode === "after" && <text x="200" y="40" className="cp-svg-small cp-halo" textAnchor="middle">{light === "red" ? "Red" : "Blue"} car: less mass, bigger change</text>}
-          {accel && <text x="200" y="40" className="cp-svg-small cp-halo" textAnchor="middle">a = {p(ex, "f")} ÷ {p(ex, "mass")} = {fmtNum(p(ex, "f") / p(ex, "mass"))} m/s²</text>}
+          <Arrow x={196} y={119} len={52} dir={-1} colour={CP.coralDeep} thick />
+          <Arrow x={204} y={119} len={52} dir={1} colour={CP.coralDeep} thick />
+          <text x="200" y="146" className="cp-svg-strong cp-halo" textAnchor="middle">{force}</text>
+          <text x="200" y="162" className="cp-svg-strong cp-halo" textAnchor="middle">each way</text>
+          {mode === "after" && <text x="200" y="208" className="cp-svg-small cp-halo" textAnchor="middle">{light === "red" ? "Red" : "Blue"} car: less mass, bigger change</text>}
+          {accel && <text x="200" y="208" className="cp-svg-small cp-halo" textAnchor="middle">a = {p(ex, "f")} ÷ {p(ex, "mass")} = {fmtNum(p(ex, "f") / p(ex, "mass"))} m/s²</text>}
         </g>
       )}
     </svg>

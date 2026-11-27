@@ -153,8 +153,8 @@ export function peItem(rng: Rng, id: string, seed: number, tutorial = false): It
     answer: keyed(peKJ(mass, h), "kJ"),
     params: { m: m("pe"), mass, h },
     prompt: tutorial
-      ? { line: "cp.prompt.tutorial", text: `The ${mass} kg car is pulled to the top of the ${h} m lift hill. Work out its GPE = m × g × h in kJ, then press Done.` }
-      : { line: "cp.prompt.pe", text: `The ${mass} kg car is pulled to the top of the ${h} m lift hill. How much gravitational potential energy does it store, in kJ?` },
+      ? { line: "cp.prompt.tutorial", text: `Work out the GPE of the ${mass} kg car at ${h} m (m × g × h) in kJ, then press Done.` }
+      : { line: "cp.prompt.pe", text: `How much GPE does the ${mass} kg car store at the top of the ${h} m lift hill, in kJ?` },
     a11yDescription: `A coaster car with a mass of ${mass} kilograms sits at the top of a lift hill ${h} metres above the lowest point of the ride. ${G_CARD}. 1 kilojoule is 1000 joules. Type the gravitational potential energy in kilojoules, then press Done.`,
   };
 }
@@ -173,12 +173,12 @@ function clearItem(rng: Rng, friction: boolean, id: string, seed: number): Item 
   }
   const right = clearOutcome(h1, h2, loss);
   const options = rng.shuffle(CLEAR_OUTCOMES.map((o) => opt(o, CLEAR_TEXT[o])));
-  const fr = loss ? ` Friction turns ${loss}% of its starting energy into heat before the crest.` : " No friction on this section.";
+  const fr = loss ? ` Friction takes ${loss}% of its energy first.` : " No friction.";
   return {
     ...base(seed, "clear", id),
     answer: { kind: "choice", correct: right, options },
     params: { m: m("clear"), h1, h2, loss },
-    prompt: { line: loss ? "cp.prompt.clearf" : "cp.prompt.clear", text: `The car starts from rest at the top of the ${h1} m lift hill. Can it get over the ${h2} m crest?${fr}` },
+    prompt: { line: loss ? "cp.prompt.clearf" : "cp.prompt.clear", text: `From rest at ${h1} m, can the car get over the ${h2} m crest?${fr}` },
     a11yDescription: `Track profile: the car is released from rest at the top of a ${h1} metre lift hill. The next crest is ${h2} metres high.${loss ? ` On the way, friction turns ${loss} percent of the car's starting energy into heat (a simplified, made-up rate).` : " There is no friction on this section."} Choose what happens.`,
   };
 }
@@ -197,7 +197,7 @@ function heavyItem(rng: Rng, id: string, seed: number): Item {
     params: { m: m("heavy"), m1, m2, h, q },
     prompt: {
       line: q ? "cp.prompt.heavyv" : "cp.prompt.heavyh",
-      text: `Brix swaps the ${m1} kg car for a ${m2} kg car full of riders. Both start from rest at ${h} m with no friction. ${q ? "What is the heavier car's speed at the bottom?" : "How high a crest can the heavier car get over?"}`,
+      text: `Brix swaps the ${m1} kg car for a ${m2} kg one (from rest at ${h} m, no friction). ${q ? "What is the heavier car's speed at the bottom?" : "How high a crest can it get over?"}`,
     },
     a11yDescription: `Two coaster cars on the same track: a lighter car of ${m1} kilograms and a heavier car of ${m2} kilograms. Both are released from rest at ${h} metres, with no friction. ${q ? "Choose the heavier car's speed at the bottom." : "Choose how high the heavier car can climb."}`,
   };
@@ -211,7 +211,7 @@ function dropItem(rng: Rng, id: string, seed: number): Item {
     ...base(seed, "drop", id),
     answer: keyed(dropKJ(mass, h1, h2), "kJ"),
     params: { m: m("drop"), mass, h1, h2 },
-    prompt: { line: "cp.prompt.drop", text: `The ${mass} kg car starts from rest at ${h1} m. The bottom of the dip is ${h2} m above the ground. With no friction, how much kinetic energy does it have in the dip, in kJ?` },
+    prompt: { line: "cp.prompt.drop", text: `The ${mass} kg car rolls from rest at ${h1} m down to a dip at ${h2} m, with no friction. What is its KE in the dip, in kJ?` },
     a11yDescription: `Track profile: a ${mass} kilogram car is released from rest at ${h1} metres. The bottom of the next dip is ${h2} metres above the ground. No friction. ${G_CARD}. Type the kinetic energy in the dip in kilojoules, then press Done.`,
   };
 }
@@ -226,7 +226,7 @@ function keItem(rng: Rng, id: string, seed: number): Item {
     ...base(seed, "ke", id),
     answer: keyed(keJ(mass, v), "J"),
     params: { m: m("ke"), mass, v, ctx },
-    prompt: { line: "cp.prompt.ke", text: `The ${KE_CTX[ctx]} has a mass of ${mass} kg and moves at ${v} m/s. What is its kinetic energy, in joules?` },
+    prompt: { line: "cp.prompt.ke", text: `The ${KE_CTX[ctx]} (${mass} kg) moves at ${v} m/s. What is its kinetic energy, in J?` },
     a11yDescription: `A ${KE_CTX[ctx]} on the test track: mass ${mass} kilograms, speed ${v} metres per second. Kinetic energy is one half times mass times speed squared. Type the kinetic energy in joules, then press Done.`,
   };
 }
@@ -259,7 +259,7 @@ function scaleItem(rng: Rng, hard: boolean, id: string, seed: number): Item {
     ...base(seed, "scale", id),
     answer: keyed(scaledKE(e0, c.mf, c.sf), "J"),
     params: { m: m("scale"), e0, mf: c.mf, sf: c.sf },
-    prompt: { line: "cp.prompt.scale", text: `The test car has ${fmtNum(e0)} J of kinetic energy. ${c.text}. How much kinetic energy does it have now, in joules?` },
+    prompt: { line: "cp.prompt.scale", text: `The test car has ${fmtNum(e0)} J of KE. ${c.text}. What is its KE now, in J?` },
     a11yDescription: `Data card. Before: kinetic energy ${e0} joules. Change: ${c.text.toLowerCase()}. After: kinetic energy unknown. Type the new kinetic energy in joules, then press Done.`,
   };
 }
@@ -297,7 +297,7 @@ function pushItem(rng: Rng, id: string, seed: number): Item {
     ...base(seed, "push", id),
     answer: { kind: "choice", correct: "eq", options },
     params: bumperParams("push", mass, speed),
-    prompt: { line: "cp.prompt.push", text: `${cap(carDesc(a, mass, speed))} bumps into ${carDesc(b, mass, speed)}. During the bump, which car pushes harder on the other?` },
+    prompt: { line: "cp.prompt.push", text: `${cap(carDesc(a, mass, speed))} bumps ${carDesc(b, mass, speed)}. Who pushes harder during the bump?` },
     a11yDescription: `Bumper car rink, seen from above. The red car: ${mass.red} kilograms, ${speed.red === 0 ? "parked" : `moving at ${speed.red} metres per second`}. The blue car: ${mass.blue} kilograms, ${speed.blue === 0 ? "parked" : `moving at ${speed.blue} metres per second`}. They bump. Choose which car pushes harder on the other.`,
   };
 }
@@ -313,7 +313,7 @@ function afterItem(rng: Rng, id: string, seed: number): Item {
     ...base(seed, "after", id),
     answer: { kind: "choice", correct: lighter(mass), options },
     params: bumperParams("after", mass, speed),
-    prompt: { line: "cp.prompt.after", text: `${cap(carDesc(a, mass, speed))} bumps into ${carDesc(b, mass, speed)}. Each car feels the same-size push. Whose speed changes more?` },
+    prompt: { line: "cp.prompt.after", text: `${cap(carDesc(a, mass, speed))} bumps ${carDesc(b, mass, speed)}. With same-size pushes, whose speed changes more?` },
     a11yDescription: `Bumper car rink, seen from above. The red car: ${mass.red} kilograms. The blue car: ${mass.blue} kilograms. They bump, and each feels the same-size push. Choose whose speed changes more.`,
   };
 }
@@ -330,7 +330,7 @@ function accelItem(rng: Rng, id: string, seed: number): Item {
     ...base(seed, "accel", id),
     answer: keyed(f / mass, "m/s²"),
     params: { m: m("accel"), f, mass, other, ask: ask === "red" ? 0 : 1, rev: asPusher },
-    prompt: { line: "cp.prompt.accel", text: `In a bump, ${CAR_NAME[pusher]} pushes ${CAR_NAME[pushed]} with a force of ${f} N. ${cap(CAR_NAME[ask])} has a mass of ${mass} kg and ${CAR_NAME[oth]} ${other} kg. What is ${CAR_NAME[ask]}'s acceleration during the bump, in m/s²?` },
+    prompt: { line: "cp.prompt.accel", text: `${cap(CAR_NAME[pusher])} pushes ${CAR_NAME[pushed]} with ${f} N. What is ${CAR_NAME[ask]}'s acceleration (${mass} kg) during the bump, in m/s²?` },
     a11yDescription: `Bumper car rink. ${cap(CAR_NAME[pusher])} pushes ${CAR_NAME[pushed]} with a force of ${f} newtons. ${cap(CAR_NAME[ask])}: ${mass} kilograms. ${cap(CAR_NAME[oth])}: ${other} kilograms. Acceleration is force divided by mass. Type ${CAR_NAME[ask]}'s acceleration in metres per second squared, then press Done.`,
   };
 }
@@ -345,7 +345,7 @@ function storesItem(rng: Rng, elastic: boolean, id: string, seed: number): Item 
     ...base(seed, "stores", id),
     answer: { kind: "match", pairs: Object.fromEntries(picked.map((x) => [x.id, x.store])), items, targets },
     params: { m: m("stores"), n: stores.length },
-    prompt: { line: "cp.prompt.stores", text: "Sort each ride moment into the energy store that holds most of its energy, then press Check." },
+    prompt: { line: "cp.prompt.stores", text: "Sort each ride moment into the store holding most of its energy, then press Check." },
     a11yDescription: `Sort ${items.length} ride moments into ${targets.length} energy stores: ${targets.map((t) => t.text).join("; ")}. Pick a moment, then pick its store. Press Check when every moment has a store.`,
   };
 }
@@ -361,8 +361,8 @@ function budgetItem(rng: Rng, id: string, seed: number): Item {
     prompt: {
       line: "cp.prompt.budget",
       text: ask === 0
-        ? `The car enters the brake zone with ${total} kJ of kinetic energy and stops. The brake fins gain ${known} kJ of thermal energy. How much goes to sound and warming the air, in kJ?`
-        : `The car enters the brake zone with ${total} kJ of kinetic energy and stops. ${known} kJ goes to sound and warming the air. How much thermal energy do the brake fins gain, in kJ?`,
+        ? `The car brakes from ${total} kJ of KE to a stop; the fins gain ${known} kJ of heat. How much goes to sound and air, in kJ?`
+        : `The car brakes from ${total} kJ of KE to a stop; ${known} kJ goes to sound and air. How much heats the fins, in kJ?`,
     },
     a11yDescription: `Brake zone energy budget. Energy in: ${total} kilojoules of kinetic energy; the car stops. ${ask === 0 ? `Brake fins gain ${known} kilojoules of thermal energy. Sound and warming the air: unknown.` : `Sound and warming the air: ${known} kilojoules. Brake fins: unknown.`} Type the unknown energy in kilojoules, then press Done.`,
   };
@@ -389,8 +389,8 @@ function barsItem(rng: Rng, id: string, seed: number): Item {
     prompt: {
       line: "cp.prompt.bars",
       text: scene === "brake"
-        ? `The car brakes from ${e} kJ of kinetic energy to a stop. Which bar chart shows the energy after it stops?`
-        : `The car starts from rest at the top with ${e} kJ of GPE.${scene === "dipf" ? ` Friction turns ${q} kJ into heat on the way down.` : " No friction."} Which bar chart shows the energy at the bottom of the dip (height 0 m)?`,
+        ? `The car brakes from ${e} kJ of KE to a stop. Which chart shows the energy after?`
+        : `From rest at the top with ${e} kJ of GPE${scene === "dipf" ? `, losing ${q} kJ to friction` : ", no friction"}: which chart shows the energy at the bottom (0 m)?`,
     },
     a11yDescription: `Energy bar charts. Before: ${barsText(b.before)}. Choose the chart that shows the energy ${when}.`,
   };
@@ -402,7 +402,7 @@ function lossItem(rng: Rng, id: string, seed: number): Item {
     ...base(seed, "loss", id),
     answer: keyed(afterLoss(e, loss), "kJ"),
     params: { m: m("loss"), e, loss },
-    prompt: { line: "cp.prompt.loss", text: `The car starts this section with ${e} kJ. Friction and air resistance turn ${loss}% of it into heat. How much energy is left as height and movement, in kJ?` },
+    prompt: { line: "cp.prompt.loss", text: `${e} kJ in; friction turns ${loss}% of it into heat. How much is left as height and movement energy, in kJ?` },
     a11yDescription: `Track section energy card. Energy in: ${e} kilojoules. ${loss} percent becomes heat (a simplified, made-up rate). Type the energy left as gravitational potential and kinetic energy, in kilojoules, then press Done.`,
   };
 }
@@ -428,7 +428,7 @@ function evidenceItem(rng: Rng, id: string, seed: number): Item {
     ...base(seed, "evidence", id),
     answer: { kind: "choice", correct: ev.right, options: rng.shuffle(ev.options.map((o) => opt(o.id, o.text))) },
     params: { m: m("evidence"), sc },
-    prompt: { line: "cp.prompt.evidence", text: `Evidence table: ${ev.title.toLowerCase()}. Which conclusion does the evidence support?` },
+    prompt: { line: "cp.prompt.evidence", text: `Evidence: ${ev.title.toLowerCase()}. Which conclusion does it support?` },
     a11yDescription: `Evidence table for: ${ev.title}. ${ev.rows.map((r) => `${r[0]}: before, ${r[1]}; after, ${r[2]}`).join(". ")}. Choose the conclusion the evidence supports.`,
   };
 }
@@ -443,8 +443,8 @@ function jarItem(rng: Rng, id: string, seed: number): Item {
     prompt: {
       line: kind === 0 ? "cp.prompt.jar" : "cp.prompt.jarfizz",
       text: kind === 0
-        ? `The jar of water weighs ${baseG} g. Brix stirs in ${added} g of sugar until it dissolves. What does the jar weigh now, in g?`
-        : `A sealed bottle of vinegar weighs ${baseG} g. A ${added} g cup of baking soda sits inside, above the vinegar. Brix tips the sealed bottle and it fizzes. What does it all weigh now, in g?`,
+        ? `${added} g of sugar dissolves in a ${baseG} g jar of water. What does the jar weigh now, in g?`
+        : `A sealed ${baseG} g bottle of vinegar holds a ${added} g cup of baking soda. Tipped, it fizzes. What does it weigh now, in g?`,
     },
     a11yDescription: kind === 0
       ? `A scale reads ${baseG} grams for a jar of water. ${added} grams of sugar is stirred in until it dissolves. Type the new reading in grams, then press Done.`
@@ -482,8 +482,8 @@ function gasItem(rng: Rng, id: string, seed: number): Item {
     answer: { kind: "choice", correct: q === 0 ? "escaped" : "same", options: rng.shuffle(options) },
     params: { m: m("gas"), q, before, drop },
     prompt: q === 0
-      ? { line: "cp.prompt.gasopen", text: `Baking soda and vinegar fizz in an open beaker on the scale: ${before} g before, ${before - drop} g after. Why did the reading drop?` }
-      : { line: "cp.prompt.gassealed", text: `The same fizz happens in a sealed bottle that reads ${before} g. What will the scale read after the fizzing stops?` },
+      ? { line: "cp.prompt.gasopen", text: `A fizz in an open beaker goes from ${before} g to ${before - drop} g. Why did the reading drop?` }
+      : { line: "cp.prompt.gassealed", text: `The same fizz in a sealed ${before} g bottle: what will the scale read afterwards?` },
     a11yDescription: q === 0
       ? `An open beaker on a scale. Before the fizzing: ${before} grams. After: ${before - drop} grams. Choose why the reading dropped.`
       : `A sealed bottle on a scale reads ${before} grams before the fizzing. Choose what it reads after.`,
@@ -507,7 +507,7 @@ function orderItem(rng: Rng, n: 2 | 3 | 4, decoy: boolean, id: string, seed: num
     params,
     prompt: {
       line: decoy ? "cp.prompt.orderx" : "cp.prompt.order",
-      text: `Sign-off: the car starts from rest at ${h0} m, and friction turns ${loss}% of its starting energy into heat on every section. Put the hills in an order it can clear${decoy ? " (one hill can't be used)" : ""}, then press Test run.`,
+      text: `Sign-off: from rest at ${h0} m, friction takes ${loss}% of the start energy per section. Order the hills so the car clears them all${decoy ? " (one can't fit)" : ""}.`,
     },
     a11yDescription: `Opening sign-off. Lift hill ${h0} metres; the car starts from rest. Friction turns ${loss} percent of the starting energy into heat on every section (a simplified, made-up rate). Hill cards: ${pieces.map((x) => x.text).join(", ")}. Place ${n} hills on the track in an order the car can clear${decoy ? "; one card can't be used" : ""}, then press Test run.`,
   };

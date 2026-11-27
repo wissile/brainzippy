@@ -90,10 +90,10 @@
 /* ---------- panel: data card, options, keypad, dials, cards, slots, notes, model ---------- */
 .cp-card { margin: 0; padding: 6px 10px; border-radius: 12px; background: #eef3f8; border: 2px solid #9db4d4; }
 .cp-card-title { margin: 0 0 2px; font-size: 0.75rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: #33496b; }
-.cp-card dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 2px 12px; }
+.cp-card dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px 14px; }
 .cp-card-row { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; line-height: 1.25; }
 .cp-card-row dt { font-weight: 700; color: #33496b; }
-.cp-card-row dd { margin: 0; font-weight: 900; font-family: var(--mono); text-align: right; }
+.cp-card-row dd { margin: 0; font-weight: 900; font-family: var(--mono); text-align: right; white-space: nowrap; }
 .cp-card-note { margin: 2px 0 0; font-size: 13.5px; font-weight: 700; color: #4e5b6e; }
 
 .cp-options { display: flex; flex-direction: column; gap: 7px; }

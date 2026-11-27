@@ -63,9 +63,9 @@ function TestTrack({ st, reveal, tried }: { st: ExerciseState; reveal: boolean; 
   } else {
     const t = p(ex, "target");
     label = "test car";
-    aria = `Dial test track. Target: ${t} times the starting kinetic energy.${tried ? ` Last test: ${tried} times.` : ""}`;
-    barFrac = 0.04 * (tried ?? 1);
-    barText = tried ? `× ${tried}` : "× 1";
+    aria = `Dial test track. Target: ${t} times the starting kinetic energy.${tried ? ` Last test: ${tried} times.` : " Not tested yet."}`;
+    barFrac = tried ? tried / (2 * t) : 1 / (2 * t);
+    barText = tried ? `× ${tried}` : "start × 1";
   }
   const maxW = 250;
   const startBar = mode === "scale" ? 0.2 : null;
@@ -85,6 +85,12 @@ function TestTrack({ st, reveal, tried }: { st: ExerciseState; reveal: boolean; 
           <rect x="110" y="160" width={maxW * startBar} height="22" fill={CP.ke} opacity="0.45" stroke={INK} strokeWidth="1.5" />
           <text x="20" y="176" className="cp-svg-mini">before</text>
           <text x={116 + maxW * startBar} y="176" className="cp-svg-mini">{fmtNum(p(ex, "e0"))} J</text>
+        </g>
+      )}
+      {mode === "dial" && (
+        <g>
+          <path d={`M${110 + maxW * 0.5} 154 V200`} stroke={CP.coralDeep} strokeWidth="3" strokeDasharray="5 3" />
+          <text x={110 + maxW * 0.5} y="218" className="cp-svg-small cp-halo" textAnchor="middle">target × {p(ex, "target")}</text>
         </g>
       )}
       <g transform={`translate(0 ${startBar !== null ? 30 : 10})`}>
@@ -112,7 +118,7 @@ function DialControls({ st, act, alongIndex, busy }: BoardProps) {
   const tried = last && st.attempts > 0 ? keFactor(last[0], last[1]) : null;
   useEffect(() => {
     if (st.phase !== "answering" || st.attempts === 0) return;
-    if (kb.current) focusSoon(model ? '[data-testid="done"]' : '[data-testid="cp-step"][data-value="s+"]');
+    if (kb.current) focusSoon(model ? '[data-testid="done"]' : '[data-testid="cp-step"]:not([aria-disabled="true"])');
   }, [st.phase]); // eslint-disable-line react-hooks/exhaustive-deps
   const stepper = (which: "m" | "s", d: 1 | -1) => {
     if (!f.canAct || model) return;
@@ -136,7 +142,7 @@ function DialControls({ st, act, alongIndex, busy }: BoardProps) {
       extra={{ dial: id }}
       scene={<TestTrack st={st} reveal={f.solved} tried={f.solved ? target : tried} />}
       panel={<>
-        <DataCard title="Dial card" rows={[["Target", `${target} × the kinetic energy`], ["Now", `mass × ${ma}, speed × ${mb}`]]} note="KE = ½ × m × v²" />
+        <DataCard title="Dial card" rows={[["Target", `KE × ${target}`], ["Dials now", `m × ${ma}, v × ${mb}`]]} note="KE = ½ × m × v²" />
         <Method ex={ex} st={st} />
         <div className="cp-dials" role="group" aria-label="Mass and speed dials" data-cp-idle="true">
           {row("m", "Mass", ma, 4)}

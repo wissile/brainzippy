@@ -29,7 +29,10 @@ export function BrakeBoard(props: BoardProps) {
     ? <DataCard title="Energy budget" rows={[["Energy in (KE)", `${p(ex, "total")} kJ`], [p(ex, "ask") ? "Sound and air" : "Brake fins (thermal)", `${p(ex, "known")} kJ`], [p(ex, "ask") ? "Brake fins (thermal)" : "Sound and air", "?"]]} />
     : mode === "loss"
       ? <DataCard title="Section card" rows={[["Energy in", `${p(ex, "e")} kJ`], ["To heat", `${p(ex, "loss")}%`], ["Left (GPE + KE)", "?"]]} note="Friction rate: simplified and made up" />
-      : <DataCard title="Before" rows={[["Energy", barsText(barsFor(BARS_SCENES[p(ex, "sc")] ?? "dip", p(ex, "e"), p(ex, "q")).before)]]} />;
+      : (() => {
+        const bf = barsFor(BARS_SCENES[p(ex, "sc")] ?? "dip", p(ex, "e"), p(ex, "q")).before;
+        return <DataCard title="Before" rows={[["Height (GPE)", `${bf[0]} kJ`], ["Movement (KE)", `${bf[1]} kJ`], ["Thermal", `${bf[2]} kJ`]]} note={`Total ${bf[0] + bf[1] + bf[2]} kJ`} />;
+      })();
   return (
     <Stage
       ex={ex}
