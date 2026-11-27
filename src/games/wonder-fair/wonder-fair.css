@@ -34,6 +34,9 @@
   .wf-stage-area { padding: 5px; border-radius: 18px; }
 }
 
+/* pick-one stalls answer on the board: the empty tray gives its height back to the board (this world's screen only) */
+.game.play-screen:has(.wf-tray-empty) .tray, .game.play-screen .tray > .wf-tray-empty { min-height: 0; padding-bottom: 0; }
+
 .wf-board { position: relative; flex: 1; display: grid; min-width: 0; min-height: 0; gap: 8px; grid-template: minmax(0, 1fr) / minmax(0, 1fr); user-select: none; -webkit-user-select: none; }
 
 /* ---------- cards (pick-one) ---------- */
@@ -42,6 +45,7 @@
 .wf-cards-grid, .wf-lanes-grid { display: grid; gap: 12px; justify-content: center; align-content: center; }
 .wf-lanes-grid { gap: 10px; }
 .wf-card {
+  container: wfcard / size;
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px;
   border-radius: 20px; background: #fff; border: 4px solid var(--ink); color: var(--ink); box-shadow: 0 5px 0 rgba(43, 33, 64, 0.22);
   animation: wf-pop-in 360ms var(--ease-bounce, ease-out) both; transition: transform var(--t-fast, 120ms), filter var(--t-med, 240ms);
@@ -52,6 +56,8 @@
 .wf-card-pic > svg, .wf-card-pic > .wf-fish { width: 100%; height: 100%; display: block; }
 .wf-art { width: 100%; height: 100%; overflow: visible; }
 .wf-card-text { flex: none; max-width: 100%; text-align: center; font: 800 0.92rem/1.1 var(--font-display); color: var(--ink); word-break: keep-all; overflow-wrap: normal; hyphens: none; }
+@container wfcard (max-height: 104px) { .wf-card-text { font-size: 0.74rem; line-height: 1.05; } }
+@container wfcard (max-height: 84px) { .wf-card-text { font-size: 0.66rem; } }
 /* greyed out: grey, not see-through (the fair behind must never show through the art) */
 .wf-card.is-out { filter: grayscale(1); background: #ebe8f0; box-shadow: none; cursor: default; }
 .wf-card.is-out .wf-card-pic { opacity: 0.55; }

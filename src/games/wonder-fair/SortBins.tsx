@@ -25,7 +25,7 @@ export function SortBoard({ st, alongIndex, busy }: BoardProps) {
   useEffect(() => () => window.clearTimeout(nextFocus.current), []);
   const [binsRef, binsBox] = useSize<HTMLDivElement>();
   const [poolRef, poolBox] = useSize<HTMLDivElement>();
-  const cardAspect = light ? 1 : 2;
+  const cardAspect = light ? 1.25 : 2;
   const binGrid = fitGrid(targets.length, binsBox.w - 12, binsBox.h - 10, light ? 1.25 : 1.9, 10, 240);
   const cardGrid = fitGrid(items.length, poolBox.w - 12, poolBox.h - 10, cardAspect, 10, 150);
   const [assign, setAssign] = useState<Record<string, string>>({});

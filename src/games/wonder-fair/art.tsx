@@ -25,7 +25,7 @@ const SW = 4; // standard ink stroke
 
 export function FairBackground() {
   return (
-    <svg className="bg wf-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg className="scene-bg bg wf-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
         <linearGradient id="wf-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#8FD3FF" /><stop offset="0.6" stopColor="#CDEFFF" /><stop offset="1" stopColor="#FFF1CF" />

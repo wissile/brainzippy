@@ -41,7 +41,7 @@ export function MagnetBoard(props: BoardProps) {
         label="Things in the fishing pond"
         describe={(o) => `${nameOf(o.art)}${tested ? (isSteel(o.art) ? ": the magnet picks it up" : ": the magnet doesn't pull it") : ""}`}
         render={(o, t) => <Pond art={o.art} lifted={t && isSteel(o.art)} />}
-        aspect={0.9}
+        aspect={1.1}
       />
       <p className="sr-only">{ex.a11yDescription}</p>
       <p className="sr-only" aria-live="polite">{tested ? "Test: the magnet picks up the iron or steel thing." : ""}</p>
@@ -56,7 +56,7 @@ export function FishingBoard({ st, alongIndex, busy }: BoardProps) {
   const { reducedMotion, speaking, canAct, celebrate, locked, tested } = useCommon(st);
   const rootRef = useRef<HTMLDivElement>(null);
   const [zoneRef, zone] = useSize<HTMLDivElement>();
-  const grid = fitGrid(options.length, zone.w - 12, zone.h - 10, 0.9, 10, 170);
+  const grid = fitGrid(options.length, zone.w - 12, zone.h - 10, 1.1, 10, 170);
   const [picked, setPicked] = useState<string[]>([]);
   const [okLocked, setOkLocked] = useState<string[]>([]);
   const model = Array.isArray(st.model) ? (st.model as string[]) : null;

@@ -53,7 +53,7 @@ export function FairTray(props: BoardProps) {
   const ex = st.exercise;
   const form = formOf(ex);
   if (form === "ticket") return <TicketChips {...props} />;
-  if (!usesReady(ex)) return <div className="choice-tray placeholder" aria-hidden="true" />;
+  if (!usesReady(ex)) return <div className="choice-tray placeholder wf-tray-empty" aria-hidden="true" />;
   const value = ready.exId === ex.id ? ready.value : null;
   const enabled = st.phase === "answering" && value !== null;
   const right = st.phase === "solved" || (st.phase === "feedback" && !!st.feedback?.correct);

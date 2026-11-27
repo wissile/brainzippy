@@ -91,6 +91,13 @@ The first miss gets a line chosen from the wrong answer (`logic.ts`, unit-tested
 ## Accessibility
 Tap, keyboard (Tab + Enter; picking a card moves focus to the boxes, placing moves to the next card or Ready; after a miss focus moves off a greyed-out card; Enter works in the worked model) and drag (chimes, sorting) with tap-tap alternatives. Every control is a `<button>` with an action-describing `aria-label` that carries its state ("greyed out", "checked: right", "glowing: press this one"); diagrams' labels carry the givens (push sizes, ramp heights, loads, materials); hidden results appear in labels and the always-mounted live region only after the test. Targets ≥ 64 px. Reduced motion: no wobble, rolling or pulsing; the model gets a dashed outline; results jump to their end state.
 
+## Changes from the plan (JOURNEYS_PLAN §1 S2)
+- **Drum Stall:** the plan's "match sound → source" needs hearing, so it would not be playable muted. It became *where does the sound start* (shaking part vs ear, the plan's "sound comes from the ear" misconception) and a **chimes low → high** sequence (pitch by length, all visual).
+- **Ramp Racers:** added *needs* ("which needs the bigger push?") as its own form, and kept mass comparisons on flat ground only (accuracy, above).
+- **Golden Ticket:** "result plus why" became a fair-test choice: two drawn tests and picture "reason" chips; from level 5 an irrelevant difference (colour) is added so it is not spot-the-difference.
+- **Unlocks:** Magnet Fishing arrives at level 5 (screen "Level 6"), which satisfies both "L5 +Magnet" and "L6+ only" in the plan; the finale runs at every level (a closer is needed in every band), with Ramp Racers tests until the Drum Stall and Freezer join it at level 3.
+- **Level 8** added for the two traps (loud pluck, big still instrument), so no level carries more than three new ideas.
+
 ## Integration notes (main agent)
 - `sci.force.push-pull` → prerequisite of `sci.force.balanced` (rocket-lab), as planned.
 - `sci.matter.properties` (Splash Lab, if it registers it) → prerequisite of `sci.matter.reversible` (curriculum table).

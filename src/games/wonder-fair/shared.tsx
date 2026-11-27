@@ -75,10 +75,12 @@ export function fitGrid(n: number, w: number, h: number, aspect = 1, gap = 10, m
     const ch = Math.min(byW, byH, maxH);
     if (ch >= best.ch - 0.5) best = { cols, ch };
   }
-  const ch = Math.floor(best.ch);
-  const shortSide = Math.min(ch, ch * aspect);
-  const scale = shortSide < min ? min / shortSide : 1;
-  return { cols: best.cols, cw: Math.floor(ch * aspect * scale), ch: Math.floor(ch * scale) };
+  let ch = Math.floor(best.ch);
+  let cw = Math.floor(ch * aspect);
+  // never under the minimum on the short side (rounded up, so 63.9 px can't slip through)
+  if (cw < min) { cw = min; ch = Math.max(ch, Math.ceil(min / aspect)); }
+  if (ch < min) { ch = min; cw = Math.max(cw, Math.ceil(min * aspect)); }
+  return { cols: best.cols, cw, ch };
 }
 
 export interface Drag {
