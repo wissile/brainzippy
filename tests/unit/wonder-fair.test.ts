@@ -473,7 +473,12 @@ describe("Wonder Fair: diagnosed hints, ladder and voice", () => {
     expect(shouldExplain(a, [a.id], round.exercises, 0, innerGameKey)).toBe(true);
     expect(shouldExplain(b, [a.id, b.id], round.exercises, 1, innerGameKey)).toBe(true);
     expect(shouldExplain(a2, [a.id, b.id, a2.id], round.exercises, 2, innerGameKey)).toBe(false);
-    for (const ex of all.slice(0, 200)) expect(explainFor(ex)).toBe(`wf.help.${formOf(ex)}`);
+    for (const ex of all) expect(explainFor(ex)).toBe(formOf(ex) === "pitch" ? `wf.help.pitch.${pitchPropOf(ex)}` : `wf.help.${formOf(ex)}`);
+    // the pitch explanation names only the property on screen
+    for (const ex of byForm("pitch")) {
+      const others = (["size", "thick", "length", "tight"] as const).filter((p) => p !== pitchPropOf(ex)).map((p) => ({ size: "size", thick: "thick", length: "long", tight: "tight" })[p]);
+      for (const w of others) expect(text(explainFor(ex)).toLowerCase(), ex.id).not.toContain(w);
+    }
   });
 
   it("stepUpAfter 3: a first-try round meets at most two new stalls (each explained) and still reaches level + 3", () => {

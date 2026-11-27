@@ -99,7 +99,7 @@ export function FishingBoard({ st, alongIndex, busy }: BoardProps) {
                 data-value={o.id}
                 aria-pressed={on}
                 aria-disabled={!act2 || out || ok}
-                tabIndex={out ? -1 : 0}
+                tabIndex={out || ok ? -1 : 0}
                 aria-label={`${nameOf(o.art)}${on ? ", picked" : ""}${state}`}
                 onClick={() => toggle(o.id)}
               >

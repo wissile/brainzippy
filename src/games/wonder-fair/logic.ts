@@ -124,12 +124,13 @@ export const innerGameKey = (ex: Exercise): string => formOf(ex);
 
 const EXPLAIN: Record<Form, string> = {
   push: "wf.help.push", ramp: "wf.help.ramp", mass: "wf.help.mass", needs: "wf.help.needs",
-  vibrate: "wf.help.vibrate", source: "wf.help.source", pitch: "wf.help.pitch", chimes: "wf.help.chimes",
+  vibrate: "wf.help.vibrate", source: "wf.help.source", pitch: "wf.help.pitch.size", chimes: "wf.help.chimes",
   shadow: "wf.help.shadow", side: "wf.help.side", screens: "wf.help.screens",
   undo: "wf.help.undo", sort: "wf.help.sort", refreeze: "wf.help.refreeze",
   magnet: "wf.help.magnet", fishing: "wf.help.fishing", ticket: "wf.help.ticket",
 };
-export const explainFor = (ex: Exercise): string => EXPLAIN[formOf(ex)];
+/** Pitch is explained by the property in front of the child (size, thickness, length or tightness), not all four. */
+export const explainFor = (ex: Exercise): string => (formOf(ex) === "pitch" ? `wf.help.pitch.${pitchPropOf(ex)}` : EXPLAIN[formOf(ex)]);
 
 /** Idle help, per form: what to press (icon-only tools are named here). */
 export function idleFor(ex: Exercise): string | undefined {
