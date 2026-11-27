@@ -130,7 +130,7 @@ export function HatsBoard({ st, alongIndex, busy }: BoardProps) {
                 onClick={() => toggle(o.id)}
               >
                 <HatArt mat={m} soggy={wasTested && !WATERPROOF[m]} dry={wasTested && WATERPROOF[m]} />
-                {on && <span className="sl-tick" aria-hidden="true" />}
+                {on && !out && !ok && <span className="sl-tick" aria-hidden="true" />}
               </button>
             );
           })}

@@ -28,7 +28,7 @@ export const SL = {
 } as const;
 export const BOAT_FILL: Record<BoatColour, string> = { red: "#F2545B", blue: "#4D96FF", green: "#5BC46A", yellow: "#FFD43B" };
 export const boatColour = (i: number | undefined): BoatColour => BOAT_COLOURS[i ?? 0] ?? "red";
-const SIZE_SCALE = { small: 0.62, medium: 0.82, big: 1 } as const;
+const SIZE_SCALE = { small: 0.68, medium: 0.84, big: 1 } as const;
 
 // ---------------------------------------------------------------- the things we test (100 × 100 box)
 
@@ -161,8 +161,8 @@ export function FloatSinkPic({ kind }: { kind: "float" | "sink" }) {
         </>
       ) : (
         <>
-          <path d="M50 38 V52 M43 46 L50 54 L57 46" fill="none" stroke={INK} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="50" cy="66" r="13" fill={CREW.bobbo} stroke={INK} strokeWidth="5" />
+          <path d="M28 40 V60 M21 53 L28 61 L35 53" fill="none" stroke={INK} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="56" cy="68" r="13" fill={CREW.bobbo} stroke={INK} strokeWidth="5" />
           <path d="M14 82 H86" stroke={SL.waterDeep} strokeWidth="5" strokeLinecap="round" />
         </>
       )}
@@ -427,12 +427,12 @@ export function ParadeBoat({ hull, roof, sunk = false, soggy = false }: { hull: 
 export function FoggyGoggles() {
   return (
     <svg viewBox="0 0 120 60" className="sl-goggles" aria-hidden="true">
-      <path d="M4 30 H16 M104 30 H116" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+      <path d="M4 30 H16 M104 30 H116" stroke="#FF6B6B" strokeWidth="7" strokeLinecap="round" />
       {[34, 86].map((cx) => (
         <g key={cx}>
-          <circle cx={cx} cy="30" r="22" fill="#D9F2FF" stroke={INK} strokeWidth="6" />
-          <circle cx={cx - 6} cy="26" r="9" fill="#fff" opacity="0.9" className="sl-fog" />
-          <circle cx={cx + 7} cy="34" r="7" fill="#fff" opacity="0.8" className="sl-fog" />
+          <circle cx={cx} cy="30" r="22" fill="#9FD4F5" stroke="#FF6B6B" strokeWidth="7" />
+          <circle cx={cx - 6} cy="26" r="10" fill="#fff" opacity="0.95" className="sl-fog" />
+          <circle cx={cx + 7} cy="35" r="8" fill="#fff" opacity="0.85" className="sl-fog" />
         </g>
       ))}
       <path d="M56 30 H64" stroke={INK} strokeWidth="6" strokeLinecap="round" />

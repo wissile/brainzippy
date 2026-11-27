@@ -3,7 +3,7 @@ import { audio } from "../../audio/AudioEngine";
 import type { BoardProps } from "../../game/boards";
 import { IcePop, SunArt, UmbrellaArt } from "./art";
 import { meltOf, sunQ, type MeltStep } from "./generator";
-import { Pick, Surprise, useMissFocus } from "./parts";
+import { Pick, useMissFocus } from "./parts";
 import { focusSel, gridFor, modelSlice, rescueFocus, useAfterMiss, useCommon, usePublish, useReadyCue, useSize } from "./shared";
 
 /**
@@ -47,7 +47,6 @@ export function SunBoard({ st, act }: BoardProps) {
             </Pick>
           );
         })}
-        <Surprise st={st} />
       </div>
       <p className="sr-only">{ex.a11yDescription}</p>
       <p className="sr-only" aria-live="polite">{later ? "Time passes. The ice pop in the sun melted into a puddle. The one in the shade is still frozen." : ""}</p>
