@@ -309,6 +309,7 @@
   .cp-chip { font-size: 12px; }
   .cp-bin-btn { min-height: 44px; font-size: 13px; }
   .mode-stores .cp-model, .mode-stores .cp-tray-empty { display: none; }
+  .mode-stores .cp-layout { grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.55fr); } /* bins need the width; cards wrap */
 }
 
 /* ---------- story ---------- */
