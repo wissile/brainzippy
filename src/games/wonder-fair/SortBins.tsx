@@ -25,7 +25,7 @@ export function SortBoard({ st, alongIndex, busy }: BoardProps) {
   useEffect(() => () => window.clearTimeout(nextFocus.current), []);
   const [binsRef, binsBox] = useSize<HTMLDivElement>();
   const [poolRef, poolBox] = useSize<HTMLDivElement>();
-  const cardAspect = light ? 1.25 : 2;
+  const cardAspect = light ? 1.6 : 2; // wide enough for a one-line material label
   // boxes share the row: as wide as there is room for (capped), as tall as the zone (never under 64 px)
   const binW = Math.max(64, Math.min(light ? 230 : 280, Math.floor((binsBox.w - 12 - 10 * (targets.length - 1)) / targets.length)));
   const binGrid = { cols: targets.length, cw: binW, ch: Math.max(64, Math.min(200, Math.floor(binsBox.h - 10))) };
