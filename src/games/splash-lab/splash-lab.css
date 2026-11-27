@@ -33,8 +33,9 @@
   background: #fff; border: 4px solid var(--ink); box-shadow: 0 5px 0 rgba(43, 33, 64, 0.22);
   transition: transform var(--t-fast) var(--ease-bounce), filter var(--t-med);
 }
-.sl-item { animation: sl-pop-in var(--t-slow) var(--ease-bounce) both; touch-action: none; }
-.sl-item > svg { width: 84%; height: 84%; overflow: visible; }
+/* the pop-in lives on the picture, so the button's own hint animations (nudge, halo) never restart it or shrink the button */
+.sl-item { touch-action: none; }
+.sl-item > svg { width: 84%; height: 84%; overflow: visible; animation: sl-pop-in var(--t-slow) var(--ease-bounce) both; }
 .sl-pick:not([aria-disabled="true"]):active, .sl-item:not([aria-disabled="true"]):active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(43, 33, 64, 0.22); }
 .sl-item.lifted { transform: translateY(-8%) scale(1.06) rotate(-4deg); box-shadow: 0 0 0 5px #fff, 0 14px 16px rgba(43, 33, 64, 0.25); z-index: 2; }
 .sl-item.ghosted { opacity: 0.25; }
@@ -86,7 +87,12 @@
 .sl-drop svg { width: 100%; height: 100%; overflow: visible; display: block; }
 .sl-drop.is-hover { --y: max(0px, calc(33cqh - var(--tw))); }
 .sl-drop.is-hover svg { animation: sl-dangle 2.4s ease-in-out infinite; transform-origin: 50% 0; }
-.sl-drop.is-float { --y: calc(46.5cqh - 0.6 * var(--tw)); }
+/* --c: where the drawn thing's centre sits in its box (things are drawn at their size class, standing on the box floor) */
+.sl-drop.size-big { --c: 0.5; }
+.sl-drop.size-medium { --c: 0.57; }
+.sl-drop.size-small { --c: 0.65; }
+/* floating: the thing's centre just under the water line */
+.sl-drop.is-float { --y: calc(46.5cqh - (var(--c) - 0.06) * var(--tw)); }
 .sl-drop.is-float svg { animation: sl-bob 2.6s ease-in-out 900ms infinite; }
 .sl-drop.is-sink { --y: calc(96cqh - var(--tw)); transition-duration: 1500ms; transition-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
 .sl-splash { position: absolute; left: 50%; bottom: 0; width: 120%; aspect-ratio: 3; translate: -50% 30%; border-radius: 50%; border: 4px dotted #fff; opacity: 0; animation: sl-splash 700ms ease-out 250ms both; }

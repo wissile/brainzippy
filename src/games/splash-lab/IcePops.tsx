@@ -139,14 +139,14 @@ export function MeltBoard({ st, alongIndex, busy }: BoardProps) {
       </div>
       <div className="sl-bench sl-pool" ref={poolRef} data-sl-idle="">
         <div className="sl-grid" role="group" aria-label="Ice pop pictures" style={{ gridTemplateColumns: `repeat(${grid.cols}, ${grid.cell}px)` }}>
-          {pieces.map((pc, i) => {
+          {pieces.map((pc) => {
             if (shown.includes(pc.id)) return <span key={pc.id} className="sl-slot-ring" style={{ width: grid.cell, height: grid.cell }} aria-hidden="true" />;
             return (
               <button
                 key={pc.id}
                 type="button"
                 className={`sl-item sl-piece ${st.hintStage >= 1 && !model ? "is-back" : ""}`}
-                style={{ width: grid.cell, height: grid.cell, animationDelay: `${i * 80}ms` }}
+                style={{ width: grid.cell, height: grid.cell }}
                 data-testid="piece"
                 data-value={pc.id}
                 aria-disabled={!act2}

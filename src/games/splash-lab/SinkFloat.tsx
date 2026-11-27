@@ -208,7 +208,7 @@ export function TubsBoard({ st, alongIndex, busy }: BoardProps) {
       </div>
       <div className="sl-bench" ref={shelfRef}>
         <div className="sl-grid" role="group" aria-label="Things to sort" style={{ gridTemplateColumns: `repeat(${grid.cols}, ${grid.cell}px)` }}>
-          {items.map((it, i) => {
+          {items.map((it) => {
             if (shown[it.id] !== undefined) return <span key={it.id} className="sl-slot-ring" style={{ width: grid.cell, height: grid.cell }} aria-hidden="true" />;
             const back = st.hintStage >= 1 && st.check?.parts?.[it.id] === false;
             return (
@@ -216,7 +216,7 @@ export function TubsBoard({ st, alongIndex, busy }: BoardProps) {
                 key={it.id}
                 type="button"
                 className={`sl-item sl-toy ${selected === it.id ? "lifted" : ""} ${drag?.id === it.id ? "ghosted" : ""} ${back ? "is-back" : ""}`}
-                style={{ width: grid.cell, height: grid.cell, animationDelay: `${i * 90}ms` }}
+                style={{ width: grid.cell, height: grid.cell }}
                 data-testid="toy"
                 data-value={it.id}
                 {...(it.id === firstFree ? { "data-sl-idle": "" } : {})}
