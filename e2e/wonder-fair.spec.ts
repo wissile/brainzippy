@@ -244,7 +244,8 @@ test("a whole round from the tutorial (tap): pointing hand, the test runs, ticke
       await page.screenshot({ path: `${REVIEW}/story-${b}.png` });
     }
   }
-  await press(page, '[data-testid="story-skip"]').catch(() => undefined);
+  // the story may end by itself while we press Skip: a short timeout, never a hang on a detached button
+  await page.getByTestId("story-skip").click({ force: true, timeout: 3000 }).catch(() => undefined);
   await ready(page);
   const first = await current(page);
   expect(first.tutorial).toBe(true);
@@ -268,7 +269,7 @@ test("a whole round from the tutorial (tap): pointing hand, the test runs, ticke
       await page.screenshot({ path: `${REVIEW}/outro-${b}.png` });
     }
   }
-  await press(page, '[data-testid="outro-skip"]').catch(() => undefined);
+  await page.getByTestId("outro-skip").click({ force: true, timeout: 3000 }).catch(() => undefined);
   await expect(page.getByTestId("achievement")).toBeVisible({ timeout: 40_000 });
   await expect(page.getByRole("heading", { name: "Golden Ticket" })).toBeVisible();
   await expect(page.getByTestId("level-up")).toContainText("Level up");
