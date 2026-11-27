@@ -331,7 +331,8 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   await answering(page);
   await expect(page.locator(sel("cp-card", stores.answer.items[0]!.id))).toBeVisible();
   await missOnce(page, stores, 2);
-  await expect(page.getByTestId("model-steps")).toBeVisible({ timeout: 20_000 });
+  // on phones the sorted bins are the worked model (the step list is hidden there)
+  await expect(page.locator('[data-testid="model-steps"]:visible, .cp-chip.is-model:visible').first()).toBeVisible({ timeout: 20_000 });
   await answering(page);
   await shot("10-model-stores");
   await press(page, '[data-testid="done"]');

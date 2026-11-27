@@ -182,8 +182,9 @@
 /* short bins: name on the left, sorted moments on the right, so two moments still fit */
 @container cp-bin (max-height: 150px) {
   .cp-bin-in { flex-direction: row; align-items: flex-start; }
-  .cp-bin-btn { flex: 0 0 44%; line-height: 1.1; }
-  .cp-bin-list { flex: 1; min-width: 0; }
+  .cp-bin-btn { flex: 0 1 auto; max-width: 50%; line-height: 1.1; padding: 2px 5px; }
+  .cp-bin-btn .cp-bin-swatch { display: none; } /* the bin's top border keeps the store colour */
+  .cp-bin-list { flex: 1 1 0; min-width: 48px; }
 }
 .cp-bin-btn { min-height: 46px; display: flex; align-items: center; gap: 8px; padding: 2px 10px; border-radius: 10px; border: 2px solid var(--ink); background: #fff; font-weight: 900; text-align: left; font-size: 15px; }
 .cp-bin.is-ready .cp-bin-btn:not([aria-disabled="true"]) { box-shadow: 0 0 0 3px var(--amber); }
@@ -291,6 +292,7 @@
   .cp-ticks, .cp-tray.is-cards { gap: 4px; }
   .cp-tick-box { width: 22px; height: 22px; }
   .cp-ticks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mode-change .cp-layout { grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr); } /* the stall picture is decorative; the ticks need the width */
   .cp-tick { gap: 6px; }
   .cp-slot { min-height: 46px; }
   .cp-method, .cp-note { font-size: 13px; padding: 2px 8px; line-height: 1.2; }
