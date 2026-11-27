@@ -4,7 +4,7 @@ import type { BoardProps } from "../../game/boards";
 import { IcePop, SunArt, UmbrellaArt } from "./art";
 import { meltOf, sunQ, type MeltStep } from "./generator";
 import { Pick, useMissFocus } from "./parts";
-import { focusSel, gridFor, modelSlice, rescueFocus, useAfterMiss, useCommon, usePublish, useReadyCue, useSize } from "./shared";
+import { focusSoon, gridFor, modelSlice, rescueFocus, useAfterMiss, useCommon, usePublish, useReadyCue, useSize } from "./shared";
 
 /**
  * Sunny Ice Pops — two ice pops on a warm day.
@@ -100,10 +100,7 @@ export function MeltBoard({ st, alongIndex, busy }: BoardProps) {
     setOkSlots(ok);
     setPlaced((pl) => pl.map((v, i) => (ok.includes(i) ? v : null)));
     setHistory((h) => h.filter((s) => ok.includes(s)));
-    window.setTimeout(() => {
-      const a = document.activeElement;
-      if (!a || a === document.body || rootRef.current?.contains(a) || a.closest(".tray")) focusSel(rootRef.current, '[data-testid="piece"]:not([aria-disabled="true"])', '[data-testid="done"]');
-    }, 0);
+    focusSoon(() => rootRef.current, '[data-testid="piece"]', '[data-testid="done"]');
   });
   const complete = shown.every((v) => v !== null);
   usePublish(ex.id, model ? model : complete ? (placed as string[]) : null);

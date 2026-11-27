@@ -30,8 +30,11 @@ export function ParadeBoard({ st, act }: BoardProps) {
         {check && <span className="sl-raincloud is-stream" aria-hidden="true"><RainCloud raining={!!bt} /></span>}
         <span className="sl-stream-water" aria-hidden="true" />
         {bt && (
-          <span key={last} className={`sl-launched ${bt.hull === "stone" ? "is-sinking" : ""}`} aria-hidden="true" data-testid="launched" data-hull={bt.hull} data-roof={bt.roof}>
-            <ParadeBoat hull={bt.hull} roof={bt.roof} soggy={check && bt.roof === "paper"} sunk={bt.hull === "stone"} />
+          <span key={last} className="sl-launched" aria-hidden="true" data-testid="launched" data-hull={bt.hull} data-roof={bt.roof}>
+            {/* a stone raft sinks to rest on the stream bed, fully in view; a wooden one rides the water line */}
+            <span className={`sl-launched-y ${bt.hull === "stone" ? "is-sinking" : "is-floating"}`}>
+              <ParadeBoat hull={bt.hull} roof={bt.roof} soggy={check && bt.roof === "paper"} sunk={bt.hull === "stone"} />
+            </span>
           </span>
         )}
         <Surprise st={st} />

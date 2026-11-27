@@ -10,11 +10,11 @@ import type { Answer, AnswerValue, Exercise } from "../../src/engine/types";
 import { lintExercise, validateAnswer } from "../../src/engine/validation";
 import { labTutorial, splashLab } from "../../src/games/splash-lab/definition";
 import {
-  BAND, GAME_OF, HAT_NAME, MELT_STEPS, PUSHES, SL_LEVELS, SL_MAX_LEVEL, THINGS, THING_IDS, WATERPROOF, boatOf, flagAt, flagPushes, generateSplashLab,
+  BAND, TUTORIAL_THING, bandPlan, GAME_OF, HAT_NAME, MELT_STEPS, PUSHES, SL_LEVELS, SL_MAX_LEVEL, THINGS, THING_IDS, WATERPROOF, boatOf, flagAt, flagPushes, generateSplashLab,
   guessThing, hatOf, meltOf, modeOf, paradeForm, reachOf, spotQ, sunQ, thingOf, type InnerGame, type Mode, type Push,
 } from "../../src/games/splash-lab/generator";
 import {
-  alongStepsFor, diagnoseFlag, diagnoseHat, diagnoseMelt, diagnoseParade, explainFor, floatMiss, hintFor, idleFor, innerGameKey, missedThing, praiseFor,
+  THING_HINT, alongStepsFor, diagnoseFlag, diagnoseHat, diagnoseMelt, diagnoseParade, explainFor, floatMiss, hintFor, idleFor, innerGameKey, missedThing, praiseFor,
 } from "../../src/games/splash-lab/logic";
 import pack from "../../src/content/packs/splash-lab";
 
@@ -117,6 +117,24 @@ describe("Splash Lab: levels, generator and determinism", () => {
     expect(generateSplashLab(-3, createRng(1), 0).id).toMatch(/-l0n0$/);
   });
 
+  it("no thing is the subject twice in a band (guessed thing or spot target), and level 0 never re-tests the tutorial's block", () => {
+    for (const seed of SEEDS) for (let level = 0; level <= SL_MAX_LEVEL; level++) {
+      const band = generateBand(splashLab, level, seed, BAND);
+      const subjects = band.flatMap((ex) => {
+        if (modeOf(ex) === "guess") return [guessThing(ex)];
+        if (modeOf(ex) === "spot" && ex.answer.kind === "choice") return [thingOf(choiceOf(ex).options.find((o) => o.id === choiceOf(ex).correct)!.art)];
+        return [];
+      });
+      expect(new Set(subjects).size, `L${level} s${seed}: ${subjects.join(",")}`).toBe(subjects.length);
+      if (level === 0) expect(subjects, `L0 s${seed}`).not.toContain(TUTORIAL_THING);
+    }
+    // the plan never had to reuse a thing (its pools are big enough for every level's guess + spot count)
+    for (let level = 0; level <= SL_MAX_LEVEL; level++) {
+      const used = bandPlan(level, 12345).used;
+      expect(new Set(used).size).toBe(used.length);
+    }
+  });
+
   it("a played round mixes item kinds (≤ 4 of one kind), ends with the finale, and step-ups bring at most two new inner games, each explained", () => {
     for (const seed of SEEDS.slice(0, 20)) for (let level = 0; level <= SL_MAX_LEVEL; level++) {
       for (const firstTry of [true, false]) {
@@ -148,12 +166,15 @@ describe("Splash Lab: levels, generator and determinism", () => {
 
 describe("Splash Lab: content is right and unambiguous at every level", () => {
   it("Sink or Float: only solid things; floaters and sinkers are the classic clear-cut ones; big floaters and small sinkers exist", () => {
-    expect(THING_IDS.filter((t) => THINGS[t].floats).sort()).toEqual(["apple", "block", "cork", "feather", "leaf", "log"]);
+    expect(THING_IDS.filter((t) => THINGS[t].floats).sort()).toEqual(["apple", "block", "cork", "leaf", "log", "stick", "woodspoon"]);
     expect(THING_IDS.filter((t) => !THINGS[t].floats).sort()).toEqual(["key", "marble", "pebble", "rock", "spoon"]);
     expect(THING_IDS.some((t) => THINGS[t].floats && THINGS[t].size === "big")).toBe(true);
     expect(THING_IDS.filter((t) => !THINGS[t].floats && THINGS[t].size === "small").length).toBeGreaterThanOrEqual(3);
     // no hollow toys (rubber duck, ball, bottle) and nothing that floats only by surface tension (paper clip, coin)
-    for (const banned of ["duck", "ball", "bottle", "clip", "coin", "boat"]) expect(THING_IDS).not.toContain(banned);
+    // no feather either: it floats on trapped air and oils, and feeds "light things float"
+    for (const banned of ["duck", "ball", "bottle", "clip", "coin", "boat", "feather"]) expect(THING_IDS).not.toContain(banned);
+    // the same shape in two materials: the clearest "made of" contrast
+    expect(THINGS.woodspoon.floats && !THINGS.spoon.floats).toBe(true);
   });
 
   it("guess: the answer is what the thing does; about half float and half sink at every level", () => {
@@ -296,10 +317,15 @@ describe("Splash Lab: diagnosed hints, explanations and praise (text checked)", 
     for (const t of ["key", "pebble", "marble"] as const) expect(floatMiss(t)).toBe("smallSinks");
     for (const t of ["spoon", "rock", "block", "apple", "cork"] as const) expect(floatMiss(t)).toBe("made");
     expect(text(hintFor(missWith(guess("log"), "sink")))).toMatch(/^Big things can float too!/);
-    expect(text(hintFor(missWith(guess("key"), "float")))).toMatch(/^Small things can sink too! A key is metal/);
-    expect(text(hintFor(missWith(guess("spoon"), "float")))).toMatch(/metal\. Metal sinks/);
-    // never "light things float": the made-of simplification is used throughout
-    for (const t of THING_IDS) expect(text(`sl.hint.thing.${t}`).toLowerCase()).not.toMatch(/\blight\b|heavy/);
+    expect(text(hintFor(missWith(guess("key"), "float")))).toMatch(/^Small things can sink too! A metal key sinks/);
+    expect(text(hintFor(missWith(guess("spoon"), "float")))).toMatch(/A metal spoon sinks/);
+    expect(text(hintFor(missWith(guess("woodspoon"), "sink")))).toMatch(/A wooden spoon floats/);
+    // never "light things float", and no rule for every shape ("metal sinks"): each line names its own thing
+    for (const t of THING_IDS) {
+      const line = text(THING_HINT[t]);
+      expect(line.toLowerCase(), t).not.toMatch(/\blight\b|heavy|^metal sinks|\. metal sinks|\. stone sinks|\. glass sinks/);
+      expect(line, t).not.toMatch(/MISSING/);
+    }
   });
 
   it("spot and tubs: the hint is about the thing the child got wrong", () => {
@@ -312,7 +338,7 @@ describe("Splash Lab: diagnosed hints, explanations and praise (text checked)", 
     if (tubs.answer.kind !== "match") throw new Error("match");
     const [first, ...rest] = tubs.answer.items;
     const value = Object.fromEntries([[first!.id, tubs.answer.pairs[first!.id] === "float" ? "sink" : "float"], ...rest.map((it) => [it.id, (tubs.answer as { pairs: Record<string, string> }).pairs[it.id]!])]);
-    expect(hintFor(missWith(tubs, value))).toBe(`sl.hint.thing.${thingOf(first!.art)}`);
+    expect(hintFor(missWith(tubs, value))).toBe(THING_HINT[thingOf(first!.art)]);
   });
 
   it("Push the Boat: soft push → 'goes a little way'; flag: too soft / too hard, and the push the hint asks for is still available", () => {
@@ -350,7 +376,24 @@ describe("Splash Lab: diagnosed hints, explanations and praise (text checked)", 
     expect(diagnoseHat(two, [two.answer.correct[0]!])).toBe("more");
     expect(text(hintFor(missWith(two, [two.answer.correct[0]!])))).toMatch(/One more hat/);
     const soak = two.answer.options.find((o) => !WATERPROOF[hatOf(o.art)])!;
-    expect(hintFor(missWith(two, [...two.answer.correct, soak.id]))).toBe(`sl.hint.hat.${hatOf(soak.art)}`);
+    // every dry hat already picked, plus a soaker: after the miss only Ready is left to press (not "find a hat")
+    expect(hintFor(missWith(two, [...two.answer.correct, soak.id]))).toBe(`sl.hint.hats.ready-${hatOf(soak.art)}`);
+    expect(text(hintFor(missWith(two, [...two.answer.correct, soak.id])))).toMatch(/so it's out\. Now press Ready!$/);
+    // one dry hat and a soaker: one more dry hat to find
+    expect(text(hintFor(missWith(two, [two.answer.correct[0]!, soak.id])))).toBe("That hat got soggy. One more hat keeps the rain out!");
+    // only soakers: find a hat rain runs off
+    expect(hintFor(missWith(two, [soak.id]))).toBe(`sl.hint.hat.${hatOf(soak.art)}`);
+    expect(text(hintFor(missWith(two, [soak.id])))).not.toMatch(/press Ready/);
+    // and for every tap-all item the line fits the state: "press Ready" only when every dry hat is chosen
+    for (const ex of byMode("hats").slice(0, 200)) {
+      const a = setOf(ex);
+      const soaker = a.options.find((o) => !a.correct.includes(o.id))!.id;
+      for (const picked of [[...a.correct, soaker], [soaker], [a.correct[0]!, soaker]]) {
+        const all = a.correct.every((c) => picked.includes(c));
+        const line = text(hintFor(missWith(ex, picked)));
+        expect(/press Ready/.test(line), `${ex.id} ${picked.join(",")}: ${line}`).toBe(all);
+      }
+    }
   });
 
   it("Sunny Ice Pops: the question decides the hint (warm sun / cool shade); melt order: backwards, middle swapped, wrong start", () => {
@@ -407,8 +450,8 @@ describe("Splash Lab: diagnosed hints, explanations and praise (text checked)", 
     }
     for (const [id, line] of Object.entries(VOICE_LINES)) if (id.startsWith("sl.praise.")) expect(line.text.toLowerCase(), id).not.toMatch(/smart|clever|genius|brilliant|fast|quick|speedy/);
     // icon-only tools get a spoken cue: Undo (melt) is named in the explanation and the idle line
-    expect(text("sl.help.melt")).toMatch(/arrow button/);
-    expect(text("sl.idle.melt")).toMatch(/arrow button/);
+    expect(text("sl.help.meltUndo")).toMatch(/curly arrow takes one back/);
+    expect(text("sl.help.meltUndo")).toMatch(/Changed your mind\?/); // a "when", not an order: Undo is disabled at the start
   });
 
   it("worked examples: tubs post each thing, tap-all lights each dry hat, melt fills each space; one-pick kinds just glow", () => {
@@ -473,7 +516,8 @@ describe("Splash Lab: voice, captions and registry", () => {
       expect(renderLine(p.line, { ...p.vars }), ex.id).toBe(p.text);
       for (const [k, v] of Object.entries(p.vars ?? {})) expect(VOICE_LINES[p.line]!.vary?.[k], `${p.line} ${k}`).toContain(v);
     }
-    expect(voice.lines["sl.prompt.guess"]!.vary!.thing!.sort()).toEqual([...THING_IDS].sort());
+    expect(voice.lines["sl.prompt.guess"]!.vary!.thing!.sort()).toEqual(THING_IDS.filter((t) => t !== "spoon" && t !== "woodspoon").sort());
+    expect(voice.lines["sl.prompt.guess.spoon"]!.vary!.mat).toEqual(["metal", "wooden"]);
   });
 
   it("lines are short (≤ 14 words), all prefixed sl., and the shared engine ids map to world lines", () => {

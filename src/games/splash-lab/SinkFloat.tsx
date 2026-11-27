@@ -5,7 +5,7 @@ import { IconHand } from "../../ui/icons";
 import { FloatSinkPic, Tank, ThingArt } from "./art";
 import { THINGS, guessThing, spotQ, thingOf, type Thing } from "./generator";
 import { Pick, Surprise, useMissFocus, useTestedPicks } from "./parts";
-import { Ghost, focusSel, gridFor, modelSlice, useAfterMiss, useCommon, useDrag, usePublish, useReadyCue, useSize } from "./shared";
+import { Ghost, focusSel, focusSoon, gridFor, modelSlice, useAfterMiss, useCommon, useDrag, usePublish, useReadyCue, useSize } from "./shared";
 
 /**
  * Sink or Float — three item kinds around Dabble's test tank.
@@ -160,10 +160,7 @@ export function TubsBoard({ st, alongIndex, busy }: BoardProps) {
   useAfterMiss(st, (parts) => {
     setOkLocked(Object.keys(parts).filter((id) => parts[id]));
     setAssign((a) => Object.fromEntries(Object.entries(a).filter(([k]) => parts[k])));
-    window.setTimeout(() => {
-      const a = document.activeElement;
-      if (!a || a === document.body || rootRef.current?.contains(a) || a.closest(".tray")) focusSel(rootRef.current, '[data-testid="toy"]:not([aria-disabled="true"])', '[data-testid="done"]');
-    }, 0);
+    focusSoon(() => rootRef.current, '[data-testid="toy"]', '[data-testid="done"]');
   });
   const complete = items.every((it) => shown[it.id] !== undefined);
   usePublish(ex.id, model ? model : complete ? assign : null);
@@ -177,6 +174,9 @@ export function TubsBoard({ st, alongIndex, busy }: BoardProps) {
         {targets.map((t) => {
           const inside = items.filter((it) => shown[it.id] === t.id);
           const kind = t.id as "float" | "sink";
+          // a tub only takes a thing back if one in it is not already checked (✓ things stay put)
+          const canTakeBack = act2 && inside.some((it) => !okLocked.includes(it.id));
+          const live = act2 && (!!selected || canTakeBack);
           return (
             <button
               key={t.id}
@@ -186,8 +186,8 @@ export function TubsBoard({ st, alongIndex, busy }: BoardProps) {
               data-value={t.id}
               data-sl-drop={`tub:${t.id}`}
               aria-disabled={!act2}
-              tabIndex={selected || inside.length ? 0 : -1}
-              aria-label={`The ${kind} tub, ${inside.length ? `with ${inside.map((it) => nameOf(it.art)).join(", ")}` : "empty"}. ${selected ? "Press to put the thing here" : inside.length ? "Press to take the last one back" : ""}`}
+              tabIndex={live ? 0 : -1}
+              aria-label={`The ${kind} tub, ${inside.length ? `with ${inside.map((it) => `${nameOf(it.art)}${okLocked.includes(it.id) ? " (checked)" : ""}`).join(", ")}` : "empty"}.${selected && act2 ? " Press to put the thing here" : canTakeBack ? " Press to take the last one back" : ""}`}
               onClick={(e) => {
                 if (ignoreClick(e)) return;
                 if (selected) place(selected, t.id, e.detail === 0);

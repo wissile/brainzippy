@@ -11,7 +11,7 @@ import { createRng, type Rng } from "../../engine/rng";
  *   Lv  new ideas                               Sink or Float               Push the Boat       Rain Hat Shop        Sunny Ice Pops            Finale
  *   0   guess, spot (tutorial)                  guess · spot 2 "floats?"    —                   —                    —                         which boat floats (2)
  *   1   Push the Boat (race)                    same                        race: soft vs hard  —                    —                         floats (2)
- *   2   Rain Hat Shop; log, rock, feather       + big log, big rock         race                hat: 2 hats          —                         floats (2)
+ *   2   Rain Hat Shop; big log, big rock        + big log, big rock         race                hat: 2 hats          —                         floats (2)
  *   3   Ice Pops (melts first); 3 hats;         same                        race                hat: 3 hats          sun: melts first          floats AND dry (3)
  *       two-part finale
  *   4   tubs; flag (2 pushes); "which sinks?"   tubs 3 · spot sinks too     race · flag 2       hat 3                sun                       floats and dry (3)
@@ -50,14 +50,19 @@ export const GAME_OF: Record<Mode, InnerGame> = {
 // ---------------------------------------------------------------- the things we test
 
 export type Size = "small" | "medium" | "big";
-export type Material = "wood" | "apple" | "leaf" | "cork" | "feather" | "metal" | "stone" | "glass";
-/** Every thing is solid (nothing hollow, no air pockets that a child can't see) and behaves the same in any plain water. */
+export type Material = "wood" | "apple" | "leaf" | "cork" | "metal" | "stone" | "glass";
+/**
+ * Every thing is solid (nothing hollow, no air pockets that a child can't see) and behaves the same in any plain water.
+ * No feather (it floats on trapped air and oils, and feeds "light things float"); the wooden spoon next to the metal
+ * spoon shows the same shape in a different material, the clearest "made of" contrast.
+ */
 export const THINGS = {
   block: { floats: true, size: "medium", made: "wood", name: "wooden block" },
   apple: { floats: true, size: "medium", made: "apple", name: "apple" },
   leaf: { floats: true, size: "small", made: "leaf", name: "leaf" },
   cork: { floats: true, size: "small", made: "cork", name: "cork" },
-  feather: { floats: true, size: "small", made: "feather", name: "feather" },
+  woodspoon: { floats: true, size: "medium", made: "wood", name: "wooden spoon" },
+  stick: { floats: true, size: "small", made: "wood", name: "wooden stick" },
   log: { floats: true, size: "big", made: "wood", name: "big wooden log" },
   spoon: { floats: false, size: "medium", made: "metal", name: "metal spoon" },
   key: { floats: false, size: "small", made: "metal", name: "metal key" },
@@ -67,7 +72,9 @@ export const THINGS = {
 } as const satisfies Record<string, { floats: boolean; size: Size; made: Material; name: string }>;
 export type Thing = keyof typeof THINGS;
 export const THING_IDS = Object.keys(THINGS) as Thing[];
-const BASIC: readonly Thing[] = ["block", "apple", "leaf", "cork", "spoon", "key", "pebble", "marble"];
+const BASIC: readonly Thing[] = ["block", "apple", "leaf", "cork", "woodspoon", "stick", "spoon", "key", "pebble", "marble"];
+/** The tutorial's thing: kept out of level 0's band so the first round never tests it twice. */
+export const TUTORIAL_THING: Thing = "block";
 const ALL: readonly Thing[] = THING_IDS;
 
 export type Push = "soft" | "medium" | "hard";
@@ -138,21 +145,56 @@ export const meltOf = (art: string | undefined): MeltStep => {
   return MELT_STEPS.includes(s) ? s : "frozen";
 };
 
-/** A no-repeat pick: the band's own shuffle of `pool` (every index of one band sees the same order), else the rng. */
-function bandPick<T>(pool: readonly T[], rng: Rng, band: GeneratorBand | undefined, salt: number, k: number): T {
-  if (!band) return rng.pick(pool);
-  const order = createRng(band.seed + salt * 7919).shuffle([...pool]);
-  return order[k % order.length]!;
-}
 const floaters = (pool: readonly Thing[]) => pool.filter((t) => THINGS[t].floats);
 const sinkers = (pool: readonly Thing[]) => pool.filter((t) => !THINGS[t].floats);
+
+/**
+ * The band's subjects, decided up front from `band.seed` so one round never tests the same thing twice: for every guess
+ * and spot index, whether it is about floating or sinking and which thing is its subject (the guessed thing, or the
+ * spot target). Guesses alternate float / sink from a random start (about half each); things are drawn without
+ * replacement from shuffled floaters and sinkers (level 0 leaves out the tutorial's block). `used` lists every subject,
+ * so spot distractors can prefer things the round has not shown yet. Pure and cached per (level, band seed).
+ */
+export interface BandPlan { subject: Record<number, { thing: Thing; floats: boolean }>; used: readonly Thing[] }
+const planCache = new Map<string, BandPlan>();
+export function bandPlan(level: number, bandSeed: number): BandPlan {
+  const key = `${level}:${bandSeed}`;
+  const hit = planCache.get(key);
+  if (hit) return hit;
+  const p = SL_LEVELS[level]!;
+  const rng = createRng(bandSeed ^ 0x51a5);
+  const pool = level === 0 ? p.things.filter((t) => t !== TUTORIAL_THING) : p.things;
+  const fl = rng.shuffle(floaters(pool));
+  const sk = rng.shuffle(sinkers(pool));
+  const start = rng.int(0, 1);
+  const qStart = rng.int(0, 1);
+  const subject: BandPlan["subject"] = {};
+  let g = 0;
+  let sp = 0;
+  for (let i = 0; i < BAND - 1; i++) {
+    const kind = p.kinds[i % p.kinds.length]!;
+    let floats: boolean;
+    if (kind === "guess") floats = (g++ + start) % 2 === 0;
+    else if (kind === "spot") floats = !(p.spot.sinkToo && (sp++ + qStart) % 2 === 1);
+    else continue;
+    const from = floats ? fl : sk;
+    // never runs dry for the level table (unit-tested); a cycle keeps it safe for any future table
+    const thing = from.length ? from.shift()! : rng.pick(floats ? floaters(pool) : sinkers(pool));
+    subject[i] = { thing, floats };
+  }
+  const plan = { subject, used: Object.values(subject).map((s) => s.thing) };
+  if (planCache.size > 500) planCache.clear();
+  planCache.set(key, plan);
+  return plan;
+}
 
 // ---------------------------------------------------------------- Sink or Float: guess (one thing, float or sink?)
 
 export function guessExercise(level: number, rng: Rng, index: number, things: readonly Thing[], band?: GeneratorBand, forced?: Thing): Gen {
   // about half float, half sink: the answer button is never a fixed slot
-  const floats = forced ? THINGS[forced].floats : (index + rng.int(0, 1)) % 2 === 0;
-  const thing = forced ?? bandPick(floats ? floaters(things) : sinkers(things), rng, band, floats ? 1 : 2, index);
+  const planned = !forced && band ? bandPlan(level, band.seed).subject[index] : undefined;
+  const floats = forced ? THINGS[forced].floats : planned ? planned.floats : (index + rng.int(0, 1)) % 2 === 0;
+  const thing = forced ?? planned?.thing ?? rng.pick(floats ? floaters(things) : sinkers(things));
   const t = THINGS[thing];
   const b = base(rng);
   return {
@@ -163,7 +205,10 @@ export function guessExercise(level: number, rng: Rng, index: number, things: re
     answer: { kind: "choice", correct: floats ? "float" : "sink", options: [{ id: "float", text: "Floats" }, { id: "sink", text: "Sinks" }] },
     objectKind: thing,
     params: { mode: MODES.indexOf("guess"), th: THING_IDS.indexOf(thing) },
-    prompt: { line: "sl.prompt.guess", vars: { thing }, text: `Will the ${thing} float or sink?` },
+    // the two spoons are named by what they are made of (that IS the contrast); everything else by its short name
+    prompt: thing === "spoon" || thing === "woodspoon"
+      ? { line: "sl.prompt.guess.spoon", vars: { mat: thing === "spoon" ? "metal" : "wooden" }, text: `Will the ${thing === "spoon" ? "metal" : "wooden"} spoon float or sink?` }
+      : { line: "sl.prompt.guess", vars: { thing }, text: `Will the ${thing} float or sink?` },
     a11yDescription: `${/^[aeiou]/.test(t.name) ? "An" : "A"} ${t.name} hangs over Dabble's test tank of water. Guess: will it float on top, or sink to the bottom? Then it drops in and you see.`,
   };
 }
@@ -171,11 +216,16 @@ export function guessExercise(level: number, rng: Rng, index: number, things: re
 // ---------------------------------------------------------------- Sink or Float: spot (which one floats / sinks?)
 
 export function spotExercise(level: number, rng: Rng, index: number, spec: Level["spot"], things: readonly Thing[], band?: GeneratorBand): Gen {
-  const q: "float" | "sink" = spec.sinkToo && (index + rng.int(0, 1)) % 2 === 1 ? "sink" : "float";
+  const plan = band ? bandPlan(level, band.seed) : undefined;
+  const planned = plan?.subject[index];
+  const q: "float" | "sink" = planned ? (planned.floats ? "float" : "sink") : spec.sinkToo && (index + rng.int(0, 1)) % 2 === 1 ? "sink" : "float";
   const targetPool = q === "float" ? floaters(things) : sinkers(things);
   const otherPool = q === "float" ? sinkers(things) : floaters(things);
-  const target = bandPick(targetPool, rng, band, 3, index);
-  const others = rng.shuffle([...otherPool]).slice(0, spec.n - 1);
+  const target = planned?.thing ?? rng.pick(targetPool);
+  // distractors: things this round has not tested yet come first
+  const fresh = rng.shuffle(otherPool.filter((t) => !plan?.used.includes(t)));
+  const seen = rng.shuffle(otherPool.filter((t) => !!plan?.used.includes(t)));
+  const others = [...fresh, ...seen].slice(0, spec.n - 1);
   const picks = rng.shuffle([{ t: target, right: true }, ...others.map((t) => ({ t, right: false }))]);
   const options: AnswerOption[] = picks.map((p, i) => ({ id: `o${i + 1}`, art: thingArt(p.t) }));
   const correct = options[picks.findIndex((p) => p.right)]!.id;
@@ -269,7 +319,7 @@ export function flagExercise(level: number, rng: Rng, index: number, spec: Level
 // ---------------------------------------------------------------- Rain Hat Shop: hat (which hat keeps Bobbo dry?)
 
 const SOAKERS: readonly HatMat[] = ["paper", "wool", "straw"];
-export const HAT_NAME: Record<HatMat, string> = { plastic: "plastic rain hat", rubber: "rubber cap", paper: "paper hat", wool: "woolly hat", straw: "straw hat", sparkly: "shiny sparkly paper hat" };
+export const HAT_NAME: Record<HatMat, string> = { plastic: "yellow plastic hat", rubber: "rubber cap", paper: "paper hat", wool: "woolly hat", straw: "straw hat", sparkly: "shiny sparkly paper hat" };
 export function hatExercise(level: number, rng: Rng, index: number, spec: Level["hat"]): Gen {
   const dry: HatMat = rng.pick(["plastic", "rubber"] as const);
   // the shiny-paper trap (level 7): a shiny hat that still goes soggy is always one of the wrong hats
@@ -356,14 +406,15 @@ export function meltExercise(level: number, rng: Rng, index: number): Gen {
     answer: { kind: "sequence", order, pieces },
     objectKind: "pop",
     params: { mode: MODES.indexOf("melt"), fl: flavour },
-    prompt: { line: "sl.prompt.melt", text: "What happens to the ice pop in the sun? Put the pictures in order!" },
+    prompt: { line: "sl.prompt.meltOrder", text: "What happens in the sun? Put the pictures in order!" },
     a11yDescription: `Three pictures of one ice pop in the sun, mixed up: ${perm.map((s) => (s === 0 ? "frozen hard" : s === 1 ? "dripping" : "a puddle with a stick")).join(", ")}. Put them in order: first, next, last. Then press Ready.`,
   };
 }
 
 // ---------------------------------------------------------------- Parade Check (finale)
 
-export const BOAT_NAME = (hull: Hull, roof: Roof) => `${hull === "wood" ? "Wooden" : "Stone"} boat${roof === "none" ? "" : ` with a ${roof} roof`}`;
+/** Parade rafts are flat, solid slabs (no hollow hull): a wooden raft or a stone raft, so only the material differs. */
+export const BOAT_NAME = (hull: Hull, roof: Roof) => `${hull === "wood" ? "Wooden" : "Stone"} raft${roof === "none" ? "" : ` with a ${roof} roof`}`;
 export function paradeExercise(level: number, rng: Rng, index: number, spec: Level["parade"]): Gen {
   const boats: { hull: Hull; roof: Roof }[] =
     spec.form === "float"
@@ -377,13 +428,13 @@ export function paradeExercise(level: number, rng: Rng, index: number, spec: Lev
     ...b,
     id: `sl-parade-${spec.form}-${spec.n}-l${level}n${index}`,
     skillId: spec.form === "float" ? SKILL.float : SKILL.props,
-    objective: spec.form === "float" ? "Use what a boat is made of to choose one that floats" : "Check two things at once: a boat that floats and a roof that keeps rain out",
+    objective: spec.form === "float" ? "Use what a raft is made of to choose one that floats" : "Check two things at once: a raft that floats and a roof that keeps rain out",
     answer: { kind: "choice", correct, options },
-    objectKind: "boat",
+    objectKind: "raft",
     closer: true,
     params: { mode: MODES.indexOf("parade"), form: spec.form === "float" ? 0 : 1, n: spec.n },
-    prompt: spec.form === "float" ? { line: "sl.prompt.parade.float", text: "Parade check! Which boat floats?" } : { line: "sl.prompt.parade.check", text: "Parade check! Which boat floats and keeps Bobbo dry?" },
-    a11yDescription: `Puddle Parade check. ${shuffled.length} boats wait on the bank: ${shuffled.map((bt) => BOAT_NAME(bt.hull, bt.roof).toLowerCase()).join("; ")}. ${spec.form === "float" ? "Choose the boat that floats." : "It is raining. Choose the boat that floats and keeps Bobbo dry."}`,
+    prompt: spec.form === "float" ? { line: "sl.prompt.raft.float", text: "Parade check! Which raft floats?" } : { line: "sl.prompt.raft.check", text: "Parade check! Which raft floats and keeps Bobbo dry?" },
+    a11yDescription: `Puddle Parade check. ${shuffled.length} flat rafts wait on the bank: ${shuffled.map((bt) => BOAT_NAME(bt.hull, bt.roof).toLowerCase()).join("; ")}. ${spec.form === "float" ? "Choose the raft that floats." : "It is raining. Choose the raft that floats and keeps Bobbo dry."}`,
   };
 }
 

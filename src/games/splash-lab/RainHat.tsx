@@ -5,7 +5,7 @@ import type { BoardProps } from "../../game/boards";
 import { HatArt, RainCloud } from "./art";
 import { HAT_NAME, WATERPROOF, hatOf, type HatMat } from "./generator";
 import { Pick, Surprise, useMissFocus, useTestedPicks } from "./parts";
-import { focusSel, gridFor, useAfterMiss, useCommon, usePublish, useReadyCue, useSize } from "./shared";
+import { focusSoon, gridFor, useAfterMiss, useCommon, usePublish, useReadyCue, useSize } from "./shared";
 
 /**
  * Rain Hat Shop — Bobbo needs a hat for the Puddle Parade, and a little rain cloud is the test.
@@ -88,10 +88,7 @@ export function HatsBoard({ st, alongIndex, busy }: BoardProps) {
     const ok = Object.keys(parts).filter((id) => parts[id]);
     setOkLocked(ok);
     setSel(ok);
-    window.setTimeout(() => {
-      const a = document.activeElement;
-      if (!a || a === document.body || rootRef.current?.contains(a) || a.closest(".tray")) focusSel(rootRef.current, '[data-testid="choice"]:not([aria-disabled="true"]):not(.is-ok)', '[data-testid="done"]');
-    }, 0);
+    focusSoon(() => rootRef.current, '[data-testid="choice"]:not(.is-ok)', '[data-testid="done"]');
   });
   usePublish(ex.id, model ? model : sel.length ? sel : null);
   useReadyCue(sel.length > 0 && !model && canAct, speaking);

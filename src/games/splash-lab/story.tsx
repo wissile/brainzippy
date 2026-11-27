@@ -78,7 +78,7 @@ export const labIntro: StoryBeat[] = [
 
 export const labOutro: StoryBeat[] = [
   {
-    line: "sl.story.end1",
+    line: "sl.story.end1b",
     camera: "wide",
     sfx: "complete",
     scene: () =>

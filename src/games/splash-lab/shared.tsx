@@ -149,16 +149,37 @@ export const Ghost = ({ drag, children, size }: { drag: Drag | null; children: R
       )
     : null;
 
-/** Focus the first element matching any of the selectors (in order); returns whether one was found. */
+/** Focus the first enabled element (not aria-disabled) matching any of the selectors, in order; returns whether one was found. */
 export function focusSel(root: HTMLElement | null, ...sels: string[]): boolean {
   for (const sel of sels) {
-    const el = (root?.querySelector(sel) ?? document.querySelector(sel)) as HTMLElement | null;
+    const all = [...Array.from(root?.querySelectorAll<HTMLElement>(sel) ?? []), ...Array.from(document.querySelectorAll<HTMLElement>(sel))];
+    const el = all.find((e) => e.getAttribute("aria-disabled") !== "true");
     if (el) {
       el.focus({ preventScroll: true });
       return true;
     }
   }
   return false;
+}
+
+/**
+ * Keyboard flow after a miss: once the board has re-rendered (things back on the bench, Ready enabled), move focus to
+ * the first enabled match. Retries for a few frames, because the board's state and the tray's Ready update in
+ * different renders. Only acts if focus was inside the board / tray (or lost), so mouse and touch users are unaffected.
+ */
+export function focusSoon(root: () => HTMLElement | null, ...sels: string[]) {
+  const a = document.activeElement as HTMLElement | null;
+  const inside = !a || a === document.body || !!root()?.contains(a) || !!a.closest(".tray");
+  if (!inside) return;
+  let tries = 0;
+  const step = () => {
+    const now = document.activeElement as HTMLElement | null;
+    const stuck = !now || now === document.body || !now.isConnected || now.getAttribute("aria-disabled") === "true" || now.tabIndex < 0;
+    if (!stuck) return;
+    if (focusSel(root(), ...sels) || ++tries > 30) return;
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 /** Keyboard flow after the pressed control disappears: move focus on, but only if focus was really lost. */

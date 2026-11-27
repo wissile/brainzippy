@@ -13,9 +13,9 @@ import { useCommon } from "./shared";
  *        flag moves, so the right button does too). The boat goes as far as the push sends it: short of the flag, past
  *        it, or right to it, and it stays where it stopped while the hint plays.
  */
-const RACE_START = 30; // boat centre at the start (% of the lane), behind its push arrow
+const RACE_START = 34; // boat centre at the start (% of the lane), behind its push arrow
 const FLAG_START = 12;
-const RACE_REACH: Record<"soft" | "hard", number> = { soft: 56, hard: 86 };
+const RACE_REACH: Record<"soft" | "hard", number> = { soft: 60, hard: 87 };
 const PUSH_WORD: Record<Push, string> = { soft: "Soft", medium: "Middle", hard: "Hard" };
 
 function Lane({ x, x0, colour, push, trail, flag, moving, still }: { x: number; x0: number; colour: ReturnType<typeof boatColour>; push?: Push; trail: boolean; flag?: number; moving: boolean; still: boolean }) {
@@ -24,7 +24,8 @@ function Lane({ x, x0, colour, push, trail, flag, moving, still }: { x: number; 
       <span className="sl-lane-ripples" />
       {flag !== undefined && <span className="sl-flag-at" style={{ "--x": flag } as React.CSSProperties}><FlagArt /></span>}
       {trail && <span className="sl-trail" style={{ "--x0": x0, "--x": x } as React.CSSProperties} />}
-      {push && !trail && <span className="sl-arrow-at"><PushArrow push={push} /></span>}
+      {/* the push arrow stays at the start line after the race (faded), so the cause stays next to the result */}
+      {push && <span className={`sl-arrow-at ${trail ? "is-done" : ""}`}><PushArrow push={push} /></span>}
       <span className="sl-boat-at" style={{ "--x": x } as React.CSSProperties} data-testid="boat" data-x={Math.round(x)}><ToyBoat colour={colour} /></span>
     </span>
   );

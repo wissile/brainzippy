@@ -68,12 +68,23 @@ function ThingShape({ thing }: { thing: Thing }) {
           {[[42, 44], [56, 52], [46, 66], [58, 72], [40, 58]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.6" fill="#A9692F" />)}
         </g>
       );
-    case "feather":
+    case "woodspoon":
+      // the same spoon shape as the metal one, carved from wood
       return (
-        <g>
-          <path d="M80 12 C52 16 26 40 22 74 C40 76 70 58 80 12 Z" fill="#F3F7FF" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-          <path d="M80 12 Q50 46 14 90" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" />
-          <path d="M62 30 L44 30 M56 44 L36 46 M48 58 L30 62 M68 28 L66 44 M60 46 L58 58" stroke="#8FB7E8" strokeWidth="3" strokeLinecap="round" />
+        <g transform="rotate(-35 50 50)">
+          <rect x="45" y="44" width="10" height="50" rx="5" fill={SL.wood} stroke={INK} strokeWidth="5" />
+          <ellipse cx="50" cy="28" rx="18" ry="24" fill={SL.wood} stroke={INK} strokeWidth="5" />
+          <ellipse cx="50" cy="28" rx="10" ry="15" fill={SL.woodDeep} opacity="0.4" />
+          <path d="M48 52 V88 M44 10 Q50 20 46 34" fill="none" stroke={SL.woodDeep} strokeWidth="2.5" strokeLinecap="round" />
+        </g>
+      );
+    case "stick":
+      return (
+        <g transform="rotate(-20 50 50)">
+          <path d="M8 56 Q50 46 92 50 L92 60 Q50 56 8 66 Z" fill="#B87A45" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+          <path d="M56 50 Q62 36 70 30" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+          <path d="M70 30 Q80 22 88 28 Q80 36 70 30 Z" fill="#5BC46A" stroke={INK} strokeWidth="3" />
+          <path d="M20 58 H44 M60 54 H80" stroke="#8A5530" strokeWidth="2.5" strokeLinecap="round" />
         </g>
       );
     case "log":
@@ -202,7 +213,7 @@ export function ToyBoat({ colour = "red" }: { colour?: BoatColour }) {
 /** A push, as an arrow: soft = short and thin, middle, hard = long and thick, with 1, 2 or 3 chevrons. */
 export function PushArrow({ push }: { push: Push }) {
   const k = push === "soft" ? 1 : push === "medium" ? 2 : 3;
-  const len = 36 + k * 18;
+  const len = 30 + k * 16; // the hard push's tip stays inside the 110-wide box
   const th = 8 + k * 4;
   const y = 30;
   return (
@@ -378,44 +389,54 @@ export function UmbrellaArt() {
   );
 }
 
-// ---------------------------------------------------------------- Parade Check boats
+// ---------------------------------------------------------------- Parade Check rafts
 
-/** A parade boat: a solid wooden or stone hull, and (in the two-part check) a plastic or a paper roof. */
+/**
+ * A parade raft: a flat, solid slab (no hollow hull, so floating depends only on what it is made of) of lashed wooden
+ * logs or of solid stone, with a mast and flag or (in the two-part check) a plastic or a paper roof over Bobbo's seat.
+ */
 export function ParadeBoat({ hull, roof, sunk = false, soggy = false }: { hull: Hull; roof: Roof; sunk?: boolean; soggy?: boolean }) {
-  const hullFill = hull === "wood" ? SL.wood : SL.stone;
-  const hullDeep = hull === "wood" ? SL.woodDeep : SL.stoneDeep;
   return (
     <svg viewBox="0 0 140 110" className={`sl-pboat hull-${hull} roof-${roof} ${sunk ? "is-sunk" : ""} ${soggy ? "is-soggy" : ""}`} aria-hidden="true" data-hull={hull} data-roof={roof}>
       <g className="sl-pboat-body">
         {roof === "none" && (
           <g>
-            <path d="M70 18 V70" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+            <path d="M70 18 V76" stroke={INK} strokeWidth="5" strokeLinecap="round" />
             <path d="M73 20 L104 36 L73 50 Z" fill="#F2545B" stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
           </g>
         )}
         {roof !== "none" && (
           <g transform={soggy ? "translate(0 6) skewX(-6)" : undefined}>
-            <path d="M34 72 V44 M106 72 V44" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+            <path d="M34 78 V46 M106 78 V46" stroke={INK} strokeWidth="5" strokeLinecap="round" />
             {roof === "plastic" ? (
               <g>
-                <path d="M22 46 Q70 4 118 46 Z" fill="#4D96FF" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-                <path d="M44 36 Q56 22 72 20" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+                <path d="M22 48 Q70 6 118 48 Z" fill="#4D96FF" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+                <path d="M44 38 Q56 24 72 22" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
               </g>
             ) : (
               <g>
-                <path d="M22 46 L70 14 L118 46 Z" fill="#FFF6DE" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-                <path d="M54 34 H86 M48 40 H92 M62 28 H78" stroke="#B9AE93" strokeWidth="3" strokeLinecap="round" />
-                {soggy && <path d="M50 30 Q60 26 66 36 Q56 40 50 30 Z M78 34 Q88 32 90 42 Q82 44 78 34 Z" fill="#1E3A6E" opacity="0.28" />}
+                <path d="M22 48 L70 16 L118 48 Z" fill="#FFF6DE" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+                <path d="M54 36 H86 M48 42 H92 M62 30 H78" stroke="#B9AE93" strokeWidth="3" strokeLinecap="round" />
+                {soggy && <path d="M50 32 Q60 28 66 38 Q56 42 50 32 Z M78 36 Q88 34 90 44 Q82 46 78 36 Z" fill="#1E3A6E" opacity="0.28" />}
               </g>
             )}
-            {soggy && [40, 64, 92].map((x, i) => <path key={i} className="sl-drip" style={{ animationDelay: `${i * 0.3}s` }} d={`M${x} 52 q-4 7 0 10 q4 -3 0 -10 Z`} fill={SL.rain} stroke={INK} strokeWidth="1.5" />)}
+            {soggy && [40, 64, 92].map((x, i) => <path key={i} className="sl-drip" style={{ animationDelay: `${i * 0.3}s` }} d={`M${x} 54 q-4 7 0 10 q4 -3 0 -10 Z`} fill={SL.rain} stroke={INK} strokeWidth="1.5" />)}
           </g>
         )}
-        <path d="M6 70 H134 L116 100 H24 Z" fill={hullFill} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
         {hull === "wood" ? (
-          <path d="M18 80 Q50 76 80 82 Q104 86 124 80 M28 90 Q60 86 110 92" fill="none" stroke={hullDeep} strokeWidth="3" strokeLinecap="round" />
+          <g>
+            {/* three solid logs side by side, tied with rope */}
+            {[78, 88, 98].map((y) => <rect key={y} x="8" y={y - 5} width="124" height="10" rx="5" fill={SL.wood} stroke={INK} strokeWidth="4" />)}
+            {[8, 132].map((x) => <ellipse key={x} cx={x} cy="88" rx="5" ry="15" fill="#F0C98F" stroke={INK} strokeWidth="4" />)}
+            {[34, 106].map((x) => <path key={x} d={`M${x} 72 V104`} stroke="#C98E52" strokeWidth="5" strokeLinecap="round" />)}
+          </g>
         ) : (
-          [[30, 82], [52, 90], [74, 80], [96, 90], [112, 80], [42, 80]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3.4" fill={hullDeep} />)
+          <g>
+            {/* one solid slab of stone, cracked like a rock */}
+            <path d="M6 76 L20 72 H122 L134 78 L130 102 H12 Z" fill={SL.stone} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+            <path d="M40 72 L48 86 L38 102 M48 86 L76 84 L84 72 M76 84 L96 102 M108 72 L114 88 L130 92" fill="none" stroke={SL.stoneDeep} strokeWidth="3" strokeLinejoin="round" />
+            {[[24, 88], [62, 94], [100, 82], [120, 96]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.8" fill={SL.stoneDeep} />)}
+          </g>
         )}
       </g>
     </svg>
@@ -521,6 +542,8 @@ export function LabIcon({ kind }: { kind: string }) {
   switch (kind) {
     case "boat":
       return <ToyBoat colour="red" />;
+    case "raft":
+      return <ParadeBoat hull="wood" roof="none" />;
     case "flag":
       return <FlagArt />;
     case "cloud":

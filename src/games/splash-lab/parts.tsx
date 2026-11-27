@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { BoardProps } from "../../game/boards";
 import { FoggyGoggles } from "./art";
-import { focusSel, useAfterMiss, useCommon } from "./shared";
+import { focusSoon, useAfterMiss, useCommon } from "./shared";
 
 /**
  * Building blocks shared by the Splash Lab boards: the answer button for one-pick items (with every hint state in its
@@ -60,15 +60,7 @@ export function Surprise({ st }: { st: BoardProps["st"] }) {
  */
 export function useMissFocus(st: BoardProps["st"], ...fallback: string[]) {
   const root = useRef<HTMLDivElement>(null);
-  useAfterMiss(st, () => {
-    window.setTimeout(() => {
-      const a = document.activeElement as HTMLElement | null;
-      const inside = !!a && (a === document.body || !!root.current?.contains(a) || !!a.closest(".tray"));
-      if (!inside) return;
-      if (a && a !== document.body && a.getAttribute("aria-disabled") !== "true" && a.isConnected) return;
-      focusSel(root.current, '[data-testid="choice"].is-model', '[data-testid="choice"]:not([aria-disabled="true"])', ...fallback);
-    }, 0);
-  });
+  useAfterMiss(st, () => focusSoon(() => root.current, '[data-testid="choice"].is-model', '[data-testid="choice"]', ...fallback));
   return root;
 }
 
