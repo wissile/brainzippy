@@ -197,14 +197,14 @@ export function BarsArt({ code, max = 240 }: { code: string; max?: number }) {
   const cols = [CP.gpe, CP.ke, CP.thermal];
   const labels = ["GPE", "KE", "Heat"];
   return (
-    <svg viewBox="0 0 120 80" className="cp-bars" aria-hidden="true">
-      <path d="M8 66 H114" stroke={INK} strokeWidth="2.5" />
+    <svg viewBox="0 0 124 84" className="cp-bars" aria-hidden="true">
+      <path d="M6 64 H118" stroke={INK} strokeWidth="2.5" />
       {b.map((v, i) => {
         const h = (v / max) * 54;
         return (
           <g key={i}>
-            {v > 0 && <rect x={14 + i * 34} y={66 - h} width="24" height={h} fill={cols[i]} stroke={INK} strokeWidth="2" />}
-            <text x={26 + i * 34} y="78" textAnchor="middle" className="cp-bars-label">{labels[i]}</text>
+            {v > 0 && <rect x={12 + i * 38} y={64 - h} width="26" height={h} fill={cols[i]} stroke={INK} strokeWidth="2" />}
+            <text x={25 + i * 38} y="80" textAnchor="middle" className="cp-bars-label">{labels[i]}</text>
           </g>
         );
       })}

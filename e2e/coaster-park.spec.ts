@@ -453,3 +453,70 @@ for (const vp of VIEWPORTS) {
     }
   });
 }
+
+/** Diagram text: rendered size, and labels neither overlap nor run past the picture. */
+const diagramAudit = (page: Page) =>
+  page.evaluate(() => {
+    const out = { minPx: 99, minText: "", clashes: [] as string[] };
+    for (const svg of Array.from(document.querySelectorAll<SVGSVGElement>('[data-testid="cp-board"] svg.cp-diagram'))) {
+      const sr = svg.getBoundingClientRect();
+      const k = sr.width / svg.viewBox.baseVal.width;
+      const ts = Array.from(svg.querySelectorAll<SVGTextElement>("text")).filter((t) => t.textContent?.trim()).map((t) => ({ t: t.textContent!.trim(), r: t.getBoundingClientRect(), px: parseFloat(getComputedStyle(t).fontSize) * k }));
+      for (const a of ts) {
+        if (a.px < out.minPx) { out.minPx = a.px; out.minText = a.t; }
+        if (a.r.left < sr.left - 1 || a.r.right > sr.right + 1 || a.r.top < sr.top - 1 || a.r.bottom > sr.bottom + 1) out.clashes.push(`"${a.t}" runs past the diagram edge`);
+      }
+      for (let i = 0; i < ts.length; i++)
+        for (let j = i + 1; j < ts.length; j++) {
+          const a = ts[i]!.r, b = ts[j]!.r;
+          const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (ox > 3 && oy > 3) out.clashes.push(`"${ts[i]!.t}" overlaps "${ts[j]!.t}"`);
+        }
+    }
+    return out;
+  });
+
+for (const vp of [VIEWPORTS[0]!, VIEWPORTS[2]!]) {
+  test(`QA ${vp.name}: diagram text ≥ 10 px and labels never overlap or leave the picture (start and model)`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "viewport set explicitly");
+    test.setTimeout(900_000);
+    await page.setViewportSize(vp);
+    for (const c of SWEEP) {
+      const ex = await startAt(page, c.level, c.mode, c.want);
+      await page.waitForTimeout(500);
+      const a = await diagramAudit(page);
+      expect.soft(a.minPx, `${vp.name} ${c.mode} start: smallest text "${a.minText}"`).toBeGreaterThanOrEqual(10);
+      expect.soft(a.clashes, `${vp.name} ${c.mode} start`).toEqual([]);
+      await missOnce(page, ex, 1);
+      await answering(page);
+      await missOnce(page, ex, 2);
+      await expect(page.locator('[data-testid="model-steps"]:visible, .is-model:visible').first()).toBeVisible({ timeout: 20_000 });
+      await answering(page);
+      await page.waitForTimeout(1100);
+      const b = await diagramAudit(page);
+      expect.soft(b.minPx, `${vp.name} ${c.mode} model: smallest text "${b.minText}"`).toBeGreaterThanOrEqual(10);
+      expect.soft(b.clashes, `${vp.name} ${c.mode} model`).toEqual([]);
+    }
+  });
+}
+
+test("QA reduced motion: no infinite animation on the board or the model pulse", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one project");
+  test.setTimeout(240_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const loops = () => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && (a.effect?.getComputedTiming().iterations ?? 1) === Infinity).map((a) => {
+    const t = (a.effect as KeyframeEffect | null)?.target as Element | null;
+    return `${(a as CSSAnimation).animationName ?? "anim"} on ${t ? `${t.tagName.toLowerCase()}.${String(t.getAttribute("class") ?? "").split(" ")[0]}` : "?"}`;
+  }));
+  const found: string[] = [];
+  for (const [level, mode] of [[2, "push"], [8, "order"]] as const) {
+    const ex = await startAt(page, level, mode);
+    await missOnce(page, ex, 1);
+    await answering(page);
+    await missOnce(page, ex, 2);
+    await answering(page);
+    await page.waitForTimeout(600);
+    found.push(...(await loops()).map((s) => `${mode} model: ${s}`));
+  }
+  expect(found.filter((s) => /cp-|board|stage/.test(s))).toEqual([]);
+});

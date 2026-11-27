@@ -210,17 +210,17 @@ export const STORE_TEXT: Record<Store, string> = {
 };
 export const STORE_SHORT: Record<Store, string> = { gpe: "Height (GPE)", ke: "Movement (KE)", thermal: "Thermal", elastic: "Elastic" };
 /** Ride moments and the store holding most of the energy at that moment. */
-export const MOMENTS: readonly { id: string; text: string; store: Store }[] = [
-  { id: "lift", text: "A car held still at the top of the lift hill", store: "gpe" },
-  { id: "tower", text: "The drop-tower seats locked at the top", store: "gpe" },
-  { id: "tank", text: "Water pumped up into the log flume's top tank", store: "gpe" },
-  { id: "dip", text: "A car racing through the lowest dip", store: "ke" },
-  { id: "bumper", text: "A bumper car zooming across the rink", store: "ke" },
-  { id: "wheel", text: "The big wheel turning at full speed", store: "ke" },
-  { id: "fins", text: "Brake fins, warm after stopping a car", store: "thermal" },
-  { id: "bearing", text: "Wheel bearings, warm after a day of rides", store: "thermal" },
-  { id: "spring", text: "The launch spring squashed, ready to fire", store: "elastic" },
-  { id: "bungee", text: "The slingshot ride's bungee cords stretched tight", store: "elastic" },
+export const MOMENTS: readonly { id: string; text: string; short: string; store: Store }[] = [
+  { id: "lift", short: "Car at the top", text: "A car held still at the top of the lift hill", store: "gpe" },
+  { id: "tower", short: "Drop-tower seats", text: "The drop-tower seats locked at the top", store: "gpe" },
+  { id: "tank", short: "Flume top tank", text: "Water pumped up into the log flume's top tank", store: "gpe" },
+  { id: "dip", short: "Car in the dip", text: "A car racing through the lowest dip", store: "ke" },
+  { id: "bumper", short: "Zooming bumper car", text: "A bumper car zooming across the rink", store: "ke" },
+  { id: "wheel", short: "Turning big wheel", text: "The big wheel turning at full speed", store: "ke" },
+  { id: "fins", short: "Warm brake fins", text: "Brake fins, warm after stopping a car", store: "thermal" },
+  { id: "bearing", short: "Warm wheel bearings", text: "Wheel bearings, warm after a day of rides", store: "thermal" },
+  { id: "spring", short: "Squashed spring", text: "The launch spring squashed, ready to fire", store: "elastic" },
+  { id: "bungee", short: "Stretched bungees", text: "The slingshot ride's bungee cords stretched tight", store: "elastic" },
 ];
 export const momentById = (id: string) => MOMENTS.find((x) => x.id === id);
 

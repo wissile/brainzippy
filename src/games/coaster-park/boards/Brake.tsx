@@ -5,7 +5,7 @@ import type { BoardProps } from "../../../game/boards";
 import type { ExerciseState } from "../../../engine/session";
 import { BarsArt, CP, CoasterCar, STORE_COLOUR } from "../art";
 import { BARS_SCENES, barsFor } from "../generator";
-import { STORE_SHORT, STORE_TEXT, type Store, afterLoss, barsText, fmtNum, modeOf, p } from "../logic";
+import { STORE_SHORT, STORE_TEXT, type Store, afterLoss, barsText, fmtNum, modeOf, momentById, p } from "../logic";
 import { CheckButton, DataCard, Direction, Keypad, Method, ModelSteps, Options, Stage, flags, focusSoon, useDrag, useKeyboardFlag, useSubmit } from "./shared";
 
 /**
@@ -60,11 +60,12 @@ function BrakeScene({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
   const total = isLoss ? p(ex, "e") : p(ex, "total");
   const part1 = isLoss ? (p(ex, "e") * p(ex, "loss")) / 100 : p(ex, "ask") ? p(ex, "total") - p(ex, "known") : p(ex, "known"); // heat / thermal
   const part2 = total - part1; // left / sound and air
-  const k = 150 / total;
-  const n1 = isLoss ? "heat" : "brake fins (thermal)";
-  const n2 = isLoss ? "left: GPE + KE" : "sound and air";
+  const BAR = 320;
+  const w1 = (part1 / total) * BAR, w2 = BAR - w1;
+  const n1 = isLoss ? `heat (${p(ex, "loss")}%)` : "brake fins";
+  const n2 = isLoss ? "left (GPE + KE)" : "sound and air";
   const known1 = isLoss || !p(ex, "ask");
-  const show1 = reveal || (isLoss ? true : known1);
+  const show1 = reveal || (!isLoss && known1);
   const show2 = reveal || (!isLoss && !known1);
   const aria = isLoss
     ? `Energy flow for one track section: ${total} kilojoules in; ${p(ex, "loss")} percent becomes heat.${reveal ? ` ${fmtNum(afterLoss(total, p(ex, "loss")))} kilojoules are left.` : ""}`
@@ -78,17 +79,18 @@ function BrakeScene({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
       <g transform="translate(120 32)"><CoasterCar /></g>
       {!isLoss && [230, 290, 350].map((x) => <path key={x} d={`M${x} 64 q6 -8 0 -16 q-6 -8 0 -16`} stroke={CP.thermal} strokeWidth="2.5" fill="none" />)}
       <text x="16" y="24" className="cp-svg-small">{isLoss ? "One track section" : "Brake zone"}</text>
-      {/* energy flow: in → two parts */}
-      <rect x="20" y="130" width="24" height={total * k * 0.6} fill={isLoss ? CP.gpe : CP.ke} stroke={INK} strokeWidth="1.5" />
-      <text x="50" y="126" className="cp-svg-strong cp-halo">In: {total} kJ</text>
-      <path d={`M44 ${130 + total * k * 0.3} H120`} stroke={INK} strokeWidth="2" />
-      <g transform="translate(130 120)">
-        <rect x="0" y="0" width={Math.max(4, part1 * k * 1.4)} height="30" fill={CP.thermal} stroke={INK} strokeWidth="1.5" opacity={show1 ? 1 : 0.25} />
-        <text x="0" y="46" className="cp-svg-small cp-halo">{n1}: {show1 ? `${fmtNum(part1)} kJ` : "?"}</text>
-        <rect x="0" y="58" width={Math.max(4, part2 * k * 1.4)} height="30" fill={isLoss ? CP.gpe : CP.steelDark} stroke={INK} strokeWidth="1.5" opacity={show2 ? 1 : 0.25} />
-        <text x="0" y="104" className="cp-svg-small cp-halo">{n2}: {show2 ? `${fmtNum(part2)} kJ` : "?"}</text>
+      {/* energy flow: the two "out" bars together are exactly as long as the "in" bar (nothing is used up) */}
+      <text x="40" y="128" className="cp-svg-strong cp-halo">Energy in: {total} kJ</text>
+      <rect x="40" y="136" width={BAR} height="24" fill={isLoss ? CP.gpe : CP.ke} stroke={INK} strokeWidth="1.5" />
+      <g transform="translate(40 172)">
+        <rect x="0" y="0" width={w1} height="24" fill={show1 ? CP.thermal : "none"} stroke={INK} strokeWidth="1.5" strokeDasharray={show1 ? undefined : "5 3"} />
+        <rect x={w1} y="0" width={w2} height="24" fill={show2 ? (isLoss ? CP.gpe : CP.steelDark) : "none"} stroke={INK} strokeWidth="1.5" strokeDasharray={show2 ? undefined : "5 3"} />
+        {!show1 && <text x={w1 / 2} y="17" className="cp-svg-strong" textAnchor="middle">?</text>}
+        {!show2 && <text x={w1 + w2 / 2} y="17" className="cp-svg-strong" textAnchor="middle">?</text>}
+        <text x="0" y="44" className="cp-svg-small cp-halo">{n1}: {show1 ? `${fmtNum(part1)} kJ` : "?"}</text>
+        <text x={BAR} y="44" className="cp-svg-small cp-halo" textAnchor="end">{n2}: {show2 ? `${fmtNum(part2)} kJ` : "?"}</text>
       </g>
-      {isLoss && !reveal && <text x="390" y="135" className="cp-svg-small cp-halo" textAnchor="end">{p(ex, "loss")}% of {total} kJ</text>}
+
     </svg>
   );
 }
@@ -154,6 +156,7 @@ function StoresBoard({ st, act, alongIndex, busy }: BoardProps) {
             const inBin = items.filter((it) => shown[it.id] === t.id);
             return (
               <div key={t.id} className={`cp-bin ${sel ? "is-ready" : ""}`} style={{ "--store": STORE_COLOUR[t.id as Store] } as React.CSSProperties} data-drop={`bin-${t.id}`}>
+                <div className="cp-bin-in">
                 <button
                   type="button"
                   className="cp-bin-btn"
@@ -186,11 +189,12 @@ function StoresBoard({ st, act, alongIndex, busy }: BoardProps) {
                           setPlaced((pl) => Object.fromEntries(Object.entries(pl).filter(([id]) => id !== it.id)));
                         }}
                       >
-                        {it.text}
+                        {momentById(it.id)?.short ?? it.text}
                       </button>
                     </li>
                   ))}
                 </ul>
+                </div>
               </div>
             );
           })}

@@ -69,11 +69,28 @@ function Car({ x, h, k, cls = "", label }: { x: number; h: number; k: number; cl
   );
 }
 /** A dashed level line with a haloed label at the right end. */
-function Level({ h, k, text, cls = "", x0 = 44, x1 = W - 70 }: { h: number; k: number; text: string; cls?: string; x0?: number; x1?: number }) {
+function Level({ h, k, cls = "", x0 = 44, x1 = W - 70 }: { h: number; k: number; cls?: string; x0?: number; x1?: number }) {
   return (
     <g className={`cp-level ${cls}`}>
       <path d={`M${x0} ${GY - h * k} H${x1}`} />
-      <text x={x1} y={GY - h * k - 7} className="cp-svg-small cp-halo" textAnchor="end">{text}</text>
+    </g>
+  );
+}
+/** Legend for the dashed level lines, under the ground line (so labels never sit on the track). */
+function Legend({ items }: { items: readonly { text: string; model?: boolean }[] }) {
+  let x = 48;
+  return (
+    <g className="cp-legend">
+      {items.map((it) => {
+        const x0 = x;
+        x += 30 + it.text.length * 7.8;
+        return (
+          <g key={it.text} className={`cp-level ${it.model ? "is-model" : ""}`}>
+            <path d={`M${x0} 224 H${x0 + 18}`} />
+            <text x={x0 + 22} y="224" className="cp-svg-small" dominantBaseline="central">{it.text}</text>
+          </g>
+        );
+      })}
     </g>
   );
 }
@@ -153,8 +170,9 @@ function CoasterScene({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
     return (
       <svg className="cp-diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Track profile: a ${mass} kilogram car released from rest at ${h1} metres; the bottom of the dip is ${h2} metres above the ground. No friction.${reveal ? ` Kinetic energy in the dip: ${fmtNum(dropKJ(mass, h1, h2))} kilojoules.` : ""}`} data-testid="cp-diagram">
         <Axis hmax={hmax} />
-        <Level h={h1} k={k} text={`${h1} m`} x0={44} x1={250} />
-        <Level h={h2} k={k} text={`${h2} m`} x0={150} x1={250} />
+        <Level h={h1} k={k} x0={44} x1={250} />
+        <Level h={h2} k={k} x0={150} x1={250} />
+        <Legend items={[{ text: `start ${h1} m` }, { text: `dip ${h2} m` }, ...(reveal ? [{ text: `drop ${h1 - h2} m`, model: true }] : [])]} />
         <Track d={d} />
         {reveal && <path d={`M228 ${GY - h2 * k} V${GY - h1 * k}`} className="cp-dim is-model" />}
         <Car x={110} h={h1} k={k} cls={reveal ? "to-dip" : ""} label={`${mass} kg`} />
@@ -169,7 +187,8 @@ function CoasterScene({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
     return (
       <svg className="cp-diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Two cars, ${m1} and ${m2} kilograms, both released from rest at ${h} metres. No friction.${reveal ? ` Both can climb back to just under ${h} metres and are equally fast at the bottom.` : ""}`} data-testid="cp-diagram">
         <Axis hmax={hmax} />
-        <Level h={h} k={k} text={reveal ? `both: just under ${h} m` : `${h} m`} x0={44} x1={W - 10} cls={reveal ? "is-model" : ""} />
+        <Level h={h} k={k} x0={44} x1={W - 10} cls={reveal ? "is-model" : ""} />
+        <Legend items={[{ text: reveal ? `both cars: up to just under ${h} m` : `start ${h} m`, model: reveal }]} />
         <Track d={d} />
         <Car x={110} h={h} k={k} label={`Run 1: ${m1} kg`} />
         <Car x={290} h={h} k={k} label={`Run 2: ${m2} kg`} cls="is-heavy" />
@@ -189,8 +208,9 @@ function CoasterScene({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
   return (
     <svg className="cp-diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Track profile: the car is released from rest at the top of a ${h1} metre lift hill; the next crest is ${h2} metres.${loss ? ` Friction turns ${loss} percent of the starting energy into heat.` : " No friction."}${reveal ? ` The car can reach ${fmtNum(e)} metres.` : ""}`} data-testid="cp-diagram">
       <Axis hmax={hmax} />
-      <Level h={h2} k={k} text={`crest ${h2} m`} x0={196} x1={296} />
-      {reveal && <Level h={e} k={k} text={`can reach ${fmtNum(e)} m`} x0={60} x1={170} cls="is-model" />}
+      <Level h={h2} k={k} x0={196} x1={296} />
+      {reveal && <Level h={e} k={k} x0={60} x1={296} cls="is-model" />}
+      <Legend items={[{ text: `crest ${h2} m` }, ...(reveal ? [{ text: `can reach ${fmtNum(e)} m`, model: true }] : [])]} />
       <Track d={d} />
       <Car x={reveal ? endX : 100} h={reveal ? endH : h1} k={k} cls="is-run" />
       <EnergyBars x={310} title={reveal ? "At the crest" : "Start: GPE"} pct={reveal ? [gpeAt, ke, loss] : [100, 0, 0]} show />
@@ -254,7 +274,7 @@ export function SignoffBoard({ st, act, alongIndex, busy }: BoardProps) {
       sub={`${n} hills${p(ex, "dec") ? " · one won't fit" : ""}`}
       scene={<SignoffScene st={st} hills={shown.map((id) => (id ? heightOf(id) : null))} reveal={f.solved || f.modelOn} />}
       panel={<>
-        <DataCard title="Sign-off card" rows={[["Start (at rest)", `${p(ex, "h0")} m`], ["Friction per section", `${p(ex, "loss")}% of start`]]} note="Friction rate: simplified and made up" />
+        <DataCard title="Sign-off card" rows={[["Start (at rest)", `${p(ex, "h0")} m`], ["Friction", `${p(ex, "loss")}% / section`]]} note="Friction rate: simplified and made up" />
         <Method ex={ex} st={st} />
         <div className="cp-tray" role="group" aria-label="Hill cards" data-cp-idle="true">
           {inTray.length === 0 && <p className="cp-tray-empty">All hills placed</p>}

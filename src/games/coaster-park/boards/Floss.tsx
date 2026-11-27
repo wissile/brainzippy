@@ -211,7 +211,6 @@ function StallScene() {
       <path d="M190 120 L196 170 H236 L242 120 Z" fill={CP.gpe} stroke={INK} strokeWidth="3" />
       <rect x="262" y="140" width="80" height="10" fill="#B5651D" stroke={INK} strokeWidth="2.5" />
       <path d="M352 140 h16 v28 h-16 z" fill="#fff" stroke={INK} strokeWidth="2.5" />
-      <text x="200" y="214" className="cp-svg-small cp-halo" textAnchor="middle">Look for a new substance</text>
     </svg>
   );
 }
