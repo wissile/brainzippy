@@ -3,7 +3,7 @@ import { audio } from "../../../audio/AudioEngine";
 import type { BoardProps } from "../../../game/boards";
 import { predictKindOf, programOf } from "../hints";
 import { modeOf, p, predictSnippet, program } from "../logic";
-import { CheckButton, CodeCard, CodeLine, Method, ModelSteps, Options, Stage, flags, focusSoon, indentWords, useDrag, useKeyboardFlag, useSubmit } from "./shared";
+import { CheckButton, CodeCard, CodeLine, Method, ModelSteps, Options, Stage, flags, focusOnDone, focusSoon, indentWords, useDrag, useKeyboardFlag, useSubmit } from "./shared";
 
 /**
  * Blocks to Python (cs.text.bridge): from a block script to real Python 3 (outputs golden-tested in CPython).
@@ -54,7 +54,8 @@ function ParsonsBoard({ st, act, alongIndex, busy }: BoardProps) {
     if (st.phase !== "answering" || st.attempts === 0) return;
     const ok = st.check?.parts ?? {};
     setSlots((s) => s.map((id, i) => (id && ok[String(i)] && !st.eliminated.includes(id) ? id : null)));
-    if (kb.current) focusSoon(model ? '[data-testid="done"]' : '[data-testid="aw-card"]:not([aria-disabled="true"])');
+    // keyboard users, or anyone whose focus sits on Run (disabled until every slot is filled again)
+    if (kb.current || focusOnDone()) focusSoon(model ? '[data-testid="done"]' : '[data-testid="aw-card"]:not([aria-disabled="true"])');
   }, [st.phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const textOf = (id: string) => pieces.find((x) => x.id === id)?.text ?? "";

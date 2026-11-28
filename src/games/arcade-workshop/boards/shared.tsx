@@ -44,6 +44,9 @@ export function useKeyboardFlag() {
   return kb;
 }
 
+/** True when focus sits on the Check / Done / Run button (a reset after a miss may have just disabled it). */
+export const focusOnDone = () => (document.activeElement as HTMLElement | null)?.dataset.testid === "done";
+
 /** Focus an element (keyboard users only), after React has painted. */
 export const focusSoon = (sel: string) =>
   window.setTimeout(() => (document.querySelector(sel) as HTMLElement | null)?.focus({ preventScroll: true }), 40);
@@ -371,7 +374,7 @@ export function Ticks({ st, act, busy, options, label, checkLabel, outText = "ch
   useEffect(() => {
     if (st.phase !== "answering" || st.attempts === 0) return;
     setTicked((t) => t.filter((id) => !st.eliminated.includes(id)));
-    if (kb.current) focusFirstSoon(['[data-testid="done"]', '[data-testid="choice"]']);
+    if (kb.current || focusOnDone()) focusFirstSoon(['[data-testid="done"]', '[data-testid="choice"]']);
   }, [st.phase]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = (id: string) => {
     if (!f.canAct || model || st.eliminated.includes(id)) return;

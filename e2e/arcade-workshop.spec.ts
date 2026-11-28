@@ -311,7 +311,8 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   await hintShown(page, /And needs both sides true/);
   await answering(page);
   await missOnce(page, cs, 2);
-  await expect(page.getByTestId("model-steps")).toBeVisible({ timeout: 20_000 });
+  // on short landscape screens the toggles are the worked model (the step list is hidden there)
+  await expect(page.locator('[data-testid="model-steps"]:visible, .aw-case.is-model:visible').first()).toBeVisible({ timeout: 20_000 });
   await answering(page);
   await shot("08-model-cases");
   await press(page, '[data-testid="done"]');
