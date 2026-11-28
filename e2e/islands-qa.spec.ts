@@ -87,13 +87,17 @@ test("QA-5: with a card open, the visible part of another island picks it (no ta
   await page.goto("/paths");
   await press(page, '[data-testid="path-card-english"]');
   await expect(page.getByTestId("ocean-card")).toBeVisible();
-  // a point of Monster Island that the card does not cover
+  // a point of Monster Island that the card does not cover and that is on screen
+  // (on short landscape the ocean scrolls sideways, so bring the island into view first)
+  await page.getByTestId("ocean-home").evaluate((el) => el.scrollIntoView({ block: "center", inline: "center" }));
   const pt = await page.getByTestId("ocean-home").evaluate((el) => {
     const r = el.getBoundingClientRect();
     const card = document.querySelector('[data-testid="ocean-card"]')!.getBoundingClientRect();
     for (let fy = 0.3; fy <= 0.7; fy += 0.1) for (let fx = 0.2; fx <= 0.8; fx += 0.1) {
       const x = r.left + r.width * fx, y = r.top + r.height * fy;
-      if (x < card.left || x > card.right || y < card.top || y > card.bottom) return { x, y };
+      if (x >= card.left && x <= card.right && y >= card.top && y <= card.bottom) continue;
+      if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
+      return { x, y }; // the scrim under the card passes a tap through to the island beneath it
     }
     return null;
   });

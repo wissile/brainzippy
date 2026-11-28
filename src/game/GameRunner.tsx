@@ -50,10 +50,12 @@ export interface GameSkin {
   };
   /** Game-specific praise lines (vars: n = answer). Default: counting praise. */
   praise?: string[];
-  /** Optional: praise lines for this exercise (e.g. by mode). Falls back to praise. */
-  praiseFor?: (ex: Exercise) => string[] | undefined;
+  /** Optional: praise lines for this exercise (e.g. by mode; the state tells how many tries it took). Falls back to praise. */
+  praiseFor?: (ex: Exercise, st?: ExerciseState) => string[] | undefined;
   /** Map engine hint voice ids (e.g. "hint.countAlong", "hint.modelTap") to game-specific lines. */
   hintVoice?: Partial<Record<string, string>>;
+  /** Optional: per-exercise override of a hint voice id (e.g. "hint.modelTap" → "Press Ready!"). Falls back to hintVoice. */
+  hintVoiceFor?: (ex: Exercise, id: string) => string | undefined;
   /** Worked-example steps for the count-along / model hints and what number to say at each step. */
   alongSteps?: (ex: Exercise) => number;
   alongSay?: (ex: Exercise, i: number) => number | null;
@@ -338,7 +340,7 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
       if (fb.correct) {
         setBurst((b) => b + 1);
         window.setTimeout(() => t === token.current && audio.play("star"), 350);
-        const praiseList = skin.praiseFor?.(ex) ?? skin.praise;
+        const praiseList = skin.praiseFor?.(ex, s) ?? skin.praise;
         const praise = praiseList?.length ? praiseList[(ex.seed + s.attempts) % praiseList.length]! : fb.voice.id;
         await Promise.all([audio.speak(praise, vars), sleep(1700, t)]);
         if (t !== token.current) return;
@@ -382,7 +384,7 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
         if (fb.hints.includes("model-answer")) {
           const id = ex.interaction === "make-set" ? "hint.modelSetTap" : "hint.modelTap";
           // number answers have a default "It's five! Tap five." line; other kinds speak only if the game maps one
-          const line = skin.hintVoice?.[id] ?? (ex.answer.kind === "number" ? id : undefined);
+          const line = skin.hintVoiceFor?.(ex, id) ?? skin.hintVoice?.[id] ?? (ex.answer.kind === "number" ? id : undefined);
           if (line) await audio.speak(line, vars);
         }
         else await sleep(400, t);

@@ -54,6 +54,30 @@ Mastery uses the Phase 4 rule above (still a hypothesis) and counts only items f
 
 Reused, not new: Bubble Bath also teaches `math.shape.name`, `math.count.subitize`, `math.count.one-to-one`; the Bakery also teaches `math.frac.equivalent`, `math.frac.compare`. Every prerequisite is taught by some world (Bubble Bath keeps its prerequisites inside the world), so the daily planner never locks these worlds. Level detail, hint lines and accuracy notes: `docs/worlds/{bubble-bath,bakery,lighthouse-night}.md`.
 
+## Science journey worlds: Splash Lab, Wonder Fair, Coaster Park
+Path "Experiment like a scientist with Dabble" (library `sci`, now ages 3–14): Splash Lab (3–5) → Wonder Fair (5–8) → Rocket Lab (8–12) → Coaster Park (12–14). New topics: `sci.matter` (packs/splash-lab), `sci.wave` and `sci.elec` (packs/wonder-fair), `sci.energy` and `sci.chem` (packs/coaster-park); `sci.force` stays in packs/library-sci. Skill table and NGSS alignment: `docs/curriculum/science.md`.
+
+Mastery uses the Phase 4 rule above (still a hypothesis) and counts only items from the level shown upward (0-based world levels). These levels are proposals taken from each world's level table; check them against the engine before relying on them. No answer is timed.
+
+| Skill id | Title | Topic | Ages | Prerequisites | World | Mastered on | Main misconceptions |
+|---|---|---|---|---|---|---|---|
+| `sci.matter.float` | Floating and sinking | `sci.matter` | 3–6 | none | Splash Lab (3–5), Sink or Float + Parade Check, L0–7 | L4+: tubs, "which sinks?" both ways | big things sink; small things float; not yet reasoning from "made of" |
+| `sci.force.push-pull` | Pushes and pulls | `sci.force` | 3–8 | none | Splash Lab, Push the Boat, L1–7 · Wonder Fair (5–8), Ramp Racers, L0–8 | Splash L6+: flag with 3 pushes · Fair L6+: "which needs the bigger push?" | a soft push goes just as far; harder is always better; heavy things roll farther by themselves; "the same" |
+| `sci.matter.properties` | Materials for a job | `sci.matter` | 3–7 | none | Splash Lab, Rain Hat Shop + Parade Check, L2–7 | L5+: tap every dry hat, two-part finale | paper and wool keep rain out; straw has no gaps; shiny means waterproof (L7); checks only one property in the finale |
+| `sci.matter.heat` | Sunshine warms things | `sci.matter` | 3–6 | none | Splash Lab, Sunny Ice Pops, L3–7 | L6+: "stays frozen longer", melt order | ice melts the same anywhere; melt order backwards or middle swapped |
+| `sci.wave.sound` | Sound is vibration | `sci.wave` | 5–8 | none | Wonder Fair, Drum & String Stall, L1–8 | L7+: "which is lower?", tightness, L8 traps | sound comes from the ear or the hand; louder = higher; short chime = low; big = sounding |
+| `sci.wave.light` | Light and shadows | `sci.wave` | 6–8 | none | Wonder Fair, Shadow Theatre, L2–8 | L5+: shadow side, light screens | a shadow is a coloured reflection; shadow on the torch side; "no shadow"; clear vs see-through-a-bit vs no light |
+| `sci.matter.reversible` | Changes that can be undone | `sci.matter` | 6–8 | none (`matter.properties` not linked yet) | Wonder Fair, Ice-Lolly Freezer, L3–8 | L7+: refreeze, "which can't?" | melted is gone; cooking can be undone |
+| `sci.elec.magnet-materials` | What magnets pull | `sci.elec` | 7–9 | none | Wonder Fair, Magnet Fishing, L5–8 (7–8 stretch) | L6+: pick them all | magnets pull every metal; magnets pull non-metals; stops at one |
+| `sci.energy.potential` | Gravitational potential energy | `sci.energy` | 11–14 | energy.kinetic | Coaster Park (12–14), Energy Coaster + Opening Sign-off, L0–8 | L3+: friction losses (decoy hill L6+) | forgot g; ½ m g h; energy gets used up; heavier car goes higher |
+| `sci.energy.kinetic` | Kinetic energy | `sci.energy` | 11–14 | none (`force.net` dropped) | Coaster Park, Mass vs Speed Dial, L1–8 | L5+: KE after a change | forgot ½; didn't square; squared the mass; mass and speed matter equally |
+| `sci.force.interactions` | Forces in collisions | `sci.force` | 12–14 | none | Coaster Park, Bumper Cars, L2–8 | L5+: a = F ÷ m with the third-law step | the bigger car pushes harder; equal force = equal speed change |
+| `sci.energy.conserve` | Conservation of energy | `sci.energy` | 12–14 | energy.potential | Coaster Park, Brake Zone, L3–8 | L6+: bar charts, % loss (L7), elastic store (L8) | energy is used up or disappears; the total grows |
+| `sci.chem.particles` | Particle model | `sci.chem` | 10–13 | none (`matter.reversible` not linked yet) | Coaster Park, Candy-Floss Lab, L5–8 | L5+ | particles expand when heated; dissolved sugar is gone; far apart for a liquid |
+| `sci.chem.change` | Chemical and physical change | `sci.chem` | 11–14 | chem.particles | Coaster Park, Candy-Floss Lab, L4–8 | L6+: evidence tables, gas has mass (L7) | any colour change is a reaction; dissolving is chemical; gas has no mass |
+
+Prerequisites are deliberately local so the daily planner never locks a journey stop: `sci.force.push-pull` → `sci.force.balanced` is **not** added (it would gate Rocket Lab for a child who starts the path at 8+), and Coaster Park drops science.md's `sci.force.net` → `sci.energy.kinetic` so a child who starts at 12–14 is not blocked (Bumper Cars re-teaches a = F ÷ m; unit-tested per the pack). Level detail, hint lines and accuracy notes: `docs/worlds/{splash-lab,wonder-fair,coaster-park}.md`.
+
 ## Next skills (Phase 6 candidates)
 `math.number.numeral-match`, `math.add.within-5` (Puff/Rumble games), `literacy.letters.recognise` (Zuzu), `shapes.2d.identify` (Gloop).
 

@@ -77,8 +77,9 @@ test("only live paths show without the dev override: English and Pilot are live 
   await expect(page.getByTestId("path-card-english")).toHaveAttribute("aria-label", /Learn English with Sarah/);
   await expect(page.getByTestId("path-card-pilot")).toHaveAttribute("aria-label", /^Sky School: Learn to fly with Ziggy/);
   await expect(page.getByTestId("path-card-math")).toHaveAttribute("aria-label", /^Number Hill: Count and build with Bobbo/); // live since D-044
-  await expect(page.getByTestId("path-card-sci")).toHaveAttribute("aria-label", "Fizz Lab: coming soon");
-  for (const id of ["cs", "money"]) await expect(page.getByTestId(`path-card-${id}`)).toHaveCount(0);
+  await expect(page.getByTestId("path-card-sci")).toHaveAttribute("aria-label", /^Fizz Lab: Experiment like a scientist with Dabble/); // live since D-046
+  await expect(page.getByTestId("path-card-cs")).toHaveAttribute("aria-label", "Code Garden: coming soon");
+  for (const id of ["money"]) await expect(page.getByTestId(`path-card-${id}`)).toHaveCount(0);
 });
 
 test("pick a path, hear it, sail there, play from it, come back to the island", async ({ page }, info) => {

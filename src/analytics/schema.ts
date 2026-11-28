@@ -55,6 +55,9 @@ export const EXERCISE_PREFIX: Record<string, string> = {
   bakery: "bk",
   "bubble-bath": "gb",
   "lighthouse-night": "ln",
+  "splash-lab": "sl",
+  "wonder-fair": "wf",
+  "coaster-park": "cp",
 };
 
 /**
