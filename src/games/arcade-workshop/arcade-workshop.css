@@ -71,7 +71,9 @@
 .aw-diagram { display: block; aspect-ratio: 400 / 236; width: min(100cqw, calc(100cqh * 400 / 236)); height: auto; max-width: 100%; max-height: 100%; border-radius: 14px; background: rgba(251, 248, 241, 0.96); border: 3px solid var(--ink); }
 
 /* svg text (viewBox units; the diagram renders at ≥ 0.8× on the smallest screens) */
-.aw-svg-tick { font: 700 15px var(--font-body); fill: #33496b; }
+.aw-svg-tick { font: 700 18px var(--font-body); fill: #33496b; }
+.aw-chart .aw-svg-small, .aw-chart .aw-svg-strong, .aw-chart .aw-svg-mini { font-size: 18px; }
+.aw-svg-preview { font: 800 21px var(--font-body); fill: #33496b; paint-order: stroke; stroke: #fbf8f1; stroke-width: 4px; }
 .aw-svg-small { font: 800 15px var(--font-body); fill: #33496b; }
 .aw-svg-mini { font: 800 15px var(--font-body); fill: #33496b; }
 .aw-svg-strong { font: 900 15px var(--font-body); fill: var(--ink); }
@@ -147,8 +149,8 @@
 .aw-check.is-wrong { animation: aw-nudge 480ms ease-in-out; }
 .aw-check.is-model { animation: aw-model 1.4s ease-in-out infinite; }
 
-.aw-chart { aspect-ratio: 460 / 250; width: min(100cqw, calc(100cqh * 460 / 250)); }
-.aw-svg-tick { font: 700 15px var(--font-body); fill: #33496b; }
+.aw-chart { aspect-ratio: 476 / 252; width: min(100cqw, calc(100cqh * 476 / 252)); }
+
 .aw-nn-line { stroke: #b07a00; stroke-width: 3; stroke-dasharray: 6 4; fill: none; }
 
 /* ---------- code: block rows and Python lines ---------- */
@@ -193,7 +195,7 @@
 /* level loops */
 .aw-loops { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
 .aw-preview { width: min(100%, 300px); height: auto; max-height: 48cqh; }
-@container aw-scene (aspect-ratio > 1.6) { .aw-loops.has-preview { flex-direction: row; } .aw-loops.has-preview .aw-code { width: auto; flex: 1 1 0; } .aw-preview { width: auto; flex: 0 1 46%; max-height: 90cqh; } }
+@container aw-scene (aspect-ratio > 1.15) { .aw-loops.has-preview { flex-direction: row; } .aw-loops.has-preview .aw-code { width: auto; flex: 1 1 0; } .aw-preview { width: auto; flex: 0 1 46%; max-height: 90cqh; } }
 .aw-gridart { display: block; width: 100%; height: auto; }
 
 /* logic doors */
@@ -225,7 +227,7 @@
 /* blocks → python */
 .aw-pyscene { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
 .aw-bridge { width: min(100%, 620px); max-height: 100%; padding: 6px 8px; border-radius: 14px; background: #1f2a44; border: 3px solid var(--ink); display: flex; flex-direction: column; gap: 4px; }
-.aw-bridge-head { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 8px; font-size: 0.72rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: #c8e88a; }
+.aw-bridge-head { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 8px; font-size: 0.8rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: #c8e88a; }
 .aw-bridge-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
 .aw-bridge-row { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 8px; align-items: center; }
 .aw-bridge-block { justify-self: start; max-width: calc(100% - var(--depth, 0) * 18px); font-size: 14px; overflow-wrap: anywhere; }
@@ -321,12 +323,21 @@
   .aw-code, .aw-script { padding: 6px 8px; }
   .aw-line.is-mono { font-size: 14.5px; }
   .aw-block { font-size: 13.5px; }
-  .aw-hat, .aw-blocks .aw-block { font-size: 13px; }
+  .aw-hat, .aw-blocks .aw-block { font-size: 12.5px; line-height: 1.15; padding: 1px 5px; border-width: 1.5px; }
+  .aw-script-row { padding: 1px 2px; gap: 2px 4px; }
+  .aw-script-rows { gap: 3px; }
+  .aw-script:not(.is-small) .aw-code-title { display: none; }
+  .aw-res { font-size: 12px; padding: 0 6px; }
   .aw-toggle { min-width: 56px; }
   .aw-bridge-block { font-size: 13px; }
   .aw-slot .aw-line.is-mono, .aw-linecard .aw-line.is-mono { font-size: 13.5px; }
   .aw-ev { min-width: 44px; }
+  .aw-loops.has-preview .aw-code-title { display: none; }
+  .aw-loops.has-preview .aw-preview { max-height: 36cqh; }
+  .aw-code.is-blocks .aw-code-row { min-height: 22px; }
 }
+/* short scenes: the door picture is decorative; the rule card stays */
+@container aw-scene (max-height: 170px) { .aw-door { display: none; } }
 
 /* ---------- short landscape (phones on their side) ---------- */
 @container aw-stage (aspect-ratio > 1.1) and (max-height: 380px) {
@@ -397,6 +408,18 @@
   .aw-prizecard .aw-prize { width: 34px; height: 34px; }
   .aw-prizecard-text { font-size: 12.5px; }
   .mode-label .aw-model { display: none; } /* the sorted shelves are the worked model here */
+  /* ticks, door cases: the board's own ticks / settings are the worked model; the step list would push Check off */
+  .mode-rules .aw-model, .mode-test .aw-model, .mode-cases .aw-model { display: none; }
+  .mode-rules .aw-layout { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  .aw-ticks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aw-tick { gap: 6px; font-size: 12.5px; }
+  .aw-case { min-height: 0; padding: 0 2px 0 8px; border-width: 1px; gap: 4px; }
+  .aw-case-btns { gap: 3px; }
+  .aw-toggle { min-height: 44px; padding: 0 8px; box-shadow: none; }
+  .aw-cases { gap: 3px; }
+  .aw-loops.has-preview { flex-direction: row; }
+  .aw-loops.has-preview .aw-code { width: auto; flex: 1 1 0; }
+  .aw-preview { max-height: 90cqh; }
 }
 
 /* ---------- story ---------- */

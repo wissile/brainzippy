@@ -42,7 +42,7 @@ export function SorterBoard(props: BoardProps) {
 }
 
 // ------------------------------------------------------------------------------------------------ the chart
-const W = 460, H = 250;
+const W = 476, H = 252;
 const X0 = 48, Y0 = 196, DX = 50, DY = 27;
 const px = (x: number) => X0 + x * DX;
 const py = (y: number) => Y0 - y * DY;
@@ -73,8 +73,8 @@ function Chart({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
       <path d={`M${px(0.5)} ${py(-0.5)} H${px(6.6)} M${px(0.5)} ${py(-0.5)} V${py(6.6)}`} stroke={INK} strokeWidth="2" />
       {Array.from({ length: 6 }, (_, i) => <text key={`xt${i}`} x={px(i + 1)} y={Y0 + 30} className="aw-svg-tick" textAnchor="middle">{i + 1}</text>)}
       {[0, 2, 4, 6].map((y) => <text key={`yt${y}`} x={px(0.5) - 8} y={py(y) + 5} className="aw-svg-tick" textAnchor="end">{y}</text>)}
-      <text x={px(6.5) + 8} y={py(-0.5) + 5} className="aw-svg-small aw-halo">size</text>
-      <text x={14} y={py(6.4) - 6} className="aw-svg-small aw-halo">points</text>
+      <text x={px(6.5) + 6} y={py(-0.5) + 6} className="aw-svg-small aw-halo">size</text>
+      <text x={8} y={py(6.4) - 6} className="aw-svg-small aw-halo">points</text>
       {reveal && nn && <path d={`M${px(q.x)} ${py(q.y)} L${px(exs[nn.i]!.x)} ${py(exs[nn.i]!.y)}`} className="aw-nn-line" />}
       {mode === "test" && reveal && tests.map((t, i) => {
         const n2 = nearest(exs, t);
@@ -100,8 +100,8 @@ function Chart({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
         </g>
       ))}
       {/* key, outside the plot so it never covers a point */}
-      <g transform="translate(386 40)">
-        <rect width="70" height="62" rx="6" fill="#fff" stroke={INK} strokeWidth="1.5" />
+      <g transform="translate(388 40)">
+        <rect width="84" height="62" rx="6" fill="#fff" stroke={INK} strokeWidth="1.5" />
         <g transform={`translate(${14 - px(0)} ${18 - py(0)})`}><Marker q={{ x: 0, y: 0 }} shelf="spiky" /></g>
         <text x="27" y="23" className="aw-svg-mini">spiky</text>
         <g transform={`translate(${14 - px(0)} ${44 - py(0)})`}><Marker q={{ x: 0, y: 0 }} shelf="round" /></g>
@@ -130,7 +130,8 @@ function LabelBoard({ st, act, alongIndex, busy }: BoardProps) {
     // the answer; the child relabels with the diagnosed hint ("count the points, not the size") instead
     setPlaced({});
     setSel(null);
-    if (kb.current) focusSoon(model ? '[data-testid="done"]' : '[data-testid="aw-card"]');
+    // keyboard users, or anyone whose focus sits on Check (disabled until every prize is labelled again)
+    if (kb.current || (document.activeElement as HTMLElement | null)?.dataset.testid === "done") focusSoon(model ? '[data-testid="done"]' : '[data-testid="aw-card"]');
   }, [st.phase]); // eslint-disable-line react-hooks/exhaustive-deps
   const assign = (id: string, shelf: string) => {
     if (!f.canAct || model) return;

@@ -216,12 +216,24 @@ async function unreachableControls(page: Page): Promise<string[]> {
     return bad;
   }, CONTROLS);
 }
+/** Code cards, tables, the playtest strip and the panel never hide part of their content (they clip with overflow: hidden). */
+async function clippedContent(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const bad: string[] = [];
+    for (const e of Array.from(document.querySelectorAll<HTMLElement>(".aw-code, .aw-script, .aw-bridge, .aw-table, .aw-events, .aw-panel, .aw-layout, .aw-scene"))) {
+      if (e.getBoundingClientRect().height === 0) continue;
+      if (e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2) bad.push(`${String(e.className).split(" ")[0]}: ${e.scrollWidth}×${e.scrollHeight} in ${e.clientWidth}×${e.clientHeight}`);
+    }
+    return bad;
+  });
+}
 async function noOverflow(page: Page, tag = "") {
   const vp = page.viewportSize()!;
   const over = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }));
   expect(over.w, `${tag} page width`).toBeLessThanOrEqual(vp.width + 1);
   expect(over.h, `${tag} page height`).toBeLessThanOrEqual(vp.height + 1);
   expect(await unreachableControls(page), `${tag} controls on screen and pressable`).toEqual([]);
+  expect(await clippedContent(page), `${tag} content clipped`).toEqual([]);
 }
 
 test("a whole round by tap and keyboard: tutorial hand, Playtest Night last, outro, badge and level up", async ({ page }, info) => {
@@ -442,6 +454,7 @@ for (const vp of VIEWPORTS) {
       const ex = await startAt(page, c.level, c.mode, c.want);
       await page.waitForTimeout(400);
       expect.soft(await unreachableControls(page), `${tag} start`).toEqual([]);
+      expect.soft(await clippedContent(page), `${tag} start: content clipped`).toEqual([]);
       const over = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       expect.soft(over, `${tag} no page scroll`).toBeLessThanOrEqual(1);
       await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${c.mode}-l${c.level}.png` });
@@ -456,6 +469,7 @@ for (const vp of VIEWPORTS) {
       await answering(page);
       await page.waitForTimeout(600);
       expect.soft(await unreachableControls(page), `${tag} model`).toEqual([]);
+      expect.soft(await clippedContent(page), `${tag} model: content clipped`).toEqual([]);
       await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${c.mode}-l${c.level}-model.png` });
     }
   });
@@ -536,7 +550,8 @@ test("QA keyboard only: focus after a miss lands on a control that answers Enter
     }
     await missOnce(page, ex, 2);
     await answering(page);
-    await page.locator('[data-testid="done"], [data-testid="choice"].is-model').first().focus();
+    // Check / Done / Run when the item has one (the model ticks and slots are not buttons to press), else the model option
+    await ((await page.getByTestId("done").count()) ? page.getByTestId("done") : page.locator('[data-testid="choice"].is-model')).first().focus();
     await page.keyboard.press("Enter");
     await nextExercise(page, ex.id);
   }

@@ -53,7 +53,7 @@ function Preview({ st }: { st: ExerciseState }) {
   const W = 240, H = 150;
   if (k === "triple") {
     const fw = (W - 16 - (r - 1) * 10) / r;
-    const s = Math.min((fw - 8) / d, (H - 40) / c, 16);
+    const s = Math.min((fw - 8) / d, (H - 44) / c, 16);
     return (
       <svg className="aw-preview" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The tower: ${r} floors, each ${c} rows of ${d} tiles, ${countTotal(k, r, c, d)} tiles.`}>
         <rect x="1" y="1" width={W - 2} height={H - 2} rx="10" fill={AW.paper} stroke={INK} strokeWidth="2.5" />
@@ -62,7 +62,7 @@ function Preview({ st }: { st: ExerciseState }) {
           return (
             <g key={fl}>
               {Array.from({ length: c }, (_, row) => Array.from({ length: d }, (_, col) => <rect key={`${row}-${col}`} x={x0 + 4 + col * s} y={14 + row * s} width={s - 2} height={s - 2} rx="2" fill={AW.tile} stroke={INK} strokeWidth="1.2" />))}
-              <text x={x0 + fw / 2} y={H - 10} className="aw-svg-small aw-halo" textAnchor="middle">floor {fl + 1}</text>
+              <text x={x0 + fw / 2} y={H - 10} className="aw-svg-preview" textAnchor="middle">{fl + 1}</text>
             </g>
           );
         })}
@@ -70,7 +70,7 @@ function Preview({ st }: { st: ExerciseState }) {
     );
   }
   const cols = c + (k === "torch" ? 1 : 0);
-  const s = Math.min((W - 20) / cols, (H - 36) / r, 26);
+  const s = Math.min((W - 20) / cols, (H - 40) / r, 26);
   const x0 = (W - s * cols) / 2;
   return (
     <svg className="aw-preview" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The level: ${r} rows of ${c} tiles${k === "torch" ? `, a torch at the end of each row (${r} torches)` : ""}; ${countTotal(k, r, c, d)} in total.`}>
@@ -81,7 +81,7 @@ function Preview({ st }: { st: ExerciseState }) {
           {k === "torch" && <g transform={`translate(${x0 + c * s + s / 2} ${10 + row * s + s / 2})`}><path d={`M0 ${s * 0.38} V${-s * 0.05}`} stroke={INK} strokeWidth="3" /><path d={`M0 ${-s * 0.42} q${s * 0.2} ${s * 0.2} 0 ${s * 0.36} q${-s * 0.2} ${-s * 0.16} 0 ${-s * 0.36}`} fill={AW.torch} stroke={INK} strokeWidth="1.5" /></g>}
         </g>
       ))}
-      <text x={W / 2} y={H - 10} className="aw-svg-small aw-halo" textAnchor="middle">{r} rows × {c}{k === "torch" ? ` + ${r} torches` : ""}</text>
+      <text x={W / 2} y={H - 10} className="aw-svg-preview" textAnchor="middle">{r} × {c}{k === "torch" ? ` + ${r} torches` : ""}</text>
     </svg>
   );
 }

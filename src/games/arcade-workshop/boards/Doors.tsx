@@ -34,7 +34,8 @@ function CasesBoard({ st, act, alongIndex, busy }: BoardProps) {
     // every row goes back to unset and no row is marked: each row has only two settings, so marking the wrong ones
     // would hand over the answer; the child redoes the table with the diagnosed hint (and/or/not) instead
     setSet({});
-    if (kb.current) focusFirstSoon(model ? ['[data-testid="done"]'] : ['[data-testid="aw-case"]:not([aria-disabled="true"])', '[data-testid="done"]']);
+    // keyboard users, or anyone whose focus sits on Check (disabled until every row is set again)
+    if (kb.current || (document.activeElement as HTMLElement | null)?.dataset.testid === "done") focusFirstSoon(model ? ['[data-testid="done"]'] : ['[data-testid="aw-case"]:not([aria-disabled="true"])', '[data-testid="done"]']);
   }, [st.phase]); // eslint-disable-line react-hooks/exhaustive-deps
   const choose = (id: string, t: string) => {
     if (!f.canAct || model) return;
