@@ -31,7 +31,7 @@ export const SKILL = {
   sound: "sci.wave.sound",
   light: "sci.wave.light",
   reversible: "sci.matter.reversible",
-  magnet: "sci.elec.magnet",
+  magnet: "sci.elec.magnet-materials",
 } as const;
 
 export type Form =
@@ -58,6 +58,10 @@ export const STALL_TITLE: Record<Stall, string> = {
 // ---------------------------------------------------------------- vocabularies (data; art.tsx draws them)
 
 export const LANES = ["a", "b", "c"] as const;
+/** Third answers shown in the tray ("the same", "no shadow"): misconception options that are never right. */
+export const SAME = "same";
+export const NONE = "none";
+export const isTrayOption = (id: string): boolean => id === SAME || id === NONE;
 export type Lane = (typeof LANES)[number];
 /** Lanes are numbered (a badge on each), because they stack in tall boxes and sit side by side in wide ones. */
 export const laneWord = (id: string, _n?: number): string => `lane ${LANES.indexOf(id as Lane) + 1}`;
@@ -92,7 +96,8 @@ export const MATERIALS: Record<string, { light: LightClass; name: string }> = {
   book: { light: "none", name: "book" },
   tray: { light: "none", name: "metal tray" },
 };
-export const LIGHT_BIN_WORD: Record<LightClass, string> = { through: "Lets light through", some: "Some light", none: "No light" };
+/** "See-through", not "lets light through": translucent things let some light through too (content review N1). */
+export const LIGHT_BIN_WORD: Record<LightClass, string> = { through: "See-through", some: "Some light", none: "No light" };
 
 /** Changes for the freezer stall (2-PS1-4). `back` = can be changed back by cooling or warming again. */
 export const CHANGES: Record<string, { back: boolean; before: string; after: string; name: string }> = {
@@ -112,7 +117,7 @@ export type ChangeBin = "back" | "noBack";
 export type MagnetClass = "steel" | "metal" | "other";
 export const THINGS: Record<string, { cls: MagnetClass; name: string }> = {
   clip: { cls: "steel", name: "steel paper clip" },
-  spoon: { cls: "steel", name: "steel spoon" },
+  nut: { cls: "steel", name: "steel nut" }, // not a spoon: stainless cutlery is often not magnetic
   nail: { cls: "steel", name: "iron nail" },
   bolt: { cls: "steel", name: "steel bolt" },
   pin: { cls: "steel", name: "steel safety pin" },
@@ -163,17 +168,20 @@ interface Level {
 
 const BASE: Omit<Level, "forms"> = {
   lanes: 2,
-  vibrate: { n: 2, bigStill: false },
+  vibrate: { n: 3, bigStill: false },
   pitch: { props: ["size", "length"], lower: false, loud: false },
   chimes: 3,
-  undo: { n: 2, cant: false },
+  undo: { n: 3, cant: false },
   sort: 4,
   screens: 3,
   fishing: 5,
   ticket: { stalls: ["push", "ramp"], extra: false },
 };
-const T3 = { stalls: ["push", "ramp", "drum", "freezer"], extra: false } as const;
-const T5 = { stalls: TICKET_STALLS, extra: true } as const;
+// a ticket's stall must already have been met: shadow from L4, the drum and freezer tests from L4, magnets from L6
+const T3 = { stalls: ["push", "ramp"], extra: false } as const;
+const T4 = { stalls: ["push", "ramp", "drum", "freezer", "shadow"], extra: false } as const;
+const T5 = { stalls: ["push", "ramp", "drum", "freezer", "shadow"], extra: true } as const;
+const T6 = { stalls: TICKET_STALLS, extra: true } as const;
 const P4 = { props: ["size", "length", "thick"], lower: false, loud: false } as const;
 
 export const WF_LEVELS: readonly Level[] = [
@@ -181,16 +189,16 @@ export const WF_LEVELS: readonly Level[] = [
   { ...BASE, forms: ["vibrate", "source", "push", "ramp"] },
   { ...BASE, forms: ["shadow", "mass", "vibrate", "push", "source", "ramp"] },
   { ...BASE, forms: ["undo", "pitch", "shadow", "ramp", "mass", "vibrate", "push"], lanes: 3, ticket: T3 },
-  { ...BASE, forms: ["side", "sort", "pitch", "undo", "shadow", "mass", "source"], lanes: 3, pitch: P4, ticket: T3 },
+  { ...BASE, forms: ["side", "sort", "pitch", "undo", "shadow", "mass", "source"], lanes: 3, pitch: P4, ticket: T4 },
   { ...BASE, forms: ["magnet", "screens", "side", "pitch", "sort", "push", "vibrate"], lanes: 3, vibrate: { n: 3, bigStill: false }, pitch: P4, ticket: T5 },
-  { ...BASE, forms: ["fishing", "chimes", "needs", "screens", "magnet", "pitch", "undo"], lanes: 3, vibrate: { n: 3, bigStill: false }, pitch: P4, ticket: T5 },
+  { ...BASE, forms: ["fishing", "chimes", "needs", "screens", "magnet", "pitch", "undo"], lanes: 3, vibrate: { n: 3, bigStill: false }, pitch: P4, ticket: T6 },
   {
     ...BASE, forms: ["refreeze", "pitch", "undo", "fishing", "chimes", "side", "needs"], lanes: 3, vibrate: { n: 3, bigStill: false },
-    pitch: { props: ["size", "length", "thick", "tight"], lower: true, loud: false }, undo: { n: 3, cant: true }, ticket: T5,
+    pitch: { props: ["size", "length", "thick", "tight"], lower: true, loud: false }, undo: { n: 3, cant: true }, ticket: T6,
   },
   {
     ...BASE, forms: ["pitch", "vibrate", "chimes", "fishing", "screens", "sort", "refreeze"], lanes: 3, vibrate: { n: 3, bigStill: true },
-    pitch: { props: ["size", "length", "thick", "tight"], lower: true, loud: true }, chimes: 4, undo: { n: 3, cant: true }, screens: 4, fishing: 6, ticket: T5,
+    pitch: { props: ["size", "length", "thick", "tight"], lower: true, loud: true }, chimes: 4, undo: { n: 3, cant: true }, screens: 4, fishing: 6, ticket: T6,
   },
 ];
 export const WF_MAX_LEVEL = WF_LEVELS.length - 1;
@@ -226,7 +234,9 @@ export function rampExercise(form: RampForm, level: number, rng: Rng, index: num
   const perm = rng.shuffle([...ranks]);
   const colour = rng.pick(WAGON_COLOURS);
   const ids = LANES.slice(0, lanes);
-  const options: AnswerOption[] = ids.map((id) => ({ id, text: laneWord(id) }));
+  // two lanes get a third answer, "the same", so a first miss still leaves a real choice (the misconception that a
+  // soft push, a low ramp or a load makes no difference); it is never right
+  const options: AnswerOption[] = [...ids.map((id) => ({ id, text: laneWord(id) })), ...(lanes === 2 && form !== "needs" ? [{ id: SAME, text: "The same" }] : [])];
   const want = form === "mass" ? 0 : 2; // mass: the lightest goes farthest; push/ramp: the biggest; needs: the heaviest needs the biggest push
   const correct = ids[perm.indexOf(want)]!;
   const params: Record<string, number> = { mode: mode(form), n: lanes, col: WAGON_COLOURS.indexOf(colour) };
@@ -236,8 +246,9 @@ export function rampExercise(form: RampForm, level: number, rng: Rng, index: num
   const prompts: Record<RampForm, { line: string; text: string }> = {
     push: { line: "wf.prompt.push", text: `Which wagon will roll ${how}?` },
     ramp: { line: "wf.prompt.ramp", text: `Which car will roll ${how}?` },
-    mass: { line: "wf.prompt.mass", text: `Same push for both. Which wagon will roll ${how}?` },
-    needs: { line: "wf.prompt.needs", text: `Both must reach the flag. Which wagon needs the ${how} push?` },
+    // "both" only ever for two wagons; three get "every" (content review M1)
+    mass: lanes === 2 ? { line: "wf.prompt.mass", text: `Same push for both. Which wagon will roll ${how}?` } : { line: "wf.prompt.mass.3", text: "Same push for every wagon. Which one will roll the farthest?" },
+    needs: lanes === 2 ? { line: "wf.prompt.needs", text: `Both must reach the flag. Which wagon needs the ${how} push?` } : { line: "wf.prompt.needs.3", text: "Every wagon must reach the flag. Which one needs the biggest push?" },
   };
   const what = (r: number) =>
     form === "push" ? `${["a soft", "a medium", "a hard"][r]} push`
@@ -259,7 +270,7 @@ export function rampExercise(form: RampForm, level: number, rng: Rng, index: num
     objectKind: thing,
     params,
     prompt: { ...prompts[form], vars: { how } },
-    a11yDescription: `Ramp Racers: ${lanes} lanes. ${perm.map((r, i) => `${laneWord(ids[i]!)}: ${what(r)}`).join("; ")}.${form === "mass" ? " Rumble gives every wagon the same push." : ""}${form === "needs" ? " Each wagon must reach the flag." : ""} Choose a lane.`,
+    a11yDescription: `Ramp Racers: ${lanes} lanes. ${perm.map((r, i) => `${laneWord(ids[i]!)}: ${what(r)}`).join("; ")}.${form === "mass" ? " Rumble gives every wagon the same push." : ""}${form === "needs" ? " Each wagon must reach the flag." : ""} Choose a lane${lanes === 2 && form !== "needs" ? ", or The same" : ""}.`,
     ...(tutorial ? { tutorial: true } : {}),
   };
 }
@@ -293,6 +304,7 @@ export function sourceExercise(level: number, rng: Rng, index: number): Gen {
   const options: AnswerOption[] = rng.shuffle([
     { id: "part", art: `part~${inst}`, text: inst === "drum" ? "drum skin" : INSTRUMENT_WORD[inst] },
     { id: "ear", art: "ear", text: "Zuzu's ear" },
+    { id: "hand", art: `hand~${inst}`, text: "Zuzu's hand" },
   ]);
   const lines: Record<Instrument, string> = {
     drum: "Zuzu taps the drum. Where does the sound start?",
@@ -309,7 +321,7 @@ export function sourceExercise(level: number, rng: Rng, index: number): Gen {
     objectKind: inst === "band" ? "band" : inst,
     params: { mode: mode("source"), inst: INSTRUMENTS.indexOf(inst) },
     prompt: { line: `wf.prompt.source.${inst}`, text: lines[inst] },
-    a11yDescription: `Zuzu plays the ${INSTRUMENT_WORD[inst]}. Two pictures: the ${inst === "drum" ? "drum skin" : INSTRUMENT_WORD[inst]}, and Zuzu's ear. Choose where the sound starts.`,
+    a11yDescription: `Zuzu plays the ${INSTRUMENT_WORD[inst]}. Three pictures: the ${inst === "drum" ? "drum skin" : INSTRUMENT_WORD[inst]}, Zuzu's ear and Zuzu's hand. Choose where the sound starts.`,
   };
 }
 
@@ -328,6 +340,7 @@ export function pitchExercise(level: number, rng: Rng, index: number, spec: Leve
     art: `pitch~${prop}~${rank}~${loud && rank === 1 ? 1 : 0}`,
     text: `${PITCH_WORDS[prop][rank]} ${PITCH_THING[prop]}`,
   }));
+  options.push({ id: SAME, text: "They sound the same" }); // never right: they are made differently
   const want = q === "higher" ? 0 : 1;
   const thing = PITCH_THING[prop];
   const b = base(rng);
@@ -340,16 +353,18 @@ export function pitchExercise(level: number, rng: Rng, index: number, spec: Leve
     objectKind: thing,
     params: { mode: mode("pitch"), prop: PITCH_PROPS.indexOf(prop), q: q === "higher" ? 0 : 1, loud: loud ? 1 : 0 },
     prompt: { line: "wf.prompt.pitch", vars: { thing, hl: q }, text: `Which ${thing} makes the ${q} sound?` },
-    a11yDescription: `Two ${thing}s: ${order.map((rank) => `a ${PITCH_WORDS[prop][rank]} ${thing}${loud ? (rank === 1 ? ", plucked hard" : ", plucked gently") : ""}`).join(", and ")}. Choose the one that makes the ${q} sound.`,
+    a11yDescription: `Two ${thing}s: ${order.map((rank) => `a ${PITCH_WORDS[prop][rank]} ${thing}${loud ? (rank === 1 ? ", plucked hard" : ", plucked gently") : ""}`).join(", and ")}. Choose the one that makes the ${q} sound, or They sound the same.`,
   };
 }
 
 /** chimes · 3–4 hanging chimes of different lengths → tap them from the lowest sound (longest) to the highest. */
 export const CHIME_LENGTHS: Record<3 | 4, readonly number[]> = { 3: [100, 74, 50], 4: [100, 82, 64, 46] };
+/** Every chime has its own name (by the length the picture shows), so a screen-reader user can order them. */
+export const CHIME_NAMES: Record<3 | 4, readonly string[]> = { 3: ["longest chime", "middle chime", "shortest chime"], 4: ["longest chime", "second-longest chime", "second-shortest chime", "shortest chime"] };
 export function chimesExercise(level: number, rng: Rng, index: number, n: 3 | 4): Gen {
   const lengths = CHIME_LENGTHS[n]; // order: lowest sound (longest) → highest (shortest)
   const perm = scrambled(n, rng);
-  const pieces: AnswerOption[] = perm.map((rank, i) => ({ id: `c${i + 1}`, art: `chime~${lengths[rank]}`, text: rank === 0 ? "longest chime" : rank === n - 1 ? "shortest chime" : "middle chime" }));
+  const pieces: AnswerOption[] = perm.map((rank, i) => ({ id: `c${i + 1}`, art: `chime~${lengths[rank]}`, text: CHIME_NAMES[n][rank]! }));
   const order = lengths.map((_, rank) => pieces[perm.indexOf(rank)]!.id);
   const b = base(rng);
   return {
@@ -396,6 +411,7 @@ export function sideExercise(level: number, rng: Rng, index: number): Gen {
   const options: AnswerOption[] = [
     { id: "l", text: "Left of the puppet" },
     { id: "r", text: "Right of the puppet" },
+    { id: NONE, text: "No shadow" }, // never right: the puppet always blocks the light
   ];
   const puppet = rng.pick(PUPPETS);
   const b = base(rng);
@@ -408,7 +424,7 @@ export function sideExercise(level: number, rng: Rng, index: number): Gen {
     objectKind: "torch",
     params: { mode: mode("side"), torch: torch === "left" ? 0 : 1, pup: PUPPETS.indexOf(puppet) },
     prompt: { line: "wf.prompt.side", vars: { side: torch }, text: `The torch shines from the ${torch}. Where will the shadow fall?` },
-    a11yDescription: `A ${puppet} puppet stands in front of the theatre wall. The torch shines from the ${torch}. Choose the side of the wall where its shadow will fall: left or right of the puppet.`,
+    a11yDescription: `A ${puppet} puppet stands in front of the theatre wall. The torch shines from the ${torch}. Choose the side of the wall where its shadow will fall: left or right of the puppet, or No shadow.`,
   };
 }
 

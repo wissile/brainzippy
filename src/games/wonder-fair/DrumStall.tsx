@@ -4,9 +4,8 @@ import { audio } from "../../audio/AudioEngine";
 import type { BoardProps } from "../../game/boards";
 import { ChimeArt, InstrumentArt, PartArt, PitchArt } from "./art";
 import { ChoiceCards } from "./Cards";
-import { INSTRUMENTS, INSTRUMENT_WORD, PITCH_WORDS, PITCH_THING, chimeLength, formOf, parseInstrument, parsePitch, pitchQOf } from "./generator";
-import { Ghost, fitGrid, focusSel, modelSlice, useAfterMiss, useCommon, useDrag, usePublish, useReadyCue, useSize } from "./shared";
-import { IconUndo } from "./icons";
+import { INSTRUMENTS, INSTRUMENT_WORD, PITCH_WORDS, PITCH_THING, chimeLength, formOf, isTrayOption, parseInstrument, parsePitch, pitchQOf } from "./generator";
+import { Ghost, fitGrid, focusSel, modelSlice, undoStore, useAfterMiss, useCommon, useDrag, usePublish, useReadyCue, useSize } from "./shared";
 
 /**
  * Drum & String Stall — sound is made by shaking (vibration), and pitch depends on how a thing is made. Everything is
@@ -33,13 +32,14 @@ export function SoundBoard(props: BoardProps) {
   }, [tested]); // eslint-disable-line react-hooks/exhaustive-deps
   const inst = INSTRUMENTS[ex.params?.inst ?? 0] ?? "drum";
   const q = pitchQOf(ex);
-  const options = ex.answer.options;
+  // "They sound the same" (pitch) is answered in the tray
+  const options = ex.answer.options.filter((o) => !isTrayOption(o.id));
   const describe = (o: (typeof options)[number]) => {
     if (form === "vibrate") {
       const p = parseInstrument(o.art);
       return `${p.big ? "Big" : "Small"} ${INSTRUMENT_WORD[p.kind]}, ${p.shaking ? "shaking, with wiggle lines" : "sitting still"}`;
     }
-    if (form === "source") return o.id === "ear" ? "Zuzu's ear" : `The ${inst === "drum" ? "drum skin" : INSTRUMENT_WORD[inst]}, shaking`;
+    if (form === "source") return o.id === "ear" ? "Zuzu's ear" : o.id === "hand" ? `Zuzu's hand, ${inst === "drum" ? "tapping the drum" : inst === "band" ? "plucking the band" : "holding the bell"}` : `The ${inst === "drum" ? "drum skin" : INSTRUMENT_WORD[inst]}, shaking`;
     const p = parsePitch(o.art);
     const thing = PITCH_THING[p.prop];
     return `${PITCH_WORDS[p.prop][p.rank]} ${thing}${p.hard ? ", plucked hard" : ""}${tested ? (p.rank === 0 ? ": higher sound" : ": lower sound") : ""}`;
@@ -80,7 +80,7 @@ export function ChimesBoard({ st, alongIndex, busy }: BoardProps) {
   const [poolRef, pool] = useSize<HTMLDivElement>();
   const slotGrid = fitGrid(n, rack.w - 16, rack.h - 30, 0.7, 10, 200);
   const slotCols = slotGrid.cols;
-  const pieceGrid = fitGrid(pieces.length, pool.w - 100, pool.h - 12, 0.7, 10, 170);
+  const pieceGrid = fitGrid(pieces.length, pool.w - 16, pool.h - 12, 0.7, 10, 170);
   const [placed, setPlaced] = useState<(string | null)[]>(() => Array(n).fill(null));
   const [okLocked, setOkLocked] = useState<number[]>([]);
   const model = Array.isArray(st.model) ? (st.model as string[]) : null;
@@ -116,6 +116,14 @@ export function ChimesBoard({ st, alongIndex, busy }: BoardProps) {
       if (document.documentElement.classList.contains("wf-kbd")) focusSel(rootRef.current, '[data-testid="done"].is-model', '[data-testid="piece"]:not([aria-disabled="true"])');
     }, 40);
   });
+  // the tray's Undo (beside Ready) takes the last chime back
+  const canUndo = act2 && placed.some((v, i) => v && !okLocked.includes(i));
+  const undoRef = useRef(undo);
+  undoRef.current = undo;
+  useEffect(() => {
+    undoStore.set({ exId: ex.id, can: canUndo, run: () => undoRef.current() });
+  }, [ex.id, canUndo]);
+  useEffect(() => () => undoStore.set({ exId: "", can: false, run: () => undefined }), []);
   const complete = shown.every((v) => v !== null);
   usePublish(ex.id, model ? model : complete ? (placed as string[]) : null);
   useReadyCue(complete && !model && canAct, speaking);
@@ -132,7 +140,7 @@ export function ChimesBoard({ st, alongIndex, busy }: BoardProps) {
               <button
                 key={i}
                 type="button"
-                className={`wf-slot ${id ? "is-filled" : ""} ${isNext ? "is-next" : ""} ${hot === `slot:${i}` ? "hot" : ""} ${okLocked.includes(i) ? "is-ok" : ""} ${model && id ? "is-model" : ""} ${celebrate ? "is-right" : ""}`}
+                className={`wf-slot ${id ? "is-filled" : ""} ${isNext ? "is-next" : ""} ${hot === `slot:${i}` ? "hot" : ""} ${okLocked.includes(i) ? "is-ok" : ""} ${model && id ? "is-shown" : ""} ${celebrate ? "is-right" : ""}`}
                 style={{ width: slotGrid.cw, height: slotGrid.ch }}
                 data-testid="slot"
                 data-value={id ?? ""}
@@ -179,17 +187,6 @@ export function ChimesBoard({ st, alongIndex, busy }: BoardProps) {
             );
           })}
         </div>
-        <button
-          type="button"
-          className="wf-tool wf-undo"
-          data-testid="undo"
-          aria-disabled={!act2 || !placed.some((v, i) => v && !okLocked.includes(i))}
-          tabIndex={act2 && placed.some((v, i) => v && !okLocked.includes(i)) ? 0 : -1}
-          aria-label="Undo: take the last chime back"
-          onClick={undo}
-        >
-          <IconUndo />
-        </button>
       </div>
       <p className="sr-only">{ex.a11yDescription}</p>
       <p className="sr-only" aria-live="polite">{shown.map((id, i) => `Space ${i + 1}: ${pieces.find((p) => p.id === id)?.text ?? "empty"}.`).join(" ")}</p>

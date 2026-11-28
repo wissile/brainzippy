@@ -4,7 +4,7 @@ import type { BoardProps } from "../../game/boards";
 import { Magnet, ThingArt } from "./art";
 import { ChoiceCards } from "./Cards";
 import { THINGS, thingOf } from "./generator";
-import { fitGrid, focusSel, modelSlice, useAfterMiss, useCommon, usePublish, useReadyCue, useSize } from "./shared";
+import { fitGrid, focusSel, modelSlice, useAfterMiss, useCommon, usePublish, useReadLabels, useReadyCue, useSize } from "./shared";
 
 /**
  * Magnet Fishing — a magnet pulls things made of iron or steel; not every metal (aluminium, copper) and no wood,
@@ -27,11 +27,15 @@ function Pond({ art, lifted }: { art: string | undefined; lifted: boolean }) {
   );
 }
 
+/** The label line Dabble reads for a thing ("Steel nut."). */
+export const thingLine = (art: string | undefined) => `wf.name.thing.${thingOf(art)}`;
+
 export function MagnetBoard(props: BoardProps) {
   const { st } = props;
   const ex = st.exercise;
   if (ex.answer.kind !== "choice") throw new Error("Magnet needs a choice answer");
-  const { reducedMotion, celebrate, tested } = useCommon(st);
+  const { reducedMotion, celebrate, tested, canAct } = useCommon(st);
+  useReadLabels(ex.id, ex.answer.options.map((o) => thingLine(o.art)), !canAct || st.attempts > 0);
   return (
     <div className={`wf-board mode-magnet ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="wf-board" data-mode="magnet" data-tested={tested}>
       <ChoiceCards
@@ -62,6 +66,7 @@ export function FishingBoard({ st, alongIndex, busy }: BoardProps) {
   const model = Array.isArray(st.model) ? (st.model as string[]) : null;
   const shown = model ? [...modelSlice(correct, alongIndex, st.phase)] : picked;
   const act2 = canAct && !locked;
+  useReadLabels(ex.id, options.map((o) => thingLine(o.art)), !canAct || picked.length > 0 || st.attempts > 0);
   useAfterMiss(st, (parts) => {
     const keep = Object.keys(parts).filter((id) => parts[id]);
     setOkLocked(keep);
@@ -75,8 +80,11 @@ export function FishingBoard({ st, alongIndex, busy }: BoardProps) {
   const toggle = (id: string) => {
     if (!act2 || okLocked.includes(id) || st.eliminated.includes(id)) return;
     busy?.();
+    const on = !picked.includes(id);
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-    audio.play(picked.includes(id) ? "pickup" : "tap", { gain: 0.5 });
+    audio.play(on ? "tap" : "pickup", { gain: 0.5 });
+    // say the label on picking (pre-readers can't read "steel" or "aluminium")
+    if (on) void audio.speak(thingLine(options.find((o) => o.id === id)?.art));
   };
   return (
     <div ref={rootRef} className={`wf-board mode-fishing ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="wf-board" data-mode="fishing" data-tested={tested}>
@@ -86,21 +94,22 @@ export function FishingBoard({ st, alongIndex, busy }: BoardProps) {
             const on = shown.includes(o.id);
             const out = st.eliminated.includes(o.id);
             const ok = okLocked.includes(o.id);
-            const isModel = !!model && on;
+            // in the model the iron and steel things are shown (lifted), but only Fish glows: it is the one to press
+            const isShown = !!model && on;
             const lifted = (celebrate && on) || (!!model && on);
-            const state = ok ? ", checked: right" : out ? ", greyed out: the magnet doesn't pull it" : isModel ? ", glowing" : "";
+            const state = ok ? ", checked: right" : out ? ", greyed out: the magnet doesn't pull it" : isShown ? ", the magnet picks it up" : "";
             return (
               <button
                 key={o.id}
                 type="button"
-                className={`wf-card wf-fish-card ${on ? "is-on" : ""} ${out ? "is-out" : ""} ${ok ? "is-ok" : ""} ${isModel ? "is-model" : ""} ${celebrate && on ? "is-right" : ""}`}
+                className={`wf-card wf-fish-card ${on ? "is-on" : ""} ${out ? "is-out" : ""} ${ok ? "is-ok" : ""} ${isShown ? "is-shown" : ""} ${celebrate && on ? "is-right" : ""}`}
                 style={{ width: grid.cw, height: grid.ch, animationDelay: `${i * 70}ms` }}
                 data-testid="choice"
                 data-value={o.id}
                 aria-pressed={on}
                 aria-disabled={!act2 || out || ok}
-                tabIndex={out || ok ? -1 : 0}
-                aria-label={`${nameOf(o.art)}${on ? ", picked" : ""}${state}`}
+                tabIndex={act2 && !out && !ok ? 0 : -1}
+                aria-label={`${nameOf(o.art)}${state}`}
                 onClick={() => toggle(o.id)}
               >
                 <span className="wf-card-pic"><Pond art={o.art} lifted={lifted} /></span>

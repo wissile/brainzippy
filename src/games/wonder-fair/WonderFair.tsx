@@ -6,7 +6,7 @@ import { GameRunner, type GameSkin } from "../../game/GameRunner";
 import { FairBackground, FairIcon, GoldenTicketSticker, NoBasket } from "./art";
 import { FairBoard, FairTray } from "./Board";
 import { wonderFair } from "./definition";
-import { alongSayFor, alongStepsFor, explainFor, hintFor, idleFor, innerGameKey, praiseFor } from "./logic";
+import { alongSayFor, alongStepsFor, explainFor, hintFor, idleFor, innerGameKey, modelTapFor, praiseFor } from "./logic";
 import { resetStores } from "./shared";
 import { fairBetween, fairIntro, fairOutro } from "./story";
 
@@ -30,6 +30,8 @@ const skin: GameSkin = {
   praise: ["wf.praise.test"],
   praiseFor,
   hintVoice: { "retry.1": "wf.retry", "hint.show": "wf.hint.show", "hint.modelTap": "wf.hint.yourTurn" },
+  // the worked model's last line names the control to press: Fish, Ready, or the glowing picture
+  hintVoiceFor: (ex, id) => (id === "hint.modelTap" ? modelTapFor(ex) : undefined),
   alongSteps: alongStepsFor,
   alongSay: alongSayFor,
   tutorialTarget: "[data-wf-tutorial]",

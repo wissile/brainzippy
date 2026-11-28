@@ -9,13 +9,13 @@ import { lintExercise, validateAnswer } from "../../src/engine/validation";
 import { shouldExplain } from "../../src/game/explainRule";
 import { fairTutorial, wonderFair } from "../../src/games/wonder-fair/definition";
 import {
-  BAND, CHANGES, CHIME_LENGTHS, LIGHT_CLASSES, MATERIALS, PITCH_THING, REASONS, STALL_OF, THINGS, TICKET, TICKET_STALLS, WF_LEVELS, WF_MAX_LEVEL,
+  BAND, CHANGES, CHIME_NAMES, isTrayOption, rampExercise, CHIME_LENGTHS, LIGHT_CLASSES, MATERIALS, PITCH_THING, REASONS, STALL_OF, THINGS, TICKET, TICKET_STALLS, WF_LEVELS, WF_MAX_LEVEL,
   changeOf, chimeLength, formOf, generateWonderFair, laneRanks, materialOf, parseInstrument, parsePitch, parseShade, pitchPropOf, pitchQOf, thingOf, ticketStallOf,
   type Form, type Stall,
 } from "../../src/games/wonder-fair/generator";
 import {
   alongStepsFor, diagnoseChimes, diagnoseMagnet, diagnosePitch, diagnoseRefreeze, diagnoseScreens, diagnoseShadow, diagnoseTicket, diagnoseUndo, diagnoseVibrate,
-  explainFor, hintFor, idleFor, innerGameKey, praiseFor, rollDistance,
+  explainFor, hintFor, idleFor, innerGameKey, modelTapFor, praiseFor, rampLiveText, rollDistance,
 } from "../../src/games/wonder-fair/logic";
 import { fitGrid } from "../../src/games/wonder-fair/shared";
 
@@ -55,14 +55,16 @@ describe("Wonder Fair: levels, generator and determinism", () => {
       "pitch vibrate chimes fishing screens sort refreeze",
     ]);
     expect(WF_LEVELS.map((l) => l.lanes)).toEqual([2, 2, 2, 3, 3, 3, 3, 3, 3]);
-    expect(WF_LEVELS.map((l) => l.vibrate.n)).toEqual([2, 2, 2, 2, 2, 3, 3, 3, 3]);
+    expect(WF_LEVELS.map((l) => l.vibrate.n)).toEqual([3, 3, 3, 3, 3, 3, 3, 3, 3]);
+    expect(WF_LEVELS.map((l) => l.undo.n)).toEqual([3, 3, 3, 3, 3, 3, 3, 3, 3]);
     expect(WF_LEVELS.map((l) => l.vibrate.bigStill)).toEqual([false, false, false, false, false, false, false, false, true]);
     expect(WF_LEVELS.map((l) => l.pitch.props.length)).toEqual([2, 2, 2, 2, 3, 3, 3, 4, 4]);
     expect(WF_LEVELS.map((l) => l.pitch.lower)).toEqual([false, false, false, false, false, false, false, true, true]);
     expect(WF_LEVELS.map((l) => l.pitch.loud)).toEqual([false, false, false, false, false, false, false, false, true]);
     expect(WF_LEVELS.map((l) => l.undo.cant)).toEqual([false, false, false, false, false, false, false, true, true]);
     expect(WF_LEVELS.map((l) => l.ticket.extra)).toEqual([false, false, false, false, false, true, true, true, true]);
-    expect(WF_LEVELS.map((l) => l.ticket.stalls.length)).toEqual([2, 2, 2, 4, 4, 6, 6, 6, 6]);
+    expect(WF_LEVELS.map((l) => l.ticket.stalls.length)).toEqual([2, 2, 2, 2, 5, 5, 6, 6, 6]);
+    expect(WF_LEVELS.map((l) => l.ticket.stalls.includes("magnet"))).toEqual([false, false, false, false, false, false, true, true, true]);
     expect(WF_LEVELS.map((l) => l.chimes)).toEqual([3, 3, 3, 3, 3, 3, 3, 3, 4]);
   });
 
@@ -287,9 +289,11 @@ describe("Wonder Fair: content is right and unambiguous at every level", () => {
       const byN = new Map<number, Set<number>>();
       for (const ex of byForm(f)) {
         const a = choiceOf(ex);
-        const n = a.options.length;
+        // the tray's third answer ("the same", "no shadow") is never right and always last; positions count the board's options
+        const opts = a.options.filter((o) => !isTrayOption(o.id));
+        const n = opts.length;
         if (!byN.has(n)) byN.set(n, new Set());
-        byN.get(n)!.add(a.options.findIndex((o) => o.id === a.correct));
+        byN.get(n)!.add(opts.findIndex((o) => o.id === a.correct));
       }
       for (const [n, pos] of byN) expect([...pos].sort(), `${f} with ${n} options`).toEqual(Array.from({ length: n }, (_, i) => i));
     }
@@ -368,7 +372,8 @@ describe("Wonder Fair: diagnosed hints, ladder and voice", () => {
     const undoCant = find("undo", (e) => (e.params?.q ?? 0) === 1);
     const melted = choiceOf(undoCant).options.find((o) => CHANGES[changeOf(o.art)]!.back)!.id;
     expect(diagnoseUndo(undoCant, melted)).toBe("melted");
-    expect(text("wf.hint.undo.cooked")).toMatch(/cooking/i);
+    expect(hintFor({ ...initExercise(undoCan), lastAnswer: cooked })).toBe("wf.hint.undo.baked");
+    expect(text("wf.hint.undo.baked")).toMatch(/toasting, baking and popping/i);
     expect(text("wf.hint.undo.melted")).toMatch(/melting and freezing/i);
     const ref = find("refreeze", (e) => (e.params?.what ?? 0) === 1);
     expect(diagnoseRefreeze(ref, "gone")).toBe("gone.choc");
@@ -473,7 +478,15 @@ describe("Wonder Fair: diagnosed hints, ladder and voice", () => {
     expect(shouldExplain(a, [a.id], round.exercises, 0, innerGameKey)).toBe(true);
     expect(shouldExplain(b, [a.id, b.id], round.exercises, 1, innerGameKey)).toBe(true);
     expect(shouldExplain(a2, [a.id, b.id, a2.id], round.exercises, 2, innerGameKey)).toBe(false);
-    for (const ex of all) expect(explainFor(ex)).toBe(formOf(ex) === "pitch" ? `wf.help.pitch.${pitchPropOf(ex)}` : `wf.help.${formOf(ex)}`);
+    const expected = (ex: Exercise) => {
+      const f = formOf(ex);
+      if (f === "pitch") return `wf.help.pitch.${pitchPropOf(ex)}`;
+      if (f === "needs") return "wf.help.needs.3";
+      if (f === "magnet") return "wf.help.magnet.hear";
+      if (f === "ticket" && ex.params!.extra === 1) return "wf.help.ticket.two";
+      return `wf.help.${f}`;
+    };
+    for (const ex of all) expect(explainFor(ex)).toBe(expected(ex));
     // the pitch explanation names only the property on screen
     for (const ex of byForm("pitch")) {
       const others = (["size", "thick", "length", "tight"] as const).filter((p) => p !== pitchPropOf(ex)).map((p) => ({ size: "size", thick: "thick", length: "long", tight: "tight" })[p]);
@@ -507,3 +520,112 @@ describe("Wonder Fair: diagnosed hints, ladder and voice", () => {
     }
   });
 });
+
+describe("Wonder Fair: review fixes (content and QA)", () => {
+  it("M1: three wagons are never 'both' — prompt, explanation and live text say each / every", () => {
+    for (const ex of all.filter((e) => ["mass", "needs", "push", "ramp"].includes(formOf(e)))) {
+      const n = laneRanks(ex).length;
+      const lines = [ex.prompt!.text, text(explainFor(ex)), rampLiveText(formOf(ex), n, "a")];
+      for (const l of lines) if (n === 3) expect(l.toLowerCase(), `${ex.id}: ${l}`).not.toMatch(/\bboth\b/);
+    }
+    expect(rampLiveText("needs", 3, "a")).toMatch(/every wagon/);
+    expect(rampLiveText("needs", 2, "a")).toMatch(/both wagons/);
+    // a two-lane mass item may still say "both" (it is true there)
+    const two = rampExercise("mass", 2, createRng(3), 0, 2);
+    expect(two.prompt!.text).toMatch(/both/i);
+    expect(rampExercise("needs", 6, createRng(3), 0, 3).prompt!.text).toBe("Every wagon must reach the flag. Which one needs the biggest push?");
+  });
+
+  it("M2: no spoon (stainless cutlery is often not magnetic); the steel nut is in", () => {
+    expect(Object.keys(THINGS)).not.toContain("spoon");
+    expect(Object.values(THINGS).some((t) => /spoon/i.test(t.name))).toBe(false);
+    expect(THINGS.nut).toEqual({ cls: "steel", name: "steel nut" });
+  });
+
+  it("S1: no pick-one item has only two answers, so a first miss always leaves a real choice and the model can be reached", () => {
+    for (const ex of all) if (ex.answer.kind === "choice") expect(ex.answer.options.length, ex.id).toBeGreaterThanOrEqual(3);
+    // the third answers are never right, and each gets its own hint
+    for (const ex of all) if (ex.answer.kind === "choice") expect(isTrayOption(ex.answer.correct), ex.id).toBe(false);
+    const sameHint = (f: Form) => { const ex = all.find((e) => formOf(e) === f && e.answer.kind === "choice" && e.answer.options.some((o) => o.id === "same"))!; return hintFor({ ...initExercise(ex), lastAnswer: "same" }); };
+    expect(text(sameHint("push"))).toMatch(/bigger push .* won't go the same/i);
+    expect(text(sameHint("ramp"))).toMatch(/higher ramp .* won't go the same/i);
+    expect(text(sameHint("mass"))).toMatch(/heavy wagon less/i);
+    for (const prop of ["size", "thick", "length", "tight"] as const) {
+      const ex = all.find((e) => formOf(e) === "pitch" && pitchPropOf(e) === prop)!;
+      expect(hintFor({ ...initExercise(ex), lastAnswer: "same" })).toBe(`wf.hint.pitch.same.${prop}`);
+      expect(text(`wf.hint.pitch.same.${prop}`).toLowerCase()).toContain({ size: "drums", thick: "bands", length: "chimes", tight: "bands" }[prop]);
+    }
+    const side = all.find((e) => formOf(e) === "side")!;
+    expect(text(hintFor({ ...initExercise(side), lastAnswer: "none" }))).toMatch(/always a shadow/i);
+    const src = all.find((e) => formOf(e) === "source")!;
+    expect(text(hintFor({ ...initExercise(src), lastAnswer: "hand" }))).toMatch(/hand starts it moving/i);
+    // a second miss is now possible on a former two-option item: it reaches the worked model
+    const push2 = fairTutorial;
+    let s = submit(initExercise(push2), "same");
+    expect(s.eliminated).toEqual(["same"]);
+    const wrongLane = choiceOf(push2).options.find((o) => o.id !== choiceOf(push2).correct && o.id !== "same")!.id;
+    s = submit(s, wrongLane);
+    expect(s.hintStage).toBe(2);
+    expect(s.model).toBe(choiceOf(push2).correct);
+  });
+
+  it("S2: when two things differ (from level 5) the ticket never says 'one thing at a time' or 'fair test'", () => {
+    for (const ex of byForm("ticket")) {
+      const lines = [text(explainFor(ex)), ...praiseFor(ex).map(text)];
+      if (ex.params!.extra === 1) for (const l of lines) expect(l.toLowerCase(), ex.id).not.toMatch(/one thing at a time|fair test/);
+      else expect(lines.join(" ")).toMatch(/one thing at a time/);
+    }
+    expect(text("wf.help.ticket.two")).toMatch(/two things are different/i);
+  });
+
+  it("S3: the Golden Ticket's stall has been met before the ticket (first-try, second-try and struggling rounds)", () => {
+    const TICKET_STALL: Record<string, Stall> = { push: "ramp-racers", ramp: "ramp-racers", drum: "drum-stall", freezer: "freezer", shadow: "shadow-theatre", magnet: "magnet-fishing" };
+    const unlockedBelow = (s: Stall, start: number) => WF_LEVELS.slice(0, start).some((l) => l.forms.some((f) => STALL_OF[f] === s));
+    const problems: string[] = [];
+    for (const pattern of [[1], [2], [3, 1, 2]] as const) for (let start = 0; start <= WF_MAX_LEVEL; start++) for (const seed of SEEDS.slice(0, 30)) {
+      const round = buildRound(wonderFair, { level: start, seed });
+      let p = initialProgression(wonderFair.progression, start + 1);
+      const met = new Set<Stall>();
+      for (let k = 0; k < BAND; k++) {
+        const ex = selectNextExercise(round, p, wonderFair.progression)!;
+        if (formOf(ex) === "ticket") {
+          const s = TICKET_STALL[ticketStallOf(ex)]!;
+          if (!met.has(s) && !unlockedBelow(s, start)) problems.push(`L${start} s${seed} ${pattern.join("")}: ${ticketStallOf(ex)} ticket unseen`);
+        } else met.add(STALL_OF[formOf(ex)]);
+        const attempts = pattern[k % pattern.length]!;
+        p = applyResult({ ...p, played: [...p.played, ex.id] }, { exerciseId: ex.id, skillId: ex.skillId, difficulty: ex.difficulty, attempts, firstTry: attempts === 1, hintsShown: 0 }, wonderFair.progression);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it("S4: praise is about what the child did — after a miss it praises using the hint, not 'you compared'", () => {
+    for (const ex of all.slice(0, 300)) {
+      expect(praiseFor(ex, { attempts: 2 })).toEqual(["wf.praise.again"]);
+      expect(praiseFor(ex, { attempts: 1 })).not.toContain("wf.praise.again");
+    }
+    expect(text("wf.praise.again")).toMatch(/hint/i);
+  });
+
+  it("S5 + registry: sound is 5–8; magnets are the narrower new skill sci.elec.magnet-materials (7–9)", async () => {
+    const pack = (await import("../../src/content/packs/wonder-fair/index")).default;
+    expect(pack.skills!.find((s) => s.id === "sci.wave.sound")!.ages).toEqual([5, 8]);
+    expect(pack.skills!.find((s) => s.id === "sci.elec.magnet-materials")!.ages).toEqual([7, 9]);
+    expect(pack.skills!.some((s) => s.id === "sci.elec.magnet")).toBe(false);
+    for (const ex of [...byForm("magnet"), ...byForm("fishing")]) expect(ex.skillId).toBe("sci.elec.magnet-materials");
+  });
+
+  it("QA #4/#5: the worked model names the control to press; every chime has its own name; labels are spoken", () => {
+    expect(modelTapFor(byForm("fishing")[0]!)).toBe("wf.hint.yourTurn.fish");
+    for (const f of ["chimes", "screens", "sort"] as Form[]) expect(modelTapFor(byForm(f)[0]!)).toBe("wf.hint.yourTurn.ready");
+    expect(modelTapFor(byForm("magnet")[0]!)).toBe("wf.hint.yourTurn");
+    for (const n of [3, 4] as const) expect(new Set(CHIME_NAMES[n]).size).toBe(n);
+    for (const ex of byForm("chimes")) {
+      if (ex.answer.kind !== "sequence") throw new Error("sequence");
+      expect(new Set(ex.answer.pieces.map((p) => p.text)).size, ex.id).toBe(ex.answer.pieces.length);
+    }
+    for (const k of Object.keys(THINGS)) expect(text(`wf.name.thing.${k}`).toLowerCase()).toBe(`${THINGS[k]!.name}.`);
+    for (const k of Object.keys(MATERIALS)) expect(VOICE_LINES[`wf.name.mat.${k}`], k).toBeDefined();
+  });
+});
+

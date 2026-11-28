@@ -3,8 +3,9 @@ import type { ContentPack } from "../../types";
 /**
  * Dabble's Wonder Fair (ages 5–8): the second stop of the Science journey (Fizz Lab, host Dabble; helper Rumble,
  * cameo Zuzu). The `sci.force` topic lives in packs/library-sci; this pack adds the topics `sci.wave`, `sci.matter`
- * and `sci.elec`, the spec skills `sci.force.push-pull`, `sci.wave.sound`, `sci.matter.reversible` and
- * `sci.elec.magnet` (registered as written in docs/curriculum/science.md) and the new skill `sci.wave.light`.
+ * and `sci.elec`, the spec skills `sci.force.push-pull`, `sci.wave.sound` (widened to 5–8) and `sci.matter.reversible`,
+ * and the new skills `sci.wave.light` and `sci.elec.magnet-materials` (narrower than the curriculum's
+ * `sci.elec.magnet`, which also covers poles).
  * Prerequisites: none here. `sci.matter.reversible` lists `sci.matter.properties` in the curriculum, but no world
  * teaches it yet (a prerequisite nobody teaches locks the world in the daily planner); the main agent links it, and
  * `sci.force.push-pull` → `sci.force.balanced`, at integration. If Splash Lab (3–5) merges first and also declares
@@ -32,7 +33,7 @@ const pack: ContentPack = {
       id: "sci.wave.sound",
       title: "Sound is vibration",
       topic: "sci.wave",
-      ages: [6, 7],
+      ages: [5, 8],
       prerequisites: [],
       objective: "Link sound to vibration (something shaking), and predict higher or lower sounds from size, thickness, length and tightness.",
     },
@@ -53,10 +54,13 @@ const pack: ContentPack = {
       objective: "Tell reversible changes (melting, freezing) from changes that can't be undone (cooking), and predict that melted things set again when cooled.",
     },
     {
-      id: "sci.elec.magnet",
-      title: "Magnets",
+      // narrower than the curriculum's sci.elec.magnet (attraction AND repulsion, 3-PS2-3/4): this world teaches only
+      // which materials a magnet pulls, so mastering it here must not mark poles as learned. Becomes a prerequisite of
+      // sci.elec.magnet once a world teaches poles.
+      id: "sci.elec.magnet-materials",
+      title: "What magnets pull",
       topic: "sci.elec",
-      ages: [8, 10],
+      ages: [7, 9],
       prerequisites: [],
       objective: "Predict which objects a magnet pulls: things made of iron or steel, not every metal.",
     },
@@ -66,7 +70,7 @@ const pack: ContentPack = {
       id: "wonder-fair",
       subject: "sci",
       topic: "sci.force",
-      skills: ["sci.force.push-pull", "sci.wave.sound", "sci.wave.light", "sci.matter.reversible", "sci.elec.magnet"],
+      skills: ["sci.force.push-pull", "sci.wave.sound", "sci.wave.light", "sci.matter.reversible", "sci.elec.magnet-materials"],
       ages: [5, 8],
       maxLevel: 8,
       title: "Dabble's Wonder Fair",

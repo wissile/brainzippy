@@ -1,6 +1,6 @@
 import type { ExerciseState } from "../../engine/session";
 import type { AnswerValue, Exercise } from "../../engine/types";
-import { CHANGES, MATERIALS, THINGS, changeOf, formOf, laneRanks, materialOf, parseInstrument, parsePitch, pitchPropOf, pitchQOf, thingOf, type Form, type LightClass, type PitchProp } from "./generator";
+import { CHANGES, MATERIALS, NONE, SAME, THINGS, changeOf, formOf, laneRanks, laneWord, materialOf, parseInstrument, parsePitch, pitchPropOf, pitchQOf, thingOf, type Form, type LightClass, type PitchProp } from "./generator";
 
 /**
  * What Rumble (the helper) and Dabble say, chosen per form, plus the diagnosis of typical wrong answers.
@@ -37,11 +37,12 @@ export function diagnoseVibrate(ex: Exercise, picked: string): VibrateMiss {
 }
 
 /** Pitch: the property's own rule for the question asked; or, when the lower band was plucked hard, "louder = higher". */
-export type PitchMiss = `${PitchProp}.${"higher" | "lower"}` | "loud";
+export type PitchMiss = `${PitchProp}.${"higher" | "lower"}` | "loud" | `same.${PitchProp}`;
 export function diagnosePitch(ex: Exercise, picked: string): PitchMiss {
   const a = ex.answer;
   const prop = pitchPropOf(ex);
   const q = pitchQOf(ex);
+  if (picked === SAME) return `same.${prop}`; // "they sound the same": the property makes no difference
   if (a.kind === "choice" && parsePitch(a.options.find((o) => o.id === picked)?.art).hard) return "loud";
   return `${prop}.${q}`;
 }
@@ -123,14 +124,35 @@ export const diagnoseTicket = (ex: Pick<Exercise, "params">, picked: string): Ti
 export const innerGameKey = (ex: Exercise): string => formOf(ex);
 
 const EXPLAIN: Record<Form, string> = {
-  push: "wf.help.push", ramp: "wf.help.ramp", mass: "wf.help.mass", needs: "wf.help.needs",
+  push: "wf.help.push", ramp: "wf.help.ramp", mass: "wf.help.mass", needs: "wf.help.needs.3",
   vibrate: "wf.help.vibrate", source: "wf.help.source", pitch: "wf.help.pitch.size", chimes: "wf.help.chimes",
   shadow: "wf.help.shadow", side: "wf.help.side", screens: "wf.help.screens",
   undo: "wf.help.undo", sort: "wf.help.sort", refreeze: "wf.help.refreeze",
-  magnet: "wf.help.magnet", fishing: "wf.help.fishing", ticket: "wf.help.ticket",
+  magnet: "wf.help.magnet.hear", fishing: "wf.help.fishing", ticket: "wf.help.ticket",
 };
 /** Pitch is explained by the property in front of the child (size, thickness, length or tightness), not all four. */
-export const explainFor = (ex: Exercise): string => (formOf(ex) === "pitch" ? `wf.help.pitch.${pitchPropOf(ex)}` : EXPLAIN[formOf(ex)]);
+export function explainFor(ex: Exercise): string {
+  const f = formOf(ex);
+  if (f === "pitch") return `wf.help.pitch.${pitchPropOf(ex)}`;
+  if (f === "needs" && (ex.params?.n ?? 3) === 2) return "wf.help.needs";
+  // from L5 two things differ: "change one thing at a time" would be false (content review S2)
+  if (f === "ticket" && (ex.params?.extra ?? 0) === 1) return "wf.help.ticket.two";
+  return EXPLAIN[f];
+}
+
+/** Ramp Racers' live-region result: "both" for two wagons only, "every" for three (content review M1). */
+export function rampLiveText(form: Form, n: number, farthestLane: string): string {
+  if (form === "needs") return `Test: ${n === 2 ? "both wagons" : "every wagon"} reached the flag. The heaviest needed the biggest push.`;
+  return `Test: the ${form === "ramp" ? "car" : "wagon"} in ${laneWord(farthestLane)} rolled farthest.`;
+}
+
+/** The worked model's last line: say which control to press (Fish, Ready, or the glowing picture). */
+export function modelTapFor(ex: Exercise): string {
+  const f = formOf(ex);
+  if (f === "fishing") return "wf.hint.yourTurn.fish";
+  if (f === "chimes" || f === "screens" || f === "sort") return "wf.hint.yourTurn.ready";
+  return "wf.hint.yourTurn";
+}
 
 /** Idle help, per form: what to press (icon-only tools are named here). */
 export function idleFor(ex: Exercise): string | undefined {
@@ -156,11 +178,11 @@ export function hintFor(s: ExerciseState): string {
     case "ramp":
     case "mass":
     case "needs":
-      return `wf.hint.${f}`;
+      return asString(v) === SAME ? `wf.hint.same.${f}` : `wf.hint.${f}`;
     case "vibrate":
       return `wf.hint.vibrate.${diagnoseVibrate(ex, asString(v))}`;
     case "source":
-      return "wf.hint.source.ear";
+      return asString(v) === "hand" ? "wf.hint.source.hand" : "wf.hint.source.ear";
     case "pitch":
       return `wf.hint.pitch.${diagnosePitch(ex, asString(v))}`;
     case "chimes":
@@ -168,12 +190,13 @@ export function hintFor(s: ExerciseState): string {
     case "shadow":
       return `wf.hint.shadow.${diagnoseShadow(asString(v))}`;
     case "side":
-      return "wf.hint.side";
+      return asString(v) === NONE ? "wf.hint.side.none" : "wf.hint.side";
     case "screens":
       return `wf.hint.light.${diagnoseScreens(ex, v)}`;
     case "undo":
     case "sort":
-      return `wf.hint.undo.${diagnoseUndo(ex, v)}`;
+      // "baked": toasting, baking, popping (not "cooking", which a child may also file melting under; review N2)
+      return diagnoseUndo(ex, v) === "cooked" ? "wf.hint.undo.baked" : "wf.hint.undo.melted";
     case "refreeze":
       return `wf.hint.refreeze.${diagnoseRefreeze(ex, asString(v))}`;
     case "magnet":
@@ -184,8 +207,14 @@ export function hintFor(s: ExerciseState): string {
   }
 }
 
-export function praiseFor(ex: Exercise): string[] {
+/**
+ * Process praise, only for what the child did: after a miss (the hint or the worked test led the way) the praise is
+ * about using the hint and testing, not "you compared…" (content review S4; GameRunner passes the state).
+ */
+export function praiseFor(ex: Exercise, st?: Pick<ExerciseState, "attempts">): string[] {
   const f = formOf(ex);
+  if (st && st.attempts > 1) return ["wf.praise.again"];
+  if (f === "ticket" && (ex.params?.extra ?? 0) === 1) return ["wf.praise.ticket.two"];
   switch (f) {
     case "push":
     case "ramp":

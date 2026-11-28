@@ -31,8 +31,48 @@ export interface ReadyState {
   value: AnswerValue | null;
 }
 export const readyStore = store<ReadyState>({ exId: "", value: null });
-/** A fresh store for a fresh world mount (the tray is not remounted per exercise; the boards are). */
-export const resetStores = () => readyStore.set({ exId: "", value: null });
+/** Chimes: the tray's Undo button (it sits beside Ready, inside the frame on every screen). */
+export interface UndoState { exId: string; can: boolean; run: () => void }
+export const undoStore = store<UndoState>({ exId: "", can: false, run: () => undefined });
+/** Fresh stores for a fresh world mount (the tray is not remounted per exercise; the boards are). */
+export const resetStores = () => {
+  readyStore.set({ exId: "", value: null });
+  undoStore.set({ exId: "", can: false, run: () => undefined });
+};
+
+/**
+ * Dabble reads the labels aloud once the prompt and Rumble's explanation are over (materials and things whose
+ * difference is only in the word, e.g. steel vs aluminium; QA review #2). Captions show them when muted too.
+ * Never blocks play: a press stops the reading; the runner's own lines interrupt it.
+ */
+export function useReadLabels(exId: string, lines: readonly string[], stop: boolean) {
+  const { speaking } = useApp();
+  const speakingRef = useRef(speaking);
+  speakingRef.current = speaking;
+  const stopRef = useRef(stop);
+  stopRef.current = stop;
+  useEffect(() => {
+    let alive = true;
+    let quietSince = Date.now();
+    const started = Date.now();
+    const id = window.setInterval(() => {
+      if (speakingRef.current) quietSince = Date.now();
+      if (!alive || stopRef.current) return window.clearInterval(id);
+      if (Date.now() - started < 1500 || Date.now() - quietSince < 1100) return;
+      window.clearInterval(id);
+      void (async () => {
+        for (const line of lines) {
+          if (!alive || stopRef.current) return;
+          await audio.speak(line);
+        }
+      })();
+    }, 200);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, [exId]); // eslint-disable-line react-hooks/exhaustive-deps
+}
 
 /** Publish what Ready would submit for this exercise (null = not ready). */
 export function usePublish(exId: string, value: AnswerValue | null) {

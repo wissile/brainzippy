@@ -12,7 +12,7 @@ import { BAND, SKILL, WF_AGES, WF_MAX_LEVEL, generateWonderFair, rampExercise } 
  *   sci.wave.sound          Drum Stall: sound comes from vibration; pitch from size / thickness / length / tightness   (spec, 1-PS4-1)
  *   sci.wave.light          Shadow Theatre: shadows, and how much light materials let through                         (new, 1-PS4-3)
  *   sci.matter.reversible   Ice-Lolly Freezer: melting and freezing can be undone; cooking can't                       (spec, 2-PS1-4)
- *   sci.elec.magnet         Magnet Fishing: magnets pull iron and steel, not every metal                               (spec, 3-PS2-3 context)
+ *   sci.elec.magnet-materials Magnet Fishing: magnets pull iron and steel, not every metal                             (new, 3-PS2-3 context)
  * The Golden Ticket credits the skill of the stall its two tests come from.
  */
 const tutorialItem = rampExercise("push", 0, createRng(20261127), 0, 2, true);

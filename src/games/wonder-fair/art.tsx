@@ -263,6 +263,16 @@ export function InstrumentArt({ art }: { art: string | undefined }) {
 /** Source: the shaking part, close up, or Zuzu's ear (ears hear sounds; they don't make them). */
 export function PartArt({ art }: { art: string | undefined }) {
   const [kind, inst] = parseKey(art);
+  if (kind === "hand")
+    return (
+      <svg viewBox="0 0 120 120" className="wf-art" aria-hidden="true">
+        <circle cx="60" cy="60" r="50" fill="#EFE7FF" />
+        {/* Zuzu's purple hand, a finger reaching out to tap or pluck */}
+        <path d="M30 86 C26 70 32 58 44 56 L44 40 C44 33 54 33 54 40 L54 54 L84 50 C92 49 93 60 85 61 L62 64 C70 70 70 84 58 90 Z" fill={CREW.zuzu} stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
+        <path d="M44 66 Q50 70 56 68" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+        {inst === "bell" && <rect x="78" y="30" width="10" height="22" rx="4" fill={WF.woodDeep} stroke={INK} strokeWidth="3" />}
+      </svg>
+    );
   if (kind === "ear")
     return (
       <svg viewBox="0 0 120 120" className="wf-art" aria-hidden="true">
@@ -283,7 +293,7 @@ function Notes({ high }: { high: boolean }) {
   const y = high ? 10 : 34;
   const s = high ? 0.8 : 1.15;
   return (
-    <g className="wf-notes" transform={`translate(${high ? 74 : 70} ${y}) scale(${s})`}>
+    <g className="wf-notes" transform={`translate(${high ? 74 : 92} ${y}) scale(${s})`}>
       <path d="M8 18 V0 L22 -4 V14" fill="none" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
       <ellipse cx="5" cy="18" rx="5.5" ry="4" fill={INK} /><ellipse cx="19" cy="14" rx="5.5" ry="4" fill={INK} />
     </g>
@@ -613,7 +623,7 @@ export function ThingArt({ art }: { art: string | undefined }) {
     <svg viewBox="0 0 100 100" className="wf-art" aria-hidden="true">
       {t === "clip" && <path d={CLIP} fill="none" stroke={INK} strokeWidth="9" strokeLinecap="round" />}
       {t === "clip" && <path d={CLIP} fill="none" stroke={WF.metal} strokeWidth="4" strokeLinecap="round" />}
-      {t === "spoon" && <g><ellipse cx="50" cy="28" rx="14" ry="18" {...steel} /><rect x="46" y="44" width="8" height="44" rx="4" {...steel} /><path d="M44 20 Q46 14 52 14" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" /></g>}
+      {t === "nut" && <g><path d="M50 18 L78 34 V66 L50 82 L22 66 V34 Z" {...steel} strokeLinejoin="round" /><circle cx="50" cy="50" r="14" fill="#fff" stroke={INK} strokeWidth="3.5" /><path d="M40 50 A10 10 0 0 1 60 50" fill="none" stroke={WF.metalDeep} strokeWidth="2.5" /><path d="M30 38 L42 31" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" /></g>}
       {t === "nail" && <g transform="rotate(-30 50 50)"><rect x="30" y="16" width="40" height="8" rx="3" fill="#9AA6B2" stroke={INK} strokeWidth="3" /><path d="M45 24 H55 V76 L50 88 L45 76 Z" fill="#9AA6B2" stroke={INK} strokeWidth="3" strokeLinejoin="round" /></g>}
       {t === "bolt" && <g><path d="M30 20 H70 L76 32 L70 44 H30 L24 32 Z" {...steel} strokeLinejoin="round" /><rect x="42" y="44" width="16" height="40" rx="3" {...steel} /><path d="M42 54 L58 50 M42 64 L58 60 M42 74 L58 70" stroke={INK} strokeWidth="2.5" /></g>}
       {t === "pin" && (
@@ -722,11 +732,11 @@ export function TicketPanel({ stall, win, colour, glow }: { stall: TicketStall; 
         <g>
           <path d="M60 4 V20" stroke={INK} strokeWidth="3" />
           <Magnet x={60} y={46} s={0.9} />
-          <g className={glow ? "wf-cause" : undefined} transform={win ? "translate(39 52) scale(0.42)" : "translate(40 62) scale(0.42)"}>
+          <g className={glow ? "wf-cause" : undefined} transform={win ? "translate(39 52) scale(0.42)" : "translate(78 62) scale(0.42)"}>
             <path d={win ? CLIP : CLIP_FLAT} fill="none" stroke={INK} strokeWidth="14" strokeLinecap="round" />
             <path d={win ? CLIP : CLIP_FLAT} fill="none" stroke={colour} strokeWidth="8" strokeLinecap="round" />
           </g>
-          <text x="104" y="60" className="wf-svg-tag">{win ? "steel clip" : "aluminium clip"}</text>
+          <text x="122" y="60" className="wf-svg-tag">{win ? "steel clip" : "aluminium clip"}</text>
         </g>
       )}
     </svg>

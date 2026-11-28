@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import type { BoardProps } from "../../game/boards";
 import { LaneArt, wagonFill } from "./art";
-import { LOADS, formOf, laneRanks, laneWord, type Form } from "./generator";
-import { rollDistance } from "./logic";
+import { LOADS, formOf, isTrayOption, laneRanks, laneWord, type Form } from "./generator";
+import { rampLiveText, rollDistance } from "./logic";
 import { fitGrid, useCommon, useMissFocus, useSize } from "./shared";
 
 /**
@@ -13,7 +13,7 @@ import { fitGrid, useCommon, useMissFocus, useSize } from "./shared";
  */
 type RampForm = "push" | "ramp" | "mass" | "needs";
 const describeLane = (form: Form, rank: number) =>
-  form === "push" ? `${["a soft", "a medium", "a hard"][rank]} push, short to long push arrow`
+  form === "push" ? `${["a soft", "a medium", "a hard"][rank]} push, ${["short", "medium", "long"][rank]} push arrow`
   : form === "ramp" ? `a ${["low", "middle-height", "high"][rank]} ramp`
   : LOADS[rank] === 0 ? "an empty wagon" : `a wagon with ${LOADS[rank] === 1 ? "one sandbag" : "three sandbags"}`;
 
@@ -21,7 +21,9 @@ export function RampBoard({ st, act }: BoardProps) {
   const ex = st.exercise;
   if (ex.answer.kind !== "choice") throw new Error("Ramp Racers needs a choice answer");
   const form = formOf(ex) as RampForm;
-  const { options, correct } = ex.answer;
+  const { correct } = ex.answer;
+  // the lanes; "The same" (two lanes) is answered in the tray
+  const options = ex.answer.options.filter((o) => !isTrayOption(o.id));
   const ranks = laneRanks(ex);
   const colour = wagonFill(ex.params?.col ?? 0);
   const { reducedMotion, canAct, celebrate, tested } = useCommon(st);
@@ -64,11 +66,7 @@ export function RampBoard({ st, act }: BoardProps) {
       </div>
       <p className="sr-only">{ex.a11yDescription}</p>
       <p className="sr-only" aria-live="polite">
-        {tested
-          ? form === "needs"
-            ? "Test: both wagons reached the flag. The heaviest wagon needed the biggest push."
-            : `Test: the ${form === "ramp" ? "car" : "wagon"} in ${laneWord(farthest ?? "a")} rolled farthest.`
-          : ""}
+        {tested ? rampLiveText(form, options.length, farthest ?? "a") : ""}
       </p>
     </div>
   );

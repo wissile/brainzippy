@@ -3,7 +3,7 @@ import { audio } from "../../audio/AudioEngine";
 import type { BoardProps } from "../../game/boards";
 import { ChangeArt, ChangeBinArt, LightBinArt, MaterialArt } from "./art";
 import { CHANGES, MATERIALS, changeOf, formOf, materialOf, type LightClass } from "./generator";
-import { Ghost, fitGrid, focusSel, modelSlice, useAfterMiss, useCommon, useDrag, usePublish, useReadyCue, useSize } from "./shared";
+import { Ghost, fitGrid, focusSel, modelSlice, useAfterMiss, useCommon, useDrag, usePublish, useReadLabels, useReadyCue, useSize } from "./shared";
 
 /**
  * Sorting into boxes (match item → box), used by two stalls:
@@ -36,6 +36,8 @@ export function SortBoard({ st, alongIndex, busy }: BoardProps) {
   const model = st.model && typeof st.model === "object" && !Array.isArray(st.model) ? (st.model as Record<string, string>) : null;
   const shown: Record<string, string> = model ? Object.fromEntries(modelSlice(items.map((it) => it.id), alongIndex, st.phase).map((id) => [id, model[id]!])) : assign;
   const act2 = canAct && !locked;
+  // light screens: the material is in the word (clear glass vs plastic wrap), so Dabble reads the labels
+  useReadLabels(ex.id, light ? items.map((it) => `wf.name.mat.${materialOf(it.art)}`) : [], !canAct || selected !== null || Object.keys(assign).length > 0 || st.attempts > 0);
   const nameOf = (art: string | undefined) => (light ? MATERIALS[materialOf(art)]?.name : CHANGES[changeOf(art)]?.name) ?? "card";
   const binName = (t: (typeof targets)[number]) => t.text ?? t.id;
 
@@ -135,8 +137,10 @@ export function SortBoard({ st, alongIndex, busy }: BoardProps) {
                 onClick={(e) => {
                   if (ignoreClick(e) || !act2) return;
                   busy?.();
+                  const picking = selected !== it.id;
                   setSelected((s) => (s === it.id ? null : it.id));
                   audio.play("pickup", { gain: 0.5 });
+                  if (picking && light) void audio.speak(`wf.name.mat.${materialOf(it.art)}`);
                   if (e.detail === 0) window.setTimeout(() => focusSel(rootRef.current, '[data-testid="bin"]'), 0);
                 }}
               >
