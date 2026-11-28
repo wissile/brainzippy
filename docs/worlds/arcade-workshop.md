@@ -47,7 +47,7 @@ No timers anywhere. Keypad answers are whole numbers up to 4 digits (0 included,
 - **Playtest Night (finale).** Comet Catch's scripts with each script's test result (✓ / ✗); exactly one fails. Three fixes: the smallest (one block in the failing script), a plausible change in the wrong script (it leaves the failing test failing; unit-tested by simulation), and "delete every script and build the game again".
 
 ## Misconceptions → first-miss hints (Hoot)
-Every typical wrong answer is *submittable* (keypads take any whole number; every tick set, case setting, line order and option can be submitted; the distractor line card can be placed) and maps to its own line (`diagnose()` in hints.ts; unit-tested for every generated item and by line text). Anything else falls back to the method explanation; keypad misses that aren't typical also show "too high / too low". The method card (`methodFor`) appears with the first miss; the second miss shows the worked model on the board.
+Door cases and prize labels have only two settings per row, so after a miss every row goes back to unset and none is marked (marking the wrong rows would hand over the answer); the child redoes the table with the diagnosed hint. Praise names the process the item needed; after the worked model it praises following the model (`aw.praise.model`). Every typical wrong answer is *submittable* (keypads take any whole number; every tick set, case setting, line order and option can be submitted; the distractor line card can be placed) and maps to its own line (`diagnose()` in hints.ts; unit-tested for every generated item and by line text). Anything else falls back to the method explanation; keypad misses that aren't typical also show "too high / too low". The method card (`methodFor`) appears with the first miss; the second miss shows the worked model on the board.
 
 | Game | Wrong answer | Misconception → hint |
 |---|---|---|
@@ -76,5 +76,5 @@ Every control is a `<button>` with an action label and a `data-testid` (`choice`
 
 ## Review flags
 - An educator with a CS background should review the AI wording and the Prize Sorter (computer-science.md §5 asks for it).
-- Voice: 136 lines in `voice.json` (speakers toggle, hoot, fenn, narrator); clips not rendered (the clip-coverage unit test fails for `aw.*` until the main agent renders them).
+- Voice: 137 lines in `voice.json` (speakers toggle, hoot, fenn, narrator); clips not rendered (the clip-coverage unit test fails for `aw.*` until the main agent renders them).
 - Integration: the plan's prerequisites `cs.var.counter`, `cs.cond.if-else` → `cs.game.events` once firefly-festival registers them; one declaration for any shared `cs.game.*` / `cs.ai.*` ids; `World.handoff` to the Teen Lab when that exists.

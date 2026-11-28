@@ -124,11 +124,11 @@ function LabelBoard({ st, act, alongIndex, busy }: BoardProps) {
   const [sel, setSel] = useState<string | null>(null);
   const model = f.modelOn && st.model && typeof st.model === "object" && !Array.isArray(st.model) ? (st.model as Record<string, string>) : null;
   const shown = model && f.canAct ? model : placed;
-  const parts = st.hintStage >= 1 && !model ? st.check?.parts ?? {} : {};
   useEffect(() => {
     if (st.phase !== "answering" || st.attempts === 0) return;
-    const ok = st.check?.parts ?? {};
-    setPlaced((pl) => Object.fromEntries(Object.entries(pl).filter(([id]) => ok[id])));
+    // every prize goes back to the tray and none is marked: with two shelves, marking the wrong ones would hand over
+    // the answer; the child relabels with the diagnosed hint ("count the points, not the size") instead
+    setPlaced({});
     setSel(null);
     if (kb.current) focusSoon(model ? '[data-testid="done"]' : '[data-testid="aw-card"]');
   }, [st.phase]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -183,10 +183,10 @@ function LabelBoard({ st, act, alongIndex, busy }: BoardProps) {
                     <li key={it.id}>
                       <button
                         type="button"
-                        className={`aw-chip ${parts[it.id] ? "is-ok" : ""} ${model && f.canAct ? "is-model" : ""}`}
+                        className={`aw-chip ${model && f.canAct ? "is-model" : ""}`}
                         data-testid="aw-chip"
                         data-value={it.id}
-                        aria-label={`${it.text}, on the ${SHELF_TEXT[t]}${parts[it.id] ? " (checked: right)" : ""}. Press to take it off`}
+                        aria-label={`${it.text}, on the ${SHELF_TEXT[t]}${model && f.canAct ? " (worked example)" : ". Press to take it off"}`}
                         aria-disabled={!f.canAct || !!model} tabIndex={!f.canAct || !!model ? -1 : undefined}
                         onClick={() => {
                           if (!f.canAct || model) return;

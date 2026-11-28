@@ -528,6 +528,10 @@
       "text": "You found the one block behind the failing test.",
       "speaker": "toggle"
     },
+    "aw.praise.model": {
+      "text": "You followed the worked example, step by step.",
+      "speaker": "toggle"
+    },
     "aw.retry": {
       "text": "Not quite. Let's look again.",
       "speaker": "toggle"

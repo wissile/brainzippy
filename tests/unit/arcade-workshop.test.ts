@@ -496,6 +496,12 @@ describe("explanations, praise and worked models", () => {
       expect(steps.length).toBeLessThanOrEqual(5);
     }
   });
+  it("praise names the process; after the worked model it praises following the model (praise only for steps taken)", () => {
+    expect(praiseFor(ofMode("count")[0]!, { hintStage: 0 })).toEqual(["aw.praise.loops"]);
+    expect(praiseFor(ofMode("count")[0]!, { hintStage: 1 })).toEqual(["aw.praise.loops"]);
+    expect(praiseFor(ofMode("count")[0]!, { hintStage: 2 })).toEqual(["aw.praise.model"]);
+    expect(lines["aw.praise.model"]!.text).toMatch(/followed the worked example/);
+  });
   it("the worked model ends at the answer for keypad items, and at the right shelf / fix for the others", () => {
     for (const ex of ALL.filter((e) => KEYPAD.includes(modeOf(e)))) expect(modelSteps(ex).at(-1), ex.id).toMatch(new RegExp(`(^|\\D)${num(ex)}(\\D|$)`));
     for (const ex of ofMode("playtest")) expect(modelSteps(ex).at(-1)!.toLowerCase()).toContain(FIX_TEXT[BUGS[P(ex, "bug")]!].fix.slice(3).toLowerCase());

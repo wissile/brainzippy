@@ -32,7 +32,7 @@ const skin: GameSkin = {
   story: awStory,
   helper: { Character: Helper, name: "Hoot", explainLine: "aw.help.trace", hintLine: "aw.help.trace", explainFor, explainKey, hintFor },
   praise: ["aw.praise.trace"],
-  praiseFor: (ex) => praiseFor(ex),
+  praiseFor: (ex, st) => praiseFor(ex, st),
   hintVoice: { "retry.1": "aw.retry", "hint.countAlong": "aw.retry", "hint.model": "aw.model", "hint.show": "aw.model", "hint.modelTap": "aw.model" },
   alongSteps: (ex) => modelSteps(ex).length,
   alongSay: () => null,

@@ -163,8 +163,9 @@ export function hintFor(st: Pick<ExerciseState, "exercise" | "lastAnswer">): str
   return d ? `aw.hint.${d}` : explainFor(st.exercise);
 }
 
-/** Praise the process the item needed (never speed or ability). */
-export function praiseFor(ex: Pick<Exercise, "params">): string[] {
+/** Praise the process the item needed (never speed or ability); after the worked model, praise following it. */
+export function praiseFor(ex: Pick<Exercise, "params">, st?: Pick<ExerciseState, "hintStage">): string[] {
+  if (st?.hintStage === 2) return ["aw.praise.model"];
   switch (modeOf(ex)) {
     case "trace": return ["aw.praise.trace"];
     case "rules": return ["aw.praise.rules"];

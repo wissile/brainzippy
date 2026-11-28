@@ -28,13 +28,12 @@ function CasesBoard({ st, act, alongIndex, busy }: BoardProps) {
   const [set, setSet] = useState<Record<string, string>>({});
   const model = f.modelOn && st.model && typeof st.model === "object" && !Array.isArray(st.model) ? (st.model as Record<string, string>) : null;
   const shown = model && f.canAct ? model : set;
-  const parts = st.hintStage >= 1 && !model ? st.check?.parts ?? {} : {};
   const op = opOf(ex), inp = p(ex, "inp");
   useEffect(() => {
     if (st.phase !== "answering" || st.attempts === 0) return;
-    // keep the rows that were right; the others go back to unset so the child decides them again
-    const ok = st.check?.parts ?? {};
-    setSet((s) => Object.fromEntries(Object.entries(s).filter(([id]) => ok[id])));
+    // every row goes back to unset and no row is marked: each row has only two settings, so marking the wrong ones
+    // would hand over the answer; the child redoes the table with the diagnosed hint (and/or/not) instead
+    setSet({});
     if (kb.current) focusFirstSoon(model ? ['[data-testid="done"]'] : ['[data-testid="aw-case"]:not([aria-disabled="true"])', '[data-testid="done"]']);
   }, [st.phase]); // eslint-disable-line react-hooks/exhaustive-deps
   const choose = (id: string, t: string) => {
@@ -64,9 +63,8 @@ function CasesBoard({ st, act, alongIndex, busy }: BoardProps) {
         <div className="aw-cases" role="group" aria-label="Door cases" data-aw-idle="true">
           {items.map((it) => {
             const v = shown[it.id];
-            const ok = parts[it.id] === true;
             return (
-              <div key={it.id} className={`aw-case ${ok ? "is-ok" : ""} ${model && f.canAct ? "is-model" : ""}`}>
+              <div key={it.id} className={`aw-case ${model && f.canAct ? "is-model" : ""}`}>
                 <span className="aw-case-text">{it.text}</span>
                 <span className="aw-case-btns">
                   {(["open", "shut"] as const).map((t) => (
@@ -77,7 +75,7 @@ function CasesBoard({ st, act, alongIndex, busy }: BoardProps) {
                       data-testid="aw-case"
                       data-value={`${it.id}:${t}`}
                       aria-pressed={v === t}
-                      aria-label={`${it.text}: ${t}${v === t && ok ? " (checked: right)" : ""}`}
+                      aria-label={`${it.text}: ${t}${v === t && model && f.canAct ? " (worked example)" : ""}`}
                       aria-disabled={!f.canAct || !!model} tabIndex={!f.canAct || !!model ? -1 : undefined}
                       onClick={() => choose(it.id, t)}
                     >
