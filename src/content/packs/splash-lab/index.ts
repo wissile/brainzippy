@@ -17,7 +17,7 @@ const pack: ContentPack = {
       id: "sci.matter",
       subject: "sci",
       title: "Materials and matter",
-      description: "What things are made of and what that means: floating and sinking, waterproof materials, melting and freezing, and later particles and changes of state.",
+      description: "What things are made of and what that means: floating and sinking, waterproof materials, melting and freezing, changes that can and can't be undone, and later particles and changes of state.",
     },
   ],
   skills: [
@@ -33,9 +33,9 @@ const pack: ContentPack = {
       id: "sci.force.push-pull",
       title: "Pushes and pulls",
       topic: "sci.force",
-      ages: [3, 7],
+      ages: [3, 8],
       prerequisites: [],
-      objective: "Predict that a stronger push or pull makes a bigger change in motion.",
+      objective: "Predict that a stronger push or pull makes a bigger change in motion, and that a heavier object needs a bigger push to move the same distance.",
     },
     {
       id: "sci.matter.properties",
