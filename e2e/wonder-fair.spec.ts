@@ -249,7 +249,10 @@ test("a whole round from the tutorial (tap): pointing hand, the test runs, ticke
   await ready(page);
   const first = await current(page);
   expect(first.tutorial).toBe(true);
-  await expect(page.getByTestId("choice")).toHaveCount(2);
+  // two lanes on the board, plus "The same" in the tray (a third answer, never right)
+  await expect(page.locator(".wf-lane")).toHaveCount(2);
+  await expect(page.getByTestId("choice")).toHaveCount(3);
+  await expect(page.locator('[data-testid="choice"][data-value="same"]')).toBeVisible();
   await expect(page.getByTestId("hand-pointer")).toBeVisible({ timeout: 25_000 });
   if (desk) await page.screenshot({ path: `${REVIEW}/tutorial-hand.png` });
   await noOverflow(page, "tutorial");

@@ -97,7 +97,7 @@ export const MATERIALS: Record<string, { light: LightClass; name: string }> = {
   tray: { light: "none", name: "metal tray" },
 };
 /** "See-through", not "lets light through": translucent things let some light through too (content review N1). */
-export const LIGHT_BIN_WORD: Record<LightClass, string> = { through: "See-through", some: "Some light", none: "No light" };
+export const LIGHT_BIN_WORD: Record<LightClass, string> = { through: "See\u2011through", some: "Some light", none: "No light" };
 
 /** Changes for the freezer stall (2-PS1-4). `back` = can be changed back by cooling or warming again. */
 export const CHANGES: Record<string, { back: boolean; before: string; after: string; name: string }> = {

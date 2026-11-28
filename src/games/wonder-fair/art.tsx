@@ -663,7 +663,7 @@ export function ReasonArt({ id }: { id: string }) {
     <svg viewBox="0 0 64 64" className="wf-reason-art" aria-hidden="true">
       {id === "push" && <path d="M6 26 H40 V16 L58 32 L40 48 V38 H6 Z" fill={WF.red} stroke={INK} strokeWidth="3" strokeLinejoin="round" />}
       {id === "height" && <g><path d="M6 54 V14 L58 54 Z" fill={WF.wood} stroke={INK} strokeWidth="3" strokeLinejoin="round" /><path d="M14 10 V30 M9 15 L14 9 L19 15" stroke={INK} strokeWidth="3" fill="none" strokeLinecap="round" /></g>}
-      {id === "size" && <g><Drum s={0.28} colour={WF.teal} cx={14} base={54} /><Drum s={0.46} colour={WF.teal} cx={45} base={54} /></g>}
+      {id === "size" && <g><Drum s={0.28} colour={WF.teal} cx={13} base={54} /><Drum s={0.44} colour={WF.teal} cx={43} base={54} /></g>}
       {id === "cold" && <g stroke={WF.blue} strokeWidth="4.5" strokeLinecap="round">{[0, 60, 120].map((a) => <path key={a} d="M32 8 V56" transform={`rotate(${a} 32 32)`} />)}<circle cx="32" cy="32" r="5" fill="#fff" stroke={INK} strokeWidth="2.5" /></g>}
       {id === "material" && <g><rect x="8" y="12" width="22" height="40" rx="4" fill="#C98E55" stroke={INK} strokeWidth="3" /><rect x="34" y="12" width="22" height="40" rx="4" fill="rgba(205,238,255,0.7)" stroke={INK} strokeWidth="3" /><path d="M40 20 L48 16" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></g>}
       {id === "colour" && <g><path d="M32 6 Q50 30 50 40 A18 18 0 0 1 14 40 Q14 30 32 6 Z" fill="#FF8FB1" stroke={INK} strokeWidth="3" /><circle cx="24" cy="40" r="5" fill={WF.yellow} /><circle cx="38" cy="44" r="5" fill={WF.blue} /></g>}
