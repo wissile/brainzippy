@@ -93,23 +93,32 @@ export function Firefly({ glow, lit, size = "100%", label }: { glow: string; lit
         </radialGradient>
       </defs>
       <circle className="ff-fly-halo" cx="40" cy="72" r="30" fill={`url(#g${id})`} opacity={lit ? 1 : 0} />
-      {/* antennae and legs */}
+      {/* antennae (with little tips) and stubby legs */}
       <g stroke={INK} strokeWidth="3" strokeLinecap="round" fill="none">
-        <path d="M34 16 Q26 6 20 4" />
-        <path d="M46 16 Q54 6 60 4" />
-        <path d="M24 40 L12 34 M24 50 L10 52 M26 60 L14 68 M56 40 L68 34 M56 50 L70 52 M54 60 L66 68" />
+        <path d="M35 12 Q29 4 22 4" />
+        <path d="M45 12 Q51 4 58 4" />
+        <path d="M24 42 L14 38 M23 52 L12 54 M25 61 L16 67 M56 42 L66 38 M57 52 L68 54 M55 61 L64 67" />
       </g>
-      {/* tail lantern (the light organ under the abdomen tip) */}
-      <ellipse className="ff-fly-lamp" cx="40" cy="74" rx="13" ry="14" fill={lit ? glow : "#c9c3a0"} stroke={INK} strokeWidth="4" />
-      {/* wing covers (elytra) */}
-      <path d="M40 28 C24 30 20 48 24 66 C28 70 36 70 40 66 Z" fill="#3b2f2a" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
-      <path d="M40 28 C56 30 60 48 56 66 C52 70 44 70 40 66 Z" fill="#3b2f2a" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
-      <path d="M28 36 C27 46 28 56 31 62" stroke="#6e5a4c" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      {/* orange shield behind the head (pronotum) and the head */}
-      <path d="M26 30 Q40 16 54 30 Q40 36 26 30 Z" fill="#f29a4a" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
-      <circle cx="40" cy="20" r="8" fill="#2f2622" stroke={INK} strokeWidth="3.5" />
-      <circle cx="36.5" cy="19" r="2" fill="#fff" />
-      <circle cx="43.5" cy="19" r="2" fill="#fff" />
+      <circle cx="22" cy="4" r="3" fill={INK} />
+      <circle cx="58" cy="4" r="3" fill={INK} />
+      {/* tail lantern (the light organ at the tip of the abdomen) */}
+      <ellipse className="ff-fly-lamp" cx="40" cy="73" rx="16" ry="15" fill={lit ? glow : "#d9d3b0"} stroke={INK} strokeWidth="4" />
+      {lit && <ellipse cx="34" cy="69" rx="5" ry="3.5" fill="#fff" opacity="0.7" />}
+      {/* wing covers (elytra) with pale edges */}
+      <path d="M40 30 C25 31 20 46 24 62 C28 67 36 67 40 63 Z" fill="#4a3a33" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M40 30 C55 31 60 46 56 62 C52 67 44 67 40 63 Z" fill="#4a3a33" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M27 37 C25 46 26 55 29 60 M53 37 C55 46 54 55 51 60" stroke="#f2c14e" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      {/* the shield behind the head (pronotum): orange with a dark spot */}
+      <path d="M24 32 Q40 14 56 32 Q40 38 24 32 Z" fill="#f29a4a" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      <ellipse cx="40" cy="28" rx="4.5" ry="3" fill="#7a3b1c" />
+      {/* head with big friendly eyes */}
+      <circle cx="40" cy="17" r="10" fill="#33282a" stroke={INK} strokeWidth="3.5" />
+      <circle cx="35.5" cy="16" r="4" fill="#fff" />
+      <circle cx="44.5" cy="16" r="4" fill="#fff" />
+      <circle cx="36.3" cy="16.8" r="2" fill={INK} />
+      <circle cx="45.3" cy="16.8" r="2" fill={INK} />
+      <circle cx="35" cy="15" r="0.9" fill="#fff" />
+      <circle cx="44" cy="15" r="0.9" fill="#fff" />
     </svg>
   );
 }

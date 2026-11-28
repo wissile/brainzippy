@@ -68,6 +68,7 @@
 .ff-code-title { color: #4a4466; }
 .ff-strip-label { color: #c9ccef; align-self: flex-start; }
 .ff-actions { display: flex; justify-content: flex-end; gap: 8px; flex: none; }
+.ff-actions.is-stage { align-self: stretch; margin-top: auto; }
 .ff-legend { margin: 0; font-size: 0.9rem; line-height: 1.25; color: #4a4466; font-weight: 600; }
 .ff-solved { margin: 0; font-weight: 800; color: var(--ok); }
 
@@ -316,6 +317,12 @@
   .ff-keypad { grid-template-columns: repeat(6, 46px); }
   .ff-key { width: 46px; height: 44px; }
 }
+@container fff (max-height: 330px) and (min-aspect-ratio: 6/5) {
+  .ff-options.is-tests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 5px; }
+  .ff-options.is-tests .is-none { grid-column: 1 / -1; }
+  .ff-option.is-test { flex-wrap: wrap; row-gap: 0; }
+  .ff-options { gap: 5px; }
+}
 @container fff (max-height: 260px) {
   .ff-strip-label { display: none; }
   .ff-tests { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -334,3 +341,4 @@
   .ff-gate-bar, .ff-fly .ff-fly-halo { transition: none; }
   .ff-strip-beat.is-now { transform: none; }
 }
+.ff-dance-scene .ff-actions.is-stage { flex-basis: 100%; }

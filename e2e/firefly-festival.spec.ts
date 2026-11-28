@@ -216,7 +216,7 @@ async function missOnce(page: Page, ex: Exercise, n: 1 | 2) {
     const free = await page.locator('[data-testid="choice"]:not([aria-disabled="true"]):not([aria-pressed="true"])').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.value!));
     const wrong = free.find((id) => !a.correct.includes(id));
     if (wrong) await press(page, sel("choice", wrong));
-    else if (n === 1) await press(page, sel("choice", a.correct[0]!)); // un-mark a right one (too few)
+    else await press(page, sel("choice", a.correct[0]!)); // only right ones left: one of two is too few
     return press(page, '[data-testid="done"]');
   }
   if (a.kind === "number") {
@@ -406,11 +406,12 @@ test("keyboard after a miss: focus lands on a live control (never a digit key); 
   await page.locator('[data-testid="done"]').focus();
   await page.keyboard.press("Enter");
   await ready(page);
-  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid"))).not.toBe("key");
-  await page.locator('[data-testid="key-back"]').focus();
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Enter");
-  await typeNumber(page, ex.answer.value + 2, "keyboard");
+  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid"))).toBe("done");
+  // the keyboard's Backspace and digits type too
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Backspace");
+  await expect(page.getByTestId("display")).toContainText("?");
+  for (const d of String(ex.answer.value + 2)) await page.keyboard.press(d);
+  await expect(page.getByTestId("display")).toContainText(String(ex.answer.value + 2));
   await page.locator('[data-testid="done"]').focus();
   await page.keyboard.press("Enter");
   await answering(page);

@@ -114,6 +114,9 @@ export function DanceBoard({ st, act, alongIndex, busy }: BoardProps) {
           <span className="ff-strip-label">Your firefly</span>
           <PatternStrip beats={played ?? []} length={Math.max(target.length, played?.length ?? 0)} upTo={run.running ? now : undefined} marks={marks ?? undefined} label={runText} testId="run" />
         </div>
+        <div className="ff-actions is-stage">
+          <ActionButton kind="run" enabled={canAct && !run.running && (filled || !!model)} glow={!!model && canAct} right={celebrate} onPress={doRun} />
+        </div>
       </div>
       <div className="ff-code">
         <span className="ff-code-title">{titleWord}</span>
@@ -163,16 +166,15 @@ export function DanceBoard({ st, act, alongIndex, busy }: BoardProps) {
           </div>
         </div>
         {form !== "count" && (
-          <div className="ff-palette" role="group" aria-label="Blocks">
-            {BEATS.map((b, i) => (
+          <div className="ff-palette" role="group" aria-label="Blocks" data-ff-idle="">
+            {BEATS.map((b) => (
               <button
                 key={b}
                 type="button"
                 className={`ff-block-btn beat-${b} ${drag?.id === b ? "ghosted" : ""}`}
                 data-testid="block"
                 data-value={b}
-                {...(i === 0 ? { "data-ff-idle": "" } : {})}
-                aria-disabled={!editable}
+                  aria-disabled={!editable}
                 tabIndex={editable ? 0 : -1}
                 aria-label={`${BEAT_WORD[b]} block: add it to the body`}
                 onPointerDown={(e) => start(e, b)}
@@ -184,9 +186,6 @@ export function DanceBoard({ st, act, alongIndex, busy }: BoardProps) {
             ))}
           </div>
         )}
-        <div className="ff-actions">
-          <ActionButton kind="run" enabled={canAct && !run.running && (filled || !!model)} glow={!!model && canAct} right={celebrate} onPress={doRun} />
-        </div>
       </div>
       <p className="sr-only">{ex.a11yDescription}</p>
       <p className="sr-only" aria-live="polite">{`${runText}${marks ? ` ${marks.filter((m) => !m).length} beats differ from the cue card.` : ""}`}</p>
@@ -220,7 +219,7 @@ export function PickDanceBoard({ st, act }: BoardProps) {
     <div ref={root} className={`ff-split mode-pick ${celebrate ? "is-celebrating" : ""}`} data-testid="ff-pick">
       <div className="ff-scene ff-dance-scene">
         <div className="ff-bigfly"><Firefly glow={glowOf(target[now])} lit={lit} /></div>
-        <div className="ff-strips">
+        <div className="ff-strips" data-ff-idle="">
           {form === "predict" ? (
             <>
               <span className="ff-strip-label">Toggle's program</span>
@@ -241,7 +240,7 @@ export function PickDanceBoard({ st, act }: BoardProps) {
         </div>
       </div>
       <div className="ff-code ff-options" role="group" aria-label={form === "predict" ? "Light patterns" : "Programs"}>
-        {options.map((o, i) => {
+        {options.map((o) => {
           const s = optionState(st, o.id, celebrate);
           return (
             <button
@@ -250,7 +249,6 @@ export function PickDanceBoard({ st, act }: BoardProps) {
               className={`ff-option ${form === "predict" ? "is-pattern" : "is-program"} ${s.cls}`}
               data-testid="choice"
               data-value={o.id}
-              {...(i === 0 ? { "data-ff-idle": "" } : {})}
               aria-disabled={!canAct || s.out}
               tabIndex={canAct && !s.out ? 0 : -1}
               aria-label={`${form === "predict" ? `Pattern: ${o.text}` : o.text}${s.out ? ", greyed out" : ""}${s.model ? ", this one" : ""}`}

@@ -22,7 +22,7 @@ export function FruitTag({ f, compact = false }: { f: FruitId; compact?: boolean
 /** The sorter's program as code lines; `ran` marks the line that decided (1 = if, 2 = else-if, 3 = else). */
 export function RuleCard({ r, ran, label = "Sorter rule" }: { r: Rule; ran?: 1 | 2 | 3 | null; label?: string }) {
   return (
-    <div className="ff-rule-card" aria-hidden="true" data-label={label}>
+    <div className="ff-rule-card" aria-hidden="true" data-label={label} data-ff-idle="">
       <span className={`ff-line ${ran === 1 ? "is-ran" : ""}`}><b className="ff-kw">if</b> {condText(r.c1)} <span className="ff-arrow">→</span> <span className="ff-bin-word">{BIN_SHORT[r.b1]}</span></span>
       {r.c2 && r.b2 && <span className={`ff-line ${ran === 2 ? "is-ran" : ""}`}><b className="ff-kw">else if</b> {condText(r.c2)} <span className="ff-arrow">→</span> <span className="ff-bin-word">{BIN_SHORT[r.b2]}</span></span>}
       <span className={`ff-line ${ran === 3 ? "is-ran" : ""}`}><b className="ff-kw">else</b> <span className="ff-arrow">→</span> <span className="ff-bin-word">{BIN_SHORT[r.els]}</span></span>
@@ -52,7 +52,7 @@ export function RouteBoard({ st, act }: BoardProps) {
         </div>
       </div>
       <div className="ff-code ff-crates" role="group" aria-label="Crates">
-        {options.map((o, i) => {
+        {options.map((o) => {
           const s = optionState(st, o.id, celebrate);
           const both = o.id === BOTH;
           return (
@@ -62,7 +62,6 @@ export function RouteBoard({ st, act }: BoardProps) {
               className={`ff-crate ${both ? "is-both" : ""} ${s.cls}`}
               data-testid="choice"
               data-value={o.id}
-              {...(i === 0 ? { "data-ff-idle": "" } : {})}
               aria-disabled={!canAct || s.out}
               tabIndex={canAct && !s.out ? 0 : -1}
               aria-label={`${o.text}${s.out ? ", greyed out" : ""}${s.model ? ", this one" : ""}`}
@@ -211,6 +210,9 @@ export function RulesBoard({ st, act, alongIndex, busy }: BoardProps) {
             );
           })}
         </ol>
+        <div className="ff-actions is-stage">
+          <ActionButton kind="run" enabled={canAct && !run.running && !!rule} glow={!!modelRule && canAct} right={celebrate} onPress={doRun} />
+        </div>
       </div>
       <div className="ff-code">
         <span className="ff-code-title">Your rule</span>
@@ -219,15 +221,14 @@ export function RulesBoard({ st, act, alongIndex, busy }: BoardProps) {
           {elif && <div className="ff-rule-line"><b className="ff-kw">else if</b>{condSlot("c2", "Else-if")}<span className="ff-arrow" aria-hidden="true">→</span>{crate("b2", "Else-if")}</div>}
           <div className="ff-rule-line"><b className="ff-kw">else</b><span className="ff-arrow" aria-hidden="true">→</span>{crate("els", "Else")}</div>
         </div>
-        <div className="ff-palette is-conds" role="group" aria-label="Conditions">
-          {palette.map((c, i) => (
+        <div className="ff-palette is-conds" role="group" aria-label="Conditions" data-ff-idle="">
+          {palette.map((c) => (
             <button
               key={condId(c)}
               type="button"
               className={`ff-cond ${shown[active] && condId(shown[active]!) === condId(c) ? "is-on" : ""}`}
               data-testid="cond"
               data-value={condId(c)}
-              {...(i === 0 ? { "data-ff-idle": "" } : {})}
               aria-disabled={!editable}
               tabIndex={editable ? 0 : -1}
               aria-label={`Condition: ${condText(c)}. Put it in the ${active === "c1" ? "if" : "else-if"} slot`}
@@ -236,9 +237,6 @@ export function RulesBoard({ st, act, alongIndex, busy }: BoardProps) {
               {condText(c)}
             </button>
           ))}
-        </div>
-        <div className="ff-actions">
-          <ActionButton kind="run" enabled={canAct && !run.running && !!rule} glow={!!modelRule && canAct} right={celebrate} onPress={doRun} />
         </div>
       </div>
       <p className="sr-only">{ex.a11yDescription}</p>
@@ -272,7 +270,7 @@ export function PatrolBoard({ st, act }: BoardProps) {
     <div ref={root} className={`ff-split mode-patrol mode-${form} ${celebrate ? "is-celebrating" : ""}`} data-testid="ff-patrol">
       <div className="ff-scene ff-sorter-scene">
         <span className="ff-strip-label">Goal card</span>
-        <p className="ff-goal">{goalText(goal)}</p>
+        <p className="ff-goal" data-ff-idle="">{goalText(goal)}</p>
         <RuleCard r={program} label={shownFix ? "Fixed sorter" : "Toggle's sorter"} />
         {form === "pfix" && (
           <ol className="ff-tests is-results" aria-label="Test results">
@@ -290,7 +288,7 @@ export function PatrolBoard({ st, act }: BoardProps) {
         )}
       </div>
       <div className={`ff-code ff-options ${form === "ptest" ? "is-tests" : "is-fixes"}`} role="group" aria-label={form === "ptest" ? "Tests" : "Fixes"}>
-        {options.map((o, i) => {
+        {options.map((o) => {
           const s = optionState(st, o.id, celebrate);
           const t = o.id.startsWith("t") ? Number(o.id.slice(1)) : -1;
           const f = t >= 0 ? tests[t]! : null;
@@ -304,7 +302,6 @@ export function PatrolBoard({ st, act }: BoardProps) {
               className={`ff-option ${o.id === NONE ? "is-none" : form === "ptest" ? "is-test" : "is-fix"} ${s.cls}`}
               data-testid="choice"
               data-value={o.id}
-              {...(i === 0 ? { "data-ff-idle": "" } : {})}
               aria-disabled={!canAct || s.out}
               tabIndex={canAct && !s.out ? 0 : -1}
               aria-label={`${f && expect ? `Test ${t + 1}: ${FRUITS[f].name}, ${FRUITS[f].colour}, ${FRUITS[f].g} grams, should go to the ${BIN_WORD[expect]}` : fix ? `Fix: ${o.text}` : o.text}${s.out ? ", greyed out" : ""}${s.model ? ", this one" : ""}${caught && st.lastAnswer === o.id && got ? `. Caught: the sorter sends it to the ${BIN_WORD[got]}` : ""}`}

@@ -19,7 +19,7 @@ export function ScriptCard({ s, highlight = false }: { s: Script; highlight?: bo
 }
 function EventBanner({ ev, n }: { ev: Ev; n?: number }) {
   return (
-    <span className="ff-event" aria-hidden="true">
+    <span className="ff-event" aria-hidden="true" {...(n === undefined || n === 1 ? { "data-ff-idle": "" } : {})}>
       {n !== undefined && <b className="ff-event-n">{n}</b>}
       <HatIcon hat={evHat(ev)} size={26} />
       <span>{EV_TEXT(ev)}</span>
@@ -72,7 +72,7 @@ export function ListenBoard({ st, act, busy }: BoardProps) {
       <div className="ff-code">
         <span className="ff-code-title">Scripts, top to bottom</span>
         <div className="ff-fly-rows" role="group" aria-label="Fireflies">
-          {scripts.map((s, i) => {
+          {scripts.map((s) => {
             const out = st.eliminated.includes(s.fly);
             const on = shown.includes(s.fly);
             const st2 = optionState(st, s.fly, celebrate);
@@ -83,8 +83,7 @@ export function ListenBoard({ st, act, busy }: BoardProps) {
                   className={`ff-fly-btn ${on ? "is-picked" : ""} ${out ? "is-out" : ""} ${st2.model && st.phase === "answering" ? "is-model" : ""} ${ok.includes(s.fly) ? "is-ok" : ""}`}
                   data-testid="choice"
                   data-value={s.fly}
-                  {...(i === 0 ? { "data-ff-idle": "" } : {})}
-                  aria-pressed={on}
+                      aria-pressed={on}
                   aria-disabled={!canAct || locked || out}
                   tabIndex={canAct && !locked && !out ? 0 : -1}
                   aria-label={`${FLY_NAME[s.fly]}, script: ${HAT_TEXT[s.hat!]}, light up.${on ? " Marked: lights up." : ""}${ok.includes(s.fly) ? " Checked: right." : ""}${out ? " Greyed out." : ""}`}
@@ -141,7 +140,7 @@ export function OrderBoard({ st, act }: BoardProps) {
         </div>
       </div>
       <div className="ff-code ff-options" role="group" aria-label="Orders">
-        {options.map((o, i) => {
+        {options.map((o) => {
           const s = optionState(st, o.id, celebrate);
           return (
             <button
@@ -150,7 +149,6 @@ export function OrderBoard({ st, act }: BoardProps) {
               className={`ff-option is-order ${s.cls}`}
               data-testid="choice"
               data-value={o.id}
-              {...(i === 0 ? { "data-ff-idle": "" } : {})}
               aria-disabled={!canAct || s.out}
               tabIndex={canAct && !s.out ? 0 : -1}
               aria-label={`${o.text}${s.out ? ", greyed out" : ""}${s.model ? ", this one" : ""}`}
@@ -237,11 +235,14 @@ export function WireBoard({ st, act, alongIndex, busy }: BoardProps) {
           })}
         </ol>
         <FlySky flies={flies} lit={litNow} />
+        <div className="ff-actions is-stage">
+          <ActionButton kind="run" enabled={canAct && !run.running && (anyHat || !!model)} glow={!!model && canAct} right={celebrate} onPress={doRun} />
+        </div>
       </div>
       <div className="ff-code">
         <span className="ff-code-title">Fireflies and their hats</span>
         <div className="ff-fly-rows" role="group" aria-label="Fireflies">
-          {showing.map((s, i) => (
+          {showing.map((s) => (
             <div key={s.fly} className="ff-fly-row">
               <span className="ff-fly-tag"><span className="ff-fly-pic"><Firefly glow={FLY_GLOW[s.fly]} lit={litNow.includes(s.fly)} /></span><span className="ff-fly-name">{FLY_NAME[s.fly]}</span></span>
               <button
@@ -251,8 +252,7 @@ export function WireBoard({ st, act, alongIndex, busy }: BoardProps) {
                 data-value={s.fly}
                 data-hat={s.hat ?? ""}
                 data-ff-drop={`fly:${s.fly}`}
-                {...(i === 0 ? { "data-ff-idle": "" } : {})}
-                aria-disabled={!editable || (!held && !s.hat)}
+                  aria-disabled={!editable || (!held && !s.hat)}
                 tabIndex={editable && (held || s.hat) ? 0 : -1}
                 aria-label={`${FLY_NAME[s.fly]}'s hat: ${s.hat ? HAT_TEXT[s.hat] : "none"}. ${held ? `Press to give it ${HAT_TEXT[held]}` : s.hat ? "Press to take the hat off" : ""}`}
                 onClick={(e) => !ignoreClick(e) && (held ? put(s.fly, held, e.detail === 0 || isKeyboard()) : s.hat && put(s.fly, null))}
@@ -263,7 +263,7 @@ export function WireBoard({ st, act, alongIndex, busy }: BoardProps) {
             </div>
           ))}
         </div>
-        <div className="ff-palette is-hats" role="group" aria-label="Hats">
+        <div className="ff-palette is-hats" role="group" aria-label="Hats" data-ff-idle="">
           {HATS.map((h) => (
             <button
               key={h}
@@ -288,9 +288,6 @@ export function WireBoard({ st, act, alongIndex, busy }: BoardProps) {
               <span>{HAT_TEXT[h]}</span>
             </button>
           ))}
-        </div>
-        <div className="ff-actions">
-          <ActionButton kind="run" enabled={canAct && !run.running && (anyHat || !!model)} glow={!!model && canAct} right={celebrate} onPress={doRun} />
         </div>
       </div>
       <p className="sr-only">{ex.a11yDescription}</p>

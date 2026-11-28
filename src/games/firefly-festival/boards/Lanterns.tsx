@@ -68,7 +68,7 @@ export function DecodeBoard({ st, act, alongIndex, busy }: BoardProps) {
         <div className="ff-grid" role="group" aria-label={`Lantern, ${n} by ${n}`} style={{ gridTemplateColumns: `${codeW}px repeat(${n}, ${size}px)`, gridAutoRows: `${size}px`, gap: GAP }}>
           {grid.map((row, r) => (
             <div key={r} className="ff-grid-row" style={{ display: "contents" }}>
-              <span className={`ff-code-cell ${model && st.phase === "feedback" && alongIndex === r ? "is-now" : ""}`} aria-hidden="true">{codes[r]}</span>
+              <span className={`ff-code-cell ${model && st.phase === "feedback" && alongIndex === r ? "is-now" : ""}`} aria-hidden="true" {...(r === 0 ? { "data-ff-idle": "" } : {})}>{codes[r]}</span>
               {[...row].map((_, c) => {
                 const id = cellId(r, c);
                 const on = shown.includes(id);
@@ -80,7 +80,6 @@ export function DecodeBoard({ st, act, alongIndex, busy }: BoardProps) {
                     className={`ff-cell ${on ? "is-lit" : ""} ${out ? "is-out" : ""} ${model && on && st.phase === "answering" ? "is-model" : ""} ${ok.includes(id) ? "is-ok" : ""}`}
                     data-testid="choice"
                     data-value={id}
-                    {...(r === 0 && c === 0 ? { "data-ff-idle": "" } : {})}
                     aria-pressed={on}
                     aria-disabled={!canAct || locked || out}
                     tabIndex={canAct && !locked && !out ? 0 : -1}
@@ -98,7 +97,7 @@ export function DecodeBoard({ st, act, alongIndex, busy }: BoardProps) {
       <div className="ff-code ff-lantern-side">
         <span className="ff-code-title">{form === "rle" ? "Run-length code" : "Binary code"}</span>
         <p className="ff-legend">{form === "rle" ? "Each row: dark, lit, dark… The first number is always dark (0 if the row starts lit)." : "1 = lit square · 0 = dark square, left to right."}</p>
-        {celebrate && <p className="ff-solved" aria-live="polite">It's a {SHAPE_WORD[shapeIdOf(ex)]}!</p>}
+        <p className="ff-solved" aria-live="polite">{celebrate ? `It's a ${SHAPE_WORD[shapeIdOf(ex)]}!` : ""}</p>
         <div className="ff-actions">
           <ActionButton kind="check" enabled={canAct && shown.length > 0} glow={!!model && canAct} right={celebrate} onPress={() => act({ type: "SUBMIT", value: [...shown] })} />
         </div>
@@ -121,7 +120,7 @@ export function EncodeBoard({ st, act }: BoardProps) {
   return (
     <div ref={root} className={`ff-split mode-encode ${celebrate ? "is-celebrating" : ""}`} data-testid="ff-encode">
       <div className="ff-scene ff-lantern-scene">
-        <div className="ff-pic" role="img" aria-label={`Lantern picture. Row ${row + 1}: ${[...grid[row]!].map((c) => (c === "1" ? "lit" : "dark")).join(", ")}.`}>
+        <div className="ff-pic" data-ff-idle="" role="img" aria-label={`Lantern picture. Row ${row + 1}: ${[...grid[row]!].map((c) => (c === "1" ? "lit" : "dark")).join(", ")}.`}>
           {grid.map((r, i) => (
             <div key={i} className={`ff-pic-row ${i === row ? "is-marked" : ""}`}>
               <span className="ff-pic-n">{i === row ? `row ${i + 1} →` : ""}</span>
@@ -132,7 +131,7 @@ export function EncodeBoard({ st, act }: BoardProps) {
       </div>
       <div className="ff-code ff-options is-codes" role="group" aria-label="Codes">
         <p className="ff-legend">Codes start with a dark run.</p>
-        {options.map((o, i) => {
+        {options.map((o) => {
           const s = optionState(st, o.id, celebrate);
           return (
             <button
@@ -141,7 +140,6 @@ export function EncodeBoard({ st, act }: BoardProps) {
               className={`ff-option is-code ${s.cls}`}
               data-testid="choice"
               data-value={o.id}
-              {...(i === 0 ? { "data-ff-idle": "" } : {})}
               aria-disabled={!canAct || s.out}
               tabIndex={canAct && !s.out ? 0 : -1}
               aria-label={`Code ${codeOf(o.art).join(", ")}${s.out ? ", greyed out" : ""}${s.model ? ", this one" : ""}`}

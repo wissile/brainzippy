@@ -542,6 +542,10 @@
    "text": "You found the repeating part and counted its rounds.",
    "speaker": "toggle"
   },
+  "ff.praise.count": {
+   "text": "You counted the rounds on the cue card.",
+   "speaker": "toggle"
+  },
   "ff.praise.trace": {
    "text": "You ran the program in your head, beat by beat.",
    "speaker": "toggle"
@@ -644,10 +648,6 @@
   },
   "ff.idle.pick": {
    "text": "Take your time. Tap the answer you think is right.",
-   "speaker": "toggle"
-  },
-  "ff.ready.check": {
-   "text": "All set? Press Run when you're ready.",
    "speaker": "toggle"
   }
  }

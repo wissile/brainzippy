@@ -114,5 +114,5 @@ tall boxes and sit side by side in wide ones; tight heights hide titles and the 
 - Path placement: a 9–11 child's placement age is 10, where Garden Path (5–10) and this world tie; the path picks the
   younger one, so 10-year-olds start at Garden Path and 11–12-year-olds here. Consider `World.handoff` or a tie rule.
 - Spec skill ages (events 7–9, if-else 8–10, test 9–10) are older than the curriculum ratings; the plan keeps them.
-- Clips: 149 new lines (prompts with `vary`: order 25, route 10, encode 5, counter 3, pfix 4) need Kokoro rendering.
+- Clips: 149 new voice ids, 191 clips (prompts with `vary`: order 25, route 10, encode 5, counter 3, pfix 4) need Kokoro rendering.
 - Shared ids with Arcade Workshop (`cs.var`, `cs.cond` topics; `cs.var.counter`, `cs.cond.if-else`): keep one declaration.

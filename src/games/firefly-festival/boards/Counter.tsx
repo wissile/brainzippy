@@ -59,7 +59,7 @@ export function CounterBoard({ st, act, alongIndex, busy }: BoardProps) {
   return (
     <div ref={root} className={`ff-split mode-counter ${celebrate ? "is-celebrating" : ""}`} data-testid="ff-counter">
       <div className="ff-scene ff-counter-scene">
-        <div className="ff-scripts" aria-hidden="true">
+        <div className="ff-scripts" aria-hidden="true" data-ff-idle="">
           <span className="ff-hatline">when the show starts</span>
           {prog.start.map((s, i) => <span key={`s${i}`} className="ff-line">{stmtText(s)}</span>)}
           <span className="ff-hatline">when the gate opens</span>
@@ -92,7 +92,7 @@ export function CounterBoard({ st, act, alongIndex, busy }: BoardProps) {
         </div>
         <div className="ff-keypad" role="group" aria-label="Number keys">
           {KEYS.map((k) => (
-            <button key={k} type="button" className={`ff-key ${k === "0" ? "is-zero" : ""}`} data-testid="key" data-value={k} {...(k === "1" ? { "data-ff-idle": "" } : {})} aria-disabled={!editable} tabIndex={editable ? 0 : -1} aria-label={`Type ${k}`} onClick={() => press(k)}>{k}</button>
+            <button key={k} type="button" className={`ff-key ${k === "0" ? "is-zero" : ""}`} data-testid="key" data-value={k} aria-disabled={!editable} tabIndex={editable ? 0 : -1} aria-label={`Type ${k}`} onClick={() => press(k)}>{k}</button>
           ))}
           <button type="button" className="ff-key is-back" data-testid="key-back" aria-disabled={!editable || !typed} tabIndex={editable && typed ? 0 : -1} aria-label="Delete the last digit" onClick={() => { back(); if (typed.length <= 1) window.setTimeout(() => focusSel(root.current, '[data-testid="key"]'), 0); }}>⌫</button>
         </div>

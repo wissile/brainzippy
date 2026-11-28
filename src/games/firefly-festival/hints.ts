@@ -142,6 +142,7 @@ export function praiseFor(ex: Pick<Exercise, "params">, st?: Pick<ExerciseState,
   const f = formOf(ex);
   switch (f) {
     case "count":
+      return ["ff.praise.count"];
     case "build":
       return ["ff.praise.repeat"];
     case "predict":
