@@ -1,0 +1,620 @@
+{
+  "lines": {
+    "cp.intro": {
+      "text": "Welcome to Thrill Ridge Park. Every ride needs our physics check before opening day.",
+      "speaker": "dabble"
+    },
+    "cp.back": {
+      "text": "Welcome back, inspector. The rides are waiting for your sign-off.",
+      "speaker": "dabble"
+    },
+    "cp.story.intro1": {
+      "text": "Thrill Ridge Park opens next week. The new coaster gleams on the hill."
+    },
+    "cp.story.intro2": {
+      "text": "Before anyone rides, every ride needs a physics check. That's our job.",
+      "speaker": "dabble"
+    },
+    "cp.story.intro3": {
+      "text": "I'm Brix, the ride engineer. I'll bring the data. You check the science.",
+      "speaker": "brix"
+    },
+    "cp.story.intro4": {
+      "text": "Ready, inspector? Let's start with the big coaster.",
+      "speaker": "dabble"
+    },
+    "cp.story.between2": {
+      "text": "Zephy here, test rider! I'll ride anything you've checked.",
+      "speaker": "zephy"
+    },
+    "cp.story.between4": {
+      "text": "Halfway through the review. The park lights flicker on, one ride at a time."
+    },
+    "cp.story.between6": {
+      "text": "One check left: the opening sign-off for the coaster.",
+      "speaker": "dabble"
+    },
+    "cp.story.outro1": {
+      "text": "The test car roars over every crest and glides back into the station."
+    },
+    "cp.story.outro2": {
+      "text": "Thrill Ridge Park passes its physics review. Thank you, inspector.",
+      "speaker": "dabble"
+    },
+    "cp.story.outro3": {
+      "text": "Here's your Ride Inspector badge."
+    },
+    "cp.prompt.tutorial": {
+      "text": "Multiply the mass, g and the height. Then give the answer in kilojoules and press Done.",
+      "speaker": "dabble"
+    },
+    "cp.prompt.pe": {
+      "text": "How much energy does the car store at the top? Answer in kilojoules.",
+      "speaker": "dabble"
+    },
+    "cp.prompt.clear": {
+      "text": "Will the car make it over the next crest?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.clearf": {
+      "text": "Friction takes its share. Will the car make it over the next crest?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.heavyh": {
+      "text": "A heavier car. How high a crest can it get over?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.heavyv": {
+      "text": "A heavier car. What will its speed be at the bottom?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.drop": {
+      "text": "How much kinetic energy does the car have in the dip?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.ke": {
+      "text": "Work out the kinetic energy, in joules.",
+      "speaker": "dabble"
+    },
+    "cp.prompt.dial": {
+      "text": "Set the mass and speed dials to hit the target, then test the car.",
+      "speaker": "dabble"
+    },
+    "cp.prompt.scale": {
+      "text": "The car has changed. How much kinetic energy does it have now?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.push": {
+      "text": "Two bumper cars collide. Which one pushes harder?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.after": {
+      "text": "Same-size pushes. Whose speed changes more?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.accel": {
+      "text": "Find the car's acceleration during the bump.",
+      "speaker": "dabble"
+    },
+    "cp.prompt.stores": {
+      "text": "Sort each ride moment into its energy store.",
+      "speaker": "dabble"
+    },
+    "cp.prompt.budget": {
+      "text": "Balance the brake zone's energy budget.",
+      "speaker": "dabble"
+    },
+    "cp.prompt.bars": {
+      "text": "Which bar chart shows the energy afterwards?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.loss": {
+      "text": "How much energy is left after friction takes its share?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.change": {
+      "text": "Tick every chemical change at the candy-floss stall.",
+      "speaker": "dabble"
+    },
+    "cp.prompt.evidence": {
+      "text": "Read the evidence table. Which conclusion does it support?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.jar": {
+      "text": "What does the jar weigh now?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.jarfizz": {
+      "text": "The sealed bottle fizzes. What does it weigh now?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.pt.dissolve": {
+      "text": "Which picture shows sugar dissolved in water?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.pt.liquid": {
+      "text": "Which picture shows the particles in melted chocolate?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.pt.gas": {
+      "text": "Which picture shows the particles of a gas?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.pt.expand": {
+      "text": "Why does a hot rail get longer? Pick the particle picture.",
+      "speaker": "dabble"
+    },
+    "cp.prompt.gasopen": {
+      "text": "The open beaker got lighter. Why?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.gassealed": {
+      "text": "What will the sealed bottle weigh after the fizzing?",
+      "speaker": "dabble"
+    },
+    "cp.prompt.order": {
+      "text": "Sign-off time. Put the hills in an order the car can clear.",
+      "speaker": "dabble"
+    },
+    "cp.prompt.orderx": {
+      "text": "Sign-off time. Order the hills, and leave out the one that can't fit.",
+      "speaker": "dabble"
+    },
+    "cp.help.clear": {
+      "text": "With no friction, the car can climb back to its starting height, but never higher.",
+      "speaker": "brix"
+    },
+    "cp.help.clearf": {
+      "text": "Friction turns some energy into heat. Find the height the car can still reach, then compare it with the crest.",
+      "speaker": "brix"
+    },
+    "cp.help.heavy": {
+      "text": "A heavier car stores more energy, but it needs more to climb as well. The mass cancels out.",
+      "speaker": "brix"
+    },
+    "cp.help.ke": {
+      "text": "Kinetic energy is a half, times mass, times speed squared. Square the speed first.",
+      "speaker": "brix"
+    },
+    "cp.help.dial": {
+      "text": "Mass multiplies the energy once. Speed counts twice, because it's squared. Predict, then test.",
+      "speaker": "brix"
+    },
+    "cp.help.scale": {
+      "text": "Double the mass, double the energy. Double the speed, and the energy goes up four times.",
+      "speaker": "brix"
+    },
+    "cp.help.push": {
+      "text": "In any bump, both cars push on each other equally hard, in opposite directions.",
+      "speaker": "brix"
+    },
+    "cp.help.after": {
+      "text": "Both cars get the same-size push. The one with less mass changes speed more.",
+      "speaker": "brix"
+    },
+    "cp.help.accel": {
+      "text": "Acceleration is force divided by mass. Both cars feel the same force, so pick the right mass.",
+      "speaker": "brix"
+    },
+    "cp.help.stores": {
+      "text": "Ask what's happening at that moment. High up and still, moving, warm, or stretched?",
+      "speaker": "brix"
+    },
+    "cp.help.budget": {
+      "text": "Energy is never used up. Everything that goes in must come out somewhere.",
+      "speaker": "brix"
+    },
+    "cp.help.bars": {
+      "text": "Check the totals. The bars can change shape, but the total energy stays the same.",
+      "speaker": "brix"
+    },
+    "cp.help.loss": {
+      "text": "Work out the percentage in kilojoules first, then take it away from the start.",
+      "speaker": "brix"
+    },
+    "cp.help.change": {
+      "text": "A chemical change makes a new substance. Look for a new smell, a gas, or no way back.",
+      "speaker": "brix"
+    },
+    "cp.help.evidence": {
+      "text": "Read every row. A colour change alone isn't enough. Look for a new substance.",
+      "speaker": "brix"
+    },
+    "cp.help.jar": {
+      "text": "In a closed container nothing gets in or out, so the total mass stays the same.",
+      "speaker": "brix"
+    },
+    "cp.help.particles": {
+      "text": "Particles don't grow or vanish. They move, spread out, or pack together.",
+      "speaker": "brix"
+    },
+    "cp.help.gas": {
+      "text": "Gas is matter too. It has mass, even when you can't see it.",
+      "speaker": "brix"
+    },
+    "cp.help.order": {
+      "text": "Every section turns some energy into heat, so the car has less and less to climb with.",
+      "speaker": "brix"
+    },
+    "cp.help.orderx": {
+      "text": "Work out the height the car can reach before each crest. A hill that high or higher can't go there.",
+      "speaker": "brix"
+    },
+    "cp.hint.pe.noG": {
+      "text": "Did you use g? Mass times height leaves out the ten newtons per kilogram.",
+      "speaker": "brix"
+    },
+    "cp.hint.pe.joules": {
+      "text": "That's the energy in joules. Divide by a thousand to get kilojoules.",
+      "speaker": "brix"
+    },
+    "cp.hint.drop.fullHeight": {
+      "text": "The dip is still above the ground. Use the drop in height, not the full height.",
+      "speaker": "brix"
+    },
+    "cp.hint.drop.half": {
+      "text": "No half here. The kinetic energy gained equals the height energy lost.",
+      "speaker": "brix"
+    },
+    "cp.hint.drop.noG": {
+      "text": "Remember g: ten newtons for every kilogram.",
+      "speaker": "brix"
+    },
+    "cp.hint.ke.noHalf": {
+      "text": "Nearly there. Don't forget the half in a half m v squared.",
+      "speaker": "brix"
+    },
+    "cp.hint.ke.noSquare": {
+      "text": "Square the speed: multiply it by itself before you use the mass.",
+      "speaker": "brix"
+    },
+    "cp.hint.ke.squareMass": {
+      "text": "Only the speed is squared, not the mass.",
+      "speaker": "brix"
+    },
+    "cp.hint.ke.doubled": {
+      "text": "Squared means times itself, not times two.",
+      "speaker": "brix"
+    },
+    "cp.hint.scale.linear": {
+      "text": "Speed is squared. Double the speed gives four times the energy. Half the speed gives a quarter.",
+      "speaker": "brix"
+    },
+    "cp.hint.scale.squareMass": {
+      "text": "Mass isn't squared. Twice the mass gives twice the energy.",
+      "speaker": "brix"
+    },
+    "cp.hint.scale.unchanged": {
+      "text": "The car changed, so its kinetic energy changes too.",
+      "speaker": "brix"
+    },
+    "cp.hint.accel.otherMass": {
+      "text": "Right force, other car. Divide by the mass of the car you're asked about.",
+      "speaker": "brix"
+    },
+    "cp.hint.accel.inverted": {
+      "text": "Acceleration is force divided by mass, not mass divided by force.",
+      "speaker": "brix"
+    },
+    "cp.hint.accel.shared": {
+      "text": "Each car feels the whole force. Don't add the two masses.",
+      "speaker": "brix"
+    },
+    "cp.hint.accel.noDivide": {
+      "text": "That's the force. Divide it by the mass to get the acceleration.",
+      "speaker": "brix"
+    },
+    "cp.hint.budget.usedUp": {
+      "text": "Energy can't vanish. It has to go somewhere.",
+      "speaker": "brix"
+    },
+    "cp.hint.budget.whole": {
+      "text": "That's all the energy that went in. Some of it went somewhere else.",
+      "speaker": "brix"
+    },
+    "cp.hint.budget.added": {
+      "text": "Take away, don't add. The parts must add up to the energy that went in.",
+      "speaker": "brix"
+    },
+    "cp.hint.budget.other": {
+      "text": "That's the part we already know. What's left over?",
+      "speaker": "brix"
+    },
+    "cp.hint.loss.lossOnly": {
+      "text": "That's the part that turned into heat. How much is left for the car?",
+      "speaker": "brix"
+    },
+    "cp.hint.loss.minusPercent": {
+      "text": "A percent isn't a kilojoule. Work out that percentage of the start first.",
+      "speaker": "brix"
+    },
+    "cp.hint.loss.noLoss": {
+      "text": "Friction takes its share. Take the heat away first.",
+      "speaker": "brix"
+    },
+    "cp.hint.loss.added": {
+      "text": "The heat leaves the car's height and movement energy, so take it away.",
+      "speaker": "brix"
+    },
+    "cp.hint.jar.gone": {
+      "text": "Dissolved sugar is still in the jar, so its mass is still there.",
+      "speaker": "brix"
+    },
+    "cp.hint.jar.gasMass": {
+      "text": "The gas made in the bottle is trapped inside, and gas has mass.",
+      "speaker": "brix"
+    },
+    "cp.hint.jar.partOnly": {
+      "text": "That's only one part. Add everything inside the container.",
+      "speaker": "brix"
+    },
+    "cp.hint.jar.subtracted": {
+      "text": "Nothing left the container, so don't take anything away.",
+      "speaker": "brix"
+    },
+    "cp.hint.jar.heavier": {
+      "text": "Nothing came in, so the mass can't go up.",
+      "speaker": "brix"
+    },
+    "cp.hint.clear.usedUp": {
+      "text": "Moving doesn't use energy up. Compare the height the car can still reach with the crest.",
+      "speaker": "brix"
+    },
+    "cp.hint.clear.ignoredFriction": {
+      "text": "Don't forget friction. Take its share away before you compare with the crest.",
+      "speaker": "brix"
+    },
+    "cp.hint.clear.higher": {
+      "text": "A car can never climb above the height it started from, unless something adds energy.",
+      "speaker": "brix"
+    },
+    "cp.hint.heavy.more": {
+      "text": "More mass stores more energy, but climbing needs more too. They grow together.",
+      "speaker": "brix"
+    },
+    "cp.hint.heavy.less": {
+      "text": "Heavier needs more energy to climb, but it stored more at the top. It evens out.",
+      "speaker": "brix"
+    },
+    "cp.hint.dial.linear": {
+      "text": "Speed counts twice. Doubling the speed makes the energy four times bigger.",
+      "speaker": "brix"
+    },
+    "cp.hint.dial.squareMass": {
+      "text": "It's the speed that's squared, not the mass. Mass counts once.",
+      "speaker": "brix"
+    },
+    "cp.hint.dial.unchanged": {
+      "text": "Both dials are still at times one. Change the mass, the speed, or both.",
+      "speaker": "brix"
+    },
+    "cp.hint.dial.tooMuch": {
+      "text": "That's more than the target. Energy grows with mass times speed squared.",
+      "speaker": "brix"
+    },
+    "cp.hint.dial.tooLittle": {
+      "text": "Not enough yet. Energy grows with mass times speed squared.",
+      "speaker": "brix"
+    },
+    "cp.hint.push.bigger": {
+      "text": "Bigger doesn't push harder. Both cars push on each other with equal force.",
+      "speaker": "brix"
+    },
+    "cp.hint.push.faster": {
+      "text": "Even the faster car feels a push just as big as the one it gives.",
+      "speaker": "brix"
+    },
+    "cp.hint.push.smaller": {
+      "text": "The other car pushes back just as hard. Forces come in equal pairs.",
+      "speaker": "brix"
+    },
+    "cp.hint.after.same": {
+      "text": "The pushes are equal, but the masses aren't. Less mass means a bigger change.",
+      "speaker": "brix"
+    },
+    "cp.hint.after.heavier": {
+      "text": "More mass is harder to speed up or slow down. Which car has less mass?",
+      "speaker": "brix"
+    },
+    "cp.hint.stores.gpe": {
+      "text": "Is it moving? Held still and high up means the energy is stored by height.",
+      "speaker": "brix"
+    },
+    "cp.hint.stores.ke": {
+      "text": "It's moving fast right now. That's the kinetic store.",
+      "speaker": "brix"
+    },
+    "cp.hint.stores.thermal": {
+      "text": "It isn't moving or high up now. It's warm, and warmth is the thermal store.",
+      "speaker": "brix"
+    },
+    "cp.hint.stores.elastic": {
+      "text": "Something squashed or stretched stores elastic energy.",
+      "speaker": "brix"
+    },
+    "cp.hint.bars.usedUp": {
+      "text": "That chart has less energy in total. Energy is never used up.",
+      "speaker": "brix"
+    },
+    "cp.hint.bars.created": {
+      "text": "That chart has more energy than at the start. Energy can't come from nowhere.",
+      "speaker": "brix"
+    },
+    "cp.hint.change.colour": {
+      "text": "A colour change alone isn't proof. Mixing in a dye makes no new substance.",
+      "speaker": "brix"
+    },
+    "cp.hint.change.dissolve": {
+      "text": "Dissolving is physical. The sugar is still there, spread out in the water.",
+      "speaker": "brix"
+    },
+    "cp.hint.change.state": {
+      "text": "Melting and setting are changes of state. Same substance, so they're physical.",
+      "speaker": "brix"
+    },
+    "cp.hint.change.missed": {
+      "text": "A chemical change is still unticked. Look for a new smell, a gas, or rust.",
+      "speaker": "brix"
+    },
+    "cp.hint.evid.caramel.hot": {
+      "text": "The colour and the smell changed too. Is it really just hotter?",
+      "speaker": "brix"
+    },
+    "cp.hint.evid.colour.colour": {
+      "text": "A colour change alone isn't proof. Was a new substance made?",
+      "speaker": "brix"
+    },
+    "cp.hint.evid.colour.gone": {
+      "text": "The sugar wasn't destroyed. It's mixed with the dye.",
+      "speaker": "brix"
+    },
+    "cp.hint.evid.dissolve.vanish": {
+      "text": "Can you get the sugar back? Check the last row.",
+      "speaker": "brix"
+    },
+    "cp.hint.evid.dissolve.gone": {
+      "text": "Dissolved sugar is still there, and it still has mass.",
+      "speaker": "brix"
+    },
+    "cp.hint.evid.fizz.air": {
+      "text": "Stirring adds a few bubbles. This makes lots of a new gas, and it gets colder.",
+      "speaker": "brix"
+    },
+    "cp.hint.evid.fizz.mixonly": {
+      "text": "Dissolving can't explain the gas, or the drop in temperature.",
+      "speaker": "brix"
+    },
+    "cp.hint.pt.vanished": {
+      "text": "Dissolved sugar doesn't vanish. Its particles spread out between the water particles.",
+      "speaker": "brix"
+    },
+    "cp.hint.pt.lump": {
+      "text": "That's sugar that hasn't dissolved yet.",
+      "speaker": "brix"
+    },
+    "cp.hint.pt.bigger": {
+      "text": "Particles never grow. Heating makes them move more, not get bigger.",
+      "speaker": "brix"
+    },
+    "cp.hint.pt.solid": {
+      "text": "Neat rows are a solid. Gas particles are far apart.",
+      "speaker": "brix"
+    },
+    "cp.hint.pt.gaspLiquid": {
+      "text": "Far apart is a gas. In a liquid the particles still touch.",
+      "speaker": "brix"
+    },
+    "cp.hint.pt.gaspSolid": {
+      "text": "The rail is still a solid. Its particles stay in rows.",
+      "speaker": "brix"
+    },
+    "cp.hint.gas.destroyed": {
+      "text": "Matter isn't destroyed in a reaction. Where else could it go?",
+      "speaker": "brix"
+    },
+    "cp.hint.gas.nomass": {
+      "text": "Gas has mass. The beaker got lighter because the gas left.",
+      "speaker": "brix"
+    },
+    "cp.hint.gas.less": {
+      "text": "Gas has mass, and none can escape a sealed bottle.",
+      "speaker": "brix"
+    },
+    "cp.hint.gas.more": {
+      "text": "New substances are made from the same atoms. Nothing came in.",
+      "speaker": "brix"
+    },
+    "cp.hint.order.decoy": {
+      "text": "One hill is too tall for any spot. Work out how high the car can reach after the first section.",
+      "speaker": "brix"
+    },
+    "cp.hint.order.order": {
+      "text": "The car has less energy after every section. Which hill needs the most energy?",
+      "speaker": "brix"
+    },
+    "cp.praise.calc2": {
+      "text": "Units checked, numbers in the right places. That's how engineers work.",
+      "speaker": "dabble"
+    },
+    "cp.praise.predict": {
+      "text": "You compared the energy with the crest before deciding. That's a real check.",
+      "speaker": "dabble"
+    },
+    "cp.praise.dial": {
+      "text": "You predicted first, then tested. Speed squared, spotted.",
+      "speaker": "dabble"
+    },
+    "cp.praise.force": {
+      "text": "You thought about both cars at once. That's how forces work.",
+      "speaker": "dabble"
+    },
+    "cp.praise.energy": {
+      "text": "You tracked every kilojoule. Nothing went missing.",
+      "speaker": "dabble"
+    },
+    "cp.praise.chem": {
+      "text": "You used the evidence, not just how it looked.",
+      "speaker": "dabble"
+    },
+    "cp.praise.particles": {
+      "text": "You pictured the particles. That's a scientist's model.",
+      "speaker": "dabble"
+    },
+    "cp.praise.order": {
+      "text": "Every crest checked against the energy. Ride signed off!",
+      "speaker": "dabble"
+    },
+    "cp.retry": {
+      "text": "Not quite. Let's look again.",
+      "speaker": "dabble"
+    },
+    "cp.model": {
+      "text": "Here's how Brix works it out. Follow each step.",
+      "speaker": "brix"
+    },
+    "cp.idle": {
+      "text": "Take your time. The ride card has everything you need.",
+      "speaker": "dabble"
+    },
+    "cp.help.peGpe": {
+      "text": "Gravitational potential energy, or GPE, is mass times g times height. Divide the joules by a thousand for kilojoules.",
+      "speaker": "brix"
+    },
+    "cp.help.dropGpe": {
+      "text": "The kinetic energy in the dip equals the GPE lost. Use the drop in height.",
+      "speaker": "brix"
+    },
+    "cp.hint.pe.halfGpe": {
+      "text": "No half here. The half belongs to kinetic energy. GPE is just m times g times h.",
+      "speaker": "brix"
+    },
+    "cp.hint.drop.dipGpe": {
+      "text": "That's the GPE the car still has in the dip. Which energy did it lose?",
+      "speaker": "brix"
+    },
+    "cp.hint.clear.exactQ": {
+      "text": "Work out the height the car can still reach. Is it more than, less than, or exactly the crest?",
+      "speaker": "brix"
+    },
+    "cp.hint.clear.spareQ": {
+      "text": "Work out the height the car can still reach. If that's above the crest, what does the car still have at the top?",
+      "speaker": "brix"
+    },
+    "cp.hint.clear.usedUpF": {
+      "text": "Friction only takes its share. Work out what's left, then compare it with the crest.",
+      "speaker": "brix"
+    },
+    "cp.hint.evid.caramel.melted": {
+      "text": "If it had only melted, it would set back into sugar as it cooled. Check the last row.",
+      "speaker": "brix"
+    },
+    "cp.praise.calcPlaced": {
+      "text": "You used the formula with each number in its place.",
+      "speaker": "dabble"
+    },
+    "cp.praise.g98": {
+      "text": "Right, using g as 9.8. Our ride cards round g to 10, so the card's answer is a little bigger.",
+      "speaker": "dabble"
+    }
+  }
+}

@@ -57,6 +57,7 @@ export const EXERCISE_PREFIX: Record<string, string> = {
   "lighthouse-night": "ln",
   "splash-lab": "sl",
   "wonder-fair": "wf",
+  "coaster-park": "cp",
 };
 
 /**

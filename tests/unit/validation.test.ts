@@ -101,6 +101,19 @@ describe("validation: every answer kind", () => {
     expect(isSubmittable(a, Number.NaN)).toBe(false);
   });
 
+  it("numeric `also`: other values are just as right within the same tolerance; the model stays `value`", () => {
+    const a: Answer = { kind: "numeric", value: 200, tolerance: 0.001, also: [196] }; // GPE with g = 10, or g = 9.8
+    expect(validateAnswer(a, 200).correct).toBe(true);
+    expect(validateAnswer(a, 196).correct).toBe(true);
+    expect(validateAnswer(a, 196.0005).correct).toBe(true);
+    expect(validateAnswer(a, 196.1)).toEqual({ correct: false, reason: "too-low" });
+    expect(validateAnswer(a, 198)).toEqual({ correct: false, reason: "too-low" });
+    expect(validateAnswer(a, 2000)).toEqual({ correct: false, reason: "too-high" });
+    expect(correctValue(a)).toBe(200);
+    // without `also`, unchanged behaviour
+    expect(validateAnswer({ kind: "numeric", value: 200, tolerance: 0.001 }, 196).correct).toBe(false);
+  });
+
   it("the modelled value is always a correct submission", () => {
     for (const a of Object.values(ANSWERS)) {
       expect(isSubmittable(a, correctValue(a))).toBe(true);
@@ -119,6 +132,9 @@ describe("validation: every answer kind", () => {
     expect(lint({ kind: "match", pairs: { a: "t1" }, items: [{ id: "a", text: "a" }, { id: "b", text: "b" }], targets: [{ id: "t1", text: "1" }, { id: "t2", text: "2" }] })).toContain("x-1: every item needs a target");
     expect(lint({ kind: "numeric", value: 5, tolerance: -1 })).toContain("x-1: tolerance must be ≥ 0");
     expect(lint({ kind: "numeric", value: 50, tolerance: 1, min: 0, max: 10 })).toContain("x-1: value outside min..max");
+    expect(lint({ kind: "numeric", value: 50, tolerance: 1, also: [50.5] })).toContain("x-1: also must be finite and differ from value by more than the tolerance");
+    expect(lint({ kind: "numeric", value: 50, tolerance: 1, also: [Number.NaN] })).toContain("x-1: also must be finite and differ from value by more than the tolerance");
+    expect(lint({ kind: "numeric", value: 50, tolerance: 1, also: [48] })).toEqual([]);
     const bad: Exercise = { ...exerciseWith(ANSWERS.choice), id: "Bad Id", difficulty: 0 };
     expect(lintExercise(bad)).toEqual(expect.arrayContaining(["Bad Id: id must be lowercase a-z0-9 . -", "Bad Id: difficulty must be an integer ≥ 1"]));
   });
