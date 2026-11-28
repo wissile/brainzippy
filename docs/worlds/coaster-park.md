@@ -99,6 +99,6 @@ Every diagram's text alternative is built from the item's numbers (and the revea
 3. `sci.force.net` was dropped as a prerequisite (see Objective and skills) so a new 12–14 child can start here; science.md still lists it.
 4. Content review (curriculum-designer): KE/GPE calculations at 12–14; the friction model; UK "stores" vocabulary for US learners.
 5. Music `parade` was chosen as the brightest existing loop; a dedicated "fairground" loop would fit better (audio-designer).
-6. Voice: 154 lines in `voice.json` (speakers dabble, brix, zephy, narrator), none rendered yet (Kokoro); the clip-coverage unit test fails for exactly these lines until then.
+6. Voice: 155 lines in `voice.json` (speakers dabble, brix, zephy, narrator); 145 rendered, the 10 in flag 8 still to render (the clip-coverage unit test fails for exactly those).
 7. g = 9.8 answers are accepted through a new generic engine field, `also?: number[]` on numeric answers (src/engine/types.ts, validation.ts, unit-tested in tests/unit/validation.test.ts); D-number to be assigned.
 8. Ten lines added in the review round need rendering: cp.help.peGpe, cp.help.dropGpe, cp.hint.pe.halfGpe, cp.hint.drop.dipGpe, cp.hint.clear.exactQ, cp.hint.clear.spareQ, cp.hint.clear.usedUpF, cp.hint.evid.caramel.melted, cp.praise.calcPlaced, cp.praise.g98 (nine retired lines and their clips were removed).
