@@ -150,7 +150,7 @@ export function CoasterBoard({ st, act, alongIndex, busy }: BoardProps) {
   return (
     <Stage
       ex={ex}
-      sub={mode === "pe" ? "Gravitational potential energy" : mode === "drop" ? "Into the dip" : mode === "heavy" ? "A heavier car" : "Next crest"}
+      sub={mode === "pe" ? "GPE" : mode === "drop" ? "Into the dip" : mode === "heavy" ? "A heavier car" : "Next crest"}
       scene={<CoasterScene st={st} reveal={reveal} />}
       panel={<>
         {card}
