@@ -6,6 +6,8 @@ import { evOf, flySeqOf, scriptsOf } from "../generator";
 import { EV_TEXT, FLY_NAME, HATS, HAT_TEXT, type Ev, type Fly, type Hat, type Script, react, readWire, runShow, wireValue } from "../logic";
 import { ActionButton, Ghost, focusSel, isKeyboard, optionState, useAfterMiss, useCommon, useDrag, useMissFocus, useRun } from "./shared";
 
+/** Short hat words for tight screens (the hat shape and icon carry "when"). */
+const HAT_SHORT: Record<Hat, string> = { start: "show starts", drum: "drum beats", moon: "moon tapped", tap: "me tapped" };
 const evHat = (e: Ev): Hat => (e.startsWith("tap") ? "tap" : (e as Hat));
 
 /** One firefly's script, as a block: its hat (event) on top, "light up" underneath. */
@@ -127,8 +129,10 @@ export function OrderBoard({ st, act }: BoardProps) {
     <div ref={root} className={`ff-split mode-order ${celebrate ? "is-celebrating" : ""}`} data-testid="ff-order">
       <div className="ff-scene ff-events-scene">
         <span className="ff-strip-label">What happens, in order</span>
-        <EventBanner ev={e1} n={1} />
-        <EventBanner ev={e2} n={2} />
+        <div className="ff-events-row">
+          <EventBanner ev={e1} n={1} />
+          <EventBanner ev={e2} n={2} />
+        </div>
         <FlySky flies={scripts.map((s) => s.fly)} lit={litNow} />
         <div className="ff-fly-rows is-static">
           {scripts.map((s) => (
@@ -228,7 +232,12 @@ export function WireBoard({ st, act, alongIndex, busy }: BoardProps) {
             return (
               <li key={i} className={`ff-cue ${run.running && run.step === i ? "is-now" : ""} ${bad ? "is-bad" : ""} ${marks && !bad ? "is-ok" : ""}`}>
                 <EventBanner ev={e} n={i + 1} />
-                <span className="ff-cue-who">→ {who.map((f) => FLY_NAME[f]).join(" and ")} lights up</span>
+                <span className="ff-cue-who">
+                  <span aria-hidden="true">→</span>
+                  {who.map((f) => <span key={f} className="ff-seq-fly is-small" style={{ "--glow": FLY_GLOW[f] } as React.CSSProperties} aria-hidden="true">{f === "a" ? 1 : f === "b" ? 2 : 3}</span>)}
+                  <span className="sr-only">{who.map((f) => FLY_NAME[f]).join(" and ")}</span>
+                  <span className="ff-cue-word">lights up</span>
+                </span>
                 <span className="sr-only">{bad ? " (this cue went wrong)" : marks ? " (this cue worked)" : ""}</span>
               </li>
             );
@@ -285,7 +294,8 @@ export function WireBoard({ st, act, alongIndex, busy }: BoardProps) {
               }}
             >
               <HatIcon hat={h} size={24} />
-              <span>{HAT_TEXT[h]}</span>
+              <span className="ff-hat-long">{HAT_TEXT[h]}</span>
+              <span className="ff-hat-short" aria-hidden="true">{HAT_SHORT[h]}</span>
             </button>
           ))}
         </div>

@@ -203,6 +203,7 @@ export function RulesBoard({ st, act, alongIndex, busy }: BoardProps) {
             const bad = marks?.[i] === false;
             return (
               <li key={i} className={`ff-test ${run.running && run.step === i ? "is-now" : ""} ${bad ? "is-bad" : ""} ${marks && !bad ? "is-ok" : ""}`}>
+                <span className="ff-test-tn" aria-hidden="true">{i + 1}</span>
                 <FruitTag f={f} compact />
                 <span className="ff-test-res">{r ? `→ ${BIN_SHORT[r]}` : ""}</span>
                 <span className="sr-only">{`Test ${i + 1}: ${FRUITS[f].name}, ${FRUITS[f].colour}, ${FRUITS[f].g} grams.${r ? ` Went to the ${BIN_WORD[r]}.` : ""}${bad ? " Wrong crate." : marks ? " Right crate." : ""}`}</span>
@@ -278,8 +279,9 @@ export function PatrolBoard({ st, act }: BoardProps) {
               const fails = !shownFix && i === bad;
               return (
                 <li key={i} className={`ff-test ${fails ? "is-bad" : "is-ok"}`}>
+                  <span className="ff-test-tn" aria-hidden="true">{i + 1}</span>
                   <FruitTag f={f} compact />
-                  <span className="ff-test-res">{fails ? "fails" : "passes"}</span>
+                  <span className="ff-test-res" aria-hidden="true">{fails ? "✗ fails" : "✓"}</span>
                   <span className="sr-only">{`Test ${i + 1}: ${FRUITS[f].name} ${fails ? "fails" : "passes"}.`}</span>
                 </li>
               );

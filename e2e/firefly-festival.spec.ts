@@ -451,6 +451,7 @@ for (const vp of VIEWPORTS) {
       await ready(page);
       await missOnce(page, ex, 2);
       await answering(page);
+      await expect(page.locator(".is-model:visible").first()).toBeVisible({ timeout: 30_000 }); // a run plays before the model
       await page.waitForTimeout(500);
       expect.soft(await unreachableControls(page), `${tag} model`).toEqual([]);
       if (["build", "wire", "rules", "tally", "decode", "ptest"].includes(c.form)) await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-model-${c.form}.png` });
