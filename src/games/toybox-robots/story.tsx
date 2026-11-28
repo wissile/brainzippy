@@ -45,7 +45,7 @@ export const toyIntro: StoryBeat[] = [
     scene: () =>
       scene(<>
         <Actor x={36} y={90} w={20}><Robot pose="think" /></Actor>
-        <Actor x={62} y={90} w={14}><StackArt pieces={["scoop", "cherry", "cone"]} /></Actor>
+        <Actor x={62} y={90} w={20}><StackArt pieces={["scoop", "cherry", "cone"]} /></Actor>
         <Actor x={84} y={92} w={20}><Bobbo state="thinking" size="100%" /></Actor>
       </>),
   },
