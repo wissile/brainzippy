@@ -267,7 +267,7 @@ export function CrateArt({ size = "100%" }: { size?: number | string }) {
 export function LanternCell({ lit }: { lit: boolean }) {
   return (
     <svg viewBox="0 0 40 40" className={`ff-cell-art ${lit ? "is-lit" : ""}`} aria-hidden="true">
-      <rect x="3" y="3" width="34" height="34" rx="9" fill={lit ? FF.yellow : "#2c3170"} stroke={INK} strokeWidth="3.5" />
+      <rect x="3" y="3" width="34" height="34" rx="9" fill={lit ? FF.yellow : "#2c3170"} stroke={lit ? INK : "#9aa0d0"} strokeWidth="3.5" />
       {lit && <rect x="9" y="8" width="8" height="5" rx="2.5" fill="#fff" opacity="0.75" />}
       <path d="M3 14 H37 M3 26 H37" stroke={lit ? "#e0a800" : "#3d4390"} strokeWidth="2" />
     </svg>

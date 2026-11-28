@@ -242,6 +242,10 @@
    "text": "The first true rule wins, so put the rules in the order the goal card needs. Else catches the rest.",
    "speaker": "fenn"
   },
+  "ff.help.ormore": {
+   "text": "Careful at the edge: 100 g or more includes exactly 100 g, but more than 100 g doesn't. Check each tag.",
+   "speaker": "fenn"
+  },
   "ff.help.ptest": {
    "text": "A test catches a bug only if the program gets it wrong. Run each test through Toggle's rule and compare with the goal card.",
    "speaker": "fenn"

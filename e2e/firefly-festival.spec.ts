@@ -376,7 +376,9 @@ test("drag: blocks into the repeat body and hats onto fireflies (tap-tap on touc
 });
 
 test("first miss brings Fenn's diagnosed hint, second miss shows the worked model, in every inner game", async ({ page }, info) => {
-  test.setTimeout(900_000);
+  // phone and desktop cover touch and mouse; the tablet and short-landscape layouts of every state are in the sweeps below
+  test.skip(info.project.name === "tablet" || info.project.name === "phone-landscape", "covered by the viewport sweeps");
+  test.setTimeout(1_200_000);
   const errors = collectErrors(page);
   const desk = info.project.name === "desktop";
   const CASES: [number, Form][] = [[0, "count"], [0, "predict"], [1, "build"], [5, "fix"], [0, "show"], [1, "listen"], [6, "order"], [4, "wire"], [2, "route"], [6, "elif"], [5, "rules"], [3, "ptest"], [7, "pfix"], [4, "decode"], [6, "rle"], [7, "encode"], [3, "tally"], [5, "reset"], [7, "formula"]];

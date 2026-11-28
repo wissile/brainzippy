@@ -39,16 +39,16 @@ change was needed.
 | 0 | `count` `predict` · finale `show` | tutorial (pointing hand on +), set the count, read a program, the Opening Show | bodies [Y D], [G D]; repeat 2–4 |
 | 1 | `build` `listen` `count` `listen` `predict` `listen` `build` · finale `show` | build the body; When Tapped: listen | 2-block bodies; 3 fireflies, distinct hats |
 | 2 | `route` `build` `listen` `predict` `route` `count` `listen` · finale `show` | Fruit Sorter: route (if / else) | 2–3-block bodies; conditions: colour, over 100 g |
-| 3 | `tally` `route` `listen` `build` `tally` `route` `predict` · finale `ptest` | Gate Counter: tally; Bug Patrol: which test | repeat 2–5; two scripts may share a hat; + over 50 / 150 g; 3–7 openings |
-| 4 | `decode` `wire` `tally` `route` `build` `listen` `decode` · finale `ptest` | Pixel Lanterns (binary 4×4); wire hats | wire: 2 fireflies, 2 cues; 4–9 openings |
-| 5 | `rules` `reset` `fix` `decode` `wire` `route` `tally` · finale `ptest` | build if / else rules; reset with if; fix a dance | + "100 g or more" (boundary bugs); reset k = 3–5 |
+| 3 | `tally` `route` `listen` `build` `tally` `route` `predict` · finale `ptest` | Gate Counter: tally; Bug Patrol: which test; two scripts may share a hat | repeat 2–5; + over 50 / 150 g; 3–7 openings |
+| 4 | `decode` `wire` `tally` `route` `build` `listen` `decode` · finale `ptest` | Pixel Lanterns (binary 4×4); wire hats; "100 g or more" vs "more than 100 g" (boundary bugs) | wire: 2 fireflies, 2 cues; 4–9 openings |
+| 5 | `rules` `reset` `fix` `decode` `wire` `route` `tally` · finale `ptest` | build if / else rules; reset with if; fix a dance | reset k = 3–5 |
 | 6 | `rle` `elif` `order` `rules` `reset` `fix` `wire` · finale `ptest` | run-length decode; else-if routing; event order | 5×5 run-length lanterns; 3 crates |
 | 7 | `encode` `formula` `rle` `elif` `order` `reset` `rules` · finale `ptest` `pfix` | encode a row; value vs formula; Bug Patrol fix | formula: + b or × 2 / × 3, 1–3 openings |
-| 8 | `decode` `wire` `rules` `formula` `encode` `order` `fix` · finale `ptest` `pfix` | else-if rules; 5×5 binary lanterns; three-firefly wire | repeat 3–5; else-order bugs in Bug Patrol |
+| 8 | `decode` `wire` `rules` `formula` `encode` `order` `fix` · finale `ptest` `pfix` | else-if rules (and rule-order bugs in Bug Patrol); more pieces: 5×5 binary lanterns, three-firefly wiring | repeat 3–5 |
 
 `stepUpAfter: 3`: an all-first-try round climbs at most two bands, so at most two new inner games arrive mid-round
 (unit-tested), and Fenn explains every form the first time it appears in a round (`helper.explainKey`; else-if rules
-are their own idea). ≤ 4 items of one inner game per round from level 1; level 0 is one inner game with two item types.
+and the "100 g or more" edge are their own ideas). `IDEAS` in the generator lists each level's new ideas (tested). ≤ 4 items of one inner game per round from level 1; level 0 is one inner game with two item types.
 
 ## Skills and standards (aligned with; codes copied from `docs/curriculum/computer-science.md` §2)
 | skill | ages | objective (child can…) | aligned with |
@@ -114,5 +114,5 @@ tall boxes and sit side by side in wide ones; tight heights hide titles and the 
 - Path placement: a 9–11 child's placement age is 10, where Garden Path (5–10) and this world tie; the path picks the
   younger one, so 10-year-olds start at Garden Path and 11–12-year-olds here. Consider `World.handoff` or a tie rule.
 - Spec skill ages (events 7–9, if-else 8–10, test 9–10) are older than the curriculum ratings; the plan keeps them.
-- Clips: 149 new voice ids, 191 clips (prompts with `vary`: order 25, route 10, encode 5, counter 3, pfix 4) need Kokoro rendering.
+- Clips: 150 new voice ids, 192 clips (prompts with `vary`: order 25, route 10, encode 5, counter 3, pfix 4) need Kokoro rendering.
 - Shared ids with Arcade Workshop (`cs.var`, `cs.cond` topics; `cs.var.counter`, `cs.cond.if-else`): keep one declaration.

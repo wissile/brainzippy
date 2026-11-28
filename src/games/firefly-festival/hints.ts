@@ -19,9 +19,17 @@ import {
 type Ex = Pick<Exercise, "params" | "answer">;
 
 const isElifRules = (ex: Pick<Exercise, "params">) => formOf(ex) === "rules" && (ex.params?.elif ?? 0) === 1;
-/** GameRunner `helper.explainKey`: one explanation per form (else-if rules are their own idea). */
-export const explainKey = (ex: Pick<Exercise, "params">): string => (isElifRules(ex) ? "rules-elif" : formOf(ex));
-export const explainFor = (ex: Pick<Exercise, "params">): string => (isElifRules(ex) ? "ff.help.rules.elif" : `ff.help.${formOf(ex)}`);
+/** A sorter item whose rule (or condition palette) uses "… g or more": the edge case gets its own explanation once. */
+export function usesOrMore(ex: Pick<Exercise, "params">): boolean {
+  const f = formOf(ex);
+  if (f !== "route" && f !== "elif" && f !== "rules") return false;
+  const r = ruleOf(ex);
+  const conds = [r.c1, ...(r.c2 ? [r.c2] : []), ...(f === "rules" ? paletteOf(ex) : [])];
+  return conds.some((c) => c.k === "wt" && c.op === "ge");
+}
+/** GameRunner `helper.explainKey`: one explanation per form; else-if rules and the "or more" edge are their own ideas. */
+export const explainKey = (ex: Pick<Exercise, "params">): string => (isElifRules(ex) ? "rules-elif" : usesOrMore(ex) ? "or-more" : formOf(ex));
+export const explainFor = (ex: Pick<Exercise, "params">): string => (isElifRules(ex) ? "ff.help.rules.elif" : usesOrMore(ex) ? "ff.help.ormore" : `ff.help.${formOf(ex)}`);
 
 /** The misconception a wrong answer shows (hint key suffix). Always returns a key that has a line for the form. */
 export function diagnose(ex: Ex, value: AnswerValue | null): string {

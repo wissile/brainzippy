@@ -16,7 +16,7 @@ import { correctValue, lintExercise, validateAnswer } from "../../src/engine/val
 import { shouldExplain } from "../../src/game/explainRule";
 import { fireflyFestival, ffTutorial } from "../../src/games/firefly-festival/definition";
 import {
-  BAND, FF_LEVELS, FF_MAX_LEVEL, FORMS, GAME_OF, type Form, SKILL_OF, codeOf, counterSpecOf, evOf, formOf, fruitOf, gameOf, givenDance, gridOf,
+  BAND, FF_LEVELS, FF_MAX_LEVEL, FORMS, GAME_OF, IDEAS, type Form, SKILL_OF, codeOf, counterSpecOf, evOf, formOf, fruitOf, gameOf, givenDance, gridOf,
   paletteOf, patternOf, progOf, ruleOf, ruleOfArt, scriptsOf, solutionDance, targetOf, testsOf,
 } from "../../src/games/firefly-festival/generator";
 import { HINT_KEYS, alongStepsFor, diagnose, explainFor, explainKey, hintFor, hintLine, idleFor, modelTapFor, praiseFor } from "../../src/games/firefly-festival/hints";
@@ -103,14 +103,23 @@ describe("level table: inner games, variety, new ideas and pacing", () => {
       expect(new Set(band.map(formOf)).size).toBeGreaterThanOrEqual(2);
     }
   });
-  it("each level adds at most 3 new ideas (new forms + the finale's new kind + else-if rules), counted honestly", () => {
-    const seen = new Set<string>();
+  it("each level adds at most 3 new ideas, and every new form, finale and parameter is one of them (counted honestly)", () => {
+    const seenForms = new Set<string>();
     for (let l = 0; l <= FF_MAX_LEVEL; l++) {
       const p = FF_LEVELS[l]!;
-      const ideas = new Set([...p.forms, ...p.closers, ...(p.rulesElif ? ["rules-elif"] : []), ...(p.lantern === 5 && l > 0 && FF_LEVELS[l - 1]!.lantern !== 5 && p.forms.includes("decode") ? ["decode-5"] : []), ...(p.wireFlies === 3 ? ["wire-3"] : [])]);
-      const fresh = [...ideas].filter((i) => !seen.has(i));
-      expect(fresh.length, `L${l}: ${fresh.join(", ")}`).toBeLessThanOrEqual(3);
-      fresh.forEach((i) => seen.add(i));
+      const prev = l > 0 ? FF_LEVELS[l - 1]! : null;
+      expect(IDEAS[l]!.length, `L${l}`).toBeLessThanOrEqual(3);
+      const fresh = [...p.forms, ...p.closers].filter((f) => !seenForms.has(f));
+      [...p.forms, ...p.closers].forEach((f) => seenForms.add(f));
+      for (const f of fresh) expect(IDEAS[l], `L${l} new form ${f}`).toContain(f);
+      const flags: [boolean, string][] = [
+        [p.share && !prev?.share, "shared-hats"],
+        [p.families.includes("boundary") && !prev?.families.includes("boundary"), "or-more"],
+        [p.conds.some((c) => c.k === "wt" && c.op === "ge") && !prev?.conds.some((c) => c.k === "wt" && c.op === "ge"), "or-more"],
+        [(p.rulesElif && !prev?.rulesElif) || (p.families.includes("elif") && !prev?.families.includes("elif")), "rules-elif"],
+        [(p.lantern === 5 && prev?.lantern !== 5) || (p.wireFlies === 3 && prev?.wireFlies !== 3), "more-pieces"],
+      ];
+      for (const [isNew, idea] of flags) if (isNew) expect(IDEAS[l], `L${l} ${idea}`).toContain(idea);
     }
   });
   it("an all-first-try round climbs at most two bands, and never meets more than two NEW inner games", () => {
@@ -134,6 +143,11 @@ describe("level table: inner games, variety, new ideas and pacing", () => {
     expect(explainKey(elif)).not.toBe(explainKey(plain));
     for (const f of FORMS) expect(lines[explainFor(ofForm(f)[0]!)], f).toBeDefined();
     expect(lines[explainFor(elif)]!.text).toMatch(/first true rule wins/);
+    const edge = ALL.find((e) => formOf(e) === "route" && ruleOf(e).c1.k === "wt" && (ruleOf(e).c1 as { op: string }).op === "ge")!;
+    expect(explainKey(edge)).toBe("or-more");
+    expect(lines[explainFor(edge)]!.text).toMatch(/includes exactly 100 g/);
+    // the edge idea first appears at level 4 (IDEAS), never earlier
+    for (const e of ALL) if (explainKey(e) === "or-more") expect(e.params!.lv!).toBeGreaterThanOrEqual(4);
   });
   it("the world doc's level table lists exactly the forms the generator serves (docs = code)", () => {
     const doc = readFileSync("docs/worlds/firefly-festival.md", "utf8");
@@ -405,7 +419,8 @@ describe("diagnosis: typical wrong answers are submittable and get a hint that f
     expect(firstMiss(l, scriptsOf(l).map((s) => s.fly)).key).toBe("all");
     expect(firstMiss(l, ["a"]).text).toMatch(/top doesn't make a script run/);
     const shared = ofForm("listen").find((e) => e.answer.kind === "set" && e.answer.correct.length === 2)!;
-    expect(firstMiss(shared, [(shared.answer.kind === "set" && shared.answer.correct[0])!]).key).toBe("missed");
+    const sharedRight = shared.answer.kind === "set" ? shared.answer.correct : [];
+    expect(firstMiss(shared, [sharedRight[0]!]).key).toBe("missed");
     const o = ofForm("order")[0]!;
     expect(firstMiss(o, wrongWith(o, 1)).text).toMatch(/don't run in screen order/);
     expect(firstMiss(o, wrongWith(o, 2)).key).toBe("all");

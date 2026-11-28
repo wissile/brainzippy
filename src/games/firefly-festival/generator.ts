@@ -19,12 +19,15 @@ import {
  *       read a program (predict its pattern); Show
  *   1   build the repeat's body; When Tapped: listen     build listen count listen predict listen build     show
  *   2   Fruit Sorter: route a fruit (if / else)          route build listen predict route count listen      show
- *   3   Gate Counter: tally; Bug Patrol: which test       tally route listen build tally route predict       ptest
- *   4   Pixel Lanterns: binary decode; wire event hats   decode wire tally route build listen decode        ptest
+ *   3   Gate Counter: tally; Bug Patrol: which test;     tally route listen build tally route predict       ptest
+ *       two scripts may share a hat
+ *   4   Pixel Lanterns: binary decode; wire event hats;  decode wire tally route build listen decode        ptest
+ *       "100 g or more" vs "more than 100 g"
  *   5   build if/else rules; reset with if; fix a dance  rules reset fix decode wire route tally            ptest
  *   6   run-length decode; else-if routing; event order  rle elif order rules reset fix wire                ptest
  *   7   encode a row; formula vs value; Bug Patrol fix   encode formula rle elif order reset rules          ptest | pfix
- *   8   else-if rules; 5×5 lanterns; three-firefly wire  decode wire rules formula encode order fix         ptest | pfix
+ *   8   else-if rules (and rule-order bugs); more pieces decode wire rules formula encode order fix         ptest | pfix
+ *       (5×5 binary lanterns, three-firefly wiring)
  *
  * No answer is ever timed.
  */
@@ -153,7 +156,7 @@ export const FF_LEVELS: readonly Level[] = [
   { ...BASE, forms: ["build", "listen", "count", "listen", "predict", "listen", "build"], closers: ["show"] },
   { ...BASE, forms: ["route", "build", "listen", "predict", "route", "count", "listen"], closers: ["show"], bodies: [...BODIES2, ...BODIES3], flies: 3 },
   { ...BASE, forms: ["tally", "route", "listen", "build", "tally", "route", "predict"], closers: ["ptest"], bodies: [...BODIES2, ...BODIES3], reps: [2, 5], flies: 3, share: true, conds: C3 },
-  { ...BASE, forms: ["decode", "wire", "tally", "route", "build", "listen", "decode"], closers: ["ptest"], bodies: BODIES3, reps: [2, 5], flies: 3, share: true, conds: C3, opens: [4, 9] },
+  { ...BASE, forms: ["decode", "wire", "tally", "route", "build", "listen", "decode"], closers: ["ptest"], bodies: BODIES3, reps: [2, 5], flies: 3, share: true, conds: C5, families: ["threshold", "colour", "boundary"], opens: [4, 9] },
   { ...BASE, forms: ["rules", "reset", "fix", "decode", "wire", "route", "tally"], closers: ["ptest"], bodies: BODIES3, reps: [2, 5], flies: 3, share: true, conds: C5, families: ["threshold", "colour", "boundary"], opens: [4, 9] },
   { ...BASE, forms: ["rle", "elif", "order", "rules", "reset", "fix", "wire"], closers: ["ptest"], bodies: BODIES3, reps: [2, 5], flies: 3, share: true, conds: C5, families: ["threshold", "colour", "boundary"], opens: [4, 9] },
   { ...BASE, forms: ["encode", "formula", "rle", "elif", "order", "reset", "rules"], closers: ["ptest", "pfix"], bodies: BODIES3, reps: [2, 5], flies: 3, share: true, conds: C5, families: ["threshold", "colour", "boundary"], opens: [4, 9] },
@@ -163,6 +166,22 @@ export const FF_LEVELS: readonly Level[] = [
   },
 ];
 export const FF_MAX_LEVEL = FF_LEVELS.length - 1;
+/**
+ * The new ideas each level brings (≤ 3; the doc's level table shows the same). Besides new forms: shared-hats (two
+ * scripts with one hat both run), or-more ("100 g or more" vs "more than 100 g", boundary bugs), rules-elif (else-if
+ * rules and rule-order bugs), more-pieces (5×5 binary lanterns, three-firefly wiring). Unit-tested against FF_LEVELS.
+ */
+export const IDEAS: readonly (readonly string[])[] = [
+  ["count", "predict", "show"],
+  ["build", "listen"],
+  ["route"],
+  ["tally", "ptest", "shared-hats"],
+  ["decode", "wire", "or-more"],
+  ["rules", "reset", "fix"],
+  ["rle", "elif", "order"],
+  ["encode", "formula", "pfix"],
+  ["rules-elif", "more-pieces"],
+];
 /** Items per round (roundLength); the last index of every band is the finale. */
 export const BAND = 8;
 
