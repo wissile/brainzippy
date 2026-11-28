@@ -254,7 +254,9 @@ export function modelSteps(ex: Ex): string[] {
     case "change": {
       const a = ex.answer;
       if (a.kind !== "set") return [];
-      return a.options.map((o) => `${changeById(o.id)?.tag === "chemical" ? "Chemical" : "Physical"}: ${(o.text ?? "").toLowerCase()}.`);
+      // the chemical changes (ticked on the board), then one line for the rest, so the model fits every screen
+      const chem = a.options.filter((o) => changeById(o.id)?.tag === "chemical");
+      return [...chem.map((o) => `Chemical, a new substance: ${(o.text ?? "").toLowerCase()}.`), "The others are physical: the same substance, mixed, dissolved or changing state."];
     }
     case "evidence": {
       const ev = EVIDENCE[SCENARIOS[p(ex, "sc")] ?? "caramel"];

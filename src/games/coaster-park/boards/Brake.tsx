@@ -80,15 +80,18 @@ function BrakeScene({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
       {!isLoss && [230, 290, 350].map((x) => <path key={x} d={`M${x} 64 q6 -8 0 -16 q-6 -8 0 -16`} stroke={CP.thermal} strokeWidth="2.5" fill="none" />)}
       <text x="16" y="24" className="cp-svg-small">{isLoss ? "One track section" : "Brake zone"}</text>
       {/* energy flow: the two "out" bars together are exactly as long as the "in" bar (nothing is used up) */}
-      <text x="40" y="128" className="cp-svg-strong cp-halo">Energy in: {total} kJ</text>
-      <rect x="40" y="136" width={BAR} height="24" fill={isLoss ? CP.gpe : CP.ke} stroke={INK} strokeWidth="1.5" />
-      <g transform="translate(40 172)">
+      <text x="40" y="116" className="cp-svg-strong cp-halo">Energy in: {total} kJ</text>
+      <rect x="40" y="122" width={BAR} height="24" fill={isLoss ? CP.gpe : CP.ke} stroke={INK} strokeWidth="1.5" />
+      <g transform="translate(40 154)">
         <rect x="0" y="0" width={w1} height="24" fill={show1 ? CP.thermal : "none"} stroke={INK} strokeWidth="1.5" strokeDasharray={show1 ? undefined : "5 3"} />
         <rect x={w1} y="0" width={w2} height="24" fill={show2 ? (isLoss ? CP.gpe : CP.steelDark) : "none"} stroke={INK} strokeWidth="1.5" strokeDasharray={show2 ? undefined : "5 3"} />
         {!show1 && <text x={w1 / 2} y="17" className="cp-svg-strong" textAnchor="middle">?</text>}
         {!show2 && <text x={w1 + w2 / 2} y="17" className="cp-svg-strong" textAnchor="middle">?</text>}
-        <text x="0" y="44" className="cp-svg-small cp-halo">{n1}: {show1 ? `${fmtNum(part1)} kJ` : "?"}</text>
-        <text x={BAR} y="44" className="cp-svg-small cp-halo" textAnchor="end">{n2}: {show2 ? `${fmtNum(part2)} kJ` : "?"}</text>
+        {/* one label per line, colour-keyed, so long labels never collide */}
+        <rect x="0" y="34" width="12" height="12" fill={show1 ? CP.thermal : "none"} stroke={INK} strokeWidth="1.2" />
+        <text x="18" y="45" className="cp-svg-small cp-halo">{n1}: {show1 ? `${fmtNum(part1)} kJ` : "?"}</text>
+        <rect x="0" y="56" width="12" height="12" fill={show2 ? (isLoss ? CP.gpe : CP.steelDark) : "none"} stroke={INK} strokeWidth="1.2" />
+        <text x="18" y="67" className="cp-svg-small cp-halo">{n2}: {show2 ? `${fmtNum(part2)} kJ` : "?"}</text>
       </g>
 
     </svg>
@@ -164,7 +167,7 @@ function StoresBoard({ st, act, alongIndex, busy }: BoardProps) {
                   data-value={t.id}
                   data-drop={`bin-${t.id}`}
                   aria-label={sel ? `Put "${items.find((x) => x.id === sel)?.text}" in ${t.text}` : `${t.text}: pick a ride moment first`}
-                  aria-disabled={!f.canAct || !sel || !!model}
+                  aria-disabled={!f.canAct || !sel || !!model} tabIndex={!f.canAct || !sel || !!model ? -1 : undefined}
                   onClick={() => {
                     if (!sel) return;
                     assign(sel, t.id);
@@ -183,7 +186,7 @@ function StoresBoard({ st, act, alongIndex, busy }: BoardProps) {
                         data-testid="cp-chip"
                         data-value={it.id}
                         aria-label={`${it.text}, in ${STORE_TEXT[t.id as Store]}${parts[it.id] ? " (checked: right)" : ""}. Press to take it out`}
-                        aria-disabled={!f.canAct || !!model}
+                        aria-disabled={!f.canAct || !!model} tabIndex={!f.canAct || !!model ? -1 : undefined}
                         onClick={() => {
                           if (!f.canAct || model) return;
                           setPlaced((pl) => Object.fromEntries(Object.entries(pl).filter(([id]) => id !== it.id)));
@@ -214,7 +217,7 @@ function StoresBoard({ st, act, alongIndex, busy }: BoardProps) {
               data-value={it.id}
               aria-pressed={sel === it.id}
               aria-label={`${it.text}: pick, then choose its energy store`}
-              aria-disabled={!f.canAct || !!model}
+              aria-disabled={!f.canAct || !!model} tabIndex={!f.canAct || !!model ? -1 : undefined}
               {...drag.handlers(it.id)}
               onClick={() => {
                 if (drag.wasDrag() || !f.canAct || model) return;

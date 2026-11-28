@@ -63,7 +63,7 @@ function TestTrack({ st, reveal, tried }: { st: ExerciseState; reveal: boolean; 
   } else {
     const t = p(ex, "target");
     label = "test car";
-    aria = `Dial test track. Target: ${t} times the starting kinetic energy.${tried ? ` Last test: ${tried} times.` : " Not tested yet."}`;
+    aria = `Dial test track. Target: ${t} times the starting kinetic energy. Start: times 1.${tried ? ` Last test: ${tried} times.` : " Not tested yet."}`;
     barFrac = tried ? tried / (2 * t) : 1 / (2 * t);
     barText = tried ? `× ${tried}` : "start × 1";
   }
@@ -130,9 +130,9 @@ function DialControls({ st, act, alongIndex, busy }: BoardProps) {
   const row = (which: "m" | "s", name: string, v: number, max: number) => (
     <div className="cp-dialrow">
       <span className="cp-dialname">{name}</span>
-      <button type="button" className="cp-step" data-testid="cp-step" data-value={`${which}-`} aria-label={`${name}: turn down (now times ${v})`} aria-disabled={!f.canAct || !!model || v <= 1} onClick={() => stepper(which, -1)}>−</button>
+      <button type="button" className="cp-step" data-testid="cp-step" data-value={`${which}-`} aria-label={`${name}: turn down (now times ${v})`} aria-disabled={!f.canAct || !!model || v <= 1} tabIndex={!f.canAct || !!model || v <= 1 ? -1 : undefined} onClick={() => stepper(which, -1)}>−</button>
       <span className={`cp-dialval ${model && f.canAct ? "is-model" : ""}`} aria-hidden="true">× {v}</span>
-      <button type="button" className="cp-step" data-testid="cp-step" data-value={`${which}+`} aria-label={`${name}: turn up (now times ${v})`} aria-disabled={!f.canAct || !!model || v >= max} onClick={() => stepper(which, 1)}>+</button>
+      <button type="button" className="cp-step" data-testid="cp-step" data-value={`${which}+`} aria-label={`${name}: turn up (now times ${v})`} aria-disabled={!f.canAct || !!model || v >= max} tabIndex={!f.canAct || !!model || v >= max ? -1 : undefined} onClick={() => stepper(which, 1)}>+</button>
     </div>
   );
   return (

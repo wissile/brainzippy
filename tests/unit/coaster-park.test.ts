@@ -546,3 +546,18 @@ describe("story, voice and labelling", () => {
     for (const s of coasterPark.skillIds) expect(doc).toContain(s);
   });
 });
+
+describe("worked-model picture: the rolled-back car stops where the track reaches its energy height", () => {
+  it("xAtHeight inverts the track's smooth climb (ends, middle, monotone)", async () => {
+    const { xAtHeight } = await import("../../src/games/coaster-park/boards/Coaster");
+    expect(xAtHeight(160, 3, 230, 40, 3)).toBeCloseTo(160, 3);
+    expect(xAtHeight(160, 3, 230, 40, 40)).toBeCloseTo(230, 3);
+    expect(xAtHeight(160, 3, 230, 40, 21.5)).toBeCloseTo(195, 3); // the cubic is symmetric about its middle
+    let last = 160;
+    for (let h = 5; h <= 39; h += 2) {
+      const x = xAtHeight(160, 3, 230, 40, h);
+      expect(x).toBeGreaterThan(last);
+      last = x;
+    }
+  });
+});

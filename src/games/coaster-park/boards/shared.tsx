@@ -49,6 +49,15 @@ export function useKeyboardFlag() {
 export const focusSoon = (sel: string) =>
   window.setTimeout(() => (document.querySelector(sel) as HTMLElement | null)?.focus({ preventScroll: true }), 40);
 
+/** Focus the first enabled element matching one of `sels`, in order (keyboard users only), after React has painted. */
+export const focusFirstSoon = (sels: readonly string[]) =>
+  window.setTimeout(() => {
+    for (const s of sels) {
+      const e = Array.from(document.querySelectorAll<HTMLElement>(s)).find((x) => x.getAttribute("aria-disabled") !== "true");
+      if (e) return e.focus({ preventScroll: true });
+    }
+  }, 40);
+
 /** After a miss, keyboard focus goes to a control that answers Enter sensibly (never a disabled one). */
 export function useFocusAfterMiss(st: ExerciseState, selector: string) {
   const kb = useKeyboardFlag();
@@ -140,7 +149,7 @@ export function Options({ st, act, busy, options, label = "Choose", art }: Pick<
             data-testid="choice"
             data-value={o.id}
             aria-label={`${label}: ${o.text}${state}`}
-            aria-disabled={!f.canAct || out}
+            aria-disabled={!f.canAct || out} tabIndex={!f.canAct || out ? -1 : undefined}
             onClick={() => {
               if (!f.canAct || out) return;
               audio.play("tap", { gain: 0.4 });
@@ -165,7 +174,7 @@ export function CheckButton({ st, ready, onPress, label, text }: { st: ExerciseS
       className={`cp-check ${f.solved ? "is-right" : ""} ${f.wrongNow ? "is-wrong" : ""} ${f.modelOn && f.canAct ? "is-model" : ""}`}
       data-testid="done"
       aria-label={label}
-      aria-disabled={!f.canAct || !ready}
+      aria-disabled={!f.canAct || !ready} tabIndex={!f.canAct || !ready ? -1 : undefined}
       onClick={() => {
         if (!f.canAct || !ready) return;
         audio.play("tap", { gain: 0.4 });
@@ -251,7 +260,7 @@ export function Keypad({ st, act, busy, unit, maxLen = 6, label }: Pick<BoardPro
       </div>
       <div className={`cp-keypad ${modelValue !== null ? "is-model-on" : ""}`} role="group" aria-label={label} data-cp-idle="true">
         {keys.map((k) => (
-          <button key={k} type="button" className={`cp-key ${k === "back" || k === "." ? "is-sym" : ""}`} data-testid="key" data-value={k} aria-label={keyLabel(k)} aria-disabled={!f.canAct || modelValue !== null} onClick={() => press(k)}>
+          <button key={k} type="button" className={`cp-key ${k === "back" || k === "." ? "is-sym" : ""}`} data-testid="key" data-value={k} aria-label={keyLabel(k)} aria-disabled={!f.canAct || modelValue !== null} tabIndex={!f.canAct || modelValue !== null ? -1 : undefined} onClick={() => press(k)}>
             {k === "back" ? "⌫" : k}
           </button>
         ))}
@@ -260,7 +269,7 @@ export function Keypad({ st, act, busy, unit, maxLen = 6, label }: Pick<BoardPro
           className={`cp-key is-done ${modelValue !== null && f.canAct ? "is-model" : ""}`}
           data-testid="done"
           aria-label={`Done: ${entry || "nothing typed"} ${unit}`}
-          aria-disabled={!f.canAct || entry === ""}
+          aria-disabled={!f.canAct} tabIndex={!f.canAct ? -1 : undefined}
           onClick={done}
         >
           Done

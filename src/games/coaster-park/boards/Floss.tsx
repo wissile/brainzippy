@@ -5,7 +5,7 @@ import type { BoardProps } from "../../../game/boards";
 import type { ExerciseState } from "../../../engine/session";
 import { CP, ParticleArt } from "../art";
 import { EVIDENCE, type ParticlePic, SCENARIOS, changeById, modeOf, p } from "../logic";
-import { CheckButton, DataCard, Direction, Keypad, Method, ModelSteps, Options, Stage, flags, focusSoon, useKeyboardFlag, useSubmit } from "./shared";
+import { CheckButton, DataCard, Direction, Keypad, Method, ModelSteps, Options, Stage, flags, focusFirstSoon, useKeyboardFlag, useSubmit } from "./shared";
 
 /**
  * Candy-Floss Lab (sci.chem.change, sci.chem.particles): Dabble's lab bench behind the candy-floss stall. Only
@@ -152,7 +152,8 @@ function ChangeBoard({ st, act, alongIndex, busy }: BoardProps) {
   useEffect(() => {
     if (st.phase !== "answering" || st.attempts === 0) return;
     setTicked((t) => t.filter((id) => !st.eliminated.includes(id)));
-    if (kb.current) focusSoon('[data-testid="done"]');
+    // Check if something is still ticked, else the first change still available (never a disabled control)
+    if (kb.current) focusFirstSoon(['[data-testid="done"]', '[data-testid="choice"]']);
   }, [st.phase]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = (id: string) => {
     if (!f.canAct || model || st.eliminated.includes(id)) return;
@@ -182,7 +183,7 @@ function ChangeBoard({ st, act, alongIndex, busy }: BoardProps) {
                 data-value={o.id}
                 aria-pressed={on}
                 aria-label={`${o.text}${out ? " (checked: physical, not chemical)" : ok ? " (checked: right)" : ""}`}
-                aria-disabled={!f.canAct || out || !!model}
+                aria-disabled={!f.canAct || out || !!model} tabIndex={!f.canAct || out || !!model ? -1 : undefined}
                 onClick={() => toggle(o.id)}
               >
                 <span className="cp-tick-box" aria-hidden="true">{on ? "✓" : ""}</span>
