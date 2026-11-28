@@ -175,8 +175,9 @@
 .tr-chart { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 4px; height: 100%; min-height: 0; max-height: 260px; padding: 6px; border-radius: 16px; background: #fff; border: 3px solid var(--ink); align-self: center; }
 .tr-chart-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; min-height: 0; border-radius: 12px; padding: 2px 4px; }
 .tr-chart-row.is-lit { background: #fff3bf; box-shadow: 0 0 0 4px var(--gold); }
-.tr-chart-btn, .tr-chart-move { height: 100%; min-height: 0; display: grid; place-items: center; }
-.tr-chart-btn > svg, .tr-chart-move > svg { height: 100%; width: auto; max-width: 100%; }
+.tr-chart-btn, .tr-chart-move { position: relative; height: 100%; min-height: 0; }
+/* the picture fills its cell (the svg keeps its own aspect ratio), so a row can never grow into its neighbours */
+.tr-chart-btn > svg, .tr-chart-move > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tr-chart-arrow { width: clamp(20px, 6cqw, 40px); }
 .tr-remote { background: linear-gradient(160deg, #e9e3ff, #cfc4ff); border-radius: 40px; }
 .tr-rbtn { border-radius: 50%; background: #2b2140; }
