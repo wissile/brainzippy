@@ -1,0 +1,277 @@
+/* Dabble's Splash Lab — game-scoped styles (.sl-*). Motion: transform/opacity only; every loop and every test
+   animation has a reduced-motion path (.still on the board and the media query at the end). Layout: the wrapper is a
+   size container (sl); boards put their two areas side by side in wide boxes and stack them in tall ones. */
+
+/* ---------- background ---------- */
+.sl-bg .sl-float { animation: sl-float 7s ease-in-out infinite; }
+@keyframes sl-float { 50% { transform: translateY(-18px); } }
+
+/* ---------- shell ---------- */
+.sl-wrap { position: relative; flex: 1; display: flex; min-width: 0; min-height: 0; max-width: 1240px; margin: 0 auto; container: sl / size; }
+.sl-board {
+  --ink: #2b2140; --water: #8fd8f0; --water-deep: #4fb6da;
+  position: relative; flex: 1; display: grid; min-width: 0; min-height: 0; gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  user-select: none; -webkit-user-select: none;
+}
+@container sl (aspect-ratio < 1.2) {
+  .sl-board { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+/* ---------- panels ---------- */
+.sl-scene, .sl-bench, .sl-strip {
+  position: relative; min-width: 0; min-height: 0; border-radius: 26px; border: 4px solid var(--ink);
+  box-shadow: 0 6px 0 rgba(43, 33, 64, 0.2), inset 0 6px 0 rgba(255, 255, 255, 0.45);
+}
+.sl-scene { background: linear-gradient(#f4fbff, #e2f3fb); }
+.sl-bench, .sl-strip { display: grid; place-items: center; background: linear-gradient(#fffaf0 0 78%, #f6dfbd 78%); }
+.sl-grid { display: grid; gap: 10px; justify-content: center; align-content: center; }
+
+/* ---------- answer buttons ---------- */
+.sl-pick, .sl-item {
+  position: relative; display: grid; place-items: center; padding: 0; border-radius: 22px; color: var(--ink);
+  background: #fff; border: 4px solid var(--ink); box-shadow: 0 5px 0 rgba(43, 33, 64, 0.22);
+  transition: transform var(--t-fast) var(--ease-bounce), filter var(--t-med);
+}
+/* the pop-in lives on the picture, so the button's own hint animations (nudge, halo) never restart it or shrink the button */
+.sl-item { touch-action: none; }
+.sl-item > svg { width: 84%; height: 84%; overflow: visible; animation: sl-pop-in var(--t-slow) var(--ease-bounce) both; }
+.sl-pick:not([aria-disabled="true"]):active, .sl-item:not([aria-disabled="true"]):active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(43, 33, 64, 0.22); }
+.sl-item.lifted { transform: translateY(-8%) scale(1.06) rotate(-4deg); box-shadow: 0 0 0 5px #fff, 0 14px 16px rgba(43, 33, 64, 0.25); z-index: 2; }
+.sl-item.ghosted { opacity: 0.25; }
+.sl-item.is-back { animation: sl-wiggle 520ms ease-in-out 2; }
+/* tried already: grey and flat, but opaque (no art showing through) */
+.sl-pick.is-out { filter: grayscale(1) contrast(0.8) brightness(1.04); box-shadow: none; border-color: #8b8597; cursor: default; }
+.sl-pick.is-wrong { animation: nudge 420ms ease-in-out 2; box-shadow: 0 0 0 5px #ff8fb1; }
+/* the modelled answer pulses its halo, never its size (nothing may grow past the screen edge) */
+/* a dark gold ring (≥ 3:1 on cream and white) inside the soft glow, so the glowing answer reads on every panel */
+.sl-pick.is-model, .sl-slot.is-model, .sl-ready.is-model { animation: sl-halo 1.1s ease-in-out infinite; box-shadow: 0 0 0 4px #fff, 0 0 0 9px #9a6e00, 0 0 22px 10px rgba(255, 212, 59, 0.95); }
+.sl-pick.is-right, .sl-tub.is-right { box-shadow: 0 0 0 6px #fff, 0 0 26px 10px rgba(255, 212, 59, 0.95); }
+.sl-pick:focus-visible, .sl-item:focus-visible, .sl-tub:focus-visible, .sl-slot:focus-visible, .sl-tool:focus-visible { outline: 5px solid var(--ink); outline-offset: 3px; z-index: 3; }
+.sl-pick.is-on { background: #fff3bf; box-shadow: 0 0 0 4px #e0a800, 0 5px 0 rgba(43, 33, 64, 0.22); }
+.sl-tick { position: absolute; left: 6px; top: 6px; width: 26px; height: 26px; border-radius: 50%; background: #e0a800; border: 3px solid var(--ink); }
+.sl-tick::after { content: ""; position: absolute; left: 6px; top: 2px; width: 7px; height: 12px; border: solid #fff; border-width: 0 3.5px 3.5px 0; transform: rotate(45deg); }
+.sl-board .is-ok::after {
+  content: "✓"; position: absolute; right: -6px; top: -6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; z-index: 2;
+  background: var(--go-top); border: 3px solid var(--ink); font: 800 15px/1 var(--font-display); color: var(--ink);
+}
+.sl-word { font: 800 clamp(1rem, 3.4cqmin, 1.35rem)/1 var(--font-display); }
+.sl-slot-ring { border-radius: 22px; border: 3px dashed rgba(43, 33, 64, 0.25); }
+.sl-ghost { position: fixed; z-index: 70; transform: translate(-50%, -55%) scale(1.08) rotate(-6deg); pointer-events: none; filter: drop-shadow(0 14px 8px rgba(43, 33, 64, 0.3)); }
+.sl-ghost svg { width: 100%; height: 100%; overflow: visible; }
+.sl-tool {
+  flex: none; width: 76px; height: 76px; padding: 8px; border-radius: 22px; display: grid; place-items: center;
+  background: #fff; border: 4px solid var(--ink); color: var(--ink); box-shadow: 0 5px 0 rgba(43, 33, 64, 0.25);
+}
+.sl-tool svg { width: 100%; height: 100%; }
+.sl-tool[aria-disabled="true"] { opacity: 0.45; }
+
+/* Dabble's goggles fog up while a surprising result is tested (never during answering, so they cover no control) */
+.sl-surprise { position: absolute; z-index: 5; left: 8px; top: 8px; width: clamp(60px, 14cqmin, 96px); pointer-events: none; animation: sl-pop-in 300ms var(--ease-bounce) both; }
+.sl-surprise svg { width: 100%; height: auto; display: block; }
+.sl-surprise .sl-fog { animation: sl-fog 1.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+
+/* ---------- Ready ---------- */
+.sl-ready { display: flex; flex-direction: column; gap: 0; width: 140px; }
+.sl-ready svg { width: 46px; }
+.sl-ready-word { font: 800 1.3rem/1 var(--font-display); -webkit-text-stroke: 1.5px var(--go-shadow); paint-order: stroke fill; }
+
+/* ======================================================================= the test tank */
+.sl-tankbox { position: absolute; inset: 0; container-type: size; overflow: hidden; border-radius: 22px; }
+.sl-tank { position: absolute; left: 3%; right: 3%; bottom: 2%; height: 58%; }
+.sl-tank svg { width: 100%; height: 100%; display: block; }
+.sl-drop {
+  --tw: min(40cqh, 30cqw);
+  position: absolute; top: 0; width: var(--tw); aspect-ratio: 1; z-index: 1;
+  transform: translate(-50%, var(--y, 0)); transition: transform 900ms cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+.sl-drop svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.sl-drop.is-hover { --y: max(0px, calc(39cqh - var(--tw))); }
+.sl-drop.is-hover svg { animation: sl-dangle 2.4s ease-in-out infinite; transform-origin: 50% 0; }
+/* --c: where the drawn thing's centre sits in its box (things are drawn at their size class, standing on the box floor) */
+.sl-drop.size-big { --c: 0.5; }
+.sl-drop.size-medium { --c: 0.57; }
+.sl-drop.size-small { --c: 0.65; }
+/* floating: the thing's centre just under the water line */
+.sl-drop.is-float { --y: calc(51.3cqh - (var(--c) - 0.1) * var(--tw)); }
+.sl-drop.is-float svg { animation: sl-bob 2.6s ease-in-out 900ms infinite; }
+.sl-drop.is-sink { --y: calc(96cqh - var(--tw)); transition-duration: 1500ms; transition-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+.sl-splash { position: absolute; left: 50%; bottom: 0; width: 120%; aspect-ratio: 3; translate: -50% 30%; border-radius: 50%; border: 4px dotted #fff; opacity: 0; animation: sl-splash 700ms ease-out 250ms both; }
+
+/* guess: the tank, and Floats / Sinks beside it (below it in tall boxes) */
+.mode-guess { grid-template-columns: minmax(0, 1fr) auto; }
+.mode-guess .sl-choices { display: flex; gap: 12px; align-items: center; }
+.sl-fs { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; width: clamp(110px, 20cqw, 200px); height: min(100%, 280px); padding: 8px; }
+.sl-fs .sl-fs-pic { width: 82%; max-height: 70%; }
+@container sl (aspect-ratio < 1.2) {
+  .mode-guess { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .mode-guess .sl-choices { height: clamp(110px, 24cqh, 200px); }
+  .mode-guess .sl-fs { flex: 1; width: auto; height: 100%; }
+}
+
+/* spot / hat / parade: a bench of picks and a scene that shows each test */
+.mode-spot, .mode-hat, .mode-parade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@container sl (aspect-ratio < 1.2) { .mode-spot, .mode-hat, .mode-parade { grid-template-columns: minmax(0, 1fr); } }
+
+/* ======================================================================= tubs */
+.mode-tubs { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.sl-tubs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; min-width: 0; min-height: 0; }
+.sl-tub {
+  position: relative; min-width: 0; min-height: 64px; padding: 0; border-radius: 18px 18px 40px 40px; overflow: hidden;
+  background: linear-gradient(#fffdf8 0 30%, var(--water) 30%, var(--water-deep)); border: 4px solid var(--ink);
+  box-shadow: 0 6px 0 rgba(43, 33, 64, 0.2); transition: transform var(--t-med) var(--ease-bounce), box-shadow var(--t-med);
+}
+.sl-tub.hot { box-shadow: 0 0 0 5px #fff, 0 0 22px 8px rgba(255, 226, 122, 0.85); }
+.sl-tub-sign { position: absolute; left: 50%; top: 3%; width: min(46%, 22cqh); translate: -50% 0; }
+.sl-tub-sign svg { width: 100%; height: auto; display: block; }
+.sl-tub-water { position: absolute; left: 6%; right: 6%; top: 32%; bottom: 6%; display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; container-type: size; }
+.sl-tub-water.is-float { align-content: flex-start; }
+.sl-tub-water.is-sink { align-content: flex-end; }
+.sl-chip { position: relative; width: min(44cqw, 46cqh); aspect-ratio: 1; animation: sl-plop var(--t-med) var(--ease-bounce) both; }
+.sl-chip svg { width: 100%; height: 100%; overflow: visible; }
+.sl-chip.is-ok::after { width: 18px; height: 18px; font-size: 11px; right: -2px; top: -2px; border-width: 2px; }
+.sl-chip.is-model { filter: drop-shadow(0 0 6px rgba(255, 212, 59, 0.95)); }
+.sl-tut-hand { position: absolute; right: -10px; bottom: -14px; width: 54px; height: 54px; pointer-events: none; z-index: 4; animation: sl-tap 1.1s ease-in-out infinite; }
+@container sl (aspect-ratio < 1.2) { .mode-tubs { grid-template-columns: minmax(0, 1fr); } }
+
+/* ======================================================================= Push the Boat */
+.mode-race { grid-template-columns: minmax(0, 1fr); }
+.sl-lanes { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; min-width: 0; min-height: 0; }
+@container sl (aspect-ratio < 1.2) { .mode-race { grid-template-rows: minmax(0, 1fr); } .sl-lanes { max-height: 440px; align-self: center; height: 100%; } }
+.sl-lane { position: relative; min-width: 0; min-height: 64px; overflow: hidden; container-type: size; padding: 0; border-radius: 22px; }
+.sl-lane.is-scene { border: 4px solid var(--ink); }
+.sl-lane-water { position: absolute; inset: 0; background: linear-gradient(#bfeaf8 0 22%, var(--water) 22%, var(--water-deep)); }
+.sl-lane-ripples { position: absolute; left: 0; right: 0; top: 30%; height: 6px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.8) 0 22px, transparent 22px 44px); }
+.sl-lane-water.is-moving .sl-lane-ripples { animation: sl-ripple 1s linear infinite; }
+.sl-boat-at { position: absolute; left: 0; bottom: 6%; width: min(21cqw, 84cqh); transform: translateX(calc(var(--x) * 1cqw - 50%)); transition: transform 1.2s cubic-bezier(0.15, 0.7, 0.3, 1); }
+.sl-boat-at svg { width: 100%; height: auto; display: block; }
+.sl-arrow-at { position: absolute; left: 1cqw; bottom: 14%; width: min(22cqw, 80cqh); transition: opacity var(--t-med); }
+.sl-arrow-at.is-done { opacity: 0.6; }
+.sl-arrow-at svg { width: 100%; height: auto; display: block; }
+.sl-trail { position: absolute; left: calc(var(--x0) * 1cqw); bottom: 20%; width: calc((var(--x) - var(--x0)) * 1cqw); height: 0; border-top: 5px dashed rgba(43, 33, 64, 0.55); transform-origin: left; animation: sl-grow 1.2s cubic-bezier(0.15, 0.7, 0.3, 1) both; }
+.sl-flag-at { position: absolute; bottom: 8%; left: calc(var(--x) * 1cqw); height: min(60cqh, 30cqw); aspect-ratio: 60 / 100; transform: translateX(-23%); }
+.sl-flag-at svg { width: 100%; height: 100%; display: block; }
+.mode-flag { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+@container sl (aspect-ratio < 1.2) { .mode-flag { align-content: center; } .mode-flag .sl-scene { max-height: 300px; height: 100%; align-self: end; } }
+.sl-pushes { display: flex; gap: 12px; justify-content: center; }
+.sl-push { flex: 1; max-width: 220px; height: clamp(68px, 30cqh, 140px); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 6px; }
+.sl-push .sl-push-arrow { width: 78%; max-height: 62%; }
+
+/* ======================================================================= Rain Hat Shop */
+.sl-rainbox { overflow: hidden; }
+.sl-raintest { position: absolute; inset: 0; container-type: size; }
+.sl-raincloud { position: absolute; left: 50%; top: 2%; width: min(50cqw, 40cqh); translate: -50% 0; z-index: 1; }
+.sl-raincloud svg { width: 100%; height: auto; display: block; overflow: visible; }
+.sl-raintest .sl-bobbo { position: absolute; left: 50%; bottom: 2%; height: 72cqh; aspect-ratio: 200 / 230; translate: -50% 0; }
+.sl-bobbo .critter { width: 100%; height: auto; display: block; }
+.sl-onhead { position: absolute; left: 21%; width: 58%; top: 2%; animation: sl-plop 420ms var(--ease-bounce) both; }
+.sl-onhead svg { width: 100%; height: auto; display: block; overflow: visible; }
+.sl-hat { overflow: visible; }
+.sl-hatbtn > svg { width: 84%; height: 70%; }
+.sl-drip, .sl-raindrop { animation: sl-drip 900ms ease-in infinite; }
+.mode-hats { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 6px; }
+.sl-rainstrip { display: flex; justify-content: center; height: clamp(40px, 12cqh, 90px); }
+.sl-rainstrip .sl-raincloud { position: relative; left: auto; top: auto; translate: none; height: 100%; width: auto; aspect-ratio: 160 / 110; }
+.sl-rainstrip .sl-raincloud svg { height: 100%; width: 100%; }
+
+/* ======================================================================= Sunny Ice Pops */
+.mode-sun { grid-template-columns: minmax(0, 1fr); }
+.sl-sunrow { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; min-width: 0; min-height: 0; }
+@container sl (aspect-ratio < 1.2) { .mode-sun { grid-template-rows: minmax(0, 1fr); } .sl-sunrow { max-height: 560px; align-self: center; height: 100%; } }
+.sl-spot { display: grid; grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; justify-items: center; padding: 6px; overflow: hidden; container-type: size; }
+.sl-spot.is-sunny { background: radial-gradient(90% 70% at 50% 0, #fff3b0, #ffe08a 60%, #ffd06b); }
+.sl-spot.is-shady { background: radial-gradient(90% 70% at 50% 0, #d7e6ff, #b7cdf3 60%, #9db8ea); }
+.sl-spot-sky, .sl-spot-pop { width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; }
+.sl-spot-sky svg, .sl-spot-pop svg { width: 100%; height: 100%; display: block; }
+.sl-spot.is-sunny .sl-sun-rays { animation: sl-spin 18s linear infinite; transform-origin: 50px 50px; }
+.sl-pop.is-puddle { animation: sl-melt 900ms ease-out both; }
+
+/* melt order: the strip of spaces (first → next → last) and the pictures */
+.mode-melt { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+@container sl (aspect-ratio < 1.2) { .mode-melt { grid-template-columns: minmax(0, 1fr); } }
+.sl-slots { display: flex; align-items: center; justify-content: center; }
+.sl-slot-wrap { display: flex; align-items: center; }
+.sl-next-arrow { width: 26px; height: 26px; flex: none; margin: 0 2px; }
+.sl-slot {
+  position: relative; flex: none; display: grid; place-items: center; padding: 4px; border-radius: 20px;
+  background: #e3f4f6; border: 3px dashed #5f5873; color: var(--ink);
+}
+.sl-slot > svg { width: 92%; height: 92%; overflow: visible; }
+.sl-slot.is-filled { border-style: solid; border-color: rgba(43, 33, 64, 0.3); background: #fff; }
+.sl-slot.is-next { box-shadow: 0 0 0 4px #9a6e00; }
+.sl-slot-num { font: 800 1.8rem/1 var(--font-display); color: #4a3f60; }
+.sl-pool { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 4px; }
+.sl-piece > svg { width: 88%; height: 88%; }
+
+/* ======================================================================= Parade Check */
+.sl-stream { overflow: hidden; container-type: size; background: linear-gradient(#e9f6ff 0 54%, #8fd8f0 54%, #4fb6da); }
+.sl-raincloud.is-stream { width: min(48cqw, 40%); container-type: normal; }
+.sl-stream-water { position: absolute; left: 0; right: 0; top: 54%; height: 6px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.85) 0 22px, transparent 22px 44px); }
+/* the launched raft: 44 % of the stream's height; the middle of the raft (y 88 of 110) sits on the water line at 54 %, and a
+   sinking raft comes to rest on the stream bed with all of it in view */
+.sl-launched { position: absolute; left: 0; right: 0; top: 0; height: 44cqh; display: flex; justify-content: center; animation: sl-sail-in 900ms var(--ease-out) both; }
+.sl-launched-y { display: block; height: 100%; aspect-ratio: 140 / 110; max-width: 92cqw; transform: translateY(var(--ry)); }
+.sl-launched-y svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.sl-launched-y.is-floating { --ry: calc(54cqh - 0.8 * 44cqh); }
+.sl-launched-y.is-sinking { --ry: calc(100cqh - 44cqh - 2cqh); animation: sl-sink 1.2s ease-in 450ms both; }
+.sl-boatbtn > svg { width: 90%; height: 80%; }
+
+/* ---------- short boxes (phones on their side) ---------- */
+@container sl (max-height: 300px) {
+  .sl-board { gap: 6px; }
+  .sl-scene, .sl-bench, .sl-strip { border-radius: 18px; }
+  .sl-grid { gap: 8px; }
+  .sl-lanes { gap: 6px; }
+  .sl-tool { width: 64px; height: 64px; padding: 6px; border-radius: 18px; }
+  .sl-word { font-size: 0.95rem; }
+  .sl-rainstrip { height: 34px; }
+  .sl-next-arrow { width: 18px; height: 18px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .sl-ready { width: 116px; height: 84px; }
+}
+
+/* ---------- story ---------- */
+.sl-story .actor > svg, .sl-story .actor .critter { width: 100%; height: auto; overflow: visible; display: block; }
+.sl-story-tank { position: relative; display: block; width: 100%; aspect-ratio: 300 / 160; }
+.sl-story-tank > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sl-story-in { position: absolute; width: 18%; aspect-ratio: 1; translate: -50% 0; }
+.sl-story-in.is-float { top: 4%; }
+.sl-story-in.is-sink { bottom: 2%; }
+.sl-story-in svg { width: 100%; height: 100%; }
+.sl-story-stream { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: linear-gradient(var(--water, #8fd8f0), #4fb6da); border-top: 6px solid #fff; }
+.sl-story-stream.is-pond { left: 44%; border-top-left-radius: 60px; border-left: 6px solid #fff; }
+.sl-story.is-rainy::after { content: ""; position: absolute; inset: 0; background: rgba(60, 90, 140, 0.16); pointer-events: none; }
+.sl-story-ride { position: relative; display: block; }
+.sl-story-ride > svg { width: 100%; height: auto; display: block; }
+.sl-story-rider { position: absolute; left: 36%; width: 28%; bottom: 24%; z-index: -1; }
+.sl-story-rider .critter { width: 100%; height: auto; display: block; }
+.sl-sticker-text { font: 800 17px/1 var(--font-display); letter-spacing: 1.5px; }
+
+/* ---------- keyframes ---------- */
+@keyframes sl-pop-in { from { transform: scale(0.4); opacity: 0; } }
+@keyframes sl-plop { 0% { transform: translateY(-30%) scale(0.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } }
+@keyframes sl-wiggle { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+@keyframes sl-bob { 50% { transform: translateY(-5%) rotate(-2deg); } }
+@keyframes sl-dangle { 50% { transform: rotate(4deg); } }
+@keyframes sl-splash { 0% { opacity: 1; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes sl-tap { 50% { transform: translate(-6px, -8px); } }
+@keyframes sl-halo { 50% { box-shadow: 0 0 0 6px #fff, 0 0 0 11px #9a6e00, 0 0 32px 16px rgba(255, 212, 59, 0.95); } }
+@keyframes sl-fog { from { opacity: 0.4; transform: scale(0.8); } to { opacity: 0.95; transform: scale(1.15); } }
+@keyframes sl-ripple { to { transform: translateX(-44px); } }
+@keyframes sl-grow { from { transform: scaleX(0); } }
+@keyframes sl-drip { 0% { transform: translateY(-6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(10px); opacity: 0; } }
+@keyframes sl-spin { to { transform: rotate(360deg); } }
+@keyframes sl-melt { from { transform: scaleY(1.6) translateY(-20%); opacity: 0.4; } }
+@keyframes sl-sail-in { from { transform: translateX(-60%); opacity: 0; } }
+@keyframes sl-sink { from { transform: translateY(calc(54cqh - 0.8 * 44cqh)); } to { transform: translateY(calc(100cqh - 44cqh - 2cqh)); } }
+
+/* ---------- reduced motion ---------- */
+.sl-board.still *, .sl-board.still { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .sl-bg .sl-float, .sl-board *, .sl-story *, .sl-ready { animation: none !important; transition: none !important; }
+  /* the modelled answer: a dashed gold outline, different from the solid ink focus ring */
+  .sl-pick.is-model, .sl-slot.is-model, .sl-ready.is-model { outline: 6px dashed #b07f00; outline-offset: 4px; }
+  /* a sunk stone raft rests on the stream bed (its own transform): nothing extra needed */
+}
+.sl-board.still .sl-pick.is-model, .sl-board.still .sl-slot.is-model { outline: 6px dashed #b07f00; outline-offset: 4px; }
