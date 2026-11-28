@@ -139,6 +139,11 @@ for (const vp of VIEWPORTS) {
     for (const c of SWEEP) {
       const ex = await startAt(page, c.level, c.mode, c.pick ?? (() => true));
       const shot = async (state: string) => {
+        // measure once finite animations (a bubble popping or growing back) have finished: on a slow CI runner a
+        // fixed wait can land mid-animation and measure a bubble at part of its size
+        await page
+          .waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity), undefined, { timeout: 5_000 })
+          .catch(() => undefined);
         log[`${c.tag} ${state}`] = await problems(page);
         await page.screenshot({ path: `${REVIEW}/${vp.name}-${c.tag}-${state}.png` });
       };
