@@ -114,9 +114,6 @@ export function DanceBoard({ st, act, alongIndex, busy }: BoardProps) {
           <span className="ff-strip-label">Your firefly</span>
           <PatternStrip beats={played ?? []} length={Math.max(target.length, played?.length ?? 0)} upTo={run.running ? now : undefined} marks={marks ?? undefined} label={runText} testId="run" />
         </div>
-        <div className="ff-actions is-stage">
-          <ActionButton kind="run" enabled={canAct && !run.running && (filled || !!model)} glow={!!model && canAct} right={celebrate} onPress={doRun} />
-        </div>
       </div>
       <div className="ff-code">
         <span className="ff-code-title">{titleWord}</span>
@@ -186,6 +183,9 @@ export function DanceBoard({ st, act, alongIndex, busy }: BoardProps) {
             ))}
           </div>
         )}
+      </div>
+      <div className="ff-actions is-stage">
+        <ActionButton kind="run" enabled={canAct && !run.running && (filled || !!model)} glow={!!model && canAct} right={celebrate} onPress={doRun} />
       </div>
       <p className="sr-only">{ex.a11yDescription}</p>
       <p className="sr-only" aria-live="polite">{`${runText}${marks ? ` ${marks.filter((m) => !m).length} beats differ from the cue card.` : ""}`}</p>

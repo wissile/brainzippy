@@ -244,9 +244,6 @@ export function WireBoard({ st, act, alongIndex, busy }: BoardProps) {
           })}
         </ol>
         <FlySky flies={flies} lit={litNow} />
-        <div className="ff-actions is-stage">
-          <ActionButton kind="run" enabled={canAct && !run.running && (anyHat || !!model)} glow={!!model && canAct} right={celebrate} onPress={doRun} />
-        </div>
       </div>
       <div className="ff-code">
         <span className="ff-code-title">Fireflies and their hats</span>
@@ -299,6 +296,9 @@ export function WireBoard({ st, act, alongIndex, busy }: BoardProps) {
             </button>
           ))}
         </div>
+      </div>
+      <div className="ff-actions is-stage">
+        <ActionButton kind="run" enabled={canAct && !run.running && (anyHat || !!model)} glow={!!model && canAct} right={celebrate} onPress={doRun} />
       </div>
       <p className="sr-only">{ex.a11yDescription}</p>
       <p className="sr-only" aria-live="polite">{run.running && run.step >= 0 ? `${EV_TEXT(events[run.step]!)}: ${litNow.length ? litNow.map((f) => FLY_NAME[f]).join(" and ") : "nobody"} lights up.` : marks ? `${Object.values(marks).filter((m) => !m).length} cues went wrong.` : ""}</p>

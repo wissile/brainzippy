@@ -211,9 +211,6 @@ export function RulesBoard({ st, act, alongIndex, busy }: BoardProps) {
             );
           })}
         </ol>
-        <div className="ff-actions is-stage">
-          <ActionButton kind="run" enabled={canAct && !run.running && !!rule} glow={!!modelRule && canAct} right={celebrate} onPress={doRun} />
-        </div>
       </div>
       <div className="ff-code">
         <span className="ff-code-title">Your rule</span>
@@ -239,6 +236,9 @@ export function RulesBoard({ st, act, alongIndex, busy }: BoardProps) {
             </button>
           ))}
         </div>
+      </div>
+      <div className="ff-actions is-stage">
+        <ActionButton kind="run" enabled={canAct && !run.running && !!rule} glow={!!modelRule && canAct} right={celebrate} onPress={doRun} />
       </div>
       <p className="sr-only">{ex.a11yDescription}</p>
       <p className="sr-only" aria-live="polite">{marks ? `${marks.filter((m) => !m).length} tests went to the wrong crate.` : results && !run.running ? "All tests ran." : ""}</p>
