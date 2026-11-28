@@ -60,7 +60,7 @@
 .aw-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
 .aw-scene, .aw-panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .aw-scene { position: relative; flex: 1 1 0; min-height: 90px; align-items: center; justify-content: center; container: aw-scene / size; overflow: hidden; }
-.aw-panel { flex: none; justify-content: flex-start; padding: 8px; border-radius: 16px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 0 0 2px rgba(43, 33, 64, 0.12); }
+.aw-panel { flex: none; justify-content: flex-start; padding: 8px; border-radius: 16px; background: rgba(255, 255, 255, 0.97); box-shadow: 0 0 0 2px rgba(43, 33, 64, 0.12); }
 
 @container aw-stage (aspect-ratio > 1.1) {
   .aw-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr); grid-template-rows: minmax(0, 1fr); }

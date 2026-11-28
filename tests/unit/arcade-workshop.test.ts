@@ -260,7 +260,7 @@ describe("logic: every answer recomputed independently", () => {
       const a = ex.answer;
       if (a.kind !== "set") throw new Error("set");
       const s = scriptOf(ex);
-      expect(a.correct.sort()).toEqual(testsShown(ex).filter((t) => passes(s, t)).sort());
+      expect([...a.correct].sort()).toEqual(testsShown(ex).filter((t) => passes(s, t)).sort());
       expect(testsShown(ex).length - a.correct.length, ex.id).toBe(P(ex, "n") === 5 ? 2 : 1);
     }
   });
@@ -333,7 +333,7 @@ describe("logic: every answer recomputed independently", () => {
       if (a.kind !== "set") throw new Error("set");
       const exs = examplesOf(ex);
       const wrong = testsOf(ex).flatMap((t, i) => (nearest(exs, t).shelf !== trueShelf(t) ? [`t${i + 1}`] : []));
-      expect(a.correct.sort()).toEqual(wrong.sort());
+      expect([...a.correct].sort()).toEqual(wrong.sort());
       expect(wrong.length).toBeGreaterThanOrEqual(1);
       expect(wrong.length).toBeLessThanOrEqual(2);
       for (const t of testsOf(ex)) expect(clearWinner(exs, t)).toBe(true);
