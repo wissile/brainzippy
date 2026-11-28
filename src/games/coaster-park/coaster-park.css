@@ -195,6 +195,7 @@
 .cp-chip.is-model { background: #fff3c9; box-shadow: inset 0 0 0 3px var(--amber); }
 
 /* ticks (chemical or physical) */
+.cp-tickwrap { display: flex; flex-direction: column; gap: 8px; }
 .cp-ticks { display: flex; flex-direction: column; gap: 6px; }
 .cp-tick { min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 12px; border: 3px solid var(--ink); background: #fff; text-align: left; font-weight: 700; font-size: 15px; line-height: 1.2; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.2); }
 .cp-tick-box { width: 26px; height: 26px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; border: 3px solid var(--ink); font-weight: 900; background: #fff; }
@@ -256,6 +257,7 @@
   .cp-opt { min-height: 44px; padding: 3px 10px; font-size: 14.5px; }
   .cp-options { gap: 5px; }
   .cp-tick, .cp-mcard { min-height: 44px; font-size: 14px; padding: 3px 8px; }
+  .cp-tick-tag { display: none; }
   .cp-ticks, .cp-tray.is-cards { gap: 5px; }
   .cp-check { min-height: 46px; }
   .cp-method, .cp-note { font-size: 13.5px; padding: 3px 8px; }
@@ -290,12 +292,22 @@
   .cp-keypad .cp-key.is-done { grid-column: span 2; }
   .cp-key { height: 44px; font-size: 1.15rem !important; }
   .cp-check { min-height: 44px; font-size: 1.1rem; }
-  .cp-dialrow { grid-template-columns: 60px 48px 1fr 48px; gap: 5px; }
+  /* the diagnosed hint is captioned in the prompt bar on short screens; the method card would push the controls off */
+  .cp-method { display: none !important; }
+  .cp-panel { padding: 7px; }
+  .cp-dials { flex-direction: row; gap: 8px; }
+  .cp-dialrow { flex: 1; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px; }
+  .cp-dialname { grid-column: 1 / -1; text-align: center; font-size: 13px; line-height: 1; }
   .cp-step { min-height: 44px; }
   .cp-tick, .cp-mcard { min-height: 44px; font-size: 13px; padding: 2px 8px; line-height: 1.12; }
   .cp-ticks, .cp-tray.is-cards { gap: 4px; }
   .cp-tick-box { width: 22px; height: 22px; }
-  .cp-ticks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* ticks and Check share one three-column grid, so Check takes an empty cell instead of a row of its own */
+  .cp-tickwrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; align-items: stretch; }
+  .cp-tickwrap .cp-ticks { display: contents; }
+  .cp-tickwrap .cp-check { align-self: center; justify-self: center; min-width: 0; width: 100%; }
+  .cp-tick { font-size: 12.5px; }
+  .cp-tick-tag { display: none; } /* the model steps name each change; the tag would squeeze the text */
   .mode-change .cp-layout { grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr); }
   .cp-panel:has(.cp-model) .cp-tick.is-out { display: none; } /* the model keeps only the chemical changes, ticked */ /* the stall picture is decorative; the ticks need the width */
   .cp-tick { gap: 6px; }

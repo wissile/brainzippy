@@ -276,11 +276,17 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   const errors = collectErrors(page);
   const shot = (name: string) => page.screenshot({ path: `${REVIEW}/${info.project.name}-${name}.png` });
 
-  // keypad (GPE): g = 9.8 is diagnosed kindly; the model fills in the answer to confirm
+  // keypad (GPE): an answer worked with g = 9.8 is right, with a note that the cards round g to 10
+  const pe98 = await startAt(page, 1, "pe");
+  await typeValue(page, Math.round(P(pe98, "mass") * 9.8 * P(pe98, "h")) / 1000, "tap");
+  await expect(page.getByTestId("cp-g98")).toContainText("round g to 10");
+  await nextExercise(page, pe98.id);
+
+  // keypad (GPE): forgetting g is diagnosed; the model fills in the answer to confirm
   const pe = await startAt(page, 1, "pe");
-  await typeValue(page, Math.round(P(pe, "mass") * 9.8 * P(pe, "h")) / 1000, "tap");
+  await typeValue(page, P(pe, "mass") * P(pe, "h"), "tap");
   await expect(page.getByTestId("helper")).toBeVisible({ timeout: 20_000 });
-  await hintShown(page, /9\.8/);
+  await hintShown(page, /Did you use g/);
   await answering(page);
   await expect(page.getByTestId("cp-method")).toContainText("g = 10 N/kg");
   await typeValue(page, 999, "keyboard");

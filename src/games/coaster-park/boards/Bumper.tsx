@@ -67,8 +67,7 @@ function Rink({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
         <g className="cp-forces">
           <Arrow x={196} y={119} len={52} dir={-1} colour={CP.coralDeep} thick />
           <Arrow x={204} y={119} len={52} dir={1} colour={CP.coralDeep} thick />
-          <text x="200" y="146" className="cp-svg-strong cp-halo" textAnchor="middle">{force}</text>
-          <text x="200" y="162" className="cp-svg-strong cp-halo" textAnchor="middle">each way</text>
+          <text x="200" y="148" className="cp-svg-strong cp-halo" textAnchor="middle">{force} each</text>
           {mode === "after" && <text x="200" y="208" className="cp-svg-small cp-halo" textAnchor="middle">{light === "red" ? "Red" : "Blue"} car: less mass, bigger change</text>}
           {accel && <text x="200" y="208" className="cp-svg-small cp-halo" textAnchor="middle">a = {p(ex, "f")} ÷ {p(ex, "mass")} = {fmtNum(p(ex, "f") / p(ex, "mass"))} m/s²</text>}
         </g>

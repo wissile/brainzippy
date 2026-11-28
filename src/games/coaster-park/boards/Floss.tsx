@@ -168,6 +168,7 @@ function ChangeBoard({ st, act, alongIndex, busy }: BoardProps) {
       scene={<StallScene />}
       panel={<>
         <Method ex={ex} st={st} />
+        <div className="cp-tickwrap">
         <div className="cp-ticks" role="group" aria-label="Changes: tick every chemical change" data-cp-idle="true">
           {options.map((o) => {
             const on = shown.includes(o.id);
@@ -194,6 +195,7 @@ function ChangeBoard({ st, act, alongIndex, busy }: BoardProps) {
           })}
         </div>
         <CheckButton st={st} ready={shown.length > 0} label={shown.length ? `Check: ${shown.length} ticked as chemical` : "Check: tick at least one change first"} text="Check" onPress={() => submit(shown)} />
+        </div>
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}
     />
