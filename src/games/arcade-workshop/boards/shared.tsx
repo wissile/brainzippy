@@ -44,8 +44,11 @@ export function useKeyboardFlag() {
   return kb;
 }
 
-/** True when focus sits on the Check / Done / Run button (a reset after a miss may have just disabled it). */
-export const focusOnDone = () => (document.activeElement as HTMLElement | null)?.dataset.testid === "done";
+/** True when focus sits on Check / Done / Run or on a control a miss just disabled (a reset or a greyed-out option). */
+export const focusOnDone = () => {
+  const e = document.activeElement as HTMLElement | null;
+  return e?.dataset.testid === "done" || e?.getAttribute("aria-disabled") === "true";
+};
 
 /** Focus an element (keyboard users only), after React has painted. */
 export const focusSoon = (sel: string) =>
@@ -64,7 +67,7 @@ export const focusFirstSoon = (sels: readonly string[]) =>
 export function useFocusAfterMiss(st: ExerciseState, selector: string) {
   const kb = useKeyboardFlag();
   useEffect(() => {
-    if (st.phase !== "answering" || st.attempts === 0 || !kb.current) return;
+    if (st.phase !== "answering" || st.attempts === 0 || !(kb.current || focusOnDone())) return;
     focusSoon(selector);
   }, [st.phase]); // eslint-disable-line react-hooks/exhaustive-deps
 }
