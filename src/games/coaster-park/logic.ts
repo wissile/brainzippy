@@ -82,14 +82,15 @@ export function fmtNum(x: number): string {
 // ------------------------------------------------------------------------------------------------ Energy Coaster
 /** GPE in kJ for a car of m kg at h m (g = 10 N/kg). */
 export const peKJ = (m: number, h: number) => (m * G * h) / 1000;
-export type PeWhy = "noG" | "g98" | "joules" | "half";
+/** The same GPE worked with g = 9.8 (accepted as right too: real physics; the cards round g to 10). */
+export const peKJ98 = (m: number, h: number) => round2((m * G_REAL * h) / 1000);
+export type PeWhy = "noG" | "joules" | "halfGpe";
 export function peMistakes(m: number, h: number): Mistake<PeWhy>[] {
   return uniq(peKJ(m, h), [
     { value: (m * h) / 1000, why: "noG" },
     { value: m * h, why: "noG" },
-    { value: (m * G_REAL * h) / 1000, why: "g98" },
     { value: m * G * h, why: "joules" },
-    { value: (m * G * h) / 2000, why: "half" },
+    { value: (m * G * h) / 2000, why: "halfGpe" },
   ]);
 }
 
@@ -106,15 +107,15 @@ export const CLEAR_TEXT: Record<ClearOutcome, string> = {
   just: "It just reaches the top, with no speed left",
   rolls: "It can't reach the top and rolls back",
 };
-export type ClearWhy = "usedUp" | "ignoredFriction" | "higher" | "spare" | "exact";
+export type ClearWhy = "usedUp" | "usedUpF" | "ignoredFriction" | "higher" | "spareQ" | "exactQ";
 /** Why a child might pick `chosen` instead of the right outcome. */
 export function clearWhy(h1: number, h2: number, loss: number, chosen: ClearOutcome): ClearWhy {
   const right = clearOutcome(h1, h2, loss);
-  if (right === "just") return "exact";
-  if (chosen === "rolls") return "usedUp"; // the car could make it: energy isn't used up just by moving
+  if (right === "just") return "exactQ";
+  if (chosen === "rolls") return loss > 0 ? "usedUpF" : "usedUp"; // the car could make it: energy isn't used up just by moving
   if (h2 > h1) return "higher"; // it can never climb above where it started
   if (loss > 0 && h2 < h1) return "ignoredFriction";
-  return chosen === "just" ? "spare" : "higher";
+  return chosen === "just" ? "spareQ" : "higher";
 }
 
 /** Heavier car: same top height, same speed at the bottom (mass cancels when there is no friction). */
@@ -123,11 +124,12 @@ export const HEAVY_PICKS: readonly HeavyPick[] = ["same", "more", "less"];
 
 /** KE (kJ) at a dip h2 for a car released from rest at h1 (no friction): GPE lost. */
 export const dropKJ = (m: number, h1: number, h2: number) => (m * G * (h1 - h2)) / 1000;
-export type DropWhy = "fullHeight" | "dipHeight" | "half" | "noG";
+export const dropKJ98 = (m: number, h1: number, h2: number) => round2((m * G_REAL * (h1 - h2)) / 1000);
+export type DropWhy = "fullHeight" | "dipGpe" | "half" | "noG";
 export function dropMistakes(m: number, h1: number, h2: number): Mistake<DropWhy>[] {
   return uniq(dropKJ(m, h1, h2), [
     { value: peKJ(m, h1), why: "fullHeight" },
-    { value: peKJ(m, h2), why: "dipHeight" },
+    { value: peKJ(m, h2), why: "dipGpe" },
     { value: dropKJ(m, h1, h2) / 2, why: "half" },
     { value: (m * (h1 - h2)) / 1000, why: "noG" },
     { value: m * (h1 - h2), why: "noG" },
@@ -276,17 +278,17 @@ export const SCENARIOS: readonly Scenario[] = ["caramel", "colour", "dissolve", 
 export const EVIDENCE: Record<Scenario, { title: string; rows: readonly (readonly [string, string, string])[]; right: string; options: readonly { id: string; text: string }[] }> = {
   caramel: {
     title: "Sugar in the candy-floss machine, left too long",
-    rows: [["Colour", "white", "brown"], ["Smell", "none", "toasty caramel"], ["Cool it: white sugar again?", "—", "no"]],
+    rows: [["Colour", "white", "brown"], ["Smell", "none", "toasty caramel"], ["After cooling: white sugar again?", "—", "no"]],
     right: "new",
     options: [
       { id: "new", text: "Chemical change: new substances formed (new colour and smell, and no sugar back)" },
-      { id: "melt", text: "Physical change: it only melted, like ice" },
+      { id: "melted", text: "Physical change: it only melted, like ice" },
       { id: "hot", text: "No change: it is still sugar, just hotter" },
     ],
   },
   colour: {
     title: "Pink food colouring stirred into white sugar",
-    rows: [["Colour", "white", "pink"], ["Smell", "sweet", "the same"], ["New substance made?", "—", "none found: sugar and dye are only mixed"]],
+    rows: [["Colour", "white", "pink"], ["Smell", "sweet", "the same"], ["Paper test on a dissolved sample", "—", "sugar and pink dye separate"]],
     right: "mixed",
     options: [
       { id: "mixed", text: "Physical change: the sugar and dye are only mixed, no new substance" },
@@ -316,11 +318,22 @@ export const EVIDENCE: Record<Scenario, { title: string; rows: readonly (readonl
   },
 };
 
-/** Closed jar / bottle masses (grams). */
+/**
+ * Masses (grams). kind 0: sugar (added, from outside) dissolves in a jar of water (base): base + added.
+ * kind 1: a sealed bottle already holding the vinegar (base) and a cup of baking soda (added) reads base + added before
+ * the fizz, and the same after it (nothing gets in or out; the gas stays inside).
+ */
 export type JarKind = "dissolve" | "fizz";
-export type JarWhy = "gone" | "partOnly" | "subtracted";
-export function jarMistakes(base: number, added: number): Mistake<JarWhy>[] {
-  return uniq(base + added, [
+export type JarWhy = "gone" | "gasMass" | "partOnly" | "subtracted" | "heavier";
+export function jarMistakes(base: number, added: number, kind = 0): Mistake<JarWhy>[] {
+  const total = base + added;
+  if (kind === 1)
+    return uniq(total, [
+      { value: base, why: "gasMass" },
+      { value: added, why: "partOnly" },
+      { value: total + added, why: "heavier" },
+    ]);
+  return uniq(total, [
     { value: base, why: "gone" },
     { value: added, why: "partOnly" },
     { value: base - added, why: "subtracted" },

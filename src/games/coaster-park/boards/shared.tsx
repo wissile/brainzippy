@@ -3,7 +3,8 @@ import { audio } from "../../../audio/AudioEngine";
 import type { AnswerOption, AnswerValue, Exercise } from "../../../engine/types";
 import type { ExerciseState } from "../../../engine/session";
 import type { BoardProps } from "../../../game/boards";
-import { methodFor, modelSteps } from "../hints";
+import { methodFor, modelSteps, usedAlso } from "../hints";
+import { submitted } from "./submitted";
 import { GAME_TITLE, type Game, gameOf, modeOf } from "../logic";
 
 /** Board state flags shared by every inner game. */
@@ -215,6 +216,7 @@ export function Keypad({ st, act, busy, unit, maxLen = 6, label }: Pick<BoardPro
     const v = modelValue ?? (s === "" || s === "." ? NaN : Number(s));
     if (!Number.isFinite(v)) return;
     audio.play("tap", { gain: 0.4 });
+    submitted.set(st.exercise.id, v);
     submit(v);
   };
   useEffect(() => {
@@ -238,9 +240,12 @@ export function Keypad({ st, act, busy, unit, maxLen = 6, label }: Pick<BoardPro
   const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "back"];
   const keyLabel = (k: string) => (k === "back" ? "Delete the last digit" : k === "." ? "Type a decimal point" : `Type ${k}`);
   const shown = entry;
+  const a = st.exercise.answer;
+  const g98 = f.solved && usedAlso(st.exercise, st.lastAnswer) && a.kind === "numeric" ? `Right, using g = 9.8. The ride cards round g to 10, which gives ${a.value} ${unit}.` : "";
   return (
     <div className="cp-keyblock">
-      <div className={`cp-display ${f.solved ? "is-right" : ""} ${f.wrongNow ? "is-wrong" : ""} ${modelValue !== null && f.canAct ? "is-model" : ""}`} data-testid="cp-display" aria-live="polite" aria-label={`Your answer: ${entry || "empty"} ${unit}`}>
+      {g98 && <p className="cp-note is-ok" data-testid="cp-g98">{g98}</p>}
+      <div className={`cp-display ${f.solved ? "is-right" : ""} ${f.wrongNow ? "is-wrong" : ""} ${modelValue !== null && f.canAct ? "is-model" : ""}`} data-testid="cp-display" aria-live="polite" aria-label={`Your answer: ${entry || "empty"} ${unit}${g98 ? `. ${g98}` : ""}`}>
         <span className="cp-display-num">{shown || "–"}</span>
         <span className="cp-display-unit">{unit}</span>
       </div>

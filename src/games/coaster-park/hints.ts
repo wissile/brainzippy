@@ -39,6 +39,8 @@ export function explainFor(ex: Pick<Exercise, "params">): string {
   const mode = modeOf(ex);
   if (mode === "clear" && p(ex, "loss")) return "cp.help.clearf";
   if (mode === "order" && p(ex, "dec")) return "cp.help.orderx";
+  if (mode === "pe") return "cp.help.peGpe";
+  if (mode === "drop") return "cp.help.dropGpe";
   return `cp.help.${mode}`;
 }
 
@@ -60,10 +62,10 @@ export function diagnose(ex: Ex, value: unknown): string | null {
     case "loss": return n === 0 ? "budget.usedUp" : tag("loss", findWhy(lossMistakes(p(ex, "e"), p(ex, "loss")), n));
     case "jar": {
       const total = p(ex, "base") + p(ex, "added");
-      const w = findWhy(jarMistakes(p(ex, "base"), p(ex, "added")), n);
-      if (w === "gone" || (w === null && Number.isFinite(n) && n < total)) return p(ex, "kind") ? "jar.gasMass" : "jar.gone";
+      const w = findWhy(jarMistakes(p(ex, "base"), p(ex, "added"), p(ex, "kind")), n);
       if (w) return `jar.${w}`;
-      return Number.isFinite(n) && n > total ? "jar.heavier" : null;
+      if (!Number.isFinite(n)) return null;
+      return n < total ? (p(ex, "kind") ? "jar.gasMass" : "jar.gone") : n > total ? "jar.heavier" : null;
     }
     case "clear": return typeof value === "string" ? `clear.${clearWhy(p(ex, "h1"), p(ex, "h2"), p(ex, "loss"), value as ClearOutcome)}` : null;
     case "heavy": return value === "more" ? "heavy.more" : value === "less" ? "heavy.less" : null;
@@ -124,10 +126,18 @@ export function hintFor(st: Pick<ExerciseState, "exercise" | "lastAnswer">): str
   return d ? `cp.hint.${d}` : explainFor(st.exercise);
 }
 
+/** True when a keypad value is right only via the answer's `also` list (GPE / dip KE worked with g = 9.8). */
+export function usedAlso(ex: Pick<Exercise, "answer">, value: unknown): boolean {
+  const a = ex.answer;
+  if (a.kind !== "numeric" || typeof value !== "number" || !a.also?.length) return false;
+  const near = (x: number) => Math.abs(value - x) <= a.tolerance + 1e-9;
+  return !near(a.value) && a.also.some(near);
+}
+
 /** Praise the process the item needed (never speed or ability). */
 export function praiseFor(ex: Pick<Exercise, "params">): string[] {
   switch (modeOf(ex)) {
-    case "pe": case "ke": case "drop": case "accel": return ["cp.praise.calc", "cp.praise.calc2"];
+    case "pe": case "ke": case "drop": case "accel": return ["cp.praise.calcPlaced", "cp.praise.calc2"];
     case "clear": case "heavy": return ["cp.praise.predict"];
     case "dial": case "scale": return ["cp.praise.dial"];
     case "push": case "after": return ["cp.praise.force"];
@@ -160,7 +170,7 @@ export function methodFor(ex: Ex): string {
     case "jar": return "Closed container: nothing gets in or out, so the total mass stays the same.";
     case "particles": return "Particles never grow, shrink or vanish: they move, spread out or pack together.";
     case "gas": return "Gas has mass. In an open container it can escape; in a sealed one it can't.";
-    case "order": return "Energy height before crest k = start height − k × friction's share. Each crest must be lower.";
+    case "order": return "Each crest must be below the car's energy height at that point, and that height falls every section.";
   }
 }
 
@@ -252,7 +262,9 @@ export function modelSteps(ex: Ex): string[] {
     }
     case "jar": {
       const b = p(ex, "base"), a = p(ex, "added");
-      return [p(ex, "kind") ? "The bottle is sealed: the gas made stays inside, and gas has mass." : "Dissolved sugar is still in the jar, spread out.", `${b} g + ${a} g = ${b + a} g`];
+      return p(ex, "kind")
+        ? ["Sealed: nothing gets in or out, so the gas made stays inside, and gas has mass.", `The reading stays ${b + a} g.`]
+        : ["Dissolved sugar is still in the jar, spread out.", `${b} g + ${a} g = ${b + a} g`];
     }
     case "particles": {
       const q = PARTICLE_QS[p(ex, "q")] ?? "dissolve";
@@ -279,15 +291,15 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Every hint key `diagnose` can return for an item (for tests and voice coverage). */
 export const HINT_KEYS: readonly string[] = [
-  "pe.noG", "pe.g98", "pe.joules", "pe.half",
-  "drop.fullHeight", "drop.dipHeight", "drop.half", "drop.noG",
+  "pe.noG", "pe.joules", "pe.halfGpe",
+  "drop.fullHeight", "drop.dipGpe", "drop.half", "drop.noG",
   "ke.noHalf", "ke.noSquare", "ke.squareMass", "ke.doubled",
   "scale.linear", "scale.squareMass", "scale.unchanged",
   "accel.otherMass", "accel.inverted", "accel.shared", "accel.noDivide",
   "budget.usedUp", "budget.whole", "budget.added", "budget.other",
   "loss.lossOnly", "loss.minusPercent", "loss.noLoss", "loss.added",
   "jar.gone", "jar.gasMass", "jar.partOnly", "jar.subtracted", "jar.heavier",
-  "clear.usedUp", "clear.ignoredFriction", "clear.higher", "clear.spare", "clear.exact",
+  "clear.usedUp", "clear.usedUpF", "clear.ignoredFriction", "clear.higher", "clear.spareQ", "clear.exactQ",
   "heavy.more", "heavy.less",
   "dial.linear", "dial.squareMass", "dial.unchanged", "dial.tooMuch", "dial.tooLittle",
   "push.bigger", "push.faster", "push.smaller",

@@ -4,7 +4,8 @@ import { GameRunner, type GameSkin } from "../../game/GameRunner";
 import { CpObject, InspectorSticker, NoBasket, ParkBackground } from "./art";
 import { CoasterParkBoard, CoasterParkTray } from "./Board";
 import { coasterPark } from "./definition";
-import { explainFor, explainKey, hintFor, modelSteps, praiseFor } from "./hints";
+import { submitted } from "./boards/submitted";
+import { explainFor, explainKey, hintFor, modelSteps, praiseFor, usedAlso } from "./hints";
 import { cpStory } from "./story";
 
 /** Restrained motion for ages 12–14: calm nods instead of bouncing celebrations. */
@@ -29,9 +30,10 @@ const skin: GameSkin = {
   Tray: CoasterParkTray,
   music: "parade",
   story: cpStory,
-  helper: { Character: Helper, name: "Brix", explainLine: "cp.help.pe", hintLine: "cp.help.pe", explainFor, explainKey, hintFor },
+  helper: { Character: Helper, name: "Brix", explainLine: "cp.help.peGpe", hintLine: "cp.help.peGpe", explainFor, explainKey, hintFor },
   praise: ["cp.praise.calc"],
-  praiseFor,
+  // an answer worked with g = 9.8 is right too; Dabble says so and that the cards round g to 10
+  praiseFor: (ex: Exercise) => (usedAlso(ex, submitted.get(ex.id)) ? ["cp.praise.g98"] : praiseFor(ex)),
   hintVoice: { "retry.1": "cp.retry", "hint.countAlong": "cp.retry", "hint.model": "cp.model", "hint.show": "cp.model", "hint.modelTap": "cp.model" },
   alongSteps: (ex: Exercise) => modelSteps(ex).length,
   alongSay: () => null,

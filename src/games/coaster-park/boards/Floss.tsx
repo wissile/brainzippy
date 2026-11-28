@@ -33,7 +33,7 @@ export function FlossBoard(props: BoardProps) {
       sub={mode === "evidence" ? "Evidence table" : mode === "particles" ? "Particle model" : mode === "jar" ? "Closed container" : "Gas has mass"}
       scene={scene}
       panel={<>
-        {mode === "jar" && <DataCard title="Scale card" rows={p(ex, "kind") ? [["Sealed bottle of vinegar", `${p(ex, "base")} g`], ["Baking soda inside", `${p(ex, "added")} g`]] : [["Jar of water", `${p(ex, "base")} g`], ["Sugar stirred in", `${p(ex, "added")} g`]]} />}
+        {mode === "jar" && <DataCard title="Scale card" rows={p(ex, "kind") ? [["Sealed bottle, everything inside", `${p(ex, "base") + p(ex, "added")} g`]] : [["Jar of water", `${p(ex, "base")} g`], ["Sugar stirred in", `${p(ex, "added")} g`]]} />}
         <Method ex={ex} st={st} />
         {a.kind === "choice" ? (
           <Options st={st} act={act} busy={busy} options={a.options} label={mode === "particles" ? "Picture" : "Conclusion"} art={mode === "particles" ? (key) => <ParticleArt pic={key.slice(3) as ParticlePic} /> : undefined} />
@@ -85,13 +85,13 @@ function Scale({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
   const ex = st.exercise;
   const mode = modeOf(ex);
   const jar = mode === "jar";
-  const sealed = jar ? true : p(ex, "q") === 1;
-  const before = jar ? p(ex, "base") : p(ex, "before");
+  const sealed = jar ? p(ex, "kind") === 1 : p(ex, "q") === 1;
+  const before = jar ? p(ex, "base") + (p(ex, "kind") ? p(ex, "added") : 0) : p(ex, "before");
   const after = jar ? p(ex, "base") + p(ex, "added") : sealed ? p(ex, "before") : p(ex, "before") - p(ex, "drop");
   const showAfter = reveal || (mode === "gas" && !sealed);
   const isFizz = !jar || p(ex, "kind") === 1;
   const aria = jar
-    ? (p(ex, "kind") ? `A sealed bottle of vinegar, ${before} grams, with ${p(ex, "added")} grams of baking soda in a cup inside. It is tipped and fizzes.` : `A jar of water on a scale reading ${before} grams; ${p(ex, "added")} grams of sugar is stirred in.`) + (reveal ? ` The scale reads ${after} grams.` : "")
+    ? (p(ex, "kind") ? `A sealed bottle holding vinegar and a cup of baking soda reads ${before} grams. It is tipped and fizzes; nothing can get in or out.` : `A jar of water on a scale reading ${before} grams; ${p(ex, "added")} grams of sugar is stirred in. Nothing escapes.`) + (reveal ? ` The scale reads ${after} grams.` : "")
     : sealed ? `A sealed bottle on a scale reading ${before} grams before the fizzing.${reveal ? ` After: ${after} grams.` : ""}` : `An open beaker on a scale. Before the fizzing: ${before} grams. After: ${after} grams.`;
   return (
     <svg className="cp-diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} data-testid="cp-diagram">
@@ -106,6 +106,11 @@ function Scale({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
           {isFizz && <rect x="152" y="96" width="26" height="16" rx="3" fill="#fff" stroke={INK} strokeWidth="2.5" />}
           {isFizz && reveal && [140, 160, 182, 196].map((x, i) => <circle key={x} cx={x} cy={150 - i * 6} r="4" fill="none" stroke={INK} strokeWidth="1.5" />)}
         </g>
+      ) : jar ? (
+        <g>
+          <path d="M126 96 L134 176 H196 L204 96 Z" fill="#E4F2F9" stroke={INK} strokeWidth="4" />
+          <path d="M130 120 H202 L196 176 H134 Z" fill="#CDE7F7" opacity="0.9" />
+        </g>
       ) : (
         <g>
           <path d="M126 96 L134 176 H196 L204 96 Z" fill="#E4F2F9" stroke={INK} strokeWidth="4" />
@@ -115,7 +120,7 @@ function Scale({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
         </g>
       )}
       <rect x="110" y="176" width="110" height="14" fill={CP.steelDark} stroke={INK} strokeWidth="2" />
-      {jar && !p(ex, "kind") && <g><rect x="232" y="146" width="40" height="30" rx="4" fill="#fff" stroke={INK} strokeWidth="2.5" /><text x="252" y="140" className="cp-svg-small cp-halo" textAnchor="middle">{p(ex, "added")} g sugar</text></g>}
+      {jar && !p(ex, "kind") && <g><rect x="300" y="160" width="40" height="30" rx="4" fill="#fff" stroke={INK} strokeWidth="2.5" /><text x="320" y="152" className="cp-svg-small cp-halo" textAnchor="middle">{p(ex, "added")} g sugar</text></g>}
       {/* readouts */}
       <g transform="translate(28 30)">
         <rect width="90" height="40" rx="6" fill={CP.navy} stroke={INK} strokeWidth="2" />
@@ -127,7 +132,7 @@ function Scale({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
         <text x="45" y="26" className="cp-svg-read" textAnchor="middle">{showAfter ? `${after} g` : "? g"}</text>
         <text x="45" y="56" className="cp-svg-small cp-halo" textAnchor="middle">after</text>
       </g>
-      <text x="200" y="224" className="cp-svg-small cp-halo" textAnchor="middle">{sealed ? "Sealed: nothing gets in or out" : "Open to the air"}</text>
+      <text x="200" y="224" className="cp-svg-small cp-halo" textAnchor="middle">{sealed ? "Sealed: nothing gets in or out" : jar ? "Sugar goes in; nothing escapes" : "Open to the air"}</text>
     </svg>
   );
 }

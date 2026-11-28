@@ -7,8 +7,12 @@ import type { ContentPack } from "../../types";
  *
  * Declares the `sci.energy` and `sci.chem` topics (not registered before) and six skills: the four spec skills
  * sci.energy.kinetic, sci.energy.potential, sci.chem.particles and sci.chem.change as written in science.md, plus two
- * new ones (sci.force.interactions, sci.energy.conserve). Prerequisites point only at registered skills:
- * sci.force.net (Rocket Lab) → sci.energy.kinetic and sci.force.interactions; the rest chain inside this world.
+ * new ones (sci.force.interactions, sci.energy.conserve). Prerequisites chain inside this world only
+ * (kinetic → potential → conserve; particles → change). science.md lists sci.force.net (Rocket Lab, ages 11–14) before
+ * sci.energy.kinetic, but that skill isn't assumed by age for 12–14, so the daily planner would keep this world shut for
+ * a new 12–14 child until Rocket Lab reached level 4. Like Lighthouse Night, this teen world takes no prerequisite
+ * that doesn't end by age 12; the a = F ÷ m step is re-taught in Bumper Cars (unit-tested: a new 13-year-old's
+ * plan and Science path offer Coaster Park).
  * science.md lists sci.matter.reversible → sci.chem.particles; that skill isn't registered yet, so the link is left
  * for integration (a prerequisite no world teaches would lock this world in the daily planner).
  */
@@ -25,7 +29,7 @@ const pack: ContentPack = {
       title: "Kinetic energy",
       topic: "sci.energy",
       ages: [11, 14],
-      prerequisites: ["sci.force.net"],
+      prerequisites: [],
       objective: "Relate kinetic energy to mass and speed with KE = ½ × m × v²: doubling the mass doubles it, doubling the speed makes it four times bigger.",
     },
     {
@@ -41,7 +45,7 @@ const pack: ContentPack = {
       title: "Forces in collisions",
       topic: "sci.force",
       ages: [12, 14],
-      prerequisites: ["sci.force.net"],
+      prerequisites: [],
       objective: "Explain that in a collision the two objects push on each other with equal and opposite forces (Newton's third law), and use a = F ÷ m to predict that the lighter object's speed changes more.",
     },
     {

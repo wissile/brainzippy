@@ -47,7 +47,8 @@ export interface AnswerOption {
  *  set      — select every correct option and no others (order does not matter)
  *  match    — assign every item to a target (matching pairs, or sorting when several items share a target);
  *             `accept` lists other targets that are just as right for an item (e.g. each friend may feel more than one way)
- *  numeric  — a measured/calculated value accepted within ± tolerance (pilot, physics, money)
+ *  numeric  — a measured/calculated value accepted within ± tolerance (pilot, physics, money); `also` lists other values
+ *             that are just as right within the same tolerance (e.g. the same method with g = 9.8 instead of the rounded 10)
  */
 export type Answer =
   | { kind: "number"; value: number; choices?: readonly number[] }
@@ -55,7 +56,7 @@ export type Answer =
   | { kind: "sequence"; order: readonly string[]; pieces: readonly AnswerOption[] }
   | { kind: "set"; correct: readonly string[]; options: readonly AnswerOption[] }
   | { kind: "match"; pairs: Readonly<Record<string, string>>; accept?: Readonly<Record<string, readonly string[]>>; items: readonly AnswerOption[]; targets: readonly AnswerOption[] }
-  | { kind: "numeric"; value: number; tolerance: number; unit?: string; min?: number; max?: number; step?: number };
+  | { kind: "numeric"; value: number; tolerance: number; also?: readonly number[]; unit?: string; min?: number; max?: number; step?: number };
 export type AnswerKind = Answer["kind"];
 
 /** The value a board submits for each answer kind. */

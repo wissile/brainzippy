@@ -53,6 +53,7 @@ export function validateAnswer(answer: Answer, value: AnswerValue): ValidationRe
     case "numeric": {
       const v = value as number;
       if (Math.abs(v - answer.value) <= answer.tolerance + 1e-9) return { correct: true, reason: "correct" };
+      if (answer.also?.some((x) => Math.abs(v - x) <= answer.tolerance + 1e-9)) return { correct: true, reason: "correct" };
       return { correct: false, reason: v > answer.value ? "too-high" : "too-low" };
     }
     case "choice":
@@ -219,6 +220,7 @@ export function lintExercise(ex: Exercise): string[] {
     case "numeric":
       if (!Number.isFinite(a.value)) problems.push(`${ex.id}: numeric value must be finite`);
       if (!(a.tolerance >= 0)) problems.push(`${ex.id}: tolerance must be ≥ 0`);
+      if (a.also?.some((x) => !Number.isFinite(x) || Math.abs(x - a.value) <= a.tolerance)) problems.push(`${ex.id}: also must be finite and differ from value by more than the tolerance`);
       if (a.min !== undefined && a.max !== undefined && a.min >= a.max) problems.push(`${ex.id}: min must be < max`);
       if ((a.min !== undefined && a.value < a.min) || (a.max !== undefined && a.value > a.max)) problems.push(`${ex.id}: value outside min..max`);
       break;

@@ -12,12 +12,18 @@ import { EXERCISE_PREFIX } from "../../src/analytics/schema";
 import cast from "../../src/audio/cast.json";
 import { coasterPark, cpTutorial } from "../../src/games/coaster-park/definition";
 import { BAND, CP_MAX_LEVEL, IDEAS, LEVELS, MODE_SKILL, OBJECTIVE, generateCoasterPark, ideaOf } from "../../src/games/coaster-park/generator";
-import { HINT_KEYS, diagnose, explainFor, explainKey, hintFor, ideasOfItem, methodFor, modelSteps, praiseFor } from "../../src/games/coaster-park/hints";
+import { HINT_KEYS, diagnose, explainFor, explainKey, hintFor, ideasOfItem, methodFor, modelSteps, praiseFor, usedAlso } from "../../src/games/coaster-park/hints";
 import {
   CHANGES, DIAL_MASS, DIAL_SPEED, G, GAME_OF, type Mode, accelMistakes, afterLoss, budgetMistakes, clearOutcome, dialId, dropKJ, dropMistakes, energyHeight, fmtNum, gameOf,
   jarMistakes, keFactor, keJ, keMistakes, lossMistakes, modeOf, peKJ, peMistakes, rideClears, scaleMistakes, scaledKE, threshold,
 } from "../../src/games/coaster-park/logic";
 import { cpBetween, cpIntro, cpOutro } from "../../src/games/coaster-park/story";
+import { type PlanInput, dayWorlds, planDay } from "../../src/daily/planner";
+import { emptyDailyLog, type DailyPlanStop } from "../../src/engine/progressSchema";
+import { registry } from "../../src/content/registry";
+import { allPaths, toPathDef } from "../../src/paths/registry";
+import { planWithPath } from "../../src/paths/plan";
+import { startWorldIndex } from "../../src/engine/pathProgress";
 import voice from "../../src/games/coaster-park/voice.json";
 
 const lines = voice.lines as Record<string, { text: string; vary?: Record<string, string[]>; speaker?: string }>;
@@ -42,17 +48,27 @@ describe("registry and definition", () => {
     for (const s of coasterPark.skillIds) expect(getSkill(s), s).toBeDefined();
     expect(EXERCISE_PREFIX["coaster-park"]).toBe("cp");
   });
-  it("prerequisites are registered; outside the world only sci.force.net (Rocket Lab), as the plan allows", () => {
+  it("prerequisites chain inside the world only, so nothing outside can lock it for a new 12–14 child", () => {
     const outside = new Set<string>();
     for (const s of coasterPark.skillIds)
       for (const q of getSkill(s)!.prerequisites) {
         expect(getSkill(q), q).toBeDefined();
         if (!coasterPark.skillIds.includes(q)) outside.add(q);
       }
-    expect([...outside]).toEqual(["sci.force.net"]);
-    expect(getSkill("sci.energy.kinetic")!.prerequisites).toEqual(["sci.force.net"]);
+    expect([...outside]).toEqual([]);
+    expect(getSkill("sci.energy.kinetic")!.prerequisites).toEqual([]);
     expect(getSkill("sci.energy.potential")!.prerequisites).toEqual(["sci.energy.kinetic"]);
     expect(getSkill("sci.chem.change")!.prerequisites).toEqual(["sci.chem.particles"]);
+  });
+  it("a new 13-year-old's daily plan and Science path offer Coaster Park (no Rocket Lab level needed)", () => {
+    const input: PlanInput = { day: "2026-11-28", limit: 6, band: [12, 14], worlds: registry.worlds, skills: registry.skills, levels: {}, log: emptyDailyLog() };
+    expect(dayWorlds(input).open).toContain("coaster-park");
+    const sci = allPaths().find((p) => p.id === "sci")!;
+    const def = toPathDef(sci);
+    expect(def.worlds[startWorldIndex(def, 13)]!.id).toBe("coaster-park");
+    const stored = planDay(input).map((x): DailyPlanStop => ({ w: x.world, k: x.kind, ...(x.options ? { o: x.options } : {}) }));
+    const withPath = planWithPath(stored, { world: "coaster-park", warm: null }, true);
+    expect(withPath.some((x) => x.w === "coaster-park" && x.k !== "pick")).toBe(true);
   });
   it("has 6–10 levels and exactly one tutorial (difficulty 1, GPE of 500 kg at 40 m = 200 kJ)", () => {
     expect(CP_MAX_LEVEL + 1).toBeGreaterThanOrEqual(6);
@@ -334,7 +350,7 @@ describe("diagnosed first-miss hints", () => {
       case "accel": return accelMistakes(P(ex, "f"), P(ex, "mass"), P(ex, "other"));
       case "budget": return budgetMistakes(P(ex, "total"), P(ex, "known"));
       case "loss": return lossMistakes(P(ex, "e"), P(ex, "loss"));
-      case "jar": return jarMistakes(P(ex, "base"), P(ex, "added"));
+      case "jar": return jarMistakes(P(ex, "base"), P(ex, "added"), P(ex, "kind"));
       default: return [];
     }
   };
@@ -354,7 +370,30 @@ describe("diagnosed first-miss hints", () => {
       }
     }
   });
-  it("the brief's named mistakes are diagnosed: forgot the ½, squared the mass, g = 9.8, forgot g, joules for kJ", () => {
+  it("g = 9.8 is accepted as right for GPE and KE in the dip (never a miss); no typical mistake lands on it", () => {
+    for (const ex of [...ofMode("pe"), ...ofMode("drop")]) {
+      const a = ex.answer;
+      if (a.kind !== "numeric") throw new Error("numeric");
+      const g98 = modeOf(ex) === "pe" ? Math.round(P(ex, "mass") * 9.8 * P(ex, "h")) / 1000 : Math.round(P(ex, "mass") * 9.8 * (P(ex, "h1") - P(ex, "h2"))) / 1000;
+      expect(a.also, ex.id).toEqual([g98]);
+      expect(validateAnswer(a, g98).correct, ex.id).toBe(true);
+      expect(usedAlso(ex, g98)).toBe(true);
+      expect(usedAlso(ex, a.value)).toBe(false);
+      expect(String(g98).split(".")[1]?.length ?? 0).toBeLessThanOrEqual(2); // typable on the keypad
+      for (const mk of mistakesOf(ex)) expect(Math.abs(mk.value - g98), `${ex.id} ${mk.why}`).toBeGreaterThan(0.01);
+    }
+    expect(lines["cp.praise.g98"]!.text).toMatch(/9\.8.*round g to 10/);
+  });
+  it("the sealed bottle shows mass conserved: before = vinegar + soda = after", () => {
+    for (const ex of ofMode("jar").filter((e) => P(e, "kind") === 1)) {
+      const total = P(ex, "base") + P(ex, "added");
+      expect(num(ex)).toBe(total);
+      expect(ex.prompt!.text).toContain(`reads ${total} g`);
+      expect(ex.a11yDescription).toContain(`reads ${total} grams`);
+      expect(modelSteps(ex).at(-1)).toBe(`The reading stays ${total} g.`);
+    }
+  });
+  it("the brief's named mistakes are diagnosed: forgot the ½, squared the mass, forgot g, joules for kJ", () => {
     const ke = ofMode("ke")[0]!;
     const m = P(ke, "mass"), v = P(ke, "v");
     expect(hintFor({ exercise: ke, lastAnswer: m * v * v })).toBe("cp.hint.ke.noHalf");
@@ -362,7 +401,6 @@ describe("diagnosed first-miss hints", () => {
     expect(hintFor({ exercise: ke, lastAnswer: 0.5 * m * v })).toBe("cp.hint.ke.noSquare");
     const pe = ofMode("pe")[0]!;
     const pm = P(pe, "mass"), h = P(pe, "h");
-    expect(hintFor({ exercise: pe, lastAnswer: Math.round(pm * 9.8 * h) / 1000 })).toBe("cp.hint.pe.g98");
     expect(hintFor({ exercise: pe, lastAnswer: pm * h })).toBe("cp.hint.pe.noG");
     expect(hintFor({ exercise: pe, lastAnswer: pm * 10 * h })).toBe("cp.hint.pe.joules");
     const bud = ofMode("budget")[0]!;
@@ -412,7 +450,6 @@ describe("diagnosed first-miss hints", () => {
   it("hint texts name the misconception (unit-tested text, not only ids), and every hint key has a line", () => {
     for (const k of HINT_KEYS) expect(lines[`cp.hint.${k}`], k).toBeDefined();
     const t = (k: string) => lines[`cp.hint.${k}`]!.text.toLowerCase();
-    expect(t("pe.g98")).toContain("9.8");
     expect(t("pe.joules")).toContain("thousand");
     expect(t("ke.noHalf")).toContain("half");
     expect(t("ke.squareMass")).toContain("not the mass");
@@ -424,6 +461,10 @@ describe("diagnosed first-miss hints", () => {
     expect(t("bars.usedUp")).toContain("never used up");
     expect(t("clear.ignoredFriction")).toContain("friction");
     expect(t("clear.higher")).toContain("never climb above");
+    // the compare hints ask, they don't tell: no outcome words
+    for (const k of ["clear.exactQ", "clear.spareQ"]) expect(t(k), k).not.toMatch(/exactly the crest height|left over|still has some speed/);
+    expect(t("evid.caramel.melted")).toContain("set back into sugar");
+    expect(t("pe.halfGpe")).toContain("gpe");
     expect(t("change.colour")).toContain("colour");
     expect(t("change.dissolve")).toContain("still there");
     expect(t("jar.gasMass")).toContain("gas has mass");
@@ -459,7 +500,8 @@ describe("explanations, praise and worked models", () => {
   it("screen-reader text carries the givens but never the hidden answer", () => {
     for (const ex of ALL) {
       const a = ex.answer;
-      if (a.kind === "numeric") expect(new RegExp(`(^|[^\\d.])${String(a.value).replace(".", "\\.")}([^\\d.]|$)`).test(ex.a11yDescription), `${ex.id}: ${ex.a11yDescription}`).toBe(false);
+      // the sealed bottle's reading is a given that stays the same (conservation of mass): the answer is on screen by design
+      if (a.kind === "numeric" && !(modeOf(ex) === "jar" && P(ex, "kind") === 1)) expect(new RegExp(`(^|[^\\d.])${String(a.value).replace(".", "\\.")}([^\\d.]|$)`).test(ex.a11yDescription), `${ex.id}: ${ex.a11yDescription}`).toBe(false);
       if (a.kind === "choice" && modeOf(ex) !== "dial") {
         const right = a.options.find((o) => o.id === a.correct)!.text!;
         expect(ex.a11yDescription.includes(right), ex.id).toBe(false);

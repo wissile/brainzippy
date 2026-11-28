@@ -3,7 +3,7 @@ import type { Rng } from "../../engine/rng";
 import {
   type Bars, CAR_NAME, CHANGES, CLEAR_OUTCOMES, CLEAR_TEXT, type Car, DIAL_MASS, DIAL_SPEED, EVIDENCE, HEAVY_PICKS, type HeavyPick, MODES, MOMENTS, type Mode,
   PARTICLE_QS, PARTICLE_SET, PARTICLE_TEXT, type ParticleQ, SCENARIOS, STORES, STORE_TEXT, type Store, afterLoss, barsKey, barsText, clearOutcome, dialId,
-  dialSolutions, dropKJ, energyHeight, fmtNum, keJ, lighter, peKJ, scaledKE, threshold,
+  dialSolutions, dropKJ, dropKJ98, energyHeight, fmtNum, keJ, lighter, peKJ, peKJ98, scaledKE, threshold,
 } from "./logic";
 
 /**
@@ -150,7 +150,7 @@ export function peItem(rng: Rng, id: string, seed: number, tutorial = false): It
   return {
     ...base(seed, "pe", id),
     ...(tutorial ? { tutorial: true } : {}),
-    answer: keyed(peKJ(mass, h), "kJ"),
+    answer: { ...keyed(peKJ(mass, h), "kJ"), also: [peKJ98(mass, h)] },
     params: { m: m("pe"), mass, h },
     prompt: tutorial
       ? { line: "cp.prompt.tutorial", text: `Work out the GPE of the ${mass} kg car at ${h} m (m × g × h) in kJ, then press Done.` }
@@ -161,7 +161,7 @@ export function peItem(rng: Rng, id: string, seed: number, tutorial = false): It
 
 function clearItem(rng: Rng, friction: boolean, id: string, seed: number): Item {
   let h1: number, h2: number, loss = 0;
-  const want = rng.pick(friction ? (["clears", "clears", "rolls", "rolls", "just"] as const) : (["clears", "clears", "rolls", "just", "just"] as const));
+  const want = rng.pick(["clears", "clears", "rolls", "rolls", "just"] as const);
   if (!friction) {
     h1 = step(rng, 30, 60, 5);
     h2 = want === "clears" ? h1 - step(rng, 5, 15, 5) : want === "just" ? h1 : h1 + step(rng, 5, 10, 5);
@@ -209,7 +209,7 @@ function dropItem(rng: Rng, id: string, seed: number): Item {
   const h1 = step(rng, h2 + 20, 60, 5);
   return {
     ...base(seed, "drop", id),
-    answer: keyed(dropKJ(mass, h1, h2), "kJ"),
+    answer: { ...keyed(dropKJ(mass, h1, h2), "kJ"), also: [dropKJ98(mass, h1, h2)] },
     params: { m: m("drop"), mass, h1, h2 },
     prompt: { line: "cp.prompt.drop", text: `The ${mass} kg car rolls from rest at ${h1} m down to a dip at ${h2} m, with no friction. What is its KE in the dip, in kJ?` },
     a11yDescription: `Track profile: a ${mass} kilogram car is released from rest at ${h1} metres. The bottom of the next dip is ${h2} metres above the ground. No friction. ${G_CARD}. Type the kinetic energy in the dip in kilojoules, then press Done.`,
@@ -444,11 +444,11 @@ function jarItem(rng: Rng, id: string, seed: number): Item {
       line: kind === 0 ? "cp.prompt.jar" : "cp.prompt.jarfizz",
       text: kind === 0
         ? `${added} g of sugar dissolves in a ${baseG} g jar of water. What does the jar weigh now, in g?`
-        : `A sealed ${baseG} g bottle of vinegar holds a ${added} g cup of baking soda. Tipped, it fizzes. What does it weigh now, in g?`,
+        : `A sealed bottle (vinegar and a cup of baking soda inside) reads ${baseG + added} g. Tipped, it fizzes. What does it read now, in g?`,
     },
     a11yDescription: kind === 0
       ? `A scale reads ${baseG} grams for a jar of water. ${added} grams of sugar is stirred in until it dissolves. Type the new reading in grams, then press Done.`
-      : `A sealed bottle of vinegar weighs ${baseG} grams. A small cup with ${added} grams of baking soda sits inside, above the vinegar. The sealed bottle is tipped so they mix and fizz; nothing can get in or out. Type the new reading in grams, then press Done.`,
+      : `A sealed bottle on a scale reads ${baseG + added} grams: it holds vinegar and a small cup of baking soda above it. The sealed bottle is tipped so they mix and fizz; nothing can get in or out. Type the new reading in grams, then press Done.`,
   };
 }
 function particlesItem(rng: Rng, id: string, seed: number): Item {
@@ -475,7 +475,7 @@ function gasItem(rng: Rng, id: string, seed: number): Item {
   const before = rng.pick([180, 220, 250, 300] as const);
   const drop = rng.pick([2, 3, 4, 5] as const);
   const options = q === 0
-    ? [opt("escaped", "Carbon dioxide gas escaped into the air, and gas has mass"), opt("destroyed", "Some of the matter was destroyed by the reaction"), opt("nomass", "The bubbles weigh less than nothing, so the liquid got lighter")]
+    ? [opt("escaped", "Carbon dioxide gas escaped into the air, and gas has mass"), opt("destroyed", "Some of the matter was destroyed by the reaction"), opt("nomass", "Gas weighs nothing, so making it took mass out of the liquid")]
     : [opt("same", "The same: the gas is trapped inside and still has mass"), opt("less", "Less: gas has no mass"), opt("more", "More: the new substances are heavier")];
   return {
     ...base(seed, "gas", id),
