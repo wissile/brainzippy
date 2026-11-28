@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { audio } from "../../audio/AudioEngine";
 import type { BoardProps } from "../../game/boards";
 import { IconHand } from "../../ui/icons";
-import { focusSoon, gridFor, modelSlice, rescueFocus, useAfterMiss, useCommon, usePublish, useReadyCue, useSize } from "./shared";
+import { focusSoon, gridFor, modelSlice, useAfterMiss, useCommon, usePublish, useReadyCue, useSize } from "./shared";
 
 /**
  * The program strip shared by the build kinds (Getting Ready order, the two-gap dance, Party Run): a row of spaces and
@@ -66,7 +66,8 @@ export function ProgramBuilder(p: ProgramProps) {
     setPlaced((pl) => pl.map((v, i) => (i === target ? id : v)));
     setHistory((h) => [...h, target]);
     audio.play("drop", { gain: 0.6 });
-    if (keyboard) window.setTimeout(() => rescueFocus(rootRef.current, '[data-testid="piece"]:not([aria-disabled="true"])', '[data-testid="done"]:not([aria-disabled="true"])'), 0);
+    // keyboard: if the pressed card left the tray (or the tray is now full and switched off), move on to the next card or Go
+    if (keyboard) focusSoon(() => rootRef.current, '[data-testid="piece"]', '[data-testid="done"]');
   };
   const takeBack = (slot: number) => {
     if (!act2 || okSlots.includes(slot) || placed[slot] === null) return;

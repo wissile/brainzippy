@@ -98,8 +98,8 @@
     "tr.idle": {"text": "The robot is waiting for you. Tap to help!", "speaker": "toggle"},
     "tr.idle.order": {"text": "Tap the card that goes at the bottom first.", "speaker": "toggle"},
     "tr.idle.hop": {"text": "Follow the arrow cards with your finger. Then tap a square.", "speaker": "toggle"},
-    "tr.idle.dance2": {"text": "Tap a move to put it in a space. Then press Go.", "speaker": "toggle"},
+    "tr.idle.dance2": {"text": "Tap a move for each space. Changed your mind? Use the curly arrow.", "speaker": "toggle"},
     "tr.idle.chart": {"text": "Look at the chart. Each button has an arrow to its move.", "speaker": "toggle"},
-    "tr.idle.party": {"text": "Tap an arrow card to add a hop. Then press Go.", "speaker": "toggle"}
+    "tr.idle.party": {"text": "Tap an arrow for each hop. Changed your mind? Use the curly arrow.", "speaker": "toggle"}
   }
 }
