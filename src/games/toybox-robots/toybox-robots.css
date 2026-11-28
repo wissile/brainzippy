@@ -88,7 +88,7 @@
 .tr-built { position: absolute; left: 32%; right: 5%; bottom: calc(7% + max(6%, 10px) - 4px); top: 3%; display: flex; justify-content: center; align-items: flex-end; }
 .tr-built .tr-stack-art { height: 100%; width: auto; max-width: 100%; }
 .tr-stack-piece { animation: tr-drop 360ms var(--ease-bounce) both; }
-.tr-robot-at { position: absolute; left: 0; bottom: 4%; height: min(70%, 44cqw * 140 / 120); aspect-ratio: 120 / 140; pointer-events: none; }
+.tr-robot-at { position: absolute; left: 0; bottom: 4%; height: min(70%, 30cqw * 140 / 120); aspect-ratio: 120 / 140; pointer-events: none; }
 @container tr (aspect-ratio < 1.2) {
   .tr-goal-frame { width: min(100%, 64cqh); }
 }
@@ -149,8 +149,8 @@
 /* ======================================================================= Robot Dance */
 .mode-dance, .mode-dance2 { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
 @container tr (aspect-ratio < 1.2) { .mode-dance, .mode-dance2 { grid-template-columns: minmax(0, 1fr); } }
-.tr-stage { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); align-items: center; gap: 6px; padding: 6px; background: radial-gradient(80% 70% at 22% 70%, #fff6d6, #fffaf2 60%, #f6e2c2); }
-.tr-dancer { position: relative; height: min(100%, 220px); aspect-ratio: 120 / 140; justify-self: center; pointer-events: none; }
+.tr-stage { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 6px; padding: 6px; background: radial-gradient(80% 70% at 22% 70%, #fff6d6, #fffaf2 60%, #f6e2c2); }
+.tr-dancer { position: relative; height: 100%; max-height: 220px; max-width: 100%; min-height: 0; aspect-ratio: 120 / 140; justify-self: center; align-self: center; pointer-events: none; }
 .tr-dancerow-box { min-width: 0; min-height: 0; height: 100%; display: grid; place-items: center; }
 .tr-dancerow { display: grid; gap: 6px; justify-content: center; align-content: center; }
 .tr-move { position: relative; display: grid; place-items: center; border-radius: 14px; background: #fff; border: 3px solid var(--ink); padding: 2px; }
@@ -168,10 +168,11 @@
 /* ======================================================================= Remote Control */
 .mode-remote, .mode-predict { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
 @container tr (aspect-ratio < 1.2) { .mode-remote, .mode-predict { grid-template-columns: minmax(0, 1fr); } }
-.tr-remote-scene { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); align-items: center; gap: 6px; padding: 8px; container-type: size; }
+.tr-remote-scene { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 6px; padding: 8px; container-type: size; }
 .mode-predict .tr-remote-scene { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr) minmax(0, 0.55fr); }
-.tr-robot-solo { height: min(100%, 220px); aspect-ratio: 120 / 140; justify-self: center; pointer-events: none; }
-.tr-chart { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 4px; height: 100%; max-height: 260px; padding: 6px; border-radius: 16px; background: #fff; border: 3px solid var(--ink); align-self: center; }
+.tr-robot-solo { height: 100%; max-height: 220px; max-width: 100%; aspect-ratio: 120 / 140; justify-self: center; align-self: center; min-height: 0; pointer-events: none; }
+.tr-robot-solo .tr-robot-art { width: 100%; height: 100%; }
+.tr-chart { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 4px; height: 100%; min-height: 0; max-height: 260px; padding: 6px; border-radius: 16px; background: #fff; border: 3px solid var(--ink); align-self: center; }
 .tr-chart-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; min-height: 0; border-radius: 12px; padding: 2px 4px; }
 .tr-chart-row.is-lit { background: #fff3bf; box-shadow: 0 0 0 4px var(--gold); }
 .tr-chart-btn, .tr-chart-move { height: 100%; min-height: 0; display: grid; place-items: center; }
@@ -181,7 +182,7 @@
 .tr-rbtn { border-radius: 50%; background: #2b2140; }
 .tr-rbtn > svg { width: 74%; height: 74%; }
 .tr-rbtn.is-out { background: #8b8597; }
-.tr-press { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: end; height: min(100%, 220px); }
+.tr-press { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: end; height: 100%; max-height: 220px; min-height: 0; }
 .tr-press-bobbo { width: 100%; max-width: 110px; min-height: 0; height: 100%; display: grid; align-items: end; }
 .tr-press-bobbo .critter { width: 100%; height: auto; max-height: 100%; }
 .tr-press-btn { width: clamp(30px, 22cqh, 64px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #2b2140; border: 3px solid #fff; box-shadow: 0 0 0 4px var(--gold); }
