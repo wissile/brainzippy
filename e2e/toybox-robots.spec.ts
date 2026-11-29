@@ -138,10 +138,12 @@ async function missOnce(page: Page, ex: Exercise, n: 1 | 2) {
     const slots = await page.getByTestId("slot").evaluateAll((els) => els.map((e) => e.getAttribute("data-value") ?? ""));
     if (modeOf(ex) === "order") {
       // rotate the still-needed cards by one: the first empty space always gets a wrong card
-      const empty = a.order.map((id, i) => ({ id, i })).filter(({ i }) => slots[i] === "");
-      const needed = empty.map(({ id }) => id);
+      const used = new Set(slots.filter(Boolean));
+      const needed = a.order.filter((_, i) => slots[i] === "").map((id) => textOf(ex, id));
       const rotated = [...needed.slice(1), needed[0]!];
-      await place(page, ex, rotated, "tap");
+      const ids: string[] = [];
+      for (const t of rotated) ids.push(a.pieces.find((p) => p.text === t && !used.has(p.id) && !ids.includes(p.id))!.id);
+      await place(page, ex, ids, "tap");
     } else if (modeOf(ex) === "dance2") {
       // the right two moves the wrong way round (AB), or two moves the dance doesn't need next (AA): both spaces wrong
       const want = a.order.map((id) => textOf(ex, id));
