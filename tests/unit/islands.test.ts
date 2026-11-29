@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { artIdOf, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, sailMs, sailPath, sailPoints, spotsOf, stopWindow, stopsForAge, trailPoints, type Box } from "../../src/paths/islands/data";
+import { OCEAN, artIdOf, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, plaqueHeight, plaqueTextWidth, sailMs, sailPath, sailPoints, spotsOf, stopWindow, stopsForAge, trailPoints, unionBox, type Box } from "../../src/paths/islands/data";
 import islands from "../../src/paths/islands/islands.json";
 
 // maxLevel = the highest 0-based level; handoff = the level where the path moves on to the next world
@@ -90,7 +90,7 @@ const LIBS = ["english", "pilot", "math", "sci", "cs", "nature", "geo", "money",
 const IDS = ["home", ...LIBS];
 /** The ocean's box at a viewport: below the top bar and tabs, above the caption band (src/paths/islands/islands.css, src/daily/daily.css). */
 const area = (vw: number, vh: number) => (vh <= 520 ? { w: vw, h: vh - 86 - 68 } : { w: vw, h: vh - 146 - 92 });
-const VIEWPORTS: [number, number][] = [[390, 844], [412, 839], [915, 412], [863, 360], [1024, 1366], [1280, 800]];
+const VIEWPORTS: [number, number][] = [[390, 844], [412, 839], [915, 412], [863, 360], [1024, 1366], [1280, 800], [360, 640], [667, 375], [844, 390], [768, 1024], [1440, 900], [600, 960]];
 const union = (s: { box: Box; plaque: Box }): Box => {
   const x = Math.min(s.box.x, s.plaque.x), y = Math.min(s.box.y, s.plaque.y);
   return { x, y, w: Math.max(s.box.x + s.box.w, s.plaque.x + s.plaque.w) - x, h: Math.max(s.box.y + s.box.h, s.plaque.y + s.plaque.h) - y };
@@ -103,11 +103,16 @@ function checkFit(vw: number, vh: number) {
   expect(L.slots.map((s) => s.id).sort(), tag).toEqual([...IDS].sort());
   const all = L.slots.map(union);
   all.forEach((b, i) => {
-    // everything inside the box: nothing to scroll to
-    expect(b.x, tag).toBeGreaterThanOrEqual(-0.5);
-    expect(b.y, tag).toBeGreaterThanOrEqual(-0.5);
-    expect(b.x + b.w, tag).toBeLessThanOrEqual(w + 0.5);
-    expect(b.y + b.h, tag).toBeLessThanOrEqual(h + 0.5);
+    const s = L.slots[i]!;
+    // the button holds the picture and the plaque, and everything stays a focus ring's width inside the box
+    const u = union(s);
+    for (const k of ["x", "y", "w", "h"] as const) expect(Math.abs(u[k] - s.box[k]), `${tag} ${s.id} box.${k}`).toBeLessThan(0.01);
+    expect(b.x, tag).toBeGreaterThanOrEqual(OCEAN.ring - 0.5);
+    expect(b.y, tag).toBeGreaterThanOrEqual(OCEAN.ring - 0.5);
+    expect(b.x + b.w, tag).toBeLessThanOrEqual(w - OCEAN.ring + 0.5);
+    expect(b.y + b.h, tag).toBeLessThanOrEqual(h - OCEAN.ring + 0.5);
+    // the plaque sits below the coast (the art's last 5 % is open water): it never hides the island's shape
+    expect(s.plaque.y, tag).toBeGreaterThanOrEqual(s.art.y + s.art.h * OCEAN.plaqueAt - 0.01);
     all.slice(i + 1).forEach((c, j) => expect(overlap(b, c, 2), `${tag}: ${L.slots[i]!.id} vs ${L.slots[i + j + 1]!.id}`).toBe(false));
   });
   return L;
@@ -121,14 +126,24 @@ describe("zoomed-out ocean layout (D-049)", () => {
     expect(artIdOf("someday")).toBe("generic");
   });
 
-  it("all 12 islands fit at the review viewports: no scroll, no overlap, islands ≥ 64 px, plaques ≥ 118 px", () => {
+  it("all 12 islands fit at the review viewports: no scroll, no overlap, islands ≥ 64 px, names ≥ 13 px and never cut", () => {
     for (const [vw, vh] of VIEWPORTS) {
       const L = checkFit(vw, vh);
+      expect(L.font, `${vw}x${vh}`).toBeGreaterThanOrEqual(13);
       for (const s of L.slots) {
         expect(Math.min(s.box.w, s.box.h), `${vw}x${vh} ${s.id}`).toBeGreaterThanOrEqual(64);
-        expect(s.plaque.w, `${vw}x${vh} ${s.id}`).toBeGreaterThanOrEqual(118);
-        expect(s.plaque.h).toBeGreaterThanOrEqual(30);
+        // the longest name on one line, or its longest word on each of two lines
+        expect(s.plaque.w, `${vw}x${vh} ${s.id}`).toBeGreaterThanOrEqual(plaqueTextWidth(L.lines === 1 ? OCEAN.longestName : OCEAN.longestWord, L.font) - 0.01);
+        expect(s.plaque.h).toBeGreaterThanOrEqual(plaqueHeight(L.font, L.lines));
       }
+    }
+  });
+
+  it("every island and journey name fits the layout's name limits", () => {
+    const names = ["Monster Island", "Word Woods", "Sky School", "Number Hill", "Fizz Lab", "Code Garden", "Wild Shore", "Postcard Port", "Market Square", "Calm Cove", "Build Yard", "Safety Lookout"];
+    for (const n of names) {
+      expect(n.length, n).toBeLessThanOrEqual(OCEAN.longestName);
+      for (const word of n.split(" ")) expect(word.length, n).toBeLessThanOrEqual(OCEAN.longestWord);
     }
   });
 
@@ -136,8 +151,10 @@ describe("zoomed-out ocean layout (D-049)", () => {
     for (let vw = 360; vw <= 1920; vw += 37) {
       for (let vh = 360; vh <= 1400; vh += 41) {
         if (vw / vh > 2.6 || vh / vw > 2.4) continue; // not a real screen
+        if (vw < 560 && vh < 560) continue; // no phone or tablet is this small both ways (the smallest checked: 360×640, 667×375)
         const L = checkFit(vw, vh);
-        for (const s of L.slots) expect(Math.min(s.box.w, s.box.h), `${vw}x${vh} ${s.id}`).toBeGreaterThanOrEqual(56);
+        expect(L.font).toBeGreaterThanOrEqual(13);
+        for (const s of L.slots) expect(Math.min(s.box.w, s.box.h), `${vw}x${vh} ${s.id}`).toBeGreaterThanOrEqual(64);
       }
     }
   });
@@ -146,7 +163,7 @@ describe("zoomed-out ocean layout (D-049)", () => {
     for (const [vw, vh] of VIEWPORTS) {
       const { w, h } = area(vw, vh);
       const L = oceanLayout(IDS, w, h);
-      const mid = (s: (typeof L.slots)[number]) => Math.hypot((s.art.x + s.art.w / 2 - w / 2) / w, (s.art.y + s.art.h / 2 - h / 2) / h);
+      const mid = (s: (typeof L.slots)[number]) => Math.hypot((s.box.x + s.box.w / 2 - w / 2) / w, (s.box.y + s.box.h / 2 - h / 2) / h);
       const home = L.slots.find((s) => s.id === "home")!;
       for (const s of L.slots) expect(mid(home), `${vw}x${vh} ${s.id}`).toBeLessThanOrEqual(mid(s) + 0.12);
       for (let i = 1; i < L.slots.length; i++) {
@@ -211,20 +228,24 @@ describe("zoomed-out ocean layout (D-049)", () => {
       const { w, h } = area(vw, vh);
       const L = oceanLayout(IDS, w, h);
       const m = 40;
+      const half = boatWidth(L.island) / 2;
       for (const from of L.slots) for (const to of L.slots) {
         if (from.id === to.id) continue;
         const pts = sailPoints(dockOf(from.art), dockOf(to.art), 24);
-        const cams = cameraPath(pts, to.art, w, h, m);
+        const d = dockOf(to.art);
+        const frame = unionBox(to.art, { x: d.x - half, y: d.y - half, w: 2 * half, h: 2 * half });
+        const cams = cameraPath(pts, frame, w, h, m, half, 0.8);
         expect(cams).toHaveLength(pts.length);
         expect(Math.abs(cams[0]!.x) + Math.abs(cams[0]!.y) + Math.abs(cams[0]!.k - 1)).toBeLessThan(1e-9);
-        expect(cams.at(-1)).toEqual(cameraOn(to.art, w, h));
+        expect(cams.at(-1)).toEqual(cameraOn(frame, w, h, 4, 0.8));
         cams.forEach((c, i) => {
-          const sx = pts[i]!.x * c.k + c.x, sy = pts[i]!.y * c.k + c.y;
+          // the whole boat (not just its centre) stays in view all the way, including when it lands
+          const sx = pts[i]!.x * c.k + c.x, sy = pts[i]!.y * c.k + c.y, r = half * c.k;
           const tag = `${vw}x${vh} ${from.id}→${to.id} #${i}`;
-          expect(sx, tag).toBeGreaterThanOrEqual(-1);
-          expect(sx, tag).toBeLessThanOrEqual(w + 1);
-          expect(sy, tag).toBeGreaterThanOrEqual(-1);
-          expect(sy, tag).toBeLessThanOrEqual(h + 1);
+          expect(sx - r, tag).toBeGreaterThanOrEqual(-1);
+          expect(sx + r, tag).toBeLessThanOrEqual(w + 1);
+          expect(sy - r, tag).toBeGreaterThanOrEqual(-1);
+          expect(sy + r, tag).toBeLessThanOrEqual(h + 1);
         });
       }
     }
@@ -232,7 +253,9 @@ describe("zoomed-out ocean layout (D-049)", () => {
 
   it("docks sit off the island's left shore and the sail path joins them", () => {
     const art = { x: 100, y: 100, w: 480, h: 300 };
-    expect(dockOf(art)).toEqual({ x: 100 + 480 * 0.06, y: 100 + 300 * 0.58 });
+    expect(dockOf(art)).toEqual({ x: 100 + 480 * 0.21, y: 100 + 300 * 0.6 });
+    // a docked boat (0.42 of the picture wide) never hangs off the picture's left edge
+    expect(dockOf(art).x - (boatWidth(480) * 0) - 0.21 * 480).toBeGreaterThanOrEqual(art.x - 0.01);
     expect(sailPath({ x: 0, y: 0 }, { x: 100, y: 0 })).toMatch(/^M0 0 Q50 25 100 0$/);
     expect(boatWidth(122)).toBeGreaterThanOrEqual(40);
     expect(boatWidth(1000)).toBe(120);

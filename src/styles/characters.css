@@ -67,7 +67,7 @@
 
 /* Reduced motion: hold expressive poses, no looping movement. State is still readable from face + arms. */
 @media (prefers-reduced-motion: reduce) {
-  .critter .critter-body, .critter .wing, .critter .critter-shadow, .puff .puff-arm { animation: none !important; }
+  .critter .critter-body, .critter .wing, .critter .critter-shadow, .critter .arm-r, .critter .arm-l, .puff .puff-arm { animation: none !important; }
 }
 
 /* builder feedback: squash-pop when a part changes */

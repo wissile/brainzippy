@@ -12,8 +12,8 @@ import { boatAt, currentPath, hasSailedTo, pickPath, setBoatAt } from "../state"
 import { useSpeakOnMount } from "../useSpeak";
 import { Boat } from "./Boat";
 import { takeZoomOut } from "./camera";
-import { type Box, artIdOf, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, sailMs, sailPoints } from "./data";
-import { artUrl, fogUrl, homeUrl } from "./art";
+import { type Box, artIdOf, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, sailMs, sailPoints, unionBox } from "./data";
+import { artUrl, fogArtUrl, homeUrl } from "./art";
 import { useBoxSize } from "./hooks";
 import "./islands.css";
 
@@ -105,6 +105,8 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
     moved.current = true;
     setFog(null);
     audio.play("whoosh");
+    // the caption (and voice) follow the trip at once: never a stale "which island?" or a fog line during the ride
+    if (VOICE_LINES["ocean.sail"]) void audio.speak("ocean.sail", { island: nameOf(to) }, { interrupt: true });
     if (reduce) {
       // reduced motion: a short cross-fade, no ride, no rocking
       setPhase({ at: "fade", to });
@@ -126,7 +128,10 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
     const s = slot(phase.to);
     if (!s || !stage.current) return;
     const pts = phase.to === at ? [docked, docked] : sailPoints(dockAt(at), dockAt(phase.to), 24);
-    const cams = cameraPath(pts.length > 2 ? pts : [docked, docked, docked], s.art, layout.w, layout.h);
+    // end framed on the island AND its docked boat (both fully in view, the island near the middle, room for Skip)
+    const end = dockAt(phase.to);
+    const frame = unionBox(s.art, { x: end.x - bw / 2, y: end.y - bh / 2, w: bw, h: bh });
+    const cams = cameraPath(pts.length > 2 ? pts : [docked, docked, docked], frame, layout.w, layout.h, 16, bw / 2, 0.8);
     const camAnim = stage.current.animate?.(cams.map((c) => ({ transform: `translate(${c.x}px, ${c.y}px) scale(${c.k})` })), { duration: phase.ms, easing: "linear", fill: "forwards" });
     const boatAnim = boat.current?.animate?.(pts.map((p) => ({ transform: boatXY(p) })), { duration: phase.ms, easing: "linear", fill: "forwards" });
     anims.current = [camAnim, boatAnim].filter((x): x is Animation => !!x);
@@ -152,7 +157,8 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
     zoomFrom.current = null;
     const s = slot(from);
     if (s && !reduce) {
-      const cam = cameraOn(s.art, layout.w, layout.h);
+      const d = dockOf(s.art);
+      const cam = cameraOn(unionBox(s.art, { x: d.x - bw / 2, y: d.y - bh / 2, w: bw, h: bh }), layout.w, layout.h, 4, 0.8);
       const a = stage.current.animate?.(
         [{ transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})` }, { transform: "translate(0px, 0px) scale(1)" }],
         { duration: 700, easing: "cubic-bezier(.4,0,.2,1)" },
@@ -217,9 +223,13 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
   const px = (b: Box, o: Box = { x: 0, y: 0, w: 0, h: 0 }) => ({ left: b.x - o.x, top: b.y - o.y, width: b.w, height: b.h });
   const target = phase.at !== "idle" ? nameOf(phase.to) : "";
   const fogItem = fog ? item(fog) : undefined;
-  const plaqueW = layout.slots[0]?.plaque.w ?? 120;
-  const wide = plaqueW >= 170; // room for the host's face on the plaque
-  const fs = (name: string) => Math.max(11, Math.min(layout.plaqueH * 0.42, (plaqueW - 22 - (wide ? layout.plaqueH : 0)) / (name.length * 0.56)));
+  // the fog card never covers the island it talks about: beside it on wide screens, above or below it on tall ones
+  const cardSide = (b?: Box) => {
+    if (!b) return "bottom";
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    return layout.w > layout.h * 1.1 ? (cx < layout.w / 2 ? "right" : "left") : cy > layout.h / 2 ? "top" : "bottom";
+  };
+  const fontVar = { ["--fs" as string]: `${layout.font}px` };
 
   return (
     <section className={`ocean ${moving ? "is-moving" : ""} ${phase.at === "fade" ? "is-fading" : ""}`} data-testid="path-picker" data-boat={at} data-phase={phase.at} aria-labelledby="ocean-title">
@@ -234,7 +244,7 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
               return (
                 <button key={s.id} type="button" className={`ocean-island ocean-home ${firstEver ? "start-here" : ""} ${here ? "here" : ""}`} style={px(s.box)} data-island={HOME} data-testid="ocean-home" aria-label={label} onClick={() => choose(HOME)}>
                   <span className="ocean-art" style={px(s.art, s.box)}><img src={homeUrl} alt="" draggable={false} /></span>
-                  <span className="ocean-plaque" style={{ ...px(s.plaque, s.box), ["--fs" as string]: `${fs("Monster Island")}px` }} aria-hidden="true">
+                  <span className={`ocean-plaque lines-${layout.lines}`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
                     <b>Monster Island</b>
                     <span className="ocean-dots">{Array.from({ length: today.limit }, (_, i) => <i key={i} className={i < today.done ? "on" : ""} />)}</span>
                   </span>
@@ -245,11 +255,8 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
             if (it.kind === "fog") {
               return (
                 <button key={s.id} type="button" className={`ocean-island fog ${shake === s.id ? "shake" : ""} ${fog === s.id ? "on" : ""}`} style={px(s.box)} data-island={s.id} data-testid={`path-card-${s.id}`} data-kind="fog" aria-label={`${lib.kidTitle}: still being built`} onClick={() => choose(s.id)}>
-                  <span className="ocean-art" style={px(s.art, s.box)}>
-                    <img src={artUrl(artIdOf(s.id))} alt="" draggable={false} />
-                    <img className="ocean-fog" src={fogUrl} alt="" draggable={false} />
-                  </span>
-                  <span className="ocean-plaque" style={{ ...px(s.plaque, s.box), ["--fs" as string]: `${fs(lib.kidTitle)}px` }} aria-hidden="true">
+                  <span className="ocean-art" style={px(s.art, s.box)}><img src={fogArtUrl(artIdOf(s.id))} alt="" draggable={false} /></span>
+                  <span className={`ocean-plaque lines-${layout.lines}`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
                     <b>{lib.kidTitle}</b>
                     <span className="ocean-building">
                       <svg viewBox="0 0 24 24"><path d="M4 20 L13 11 M11 7 L17 13 L20 10 L14 4 Z" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -265,13 +272,12 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
             return (
               <button key={s.id} type="button" className={`ocean-island live ${mine ? "mine" : ""} ${here ? "here" : ""}`} style={{ ...px(s.box), ["--lib-main" as string]: lib.theme.main, ["--lib-deep" as string]: lib.theme.deep }} data-island={s.id} data-testid={`path-card-${s.id}`} data-kind="live" aria-label={label} onClick={() => choose(s.id)}>
                 <span className="ocean-art" style={px(s.art, s.box)}><img src={artUrl(artIdOf(s.id))} alt="" draggable={false} /></span>
-                <span className="ocean-plaque" style={{ ...px(s.plaque, s.box), ["--fs" as string]: `${fs(lib.kidTitle)}px` }} aria-hidden="true">
+                <span className={`ocean-plaque lines-${layout.lines}`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
                   {mine && (
                     <span className="ocean-flag" title="">
                       <svg viewBox="0 0 24 24"><path d="M6 21 V3" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /><path d="M7 4 L19 8 L7 12 Z" fill="var(--lib-main)" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
                     </span>
                   )}
-                  {wide && <span className="ocean-plaque-host"><Critter id={it.path.host} color={lib.theme.main} /></span>}
                   <b>{lib.kidTitle}</b>
                   <span className="ocean-bar" data-testid={`ocean-progress-${s.id}`} data-at={prog?.at ?? 0} data-total={prog?.total ?? 0}>
                     <i style={{ width: `${prog ? Math.max(6, (100 * prog.at) / prog.total) : 0}%` }} />
@@ -290,7 +296,7 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
       </div>
 
       {fogItem && fogItem.kind === "fog" && (
-        <div className={`ocean-card ${(slot(fogItem.id)?.art.y ?? 0) + (slot(fogItem.id)?.art.h ?? 0) / 2 > layout.h / 2 ? "side-top" : "side-bottom"}`} role="dialog" aria-labelledby="ocean-card-title" aria-describedby="ocean-card-text" data-testid="ocean-card" data-island={fogItem.id}>
+        <div className={`ocean-card side-${cardSide(slot(fogItem.id)?.box)}`} role="dialog" aria-labelledby="ocean-card-title" aria-describedby="ocean-card-text" data-testid="ocean-card" data-island={fogItem.id}>
           <div className="ocean-card-head">
             <span className="ocean-card-host" aria-hidden="true"><Critter id={fogItem.path.host} color={fogItem.path.library.theme.main} /></span>
             <div>

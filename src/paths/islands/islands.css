@@ -21,8 +21,6 @@
 .ocean-art { position: absolute; display: block; pointer-events: none; }
 .ocean-art > img { display: block; width: 100%; height: 100%; user-select: none; }
 .ocean-home .ocean-art > img { object-fit: contain; }
-.ocean-island .ocean-fog { position: absolute; inset: -4% -3%; width: 106%; height: 108%; }
-.ocean-island.fog .ocean-art > img:first-child { filter: grayscale(0.7) brightness(1.06) contrast(0.85); opacity: 0.9; }
 .ocean-island:hover { transform: translateY(-3px); }
 .ocean-island:focus-visible { outline: 5px solid var(--zuzu); outline-offset: 4px; }
 .ocean-island.shake { animation: isl-shake 0.6s ease-in-out; }
@@ -31,23 +29,24 @@
   content: ""; position: absolute; inset: -6% -4%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 226, 122, 0.85), rgba(255, 226, 122, 0));
   animation: isl-pulse 1.6s ease-in-out infinite;
 }
+/* the plaque sits BELOW the island picture (D-049 review: it must never hide the coast); 13 px text at least, names
+   wrap onto two lines on narrow phones (oceanLayout reserves the room) */
 .ocean-plaque {
-  position: absolute; box-sizing: border-box; display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; align-items: center;
-  column-gap: 5px; padding: 2px 10px; background: #fff; border: 3px solid var(--ink); border-radius: var(--r-pill);
-  box-shadow: 0 3px 0 rgba(43, 33, 64, 0.25); text-align: center; line-height: 1; pointer-events: none;
+  position: absolute; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; align-items: center;
+  column-gap: 4px; padding: 3px 8px; background: #fff; border: 3px solid var(--ink); border-radius: 18px;
+  box-shadow: 0 3px 0 rgba(43, 33, 64, 0.25); text-align: center; line-height: 1.1; pointer-events: none;
 }
-.ocean-plaque b { grid-column: 3; grid-row: 1; font-family: var(--font-display); font-weight: 800; font-size: var(--fs, 15px); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: clip; }
-.ocean-plaque-host { grid-column: 2; grid-row: 1 / span 2; width: calc(var(--fs, 15px) * 2.1); height: calc(var(--fs, 15px) * 2.1); border-radius: 50%; background: #f4f1fa; overflow: hidden; }
-.ocean-plaque-host svg { width: 100%; height: 100%; }
-.ocean-flag { grid-column: 1; grid-row: 1 / span 2; width: calc(var(--fs, 15px) * 1.3); color: var(--ink); }
+.ocean-plaque b { grid-column: 2; grid-row: 1; font-family: var(--font-display); font-weight: 800; font-size: var(--fs, 15px); color: var(--ink); white-space: nowrap; word-break: keep-all; overflow-wrap: normal; }
+.ocean-plaque.lines-2 b { white-space: normal; }
+.ocean-flag { grid-column: 1; grid-row: 1 / span 2; width: max(13px, calc(var(--fs, 15px) * 1.1)); color: var(--ink); }
 .ocean-flag svg { display: block; width: 100%; height: auto; }
-.ocean-bar, .ocean-dots, .ocean-building { grid-column: 3; grid-row: 2; justify-self: center; }
-.ocean-bar { display: block; width: 86%; height: max(5px, calc(var(--fs, 15px) * 0.36)); margin-top: 3px; border-radius: 99px; background: #e6e1f0; border: 1.5px solid var(--ink); overflow: hidden; }
+.ocean-bar, .ocean-dots, .ocean-building { grid-column: 2; grid-row: 2; justify-self: center; }
+.ocean-bar { display: block; width: 86%; height: max(6px, calc(var(--fs, 15px) * 0.4)); margin-top: 3px; border-radius: 99px; background: #e6e1f0; border: 1.5px solid var(--ink); overflow: hidden; }
 .ocean-bar > i { display: block; height: 100%; background: linear-gradient(var(--gold-top), var(--gold-bottom)); }
 .ocean-dots { display: flex; gap: 3px; margin-top: 3px; }
 .ocean-dots i { width: max(6px, calc(var(--fs, 15px) * 0.42)); height: max(6px, calc(var(--fs, 15px) * 0.42)); border-radius: 50%; border: 1.5px solid var(--ink); background: #fff; }
 .ocean-dots i.on { background: var(--gold-bottom); }
-.ocean-building { display: flex; align-items: center; gap: 3px; margin-top: 2px; font-weight: 800; font-size: max(10px, calc(var(--fs, 15px) * 0.68)); color: #5d5670; white-space: nowrap; }
+.ocean-building { display: flex; align-items: center; gap: 3px; margin-top: 2px; font-weight: 800; font-size: max(13px, calc(var(--fs, 15px) * 0.85)); color: #4a4458; white-space: nowrap; }
 .ocean-building svg { width: 1.1em; height: 1.1em; }
 .ocean-island.fog .ocean-plaque { background: #f1eff5; border-color: #5d5670; }
 .ocean-island.fog .ocean-plaque b { color: #4a4458; }
@@ -74,6 +73,8 @@
   animation: isl-card-in 0.28s var(--ease-out) both;
 }
 .ocean-card.side-bottom { left: 50%; bottom: 8px; translate: -50% 0; }
+.ocean-card.side-right { right: 12px; top: 50%; translate: 0 -50%; width: min(400px, calc(48% - 12px)); }
+.ocean-card.side-left { left: 12px; top: 50%; translate: 0 -50%; width: min(400px, calc(48% - 12px)); }
 .ocean-card.side-top { left: 50%; top: 8px; translate: -50% 0; }
 .ocean-card-head { display: flex; align-items: center; gap: 14px; }
 .ocean-card-host { flex: none; width: 96px; height: 96px; }
@@ -92,7 +93,7 @@
 .ocean-btn svg { width: 28px; height: 28px; }
 .ocean-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
 .ocean-btn:focus-visible { outline: 4px solid var(--zuzu); outline-offset: 3px; }
-.ocean-skip { position: absolute; z-index: 6; right: 18px; bottom: 14px; box-shadow: 0 4px 0 rgba(43, 33, 64, 0.25); }
+.ocean-skip { position: absolute; z-index: 6; right: 18px; bottom: 14px; min-height: 64px; min-width: 96px; box-shadow: 0 4px 0 rgba(43, 33, 64, 0.25); }
 
 /* ---------- journey island ---------- */
 .journey { animation: isl-arrive 0.45s ease-out both; }
@@ -187,11 +188,11 @@
   .ocean, .journey { top: calc(max(10px, env(safe-area-inset-top)) + 76px); }
   .ocean-card { padding: 10px 14px; gap: 8px; width: min(400px, calc(100% - 24px)); }
   .ocean-card-head { gap: 10px; }
-  .ocean-card-host { width: 56px; height: 56px; }
+  .ocean-card-host { width: 44px; height: 44px; }
   .ocean-card h3 { font-size: 1.4rem; }
   .ocean-card-blurb { font-size: 0.9rem; padding: 6px 10px; }
   .ocean-card-chips { display: none; }
-  .ocean-card .ocean-btn { min-height: 52px; }
+  .ocean-card .ocean-btn { min-height: 64px; }
   .ocean-card .ocean-btn.primary { font-size: 1.3rem; }
   /* short screens: the plaque shrinks to the host's face (the title stays for screen readers and is spoken) */
   .journey-plaque { top: 4px; padding: 3px; }

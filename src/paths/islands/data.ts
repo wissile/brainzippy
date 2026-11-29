@@ -125,25 +125,37 @@ export function stopWindow(path: Pick<LearningPath, "worlds">, current: { index:
 
 /**
  * The zoomed-out ocean: every island at once, scaled to fit the box (w × h px) with no scrolling. Islands sit in the
- * grid of columns × rows that gives the biggest islands, home in the most central cell, the next ids (callers pass
- * live islands before fogged ones) in the cells nearest it; a small deterministic nudge per island inside its cell
- * makes an archipelago instead of a table. Each slot: `art` (the island picture, 1.6 aspect), `plaque` (the name
- * plaque under it, overlapping the art's bottom edge) and `box` (the button: art + the plaque's band).
+ * grid of columns × rows that gives the biggest island pictures, home in the most central cell, the next ids (callers
+ * pass live islands before fogged ones) in the cells nearest it; a small deterministic nudge per island inside its cell
+ * makes an archipelago instead of a table. Each slot: `art` (the island picture, 1.6 aspect), `plaque` (the name plaque
+ * BELOW the picture, so it never hides the coast; D-049 review) and `box` (the button: picture + plaque). Everything
+ * stays `OCEAN.ring` px inside the box so a focus ring is never clipped. Plaque text is `font` px (never under
+ * `OCEAN.minFont`) and wraps onto two lines when the longest name does not fit on one.
  */
 export interface OceanSlot { id: string; art: Box; plaque: Box; box: Box; row: number; col: number }
-export interface OceanLayout { w: number; h: number; cols: number; rows: number; slots: OceanSlot[]; island: number; plaqueH: number }
+export interface OceanLayout { w: number; h: number; cols: number; rows: number; slots: OceanSlot[]; island: number; plaqueH: number; font: number; lines: 1 | 2 }
 
 export const OCEAN = {
   /** Biggest island picture (px wide) on very large screens. */
-  maxIsland: 360,
-  /** The plaque overlaps the art's bottom edge by this share of its height. */
-  plaqueOver: 0.45,
-  /** Home is drawn a little smaller than the journeys in its cell. */
-  homeScale: 0.86,
+  maxIsland: 340,
+  /** The plaque starts at this share of the picture's height (the coast ends above it: scripts/gen_islands.py). */
+  plaqueAt: 0.95,
+  /** Room for a focus ring (5 px outline + 4 px offset) round every island. */
+  ring: 10,
+  /** Plaque text size range (px). */
+  minFont: 13,
+  maxFont: 18,
+  /** Characters in the longest island name ("Monster Island", "Safety Lookout") and the longest word ("Postcard"). */
+  longestName: 14,
+  longestWord: 8,
 } as const;
 
-export const plaqueHeight = (art: number): number => Math.round(Math.max(30, Math.min(46, art * 0.21)));
-const plaqueWidth = (art: number, cell: number, gap: number): number => Math.min(cell - gap, Math.max(art * 1.2, Math.min(cell - gap, 150)));
+/** Plaque text size for an island picture `art` px wide. */
+export const plaqueFont = (art: number): number => Math.round(Math.max(OCEAN.minFont, Math.min(OCEAN.maxFont, art * 0.1)));
+/** Width a line of `chars` characters needs at `font` px in the plaque (bold rounded display face + padding). */
+export const plaqueTextWidth = (chars: number, font: number): number => chars * 0.6 * font + 22;
+/** Plaque height: padding + border + name lines + the progress row (a bar, dots or "Being built" at ≥ 13 px). */
+export const plaqueHeight = (font: number, lines: 1 | 2): number => Math.ceil(10 + lines * font * 1.1 + Math.max(OCEAN.minFont, font * 0.85) * 1.15 + 3);
 
 /** A stable pseudo-random number in [-1, 1] per string (FNV-1a), for the archipelago nudge. */
 function jitter(id: string, salt: number): number {
@@ -154,54 +166,64 @@ function jitter(id: string, salt: number): number {
 
 export function oceanLayout(ids: readonly string[], w: number, h: number, home = "home"): OceanLayout {
   const n = ids.length;
-  const empty: OceanLayout = { w, h, cols: 1, rows: 1, slots: [], island: 0, plaqueH: 0 };
-  if (!n || w <= 0 || h <= 0) return empty;
-  let best: { cols: number; rows: number; aw: number; cw: number; ch: number; gap: number } | null = null;
+  const empty: OceanLayout = { w, h, cols: 1, rows: 1, slots: [], island: 0, plaqueH: 0, font: OCEAN.minFont, lines: 1 };
+  const iw = w - 2 * OCEAN.ring, ih = h - 2 * OCEAN.ring;
+  if (!n || iw <= 0 || ih <= 0) return empty;
+  type Pick = { cols: number; rows: number; aw: number; cw: number; ch: number; gap: number; pw: number; ph: number; font: number; lines: 1 | 2 };
+  let best: Pick | null = null;
   for (let cols = 1; cols <= n; cols++) {
     const rows = Math.ceil(n / cols);
     if (rows * cols - n >= cols) continue; // never a whole empty row
-    const cw = w / cols, ch = h / rows;
+    const cw = iw / cols, ch = ih / rows;
     const gap = Math.max(6, Math.min(18, Math.min(cw, ch) * 0.06));
-    let aw = Math.min(cw - gap, OCEAN.maxIsland);
-    for (let k = 0; k < 3; k++) aw = Math.min(cw - gap, (ch - gap - plaqueHeight(aw) * (1 - OCEAN.plaqueOver)) * ISLAND_ASPECT, OCEAN.maxIsland);
-    // prefer the bigger island; on a tie (both capped) prefer the more balanced grid
-    if (!best || aw > best.aw + 0.5 || (Math.abs(aw - best.aw) <= 0.5 && Math.abs(cw / ch - ISLAND_ASPECT) < Math.abs(best.cw / best.ch - ISLAND_ASPECT))) best = { cols, rows, aw, cw, ch, gap };
+    const room = cw - gap; // the widest a plaque (or picture) may be
+    // the picture size and the plaque depend on each other (font grows with the picture): settle in a few rounds
+    let aw = Math.min(room, OCEAN.maxIsland);
+    let font = plaqueFont(aw), lines: 1 | 2 = 1, pw = room, ph = 0;
+    for (let k = 0; k < 4; k++) {
+      font = plaqueFont(aw);
+      pw = Math.min(room, Math.max(aw * 1.15, Math.min(room, plaqueTextWidth(OCEAN.longestName, font))));
+      lines = plaqueTextWidth(OCEAN.longestName, font) <= pw ? 1 : 2;
+      ph = plaqueHeight(font, lines);
+      aw = Math.max(0, Math.min(room, OCEAN.maxIsland, (ch - gap - ph) / OCEAN.plaqueAt * ISLAND_ASPECT));
+    }
+    if (plaqueTextWidth(OCEAN.longestWord, font) > pw) continue; // a word would not fit even on two lines
+    const cand: Pick = { cols, rows, aw, cw, ch, gap, pw, ph, font, lines };
+    // prefer the bigger picture; on a tie (both capped) prefer the more balanced grid
+    if (!best || aw > best.aw + 0.5 || (Math.abs(aw - best.aw) <= 0.5 && Math.abs(cw / ch - ISLAND_ASPECT) < Math.abs(best.cw / best.ch - ISLAND_ASPECT))) best = cand;
   }
-  const { cols, rows, cw, ch, gap } = best!;
-  const aw = Math.max(0, best!.aw);
-  const ph = plaqueHeight(aw);
-  const pw = plaqueWidth(aw, cw, gap);
-  // cells, most central first (rows a little cheaper than columns: wide screens keep home in the middle row)
+  if (!best) return empty;
+  const { cols, rows, cw, ch, gap, pw, ph, font, lines, aw } = best;
   const cells: { r: number; c: number; x: number; y: number }[] = [];
   for (let r = 0; r < rows; r++) {
     const inRow = r === rows - 1 ? n - cols * (rows - 1) : cols;
     const off = ((cols - inRow) * cw) / 2; // a short last row is centred
-    for (let c = 0; c < inRow; c++) cells.push({ r, c, x: off + cw * (c + 0.5), y: ch * (r + 0.5) });
+    for (let c = 0; c < inRow; c++) cells.push({ r, c, x: OCEAN.ring + off + cw * (c + 0.5), y: OCEAN.ring + ch * (r + 0.5) });
   }
+  // cells, most central first (rows a little cheaper than columns: wide screens keep home in the middle row)
   const order = cells.map((c, i) => ({ c, i, d: Math.hypot((c.x - w / 2) / w, ((c.y - h / 2) / h) * 1.15) })).sort((a, b) => a.d - b.d || a.i - b.i);
   const homeIndex = ids.indexOf(home);
   const queue = homeIndex >= 0 ? [ids[homeIndex]!, ...ids.filter((_, i) => i !== homeIndex)] : [...ids];
   const slots: OceanSlot[] = queue.map((id, k) => {
     const cell = order[k]!.c;
-    const s = id === home ? OCEAN.homeScale : 1;
-    const artW = aw * s, artH = artW / ISLAND_ASPECT;
-    const boxH = artH + ph * (1 - OCEAN.plaqueOver);
-    const slackX = Math.max(0, (cw - gap - Math.max(artW, pw)) / 2);
+    const artW = aw, artH = artW / ISLAND_ASPECT;
+    const boxW = Math.max(artW, pw), boxH = artH * OCEAN.plaqueAt + ph;
+    const slackX = Math.max(0, (cw - gap - boxW) / 2);
     const slackY = Math.max(0, (ch - gap - boxH) / 2);
     const cx = cell.x + (id === home ? 0 : slackX * 0.8 * jitter(id, 1));
     const top = cell.y - boxH / 2 + (id === home ? 0 : slackY * 0.8 * jitter(id, 2));
     const art: Box = { x: cx - artW / 2, y: top, w: artW, h: artH };
-    const plaque: Box = { x: cx - pw / 2, y: top + artH - ph * OCEAN.plaqueOver, w: pw, h: ph };
-    return { id, art, plaque, box: { x: art.x, y: art.y, w: artW, h: boxH }, row: cell.r, col: cell.c };
+    const plaque: Box = { x: cx - pw / 2, y: top + artH * OCEAN.plaqueAt, w: pw, h: ph };
+    return { id, art, plaque, box: { x: cx - boxW / 2, y: top, w: boxW, h: boxH }, row: cell.r, col: cell.c };
   });
   // reading order (Tab, screen readers): row by row, left to right
   slots.sort((a, b) => a.row - b.row || a.art.x - b.art.x);
-  return { w, h, cols, rows, slots, island: aw, plaqueH: ph };
+  return { w, h, cols, rows, slots, island: aw, plaqueH: ph, font, lines };
 }
 
-/** Where a boat parks at an island: in the water off its left shore, a little below the middle. Stage px. */
+/** Where a boat parks at an island: by its west coast, a little below the middle, never hanging off the picture. Stage px. */
 export function dockOf(art: Box): Pt {
-  return { x: art.x + art.w * 0.06, y: art.y + art.h * 0.58 };
+  return { x: art.x + art.w * 0.21, y: art.y + art.h * 0.6 };
 }
 
 /** The boat's width on the zoomed-out ocean for an island picture `art` px wide. */
@@ -236,9 +258,9 @@ export function sailMs(distance: number, first: boolean): number {
   return Math.round(first ? Math.max(1800, Math.min(2800, 1400 + distance * 1.4)) : Math.max(1300, Math.min(2000, 1000 + distance)));
 }
 
-/** The camera at the end of the zoom: `translate(x, y) scale(k)` (origin top-left) that centres the island art. */
-export function cameraOn(art: Box, w: number, h: number, maxScale = 4): { x: number; y: number; k: number } {
-  const k = Math.max(1, Math.min(maxScale, (w * 0.92) / art.w, (h * 0.92) / art.h));
+/** The camera at the end of the zoom: `translate(x, y) scale(k)` (origin top-left) that centres a box (the island and its docked boat). */
+export function cameraOn(art: Box, w: number, h: number, maxScale = 4, fill = 0.92): { x: number; y: number; k: number } {
+  const k = Math.max(1, Math.min(maxScale, (w * fill) / art.w, (h * fill) / art.h));
   return { x: w / 2 - (art.x + art.w / 2) * k, y: h / 2 - (art.y + art.h / 2) * k, k };
 }
 
@@ -265,8 +287,8 @@ export function nearestInDirection(slots: readonly Pick<OceanSlot, "id" | "art">
  * Camera keyframes for a trip (one per boat point, same timing): starts at the whole ocean (identity), follows the
  * boat while zooming in, and ends exactly on `cameraOn(art)`, so the boat stays in view and lands at the island.
  */
-export function cameraPath(boat: readonly Pt[], art: Box, w: number, h: number, margin = 40): { x: number; y: number; k: number }[] {
-  const end = cameraOn(art, w, h);
+export function cameraPath(boat: readonly Pt[], art: Box, w: number, h: number, margin = 40, boatHalf = 0, fill = 0.92): { x: number; y: number; k: number }[] {
+  const end = cameraOn(art, w, h, 4, fill);
   const goal = { x: art.x + art.w / 2, y: art.y + art.h / 2 };
   const n = Math.max(1, boat.length - 1);
   const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
@@ -277,9 +299,16 @@ export function cameraPath(boat: readonly Pt[], art: Box, w: number, h: number, 
     const k = 1 + (end.k - 1) * ease(t);
     const e = ease(t);
     // look between the boat and the island, but never so far from the boat that it leaves the view
-    const rx = Math.max(0, w / 2 - margin) / k, ry = Math.max(0, h / 2 - margin) / k;
+    // the boat (half-width boatHalf, scaled with the camera) stays fully inside the view, with `margin` to spare
+    const rx = Math.max(0, w / 2 - margin - boatHalf * k) / k, ry = Math.max(0, h / 2 - margin - boatHalf * k) / k;
     const f = { x: Math.max(p.x - rx, Math.min(p.x + rx, p.x + (goal.x - p.x) * e)), y: Math.max(p.y - ry, Math.min(p.y + ry, p.y + (goal.y - p.y) * e)) };
     const wgt = smooth(Math.min(1, t / 0.35)); // ease in from the still ocean
     return { x: (w / 2 - f.x * k) * wgt, y: (h / 2 - f.y * k) * wgt, k: 1 + (k - 1) * wgt };
   });
+}
+
+/** The smallest box holding all of them. */
+export function unionBox(...boxes: Box[]): Box {
+  const x = Math.min(...boxes.map((b) => b.x)), y = Math.min(...boxes.map((b) => b.y));
+  return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
 }
