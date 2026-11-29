@@ -68,7 +68,8 @@ function labelSpot(at: Pt, away: readonly Pt[], w: number): { x: number; y: numb
     }
     // stay inside the plot (the key sits right of it)
     const x = at.x + sp.dx + (sp.anchor === "start" ? w : -w);
-    return worst + (x > px(6.6) || x < px(0.3) ? 2 : 0);
+    const y = at.y + sp.dy;
+    return worst + (x > px(6.6) || x < px(0.3) ? 2 : 0) + (y > py(-0.5) - 2 || y - 13 < py(6.5) - 4 ? 2 : 0);
   };
   const best = spots.reduce((b, sp) => (score(sp) < score(b) ? sp : b), spots[0]!);
   return { x: at.x + best.dx, y: at.y + best.dy, anchor: best.anchor };

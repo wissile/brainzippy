@@ -404,6 +404,8 @@
   .aw-prizecard-text { font-size: 12.5px; }
   /* worked model: only the right ticks stay (ticked), so the step list fits under Check; door cases put it in the scene */
   .aw-panel:has(.aw-model) .aw-tick:not(.is-on) { display: none; }
+  /* five playtests: the steps name every test's result (pass / fails), so they replace the tick list in the model */
+  .mode-rules .aw-panel:has(.aw-model) .aw-ticks { display: none; }
   .aw-doorscene { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
   .aw-doorscene .aw-model { width: 100%; }
   .mode-label .aw-tray-empty { display: none; }
