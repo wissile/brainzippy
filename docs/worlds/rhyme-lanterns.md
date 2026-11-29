@@ -1,6 +1,6 @@
 # Hoot's Rhyme Lanterns (`rhyme-lanterns`)
 
-English library, first world · ages 3–5 · skill `english.phon.rhyme` · host Hoot, helper Zuzu · music `sky`.
+English library, first world · ages 3–5 · skill `english.phon.rhyme` · host Hoot, helper Zuzu · music `word-woods-a` (journey theme, D-050).
 Spec source: `docs/curriculum/english.md` §2 (`ela.phon.rhyme`) and §3 item 2. Status: implemented 2026-11-18;
 not yet reviewed by an external educator. "Aligned with" CCSS RF.K.2.A (ages 3–4 are a precursor).
 

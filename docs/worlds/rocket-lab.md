@@ -18,7 +18,7 @@ and multiplication prerequisites have no world yet; registering them would lock 
 
 ## Story ("The Moon-Flower Seed", spec §4.2, lines verbatim)
 Dabble finds a moon-flower seed that only grows in the Moon garden, builds lots of rockets, and needs "a push up that beats the pull
-down". Between-lines at 2/4/6; outro: the seed lands in the Moon garden, then the **Launch Patch** sticker. Music: existing `sky` loop.
+down". Between-lines at 2/4/6; outro: the seed lands in the Moon garden, then the **Launch Patch** sticker. Music: `fizz-lab-a` (journey theme, D-050).
 
 ## Interaction: predict → test → observe → explain
 1. **Build.** Parts go onto the rocket by **drag**, **tap-then-tap** (tap a part, tap the rocket) or **keyboard** (Enter on a part moves

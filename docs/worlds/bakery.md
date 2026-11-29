@@ -2,7 +2,7 @@
 
 Maths library (Number Hill, host Bobbo), ages **9–11**: the age-10 stop of the Maths journey between Cookie Kitchen /
 Rumble's Sleepy Trail (7–9) and Balance Scale Island (11–13). Host Bobbo, helper Puff (both Critter Crew). Music:
-`kitchen`. Sticker: **Head Baker's Hat**. Spec roots: `docs/curriculum/maths.md` §3 — Puff's Array Garden (arrays),
+`number-hill-a` (journey theme, D-050). Sticker: **Head Baker's Hat**. Spec roots: `docs/curriculum/maths.md` §3 — Puff's Array Garden (arrays),
 Gloop's Room Builder (area/perimeter) and Bar-Model Bakery (bar models) — merged into one bakery with five inner games,
 so a single world covers the age-10 band instead of three thin ones (improvement on the spec: one setting, one story,
 mixed practice across topics within a round).

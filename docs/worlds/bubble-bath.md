@@ -1,6 +1,6 @@
 # Gloop's Bubble Bath (`bubble-bath`)
 
-Ages 3–4 · Maths library (`math`, "Number Hill"), **first stop of the Maths journey** (journey host Bobbo) · world host **Gloop** (the squishy one), helper **Bobbo** · music `sky` (calm, dusky: it is nearly bedtime).
+Ages 3–4 · Maths library (`math`, "Number Hill"), **first stop of the Maths journey** (journey host Bobbo) · world host **Gloop** (the squishy one), helper **Bobbo** · music `number-hill-a` (journey theme, D-050).
 Code: `src/games/bubble-bath/`. Registry: `src/content/packs/bubble-bath/`.
 
 ## Objective

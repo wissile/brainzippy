@@ -1,6 +1,6 @@
 # Ziggy's Flight Plan (`flight-plan`)
 
-Ages 12–14 · Pilot ground school library (`pilot`, "Sky School"), last stop of the Pilot journey ("Learn to fly with Ziggy"), after Compass Rose Runways (10–12) · host **Ziggy**, helper **Dabble** (Ziggy's science friend, who tests everything twice), passenger **Bobbo** · music `sky`.
+Ages 12–14 · Pilot ground school library (`pilot`, "Sky School"), last stop of the Pilot journey ("Learn to fly with Ziggy"), after Compass Rose Runways (10–12) · host **Ziggy**, helper **Dabble** (Ziggy's science friend, who tests everything twice), passenger **Bobbo** · music `sky-school-b` (journey theme, D-050).
 Code: `src/games/flight-plan/`. Registry: `src/content/packs/flight-plan/`. Spec sources: `docs/curriculum/pilot.md` §2 (skills) and §3 worlds 4 (Lift Lab Wind Tunnel), 6 (Landmark Navigator), 8 (METAR Decoder) and 10 (Go/No-Go Briefing Room), adapted for 12–14.
 
 > **Educational only.** This world is general aviation education. It is **not** flight training or FAA-approved ground training, does not replace a certificated flight or ground instructor (CFI/AGI/IGI), and does not count toward any certificate, rating, logbook entry or knowledge-test endorsement. The model wing, the chart, the weather stations, the METARs and Ziggy's minimums card are **fictional**; the chart is marked "not to scale · not for navigation" and the card "not real legal minimums". The notice is spoken and shown at the start of the world (Ziggy's intro line on every visit; a card on the first story beat), per the band T rule in `pilot.md`.

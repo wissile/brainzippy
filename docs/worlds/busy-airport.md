@@ -1,6 +1,6 @@
 # Ziggy's Busy Airport (`busy-airport`)
 
-Ages 3–5 · Pilot library (`pilot`, "Sky School"), first stop of the Pilot journey ("Learn to fly with Ziggy") · topic `pilot.airport` (new) · host **Ziggy** (unflappable capybara pilot), helper **Hoot** (in the control tower) · music `sky`.
+Ages 3–5 · Pilot library (`pilot`, "Sky School"), first stop of the Pilot journey ("Learn to fly with Ziggy") · topic `pilot.airport` (new) · host **Ziggy** (unflappable capybara pilot), helper **Hoot** (in the control tower) · music `sky-school-a` (journey theme, D-050).
 Code: `src/games/busy-airport/`. Registry: `src/content/packs/busy-airport/`.
 
 > **Educational play only.** Airport jobs for pre-schoolers: sorting, counting, patterns and direction words. Nothing here is flight training. The marshalling signals are a child-sized version of the real ones (see "Accuracy").

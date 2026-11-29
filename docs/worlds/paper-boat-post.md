@@ -1,6 +1,6 @@
 # Paper Boat Post (`paper-boat-post`)
 
-English path, band B · ages 6–8 (L0–L1 also work as an on-ramp for confident 5-year-olds) · host **Sarah**, helper **Zuzu** · music `meadow` · prefix `pb.`
+English path, band B · ages 6–8 (L0–L1 also work as an on-ramp for confident 5-year-olds) · host **Sarah**, helper **Zuzu** · music `word-woods-b` (journey theme, D-050) · prefix `pb.`
 Status: **built (2026-11-23)**, pending independent review (game-design-review, qa-accessibility) and a literacy specialist. What was built and every deviation from this proposal: **§12** below. Path context: `docs/curriculum/ENGLISH_PATH.md` (skill map §2.2, hand-over §4). "Aligned with" CCSS RF/L codes verified on thecorestandards.org on 2026-11-23.
 
 ## 1. What it teaches

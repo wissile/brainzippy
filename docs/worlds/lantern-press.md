@@ -1,6 +1,6 @@
 # The Lantern Press (`lantern-press`)
 
-English path, band D · ages 12–14 · host **Sarah** (editor), helper **Hoot** (fact-checker) · music `island` · prefix `lp.`
+English path, band D · ages 12–14 · host **Sarah** (editor), helper **Hoot** (fact-checker) · music `word-woods-b` (journey theme, D-050) · prefix `lp.`
 Status: **built (2026-11-24)**; independent QA/accessibility and English-content reviews done and fixed the same day (§11); pending a secondary ELA teacher. What was built and every deviation from this proposal: **§11** below. Path context: `docs/curriculum/ENGLISH_PATH.md` (skill map §2.4, hand-over §4). "Aligned with" CCSS L/RI codes verified on thecorestandards.org on 2026-11-23; codes, site wording and the Writing Next claim re-verified against official sources by the content review on 2026-11-24.
 
 ## 1. What it teaches

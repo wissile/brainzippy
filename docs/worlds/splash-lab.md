@@ -1,6 +1,6 @@
 # Dabble's Splash Lab (`splash-lab`)
 
-Ages 3–5 · Science library (`sci`, "Fizz Lab"), **first stop of the Science journey** ("Experiment like a scientist with Dabble") · world host **Dabble**, helper **Gloop** (wobbly, curious about wet and squishy things), cameo **Bobbo** (worried his boats will sink) · music `island` · analytics prefix `sl`.
+Ages 3–5 · Science library (`sci`, "Fizz Lab"), **first stop of the Science journey** ("Experiment like a scientist with Dabble") · world host **Dabble**, helper **Gloop** (wobbly, curious about wet and squishy things), cameo **Bobbo** (worried his boats will sink) · music `fizz-lab-a` (journey theme, D-050) · analytics prefix `sl`.
 Code: `src/games/splash-lab/`. Registry: `src/content/packs/splash-lab/`. Hands off to wonder-fair (pushes and materials at 5–8).
 
 ## Objective

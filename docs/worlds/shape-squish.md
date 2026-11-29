@@ -1,6 +1,6 @@
 # Gloop's Shape Squish (`shape-squish`) — maths, 2D shapes, ages 4–6
 
-**Host:** Gloop · **Helper:** Zuzu (traces sides with her pencil) · **Music:** `meadow` · **Sticker:** Shape Squisher
+**Host:** Gloop · **Helper:** Zuzu (traces sides with her pencil) · **Music:** `number-hill-b` (journey theme, D-050) · **Sticker:** Shape Squisher
 **Skills** (pack `src/content/packs/math-shape-squish`): `math.shape.name` (K.G.A.2), `math.shape.attributes` (1.G.A.1), `math.shape.compose` (K.G.B.6).
 **Objective:** name circles, squares, triangles, rectangles and hexagons in any size or turn; sort shapes by their sides and corners; put small shapes together to make bigger ones, in more than one way.
 

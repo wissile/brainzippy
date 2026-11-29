@@ -20,7 +20,7 @@ both sides, and writes word stories as equations.
 ## Story
 Bobbo's night-market weighing stall: rain has washed the labels off his sealed bags, and nobody may open them.
 Rumble: "A level scale never lies." Between-lines at 2/4/6 solved bags; the outro labels every bag and awards the
-**Balance Keeper** sticker. Music: the existing `island` loop.
+**Balance Keeper** sticker. Music: `number-hill-b` (journey theme, D-050).
 
 ## Interaction (why a scale)
 A real balance beam is the concrete model of "=": the beam is driven by the **true** weights (a damped spring,

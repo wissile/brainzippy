@@ -1,6 +1,6 @@
 # Brix's Budget Bridge (`budget-bridge`)
 
-Ages 8–12 · engineering library (`engr`, "Build Yard"), topic `engr.struct` · host **Brix**, helper **Budge** (keeps the budget) · music `meadow`.
+Ages 8–12 · engineering library (`engr`, "Build Yard"), topic `engr.struct` · host **Brix**, helper **Budge** (keeps the budget) · music `build-yard` (journey theme, D-050).
 Spec: `docs/curriculum/engineering.md` §4. Code: `src/games/budget-bridge/`. Registry: `src/content/packs/library-engr/` (library now `live`).
 
 ## 1. Objective

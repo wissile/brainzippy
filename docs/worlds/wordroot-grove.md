@@ -1,6 +1,6 @@
 # Wordroot Grove (`wordroot-grove`)
 
-English path, band C · ages 9–11 · host **Sarah**, helper **Gloop** · music `meadow` · prefix `wg.`
+English path, band C · ages 9–11 · host **Sarah**, helper **Gloop** · music `word-woods-a` (journey theme, D-050) · prefix `wg.`
 Status: **built (2026-11-24)**, pending independent review (game-design-review, qa-accessibility) and an ELA teacher. What was built and every deviation from this proposal: **§11** below. Path context: `docs/curriculum/ENGLISH_PATH.md` (skill map §2.3, hand-over §4). "Aligned with" CCSS L/RF codes verified on thecorestandards.org on 2026-11-23.
 
 ## 1. What it teaches

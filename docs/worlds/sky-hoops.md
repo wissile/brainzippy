@@ -1,6 +1,6 @@
 # Zephy's Sky Hoops (`sky-hoops`)
 
-Ages 6–9 · Pilot ground school library (`pilot`, "Sky School"), topics `pilot.controls` and `pilot.flight` · host **Zephy**, helper **Bobbo** (Zephy's keen passenger, who reads her manual) · music `sky`.
+Ages 6–9 · Pilot ground school library (`pilot`, "Sky School"), topics `pilot.controls` and `pilot.flight` · host **Zephy**, helper **Bobbo** (Zephy's keen passenger, who reads her manual) · music `sky-school-b` (journey theme, D-050).
 Spec: `docs/curriculum/pilot.md` §4. Code: `src/games/sky-hoops/`. Registry: `src/content/packs/library-pilot/` (library now `live`).
 
 > **Educational only.** This world is general aviation education for children. It is **not** flight training and not FAA-approved ground training. It does not replace a certificated flight or ground instructor (CFI/AGI/IGI) and does not count toward any certificate, rating or logbook entry. The flying is simplified for play (see "Simplifications").
