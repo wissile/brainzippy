@@ -264,6 +264,11 @@ async function noOverflow(page: Page, tag = "") {
   expect(over.w, `${tag} page width`).toBeLessThanOrEqual(vp.width + 1);
   expect(over.h, `${tag} page height`).toBeLessThanOrEqual(vp.height + 1);
   expect(await unreachableControls(page), `${tag} controls on screen and pressable`).toEqual([]);
+  // nothing spills out of its panel (a hidden test fruit or lantern row would change the puzzle)
+  const spill = await page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>(".ff-scene, .ff-code")).flatMap((p) => (p.scrollHeight > p.clientHeight + 2 || p.scrollWidth > p.clientWidth + 2 ? [`${p.className.split(" ").slice(0, 2).join(".")}: ${p.scrollWidth}×${p.scrollHeight} in ${p.clientWidth}×${p.clientHeight}`] : [])),
+  );
+  expect(spill, `${tag} panel content fits`).toEqual([]);
 }
 
 async function playRound(page: Page, ways: Way[], shotPrefix?: string) {
