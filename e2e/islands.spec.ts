@@ -62,9 +62,11 @@ async function skipIfSailing(page: Page) {
   await page.getByTestId("ocean-skip").click({ force: true, timeout: 1_500 }).catch(() => undefined);
 }
 
-test("home is the zoomed-out ocean: / and /map show every island at once, live ones sailable, the rest in fog", async ({ page }, info) => {
+test("home is the zoomed-out ocean: the app's home (/map) shows every island at once, live ones sailable, the rest in fog", async ({ page }, info) => {
   await start(page, PLAYED);
-  await page.goto("/");
+  // a full load of "/" is the prerendered landing page (its own redirect); the app's own "home" redirect is RootRedirect,
+  // which also handles unknown paths
+  await page.goto("/no-such-screen");
   await expect(page).toHaveURL(/\/map$/);
   await expect(page.getByTestId("path-picker")).toBeVisible();
   await expect(page.locator("button.ocean-island")).toHaveCount(12);

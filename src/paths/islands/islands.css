@@ -9,6 +9,9 @@
 
 /* ---------- ocean map (D-049: zoomed out, never scrolls) ---------- */
 .ocean-wrap { position: absolute; inset: 0; overflow: hidden; }
+/* during a trip the zoomed ocean may fill the whole screen (the screen clips it; nothing scrolls); the top bar stays above */
+.ocean.is-moving { z-index: 1; }
+.ocean.is-moving .ocean-wrap { overflow: visible; }
 .ocean-stage { position: relative; transform-origin: 0 0; will-change: transform; }
 .ocean.is-fading .ocean-stage { opacity: 0; transition: opacity 0.2s ease-out; }
 .ocean-island {
