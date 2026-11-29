@@ -277,7 +277,7 @@
 .ff-option.is-test { flex-wrap: wrap; justify-content: flex-start; gap: 2px 8px; min-height: 52px; padding: 4px 8px; }
 .ff-test-n { font-weight: 900; white-space: nowrap; }
 .ff-test-want { font-weight: 800; color: #4a4466; font-size: 0.9rem; }
-.ff-caught { font-weight: 900; color: var(--bad); font-size: 0.9rem; }
+.ff-caught { margin: 0; padding: 4px 10px; border-radius: 10px; background: #fff; color: #9b1c36; border: 3px solid #ff8fb1; font-weight: 800; font-size: 0.9rem; line-height: 1.3; }
 .ff-option.is-fix { padding: 2px; justify-content: stretch; }
 .ff-option.is-fix .ff-rule-card { flex: 1; border: none; font-size: 0.86rem; }
 .ff-options.is-tests, .ff-options.is-fixes { justify-content: safe center; }

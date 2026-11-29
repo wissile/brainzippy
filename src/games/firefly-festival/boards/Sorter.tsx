@@ -266,6 +266,7 @@ export function PatrolBoard({ st, act }: BoardProps) {
     if (celebrate && form === "pfix") setShownFix(ruleOfArt(options.find((o) => o.id === st.lastAnswer)?.art));
   }, [celebrate]); // eslint-disable-line react-hooks/exhaustive-deps
   const caught = celebrate && form === "ptest";
+  const caughtTest = caught && typeof st.lastAnswer === "string" && st.lastAnswer.startsWith("t") ? Number(st.lastAnswer.slice(1)) : null;
   const program = shownFix ?? buggy;
   return (
     <div ref={root} className={`ff-split mode-patrol mode-${form} ${celebrate ? "is-celebrating" : ""}`} data-testid="ff-patrol">
@@ -273,6 +274,11 @@ export function PatrolBoard({ st, act }: BoardProps) {
         <span className="ff-strip-label">Goal card</span>
         <p className="ff-goal" data-ff-idle="">{goalText(goal)}</p>
         <RuleCard r={program} label={shownFix ? "Fixed sorter" : "Toggle's sorter"} />
+        {caughtTest !== null && (
+          <p className="ff-caught">
+            Caught! Test {caughtTest + 1}: the sorter sends the {FRUITS[tests[caughtTest]!].name} → {BIN_SHORT[sortFruit(buggy, tests[caughtTest]!)]}, but it should go → {BIN_SHORT[sortFruit(goal, tests[caughtTest]!)]}.
+          </p>
+        )}
         {form === "pfix" && (
           <ol className="ff-tests is-results" aria-label="Test results">
             {tests.map((f, i) => {
@@ -313,7 +319,6 @@ export function PatrolBoard({ st, act }: BoardProps) {
                   <span className="ff-test-n">Test {t + 1}</span>
                   <FruitTag f={f} compact />
                   <span className="ff-test-want">should go → {BIN_SHORT[expect]}</span>
-                  {caught && st.lastAnswer === o.id && got && <span className="ff-caught">sorter sends it → {BIN_SHORT[got]}</span>}
                 </>
               ) : fix ? (
                 <RuleCard r={fix} label="Fix" />

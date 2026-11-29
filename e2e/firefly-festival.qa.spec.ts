@@ -61,6 +61,9 @@ async function startAt(page: Page, level: number, form: Form, pick: (e: Exercise
   await setState(page, level, { v: 1, gameId: "firefly-festival", progression: { difficulty: level + 1, streak: 0, played: results.map((r) => r.exerciseId), results }, currentId: ex.id, savedAt: Date.now(), level, seed: s });
   await page.goto("/play/firefly-festival");
   await press(page, '[data-testid="start-game"]');
+  // (builder, after review) the item's explanation mounts ~0.5 s after the prompt: wait for it to appear and finish, so a
+  // "first miss" here is never answered during it (that case is tested on purpose in "QA first-miss bubble" below)
+  await page.getByTestId("helper").waitFor({ state: "visible", timeout: 4000 }).catch(() => undefined);
   await ready(page);
   return ex;
 }
