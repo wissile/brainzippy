@@ -12,7 +12,7 @@
 /* during a trip the zoomed ocean may fill the whole screen (the screen clips it; nothing scrolls); the top bar stays above */
 .ocean.is-moving { z-index: 1; }
 .ocean.is-moving .ocean-wrap { overflow: visible; }
-.ocean-stage { position: relative; transform-origin: 0 0; will-change: transform; }
+.ocean-stage { position: relative; transform-origin: 0 0; will-change: transform; transition-property: none; } /* sized by JS: never animate a resize */
 .ocean.is-fading .ocean-stage { opacity: 0; transition: opacity 0.2s ease-out; }
 .ocean-island {
   position: absolute; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; border-radius: 28%;

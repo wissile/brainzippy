@@ -199,6 +199,20 @@ describe("zoomed-out ocean layout (D-049)", () => {
     expect(nearestInDirection(L.slots, first, "up")).toBeNull();
     expect(nearestInDirection(L.slots, first, "right")).not.toBeNull();
     expect(nearestInDirection(L.slots, "nope", "right")).toBeNull();
+    // every island is reachable by arrows from home, at every review viewport (grid-aware moves)
+    for (const [vw, vh] of VIEWPORTS) {
+      const { w, h } = area(vw, vh);
+      const G = oceanLayout(IDS, w, h);
+      const seen = new Set(["home"]), queue = ["home"];
+      while (queue.length) {
+        const at = queue.shift()!;
+        for (const d of ["left", "right", "up", "down"] as const) {
+          const to = nearestInDirection(G.slots, at, d);
+          if (to && !seen.has(to)) { seen.add(to); queue.push(to); }
+        }
+      }
+      expect(seen.size, `${vw}x${vh}`).toBe(12);
+    }
   });
 
   it("the sail: eased points from dock to dock, a short trip (≤ 2.8 s), and a camera that centres the island", () => {

@@ -179,7 +179,8 @@ test("reduced motion: a short cross-fade, no boat ride, no zoom", async ({ page 
   await expect(page.getByTestId("path-view")).toBeVisible({ timeout: 1_500 });
   await press(page, '[data-testid="island-back"]');
   await expect(page.getByTestId("path-picker")).toBeVisible();
-  expect(await page.locator(".ocean-stage").evaluate((el) => el.getAnimations().length)).toBe(0); // no zoom out
+  // no camera zoom-out (the WAAPI animations OceanMap starts); CSS transitions/animations aren't the camera
+  expect(await page.locator(".ocean-stage").evaluate((el) => el.getAnimations().filter((a) => !(a instanceof CSSTransition) && !(a instanceof CSSAnimation)).length)).toBe(0);
 });
 
 test("sail home to Monster Island: today's trail; a round started there returns to it", async ({ page }) => {

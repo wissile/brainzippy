@@ -255,7 +255,7 @@ export function sailPoints(a: Pt, b: Pt, n = 24): Pt[] {
 
 /** Trip length: a first visit gets the longer ride; never more than 2.8 s (the landing adds ~0.3 s). */
 export function sailMs(distance: number, first: boolean): number {
-  return Math.round(first ? Math.max(1800, Math.min(2800, 1400 + distance * 1.4)) : Math.max(1300, Math.min(2000, 1000 + distance)));
+  return Math.round(first ? Math.max(2200, Math.min(2800, 1500 + distance * 1.4)) : Math.max(1500, Math.min(2200, 1100 + distance)));
 }
 
 /** The camera at the end of the zoom: `translate(x, y) scale(k)` (origin top-left) that centres a box (the island and its docked boat). */
@@ -264,12 +264,27 @@ export function cameraOn(art: Box, w: number, h: number, maxScale = 4, fill = 0.
   return { x: w / 2 - (art.x + art.w / 2) * k, y: h / 2 - (art.y + art.h / 2) * k, k };
 }
 
-/** Arrow-key move on the ocean: the nearest island whose centre lies in that direction (within ±60°), else null. */
-export function nearestInDirection(slots: readonly Pick<OceanSlot, "id" | "art">[], from: string, dir: "left" | "right" | "up" | "down"): string | null {
+/**
+ * Arrow-key move on the ocean. Grid-aware so every island is reachable: left/right go to the next island in the same
+ * row, up/down to the nearest island (by x) in the row above/below. Slots without rows (or no grid neighbour) fall back
+ * to the nearest island whose centre lies in that direction (within ±60°). Null at the edge.
+ */
+export function nearestInDirection(slots: readonly (Pick<OceanSlot, "id" | "art"> & { row?: number })[], from: string, dir: "left" | "right" | "up" | "down"): string | null {
   const c = (b: Box) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
   const me = slots.find((s) => s.id === from);
   if (!me) return null;
   const o = c(me.art);
+  if (me.row !== undefined) {
+    if (dir === "left" || dir === "right") {
+      const row = slots.filter((s) => s.row === me.row && s.id !== from).map((s) => ({ id: s.id, dx: c(s.art).x - o.x })).filter((s) => (dir === "left" ? s.dx < 0 : s.dx > 0));
+      if (!row.length) return null;
+      return row.sort((a, b) => Math.abs(a.dx) - Math.abs(b.dx))[0]!.id;
+    }
+    const target = me.row + (dir === "up" ? -1 : 1);
+    const row = slots.filter((s) => s.row === target);
+    if (!row.length) return null;
+    return row.map((s) => ({ id: s.id, dx: Math.abs(c(s.art).x - o.x) })).sort((a, b) => a.dx - b.dx)[0]!.id;
+  }
   const [ux, uy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[dir] as [number, number];
   let best: { id: string; score: number } | null = null;
   for (const s of slots) {
