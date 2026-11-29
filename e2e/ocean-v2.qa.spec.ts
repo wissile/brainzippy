@@ -250,9 +250,7 @@ test("qa returning child: full load of / and the game's back button land on the 
   const errors = collectErrors(page);
   await start(page, PLAYED);
   await page.goto("/");
-  // the prerendered landing page does not redirect; its Play links point onboarded children to /map
-  await expect(page.getByTestId("site-play")).toHaveAttribute("href", "/map");
-  await page.getByTestId("site-play").click();
+  // the landing page sends a child who finished onboarding straight to the ocean (D-051)
   await expect(page).toHaveURL(/\/map$/, { timeout: 15_000 });
   await expect(page.getByTestId("path-picker")).toBeVisible();
   // a game opened by URL: back goes to the ocean
