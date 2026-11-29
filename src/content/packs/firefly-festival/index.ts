@@ -12,9 +12,9 @@ import type { ContentPack } from "../../types";
  * cs.debug.test → cs.cond.if-else, cs.var.counter → cs.loop.repeat. Every one of them is taught in THIS world
  * (cs.loop.debug by the Firefly Dance "fix" items), so the daily planner never keeps the world shut for a child who
  * starts here at 10–12 (unit-tested: a new 9–11 and 12–14 child's plan opens it; the path starts here at 11 and 12).
- * Shared ids: Arcade Workshop (12–14) may also declare `cs.var` / `cs.cond` topics or list cs.var.counter and
- * cs.cond.if-else; Toybox Robots (3–5) may declare cs.seq.* only. Keep one declaration (the lowest-age pack) at
- * integration (JOURNEYS_PLAN §9.6).
+ * Shared ids: this pack is the single declaration of the `cs.cond`, `cs.data` and `cs.var` topics and of
+ * cs.var.counter / cs.cond.if-else (Arcade Workshop, 12–14, declares only cs.game, cs.ai and cs.text). Arcade
+ * Workshop's planned prerequisites (cs.var.counter, cs.cond.if-else → cs.game.events) can point here at integration.
  * Metadata only — game code and data load lazily.
  */
 const pack: ContentPack = {

@@ -19,17 +19,30 @@ import {
 type Ex = Pick<Exercise, "params" | "answer">;
 
 const isElifRules = (ex: Pick<Exercise, "params">) => formOf(ex) === "rules" && (ex.params?.elif ?? 0) === 1;
-/** A sorter item whose rule (or condition palette) uses "… g or more": the edge case gets its own explanation once. */
+/**
+ * A sorter or Bug Patrol item that uses "… g or more" (in its rule, buggy rule or condition palette). Its form's
+ * explanation then also explains the edge (exactly 100 g counts as "100 g or more", not as "more than 100 g").
+ */
 export function usesOrMore(ex: Pick<Exercise, "params">): boolean {
   const f = formOf(ex);
-  if (f !== "route" && f !== "elif" && f !== "rules") return false;
-  const r = ruleOf(ex);
-  const conds = [r.c1, ...(r.c2 ? [r.c2] : []), ...(f === "rules" ? paletteOf(ex) : [])];
-  return conds.some((c) => c.k === "wt" && c.op === "ge");
+  const ge = (c: { k: string; op?: string }) => c.k === "wt" && c.op === "ge";
+  const conds = (r: ReturnType<typeof ruleOf>) => [r.c1, ...(r.c2 ? [r.c2] : [])];
+  if (f === "route" || f === "elif") return conds(ruleOf(ex)).some(ge);
+  if (f === "rules") return [...conds(ruleOf(ex)), ...paletteOf(ex)].some(ge);
+  if (f === "ptest" || f === "pfix") return [...conds(ruleOf(ex, "g")), ...conds(ruleOf(ex, "x"))].some(ge);
+  return false;
 }
-/** GameRunner `helper.explainKey`: one explanation per form; else-if rules and the "or more" edge are their own ideas. */
-export const explainKey = (ex: Pick<Exercise, "params">): string => (isElifRules(ex) ? "rules-elif" : usesOrMore(ex) ? "or-more" : formOf(ex));
-export const explainFor = (ex: Pick<Exercise, "params">): string => (isElifRules(ex) ? "ff.help.rules.elif" : usesOrMore(ex) ? "ff.help.ormore" : `ff.help.${formOf(ex)}`);
+/**
+ * GameRunner `helper.explainKey`, always by FORM: Fenn explains each form the first time it appears in a round with
+ * that form's own line (else-if rules are their own idea). The "or more" edge is a variant of the form's key, so the
+ * first item of a form that uses the edge gets the form's line WITH the edge in it, and never loses the form's line.
+ */
+export const explainKey = (ex: Pick<Exercise, "params">): string => `${isElifRules(ex) ? "rules-elif" : formOf(ex)}${usesOrMore(ex) ? ":or-more" : ""}`;
+const EDGE_LINES: readonly Form[] = ["route", "elif", "rules", "ptest", "pfix"];
+export function explainFor(ex: Pick<Exercise, "params">): string {
+  const base = isElifRules(ex) ? "ff.help.rules.elif" : `ff.help.${formOf(ex)}`;
+  return usesOrMore(ex) && EDGE_LINES.includes(formOf(ex)) ? `${base}.ormore` : base;
+}
 
 /** The misconception a wrong answer shows (hint key suffix). Always returns a key that has a line for the form. */
 export function diagnose(ex: Ex, value: AnswerValue | null): string {
@@ -101,9 +114,11 @@ export function diagnose(ex: Ex, value: AnswerValue | null): string {
       const ok: Record<string, readonly string[]> = {
         tally: ["start", "step", "plus1", "minus1"],
         reset: ["noreset", "mixed", "atk"],
-        formula: ["formula"],
+        formula: ["formula", "start"],
       };
-      return ok[f]!.includes(miss) ? miss : "trace";
+      const key = ok[f]!.includes(miss) ? miss : "trace";
+      // lanterns questions have their own lines (counting every opening as a lantern, or never adding one)
+      return f === "reset" && counterSpecOf(ex).ask === "lanterns" && (key === "noreset" || key === "atk") ? `lanterns.${key}` : key;
     }
   }
 }
@@ -127,8 +142,8 @@ export const HINT_KEYS: Record<Form, readonly string[]> = {
   rle: ["inverted", "mirrored", "full", "cells"],
   encode: ["noZero", "extraZero", "count", "swapped"],
   tally: ["start", "step", "plus1", "minus1", "trace"],
-  reset: ["noreset", "mixed", "atk", "trace"],
-  formula: ["formula", "trace"],
+  reset: ["noreset", "mixed", "atk", "lanterns.noreset", "lanterns.atk", "trace"],
+  formula: ["formula", "start", "trace"],
 };
 
 /**
@@ -138,6 +153,8 @@ export const HINT_KEYS: Record<Form, readonly string[]> = {
 const SHARED: Record<string, string> = {
   "build.extra": "ff.hint.count.extra", "build.short": "ff.hint.count.short", "build.beats": "ff.hint.count.beats", "build.count": "ff.hint.count.count",
   "fix.extra": "ff.hint.count.extra", "fix.short": "ff.hint.count.short", "fix.beats": "ff.hint.count.beats", "fix.count": "ff.hint.count.count",
+  // the "None: it works" pick (the line was reworded to match the screen; new key so its clip is re-rendered)
+  "ptest.none": "ff.hint.ptest.nobug",
   "fix.empty": "ff.hint.build.empty", "fix.order": "ff.hint.build.order", "fix.body": "ff.hint.build.body", "fix.both": "ff.hint.build.both",
 };
 export const hintLine = (form: Form, key: string): string => SHARED[`${form}.${key}`] ?? `ff.hint.${form}.${key}`;
@@ -145,9 +162,10 @@ export const hintFor = (s: Pick<ExerciseState, "exercise" | "lastAnswer">): stri
 export { BUILDS };
 
 /** Process praise, only for what the child did; after a miss the praise is about using the hint and running it again. */
-export function praiseFor(ex: Pick<Exercise, "params">, st?: Pick<ExerciseState, "attempts">): string[] {
-  if (st && st.attempts > 1) return ["ff.praise.again"];
+export function praiseFor(ex: Pick<Exercise, "params">, st?: Pick<ExerciseState, "attempts"> & Partial<Pick<ExerciseState, "hintStage">>): string[] {
   const f = formOf(ex);
+  if (st && (st.hintStage ?? 0) >= 2) return ["ff.praise.model"];
+  if (st && st.attempts > 1) return [BUILDS.includes(f) ? "ff.praise.again" : "ff.praise.checked"];
   switch (f) {
     case "count":
       return ["ff.praise.count"];

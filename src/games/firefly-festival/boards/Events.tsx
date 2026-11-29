@@ -188,6 +188,8 @@ export function WireBoard({ st, act, alongIndex, busy }: BoardProps) {
   const [hats, setHats] = useState<Record<string, Hat | null>>(() => Object.fromEntries(flies.map((f) => [f, null])));
   const [held, setHeld] = useState<Hat | null>(null);
   const [marks, setMarks] = useState<Record<string, boolean> | null>(null);
+  // every firefly that lit during the last run stays lit afterwards (also with reduced motion), until the hats change
+  const [ranLit, setRanLit] = useState<Fly[] | null>(null);
   const run = useRun(reducedMotion);
   const model = locked ? readWire(st.model, flies) : null;
   const shownScripts: Script[] = model
@@ -203,6 +205,7 @@ export function WireBoard({ st, act, alongIndex, busy }: BoardProps) {
     if (!editable) return;
     busy?.();
     setMarks(null);
+    setRanLit(null);
     setHats((x) => ({ ...x, [fly]: h }));
     setHeld(null);
     audio.play(h ? "drop" : "pickup", { gain: 0.5 });
@@ -216,10 +219,11 @@ export function WireBoard({ st, act, alongIndex, busy }: BoardProps) {
     busy?.();
     const scripts = model ?? shownScripts;
     setMarks(null);
+    setRanLit([...new Set(runShow(scripts, events).flat())]);
     run.start(events.length, 800, () => act({ type: "SUBMIT", value: wireValue(scripts, events) }), () => audio.play("count", { gain: 0.45 }));
   };
   const showing: Script[] = model ?? shownScripts;
-  const litNow: Fly[] = run.running && run.step >= 0 ? react(showing, events[run.step]!) : celebrate ? [] : [];
+  const litNow: Fly[] = run.running && run.step >= 0 ? react(showing, events[run.step]!) : (ranLit ?? []);
   const anyHat = showing.some((s) => s.hat !== null);
   return (
     <div ref={root} className={`ff-split mode-wire ${celebrate ? "is-celebrating" : ""}`} data-testid="ff-wire">
@@ -229,8 +233,9 @@ export function WireBoard({ st, act, alongIndex, busy }: BoardProps) {
           {events.map((e, i) => {
             const who = react(solution, e);
             const bad = marks?.[`s${i}`] === false;
+            const ok = (marks && !bad) || celebrate;
             return (
-              <li key={i} className={`ff-cue ${run.running && run.step === i ? "is-now" : ""} ${bad ? "is-bad" : ""} ${marks && !bad ? "is-ok" : ""}`}>
+              <li key={i} className={`ff-cue ${run.running && run.step === i ? "is-now" : ""} ${bad ? "is-bad" : ""} ${ok ? "is-ok" : ""}`}>
                 <EventBanner ev={e} n={i + 1} />
                 <span className="ff-cue-who">
                   <span aria-hidden="true">→</span>
@@ -238,7 +243,8 @@ export function WireBoard({ st, act, alongIndex, busy }: BoardProps) {
                   <span className="sr-only">{who.map((f) => FLY_NAME[f]).join(" and ")}</span>
                   <span className="ff-cue-word">lights up</span>
                 </span>
-                <span className="sr-only">{bad ? " (this cue went wrong)" : marks ? " (this cue worked)" : ""}</span>
+                <span className="sr-only">{bad ? " (this cue went wrong)" : ok ? " (this cue worked)" : ""}</span>
+                {ok && <span className="ff-cue-mark" aria-hidden="true">✓</span>}
               </li>
             );
           })}
@@ -260,7 +266,7 @@ export function WireBoard({ st, act, alongIndex, busy }: BoardProps) {
                 data-ff-drop={`fly:${s.fly}`}
                   aria-disabled={!editable || (!held && !s.hat)}
                 tabIndex={editable && (held || s.hat) ? 0 : -1}
-                aria-label={`${FLY_NAME[s.fly]}'s hat: ${s.hat ? HAT_TEXT[s.hat] : "none"}. ${held ? `Press to give it ${HAT_TEXT[held]}` : s.hat ? "Press to take the hat off" : ""}`}
+                aria-label={`${FLY_NAME[s.fly]}'s hat: ${s.hat ? HAT_TEXT[s.hat] : "none"}.${held ? ` Press to give it ${HAT_TEXT[held]}` : s.hat ? " Press to take the hat off" : ""}`}
                 onClick={(e) => !ignoreClick(e) && (held ? put(s.fly, held, e.detail === 0 || isKeyboard()) : s.hat && put(s.fly, null))}
               >
                 <HatIcon hat={s.hat} size={26} />

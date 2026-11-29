@@ -23,6 +23,8 @@ export function CounterBoard({ st, act, alongIndex, busy }: BoardProps) {
   const [typed, setTyped] = useState("");
   const [dir, setDir] = useState<"too-high" | "too-low" | null>(null);
   const modelValue = locked && typeof st.model === "number" ? st.model : null;
+  // the worked model's value is the right answer: never show it with the last miss's "too high / too low"
+  const shownDir = modelValue !== null ? null : dir;
   const value = modelValue !== null ? String(modelValue) : typed;
   const editable = canAct && !locked;
   useAfterMiss(st, () => setDir(st.check?.reason === "too-high" ? "too-high" : st.check?.reason === "too-low" ? "too-low" : null));
@@ -53,9 +55,12 @@ export function CounterBoard({ st, act, alongIndex, busy }: BoardProps) {
   const history = runCounter(prog, spec.opens);
   const steps = Math.min(7, spec.opens + 1);
   const rows = locked ? (st.phase === "feedback" ? traceRowsShown(spec.opens, alongIndex, steps) : spec.opens + 1) : 0;
-  // long traces: the table shows the start, the last openings and an ellipsis (it never grows past the board)
+  // long traces: the table shows the start, an ellipsis and the last openings, so it never grows past the board. Roomy
+  // scenes keep the first 2 + last 3 rows (of > 6); short ones (CSS: .ff-hide-t) the start + last 2 rows (of > 3).
   const shownRows = history.slice(0, rows).map((h, i) => ({ h, i }));
-  const tableRows = shownRows.length > 6 ? [...shownRows.slice(0, 2), null, ...shownRows.slice(-3)] : shownRows;
+  const n = shownRows.length;
+  const hideN = (i: number) => n > 6 && i >= 2 && i < n - 3;
+  const hideT = (i: number) => n > 3 && i >= 1 && i < n - 2;
   return (
     <div ref={root} className={`ff-split mode-counter ${celebrate ? "is-celebrating" : ""}`} data-testid="ff-counter">
       <div className="ff-scene ff-counter-scene">
@@ -69,11 +74,13 @@ export function CounterBoard({ st, act, alongIndex, busy }: BoardProps) {
           <table className="ff-trace" aria-label="Trace table">
             <thead><tr><th scope="col">after</th>{vars.map((v) => <th key={v} scope="col">{v}</th>)}</tr></thead>
             <tbody>
-              {tableRows.map((r, j) =>
-                r === null ? <tr key={`gap${j}`}><td colSpan={vars.length + 1}>…</td></tr> : (
-                  <tr key={r.i} className={r.i === spec.opens ? "is-last" : ""}><th scope="row">{r.i === 0 ? "start" : `open ${r.i}`}</th>{vars.map((v) => <td key={v}>{r.h[v] ?? 0}</td>)}</tr>
-                ),
-              )}
+              {shownRows.map((r) => [
+                <tr key={r.i} className={`${r.i === spec.opens ? "is-last" : ""} ${hideN(r.i) ? "ff-hide-n" : ""} ${hideT(r.i) ? "ff-hide-t" : ""}`}>
+                  <th scope="row">{r.i === 0 ? "start" : `open ${r.i}`}</th>{vars.map((v) => <td key={v}>{r.h[v] ?? 0}</td>)}
+                </tr>,
+                r.i === 0 && n > 3 ? <tr key="gapT" className="ff-gap-t"><td colSpan={vars.length + 1}>…</td></tr> : null,
+                r.i === 1 && n > 6 ? <tr key="gapN" className="ff-gap-n"><td colSpan={vars.length + 1}>…</td></tr> : null,
+              ])}
             </tbody>
           </table>
         ) : (
@@ -85,10 +92,10 @@ export function CounterBoard({ st, act, alongIndex, busy }: BoardProps) {
         )}
       </div>
       <div className="ff-code ff-keypad-side">
-        <div className={`ff-display ${dir ? `is-${dir}` : ""} ${modelValue !== null ? "is-model-value" : ""}`} data-testid="display" aria-live="polite" aria-label={`${spec.ask} = ${value || "nothing typed yet"}${dir ? (dir === "too-high" ? ", too high" : ", too low") : ""}`}>
+        <div className={`ff-display ${shownDir ? `is-${shownDir}` : ""} ${modelValue !== null ? "is-model-value" : ""}`} data-testid="display" aria-live="polite" aria-label={`${spec.ask} = ${value || "nothing typed yet"}${shownDir ? (shownDir === "too-high" ? ", too high" : ", too low") : ""}`}>
           <span className="ff-display-var">{spec.ask} =</span>
           <span className="ff-display-val">{value || "?"}</span>
-          {dir && <span className="ff-display-dir">{dir === "too-high" ? "too high" : "too low"}</span>}
+          {shownDir && <span className="ff-display-dir">{shownDir === "too-high" ? "too high" : "too low"}</span>}
         </div>
         <div className="ff-keypad" role="group" aria-label="Number keys">
           {KEYS.map((k) => (

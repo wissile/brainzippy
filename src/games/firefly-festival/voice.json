@@ -230,28 +230,48 @@
    "text": "An if rule checks its condition once. True: the if crate. False: the else crate. Never both.",
    "speaker": "fenn"
   },
+  "ff.help.route.ormore": {
+   "text": "An if rule checks its condition once: true, the if crate; false, the else crate. Careful: 100 g or more includes exactly 100 g.",
+   "speaker": "fenn"
+  },
   "ff.help.elif": {
    "text": "Check the rules from the top. The first one that's true decides, and the rest are skipped.",
+   "speaker": "fenn"
+  },
+  "ff.help.elif.ormore": {
+   "text": "Check the rules from the top; the first true one decides. Careful: 100 g or more includes exactly 100 g, more than 100 g doesn't.",
    "speaker": "fenn"
   },
   "ff.help.rules": {
    "text": "Choose the condition that splits the fruit like the goal card. Then pick a crate for true and one for false.",
    "speaker": "fenn"
   },
+  "ff.help.rules.ormore": {
+   "text": "Choose the condition that splits the fruit like the goal card, then a crate for true and false. 100 g or more includes 100 g.",
+   "speaker": "fenn"
+  },
   "ff.help.rules.elif": {
    "text": "The first true rule wins, so put the rules in the order the goal card needs. Else catches the rest.",
    "speaker": "fenn"
   },
-  "ff.help.ormore": {
-   "text": "Careful at the edge: 100 g or more includes exactly 100 g, but more than 100 g doesn't. Check each tag.",
+  "ff.help.rules.elif.ormore": {
+   "text": "The first true rule wins, so order the rules like the goal card. And 100 g or more includes exactly 100 g.",
    "speaker": "fenn"
   },
   "ff.help.ptest": {
    "text": "A test catches a bug only if the program gets it wrong. Run each test through Toggle's rule and compare with the goal card.",
    "speaker": "fenn"
   },
+  "ff.help.ptest.ormore": {
+   "text": "A test catches a bug only if the program gets it wrong. Watch the edge: 100 g or more includes exactly 100 g.",
+   "speaker": "fenn"
+  },
   "ff.help.pfix": {
    "text": "A good fix makes the failing test pass and keeps every other test passing. Check all four.",
+   "speaker": "fenn"
+  },
+  "ff.help.pfix.ormore": {
+   "text": "A good fix passes every test and sorts every fruit like the goal card. Remember: 100 g or more includes 100 g.",
    "speaker": "fenn"
   },
   "ff.help.decode": {
@@ -434,8 +454,8 @@
    "text": "Look at a test that went wrong. Which condition splits the fruit like the goal card?",
    "speaker": "fenn"
   },
-  "ff.hint.ptest.none": {
-   "text": "Passing three tests doesn't prove it works. Run each test through Toggle's rule.",
+  "ff.hint.ptest.nobug": {
+   "text": "One of these tests goes to the wrong crate. Run each one through Toggle's rule and compare with should go.",
    "speaker": "fenn"
   },
   "ff.hint.ptest.passing": {
@@ -530,12 +550,24 @@
    "text": "Visitors doesn't stop there. The if block sets it back to 0, and the counting goes on.",
    "speaker": "fenn"
   },
+  "ff.hint.reset.lanterns.atk": {
+   "text": "A lantern is added only when visitors reaches the if block's number. Count those moments.",
+   "speaker": "fenn"
+  },
+  "ff.hint.reset.lanterns.noreset": {
+   "text": "The if block does run: each time visitors reaches its number, lanterns goes up by 1.",
+   "speaker": "fenn"
+  },
   "ff.hint.reset.trace": {
    "text": "Trace one opening at a time and write down both variables.",
    "speaker": "fenn"
   },
   "ff.hint.formula.formula": {
    "text": "Total was set once, at the start. It keeps that number. It doesn't follow visitors.",
+   "speaker": "fenn"
+  },
+  "ff.hint.formula.start": {
+   "text": "Don't forget the start value from the set block.",
    "speaker": "fenn"
   },
   "ff.hint.formula.trace": {
@@ -600,6 +632,14 @@
   },
   "ff.praise.again": {
    "text": "You used the hint and ran it again. That's debugging!",
+   "speaker": "toggle"
+  },
+  "ff.praise.checked": {
+   "text": "You used the hint and checked it again.",
+   "speaker": "toggle"
+  },
+  "ff.praise.model": {
+   "text": "You followed the worked example step by step.",
    "speaker": "toggle"
   },
   "ff.retry": {

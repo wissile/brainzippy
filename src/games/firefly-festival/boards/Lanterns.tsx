@@ -52,7 +52,7 @@ export function DecodeBoard({ st, act, alongIndex, busy }: BoardProps) {
     setOk(keep);
     setPicked(keep);
   });
-  useMissFocus(st, root, '[data-testid="done"]:not([aria-disabled="true"])');
+  useMissFocus(st, root, '[data-testid="done"]:not([aria-disabled="true"])', '[data-testid="choice"]:not([aria-disabled="true"])');
   const codes = grid.map((row) => (form === "rle" ? codeText(rleRow(row)) : row));
   const codeW = form === "rle" ? 70 : n === 5 ? 72 : 64;
   // the scene's box includes its 4 px border and 3 px padding on each side (.ff-lantern-scene)
@@ -84,7 +84,7 @@ export function DecodeBoard({ st, act, alongIndex, busy }: BoardProps) {
                     aria-pressed={on}
                     aria-disabled={!canAct || locked || out}
                     tabIndex={canAct && !locked && !out ? 0 : -1}
-                    aria-label={`Row ${r + 1} (code ${codes[r]}), square ${c + 1}: ${on ? "lit" : "dark"}${ok.includes(id) ? ", checked: right" : ""}${out ? ", greyed out" : ""}`}
+                    aria-label={`Row ${r + 1} (code ${form === "rle" ? codes[r] : codes[r]!.split("").join(" ")}), square ${c + 1}: ${on ? "lit" : "dark"}${ok.includes(id) ? ", checked: right" : ""}${out ? ", greyed out" : ""}`}
                     onClick={() => toggle(id)}
                   >
                     <LanternCell lit={on} />

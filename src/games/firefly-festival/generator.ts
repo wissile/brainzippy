@@ -328,6 +328,8 @@ export function listenExercise(level: number, rng: Rng, index: number): Gen {
   let ev: Ev = "drum";
   // half the items: the TOP script does not run (tests "screen order"); some levels let two scripts share a hat
   const topSilent = index % 2 === 0 || rng.chance(0.5);
+  // levels with shared hats: odd slots always give two fireflies the hat of what happens (both scripts run)
+  const wantShared = p.share && index % 2 === 1;
   for (let guard = 0; guard < 200; guard++) {
     const pool: Hat[] = ["start", "drum", "moon", "tap"];
     const hats = flies.map(() => rng.pick(pool));
@@ -337,6 +339,7 @@ export function listenExercise(level: number, rng: Rng, index: number): Gen {
     ev = rng.pick(evs);
     const lit = react(scripts, ev);
     if (lit.length === 0 || lit.length === flies.length) continue;
+    if (wantShared && lit.length !== 2 && guard < 190) continue;
     if (topSilent && lit.includes("a")) continue;
     break;
   }
@@ -521,7 +524,7 @@ export function rulesExercise(level: number, rng: Rng, index: number): Gen {
       answer: rulesAnswer(goal, tests, palette, bins),
       params,
       prompt: { line: elif ? "ff.prompt.rules.elif" : "ff.prompt.rules", text: elif ? "Build an if, else-if, else rule for the goal card. Then press Run." : "Build an if, else rule for the goal card. Then press Run." },
-      a11yDescription: `Fruit Sorter. Goal card: ${goalText(goal)}. Test fruit: ${tests.map(fruitText).join("; ")}. Conditions to choose from: ${palette.map(condText).join("; ")}. Fill the rule's slots, then press Run.`,
+      a11yDescription: `Fruit Sorter. Goal card: ${goalText(goal)} Test fruit: ${tests.map(fruitText).join("; ")}. Conditions to choose from: ${palette.map(condText).join("; ")}. Fill the rule's slots, then press Run.`,
     };
   }
 }
@@ -588,7 +591,9 @@ export function patrolExercise(form: "ptest" | "pfix", level: number, rng: Rng, 
     } else {
       const pool = rng.shuffle(edits(buggy, COND_LIST));
       const pickV = (v: "fixed" | "breaks" | "still") => pool.find((r) => fixVerdict(r, goal, tests, buggy) === v);
-      const fixed = pickV("fixed");
+      // the true fix: sorts EVERY fruit like the goal card (the goal condition, or the rule-order swap), never a
+      // lucky edit that only happens to pass these four tests
+      const fixed = pool.find((r) => FRUIT_IDS.every((f) => sortFruit(r, f) === sortFruit(goal, f)));
       const breaks = pickV("breaks");
       const still = pickV("still");
       if ((!fixed || !breaks || !still) && guard < 600) continue;
@@ -607,7 +612,7 @@ export function patrolExercise(form: "ptest" | "pfix", level: number, rng: Rng, 
       answer: { kind: "choice", correct, options },
       params,
       prompt: form === "ptest" ? { line: "ff.prompt.ptest", text: "Bug Patrol! Which test will catch the bug?" } : { line: "ff.prompt.pfix", vars: { t: String(bad[0]! + 1) }, text: `Bug Patrol! Test ${bad[0]! + 1} fails. Which fix makes every test pass?` },
-      a11yDescription: `Bug Patrol. Goal card: ${goalText(goal)}. Toggle's sorter: ${ruleText(buggy)}. Tests: ${tests.map((f, i) => `test ${i + 1}, ${fruitText(f)}, should go to the ${BIN_WORD[expect[i]!]}`).join("; ")}.${form === "pfix" ? ` Test ${bad[0]! + 1} fails. Three fixes: ${options.map((o) => o.text).join("; ")}.` : " Choose the test that shows the bug, or None."}`,
+      a11yDescription: `Bug Patrol. Goal card: ${goalText(goal)} Toggle's sorter: ${ruleText(buggy)}. Tests: ${tests.map((f, i) => `test ${i + 1}, ${fruitText(f)}, should go to the ${BIN_WORD[expect[i]!]}`).join("; ")}.${form === "pfix" ? ` Test ${bad[0]! + 1} fails. Three fixes: ${options.map((o) => o.text).join("; ")}.` : " Choose the test that shows the bug, or None."}`,
     };
   }
 }
@@ -630,7 +635,7 @@ export function decodeExercise(form: "decode" | "rle", level: number, rng: Rng, 
     answer: { kind: "set", correct: litCells(grid), options },
     params: { mode: mode(form), lv: level, size, shape },
     prompt: form === "rle" ? { line: "ff.prompt.rle", text: "Light the lantern from its run-length code. Then press Check." } : { line: "ff.prompt.decode", text: "Light the lantern from its code: 1 means lit. Then press Check." },
-    a11yDescription: `Pixel Lanterns. A ${size} by ${size} lantern. ${form === "rle" ? "Run-length codes, dark run first" : "Codes, 1 means lit and 0 means dark"}: ${codes.map((c, r) => `row ${r + 1}: ${c}`).join("; ")}. Light the squares, then press Check.`,
+    a11yDescription: `Pixel Lanterns. A ${size} by ${size} lantern. ${form === "rle" ? "Run-length codes, dark run first" : "Codes, 1 means lit and 0 means dark"}: ${codes.map((c, r) => `row ${r + 1}: ${form === "rle" ? c : c.split("").join(" ")}`).join("; ")}. Light the squares, then press Check.`,
   };
 }
 

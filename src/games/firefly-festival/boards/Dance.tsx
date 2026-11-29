@@ -108,7 +108,7 @@ export function DanceBoard({ st, act, alongIndex, busy }: BoardProps) {
     <div ref={root} className={`ff-split mode-dance ${celebrate ? "is-celebrating" : ""}`} data-testid="ff-dance">
       <div className="ff-scene ff-dance-scene">
         <div className="ff-bigfly"><Firefly glow={glowOf(played?.[now])} lit={lit || (celebrate && !run.running)} /></div>
-        <div className="ff-strips">
+        <div className="ff-strips is-labelled">
           <span className="ff-strip-label">Cue card</span>
           <PatternStrip beats={target} label={`Cue card: ${beatsLabel(target)}`} testId="cue" />
           <span className="ff-strip-label">Your firefly</span>
@@ -188,7 +188,7 @@ export function DanceBoard({ st, act, alongIndex, busy }: BoardProps) {
         <ActionButton kind="run" enabled={canAct && !run.running && (filled || !!model)} glow={!!model && canAct} right={celebrate} onPress={doRun} />
       </div>
       <p className="sr-only">{ex.a11yDescription}</p>
-      <p className="sr-only" aria-live="polite">{`${runText}${marks ? ` ${marks.filter((m) => !m).length} beats differ from the cue card.` : ""}`}</p>
+      <p className="sr-only" aria-live="polite">{run.running ? "" : `${played ? runText : ""}${marks ? ` ${marks.filter((m) => !m).length} beats differ from the cue card.` : ""}`}</p>
       <Ghost drag={drag}>{drag && <span className={`ff-block-btn beat-${drag.id}`}><BeatDot b={drag.id as Beat} size={22} /><span>{BEAT_SHORT[drag.id as Beat]}</span></span>}</Ghost>
     </div>
   );

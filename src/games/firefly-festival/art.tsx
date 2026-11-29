@@ -123,18 +123,26 @@ export function Firefly({ glow, lit, size = "100%", label }: { glow: string; lit
   );
 }
 
-/** One beat of a pattern strip: a glowing dot (yellow / green) or a dark ring. */
+/**
+ * One beat of a pattern strip. Never colour alone (WCAG 1.4.1): yellow is a STAR, green a DIAMOND, dark a RING; an empty
+ * beat is a dashed ring.
+ */
 export function BeatDot({ b, size = 22 }: { b: Beat | null; size?: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="ff-beat">
       {b === null ? (
         <circle cx="12" cy="12" r="8" fill="none" stroke="#9aa0d0" strokeWidth="2.5" strokeDasharray="3 3" />
       ) : b === "D" ? (
-        <circle cx="12" cy="12" r="8.5" fill={FF.dark} stroke="#c9ccef" strokeWidth="2.5" />
+        <circle cx="12" cy="12" r="8" fill={FF.dark} stroke="#c9ccef" strokeWidth="2.5" />
+      ) : b === "Y" ? (
+        <>
+          <circle cx="12" cy="12" r="11.5" fill={BEAT_FILL.Y} opacity="0.3" />
+          <path d="M12 1.8 L14.9 8.6 L22.2 9.2 L16.6 14 L18.3 21.2 L12 17.4 L5.7 21.2 L7.4 14 L1.8 9.2 L9.1 8.6 Z" fill={BEAT_FILL.Y} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+        </>
       ) : (
         <>
-          <circle cx="12" cy="12" r="11" fill={BEAT_FILL[b]} opacity="0.35" />
-          <circle cx="12" cy="12" r="8" fill={BEAT_FILL[b]} stroke={INK} strokeWidth="2.5" />
+          <circle cx="12" cy="12" r="11.5" fill={BEAT_FILL.G} opacity="0.3" />
+          <path d="M12 2 L21.5 12 L12 22 L2.5 12 Z" fill={BEAT_FILL.G} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
         </>
       )}
     </svg>

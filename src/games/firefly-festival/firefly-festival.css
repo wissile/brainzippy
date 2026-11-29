@@ -76,7 +76,7 @@
 .ff-actions { display: flex; justify-content: flex-end; gap: 8px; flex: none; }
 .ff-actions.is-stage { align-self: end; }
 .ff-legend { margin: 0; font-size: 0.9rem; line-height: 1.25; color: #4a4466; font-weight: 600; }
-.ff-solved { margin: 0; font-weight: 800; color: var(--ok); }
+.ff-solved { margin: 0; font-weight: 800; color: #1f6b3e; }
 
 /* the main button */
 .ff-action {
@@ -101,6 +101,9 @@
 
 /* ---------- pattern strips and blocks ---------- */
 .ff-strips { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; width: 100%; max-width: 560px; }
+/* cue card / your firefly: label beside its row, so the labels stay on screen in short scenes */
+.ff-strips.is-labelled { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 5px 8px; }
+.ff-strips.is-labelled .ff-strip-label { display: inline; align-self: center; text-transform: none; letter-spacing: 0; font-size: 0.9rem; color: #e3e5fa; }
 .ff-strip { display: flex; flex-wrap: wrap; gap: 3px; padding: 4px 6px; min-height: 34px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255, 255, 255, 0.25); align-items: center; }
 .ff-strip-beat { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; }
 .ff-strip-beat.is-bad { box-shadow: 0 0 0 3px #ff8fb1; background: rgba(255, 143, 177, 0.25); }
@@ -193,6 +196,7 @@
 .ff-cue.is-now { background: rgba(255, 212, 59, 0.2); }
 .ff-cue.is-bad { box-shadow: inset 0 0 0 3px #ff8fb1; }
 .ff-cue.is-ok { box-shadow: inset 0 0 0 3px #8be07a; }
+.ff-cue-mark { flex: none; font-weight: 900; color: #8be07a; font-size: 1.1rem; }
 .ff-cue-who { display: inline-flex; align-items: center; gap: 5px; flex: none; font-weight: 800; color: #fff; white-space: nowrap; }
 .ff-seq-fly.is-small { width: 28px; height: 28px; font-size: 0.9rem; color: var(--ink); }
 .ff-hat-slot {
@@ -211,7 +215,7 @@
 .ff-hat-short { display: none; }
 @container fff (max-height: 330px) {
   .ff-palette.is-hats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-  .ff-hat-btn { padding: 2px 4px; gap: 3px; font-size: 0.8rem; }
+  .ff-hat-btn { padding: 2px 4px; gap: 3px; font-size: 0.82rem; }
   .ff-hat-btn .ff-hat-long { display: none; }
   .ff-hat-btn .ff-hat-short { display: inline; }
   .mode-wire .ff-fly-rows { gap: 4px; }
@@ -224,16 +228,17 @@
 /* ---------- sorter ---------- */
 .ff-sorter-scene { justify-content: safe center; align-items: stretch; }
 .ff-rule-card { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border-radius: 12px; background: #fff; color: var(--ink); border: 3px solid var(--ink); font-family: var(--mono); font-size: 0.92rem; font-weight: 700; }
-.ff-rule-card::before { content: attr(data-label); font: 800 0.8rem/1.2 var(--font-body); text-transform: uppercase; letter-spacing: 0.04em; color: #6c6788; }
+.ff-rule-card::before { content: attr(data-label); font: 800 0.82rem/1.2 var(--font-body); text-transform: uppercase; letter-spacing: 0.04em; color: #6c6788; }
 .ff-line.is-ran { background: #fff1b0; border-radius: 6px; box-shadow: 0 0 0 2px #e0a800; }
 .ff-arrow { color: #6a3fb5; font-weight: 900; }
 .ff-bin-word { font-weight: 900; }
 .ff-belt { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 .ff-fruit-tag { min-width: 0; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 12px; background: #fff; color: var(--ink); border: 3px solid var(--ink); }
-.ff-fruit-tag.is-compact { padding: 1px 6px 1px 2px; border-width: 2px; gap: 4px; }
+.ff-fruit-tag.is-compact { padding: 0 6px 0 2px; border-width: 2px; gap: 4px; flex: none; }
+.ff-fruit-tag.is-compact .ff-fruit-words { line-height: 1.35; }
 .ff-fruit-pic { width: 44px; height: 44px; display: inline-block; flex: none; }
 .ff-fruit-tag.is-compact .ff-fruit-pic { width: 32px; height: 32px; }
-.ff-fruit-words { display: flex; flex-direction: column; line-height: 1.1; font-size: 0.9rem; }
+.ff-fruit-words { display: flex; flex-direction: column; line-height: 1.4; font-size: 0.9rem; }
 .ff-fruit-words span { font-weight: 700; color: #4a4466; white-space: nowrap; }
 .ff-crates { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); align-content: center; gap: 8px; }
 .ff-crate {
@@ -248,10 +253,14 @@
 .ff-belt.is-gone .ff-fruit-tag { opacity: 0.45; }
 .ff-goal { margin: 0; padding: 6px 10px; border-radius: 12px; background: #fff7e0; color: var(--ink); border: 3px solid #e0a800; font-weight: 800; font-size: 0.95rem; line-height: 1.25; }
 .ff-tests { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px; }
-.ff-test-tn { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: #fff; color: var(--ink); font-weight: 900; font-size: 0.8rem; }
+.ff-test-crate { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 8px; background: #f2dcc4; color: var(--ink); border: 2px solid var(--ink); font-weight: 900; font-size: 0.95rem; }
+.ff-test-crate.is-empty { background: transparent; border: 2px dashed #9aa0d0; }
+.ff-test-tn.is-pass { background: #c8f0cc; }
+.ff-test-tn.is-fail { background: #ffb3c4; outline: 2px dashed #ff8fb1; outline-offset: 1px; }
+.ff-test.is-bad { box-shadow: none; outline: 3px dashed #ff8fb1; outline-offset: -3px; }
+.ff-test-tn { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: #fff; color: var(--ink); font-weight: 900; font-size: 0.85rem; }
 .ff-test { display: flex; align-items: center; gap: 5px; padding: 2px 4px; border-radius: 12px; min-width: 0; }
 .ff-test.is-now { background: rgba(255, 212, 59, 0.25); }
-.ff-test.is-bad { box-shadow: inset 0 0 0 3px #ff8fb1; }
 .ff-test.is-ok { box-shadow: inset 0 0 0 3px #8be07a; }
 .ff-test-res { font-weight: 900; color: #fff; white-space: nowrap; }
 .ff-rule-edit { display: flex; flex-direction: column; gap: 6px; font-family: var(--mono); }
@@ -265,13 +274,13 @@
 .ff-palette.is-conds { justify-content: stretch; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ff-cond { min-height: 46px; padding: 2px 8px; border-radius: 10px; border: 3px solid var(--ink); background: #eef7ff; font: 700 0.86rem/1.15 var(--mono); box-shadow: 0 3px 0 rgba(43, 33, 64, 0.25); }
 .ff-cond.is-on { box-shadow: 0 0 0 3px #7cc8ff; }
-.ff-option.is-test { flex-wrap: nowrap; justify-content: flex-start; gap: 8px; min-height: 52px; padding: 4px 8px; }
+.ff-option.is-test { flex-wrap: wrap; justify-content: flex-start; gap: 2px 8px; min-height: 52px; padding: 4px 8px; }
 .ff-test-n { font-weight: 900; white-space: nowrap; }
 .ff-test-want { font-weight: 800; color: #4a4466; font-size: 0.9rem; }
 .ff-caught { font-weight: 900; color: var(--bad); font-size: 0.9rem; }
 .ff-option.is-fix { padding: 2px; justify-content: stretch; }
 .ff-option.is-fix .ff-rule-card { flex: 1; border: none; font-size: 0.86rem; }
-.ff-options.is-tests, .ff-options.is-fixes { justify-content: flex-start; }
+.ff-options.is-tests, .ff-options.is-fixes { justify-content: safe center; }
 
 /* ---------- lanterns ---------- */
 .ff-split .ff-lantern-scene { padding: 3px; }
@@ -311,6 +320,13 @@
 .ff-trace th, .ff-trace td { padding: 2px 8px; border: 1px solid #c9c4dd; text-align: center; }
 .ff-trace thead th { background: #ece8fb; }
 .ff-trace tr.is-last td { background: #fff1b0; font-weight: 900; }
+.ff-trace .ff-hide-n, .ff-trace .ff-gap-t { display: none; }
+@container ffscene (max-height: 300px) {
+  .ff-trace .ff-hide-n:not(.ff-hide-t) { display: table-row; }
+  .ff-trace .ff-hide-t, .ff-trace .ff-gap-n { display: none; }
+  .ff-trace .ff-gap-t { display: table-row; }
+  .ff-trace th, .ff-trace td { padding: 0 6px; }
+}
 .ff-keypad-side { align-items: center; }
 .ff-display { display: inline-flex; align-items: baseline; gap: 8px; padding: 4px 14px; border-radius: 12px; border: 3px solid var(--ink); background: #fff; min-width: 180px; justify-content: center; }
 .ff-display-var { font: 700 1rem/1 var(--mono); color: #6a3fb5; }
@@ -340,6 +356,9 @@
   .ff-key { width: 46px; height: 44px; }
   .ff-option.is-fix .ff-rule-card { padding: 2px 6px; font-size: 0.82rem; line-height: 1.2; }
   .ff-option.is-fix .ff-rule-card::before { display: none; }
+}
+@container fff (max-height: 330px) {
+  .ff-lantern-side .ff-legend { display: block; font-size: 0.85rem; }
 }
 @container fff (max-height: 330px) and (min-aspect-ratio: 6/5) {
   .ff-options.is-tests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 5px; }
@@ -374,10 +393,6 @@
   .ff-tests { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ff-fruit-tag.is-compact .ff-fruit-pic { width: 26px; height: 26px; }
   .ff-fruit-tag.is-compact .ff-fruit-words { font-size: 0.82rem; }
-  /* Bug Patrol results: number + picture + ✓ / ✗ in one row (names stay in the screen-reader text) */
-  .ff-tests.is-results { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ff-tests.is-results .ff-fruit-words, .ff-tests.is-results .ff-res-word { display: none; }
-  .ff-tests.is-results .ff-test { gap: 3px; padding: 2px; }
 }
 /* very short screens: the game's name tab gives its row to the board */
 @media (max-height: 400px) { .ff-tab { display: none; } }

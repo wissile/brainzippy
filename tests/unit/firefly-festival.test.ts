@@ -144,10 +144,36 @@ describe("level table: inner games, variety, new ideas and pacing", () => {
     for (const f of FORMS) expect(lines[explainFor(ofForm(f)[0]!)], f).toBeDefined();
     expect(lines[explainFor(elif)]!.text).toMatch(/first true rule wins/);
     const edge = ALL.find((e) => formOf(e) === "route" && ruleOf(e).c1.k === "wt" && (ruleOf(e).c1 as { op: string }).op === "ge")!;
-    expect(explainKey(edge)).toBe("or-more");
-    expect(lines[explainFor(edge)]!.text).toMatch(/includes exactly 100 g/);
+    expect(explainKey(edge)).toBe("route:or-more");
+    expect(lines[explainFor(edge)]!.text).toMatch(/100 g or more includes exactly 100 g/);
     // the edge idea first appears at level 4 (IDEAS), never earlier
-    for (const e of ALL) if (explainKey(e) === "or-more") expect(e.params!.lv!).toBeGreaterThanOrEqual(4);
+    for (const e of ALL) if (explainKey(e).endsWith(":or-more")) expect(e.params!.lv!).toBeGreaterThanOrEqual(4);
+  });
+  it("hint choice is by FORM: the first item of every form in a round is explained with that form's own line (the edge only adds to it)", () => {
+    const own = (e: Exercise) => (formOf(e) === "rules" && e.params?.elif === 1 ? "ff.help.rules.elif" : `ff.help.${formOf(e)}`);
+    for (const seed of SEEDS.slice(0, 20))
+      for (let level = 0; level <= FF_MAX_LEVEL; level++) {
+        const pool = buildRound(fireflyFestival, { level, seed }).exercises;
+        const played: string[] = [];
+        const met = new Set<string>();
+        for (const e of pool) {
+          const first = !met.has(own(e));
+          if (first) {
+            // never silent: the first item of a form is always explained, and with a line of its own form
+            expect(shouldExplain(e, played, pool, played.length + 1, explainKey), `${e.id}`).toBe(true);
+            expect(explainFor(e) === own(e) || explainFor(e) === `${own(e)}.ormore`, `${e.id} → ${explainFor(e)}`).toBe(true);
+            expect(lines[explainFor(e)], explainFor(e)).toBeDefined();
+          }
+          met.add(own(e));
+          played.push(e.id);
+        }
+      }
+    // every edge line still explains its form AND the edge
+    for (const f of ["route", "elif", "rules", "ptest", "pfix"]) expect(lines[`ff.help.${f}.ormore`]!.text, f).toMatch(/100 g or more includes/);
+    expect(lines["ff.help.rules.elif.ormore"]!.text).toMatch(/first true rule wins/);
+    expect(lines["ff.help.elif.ormore"]!.text).toMatch(/first true one decides/);
+    // Bug Patrol's boundary bugs explain the edge (content review #3)
+    for (const e of ofForm("ptest").filter((x) => x.params?.fam === 2)) expect(explainFor(e)).toBe("ff.help.ptest.ormore");
   });
   it("the world doc's level table lists exactly the forms the generator serves (docs = code)", () => {
     const doc = readFileSync("docs/worlds/firefly-festival.md", "utf8");
@@ -356,6 +382,16 @@ describe("every answer is checked by running a program", () => {
       expect(choiceOf(ex).options[verdicts.indexOf("fixed")]!.id).toBe(choiceOf(ex).correct);
     }
   });
+  it("Bug Patrol fix: the right fix sorts every fruit like the goal card (not just the four tests), and is always offered", () => {
+    expect(ofForm("pfix").length).toBeGreaterThan(30);
+    for (const ex of ofForm("pfix")) {
+      const goal = ruleOf(ex, "g");
+      const right = ruleOfArt(choiceOf(ex).options.find((o) => o.id === choiceOf(ex).correct)!.art)!;
+      for (const f of FRUIT_IDS) expect(sortFruit(right, f), `${ex.id} ${f}`).toBe(sortFruit(goal, f));
+      // no other option passes all four tests
+      expect(choiceOf(ex).options.filter((o) => failing(ruleOfArt(o.art)!, goal, testsOf(ex)).length === 0)).toHaveLength(1);
+    }
+  });
   it("lanterns: decode = the lit cells; exactly one encode option decodes to the row", () => {
     for (const ex of [...ofForm("decode"), ...ofForm("rle")]) expect(ex.answer.kind === "set" && [...ex.answer.correct].sort()).toEqual(litCells(gridOf(ex)).sort());
     for (const ex of ofForm("encode")) {
@@ -458,7 +494,8 @@ describe("diagnosis: typical wrong answers are submittable and get a hint that f
   });
   it("one passing test proves it works → 'none'; a passing test → 'passing'; fixes that break or don't fix", () => {
     const p = ofForm("ptest")[0]!;
-    expect(firstMiss(p, "none").text).toMatch(/doesn't prove it works/);
+    expect(firstMiss(p, "none").text).toMatch(/One of these tests goes to the wrong crate/);
+    expect(firstMiss(p, "none").text).not.toMatch(/three/);
     const pass = choiceOf(p).options.find((o) => o.id !== "none" && o.id !== choiceOf(p).correct)!.id;
     expect(firstMiss(p, pass).key).toBe("passing");
     const f = ofForm("pfix")[0]!;
@@ -493,6 +530,25 @@ describe("diagnosis: typical wrong answers are submittable and get a hint that f
     // any number 0–99 can be checked (never blocked), and a non-typical one gets the trace hint
     expect(diagnoseCounter(ts, 97)).toBe("trace");
     expect(submit(t, 97).attempts).toBe(1);
+  });
+  it("reset hints fit the question: lantern questions get lantern lines (content review #4)", () => {
+    const lan = ofForm("reset").find((e) => counterSpecOf(e).ask === "lanterns" && counterSpecOf(e).opens % counterSpecOf(e).k !== 0)!;
+    const s = counterSpecOf(lan);
+    const atk = firstMiss(lan, s.opens); // every opening counted as a lantern
+    expect(atk.key).toBe("lanterns.atk");
+    expect(atk.text).toMatch(/A lantern is added only when visitors reaches/);
+    const none = firstMiss(lan, 0); // the if never ran
+    expect(none.key).toBe("lanterns.noreset");
+    expect(none.text).toMatch(/lanterns goes up by 1/);
+    const vis = ofForm("reset").find((e) => counterSpecOf(e).ask === "visitors" && counterSpecOf(e).opens % counterSpecOf(e).k !== 0)!;
+    expect(firstMiss(vis, counterSpecOf(vis).opens).text).toMatch(/sets visitors back to 0/);
+    const fv = ofForm("formula").find((e) => counterSpecOf(e).ask === "visitors")!;
+    expect(firstMiss(fv, counterSpecOf(fv).opens).key).toBe("start");
+  });
+  it("shared hats are really practised: from level 3 at least a third of listen items light two fireflies", () => {
+    const later = ofForm("listen").filter((e) => e.params!.lv! >= 3);
+    const two = later.filter((e) => e.answer.kind === "set" && e.answer.correct.length === 2);
+    expect(two.length / later.length).toBeGreaterThan(1 / 3);
   });
   it("every wrong answer of every item gets a line written for its own form (fuzz over typical and random misses)", () => {
     const rng = createRng(7);
@@ -537,7 +593,8 @@ describe("praise, models and idle help", () => {
     for (const f of FORMS) {
       const ex = ofForm(f)[0]!;
       for (const id of praiseFor(ex)) expect(lines[id], id).toBeDefined();
-      expect(praiseFor(ex, { attempts: 2 })).toEqual(["ff.praise.again"]);
+      expect(praiseFor(ex, { attempts: 2 })).toEqual([["count", "build", "fix", "wire", "rules"].includes(f) ? "ff.praise.again" : "ff.praise.checked"]);
+      expect(praiseFor(ex, { attempts: 3, hintStage: 2 })).toEqual(["ff.praise.model"]);
       expect(lines[modelTapFor(ex)]).toBeDefined();
       expect(lines[idleFor(ex)]).toBeDefined();
       expect(alongStepsFor(ex)).toBeGreaterThan(0);
