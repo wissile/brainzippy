@@ -114,7 +114,17 @@ async function place(page: Page, ex: Exercise, ids: string[], way: Way) {
 async function solve(page: Page, way: Way, ex: Exercise) {
   const a = ex.answer;
   if (a.kind === "sequence") {
-    await place(page, ex, [...a.order], way);
+    // spaces kept (✓) after a miss already hold the right card; fill the others with the card each still needs,
+    // using a card of that kind that is still in the tray (two slices of bread are interchangeable)
+    const slots = await page.getByTestId("slot").evaluateAll((els) => els.map((e) => e.getAttribute("data-value") ?? ""));
+    const used = new Set(slots.filter(Boolean));
+    const todo: string[] = [];
+    for (const [i, id] of a.order.entries()) {
+      if (slots[i] !== "") continue;
+      const same = stamps(ex) ? id : a.pieces.find((p) => p.text === textOf(ex, id) && !used.has(p.id) && !todo.includes(p.id))!.id;
+      todo.push(same);
+    }
+    await place(page, ex, todo, way);
     return activate(page, '[data-testid="done"]', way);
   }
   if (a.kind !== "choice") throw new Error("choice");
