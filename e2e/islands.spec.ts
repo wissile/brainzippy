@@ -69,6 +69,7 @@ test("home is the zoomed-out ocean: the app's home (/map) shows every island at 
   await page.goto("/no-such-screen");
   await expect(page).toHaveURL(/\/map$/);
   await expect(page.getByTestId("path-picker")).toBeVisible();
+  await expect(caption(page)).toHaveText("Which island shall we sail to? Tap one!"); // (muted: the caption clears after a moment)
   await expect(page.locator("button.ocean-island")).toHaveCount(12);
   await expect(page.getByTestId("path-card-english")).toHaveAttribute("aria-label", /^Word Woods: Learn English with Sarah\. Stop \d+ of \d+\. Your journey\. Your boat is here\. Go ashore$/);
   await expect(page.getByTestId("path-card-pilot")).toHaveAttribute("aria-label", /^Sky School: Learn to fly with Ziggy\. Not started yet\. Sail there$/);
@@ -85,7 +86,6 @@ test("home is the zoomed-out ocean: the app's home (/map) shows every island at 
   await expect(page.getByTestId("ocean-progress-english")).toHaveAttribute("data-at", "3");
   await expect(page.getByTestId("ocean-progress-pilot")).toHaveAttribute("data-at", "0");
   await expect(page.getByTestId("view-islands")).toHaveAttribute("aria-pressed", "true");
-  await expect(caption(page)).toHaveText("Which island shall we sail to? Tap one!");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/home-${info.project.name}.png` });
 });

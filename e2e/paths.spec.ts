@@ -1,5 +1,5 @@
 import { type Page, expect, test } from "@playwright/test";
-import { ONBOARDED, enterGame, press, reviewDir, solve, waitForNext } from "./helpers";
+import { ONBOARDED, enterGame, press, reviewDir, solve, waitForNext, oceanSettled } from "./helpers";
 
 /**
  * Learning paths (docs/PATHS.md, D-034, D-041): choosing a path on the ocean map, its journey island, playing from
@@ -52,6 +52,7 @@ async function noOverflow(page: Page, sel: string) {
 
 /** Tap an island on the ocean (D-049: a tap sails at once); Skip ends the boat ride if one plays. */
 async function sail(page: Page, id: string) {
+  await oceanSettled(page);
   await press(page, `[data-testid="${id}"]`);
   await page.getByTestId("ocean-skip").click({ force: true, timeout: 1_500 }).catch(() => undefined);
 }

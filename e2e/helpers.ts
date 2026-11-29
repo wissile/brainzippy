@@ -159,7 +159,16 @@ export async function toToday(page: Page) {
   const home = page.getByTestId("ocean-home");
   await home.or(page.getByTestId("trail")).first().waitFor({ state: "visible", timeout: 20_000 });
   if (!(await home.isVisible())) return;
+  await oceanSettled(page);
   await home.click({ force: true });
   await page.getByTestId("ocean-skip").click({ force: true, timeout: 1_500 }).catch(() => undefined);
   await expect(page.getByTestId("trail")).toBeVisible({ timeout: 8_000 });
+}
+
+/** Wait until the ocean's camera is still (the zoom-out after Back moves the islands for ~0.7 s). */
+export async function oceanSettled(page: Page) {
+  await page.waitForFunction(() => {
+    const st = document.querySelector(".ocean-stage");
+    return !!st && st.getAnimations().every((a) => a.playState !== "running");
+  }, undefined, { timeout: 5_000 });
 }
