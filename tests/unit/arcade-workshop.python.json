@@ -1,0 +1,1300 @@
+{
+ "programs": [
+  {
+   "id": "parsons:if:3:5",
+   "code": "score = 3\nif score == 5:\n    print(\"You win\")",
+   "out": "",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:if:3:5:colon",
+   "code": "score = 3\nif score == 5\n    print(\"You win\")",
+   "out": "",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:if:3:5:eq",
+   "code": "score = 3\nif score = 5:\n    print(\"You win\")",
+   "out": "",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:if:3:5:indent",
+   "code": "score = 3\nif score == 5:\nprint(\"You win\")",
+   "out": "",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:if:4:5",
+   "code": "score = 4\nif score == 5:\n    print(\"You win\")",
+   "out": "",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:if:4:5:colon",
+   "code": "score = 4\nif score == 5\n    print(\"You win\")",
+   "out": "",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:if:4:5:eq",
+   "code": "score = 4\nif score = 5:\n    print(\"You win\")",
+   "out": "",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:if:4:5:indent",
+   "code": "score = 4\nif score == 5:\nprint(\"You win\")",
+   "out": "",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:if:5:5",
+   "code": "score = 5\nif score == 5:\n    print(\"You win\")",
+   "out": "You win",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:if:5:5:colon",
+   "code": "score = 5\nif score == 5\n    print(\"You win\")",
+   "out": "You win",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:if:5:5:eq",
+   "code": "score = 5\nif score = 5:\n    print(\"You win\")",
+   "out": "You win",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:if:5:5:indent",
+   "code": "score = 5\nif score == 5:\nprint(\"You win\")",
+   "out": "You win",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:ifelse:0:0",
+   "code": "lives = 0\nif lives == 0:\n    print(\"Game over\")\nelse:\n    print(\"Keep going\")",
+   "out": "Game over",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:ifelse:0:0:eq",
+   "code": "lives = 0\nif lives = 0:\n    print(\"Game over\")\nelse:\n    print(\"Keep going\")",
+   "out": "Game over",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:ifelse:0:0:indent",
+   "code": "lives = 0\nif lives == 0:\n    print(\"Game over\")\n    else:\n    print(\"Keep going\")",
+   "out": "Game over",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:ifelse:1:0",
+   "code": "lives = 1\nif lives == 0:\n    print(\"Game over\")\nelse:\n    print(\"Keep going\")",
+   "out": "Keep going",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:ifelse:1:0:eq",
+   "code": "lives = 1\nif lives = 0:\n    print(\"Game over\")\nelse:\n    print(\"Keep going\")",
+   "out": "Keep going",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:ifelse:1:0:indent",
+   "code": "lives = 1\nif lives == 0:\n    print(\"Game over\")\n    else:\n    print(\"Keep going\")",
+   "out": "Keep going",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:ifelse:2:0",
+   "code": "lives = 2\nif lives == 0:\n    print(\"Game over\")\nelse:\n    print(\"Keep going\")",
+   "out": "Keep going",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:ifelse:2:0:eq",
+   "code": "lives = 2\nif lives = 0:\n    print(\"Game over\")\nelse:\n    print(\"Keep going\")",
+   "out": "Keep going",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:ifelse:2:0:indent",
+   "code": "lives = 2\nif lives == 0:\n    print(\"Game over\")\n    else:\n    print(\"Keep going\")",
+   "out": "Keep going",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:ifelse:3:0",
+   "code": "lives = 3\nif lives == 0:\n    print(\"Game over\")\nelse:\n    print(\"Keep going\")",
+   "out": "Keep going",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:ifelse:3:0:eq",
+   "code": "lives = 3\nif lives = 0:\n    print(\"Game over\")\nelse:\n    print(\"Keep going\")",
+   "out": "Keep going",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:ifelse:3:0:indent",
+   "code": "lives = 3\nif lives == 0:\n    print(\"Game over\")\n    else:\n    print(\"Keep going\")",
+   "out": "Keep going",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:2:2",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 2\nprint(total)",
+   "out": "4",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:2:2:colon",
+   "code": "total = 0\nfor i in range(2)\n    total = total + 2\nprint(total)",
+   "out": "4",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:2:2:indent",
+   "code": "total = 0\nfor i in range(2):\ntotal = total + 2\nprint(total)",
+   "out": "4",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:2:2:range",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 2\nprint(total)",
+   "out": "4",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:2:3",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 3\nprint(total)",
+   "out": "6",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:2:3:colon",
+   "code": "total = 0\nfor i in range(2)\n    total = total + 3\nprint(total)",
+   "out": "6",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:2:3:range",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 3\nprint(total)",
+   "out": "6",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:2:4",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 4\nprint(total)",
+   "out": "8",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:2:4:colon",
+   "code": "total = 0\nfor i in range(2)\n    total = total + 4\nprint(total)",
+   "out": "8",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:2:4:indent",
+   "code": "total = 0\nfor i in range(2):\ntotal = total + 4\nprint(total)",
+   "out": "8",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:2:5",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 5\nprint(total)",
+   "out": "10",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:2:5:colon",
+   "code": "total = 0\nfor i in range(2)\n    total = total + 5\nprint(total)",
+   "out": "10",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:2:5:indent",
+   "code": "total = 0\nfor i in range(2):\ntotal = total + 5\nprint(total)",
+   "out": "10",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:2:5:range",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 5\nprint(total)",
+   "out": "10",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:3:2",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 2\nprint(total)",
+   "out": "6",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:3:2:colon",
+   "code": "total = 0\nfor i in range(3)\n    total = total + 2\nprint(total)",
+   "out": "6",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:3:2:range",
+   "code": "total = 0\nfor i in range(4):\n    total = total + 2\nprint(total)",
+   "out": "6",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:3:3",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 3\nprint(total)",
+   "out": "9",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:3:3:colon",
+   "code": "total = 0\nfor i in range(3)\n    total = total + 3\nprint(total)",
+   "out": "9",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:3:3:indent",
+   "code": "total = 0\nfor i in range(3):\ntotal = total + 3\nprint(total)",
+   "out": "9",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:3:3:range",
+   "code": "total = 0\nfor i in range(4):\n    total = total + 3\nprint(total)",
+   "out": "9",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:3:4",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 4\nprint(total)",
+   "out": "12",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:3:4:colon",
+   "code": "total = 0\nfor i in range(3)\n    total = total + 4\nprint(total)",
+   "out": "12",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:3:4:indent",
+   "code": "total = 0\nfor i in range(3):\ntotal = total + 4\nprint(total)",
+   "out": "12",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:3:5",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 5\nprint(total)",
+   "out": "15",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:3:5:colon",
+   "code": "total = 0\nfor i in range(3)\n    total = total + 5\nprint(total)",
+   "out": "15",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:3:5:indent",
+   "code": "total = 0\nfor i in range(3):\ntotal = total + 5\nprint(total)",
+   "out": "15",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:3:5:range",
+   "code": "total = 0\nfor i in range(4):\n    total = total + 5\nprint(total)",
+   "out": "15",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:4:2",
+   "code": "total = 0\nfor i in range(4):\n    total = total + 2\nprint(total)",
+   "out": "8",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:4:2:colon",
+   "code": "total = 0\nfor i in range(4)\n    total = total + 2\nprint(total)",
+   "out": "8",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:4:2:indent",
+   "code": "total = 0\nfor i in range(4):\ntotal = total + 2\nprint(total)",
+   "out": "8",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:4:2:range",
+   "code": "total = 0\nfor i in range(5):\n    total = total + 2\nprint(total)",
+   "out": "8",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:4:3",
+   "code": "total = 0\nfor i in range(4):\n    total = total + 3\nprint(total)",
+   "out": "12",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:4:3:colon",
+   "code": "total = 0\nfor i in range(4)\n    total = total + 3\nprint(total)",
+   "out": "12",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:4:3:indent",
+   "code": "total = 0\nfor i in range(4):\ntotal = total + 3\nprint(total)",
+   "out": "12",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:4:3:range",
+   "code": "total = 0\nfor i in range(5):\n    total = total + 3\nprint(total)",
+   "out": "12",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:4:4",
+   "code": "total = 0\nfor i in range(4):\n    total = total + 4\nprint(total)",
+   "out": "16",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:4:4:colon",
+   "code": "total = 0\nfor i in range(4)\n    total = total + 4\nprint(total)",
+   "out": "16",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:4:4:range",
+   "code": "total = 0\nfor i in range(5):\n    total = total + 4\nprint(total)",
+   "out": "16",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:4:5",
+   "code": "total = 0\nfor i in range(4):\n    total = total + 5\nprint(total)",
+   "out": "20",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:4:5:colon",
+   "code": "total = 0\nfor i in range(4)\n    total = total + 5\nprint(total)",
+   "out": "20",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:4:5:indent",
+   "code": "total = 0\nfor i in range(4):\ntotal = total + 5\nprint(total)",
+   "out": "20",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:4:5:range",
+   "code": "total = 0\nfor i in range(5):\n    total = total + 5\nprint(total)",
+   "out": "20",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:5:2",
+   "code": "total = 0\nfor i in range(5):\n    total = total + 2\nprint(total)",
+   "out": "10",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:5:2:colon",
+   "code": "total = 0\nfor i in range(5)\n    total = total + 2\nprint(total)",
+   "out": "10",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:5:2:indent",
+   "code": "total = 0\nfor i in range(5):\ntotal = total + 2\nprint(total)",
+   "out": "10",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:5:2:range",
+   "code": "total = 0\nfor i in range(6):\n    total = total + 2\nprint(total)",
+   "out": "10",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:5:3",
+   "code": "total = 0\nfor i in range(5):\n    total = total + 3\nprint(total)",
+   "out": "15",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:5:3:colon",
+   "code": "total = 0\nfor i in range(5)\n    total = total + 3\nprint(total)",
+   "out": "15",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:5:3:indent",
+   "code": "total = 0\nfor i in range(5):\ntotal = total + 3\nprint(total)",
+   "out": "15",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:5:3:range",
+   "code": "total = 0\nfor i in range(6):\n    total = total + 3\nprint(total)",
+   "out": "15",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:5:4",
+   "code": "total = 0\nfor i in range(5):\n    total = total + 4\nprint(total)",
+   "out": "20",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:5:4:colon",
+   "code": "total = 0\nfor i in range(5)\n    total = total + 4\nprint(total)",
+   "out": "20",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:5:4:indent",
+   "code": "total = 0\nfor i in range(5):\ntotal = total + 4\nprint(total)",
+   "out": "20",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:5:4:range",
+   "code": "total = 0\nfor i in range(6):\n    total = total + 4\nprint(total)",
+   "out": "20",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:5:5",
+   "code": "total = 0\nfor i in range(5):\n    total = total + 5\nprint(total)",
+   "out": "25",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:loop:5:5:colon",
+   "code": "total = 0\nfor i in range(5)\n    total = total + 5\nprint(total)",
+   "out": "25",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:5:5:indent",
+   "code": "total = 0\nfor i in range(5):\ntotal = total + 5\nprint(total)",
+   "out": "25",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:loop:5:5:range",
+   "code": "total = 0\nfor i in range(6):\n    total = total + 5\nprint(total)",
+   "out": "25",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:nested:2:3",
+   "code": "for row in range(2):\n    for col in range(3):\n        print(\"#\", end=\"\")\n    print()",
+   "out": "###\n###",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:nested:2:3:colon",
+   "code": "for row in range(2):\n    for col in range(3):\n    print(\"#\", end=\"\")\n    print()",
+   "out": "###\n###",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:nested:2:3:indent",
+   "code": "for row in range(2):\n    for col in range(3):\n        print(\"#\", end=\"\")\nprint()",
+   "out": "###\n###",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:nested:2:4",
+   "code": "for row in range(2):\n    for col in range(4):\n        print(\"#\", end=\"\")\n    print()",
+   "out": "####\n####",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:nested:2:4:colon",
+   "code": "for row in range(2):\n    for col in range(4):\n    print(\"#\", end=\"\")\n    print()",
+   "out": "####\n####",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:nested:3:3",
+   "code": "for row in range(3):\n    for col in range(3):\n        print(\"#\", end=\"\")\n    print()",
+   "out": "###\n###\n###",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:nested:3:3:colon",
+   "code": "for row in range(3):\n    for col in range(3):\n    print(\"#\", end=\"\")\n    print()",
+   "out": "###\n###\n###",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:nested:3:3:indent",
+   "code": "for row in range(3):\n    for col in range(3):\n        print(\"#\", end=\"\")\nprint()",
+   "out": "###\n###\n###",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:nested:3:4",
+   "code": "for row in range(3):\n    for col in range(4):\n        print(\"#\", end=\"\")\n    print()",
+   "out": "####\n####\n####",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:nested:3:4:colon",
+   "code": "for row in range(3):\n    for col in range(4):\n    print(\"#\", end=\"\")\n    print()",
+   "out": "####\n####\n####",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:nested:3:4:indent",
+   "code": "for row in range(3):\n    for col in range(4):\n        print(\"#\", end=\"\")\nprint()",
+   "out": "####\n####\n####",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:nested:3:5",
+   "code": "for row in range(3):\n    for col in range(5):\n        print(\"#\", end=\"\")\n    print()",
+   "out": "#####\n#####\n#####",
+   "expect": "same"
+  },
+  {
+   "id": "parsons:nested:3:5:colon",
+   "code": "for row in range(3):\n    for col in range(5):\n    print(\"#\", end=\"\")\n    print()",
+   "out": "#####\n#####\n#####",
+   "expect": "differ"
+  },
+  {
+   "id": "parsons:nested:3:5:indent",
+   "code": "for row in range(3):\n    for col in range(5):\n        print(\"#\", end=\"\")\nprint()",
+   "out": "#####\n#####\n#####",
+   "expect": "differ"
+  },
+  {
+   "id": "predict:bool:10:1:1",
+   "code": "coins = 10\nhas_key = True\nprint(coins > 10 and has_key)\nprint(coins > 10 or has_key)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:11:0:1",
+   "code": "coins = 11\nhas_key = False\nprint(coins > 10 and has_key)\nprint(coins > 10 or has_key)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:12:0:1",
+   "code": "coins = 12\nhas_key = False\nprint(coins > 10 and has_key)\nprint(coins > 10 or has_key)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:13:0:1",
+   "code": "coins = 13\nhas_key = False\nprint(coins > 10 and has_key)\nprint(coins > 10 or has_key)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:15:0:1",
+   "code": "coins = 15\nhas_key = False\nprint(coins > 10 and has_key)\nprint(coins > 10 or has_key)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:1:2:0",
+   "code": "score = 1\nlives = 2\nprint(score >= 5 and lives > 0)\nprint(score >= 5 or lives > 0)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:1:2:2",
+   "code": "level = 1\nlives = 2\nprint(level == 3 and lives > 1)\nprint(level == 3 or lives > 1)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:1:3:0",
+   "code": "score = 1\nlives = 3\nprint(score >= 5 and lives > 0)\nprint(score >= 5 or lives > 0)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:2:1:0",
+   "code": "score = 2\nlives = 1\nprint(score >= 5 and lives > 0)\nprint(score >= 5 or lives > 0)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:2:2:0",
+   "code": "score = 2\nlives = 2\nprint(score >= 5 and lives > 0)\nprint(score >= 5 or lives > 0)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:2:2:2",
+   "code": "level = 2\nlives = 2\nprint(level == 3 and lives > 1)\nprint(level == 3 or lives > 1)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:3:0:2",
+   "code": "level = 3\nlives = 0\nprint(level == 3 and lives > 1)\nprint(level == 3 or lives > 1)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:3:1:2",
+   "code": "level = 3\nlives = 1\nprint(level == 3 and lives > 1)\nprint(level == 3 or lives > 1)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:3:2:0",
+   "code": "score = 3\nlives = 2\nprint(score >= 5 and lives > 0)\nprint(score >= 5 or lives > 0)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:4:1:0",
+   "code": "score = 4\nlives = 1\nprint(score >= 5 and lives > 0)\nprint(score >= 5 or lives > 0)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:4:2:0",
+   "code": "score = 4\nlives = 2\nprint(score >= 5 and lives > 0)\nprint(score >= 5 or lives > 0)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:4:2:2",
+   "code": "level = 4\nlives = 2\nprint(level == 3 and lives > 1)\nprint(level == 3 or lives > 1)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:4:3:2",
+   "code": "level = 4\nlives = 3\nprint(level == 3 and lives > 1)\nprint(level == 3 or lives > 1)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:5:0:0",
+   "code": "score = 5\nlives = 0\nprint(score >= 5 and lives > 0)\nprint(score >= 5 or lives > 0)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:5:2:2",
+   "code": "level = 5\nlives = 2\nprint(level == 3 and lives > 1)\nprint(level == 3 or lives > 1)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:6:0:0",
+   "code": "score = 6\nlives = 0\nprint(score >= 5 and lives > 0)\nprint(score >= 5 or lives > 0)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:6:1:1",
+   "code": "coins = 6\nhas_key = True\nprint(coins > 10 and has_key)\nprint(coins > 10 or has_key)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:7:1:1",
+   "code": "coins = 7\nhas_key = True\nprint(coins > 10 and has_key)\nprint(coins > 10 or has_key)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:8:1:1",
+   "code": "coins = 8\nhas_key = True\nprint(coins > 10 and has_key)\nprint(coins > 10 or has_key)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:9:0:0",
+   "code": "score = 9\nlives = 0\nprint(score >= 5 and lives > 0)\nprint(score >= 5 or lives > 0)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:bool:9:1:1",
+   "code": "coins = 9\nhas_key = True\nprint(coins > 10 and has_key)\nprint(coins > 10 or has_key)",
+   "out": "False\nTrue",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:2:0:0",
+   "code": "lives = 2\nlives == 0\nprint(lives)",
+   "out": "2",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:2:0:1",
+   "code": "lives = 2\nprint(lives == 0)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:2:1:0",
+   "code": "lives = 2\nlives == 1\nprint(lives)",
+   "out": "2",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:2:1:1",
+   "code": "lives = 2\nprint(lives == 1)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:2:3:0",
+   "code": "lives = 2\nlives == 3\nprint(lives)",
+   "out": "2",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:2:3:1",
+   "code": "lives = 2\nprint(lives == 3)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:2:4:0",
+   "code": "lives = 2\nlives == 4\nprint(lives)",
+   "out": "2",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:2:4:1",
+   "code": "lives = 2\nprint(lives == 4)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:3:1:0",
+   "code": "lives = 3\nlives == 1\nprint(lives)",
+   "out": "3",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:3:1:1",
+   "code": "lives = 3\nprint(lives == 1)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:3:2:0",
+   "code": "lives = 3\nlives == 2\nprint(lives)",
+   "out": "3",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:3:2:1",
+   "code": "lives = 3\nprint(lives == 2)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:3:4:0",
+   "code": "lives = 3\nlives == 4\nprint(lives)",
+   "out": "3",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:3:4:1",
+   "code": "lives = 3\nprint(lives == 4)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:3:5:0",
+   "code": "lives = 3\nlives == 5\nprint(lives)",
+   "out": "3",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:3:5:1",
+   "code": "lives = 3\nprint(lives == 5)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:4:3:0",
+   "code": "lives = 4\nlives == 3\nprint(lives)",
+   "out": "4",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:4:5:1",
+   "code": "lives = 4\nprint(lives == 5)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:4:6:0",
+   "code": "lives = 4\nlives == 6\nprint(lives)",
+   "out": "4",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:4:6:1",
+   "code": "lives = 4\nprint(lives == 6)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:5:4:0",
+   "code": "lives = 5\nlives == 4\nprint(lives)",
+   "out": "5",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:5:6:0",
+   "code": "lives = 5\nlives == 6\nprint(lives)",
+   "out": "5",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:5:6:1",
+   "code": "lives = 5\nprint(lives == 6)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:5:7:0",
+   "code": "lives = 5\nlives == 7\nprint(lives)",
+   "out": "5",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:5:7:1",
+   "code": "lives = 5\nprint(lives == 7)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:6:4:0",
+   "code": "lives = 6\nlives == 4\nprint(lives)",
+   "out": "6",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:6:4:1",
+   "code": "lives = 6\nprint(lives == 4)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:6:5:0",
+   "code": "lives = 6\nlives == 5\nprint(lives)",
+   "out": "6",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:6:5:1",
+   "code": "lives = 6\nprint(lives == 5)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:6:7:0",
+   "code": "lives = 6\nlives == 7\nprint(lives)",
+   "out": "6",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:6:7:1",
+   "code": "lives = 6\nprint(lives == 7)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:6:8:0",
+   "code": "lives = 6\nlives == 8\nprint(lives)",
+   "out": "6",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:6:8:1",
+   "code": "lives = 6\nprint(lives == 8)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:7:5:0",
+   "code": "lives = 7\nlives == 5\nprint(lives)",
+   "out": "7",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:7:6:0",
+   "code": "lives = 7\nlives == 6\nprint(lives)",
+   "out": "7",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:7:6:1",
+   "code": "lives = 7\nprint(lives == 6)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:7:8:0",
+   "code": "lives = 7\nlives == 8\nprint(lives)",
+   "out": "7",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:7:8:1",
+   "code": "lives = 7\nprint(lives == 8)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:7:9:1",
+   "code": "lives = 7\nprint(lives == 9)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:8:10:1",
+   "code": "lives = 8\nprint(lives == 10)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:8:6:1",
+   "code": "lives = 8\nprint(lives == 6)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:8:7:0",
+   "code": "lives = 8\nlives == 7\nprint(lives)",
+   "out": "8",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:8:7:1",
+   "code": "lives = 8\nprint(lives == 7)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:8:9:0",
+   "code": "lives = 8\nlives == 9\nprint(lives)",
+   "out": "8",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:8:9:1",
+   "code": "lives = 8\nprint(lives == 9)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:9:10:0",
+   "code": "lives = 9\nlives == 10\nprint(lives)",
+   "out": "9",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:9:11:0",
+   "code": "lives = 9\nlives == 11\nprint(lives)",
+   "out": "9",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:9:11:1",
+   "code": "lives = 9\nprint(lives == 11)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:9:7:0",
+   "code": "lives = 9\nlives == 7\nprint(lives)",
+   "out": "9",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:9:7:1",
+   "code": "lives = 9\nprint(lives == 7)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:9:8:0",
+   "code": "lives = 9\nlives == 8\nprint(lives)",
+   "out": "9",
+   "expect": "same"
+  },
+  {
+   "id": "predict:eq:9:8:1",
+   "code": "lives = 9\nprint(lives == 8)",
+   "out": "False",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:2:2:0",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 2\n    print(total)",
+   "out": "2\n4",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:2:2:1",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 2\nprint(total)",
+   "out": "4",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:2:3:0",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 3\n    print(total)",
+   "out": "3\n6",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:2:3:1",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 3\nprint(total)",
+   "out": "6",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:2:4:0",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 4\n    print(total)",
+   "out": "4\n8",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:2:4:1",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 4\nprint(total)",
+   "out": "8",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:2:5:0",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 5\n    print(total)",
+   "out": "5\n10",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:2:5:1",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 5\nprint(total)",
+   "out": "10",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:3:2:0",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 2\n    print(total)",
+   "out": "2\n4\n6",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:3:2:1",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 2\nprint(total)",
+   "out": "6",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:3:3:0",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 3\n    print(total)",
+   "out": "3\n6\n9",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:3:3:1",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 3\nprint(total)",
+   "out": "9",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:3:4:0",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 4\n    print(total)",
+   "out": "4\n8\n12",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:3:4:1",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 4\nprint(total)",
+   "out": "12",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:3:5:0",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 5\n    print(total)",
+   "out": "5\n10\n15",
+   "expect": "same"
+  },
+  {
+   "id": "predict:indent:3:5:1",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 5\nprint(total)",
+   "out": "15",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:2:2:0",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 2\nprint(total)",
+   "out": "4",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:2:3:0",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 3\nprint(total)",
+   "out": "6",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:2:4:0",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 4\nprint(total)",
+   "out": "8",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:2:5:0",
+   "code": "total = 0\nfor i in range(2):\n    total = total + 5\nprint(total)",
+   "out": "10",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:3:2:0",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 2\nprint(total)",
+   "out": "6",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:3:3:0",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 3\nprint(total)",
+   "out": "9",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:3:4:0",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 4\nprint(total)",
+   "out": "12",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:3:5:0",
+   "code": "total = 0\nfor i in range(3):\n    total = total + 5\nprint(total)",
+   "out": "15",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:4:2:0",
+   "code": "total = 0\nfor i in range(4):\n    total = total + 2\nprint(total)",
+   "out": "8",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:4:3:0",
+   "code": "total = 0\nfor i in range(4):\n    total = total + 3\nprint(total)",
+   "out": "12",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:4:4:0",
+   "code": "total = 0\nfor i in range(4):\n    total = total + 4\nprint(total)",
+   "out": "16",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:4:5:0",
+   "code": "total = 0\nfor i in range(4):\n    total = total + 5\nprint(total)",
+   "out": "20",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:5:2:0",
+   "code": "total = 0\nfor i in range(5):\n    total = total + 2\nprint(total)",
+   "out": "10",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:5:3:0",
+   "code": "total = 0\nfor i in range(5):\n    total = total + 3\nprint(total)",
+   "out": "15",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:5:4:0",
+   "code": "total = 0\nfor i in range(5):\n    total = total + 4\nprint(total)",
+   "out": "20",
+   "expect": "same"
+  },
+  {
+   "id": "predict:loop:5:5:0",
+   "code": "total = 0\nfor i in range(5):\n    total = total + 5\nprint(total)",
+   "out": "25",
+   "expect": "same"
+  },
+  {
+   "id": "predict:nested:2:3:0",
+   "code": "count = 0\nfor row in range(2):\n    for col in range(3):\n        count = count + 1\nprint(count)",
+   "out": "6",
+   "expect": "same"
+  },
+  {
+   "id": "predict:nested:2:4:0",
+   "code": "count = 0\nfor row in range(2):\n    for col in range(4):\n        count = count + 1\nprint(count)",
+   "out": "8",
+   "expect": "same"
+  },
+  {
+   "id": "predict:nested:2:5:0",
+   "code": "count = 0\nfor row in range(2):\n    for col in range(5):\n        count = count + 1\nprint(count)",
+   "out": "10",
+   "expect": "same"
+  },
+  {
+   "id": "predict:nested:3:3:0",
+   "code": "count = 0\nfor row in range(3):\n    for col in range(3):\n        count = count + 1\nprint(count)",
+   "out": "9",
+   "expect": "same"
+  },
+  {
+   "id": "predict:nested:3:4:0",
+   "code": "count = 0\nfor row in range(3):\n    for col in range(4):\n        count = count + 1\nprint(count)",
+   "out": "12",
+   "expect": "same"
+  },
+  {
+   "id": "predict:nested:3:5:0",
+   "code": "count = 0\nfor row in range(3):\n    for col in range(5):\n        count = count + 1\nprint(count)",
+   "out": "15",
+   "expect": "same"
+  },
+  {
+   "id": "predict:nested:4:3:0",
+   "code": "count = 0\nfor row in range(4):\n    for col in range(3):\n        count = count + 1\nprint(count)",
+   "out": "12",
+   "expect": "same"
+  },
+  {
+   "id": "predict:nested:4:4:0",
+   "code": "count = 0\nfor row in range(4):\n    for col in range(4):\n        count = count + 1\nprint(count)",
+   "out": "16",
+   "expect": "same"
+  },
+  {
+   "id": "predict:nested:4:5:0",
+   "code": "count = 0\nfor row in range(4):\n    for col in range(5):\n        count = count + 1\nprint(count)",
+   "out": "20",
+   "expect": "same"
+  }
+ ]
+}

@@ -1,0 +1,548 @@
+{
+  "lines": {
+    "aw.intro": {
+      "text": "Welcome to the workshop. Tonight we design, test and tune the island arcade's games.",
+      "speaker": "toggle"
+    },
+    "aw.back": {
+      "text": "Welcome back. The workbench is ready, and so are tonight's playtests.",
+      "speaker": "toggle"
+    },
+    "aw.story.intro1": {
+      "text": "The island arcade has gone quiet. Every cabinet is dark."
+    },
+    "aw.story.intro2": {
+      "text": "So my workshop is going to fill it with new games. Games we build and test ourselves.",
+      "speaker": "toggle"
+    },
+    "aw.story.intro3": {
+      "text": "I'm Hoot. I run the playtests and check the prize sorter's mistakes.",
+      "speaker": "hoot"
+    },
+    "aw.story.intro4": {
+      "text": "Every game needs rules, levels and tests. Let's start wiring.",
+      "speaker": "toggle"
+    },
+    "aw.story.between2": {
+      "text": "The first cabinet flickers on. Comet Catch is almost playable."
+    },
+    "aw.story.between4": {
+      "text": "A sorter only learns from the examples it gets. It's worth checking what's missing.",
+      "speaker": "fenn"
+    },
+    "aw.story.between6": {
+      "text": "One more check, then it's Playtest Night.",
+      "speaker": "toggle"
+    },
+    "aw.story.outro1": {
+      "text": "Playtest Night. The cabinets glow, and every test passes."
+    },
+    "aw.story.outro2": {
+      "text": "You built it like developers do: small changes, then test again.",
+      "speaker": "toggle"
+    },
+    "aw.story.outro3": {
+      "text": "Here's your Arcade Engineer badge."
+    },
+    "aw.prompt.tutorial": {
+      "text": "Follow the playtest one event at a time. Type the score at the end.",
+      "speaker": "toggle"
+    },
+    "aw.prompt.trace": {
+      "text": "Run the playtest in your head. What's the score at the end?",
+      "speaker": "toggle"
+    },
+    "aw.prompt.traceReset": {
+      "text": "Watch the rock block closely. What's the score at the end?",
+      "speaker": "toggle"
+    },
+    "aw.prompt.rules": {
+      "text": "Read the scripts. Tick every playtest they pass.",
+      "speaker": "toggle"
+    },
+    "aw.prompt.count": {
+      "text": "How many tiles does this code place?",
+      "speaker": "toggle"
+    },
+    "aw.prompt.countTorch": {
+      "text": "Tiles and torches: how many things does this code place?",
+      "speaker": "toggle"
+    },
+    "aw.prompt.countTriple": {
+      "text": "Three loops build a tower. How many tiles?",
+      "speaker": "toggle"
+    },
+    "aw.prompt.grid": {
+      "text": "Which layout does this code draw?",
+      "speaker": "toggle"
+    },
+    "aw.prompt.cases": {
+      "text": "Set each case to open or shut, using the door's rule.",
+      "speaker": "toggle"
+    },
+    "aw.prompt.cond": {
+      "text": "The door must open in exactly the open rows. Which condition does that?",
+      "speaker": "toggle"
+    },
+    "aw.prompt.parsons": {
+      "text": "Put the Python lines in order to match the blocks. One card doesn't belong.",
+      "speaker": "toggle"
+    },
+    "aw.prompt.predict": {
+      "text": "What does this Python program print?",
+      "speaker": "toggle"
+    },
+    "aw.prompt.label": {
+      "text": "Label each example prize for the sorter. Count the points.",
+      "speaker": "toggle"
+    },
+    "aw.prompt.nearest": {
+      "text": "The sorter learned from these examples. Which shelf will it choose for the new prize?",
+      "speaker": "toggle"
+    },
+    "aw.prompt.test": {
+      "text": "Test the sorter on new prizes. Tick every one it gets wrong.",
+      "speaker": "toggle"
+    },
+    "aw.prompt.why": {
+      "text": "The sorter got both test prizes wrong. Look at its examples. Why?",
+      "speaker": "toggle"
+    },
+    "aw.prompt.fix": {
+      "text": "Which fix will stop these mistakes?",
+      "speaker": "toggle"
+    },
+    "aw.prompt.playtest": {
+      "text": "Playtest Night. One test fails. Choose the smallest fix.",
+      "speaker": "toggle"
+    },
+    "aw.help.trace": {
+      "text": "A variable remembers a value. Each event runs its block and changes the score, one event at a time.",
+      "speaker": "hoot"
+    },
+    "aw.help.traceReset": {
+      "text": "Set and change are different. Change adds to the score. Set replaces it, whatever it was.",
+      "speaker": "hoot"
+    },
+    "aw.help.rules": {
+      "text": "Each playtest checks one script. Put the test's numbers into that script and see what it does.",
+      "speaker": "hoot"
+    },
+    "aw.help.rulesMore": {
+      "text": "More scripts, more tests. A bug in one script only fails the test for that script.",
+      "speaker": "hoot"
+    },
+    "aw.help.count": {
+      "text": "When one loop sits inside another, the inside block runs for every pass of the outside loop.",
+      "speaker": "hoot"
+    },
+    "aw.help.countTorch": {
+      "text": "Look at where each block sits. Inside both loops, or only inside the outer one?",
+      "speaker": "hoot"
+    },
+    "aw.help.countTriple": {
+      "text": "Three loops deep. Work from the inside out: one row, then one floor, then the tower.",
+      "speaker": "hoot"
+    },
+    "aw.help.grid": {
+      "text": "The inner loop builds one row. The outer loop repeats that row.",
+      "speaker": "hoot"
+    },
+    "aw.help.cases": {
+      "text": "And means both sides must be true. Work out each side first, then combine them.",
+      "speaker": "hoot"
+    },
+    "aw.help.casesOr": {
+      "text": "Or opens the door if at least one side is true. Only one row stays shut.",
+      "speaker": "hoot"
+    },
+    "aw.help.casesNot": {
+      "text": "Not flips a value: true becomes false. Flip that side first, then combine.",
+      "speaker": "hoot"
+    },
+    "aw.help.cond": {
+      "text": "Read the table row by row. Find the condition that is true in exactly the open rows.",
+      "speaker": "hoot"
+    },
+    "aw.help.parsons": {
+      "text": "Each block becomes one line of Python. Lines inside a loop or an if are indented under a colon.",
+      "speaker": "hoot"
+    },
+    "aw.help.parsonsIndent": {
+      "text": "In Python, the indent is part of the code. It decides which lines belong inside a loop or an if.",
+      "speaker": "hoot"
+    },
+    "aw.help.parsonsAdv": {
+      "text": "Nested blocks become nested indents: one extra step in for each block inside another.",
+      "speaker": "hoot"
+    },
+    "aw.help.predictRange": {
+      "text": "Trace it like the computer would. Range of n counts from zero up to n minus one: that's n passes.",
+      "speaker": "hoot"
+    },
+    "aw.help.predictEq": {
+      "text": "One equals sign stores a value. Two equals signs compare, and answer true or false.",
+      "speaker": "hoot"
+    },
+    "aw.help.predictIndent": {
+      "text": "Indented lines run inside the loop, every pass. Lines without the indent run once, after it.",
+      "speaker": "hoot"
+    },
+    "aw.help.predictBool": {
+      "text": "And is true only when both sides are true. Or is true when at least one side is.",
+      "speaker": "hoot"
+    },
+    "aw.help.predictNested": {
+      "text": "The inner loop runs all the way through for every pass of the outer loop.",
+      "speaker": "hoot"
+    },
+    "aw.help.label": {
+      "text": "A person labels the examples, and the sorter learns patterns from them. Four or more points is spiky.",
+      "speaker": "hoot"
+    },
+    "aw.help.nearest": {
+      "text": "This sorter learns patterns from examples. For a new prize, it copies the shelf of the closest example.",
+      "speaker": "hoot"
+    },
+    "aw.help.nearestBias": {
+      "text": "Same sorter, different examples. Look where the examples sit before you predict.",
+      "speaker": "hoot"
+    },
+    "aw.help.testBias": {
+      "text": "A sorter can get new prizes wrong, especially when its examples are lopsided, or biased. Compare each prize's nearest example with the person's label.",
+      "speaker": "hoot"
+    },
+    "aw.help.why": {
+      "text": "When a sorter keeps failing, look at its examples. What do the spiky ones have in common?",
+      "speaker": "hoot"
+    },
+    "aw.help.fix": {
+      "text": "A good fix gives the sorter examples of what it's missing. Then you test again.",
+      "speaker": "hoot"
+    },
+    "aw.help.playtest": {
+      "text": "Find the failing test, then the one script it checks. The smallest fix changes one block there.",
+      "speaker": "hoot"
+    },
+    "aw.hint.trace.ignoredRock": {
+      "text": "Don't forget the rocks. Each rock runs its block too, so the score changes there as well.",
+      "speaker": "hoot"
+    },
+    "aw.hint.trace.countStars": {
+      "text": "You counted the stars. Check how much each star changes the score.",
+      "speaker": "hoot"
+    },
+    "aw.hint.trace.rockAdds": {
+      "text": "Look at the sign on the rock block. A minus takes points away.",
+      "speaker": "hoot"
+    },
+    "aw.hint.trace.countEvents": {
+      "text": "That's the number of events. The score is what the blocks do to it, event by event.",
+      "speaker": "hoot"
+    },
+    "aw.hint.trace.resetEnd": {
+      "text": "Set score to zero happens at the rock. Keep going: the events after it still count.",
+      "speaker": "hoot"
+    },
+    "aw.hint.rules.setScore": {
+      "text": "Look at the star block. Set score to one puts the score at one, every time. Does three become four?",
+      "speaker": "hoot"
+    },
+    "aw.hint.rules.starTwo": {
+      "text": "Check the star block's number. Does score three become four?",
+      "speaker": "hoot"
+    },
+    "aw.hint.rules.winNumber": {
+      "text": "Check the win script's number. Is it true when the score is five?",
+      "speaker": "hoot"
+    },
+    "aw.hint.rules.winGreater": {
+      "text": "Is five greater than five? Try the test's number in the win check.",
+      "speaker": "hoot"
+    },
+    "aw.hint.rules.livesStart": {
+      "text": "Read the start script. How many lives does it give?",
+      "speaker": "hoot"
+    },
+    "aw.hint.rules.rockSign": {
+      "text": "Change lives by one adds a life. What should a rock do to three lives?",
+      "speaker": "hoot"
+    },
+    "aw.hint.rules.loseLess": {
+      "text": "Lives stop at zero. Is zero less than zero? Try the test's numbers.",
+      "speaker": "hoot"
+    },
+    "aw.hint.rules.loseOne": {
+      "text": "That check fires at one life. The test says game over at zero, not at one.",
+      "speaker": "hoot"
+    },
+    "aw.hint.rules.alt": {
+      "text": "Written differently doesn't mean broken. Put the test's numbers into that check and see.",
+      "speaker": "hoot"
+    },
+    "aw.hint.rules.missed": {
+      "text": "A bug in one script doesn't break the others. Check every test on its own.",
+      "speaker": "hoot"
+    },
+    "aw.hint.count.add": {
+      "text": "Nested loops don't add. The inner loop runs all the way through for every pass of the outer one.",
+      "speaker": "hoot"
+    },
+    "aw.hint.count.inner": {
+      "text": "That's one row. The outer loop repeats the whole row.",
+      "speaker": "hoot"
+    },
+    "aw.hint.count.outer": {
+      "text": "That's the number of rows. How many tiles go in each row?",
+      "speaker": "hoot"
+    },
+    "aw.hint.count.torchOutside": {
+      "text": "Don't forget the torch block. It's inside the outer loop, so it runs too.",
+      "speaker": "hoot"
+    },
+    "aw.hint.count.torchOnce": {
+      "text": "The torch block is inside the outer loop, so it runs on every pass of it.",
+      "speaker": "hoot"
+    },
+    "aw.hint.count.torchInner": {
+      "text": "The torch isn't inside the inner loop. Check its indent: it runs once per row.",
+      "speaker": "hoot"
+    },
+    "aw.hint.count.addTriple": {
+      "text": "Nested loops multiply. Work from the inside out: one row, then a floor, then the tower.",
+      "speaker": "hoot"
+    },
+    "aw.hint.count.twoOfThree": {
+      "text": "There are three loops. Did you multiply by all of them?",
+      "speaker": "hoot"
+    },
+    "aw.hint.grid.swap": {
+      "text": "Rows and columns swapped. The inner loop builds one row, so its count is the tiles per row.",
+      "speaker": "hoot"
+    },
+    "aw.hint.grid.add": {
+      "text": "Nested loops don't add up into one long row. The outer loop repeats the whole row.",
+      "speaker": "hoot"
+    },
+    "aw.hint.cases.andAsOr": {
+      "text": "And needs both sides true. You opened a row where only one side is true.",
+      "speaker": "hoot"
+    },
+    "aw.hint.cases.orAsAnd": {
+      "text": "Or needs only one side true. You shut a row where one side is already true.",
+      "speaker": "hoot"
+    },
+    "aw.hint.cases.notIgnored": {
+      "text": "Watch the not. It flips that side before you combine.",
+      "speaker": "hoot"
+    },
+    "aw.hint.cases.notMoved": {
+      "text": "There's no not in this rule. Use each side exactly as it is.",
+      "speaker": "hoot"
+    },
+    "aw.hint.cases.allSame": {
+      "text": "The rule can't give the same answer in every row. Work each row out on its own.",
+      "speaker": "hoot"
+    },
+    "aw.hint.cases.rows": {
+      "text": "Take each row in two steps: is each side true or false? Then combine them with the rule.",
+      "speaker": "hoot"
+    },
+    "aw.hint.cond.andAsOr": {
+      "text": "That condition uses or, so it opens with just one side true. Check the rows where only one side is true.",
+      "speaker": "hoot"
+    },
+    "aw.hint.cond.orAsAnd": {
+      "text": "That condition uses and, so it needs both sides true. Check the open rows where only one side is true.",
+      "speaker": "hoot"
+    },
+    "aw.hint.cond.notIgnored": {
+      "text": "Look for a row the table opens when the second side is false. Which condition flips that side?",
+      "speaker": "hoot"
+    },
+    "aw.hint.cond.notMoved": {
+      "text": "That condition flips the second side, but the table doesn't. Compare it row by row.",
+      "speaker": "hoot"
+    },
+    "aw.hint.py.range": {
+      "text": "Range of n already runs n times. Plus one adds a pass the blocks don't have.",
+      "speaker": "hoot"
+    },
+    "aw.hint.py.colon": {
+      "text": "A line that starts a loop or an if must end with a colon. Without it, Python stops.",
+      "speaker": "hoot"
+    },
+    "aw.hint.py.eq": {
+      "text": "Inside an if, Python compares with two equals signs. One equals sign stores a value.",
+      "speaker": "hoot"
+    },
+    "aw.hint.py.indent": {
+      "text": "Indentation isn't decoration in Python. It decides which lines are inside the block.",
+      "speaker": "hoot"
+    },
+    "aw.hint.py.order": {
+      "text": "Match each block to its line, top to bottom. The line inside a loop or if goes right under it.",
+      "speaker": "hoot"
+    },
+    "aw.hint.pred.rangeN": {
+      "text": "Count the passes: range of n gives zero up to n minus one. That's n passes, not n plus one.",
+      "speaker": "hoot"
+    },
+    "aw.hint.pred.once": {
+      "text": "The add line is indented, so it runs on every pass of the loop, not just once.",
+      "speaker": "hoot"
+    },
+    "aw.hint.pred.eqAssigns": {
+      "text": "Two equals signs only compare. They never change the variable.",
+      "speaker": "hoot"
+    },
+    "aw.hint.pred.printsCompare": {
+      "text": "The comparison line changes nothing, and print shows the variable, not the comparison.",
+      "speaker": "hoot"
+    },
+    "aw.hint.pred.valueNotBool": {
+      "text": "Print shows what's inside the brackets. Here that's a comparison, so the answer is true or false.",
+      "speaker": "hoot"
+    },
+    "aw.hint.pred.indentInside": {
+      "text": "Look at the indent of the print line. Indented means it runs inside the loop, every pass.",
+      "speaker": "hoot"
+    },
+    "aw.hint.pred.indentOutside": {
+      "text": "The print line isn't indented, so it isn't in the loop. It runs once, after the loop ends.",
+      "speaker": "hoot"
+    },
+    "aw.hint.pred.printFirst": {
+      "text": "Lines run top to bottom. The total changes first, then print shows it.",
+      "speaker": "hoot"
+    },
+    "aw.hint.pred.andOr": {
+      "text": "You swapped and and or. And needs both sides true; or needs just one.",
+      "speaker": "hoot"
+    },
+    "aw.hint.pred.andAsOr": {
+      "text": "And is only true when both sides are true. Check each side on its own.",
+      "speaker": "hoot"
+    },
+    "aw.hint.pred.orAsAnd": {
+      "text": "Or is true when just one side is true. Check each side on its own.",
+      "speaker": "hoot"
+    },
+    "aw.hint.pred.add": {
+      "text": "Nested loops don't add. The inner loop runs completely for every pass of the outer loop.",
+      "speaker": "hoot"
+    },
+    "aw.hint.pred.inner": {
+      "text": "That's one pass of the outer loop. The outer loop repeats it.",
+      "speaker": "hoot"
+    },
+    "aw.hint.label.bySize": {
+      "text": "Size doesn't decide the shelf. Count the points on each prize.",
+      "speaker": "hoot"
+    },
+    "aw.hint.label.count": {
+      "text": "Count the points again: four or more is spiky, two or fewer is round.",
+      "speaker": "hoot"
+    },
+    "aw.hint.near.unseen": {
+      "text": "A nearest-neighbour sorter always gives an answer. It copies the closest example, even for a prize unlike any it has seen.",
+      "speaker": "hoot"
+    },
+    "aw.hint.near.knows": {
+      "text": "The sorter doesn't know the rule. It only copies the shelf of the closest example, right or wrong.",
+      "speaker": "hoot"
+    },
+    "aw.hint.near.straight": {
+      "text": "Find the example nearest in a straight line on the chart. Its shelf is the sorter's answer.",
+      "speaker": "hoot"
+    },
+    "aw.hint.test.right": {
+      "text": "The sorter gets that one right. Its closest example has the same shelf the person says.",
+      "speaker": "hoot"
+    },
+    "aw.hint.test.wrongToo": {
+      "text": "A sorter always gives an answer, even a wrong one. Check every test prize against the person's label.",
+      "speaker": "hoot"
+    },
+    "aw.hint.fix.always": {
+      "text": "A sorter isn't always right. It copies patterns in its examples, even wrong ones.",
+      "speaker": "hoot"
+    },
+    "aw.hint.fix.thinks": {
+      "text": "The sorter doesn't understand prizes. It copies the closest example. Look at what its examples have in common.",
+      "speaker": "hoot"
+    },
+    "aw.hint.fix.more": {
+      "text": "More of the same examples keep the same lopsided pattern. What kind of example is missing?",
+      "speaker": "hoot"
+    },
+    "aw.hint.fix.keep": {
+      "text": "Learning from data doesn't make a sorter fair. Lopsided examples teach a lopsided pattern.",
+      "speaker": "hoot"
+    },
+    "aw.hint.pt.wrong": {
+      "text": "That change is in a script the failing test doesn't check, so the test still fails.",
+      "speaker": "hoot"
+    },
+    "aw.hint.pt.rewrite": {
+      "text": "Starting over throws away everything that already passes. Find the one block behind the failing test.",
+      "speaker": "hoot"
+    },
+    "aw.praise.trace": {
+      "text": "You followed every event in order.",
+      "speaker": "toggle"
+    },
+    "aw.praise.rules": {
+      "text": "You checked each test against its own script.",
+      "speaker": "toggle"
+    },
+    "aw.praise.loops": {
+      "text": "You worked from the inner loop out.",
+      "speaker": "toggle"
+    },
+    "aw.praise.doors": {
+      "text": "You worked out each side, then combined them.",
+      "speaker": "toggle"
+    },
+    "aw.praise.parsons": {
+      "text": "You matched each block to its Python line.",
+      "speaker": "toggle"
+    },
+    "aw.praise.predict": {
+      "text": "You traced the program line by line.",
+      "speaker": "toggle"
+    },
+    "aw.praise.label": {
+      "text": "You counted the points, not the size.",
+      "speaker": "toggle"
+    },
+    "aw.praise.nearest": {
+      "text": "You checked the closest examples on the chart.",
+      "speaker": "toggle"
+    },
+    "aw.praise.fix": {
+      "text": "You looked at what the examples were missing.",
+      "speaker": "toggle"
+    },
+    "aw.praise.playtest": {
+      "text": "You found the one block behind the failing test.",
+      "speaker": "toggle"
+    },
+    "aw.praise.model": {
+      "text": "You followed the worked example, step by step.",
+      "speaker": "toggle"
+    },
+    "aw.retry": {
+      "text": "Not quite. Let's look again.",
+      "speaker": "toggle"
+    },
+    "aw.model": {
+      "text": "Here's how Hoot works it out. Follow each step.",
+      "speaker": "hoot"
+    },
+    "aw.idle": {
+      "text": "Take your time. Everything you need is on the workbench.",
+      "speaker": "toggle"
+    }
+  }
+}
