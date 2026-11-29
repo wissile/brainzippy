@@ -268,7 +268,7 @@ async function noOverflow(page: Page, tag = "") {
   const spill = await page.evaluate(() =>
     Array.from(document.querySelectorAll<HTMLElement>(".ff-scene, .ff-code")).flatMap((p) => (p.scrollHeight > p.clientHeight + 2 || p.scrollWidth > p.clientWidth + 2 ? [`${p.className.split(" ").slice(0, 2).join(".")}: ${p.scrollWidth}×${p.scrollHeight} in ${p.clientWidth}×${p.clientHeight}`] : [])),
   );
-  expect(spill, `${tag} panel content fits`).toEqual([]);
+  expect.soft(spill, `${tag} panel content fits`).toEqual([]);
 }
 
 async function playRound(page: Page, ways: Way[], shotPrefix?: string) {
