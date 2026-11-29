@@ -84,6 +84,9 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
     const onFocus = (e: FocusEvent) => {
       userMoved.current = true;
       const t = e.target as HTMLElement;
+      // only keyboard focus: a tap focuses its target too, and scrolling then would move the button away between
+      // pointerdown and pointerup, so the tap would never click
+      if (!t.matches(":focus-visible")) return;
       const b = t.getBoundingClientRect(), w = el.getBoundingClientRect();
       if (b.left < w.left || b.right > w.right) el.scrollLeft += b.left + b.width / 2 - (w.left + w.width / 2);
       if (b.top < w.top || b.bottom > w.bottom) el.scrollTop += b.top + b.height / 2 - (w.top + w.height / 2);
