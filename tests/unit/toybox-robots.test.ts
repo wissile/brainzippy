@@ -22,7 +22,7 @@ import {
   type Dir, type InnerGame, type Mode, type Move, type Shape,
 } from "../../src/games/toybox-robots/generator";
 import {
-  alongStepsFor, askedOf, diagnoseDance, diagnoseDance2, diagnoseFirst, diagnoseHop, diagnoseOrder, diagnoseParty, diagnoseSilly, diagnoseSwap, explainFor, hintFor,
+  ACT, DANCE2_HINT, actOutMs, alongStepsFor, askedOf, diagnoseDance, diagnoseDance2, diagnoseFirst, diagnoseHop, diagnoseOrder, diagnoseParty, diagnoseSilly, diagnoseSwap, explainFor, hintFor,
   hintVoiceFor, idleFor, innerGameKey, praiseFor, predictOwner, pressedOf, remoteDid, usesGo,
 } from "../../src/games/toybox-robots/logic";
 
@@ -124,7 +124,10 @@ describe("Toybox Robots: levels, generator and determinism", () => {
       if (!ex.id.startsWith(`${EXERCISE_PREFIX["toybox-robots"]}-`)) problems.push(`${ex.id}: analytics prefix`);
       const m = modeOf(ex);
       if (m !== "party" && !TR_LEVELS[levelOf(ex)]!.kinds.includes(m)) problems.push(`${ex.id}: kind not unlocked at its level`);
-      if ((indexOf(ex) === BAND - 1) !== (m === "party") || !!ex.closer !== (m === "party")) problems.push(`${ex.id}: closer placement`);
+      if ((indexOf(ex) === BAND - 1) !== !!ex.closer) problems.push(`${ex.id}: closer placement`);
+      // level 0's finale is a Getting Ready item (Bobbo's cake): no arrow cards before Robot Hop has taught them
+      if (ex.closer && (levelOf(ex) === 0 ? m !== "order" || routineOf(ex) !== "cake" : m !== "party")) problems.push(`${ex.id}: finale kind`);
+      if (m === "party" && levelOf(ex) === 0) problems.push(`${ex.id}: arrows at level 0`);
       if (m === "party" && partyFormOf(ex) !== TR_LEVELS[levelOf(ex)]!.party) problems.push(`${ex.id}: party form`);
     }
     for (const seed of SEEDS.slice(0, 10)) for (let level = 0; level <= TR_MAX_LEVEL; level++) for (const ex of buildRound(toyboxRobots, { level, seed }).exercises) problems.push(...lintExercise(ex));
@@ -169,13 +172,13 @@ describe("Toybox Robots: levels, generator and determinism", () => {
         }
         const modes = played.map(modeOf);
         const tag = `L${level} s${seed}: ${modes.join(",")}`;
-        expect(modes.at(-1), tag).toBe("party");
-        expect(modes.slice(0, -1), tag).not.toContain("party");
+        expect(played.at(-1)!.closer, tag).toBe(true);
+        expect(played.slice(0, -1).some((e) => e.closer), tag).toBe(false);
         const counts = new Map<Mode, number>();
         for (const m of modes) counts.set(m, (counts.get(m) ?? 0) + 1);
         expect(Math.max(...counts.values()), tag).toBeLessThanOrEqual(4);
         expect(new Set(modes.slice(0, -1)).size, tag).toBeGreaterThanOrEqual(2);
-        const newGames = new Set(played.map((e) => GAME_OF[modeOf(e)]).filter((g: InnerGame) => g !== "party-run" && !gamesAt(level).has(g)));
+        const newGames = new Set(played.filter((e) => !e.closer).map((e) => GAME_OF[modeOf(e)]).filter((g: InnerGame) => !gamesAt(level).has(g)));
         expect(newGames.size, tag).toBeLessThanOrEqual(2);
         // never 3+ new kinds (explanations) arriving inside one round after the first item
         const keys = new Set(played.slice(1).map(innerGameKey).filter((k) => !played.slice(0, 1).map(innerGameKey).includes(k)));
@@ -196,13 +199,25 @@ describe("Toybox Robots: content is right and unambiguous at every level", () =>
       expect(pieceOf(a.options.find((o) => o.id === a.correct)!.art)).toBe(goalOf(ex)[0]);
     }
     everySlotOccurs(byMode("first"), "first");
+    const bottomAt = new Set<number>();
     for (const ex of byMode("order")) {
       const a = seqOf(ex);
       expect(texts(ex, a.order), ex.id).toEqual([...goalOf(ex)]);
       // the cards never start in the finished order
       expect(a.pieces.map((p) => p.text), ex.id).not.toEqual([...goalOf(ex)]);
-      expect(TR_LEVELS[levelOf(ex)]!.order).toContain(a.order.length);
+      if (!ex.closer) expect(TR_LEVELS[levelOf(ex)]!.order).toContain(a.order.length);
+      if (a.order.length === 2) {
+        // two cards come with one decoy that is not in the picture, and the bottom card can be in any place
+        expect(a.pieces, ex.id).toHaveLength(3);
+        const decoys = a.pieces.filter((p) => !goalOf(ex).includes(p.text as never));
+        expect(decoys, ex.id).toHaveLength(1);
+        expect(SILLY[routineOf(ex)]).toContain(decoys[0]!.text);
+        bottomAt.add(a.pieces.findIndex((p) => p.id === a.order[0]));
+      } else expect(a.pieces, ex.id).toHaveLength(a.order.length);
     }
+    expect([...bottomAt].sort()).toEqual([0, 1, 2]);
+    // level 0's finale: Bobbo's cake in 3 cards
+    for (const ex of all.filter((e) => e.closer && levelOf(e) === 0)) expect([routineOf(ex), seqOf(ex).order.length]).toEqual(["cake", 3]);
   });
 
   it("Robot Hop: the answer is where the cards end; no bump, no square twice, never back at the start; every square can be the answer", () => {
@@ -277,6 +292,7 @@ describe("Toybox Robots: content is right and unambiguous at every level", () =>
       expect(a.correct).toBe(`c${at + 1}`);
       expect(goal).not.toContain(silly);
       expect(SILLY[routineOf(ex)]).toContain(silly);
+      expect(silly, ex.id).not.toBe("plate"); // plate under a scoop is a sundae, not silly
       a.options.forEach((o, i) => i !== at && expect(pieceOf(o.art)).toBe(goal[i]));
       expect(a.options).toHaveLength(TR_LEVELS[levelOf(ex)]!.silly);
     }
@@ -291,6 +307,10 @@ describe("Toybox Robots: content is right and unambiguous at every level", () =>
       expect(pieceOf(a.options[at + 1]!.art)).toBe(goal[at]);
       expect(goal[at]).not.toBe(goal[at + 1]);
       expect(validateAnswer(a, `c${at + 2}`).correct).toBe(true);
+      // no wrong card looks like a swapped card (so no right-looking tap is ever marked wrong)
+      const swapped = [pieceOf(a.options[at]!.art), pieceOf(a.options[at + 1]!.art)];
+      a.options.forEach((o, i) => i !== at && i !== at + 1 && expect(swapped, ex.id).not.toContain(pieceOf(o.art)));
+      expect(routineOf(ex)).not.toBe("sandwich");
     }
     expect(new Set(byMode("swap").map((e) => e.params!.at)).size).toBe(3);
   });
@@ -343,6 +363,12 @@ describe("Toybox Robots: diagnosed hints (the text fits the wrong answer and the
     expect(diagnoseOrder(ord, idsFor(ord, ["cherry", "scoop", "cone"]))).toBe("upside");
     expect(diagnoseOrder(ord, idsFor(ord, ["scoop", "cone", "cherry"]))).toBe("start");
     expect(diagnoseOrder(ord, idsFor(ord, ["cone", "cherry", "scoop"]))).toBe("next");
+    const two = byMode("order").find((e) => seqOf(e).order.length === 2)!;
+    const decoy = seqOf(two).pieces.find((p) => !goalOf(two).includes(p.text as never))!;
+    const withDecoy = [seqOf(two).order[0]!, decoy.id];
+    expect(diagnoseOrder(two, withDecoy)).toBe("decoy");
+    expect(text(hintFor(missWith(two, withDecoy)))).toBe("That card isn't in the picture! Use only the picture's cards.");
+    expect(missWith(two, withDecoy).eliminated).toEqual([decoy.id]);
     expect(text(hintFor(missWith(ord, idsFor(ord, ["cherry", "scoop", "cone"]))))).toMatch(/upside down/);
     expect(text(hintFor(missWith(ord, idsFor(ord, ["cone", "cherry", "scoop"]))))).toMatch(/Good start/);
   });
@@ -378,6 +404,9 @@ describe("Toybox Robots: diagnosed hints (the text fits the wrong answer and the
     const last2 = danceOf(d2).at(-1)!;
     expect(diagnoseDance2(d2, idsFor(d2, [want[1]!, want[0]!]))).toBe(want[1] === last2 ? "copyLast" : "swap");
     expect(diagnoseDance2(d2, idsFor(d2, [want[0]!, want[0]!]))).toBe("second");
+    // "say it from the start" holds for every unit (AAB / ABB rows too), unlike "what came after the last move"
+    expect(text(DANCE2_HINT.first)).toBe("Say the dance from the start. What comes next?");
+    expect(text(DANCE2_HINT.copyLast)).not.toMatch(/starts over/);
     expect(text(hintFor(missWith(d2, idsFor(d2, [want[0]!, want[0]!]))))).toMatch(/Good first move/);
   });
 
@@ -399,11 +428,10 @@ describe("Toybox Robots: diagnosed hints (the text fits the wrong answer and the
     }
   });
 
-  it("Silly Step: a neighbour of the silly card vs one farther away; swapped: before the swap vs after it", () => {
+  it("Silly Step: any needed card gets the same 'it's in the picture' line; swapped: before the swap vs after it", () => {
     const ex = byMode("silly").find((e) => choiceOf(e).options.length === 4 && e.params!.at === 0)!;
-    expect(diagnoseSilly(ex, "c2")).toBe("near");
-    expect(diagnoseSilly(ex, "c4")).toBe("needed");
-    expect(text(hintFor(missWith(ex, "c4")))).toMatch(/It's in the picture/);
+    expect(diagnoseSilly(ex, "c2")).toBe("inPicture");
+    for (const c of ["c2", "c3", "c4"]) expect(text(hintFor(missWith(ex, c)))).toBe("That card is in the picture! Find the one that isn't.");
     const sw = byMode("swap").find((e) => e.params!.at === 1)!;
     expect(diagnoseSwap(sw, "c1")).toBe("before");
     expect(diagnoseSwap(sw, "c4")).toBe("after");
@@ -476,6 +504,23 @@ describe("Toybox Robots: diagnosed hints (the text fits the wrong answer and the
       else expect(n).toBe(0);
       expect(usesGo(ex)).toBe(a.kind === "sequence");
     }
+  });
+});
+
+describe("Toybox Robots: Puff waits for the robot", () => {
+  it("the hint waits as long as the robot acts a miss out; prediction items and Silly Step don't act out", () => {
+    const ord = byMode("order").find((e) => seqOf(e).order.length === 4)!;
+    expect(actOutMs(missWith(ord, [...seqOf(ord).order].reverse()))).toBe(4 * ACT.build + ACT.settle);
+    const d = byMode("dance").find((e) => unitOf(e) === "AB")!;
+    expect(actOutMs(missWith(d, choiceOf(d).options.find((o) => o.id !== choiceOf(d).correct)!.id))).toBe(3 * ACT.dance + ACT.settle);
+    const p3 = byMode("party").find((e) => partyFormOf(e) === 3)!;
+    expect(actOutMs(missWith(p3, idsFor(p3, ["u", "u", "u"])))).toBe(3 * ACT.hop + ACT.settle);
+    for (const m of ["hop", "predict", "silly", "swap"] as Mode[]) {
+      const ex = byMode(m)[0]!;
+      expect(actOutMs(missWith(ex, choiceOf(ex).options.find((o) => o.id !== choiceOf(ex).correct && !(choiceOf(ex).also ?? []).includes(o.id))!.id)), m).toBe(0);
+    }
+    // the longest act-out stays short (the round keeps moving)
+    for (const ex of all.slice(0, 3000)) if (ex.answer.kind === "sequence") expect(actOutMs(missWith(ex, [...ex.answer.order].reverse()))).toBeLessThanOrEqual(2000);
   });
 });
 
@@ -552,6 +597,7 @@ describe("Toybox Robots: voice, captions and registry", () => {
     }
     expect(w.parentDescription).not.toMatch(/proven|guarantee|brain/i);
     expect(w.parentDescription).toMatch(/not with left\/right words/);
+    expect(w.parentDescription).toMatch(/no typing and no reading/);
     expect(EXERCISE_PREFIX["toybox-robots"]).toBe("tr");
   });
 

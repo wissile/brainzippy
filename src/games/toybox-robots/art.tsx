@@ -361,11 +361,31 @@ export function GoalFrame({ pieces }: { pieces: readonly Piece[] }) {
 
 /** A move card: the robot in that pose (pose marks explain the move without words). */
 export const MOVE_TINT: Record<Move, string> = { clap: "#FFE58A", spin: "#D9CCFF", wave: "#FFC9DA", jump: "#C8F0C2", beep: "#BFE3FF" };
+/** A bold symbol per move (corner badge), so moves differ by shape and not only by the robot's arms or colour. */
+function MoveGlyph({ move }: { move: Move }) {
+  const k = { fill: "none", stroke: INK, strokeWidth: 4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  switch (move) {
+    case "clap":
+      return <g {...k}><path d="M-7 8 V-6 Q-7 -10 -3 -10 Q1 -10 1 -6 V6" /><path d="M7 8 V-6 Q7 -10 3 -10" /><path d="M-12 -12 L-15 -16 M12 -12 L15 -16 M0 -14 V-18" strokeWidth={3} /></g>;
+    case "spin":
+      return <g {...k}><path d="M9 -6 A11 11 0 1 0 10 6" /><path d="M4 -10 L10 -6 L12 -13" /></g>;
+    case "wave":
+      return <g {...k}><path d="M-12 0 Q-6 -10 0 0 Q6 10 12 0" /><path d="M-12 8 Q-6 -2 0 8 Q6 18 12 8" strokeWidth={3} opacity={0.6} /></g>;
+    case "jump":
+      return <g {...k}><path d="M0 12 V-10 M-8 -2 L0 -11 L8 -2" /><path d="M-10 14 H10" strokeWidth={3} /></g>;
+    case "beep":
+      return <g {...k}><path d="M-12 -4 H-6 L1 -10 V10 L-6 4 H-12 Z" fill={INK} strokeWidth={2.5} /><path d="M5 -5 Q9 0 5 5 M9 -9 Q15 0 9 9" /></g>;
+  }
+}
 export function MoveArt({ move }: { move: Move }) {
   return (
     <svg viewBox="0 0 120 140" className="tr-move-art" aria-hidden="true">
       <circle cx="60" cy="74" r="56" fill={MOVE_TINT[move]} />
       <svg x="0" y="0" width="120" height="140"><Robot pose={move} /></svg>
+      <g transform="translate(101 121)">
+        <circle r="18" fill="#fff" stroke={INK} strokeWidth="3.5" />
+        <MoveGlyph move={move} />
+      </g>
     </svg>
   );
 }

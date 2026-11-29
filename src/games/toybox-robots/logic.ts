@@ -2,7 +2,7 @@ import type { ExerciseState } from "../../engine/session";
 import type { AnswerValue, Exercise } from "../../engine/types";
 import {
   DELTA, OPPOSITE, PARTY_RUG, PIECES, cellAt, cellIndex, danceOf, goalOf, hopProgramOf, hopRugOf, inRug, modeOf, partyFormOf, partyOf, pieceOf, runProgram,
-  setupOf, type Cell, type Dir, type Move, type Piece, type Shape,
+  setupOf, unitOf, type Cell, type Dir, type Move, type Piece, type Shape,
 } from "./generator";
 
 /**
@@ -49,14 +49,16 @@ export function diagnoseFirst(ex: Exercise, picked: string): FirstMiss {
 
 /**
  * Getting Ready, order:
+ *  decoy  — a card that is not in the picture was used (2-card items deal one decoy)
  *  upside — exactly the finished stack upside down (top first): building from the top
  *  start  — the first card is not the bottom piece
  *  next   — the bottom piece first, then something out of place ("any order works")
  */
-export type OrderMiss = "upside" | "start" | "next";
+export type OrderMiss = "decoy" | "upside" | "start" | "next";
 export function diagnoseOrder(ex: Exercise, value: AnswerValue | null): OrderMiss {
   const goal = goalOf(ex);
   const got = piecesOf(ex, value);
+  if (got.some((p) => !goal.includes(p))) return "decoy";
   if (got.join() === [...goal].reverse().join()) return "upside";
   return got[0] === goal[0] ? "next" : "start";
 }
@@ -132,12 +134,13 @@ export function predictOwner(ex: Exercise, picked: string): Shape {
 export const pressedOf = (ex: Pick<Exercise, "params">): Shape => (["star", "heart", "circle"] as Shape[])[ex.params?.press ?? 0] ?? "star";
 export const askedOf = (ex: Pick<Exercise, "params">): Move => (["spin", "wave", "jump", "clap", "beep"] as Move[])[ex.params?.ask ?? 0] ?? "spin";
 
-/** Silly Step, one silly card: a needed card next to the silly one, or one farther away. */
-export type SillyMiss = "near" | "needed";
-export function diagnoseSilly(ex: Exercise, picked: string): SillyMiss {
-  const at = ex.params?.at ?? 0;
-  const i = Number(picked.replace(/^c/, "")) - 1;
-  return Math.abs(i - at) === 1 ? "near" : "needed";
+/**
+ * Silly Step, one silly card: every wrong pick is a card that IS in the picture (the misconception is not comparing
+ * the cards with the picture), so there is one hint for all of them.
+ */
+export type SillyMiss = "inPicture";
+export function diagnoseSilly(_ex: Exercise, _picked: string): SillyMiss {
+  return "inPicture";
 }
 /** Silly Step, swapped cards: a card before the swap (that part works), or after it (look earlier). */
 export type SwapMiss = "before" | "after";
@@ -168,6 +171,45 @@ export function diagnoseParty(ex: Exercise, value: AnswerValue | null): PartyMis
   if (dirs.length < plan.program.length && right.includes(endAt) && endAt !== plan.start) return "short";
   if (dirs.length > plan.program.length && visited.includes(plan.goal)) return "far";
   return "way";
+}
+
+/** Two gaps: "say it from the start" is right for every unit (AB, AAB, ABB, ABC), unlike "what came after the last move". */
+export const DANCE2_HINT: Record<Dance2Miss, string> = {
+  copyLast: "tr.hint.dance2.notAgain",
+  swap: "tr.hint.dance2.swap",
+  first: "tr.hint.dance2.restart",
+  second: "tr.hint.dance2.second",
+};
+
+// ---------------------------------------------------------------- the robot's act-out (timing shared with the boards)
+
+/** Step lengths of the robot's act-outs (boards animate with these; the skin waits for them before the hint). */
+export const ACT = { build: 300, dance: 260, hop: 380, settle: 350 } as const;
+/** How many moves a dance act-out replays: the last whole repeat, then the move(s) the child picked. */
+export const danceReplay = (ex: Exercise): number => ({ AB: 2, AAB: 3, ABB: 3, ABC: 3 })[unitOf(ex)];
+/**
+ * How long the robot acts a wrong answer out, so Puff's hint waits until the child has seen it (skin.missDelay).
+ * Prediction items (Robot Hop, "what will it do?") and Silly Step do not act a miss out.
+ */
+export function actOutMs(s: ExerciseState): number {
+  const ex = s.exercise;
+  const v = s.lastAnswer;
+  switch (modeOf(ex)) {
+    case "order":
+      return piecesOf(ex, v).length * ACT.build + ACT.settle;
+    case "first":
+      return ACT.settle;
+    case "dance":
+      return (danceReplay(ex) + 1) * ACT.dance + ACT.settle;
+    case "dance2":
+      return (danceReplay(ex) + 2) * ACT.dance + ACT.settle;
+    case "remote":
+      return 700;
+    case "party":
+      return (partyFormOf(ex) === 1 ? 1 : dirsOf(ex, v).length) * ACT.hop + ACT.settle;
+    default:
+      return 0;
+  }
 }
 
 // ---------------------------------------------------------------- helper lines
@@ -228,7 +270,7 @@ export function hintFor(s: ExerciseState): string {
     case "dance":
       return `tr.hint.dance.${diagnoseDance(ex, pick)}`;
     case "dance2":
-      return `tr.hint.dance2.${diagnoseDance2(ex, v)}`;
+      return DANCE2_HINT[diagnoseDance2(ex, v)];
     case "remote":
       return `tr.hint.remote.${remoteDid(ex, pick)}`;
     case "predict":

@@ -1,7 +1,7 @@
 import type { BoardProps } from "../../game/boards";
 import { GoalFrame, PieceArt, Robot, StackArt, type Pose } from "./art";
 import { PIECES, ROUTINES, goalOf, pieceOf, routineOf, type Piece } from "./generator";
-import { piecesOf } from "./logic";
+import { ACT, piecesOf } from "./logic";
 import { Pick, useMissFocus, useSteps } from "./parts";
 import { ProgramBuilder } from "./Program";
 import { gridFor, useCommon, useSize } from "./shared";
@@ -75,10 +75,11 @@ export function OrderBoard({ st, alongIndex, busy }: BoardProps) {
   const { pieces, order } = ex.answer;
   const goal = goalOf(ex);
   const { reducedMotion, celebrate, wrong } = useCommon(st);
-  const ran = st.lastAnswer !== null;
+  // the worked model clears the table (the cards show the right order); otherwise the last try stays on the table
+  const ran = st.lastAnswer !== null && (st.model === null || celebrate);
   const built = ran ? piecesOf(ex, st.lastAnswer) : [];
   const running = st.phase === "feedback" && ran;
-  const steps = useSteps(running, built.length, 420, reducedMotion, st.feedback?.seq);
+  const steps = useSteps(running, built.length, ACT.build, reducedMotion, st.feedback?.seq);
   const shown = running ? steps : built.length;
   const done = shown >= built.length;
   const pose: Pose = running && !done ? "carry" : celebrate ? "happy" : ran ? "think" : "idle";

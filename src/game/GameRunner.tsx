@@ -67,6 +67,11 @@ export interface GameSkin {
   intro?: { line: string; text: string; backLine?: string; backText?: string };
   /** Idle help: line to replay and element to point at while answering. */
   idle?: { line: string; target: string; lineFor?: (ex: Exercise) => string | undefined };
+  /**
+   * Optional: milliseconds to wait after a wrong answer before the hint (helper, retry line, worked model) starts, so a
+   * board can first act the wrong answer out (e.g. a robot running the child's program). Default 0.
+   */
+  missDelay?: (s: ExerciseState) => number;
   /** Optional: the sound for a miss, replacing the engine's gentle "retry" sound (null = no sound; e.g. a neutral chime). */
   missSfx?: { id: SfxId; rate?: number; gain?: number } | null;
 }
@@ -370,6 +375,8 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
       }
 
       // Wrong answer: gentle retry → hint(s). On the first miss a helper character may pop in to explain.
+      const wait = skin.missDelay?.(s) ?? 0;
+      if (wait > 0 && !(await sleep(wait, t))) return;
       const helperHint = skin.helper && (skin.helper.hintFor?.(s) ?? skin.helper.hintLine);
       if (helperHint && s.attempts === 1 && ex.interaction !== "make-set") {
         await showHelper(helperHint, vars);

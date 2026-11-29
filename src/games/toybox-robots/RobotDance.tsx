@@ -1,7 +1,7 @@
 import type { BoardProps } from "../../game/boards";
 import { MoveArt, Robot, type Pose } from "./art";
 import { danceOf, unitOf, type Move } from "./generator";
-import { movesOf } from "./logic";
+import { ACT, danceReplay, movesOf } from "./logic";
 import { Pick, useMissFocus, useSteps } from "./parts";
 import { ProgramBuilder } from "./Program";
 import { gridFor, useCommon, useSize } from "./shared";
@@ -58,10 +58,13 @@ export function DanceBoard({ st, act }: BoardProps) {
   const { reducedMotion, celebrate, wrong } = useCommon(st);
   const root = useMissFocus(st);
   const picked = st.phase === "feedback" && typeof st.lastAnswer === "string" ? (st.lastAnswer as Move) : null;
-  const seq = picked ? [...shown, picked] : shown;
-  const steps = useSteps(picked !== null, seq.length + 1, 300, reducedMotion, st.feedback?.seq);
+  // the act-out replays the last whole repeat, then the move picked (short, so Puff's hint follows soon after)
+  const from = shown.length - danceReplay(ex);
+  const seq = picked ? [...shown.slice(from), picked] : [];
+  const steps = useSteps(picked !== null, seq.length + 1, ACT.dance, reducedMotion, st.feedback?.seq);
   const performing = picked !== null && steps >= 1 && steps <= seq.length;
   const pose: Pose = performing ? seq[steps - 1]! : picked && steps > seq.length ? (wrong ? "think" : "happy") : "idle";
+  const doneDancing = picked !== null && (steps >= seq.length || reducedMotion);
   const [benchRef, bench] = useSize<HTMLDivElement>();
   const grid = gridFor(options.length, bench.w - 12, bench.h - 12, 140, 10);
   const units = st.hintStage >= 1 ? UNIT_LEN[unitOf(ex)] : null;
@@ -72,10 +75,10 @@ export function DanceBoard({ st, act }: BoardProps) {
         <DanceRow
           shown={shown}
           gaps={1}
-          filled={[picked && (steps > shown.length || reducedMotion) ? picked : celebrate ? (correct as Move) : null]}
-          now={performing ? steps - 1 : -1}
+          filled={[picked && doneDancing ? picked : celebrate ? (correct as Move) : null]}
+          now={performing ? from + steps - 1 : -1}
           units={units}
-          wrongAt={wrong && picked && steps > shown.length ? 0 : null}
+          wrongAt={wrong && picked && doneDancing ? 0 : null}
           label={`The robot's dance: ${shown.join(", ")}, then a space.${units ? ` It repeats in groups of ${units}.` : ""}`}
         />
       </div>
@@ -102,8 +105,10 @@ export function Dance2Board({ st, alongIndex, busy }: BoardProps) {
   const { reducedMotion, celebrate, wrong } = useCommon(st);
   const ran = st.phase === "feedback" && st.lastAnswer !== null;
   const got = ran ? movesOf(ex, st.lastAnswer) : [];
-  const seq = [...shown, ...got];
-  const steps = useSteps(ran, seq.length + 1, 280, reducedMotion, st.feedback?.seq);
+  const from = shown.length - danceReplay(ex);
+  const seq = ran ? [...shown.slice(from), ...got] : [];
+  const steps = useSteps(ran, seq.length + 1, ACT.dance, reducedMotion, st.feedback?.seq);
+  const reached = (g: number) => reducedMotion || steps > seq.length - got.length + g;
   const performing = ran && steps >= 1 && steps <= seq.length;
   const pose: Pose = performing ? seq[steps - 1]! : ran && steps > seq.length ? (wrong ? "think" : "happy") : "idle";
   const kinds = [...new Set(pieces.map((x) => x.text ?? ""))];
@@ -118,10 +123,10 @@ export function Dance2Board({ st, alongIndex, busy }: BoardProps) {
         <DanceRow
           shown={shown}
           gaps={2}
-          filled={[0, 1].map((g) => (ran && (steps > shown.length + g || reducedMotion) ? got[g] ?? null : null))}
-          now={performing ? steps - 1 : -1}
+          filled={[0, 1].map((g) => (ran && reached(g) ? got[g] ?? null : null))}
+          now={performing ? from + steps - 1 : -1}
           units={units}
-          wrongAt={firstWrong >= 0 && steps > shown.length + firstWrong ? firstWrong : null}
+          wrongAt={firstWrong >= 0 && reached(firstWrong) ? firstWrong : null}
           label={`The robot's dance: ${shown.join(", ")}, then two spaces.${units ? ` It repeats in groups of ${units}.` : ""}`}
         />
       </div>

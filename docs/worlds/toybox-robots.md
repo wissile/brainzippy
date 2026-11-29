@@ -29,23 +29,24 @@ Every exercise names its kind in `params.mode`. Index 0–6 of each band rotate 
 | Game · kind | Scene | Interaction | Answer | Why |
 |---|---|---|---|---|
 | **Getting Ready · first** | the finished picture pinned up; three picture cards | tap the card the robot does first; it goes on the table (the right one builds the whole picture) | `choice` of 3, shuffled (never the sandwich: two breads) | "bottom first" is visible in the picture, not a household rule |
-| **Getting Ready · order** | the picture, the robot's table, 2–4 spaces (1 → 2 → 3 → 4) | tap cards into the spaces (tap a space or the curly arrow to take one back), **Go**; the robot stacks exactly that | `sequence`; two bread slices are interchangeable | ordering steps to reach a goal; a wrong order makes a silly stack |
+| **Getting Ready · order** | the picture, the robot's table, 2–4 spaces (1 → 2 → 3 → 4) | tap cards into the spaces (tap a space or the curly arrow to take one back), **Go**; the robot stacks exactly that | `sequence`; two bread slices are interchangeable; **2-card items deal 3 cards (one decoy not in the picture) at random**, so the bottom card can be anywhere and a miss still leaves a real choice | ordering steps to reach a goal; a wrong order makes a silly stack |
 | **Robot Hop** | arrow cards (numbered) above a rug | tap the square where the robot will stop; the right square makes it hop card by card (the card it follows lights up) | `choice` of every square except the start | tracing a program; "one card, one hop" |
 | **Robot Dance · next** | the robot on a stage; the dance as a row of move cards and a "?" | tap one of three moves; the robot dances the row, then the move picked | `choice` of 3 (the last move again is always on offer when wrong) | repeating patterns; after a miss the repeating groups are coloured |
 | **Robot Dance · two gaps** | the row ends in two gaps | tap moves into both spaces (stamps: the same move can go in both), **Go** | `sequence` | continuing a pattern by more than one step |
-| **Remote Control · which button?** | the robot and Toggle's chart (button → arrow → move); the remote | press a button; the robot does that button's move | `choice` of 3 buttons; remote and chart list the buttons in different orders | input → output, the same every time; reading a key |
+| **Remote Control · which button?** | the robot (a thought bubble shows the move asked for, as a picture) and Toggle's chart (button → arrow → move); the remote | press a button; the robot does that button's move | `choice` of 3 buttons; remote and chart list the buttons in different orders | input → output, the same every time; reading a key |
 | **Remote Control · what will it do?** | the chart, Bobbo's paw on one button | tap the move; the right one makes Bobbo press and the robot move | `choice` of 3 moves | predicting an output from an input |
 | **Silly Step · silly card** | the picture, the robot's silly result, its 3–4 cards | tap the card that doesn't belong; it flips to the right card and the robot rebuilds | `choice` (the silly card's position is uniform) | debugging: compare what happened with what was wanted |
-| **Silly Step · swapped cards** | four cards, two neighbours swapped | tap either swapped card; they swap back | `choice` with `also` (either card is right) | finding where a program first goes wrong |
-| **Party Run** (finale) | a 3 × 3 rug: the robot with the cake, Bobbo, toy blocks | form 1: tap the arrow pointing to Bobbo; forms 2–4: tap arrow stamps into the spaces (room for one more than needed), **Go** | form 1 `choice` of 4 arrows; forms 2–4 `sequence`, exactly one program of that length works (unit-tested) | building a program to a goal, then around obstacles |
+| **Silly Step · swapped cards** | four cards, two neighbours swapped (tower or cake only: the sandwich's two breads look alike) | tap either swapped card; they swap back | `choice` with `also` (either card is right) | finding where a program first goes wrong |
+| **Bobbo's cake** (finale, level 0 only) | the cake picture | put plate, cake, candle in order, **Go** | `sequence` (closer) | keeps level 0 one inner game: no arrow cards before Robot Hop teaches them |
+| **Party Run** (finale, levels 1–7) | a 3 × 3 rug: the robot with the cake, Bobbo, toy blocks; on Bobbo's square the two stand side by side and a success hands the cake over | form 1: tap the arrow pointing to Bobbo; forms 2–4: tap arrow stamps into the spaces (room for one more than needed), **Go** | form 1 `choice` of 4 arrows; forms 2–4 `sequence`, exactly one program of that length works (unit-tested) | building a program to a goal, then around obstacles |
 
 ## Levels (screen shows level + 1)
 | Lv | New ideas (≤ 3, unit-tested from generated items) | Getting Ready | Robot Hop | Robot Dance | Remote | Silly Step | Party Run |
 |---|---|---|---|---|---|---|---|
-| 0 | tutorial (pointing hand) · first card · order 2 · 1-card finale | first 3 · order 2 | — | — | — | — | 1 card (4 arrows) |
-| 1 | Robot Hop | first · order 2 | strip of 4, 1–2 cards one way | — | — | — | 1 card |
+| 0 | tutorial (pointing hand) · first card · order 2 (with a decoy) | first 3 · order 2 | — | — | — | — | Bobbo's cake (order 3) |
+| 1 | Robot Hop · 1-card finale (arrows just taught) | first · order 2 | strip of 4, 1–2 cards one way | — | — | — | 1 card (4 arrows) |
 | 2 | Robot Dance (AB) · order 3 | first · order 3 | strip of 4 | next, AB | — | — | 1 card |
-| 3 | Remote (which button?) · mixed arrows · 2-card finale | order 3 | strip of 5, 2 cards one way or 3 turning back | AB | which button | — | 2 cards in a line |
+| 3 | Remote (which button?) · strip of 5 with mixed arrows (counted as one idea: same rug kind, one square longer) · 2-card finale | order 3 | strip of 5, 2 cards one way or 3 turning back | AB | which button | — | 2 cards in a line |
 | 4 | "what will it do?" · AAB/ABB · order 4 | order 3–4 | strip of 5 | AB, AAB, ABB | both | — | 2 cards in a line |
 | 5 | Silly Step (3 cards) · 2-row rug · a toy block in the finale | order 3–4 | 2 rows of 4, 2 cards | AB, AAB, ABB | both | silly card in 3 | 2 cards around a block |
 | 6 | two gaps · ABC · silly card in 4 | order 3–4 | 2 rows of 4 | + ABC, two gaps | both | silly card in 4 | 2 cards around a block |
@@ -58,7 +59,8 @@ Progression: `roundLength 8, stepUpAfter 3, stepDownAtAttempts 3`. An all-first-
 |---|---|---|---|
 | Getting Ready · first | the top piece | start at the top | "That one goes on last, at the very top! What goes at the bottom?" |
 | | a middle piece | — | "Something goes under that one. What is at the very bottom?" |
-| Getting Ready · order | the stack upside down | build from the top | "Oops, upside down! The robot builds from the bottom up." |
+| Getting Ready · order | the decoy card used | not checking against the picture | "That card isn't in the picture! Use only the picture's cards." |
+| | the stack upside down | build from the top | "Oops, upside down! The robot builds from the bottom up." |
 | | wrong first card | any order works | "What is at the very bottom of the picture? That card goes first." |
 | | right first, then out of place | any order works | "Good start! Look at the picture again. What goes on next?" |
 | Robot Hop | one card early | skipped a card / counted the start | "One card, one hop! Count a hop for every card." |
@@ -68,10 +70,10 @@ Progression: `roundLength 8, stepUpAfter 3, stepDownAtAttempts 3`. An all-first-
 | Robot Dance · next | the last move again | copy the last item | "Not the same move again! The dance repeats. What comes after?" |
 | | a move not in the dance | — | "That move isn't in this dance. Use the dance's own moves!" |
 | | a dance move out of turn | — | "Say the dance from the start, one move at a time." |
-| Robot Dance · two gaps | copy / swapped / first wrong / second wrong | — | four lines (unit-tested) |
+| Robot Dance · two gaps | last move again / swapped / first wrong / second wrong | copy the last item | "Not the last move again! Say the dance from the start." / "Good moves, but the wrong way round!…" / "Say the dance from the start. What comes next?" (true for AB, AAB, ABB and ABC) / "Good first move!…" |
 | Remote · which button | another button (the robot just did its move) | the robot knows what I mean | "Oops! That button makes the robot jump. Look at the chart!" (one line per move) |
 | Remote · what will it do | another button's move | reading the wrong row | "That move belongs to the heart button. Find the star on the chart!" (six lines) |
-| Silly Step · silly | the silly card's neighbour / one farther | not checking against the picture | "Close! That card belongs in the picture. Look at its neighbours." / "The robot needs that card. It's in the picture! Which one isn't?" |
+| Silly Step · silly | any card that belongs | not checking against the picture | "That card is in the picture! Find the one that isn't." (one line: distance to the silly card is not a misconception) |
 | Silly Step · swapped | a card before / after the swap | fixing the end, not the first error | "That part works! Look further along the cards." / "Look earlier. Where does the robot first go wrong?" |
 | Party Run · 1 card | another arrow | — | "Bobbo isn't that way! Which arrow points to Bobbo?" |
 | Party Run · program | bump into a block / the edge / too few / too many / another way | one card goes all the way; order doesn't matter | "Bonk! A toy block is in the way. Go around it." / "Oops, that's the edge of the rug! Look where Bobbo is." / "Almost! The robot stopped before Bobbo. It needs more hops." / "Too far! The robot hopped past Bobbo. Count the hops." / "The robot went another way. Which way is Bobbo?" |
@@ -92,3 +94,8 @@ Second miss: the worked model on the board (cards fill the spaces one by one, or
 - `cs.io` topic and `cs.debug.spot` are new ids; `cs.seq.order` / `cs.seq.follow` are first registered here (a later sibling world must not redeclare them).
 - No drag interaction anywhere: every card is placed with a tap (or Enter), which is also the pre-reader-friendly default; drag could be added to the program strip later.
 - The robot is new prop art (a sky-blue tin wind-up toy), not a registered character; creative-director review welcome.
+
+## Review fixes (2026-11-29)
+Content review: swap items leave out the sandwich (no wrong card looks like a swapped one; unit-tested); 2-card order items deal a decoy at random (bottom card in all three places, unit-tested; new hint `tr.hint.order.decoy`); level 0's finale is "make Bobbo's cake" and Party Run starts at level 1, after Robot Hop; dance two-gap hints say "from the start" (`tr.hint.dance2.restart`, `tr.hint.dance2.notAgain`); one Silly Step hint (`tr.hint.silly.inPicture`); no plate among the ice cream's silly cards; the asked move is shown as a picture in the Remote; move cards carry a symbol badge (clap, spin, wave, jump, beep) so they differ by shape; parent text "no typing and no reading".
+QA review: Puff's hint waits until the robot has acted a miss out (new optional skin hook `missDelay`, GameRunner, default 0; act-outs shortened: the dance replays only its last repeat); on Bobbo's square the robot and Bobbo stand side by side and the cake is handed over; hop arrow cards are 64 px beside the rug on short screens; chart pictures larger (no 260 px cap, wider chart column); program spaces sit low in their row on wide screens (Puff appears top right); dimmed choices leave the Tab order while Puff talks; remote buttons get a white/gold focus ring; footprints sit above the robot and the robot steps aside on a footprinted square; disabled tray cards look dimmed; the order model clears the last silly stack; hop square names capitalised.
+Obsolete voice ids (clips can be deleted): `tr.hint.dance2.first`, `tr.hint.dance2.copyLast`, `tr.hint.silly.near`, `tr.hint.silly.needed`.

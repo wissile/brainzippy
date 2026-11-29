@@ -96,6 +96,8 @@
 /* ======================================================================= program strip (order, dance2, party) */
 .tr-program { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); background: #fffdf6; overflow: visible; }
 @container tr (aspect-ratio < 1.2) { .tr-program { grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.2fr); } }
+/* wide boxes: Puff and his bubble appear at the top right during a hint, so the spaces sit at the bottom of their row */
+@container tr (aspect-ratio >= 1.2) and (min-height: 380px) { .tr-program .tr-strip { place-items: end center; padding-bottom: 8px; } }
 .tr-program .tr-strip { border: 0; box-shadow: none; border-radius: 20px 20px 0 0; background: #eef8f6; }
 .tr-program .tr-pool { border-top: 3px dashed rgba(43, 33, 64, 0.35); background: linear-gradient(#fffdf6 0 80%, #f3e3c6 80%); border-radius: 0 0 20px 20px; }
 .tr-slots { display: flex; align-items: center; justify-content: center; }
@@ -109,6 +111,7 @@
 .tr-slot-num { font: 800 1.6rem/1 var(--font-display); color: #4a3f60; }
 .tr-pool { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 4px; min-width: 0; min-height: 0; }
 .tr-card > svg { width: 86%; height: 86%; }
+.tr-card[aria-disabled="true"]:not(.is-out) { opacity: 0.6; box-shadow: none; }
 
 /* ======================================================================= Getting Ready / Silly Step layouts */
 .mode-first, .mode-order, .mode-silly { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
@@ -130,7 +133,7 @@
 .tr-tile.tr-pick:hover:not([aria-disabled="true"]) { background: #fff; }
 .tr-tile.is-start { display: grid; place-items: center; background: #fff3bf; border-style: dashed; }
 .tr-start-mark { width: 40%; aspect-ratio: 1; border-radius: 50%; border: 4px dotted var(--gold); }
-.tr-foot { position: absolute; right: 4px; top: 4px; width: 30px; height: 30px; pointer-events: none; }
+.tr-foot { position: absolute; right: 4px; top: 4px; width: 30px; height: 30px; pointer-events: none; z-index: 3; }
 .tr-foot svg { width: 100%; height: 100%; display: block; }
 .tr-hopper {
   position: absolute; z-index: 2; pointer-events: none; height: calc(var(--tile) * 0.92); aspect-ratio: 120 / 140;
@@ -139,11 +142,13 @@
 }
 .mode-hop.is-compact .tr-rugbox { padding: 0; border-width: 3px; }
 .mode-hop.is-compact .tr-rug { border-width: 3px; border-radius: 16px; }
+.tr-hopper.is-small { height: calc(var(--tile) * 0.62); transform: translate(-72%, -40%); }
 .tr-hopper .tr-robot-art { height: 100%; width: auto; margin: 0 auto; }
-@container tr (aspect-ratio > 2.3) {
-  .mode-hop.is-grid { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-  .mode-hop.is-grid .tr-cards { flex-direction: column; height: auto; width: clamp(52px, 12cqw, 84px); }
-  .mode-hop.is-grid .tr-hopcard { height: auto; width: 100%; }
+/* short boxes (phones on their side): the arrow cards go in a column beside the rug, two per row, each at least 64 px */
+@container tr (max-height: 300px) {
+  .mode-hop { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .mode-hop .tr-cards { display: grid; grid-template-columns: repeat(var(--cc), 64px); grid-auto-rows: 64px; align-content: center; justify-content: center; height: auto; gap: 6px; padding: 4px 6px; }
+  .mode-hop .tr-hopcard { width: 64px; height: 64px; }
 }
 
 /* ======================================================================= Robot Dance */
@@ -168,11 +173,15 @@
 /* ======================================================================= Remote Control */
 .mode-remote, .mode-predict { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
 @container tr (aspect-ratio < 1.2) { .mode-remote, .mode-predict { grid-template-columns: minmax(0, 1fr); } }
-.tr-remote-scene { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 6px; padding: 8px; container-type: size; }
-.mode-predict .tr-remote-scene { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr) minmax(0, 0.55fr); }
+.tr-remote-scene { display: grid; grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 6px; padding: 8px; container-type: size; }
+.mode-predict .tr-remote-scene { grid-template-columns: minmax(0, 0.45fr) minmax(0, 1fr) minmax(0, 0.45fr); }
+.tr-robot-col { display: grid; grid-template-rows: minmax(0, 0.45fr) minmax(0, 0.55fr); justify-items: center; align-items: center; height: 100%; min-height: 0; max-height: 440px; gap: 4px; }
+.tr-think { position: relative; height: 100%; max-width: 100%; aspect-ratio: 120 / 140; min-height: 0; padding: 3px; border-radius: 40%; background: #fff; border: 3px solid var(--ink); }
+.tr-think::after { content: ""; position: absolute; left: 30%; bottom: -12px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); }
+.tr-think .tr-move-art { width: 100%; height: 100%; }
 .tr-robot-solo { height: 100%; max-height: 220px; max-width: 100%; aspect-ratio: 120 / 140; justify-self: center; align-self: center; min-height: 0; pointer-events: none; }
 .tr-robot-solo .tr-robot-art { width: 100%; height: 100%; }
-.tr-chart { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 4px; height: 100%; min-height: 0; max-height: 260px; padding: 6px; border-radius: 16px; background: #fff; border: 3px solid var(--ink); align-self: center; }
+.tr-chart { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 4px; height: 100%; min-height: 0; max-height: 440px; padding: 6px; border-radius: 16px; background: #fff; border: 3px solid var(--ink); align-self: center; }
 .tr-chart-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; min-height: 0; border-radius: 12px; padding: 2px 4px; }
 .tr-chart-row.is-lit { background: #fff3bf; box-shadow: 0 0 0 4px var(--gold); }
 .tr-chart-btn, .tr-chart-move { position: relative; height: 100%; min-height: 0; }
@@ -183,6 +192,7 @@
 .tr-rbtn { border-radius: 50%; background: #2b2140; }
 .tr-rbtn > svg { width: 74%; height: 74%; }
 .tr-rbtn.is-out { background: #8b8597; }
+.tr-rbtn:focus-visible { outline: 5px solid #fff; outline-offset: -9px; box-shadow: 0 0 0 4px var(--gold), 0 0 0 9px var(--ink); }
 .tr-press { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: end; height: 100%; max-height: 220px; min-height: 0; }
 .tr-press-bobbo { width: 100%; max-width: 110px; min-height: 0; height: 100%; display: grid; align-items: end; }
 .tr-press-bobbo .critter { width: 100%; height: auto; max-height: 100%; }
@@ -207,6 +217,12 @@
   transform: translate(-50%, -54%); transition: left 400ms cubic-bezier(0.3, 1.3, 0.5, 1), top 400ms cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 .tr-runner.is-bumped { animation: tr-bump 380ms ease-out; }
+/* sharing Bobbo's square: the robot steps to one side (smaller), Bobbo to the other; the footprint corner stays free */
+.tr-runner.is-shared { width: calc(100% / 3 * 0.48); transform: translate(-100%, -40%); }
+.tr-runner.is-small { width: calc(100% / 3 * 0.56); transform: translate(-72%, -40%); }
+.tr-pbobbo.is-shared { width: 50%; height: 62%; justify-self: end; align-self: end; margin: 0 4% 6% 0; }
+.tr-gift { position: absolute; left: 30%; bottom: 4%; width: 40%; z-index: 3; animation: tr-drop 360ms var(--ease-bounce) both; }
+.tr-gift svg { width: 100%; height: auto; display: block; }
 .mode-party .tr-foot { width: 30px; height: 30px; right: 1px; top: 1px; }
 .tr-arrowbtn > svg { width: 88%; height: 88%; }
 
@@ -219,7 +235,6 @@
   .tr-next-arrow { width: 16px; height: 16px; }
   .tr-pool { padding: 2px; gap: 6px; }
   .tr-program .tr-slots { gap: 6px; }
-  .tr-cards { padding: 4px 8px; height: 50px; }
   .tr-goal { padding: 4px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {

@@ -51,9 +51,7 @@
     "tr.hint.dance.copyLast": {"text": "Not the same move again! The dance repeats. What comes after?", "speaker": "puff"},
     "tr.hint.dance.skip": {"text": "Say the dance from the start, one move at a time.", "speaker": "puff"},
     "tr.hint.dance.stranger": {"text": "That move isn't in this dance. Use the dance's own moves!", "speaker": "puff"},
-    "tr.hint.dance2.copyLast": {"text": "Not the last move again! Look how the dance starts over.", "speaker": "puff"},
     "tr.hint.dance2.swap": {"text": "Good moves, but the wrong way round! Which one comes first?", "speaker": "puff"},
-    "tr.hint.dance2.first": {"text": "Look at the last move. What came after it before?", "speaker": "puff"},
     "tr.hint.dance2.second": {"text": "Good first move! Now what comes after that one?", "speaker": "puff"},
     "tr.hint.remote.spin": {"text": "Oops! That button makes the robot spin. Look at the chart!", "speaker": "puff"},
     "tr.hint.remote.wave": {"text": "Oops! That button makes the robot wave. Look at the chart!", "speaker": "puff"},
@@ -66,8 +64,6 @@
     "tr.hint.predict.heart.circle": {"text": "That move belongs to the circle button. Find the heart on the chart!", "speaker": "puff"},
     "tr.hint.predict.circle.star": {"text": "That move belongs to the star button. Find the circle on the chart!", "speaker": "puff"},
     "tr.hint.predict.circle.heart": {"text": "That move belongs to the heart button. Find the circle on the chart!", "speaker": "puff"},
-    "tr.hint.silly.near": {"text": "Close! That card belongs in the picture. Look at its neighbours.", "speaker": "puff"},
-    "tr.hint.silly.needed": {"text": "The robot needs that card. It's in the picture! Which one isn't?", "speaker": "puff"},
     "tr.hint.swap.before": {"text": "That part works! Look further along the cards.", "speaker": "puff"},
     "tr.hint.swap.after": {"text": "Look earlier. Where does the robot first go wrong?", "speaker": "puff"},
     "tr.hint.party1.way": {"text": "Bobbo isn't that way! Which arrow points to Bobbo?", "speaker": "puff"},
@@ -100,6 +96,11 @@
     "tr.idle.hop": {"text": "Follow the arrow cards with your finger. Then tap a square.", "speaker": "toggle"},
     "tr.idle.dance2": {"text": "Tap a move for each space. Changed your mind? Use the curly arrow.", "speaker": "toggle"},
     "tr.idle.chart": {"text": "Look at the chart. Each button has an arrow to its move.", "speaker": "toggle"},
-    "tr.idle.party": {"text": "Tap an arrow for each hop. Changed your mind? Use the curly arrow.", "speaker": "toggle"}
+    "tr.idle.party": {"text": "Tap an arrow for each hop. Changed your mind? Use the curly arrow.", "speaker": "toggle"},
+    "tr.prompt.cake": {"text": "Party time! Put the cards in order for Bobbo's cake.", "speaker": "toggle"},
+    "tr.hint.order.decoy": {"text": "That card isn't in the picture! Use only the picture's cards.", "speaker": "puff"},
+    "tr.hint.dance2.restart": {"text": "Say the dance from the start. What comes next?", "speaker": "puff"},
+    "tr.hint.dance2.notAgain": {"text": "Not the last move again! Say the dance from the start.", "speaker": "puff"},
+    "tr.hint.silly.inPicture": {"text": "That card is in the picture! Find the one that isn't.", "speaker": "puff"}
   }
 }

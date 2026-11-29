@@ -206,7 +206,7 @@ async function playRound(page: Page, ways: Way[], shotPrefix?: string) {
   return modes;
 }
 
-test("a whole round from the tutorial by tap: pointing hand, first card, Party Run last, outro, sticker and level up", async ({ page }, info) => {
+test("a whole round from the tutorial by tap: pointing hand, first card, Bobbo's cake last, outro, sticker and level up", async ({ page }, info) => {
   test.setTimeout(300_000);
   const errors = collectErrors(page);
   const desk = info.project.name === "desktop";
@@ -229,8 +229,9 @@ test("a whole round from the tutorial by tap: pointing hand, first card, Party R
   await noOverflow(page, "tutorial");
   const modes = await playRound(page, ["tap"], desk ? "round" : undefined);
   expect(modes[0]).toBe("first");
-  expect(modes.at(-1)).toBe("party1");
-  expect(modes.slice(0, -1).some((m) => m.startsWith("party"))).toBe(false);
+  // level 0 stays one inner game: its finale is Bobbo's cake (Getting Ready), no arrow cards yet
+  expect(modes.at(-1)).toBe("order");
+  expect(modes.some((m) => m.startsWith("party"))).toBe(false);
   await expect(page.getByTestId("outro")).toBeVisible({ timeout: 30_000 });
   if (desk) {
     for (let b = 0; b < 3; b++) {
@@ -423,7 +424,7 @@ const SWEEP: { level: number; mode: Mode; tag: string; pick?: (e: Exercise) => b
   { level: 4, mode: "predict", tag: "predict" },
   { level: 6, mode: "silly", tag: "silly4" },
   { level: 7, mode: "swap", tag: "swap" },
-  { level: 0, mode: "party", tag: "party1" },
+  { level: 1, mode: "party", tag: "party1" },
   { level: 3, mode: "party", tag: "party2" },
   { level: 7, mode: "party", tag: "party4" },
 ];

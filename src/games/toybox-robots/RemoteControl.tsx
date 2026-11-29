@@ -50,7 +50,11 @@ export function RemoteBoard({ st, act }: BoardProps) {
   return (
     <div ref={root} className={`tr-board mode-remote ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="tr-board" data-mode="remote">
       <div className="tr-scene tr-remote-scene" data-tr-scene="">
-        <span className="tr-robot-solo" data-testid="robot" data-pose={pose} aria-hidden="true"><Robot pose={pose} /></span>
+        <span className="tr-robot-col">
+          {/* the move asked for, as a picture (pre-readers match it to the chart, not the word) */}
+          <span className="tr-think" role="img" aria-label={`The robot wants to ${asked}`} data-testid="think" data-value={asked}><MoveArt move={asked} /></span>
+          <span className="tr-robot-solo" data-testid="robot" data-pose={pose} aria-hidden="true"><Robot pose={pose} /></span>
+        </span>
         <Chart chart={s.chart} map={s.map} lit={lit} />
       </div>
       <div className="tr-remote" ref={padRef} data-tr-idle="">

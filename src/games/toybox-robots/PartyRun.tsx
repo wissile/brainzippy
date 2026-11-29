@@ -2,7 +2,7 @@ import { Bobbo } from "../../characters/Bobbo";
 import type { BoardProps } from "../../game/boards";
 import { ArrowArt, CakeArt, FootprintArt, Robot, ToyBlockArt, type Pose } from "./art";
 import { DIRS, PARTY_RUG, arrowWords, cellAt, cellIndex, partyFormOf, partyOf, runProgram, squareWords3, type Dir } from "./generator";
-import { dirsOf } from "./logic";
+import { ACT, dirsOf } from "./logic";
 import { Pick, useMissFocus, useSteps } from "./parts";
 import { ProgramBuilder } from "./Program";
 import { gridFor, useCommon, useSize } from "./shared";
@@ -25,14 +25,16 @@ export function PartyBoard({ st, act, alongIndex, busy }: BoardProps) {
   const ran = st.phase === "feedback" && st.lastAnswer !== null;
   const dirs: Dir[] = !ran ? [] : form === 1 ? [st.lastAnswer as Dir] : dirsOf(ex, st.lastAnswer);
   const run = runProgram(PARTY_RUG, start, dirs, plan.blocks);
-  const steps = useSteps(ran, dirs.length + 1, 450, reducedMotion, st.feedback?.seq);
+  const steps = useSteps(ran, dirs.length + 1, ACT.hop, reducedMotion, st.feedback?.seq);
   const modelling = st.model !== null && alongIndex >= 0;
   const solution = runProgram(PARTY_RUG, start, plan.program, plan.blocks);
   const cell = ran ? run.path[Math.min(steps, run.path.length - 1)]! : modelling ? solution.path[Math.min(alongIndex + 1, solution.path.length - 1)]! : start;
   const bumped = ran && run.bump && steps > run.path.length - 1;
   const finished = ran && steps > dirs.length - (run.bump ? dirs.length - run.bump.at : 0);
   const pose: Pose = bumped ? "sit" : ran && !finished ? "carry" : ran ? (celebrate ? "happy" : "think") : "carry";
+  // on Bobbo's square the two share it side by side (the robot never hides Bobbo); a success hands the cake over
   const atBobbo = cellIndex(PARTY_RUG, cell) === plan.goal;
+  const handedOver = celebrate && atBobbo && finished;
   const foot = (i: number) => {
     if (!modelling) return null;
     const k = solution.path.slice(1, alongIndex + 2).findIndex((c) => cellIndex(PARTY_RUG, c) === i);
@@ -53,13 +55,14 @@ export function PartyBoard({ st, act, alongIndex, busy }: BoardProps) {
             return (
               <span key={i} className={`tr-ptile ${(Math.floor(i / 3) + (i % 3)) % 2 ? "is-alt" : ""}`} aria-hidden="true">
                 {plan.blocks.includes(i) && <span className="tr-pblock" data-testid="toy-block"><ToyBlockArt /></span>}
-                {i === plan.goal && <span className="tr-pbobbo" data-testid="bobbo"><Bobbo state={celebrate && atBobbo ? "celebrating" : ran && finished && !atBobbo ? "thinking" : "idle"} size="100%" /></span>}
+                {i === plan.goal && <span className={`tr-pbobbo ${atBobbo ? "is-shared" : ""}`} data-testid="bobbo"><Bobbo state={handedOver ? "celebrating" : ran && finished && !atBobbo ? "thinking" : "idle"} size="100%" /></span>}
+                {i === plan.goal && handedOver && <span className="tr-gift" data-testid="cake-given" aria-hidden="true"><CakeArt /></span>}
                 {f !== null && <span className="tr-foot"><FootprintArt n={f} /></span>}
               </span>
             );
           })}
-          <span className={`tr-runner ${bumped ? "is-bumped" : ""}`} style={{ "--r": cell[0], "--c": cell[1] } as React.CSSProperties} data-testid="robot" data-at={cellIndex(PARTY_RUG, cell)} data-pose={pose} aria-hidden="true">
-            <Robot pose={pose} holding={pose === "carry" ? <svg x="30" y="52" width="60" height="55"><CakeArt /></svg> : undefined} />
+          <span className={`tr-runner ${bumped ? "is-bumped" : ""} ${atBobbo ? "is-shared" : foot(cellIndex(PARTY_RUG, cell)) !== null ? "is-small" : ""}`} style={{ "--r": cell[0], "--c": cell[1] } as React.CSSProperties} data-testid="robot" data-at={cellIndex(PARTY_RUG, cell)} data-pose={pose} aria-hidden="true">
+            <Robot pose={handedOver ? "happy" : pose} holding={pose === "carry" || (pose !== "sit" && !handedOver) ? <svg x="30" y="52" width="60" height="55"><CakeArt /></svg> : undefined} />
           </span>
         </div>
       </div>

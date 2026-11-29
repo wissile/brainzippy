@@ -5,7 +5,7 @@ import { GameRunner, type GameSkin } from "../../game/GameRunner";
 import { NoBasket, RobotCoderSticker, ToyBackground, ToyIcon } from "./art";
 import { ToyBoard, ToyTray } from "./Board";
 import { toyboxRobots } from "./definition";
-import { alongStepsFor, explainFor, hintFor, hintVoiceFor, idleFor, innerGameKey, praiseFor } from "./logic";
+import { actOutMs, alongStepsFor, explainFor, hintFor, hintVoiceFor, idleFor, innerGameKey, praiseFor } from "./logic";
 import { resetStores } from "./shared";
 import { toyBetween, toyIntro, toyOutro } from "./story";
 
@@ -28,6 +28,8 @@ const skin: GameSkin = {
   praiseFor,
   hintVoice: { "retry.1": "tr.retry", "hint.show": "tr.hint.show", "hint.modelTap": "tr.hint.yourTurn" },
   hintVoiceFor,
+  // the robot acts a wrong answer out first; Puff's hint waits until it has finished
+  missDelay: actOutMs,
   alongSteps: alongStepsFor,
   alongSay: () => null,
   tutorialTarget: "[data-tr-tutorial]",

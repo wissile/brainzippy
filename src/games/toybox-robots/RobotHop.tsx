@@ -1,6 +1,7 @@
 import type { BoardProps } from "../../game/boards";
 import { ArrowArt, FootprintArt, Robot, type Pose } from "./art";
 import { arrowWords, cellAt, cellIndex, hopProgramOf, hopRugOf, runProgram, squareWords } from "./generator";
+import { ACT } from "./logic";
 import { Pick, useMissFocus, useSteps } from "./parts";
 import { useCommon, useSize } from "./shared";
 
@@ -11,6 +12,8 @@ import { useCommon, useSize } from "./shared";
  * worked model hops the robot along with numbered footprints, then the right square glows.
  * Rugs: a strip of 4 or 5 squares, later 2 rows of 4 (arrows in every direction).
  */
+const cap = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
+
 export function HopBoard({ st, act, alongIndex }: BoardProps) {
   const ex = st.exercise;
   if (ex.answer.kind !== "choice") throw new Error("hop needs a choice answer");
@@ -20,7 +23,7 @@ export function HopBoard({ st, act, alongIndex }: BoardProps) {
   const run = runProgram(rug, start, prog);
   const { reducedMotion, celebrate, wrong } = useCommon(st);
   const root = useMissFocus(st);
-  const steps = useSteps(celebrate, prog.length, 450, reducedMotion, ex.id);
+  const steps = useSteps(celebrate, prog.length, ACT.hop, reducedMotion, ex.id);
   const modelling = st.model !== null && alongIndex >= 0;
   const at = celebrate ? Math.min(steps, prog.length) : modelling ? Math.min(alongIndex + 1, prog.length) : 0;
   const cell = run.path[at]!;
@@ -41,7 +44,7 @@ export function HopBoard({ st, act, alongIndex }: BoardProps) {
     return k >= 0 ? k + 1 : null;
   };
   return (
-    <div ref={root} className={`tr-board mode-hop ${rug.rows > 1 ? "is-grid" : "is-strip"} ${compact ? "is-compact" : ""} ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="tr-board" data-mode="hop" style={{ "--cols": rug.cols, "--rows": rug.rows } as React.CSSProperties}>
+    <div ref={root} className={`tr-board mode-hop ${rug.rows > 1 ? "is-grid" : "is-strip"} ${compact ? "is-compact" : ""} ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="tr-board" data-mode="hop" style={{ "--cols": rug.cols, "--rows": rug.rows, "--cc": Math.min(2, prog.length) } as React.CSSProperties}>
       <div className="tr-cards" role="img" aria-label={`Arrow cards, in order: ${prog.map(arrowWords).join(", then ")}`}>
         {prog.map((d, i) => (
           <span key={i} className={`tr-hopcard ${now === i ? "is-now" : ""} ${now > i || (celebrate && steps > prog.length - 1 && i < prog.length) ? "is-done" : ""}`} data-testid="hop-card" data-value={d}>
@@ -56,17 +59,17 @@ export function HopBoard({ st, act, alongIndex }: BoardProps) {
             const f = foot(i);
             if (i === startI)
               return (
-                <span key={i} className="tr-tile is-start" aria-label={`${squareWords(rug, i)}: where the robot starts`} role="img">
+                <span key={i} className="tr-tile is-start" aria-label={`${cap(squareWords(rug, i))}: where the robot starts`} role="img">
                   <span className="tr-start-mark" aria-hidden="true" />
                 </span>
               );
             return (
-              <Pick key={i} st={st} act={act} id={`t${i}`} className="tr-tile" label={`${squareWords(rug, i)}. Choose it`}>
+              <Pick key={i} st={st} act={act} id={`t${i}`} className="tr-tile" label={`${cap(squareWords(rug, i))}. Choose it`}>
                 {f !== null && <span className="tr-foot"><FootprintArt n={f} /></span>}
               </Pick>
             );
           })}
-          <span className="tr-hopper" style={{ "--r": cell[0], "--c": cell[1] } as React.CSSProperties} data-testid="robot" data-at={cellIndex(rug, cell)} data-pose={pose} aria-hidden="true">
+          <span className={`tr-hopper ${foot(cellIndex(rug, cell)) !== null ? "is-small" : ""}`} style={{ "--r": cell[0], "--c": cell[1] } as React.CSSProperties} data-testid="robot" data-at={cellIndex(rug, cell)} data-pose={pose} aria-hidden="true">
             <Robot pose={pose} />
           </span>
         </div>

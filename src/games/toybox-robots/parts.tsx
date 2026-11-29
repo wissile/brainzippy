@@ -36,7 +36,7 @@ export function Pick({ st, act, id, label, className = "", children, testid = "c
       data-testid={testid}
       data-value={id}
       aria-disabled={!canAct || out}
-      tabIndex={out ? -1 : 0}
+      tabIndex={!canAct || out ? -1 : 0}
       aria-label={`${label}${tested ? `, ${tested}` : ""}${state}`}
       onClick={() => canAct && !out && act({ type: "SUBMIT", value: id })}
       {...attrs}

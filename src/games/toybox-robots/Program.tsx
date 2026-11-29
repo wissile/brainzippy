@@ -53,7 +53,7 @@ export function ProgramBuilder(p: ProgramProps) {
 
   // sizes: the spaces share the strip; tray buttons fill the pool (never below the 64 px tap target)
   const gap = p.arrows !== false ? 28 : 10;
-  const slotCell = Math.max(64, Math.floor(Math.min((slotsBox.w - 12 - gap * (slots - 1)) / slots, slotsBox.h - 12, 132)));
+  const slotCell = Math.max(64, Math.floor(Math.min((slotsBox.w - 12 - gap * (slots - 1)) / slots, slotsBox.h - 12, 112)));
   const trayItems: string[] = kind === "cards" ? pieces.map((x) => x.id) : [...(p.stampKinds ?? [])];
   const grid = gridFor(trayItems.length, pool.w - 12 - 84, pool.h - 12, 124, 10);
 

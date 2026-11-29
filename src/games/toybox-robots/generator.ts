@@ -10,8 +10,8 @@ import { createRng, type Rng } from "../../engine/rng";
  * kinds (the newest first); index 7 is the finale (`closer`). Rationale and level table: docs/worlds/toybox-robots.md.
  *
  *   Lv  new ideas                                    Getting Ready     Robot Hop            Robot Dance        Remote        Silly Step     Party Run (finale)
- *   0   tutorial; first card; order 2                first 3 · order 2 —                    —                  —             —              1 card (4 arrows)
- *   1   Robot Hop                                    first · order 2   strip 4, 1–2 cards   —                  —             —              1 card
+ *   0   tutorial; first card; order 2 (+ decoy)      first 3 · order 2 —                    —                  —             —              make Bobbo's cake (order 3)
+ *   1   Robot Hop; 1-card finale                     first · order 2   strip 4, 1–2 cards   —                  —             —              1 card (4 arrows)
  *   2   Robot Dance (AB); order 3                    first · order 3   strip 4              next: AB           —             —              1 card
  *   3   Remote (which button?); mixed arrows; 2-card order 3          strip 5, mixed       AB                 which button  —              2 cards in a line
  *       finale
@@ -86,7 +86,7 @@ export const ROUTINES: Record<Routine, { say: string; steps: Partial<Record<2 | 
 export const routinesWith = (n: 2 | 3 | 4): Routine[] => ROUTINE_IDS.filter((r) => !!ROUTINES[r].steps[n]);
 /** Pieces that clearly don't belong in a routine (Silly Step): never part of it, and silly on top of it. */
 export const SILLY: Record<Routine, readonly Piece[]> = {
-  cone: ["bread", "big", "cheese", "plate"],
+  cone: ["bread", "big", "cheese", "small"],
   sandwich: ["scoop", "star", "candle", "small"],
   tower: ["scoop", "bread", "cheese", "cone"],
   cake: ["big", "cone", "cheese", "bread"],
@@ -142,13 +142,14 @@ interface Level {
   hop: { rug: "strip4" | "strip5" | "grid"; cards: readonly number[]; mixed: boolean };
   dance: readonly Unit[];
   silly: 3 | 4;
-  party: 1 | 2 | 3 | 4;
+  /** Finale form: 0 = "make Bobbo's cake" (a Getting Ready closer, level 0: no arrows before Robot Hop), 1–4 = Party Run. */
+  party: 0 | 1 | 2 | 3 | 4;
 }
 const STRIP4 = { rug: "strip4", cards: [1, 2], mixed: false } as const;
 const STRIP5 = { rug: "strip5", cards: [2, 3], mixed: true } as const;
 const GRID2 = { rug: "grid", cards: [2], mixed: true } as const;
 export const TR_LEVELS: readonly Level[] = [
-  { kinds: ["first", "order"], order: [2], hop: STRIP4, dance: ["AB"], silly: 3, party: 1 },
+  { kinds: ["first", "order"], order: [2], hop: STRIP4, dance: ["AB"], silly: 3, party: 0 },
   { kinds: ["hop", "first", "order"], order: [2], hop: STRIP4, dance: ["AB"], silly: 3, party: 1 },
   { kinds: ["dance", "hop", "order", "first"], order: [3], hop: STRIP4, dance: ["AB"], silly: 3, party: 1 },
   { kinds: ["remote", "dance", "hop", "order"], order: [3], hop: STRIP5, dance: ["AB"], silly: 3, party: 2 },
@@ -222,7 +223,10 @@ export function orderExercise(level: number, rng: Rng, index: number, sizes: rea
   const n = planned?.n ?? sizes[(index + rng.int(0, sizes.length - 1)) % sizes.length]!;
   const routine = planned?.routine ?? rng.pick(routinesWith(n));
   const steps = ROUTINES[routine].steps[n]!;
-  const cards = mixed(rng, steps, (a, b) => a === b);
+  // two cards: add a decoy that is not in the picture and deal all three at random, so the bottom card can be in any
+  // place and a miss still leaves a real choice; 3–4 cards are dealt mixed (never already in order)
+  const decoy = n === 2 ? rng.pick(SILLY[routine]) : null;
+  const cards = decoy ? rng.shuffle([...steps, decoy]) : mixed(rng, steps, (a, b) => a === b);
   const pieces: AnswerOption[] = cards.map((p, i) => ({ id: `p${i + 1}`, art: pieceArt(p), text: p }));
   // two slices of bread are interchangeable (same text): each slot takes the first unused card of its kind
   const used = new Set<string>();
@@ -241,7 +245,18 @@ export function orderExercise(level: number, rng: Rng, index: number, sizes: rea
     objectKind: routine,
     params: { mode: MODES.indexOf("order"), r: ROUTINE_IDS.indexOf(routine), n },
     prompt: { line: "tr.prompt.order", vars: { thing: ROUTINES[routine].say }, text: `Let's make the ${ROUTINES[routine].say}! Put the cards in order.` },
-    a11yDescription: `The picture shows the finished ${ROUTINES[routine].say}. ${n} picture cards, mixed up: ${cards.map((p) => PIECES[p].name).join(", ")}. Put them in the spaces, first to last, then press Go. The robot builds exactly what the cards say, from the bottom up.`,
+    a11yDescription: `The picture shows the finished ${ROUTINES[routine].say}. ${cards.length} picture cards, mixed up: ${cards.map((p) => PIECES[p].name).join(", ")}${decoy ? " (one of them is not in the picture)" : ""}. Put ${n} of them in the ${n} spaces, first to last, then press Go. The robot builds exactly what the cards say, from the bottom up.`,
+  };
+}
+
+/** Level 0's finale: "make Bobbo's cake" — 3 cards in order (plate, cake, candle). A Getting Ready item, so level 0 stays one inner game. */
+export function cakeExercise(level: number, rng: Rng, index: number): Gen {
+  const ex = orderExercise(level, rng, index, [3], { routine: "cake", n: 3 });
+  return {
+    ...ex,
+    id: `tr-cake-l${level}n${index}`,
+    closer: true,
+    prompt: { line: "tr.prompt.cake", text: "Party time! Put the cards in order for Bobbo's cake." },
   };
 }
 
@@ -480,8 +495,9 @@ export function sillyExercise(level: number, rng: Rng, index: number, n: 3 | 4, 
   };
 }
 export function swapExercise(level: number, rng: Rng, index: number, planned?: Routine): Gen {
-  // four cards, two neighbours swapped (never two of the same kind, like the two slices of bread)
-  const routine = planned ?? rng.pick(routinesWith(4));
+  // four cards, two neighbours swapped; no sandwich (its two slices of bread look alike, so a card that looks just like
+  // a swapped one would be marked wrong)
+  const routine = planned ?? rng.pick(SWAP_ROUTINES);
   const steps = ROUTINES[routine].steps[4]!;
   const choices = [0, 1, 2].filter((i) => steps[i] !== steps[i + 1]);
   const at = choices[(index + rng.int(0, choices.length - 1)) % choices.length]!;
@@ -606,6 +622,7 @@ export const squareWords3 = (i: number) => squareWords(PARTY_RUG, i);
 // ---------------------------------------------------------------- band plan (variety inside one round)
 
 export const FIRST_ROUTINES: readonly Routine[] = ["cone", "tower", "cake"];
+export const SWAP_ROUTINES: readonly Routine[] = ["tower", "cake"];
 /** The tutorial's routine: kept out of level 0's "first" items so the first round never asks it twice. */
 export const TUTORIAL_ROUTINE: Routine = "cone";
 /**
@@ -623,24 +640,32 @@ export function bandPlan(level: number, bandSeed: number): BandPlan {
   const p = TR_LEVELS[level]!;
   const rng = createRng(bandSeed ^ 0x70b0);
   const cycle = rng.shuffle([...ROUTINE_IDS]);
-  const used: Routine[] = [];
   const plan: BandPlan = { routine: {}, n: {} };
   let o = rng.int(0, p.order.length - 1);
+  const pools = new Map<number, readonly Routine[]>();
   for (let i = 0; i < BAND - 1; i++) {
     const kind = p.kinds[i % p.kinds.length]!;
-    let pool: readonly Routine[];
-    if (kind === "first") pool = level === 0 ? FIRST_ROUTINES.filter((r) => r !== TUTORIAL_ROUTINE) : FIRST_ROUTINES;
+    if (kind === "first") pools.set(i, level === 0 ? FIRST_ROUTINES.filter((r) => r !== TUTORIAL_ROUTINE) : FIRST_ROUTINES);
     else if (kind === "order") {
       const n = p.order[o++ % p.order.length]!;
       plan.n[i] = n;
-      pool = routinesWith(n);
-    } else if (kind === "silly") pool = routinesWith(p.silly);
-    else if (kind === "swap") pool = routinesWith(4);
-    else continue;
-    // the least-used routine that fits, not the one just built, in the band's shuffled order
-    const last = used.at(-1);
+      pools.set(i, routinesWith(n));
+    } else if (kind === "silly") pools.set(i, routinesWith(p.silly));
+    else if (kind === "swap") pools.set(i, SWAP_ROUTINES);
+  }
+  // level 0 ends with Bobbo's cake: the item just before it builds something else
+  if (level === 0 && pools.get(BAND - 2)?.some((r) => r !== "cake")) pools.set(BAND - 2, pools.get(BAND - 2)!.filter((r) => r !== "cake"));
+  const idx = [...pools.keys()];
+  // the most constrained items first (fewest choices), then in order; each takes the least-used routine that differs
+  // from both neighbouring build items, in the band's shuffled order
+  const order = [...idx].sort((a, b) => pools.get(a)!.length - pools.get(b)!.length || a - b);
+  const used: Routine[] = [];
+  for (const i of order) {
+    const k = idx.indexOf(i);
+    const near = [plan.routine[idx[k - 1] ?? -1], plan.routine[idx[k + 1] ?? -1]].filter(Boolean) as Routine[];
     const times = (r: Routine) => used.filter((u) => u === r).length;
-    const pick = cycle.filter((r) => pool.includes(r)).sort((a, b) => times(a) - times(b) || Number(a === last) - Number(b === last) || cycle.indexOf(a) - cycle.indexOf(b))[0] ?? pool[0]!;
+    const pool = pools.get(i)!;
+    const pick = cycle.filter((r) => pool.includes(r)).sort((a, b) => Number(near.includes(a)) - Number(near.includes(b)) || times(a) - times(b) || cycle.indexOf(a) - cycle.indexOf(b))[0] ?? pool[0]!;
     used.push(pick);
     plan.routine[i] = pick;
   }
@@ -654,7 +679,7 @@ export function bandPlan(level: number, bandSeed: number): BandPlan {
 export const generateToyboxRobots: ExerciseGenerator = (rawLevel, rng, index, band?: GeneratorBand) => {
   const level = clampLevel(rawLevel);
   const p = TR_LEVELS[level]!;
-  if (index % BAND === BAND - 1) return partyExercise(level, rng, index, p.party);
+  if (index % BAND === BAND - 1) return p.party === 0 ? cakeExercise(level, rng, index) : partyExercise(level, rng, index, p.party);
   const mode = p.kinds[(index % BAND) % p.kinds.length]!;
   const plan = band ? bandPlan(level, band.seed) : undefined;
   const r = plan?.routine[index % BAND];
@@ -678,7 +703,7 @@ export const generateToyboxRobots: ExerciseGenerator = (rawLevel, rng, index, ba
     case "swap":
       return swapExercise(level, rng, index, r);
     case "party":
-      return partyExercise(level, rng, index, p.party);
+      return p.party === 0 ? cakeExercise(level, rng, index) : partyExercise(level, rng, index, p.party);
   }
 };
 
