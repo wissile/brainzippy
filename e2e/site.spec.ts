@@ -24,7 +24,7 @@ test.describe("public site", () => {
     expect(box.height).toBeGreaterThanOrEqual(64);
     await expect(page.getByRole("heading", { name: "What is BrainZippy?" })).toBeVisible();
     // stand-alone links children may tap are at least 44px tall
-    for (const link of [page.getByRole("link", { name: "Grown-ups, start here" }), page.locator(".game-card a.text-link").first()]) {
+    for (const link of [page.getByRole("link", { name: "For grown-ups" }), page.locator("main .chips a").first(), page.locator(".hero [data-critter]").first()]) {
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
     await expect(page.locator("main a[href='/games/counting-adventure']").first()).toBeVisible();
@@ -62,7 +62,7 @@ test.describe("public site", () => {
 
   test("Play takes a returning player to Monster Island, and on into a game", async ({ page }) => {
     await seed(page, { muted: true });
-    await page.goto("/");
+    await page.goto("/?landing"); // without ?landing a returning child skips this page (e2e/landing.spec.ts)
     await expect(page.getByTestId("site-play")).toHaveAttribute("href", "/map");
     await page.getByTestId("site-play").click();
     await expect(page.getByTestId("map")).toBeVisible();

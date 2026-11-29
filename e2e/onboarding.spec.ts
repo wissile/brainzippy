@@ -152,9 +152,9 @@ test("grown-up step can be skipped, and onboarding resumes after refresh", async
   await press(page, '[data-testid="grownup-skip"]');
   await expect(page.getByTestId("map")).toBeVisible();
   await expect(page.getByTestId("map")).toBeVisible(); // no kid name given
-  // returning child goes straight to the map
+  // returning child goes straight to the map: "/" skips the landing page (src/site/boot.ts)
   await page.goto("/");
-  await press(page, '[data-testid="site-play"]');
+  await expect(page).toHaveURL(/\/map$/);
   await expect(page.getByTestId("map")).toBeVisible();
 });
 
@@ -165,8 +165,7 @@ test("voice clips: the game plays recorded audio files, not only speech synthesi
     if (r.url().includes("/audio/voice/") && r.url().endsWith(".mp3") && r.ok()) clips.push(r.url().split("/").pop()!);
   });
   await seed(page, { muted: false });
-  await page.goto("/");
-  await press(page, '[data-testid="site-play"]');
+  await page.goto("/"); // a returning child: straight to the map
   await expect(page.getByTestId("map")).toBeVisible();
   // (arriving by full page load: the map's greeting waits for the first tap — covered by the daily-learning specs)
   await openFromMap(page);

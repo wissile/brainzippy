@@ -1,82 +1,13 @@
 import { GAMES, LEVEL_RANGE, SUBJECTS_NOW, listJoin } from "../catalog";
-import { Critter, GameCard, GuideCard, PageHead, RefList, Section, ages, isCritterId } from "../components";
+import { Critter, GuideCard, PageHead, RefList, Section, ages, isCritterId } from "../components";
 import { SKILLS } from "../content/curriculum";
 import { FAQ } from "../content/faq";
 import { GAME_COPY } from "../content/games";
 import { GUIDES } from "../content/guides";
 import { REFERENCES, type RefKey } from "../content/references";
 import { SITE, subjectWord } from "../entity";
-import { PlayLink } from "../layout";
 
 const C = ({ k }: { k: RefKey }) => <a className="cite" href={`#ref-${k}`}>({REFERENCES[k].short})</a>;
-
-export function Landing({ agePaths, subjectPaths }: { agePaths: readonly { path: string; label: string }[]; subjectPaths: readonly { path: string; label: string }[] }) {
-  return (
-    <>
-      <section className="hero">
-        <div className="wrap hero-grid">
-          <div className="hero-copy">
-            <h1>Story-based learning games for kids</h1>
-            <p className="lead">Rhyme, count, code, explore and solve your way around Monster Island with the Critter Crew and friends. Spoken instructions, gentle hints, no ads.</p>
-            <PlayLink big label="Play" />
-            <p className="hero-note">No account needed. For ages {SITE.agesNow.min}–{SITE.agesNow.max}. <a className="tap-link" href="#grown-ups">Grown-ups, start here</a></p>
-          </div>
-          <div className="hero-art" aria-hidden="true">
-            <Critter c="zuzu" size={110} className="hero-side" />
-            <Critter c="bobbo" size={170} className="hero-main" />
-            <Critter c="gloop" size={104} className="hero-side" />
-          </div>
-        </div>
-      </section>
-
-      <Section title="What is BrainZippy?" id="grown-ups">
-        <p className="lead-sm">{SITE.definition} Each game is a short adventure with one clear learning goal, a character who explains the idea, and feedback that helps rather than punishes.</p>
-        <ul className="fact-list">
-          {SITE.facts.map((f) => <li key={f}>{f}</li>)}
-        </ul>
-      </Section>
-
-      <Section title="The games" className="tinted">
-        {SUBJECTS_NOW.map((sub) => (
-          <div key={sub.id}>
-            {SUBJECTS_NOW.length > 1 && <h3>{sub.title}</h3>}
-            <div className="card-grid">
-              {sub.games.map((g) => <GameCard key={g.id} game={g} headingLevel={SUBJECTS_NOW.length > 1 ? 4 : 3} />)}
-            </div>
-          </div>
-        ))}
-        <p><a className="text-link" href="/games">Compare all games by age and skill</a></p>
-      </Section>
-
-      <Section title="How a game works">
-        <ol className="steps">
-          <li><strong>A story sets up a problem.</strong> Bobbo has lost his breakfast; Hoot's lanterns won't glow. The problem gives the learning a reason.</li>
-          <li><strong>Your child learns by doing.</strong> They touch, slide, drag and share objects on screen, not just pick from a list.</li>
-          <li><strong>A helper explains the idea.</strong> “The last number you say tells how many.” “Rhyming words sound the same at the end.”</li>
-          <li><strong>Mistakes lead to help.</strong> A hint first, then a worked example, then your child finishes the problem.</li>
-        </ol>
-        <p><a className="text-link" href="/how-it-works">How BrainZippy works, including the exact difficulty rules</a></p>
-      </Section>
-
-      <Section title="Built on research, described honestly" className="tinted">
-        <p>Our designs follow well-studied ideas about how children learn, such as straight numbered tracks, worked examples for beginners, and praise for effort rather than ability. BrainZippy itself hasn't been tested in a formal study yet, so we don't claim it's proven. <a href="/research">Read the research and what we do with it</a>.</p>
-      </Section>
-
-      <Section title="Find games by age and subject">
-        <ul className="pill-list">
-          {[...agePaths, ...subjectPaths].map((a) => <li key={a.path}><a href={a.path}>{a.label}</a></li>)}
-        </ul>
-      </Section>
-
-      <Section title="Guides for parents" className="tinted">
-        <div className="card-grid">
-          {GUIDES.slice(0, 4).map((g) => <GuideCard key={g.slug} guide={g} />)}
-        </div>
-        <p><a className="text-link" href="/guides">All parent guides</a></p>
-      </Section>
-    </>
-  );
-}
 
 const words = ["zero", "one", "two", "three", "four", "five"];
 /** "Two first-try answers in a row (three in Balance Scale Island)", from each game's progression rules. */

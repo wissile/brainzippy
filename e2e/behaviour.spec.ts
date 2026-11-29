@@ -60,7 +60,7 @@ test.describe("gameplay behaviour", () => {
   test("keyboard only: Tab/Enter/number keys complete exercises", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop");
     await seed(page, { muted: true });
-    await page.goto("/");
+    await page.goto("/?landing"); // a returning child would skip the landing page; ?landing keeps it
     await expect(page.getByTestId("site-play")).toBeVisible();
     const focusAndEnter = async (testId: string) => {
       for (let i = 0; i < 60; i++) {
@@ -153,7 +153,7 @@ test.describe("gameplay behaviour", () => {
     await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 400, downloadThroughput: (400 * 1024) / 8, uploadThroughput: (200 * 1024) / 8 });
     await seed(page, { muted: true });
     const start = Date.now();
-    await page.goto("/");
+    await page.goto("/?landing"); // returning children skip the landing page; this measures it
     await expect(page.getByTestId("site-play")).toBeVisible({ timeout: 30_000 });
     const homeMs = Date.now() - start;
     await press(page, '[data-testid="site-play"]');

@@ -16,9 +16,7 @@ export const LANDING_FILE = "landing.html";
 
 export const fileFor = (path: string) => (path === "/" ? LANDING_FILE : `${path.slice(1)}.html`);
 
-/** Strip comments and collapse whitespace; enough for a few KB of hand-written CSS. */
-export const minifyCss = (css: string) =>
-  css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{}:;,>])\s*/g, "$1").replace(/;}/g, "}").trim();
+export { minifyCss } from "./styles";
 
 export const SITE_CSS = siteCss;
 export const SITE_JS = clientJs;

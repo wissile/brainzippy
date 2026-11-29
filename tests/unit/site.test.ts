@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -13,6 +14,8 @@ import { REFERENCES } from "../../src/site/content/references";
 import { SITE } from "../../src/site/entity";
 import { isAppRoute } from "../../src/site/routes";
 import { isCritterId } from "../../src/site/components";
+import { BOOT_JS } from "../../src/site/boot";
+import { JOURNEYS } from "../../src/site/journeys";
 
 const root = join(__dirname, "../..");
 const ASSETS = { css: SITE_CSS, js: "/assets/site-test.js", preloadFont: "/assets/font-test.woff2" };
@@ -180,16 +183,59 @@ describe("prerendered public pages", () => {
     }
   });
 
-  it("ships at most one small script per content page and a Play link to the game", () => {
-    for (const { doc } of docs) {
+  it("ships one small external script per content page (plus the hashed boot script on /) and a Play link to the game", () => {
+    for (const { path, doc } of docs) {
       const scripts = [...doc.querySelectorAll("script")].filter((s) => s.getAttribute("type") !== "application/ld+json");
-      expect(scripts).toHaveLength(1);
-      expect(scripts[0]!.getAttribute("src")).toBe(ASSETS.js);
+      const external = scripts.filter((s) => s.hasAttribute("src"));
+      const inline = scripts.filter((s) => !s.hasAttribute("src"));
+      expect(external).toHaveLength(1);
+      expect(external[0]!.getAttribute("src")).toBe(ASSETS.js);
+      // the only inline script is the returning-child redirect, first in <head> on the landing page
+      expect(inline.map((s) => s.textContent), path).toEqual(path === "/" ? [BOOT_JS] : []);
+      // before any stylesheet, so a returning child is on the way to /map before anything paints
+      if (path === "/") expect(inline[0]!.compareDocumentPosition(doc.querySelector("style")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(doc.querySelector("a[data-play]")?.getAttribute("href")).toBe("/hello");
     }
     const home = docs.find((d) => d.path === "/")!.doc;
     expect(home.querySelector('[data-testid="site-play"]')?.getAttribute("href")).toBe("/hello");
-    expect(Buffer.byteLength(readFileSync(join(root, "src/site/client.js")))).toBeLessThan(2048);
+    // site.js: Play link rewrite + the landing hero's tap toy and parallax (e2e budget for all page JS: 30 KB)
+    expect(Buffer.byteLength(readFileSync(join(root, "src/site/client.js")))).toBeLessThan(4096);
+  });
+
+  it("the CSP allows the landing page's inline boot script by its exact hash", () => {
+    const hash = `'sha256-${createHash("sha256").update(BOOT_JS).digest("base64")}'`;
+    const csp = readFileSync(join(root, "public/_headers"), "utf8").match(/Content-Security-Policy: (.*)/)![1]!;
+    const scriptSrc = csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("script-src "))!;
+    expect(scriptSrc, `public/_headers script-src must list ${hash} (src/site/boot.ts changed?)`).toBe(`script-src 'self' ${hash}`);
+    expect(csp).not.toContain("unsafe-inline' 'unsafe-eval");
+    expect(scriptSrc).not.toContain("unsafe-inline");
+  });
+
+  it("the landing page's own styles are inlined on / only", () => {
+    for (const { path, doc } of docs) {
+      const css = [...doc.querySelectorAll("style")].map((s) => s.textContent).join("");
+      expect(css.includes(".crew-say"), path).toBe(path === "/");
+    }
+  });
+
+  it("the landing hero's crew are real buttons, the scenery is hidden from assistive tech, and every journey and game is linked", () => {
+    const home = docs.find((d) => d.path === "/")!.doc;
+    const crew = [...home.querySelectorAll(".hero [data-critter]")];
+    expect(crew.length).toBeGreaterThanOrEqual(4);
+    for (const b of crew) {
+      expect(b.tagName).toBe("BUTTON");
+      expect(b.getAttribute("type")).toBe("button");
+      expect(b.getAttribute("aria-label")).toMatch(/^Make \w+ jump$/);
+    }
+    for (const el of home.querySelectorAll(".hero-sky, .wave, .mboat, .isle-soon")) expect(el.getAttribute("aria-hidden")).toBe("true");
+    // each live journey island on the sea links to its card below
+    const isles = [...home.querySelectorAll<HTMLAnchorElement>(".hero .isle-link")];
+    expect(isles.map((a) => a.getAttribute("href"))).toEqual(JOURNEYS.map((j) => `#journey-${j.lib.id}`));
+    for (const a of isles) expect(a.getAttribute("aria-label")).toMatch(/ journey$/);
+    expect(home.querySelector('.hero-note a[href="#grown-ups"]')?.textContent).toBe("For grown-ups");
+    for (const j of JOURNEYS) expect(home.querySelector(`main .journey a[href="/libraries/${j.lib.id}"]`), j.lib.id).not.toBeNull();
+    for (const g of GAMES) expect(home.querySelector(`main a[href="/games/${g.id}"]`), g.id).not.toBeNull();
+    expect(home.body.textContent).not.toMatch(/\$\d/); // no prices on the child-facing page
   });
 
   it("game pages link to the real play route", () => {

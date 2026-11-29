@@ -30,7 +30,7 @@ async function seedAt(page: Page, level: number | null) {
 }
 /** Reset state inside an open page (for several levels in one test). */
 async function resetTo(page: Page, level: number) {
-  await page.goto("/");
+  await page.goto("/?landing"); // any page of the origin; ?landing stops the returning-child redirect
   await page.evaluate((s) => {
     localStorage.clear();
     localStorage.setItem("bz.v1", JSON.stringify(s));
