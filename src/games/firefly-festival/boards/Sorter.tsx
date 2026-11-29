@@ -281,7 +281,7 @@ export function PatrolBoard({ st, act }: BoardProps) {
                 <li key={i} className={`ff-test ${fails ? "is-bad" : "is-ok"}`}>
                   <span className="ff-test-tn" aria-hidden="true">{i + 1}</span>
                   <FruitTag f={f} compact />
-                  <span className="ff-test-res" aria-hidden="true">{fails ? "✗ fails" : "✓"}</span>
+                  <span className="ff-test-res" aria-hidden="true">{fails ? <>✗<span className="ff-res-word"> fails</span></> : "✓"}</span>
                   <span className="sr-only">{`Test ${i + 1}: ${FRUITS[f].name} ${fails ? "fails" : "passes"}.`}</span>
                 </li>
               );

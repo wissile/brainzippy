@@ -371,6 +371,10 @@
   .ff-tests { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ff-fruit-tag.is-compact .ff-fruit-pic { width: 26px; height: 26px; }
   .ff-fruit-tag.is-compact .ff-fruit-words { font-size: 0.82rem; }
+  /* Bug Patrol results: number + picture + ✓ / ✗ in one row (names stay in the screen-reader text) */
+  .ff-tests.is-results { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ff-tests.is-results .ff-fruit-words, .ff-tests.is-results .ff-res-word { display: none; }
+  .ff-tests.is-results .ff-test { gap: 3px; padding: 2px; }
 }
 /* very short screens: the game's name tab gives its row to the board */
 @media (max-height: 400px) { .ff-tab { display: none; } }
@@ -378,6 +382,8 @@
   .ff-strip-label { display: none; }
   .ff-scene .ff-event { padding: 3px 8px; }
   .ff-goal { padding: 4px 8px; font-size: 0.9rem; }
+  .ff-rule-card { padding: 4px 8px; font-size: 0.86rem; }
+  .ff-rule-card::before { display: none; }
 }
 
 /* ---------- story ---------- */
