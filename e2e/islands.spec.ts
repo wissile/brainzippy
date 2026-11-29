@@ -106,6 +106,7 @@ test("tap an island: the camera zooms in while the boat sails there, then the jo
   // mid-way: the trip is announced, Skip has focus, the ocean stage is being zoomed (a transform, no scroll)
   await expect(page.getByTestId("ocean-boat-sailing")).toBeVisible();
   await expect(page.getByTestId("ocean-status")).toHaveText("Sailing to Number Hill");
+  await expect(caption(page)).toHaveText("Off to Number Hill!"); // the caption follows the trip at once
   await expect(page.getByTestId("ocean-skip")).toBeFocused();
   await page.waitForTimeout(1_000);
   const zoom = await page.locator(".ocean-stage").evaluate((el) => getComputedStyle(el).transform);
@@ -281,7 +282,7 @@ for (const [w, h] of VIEWPORTS) {
     }));
     for (const p of plaques) {
       expect(p.clipped, `${p.name} cut off`).toBe(false);
-      expect(p.font, `${p.name} font`).toBeGreaterThanOrEqual(11);
+      expect(p.font, `${p.name} font`).toBeGreaterThanOrEqual(13);
       expect(p.l).toBeGreaterThanOrEqual(-1);
       expect(p.r).toBeLessThanOrEqual(w + 1);
     }
