@@ -5,7 +5,7 @@
  * tap toy (critters jump, sparkles) and a small pointer parallax. Islands and scenery are decorative (aria-hidden);
  * the crew are real buttons ("Make Bobbo jump") so the toy works by keyboard and screen reader too.
  */
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Bobbo } from "../characters/Bobbo";
 import { Gloop, Hoot, Puff, Rumble, Zuzu } from "../characters/Crew";
 import { Monster, type MonsterConfig } from "../characters/Monster";
@@ -253,7 +253,9 @@ export function HeroSea({ isles }: { isles: readonly { art: IsleArt; name: strin
       <span className="wave w1" />
       <span className="wave w2" />
       <span className="wave w3" />
-      <ul className="isles">
+      {/* Columns are fixed from the server-known count, so the first islands don't move when the rest of the
+          HTML streams in (layout shift). */}
+      <ul className="isles" style={{ "--n": isles.length, "--n5": Math.min(isles.length, 5), "--n3": Math.min(isles.length, 3) } as CSSProperties}>
         {isles.map((i, n) => (
           <li key={i.name} className={`isle isle-${n + 1}${i.soon ? " isle-soon" : ""}`}>
             <Isle art={i.art} />

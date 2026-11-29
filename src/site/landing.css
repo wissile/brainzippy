@@ -6,7 +6,8 @@
 .home .site-header { background: #8fd3ff; border-bottom: 0; }
 .hero { --sea: #48b2ec; --sea-top: #6ccaf5; position: relative; overflow: hidden; background: linear-gradient(#8fd3ff, #c4eaff 70%); padding-top: 0.5rem; }
 .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: end; gap: 0 2rem; }
-.hero-copy { align-self: center; padding-block: 0.6rem 2.2rem; }
+/* top-aligned: when the web fonts swap in, nothing above the headline moves (CLS) */
+.hero-copy { align-self: start; padding-block: clamp(0.6rem, 4vh, 2.6rem) 2.2rem; }
 .hero h1 { font-size: clamp(2.2rem, 1.2rem + 3vw, 3.4rem); line-height: 1.04; margin-bottom: 0.35em; text-shadow: 0 3px 0 rgba(255, 255, 255, 0.55); }
 .hero .hl { background: linear-gradient(transparent 60%, #ffd43b 60%, #ffd43b 92%, transparent 92%); padding: 0 0.08em; border-radius: 4px; }
 .hero .lead { font-size: 1.2rem; max-width: 31rem; margin-bottom: 0.4rem; }
@@ -69,11 +70,11 @@
 .w1 { top: 14px; }
 .w2 { top: 46%; opacity: 0.7; animation-duration: 11s; animation-direction: reverse; }
 .w3 { bottom: 34px; opacity: 0.5; animation-duration: 15s; }
-.isles { position: relative; list-style: none; margin: 0 auto; padding: 0 1rem; max-width: 82rem; display: flex; justify-content: space-evenly; align-items: flex-end; gap: 0.5rem; translate: calc(var(--mx, 0) * -14px) 0; transition: translate 0.4s ease-out; }
-.isle { margin: 0; flex: 0 1 200px; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.isles { position: relative; list-style: none; margin: 0 auto; padding: 0 1rem; max-width: 82rem; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); justify-items: center; align-items: end; gap: 0.5rem; translate: calc(var(--mx, 0) * -14px) 0; transition: translate 0.4s ease-out; }
+.isle { margin: 0; width: min(100%, 200px); min-width: 0; display: flex; flex-direction: column; align-items: center; }
 .isle .isle-art { width: 100%; height: auto; animation: site-isle 6s ease-in-out infinite; }
 .isle-2 .isle-art { animation-delay: -1.5s; } .isle-3 .isle-art { animation-delay: -3s; } .isle-4 .isle-art { animation-delay: -4.5s; } .isle-5 .isle-art { animation-delay: -2.2s; } .isle-6 .isle-art { animation-delay: -3.7s; }
-.isle-name { position: relative; margin-top: -1.1rem; padding: 0.1rem 0.85rem; background: #fff; border: 3px solid var(--ink); border-radius: 999px; font: 800 clamp(0.9rem, 0.75rem + 0.4vw, 1.1rem)/1.3 var(--display); white-space: nowrap; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.25); }
+.isle-name { position: relative; margin-top: -1.1rem; height: 2rem; padding: 0 0.85rem; display: flex; align-items: center; background: #fff; border: 3px solid var(--ink); border-radius: 999px; font: 800 clamp(0.9rem, 0.75rem + 0.4vw, 1.1rem)/1.3 var(--display); white-space: nowrap; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.25); }
 .isle-soon .isle-name { border-style: dashed; background: #f3f7fb; }
 .isle-plane { animation: site-plane 7s ease-in-out infinite; }
 .isle-flag, .isle-sock { transform-box: fill-box; transform-origin: 0 50%; animation: site-flag 1.4s ease-in-out infinite alternate; }
@@ -179,7 +180,8 @@
   .hero-copy { padding-top: 0.6rem; }
   .hero-sea { padding-top: 2.6rem; }
   .mboat { top: -1.4rem; left: auto; right: 4%; animation-name: site-sail-r; }
-  .isle-6 { display: none; }
+  .isles { grid-template-columns: repeat(var(--n5), minmax(0, 1fr)); }
+  .isle:nth-child(n + 6) { display: none; }
 }
 /* narrow and short screens: the sea starts behind Monster Island (the sea band itself is below the first screen) */
 @media (max-width: 860px) {
@@ -209,8 +211,8 @@
   .play-hero { width: 100%; justify-content: flex-start; min-height: 104px; padding-right: 1rem; }
   .play-disc { width: 72px; height: 72px; }
   .play-disc svg { width: 40px; height: 40px; }
-  .isle-4, .isle-5 { display: none; }
-  .isle { flex-basis: 150px; }
+  .isles { grid-template-columns: repeat(var(--n3), minmax(0, 1fr)); }
+  .isle:nth-child(n + 4) { display: none; }
   .cta-critter { width: 64px; }
 }
 /* short landscape phones (863 × 360, 915 × 412): words and Play on the left, the crew on the right, both on the first screen */
