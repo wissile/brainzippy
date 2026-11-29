@@ -64,14 +64,7 @@ a:focus-visible, .play:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 
 .crumbs li { margin: 0; }
 .crumbs li + li::before { content: "›"; padding: 0 0.45rem; }
 
-/* hero */
-.hero { padding: 1.6rem 0 1rem; background: linear-gradient(var(--sky), var(--paper) 85%); }
-.home .site-header { border-bottom: 0; }
-.hero-grid { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 1.5rem; }
-.hero .lead { font-size: 1.25rem; max-width: 34rem; }
-.hero-note { font-size: 1rem; color: var(--ink-soft); }
-.hero-art { display: flex; align-items: flex-end; justify-content: center; }
-.hero-side { margin-bottom: 0.4rem; }
+/* the landing page has its own stylesheet (landing.css, inlined on "/" only) */
 .critter-art { display: inline-block; line-height: 0; }
 .critter-art svg { height: auto; }
 
@@ -164,11 +157,16 @@ abbr[title] { text-decoration: underline dotted; cursor: help; }
 .site-footer ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.2rem 1rem; }
 .site-footer li a { display: inline-block; padding: 0.35rem 0; min-height: 44px; line-height: 2; }
 
+/* wide screens: logo, menu and Play on one row (saves a row above every page's content) */
+@media (min-width: 980px) {
+  .site-header { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "logo nav play"; align-items: center; column-gap: 1.5rem; padding: 0.55rem max(1.25rem, (100% - 68rem) / 2); }
+  .header-row { display: contents; }
+  .header-row .logo { grid-area: logo; }
+  .header-row .play { grid-area: play; }
+  .site-header .site-nav { grid-area: nav; width: auto; margin: 0; }
+  .site-nav ul { padding: 0; }
+}
 @media (max-width: 760px) {
-  .hero-grid { grid-template-columns: 1fr; }
-  .hero-art { order: -1; }
-  .hero-art .critter-art svg { width: auto; max-height: 120px; }
-  .hero-side { display: none; }
   .play-big { width: 100%; }
   .head-art { display: none; }
   .footer-grid { grid-template-columns: 1fr; }
@@ -178,12 +176,8 @@ abbr[title] { text-decoration: underline dotted; cursor: help; }
 @media (max-height: 500px) and (orientation: landscape) {
   .header-row { padding-block: 0.35rem 0.1rem; }
   .site-nav ul { padding-bottom: 0.2rem; }
-  .hero { padding: 0.5rem 0 0.8rem; }
-  .hero h1 { font-size: 1.85rem; margin-bottom: 0.25em; }
-  .hero .lead { font-size: 1rem; margin: 0 0 0.3rem; }
-  .hero .play-big { min-height: 72px; font-size: 1.7rem; margin: 0.25rem 0 0.6rem; }
-  .hero-art .critter-art svg { max-height: 150px; width: auto; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }

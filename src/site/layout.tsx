@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { BOOT_JS } from "./boot";
 import { SITE, absoluteUrl } from "./entity";
+import { LANDING_CSS } from "./styles";
 import type { PageDef, SiteAssets } from "./types";
 
 const fullTitle = (t: string) => (t.includes(SITE.name) ? t : `${t} | ${SITE.name}`);
@@ -25,12 +27,23 @@ export const PlayIcon = () => (
   </svg>
 );
 
-/** The child's way in. /hello runs first-time onboarding; site.js points returning players at /map. */
-export function PlayLink({ big = false, label = "Play" }: { big?: boolean; label?: string }) {
+/**
+ * The child's way in. /hello runs first-time onboarding; site.js points returning players at /map.
+ * `hero`: the landing page's big bouncy button, with an optional second line ("It's free").
+ */
+export function PlayLink({ big = false, hero = false, label = "Play", sub, testId }: { big?: boolean; hero?: boolean; label?: string; sub?: string; testId?: string }) {
+  const cls = hero ? "play play-big play-hero" : big ? "play play-big" : "play";
   return (
-    <a className={big ? "play play-big" : "play"} href="/hello" data-play="" data-testid={big ? "site-play" : undefined}>
-      <PlayIcon />
-      <span>{label}</span>
+    <a className={cls} href="/hello" data-play="" data-testid={testId ?? (big || hero ? "site-play" : undefined)} aria-label={sub ? `${label}, ${sub.toLowerCase()}` : undefined}>
+      {hero ? <span className="play-disc"><PlayIcon /></span> : <PlayIcon />}
+      {sub ? (
+        <span className="play-text">
+          <span>{label}</span>
+          <span className="play-sub">{sub}</span>
+        </span>
+      ) : (
+        <span>{label}</span>
+      )}
     </a>
   );
 }
@@ -116,6 +129,7 @@ export function Document({ page, assets, children }: { page: PageDef; assets: Si
     <html lang="en">
       <head>
         <meta charSet="utf-8" />
+        {page.path === "/" && <script dangerouslySetInnerHTML={{ __html: BOOT_JS }} />}
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
         <meta name="description" content={page.description} />
@@ -124,6 +138,7 @@ export function Document({ page, assets, children }: { page: PageDef; assets: Si
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="preload" href={assets.preloadFont} as="font" type="font/woff2" crossOrigin="" />
         <style dangerouslySetInnerHTML={{ __html: assets.css }} />
+        {page.path === "/" && <style dangerouslySetInnerHTML={{ __html: LANDING_CSS }} />}
         <meta property="og:site_name" content={SITE.name} />
         <meta property="og:type" content={page.ogType ?? "website"} />
         <meta property="og:title" content={page.title} />
