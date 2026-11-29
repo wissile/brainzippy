@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useApp } from "../../app/AppContext";
 import { audio } from "../../audio/AudioEngine";
+import { islandMusicFor } from "../../audio/islandMusic";
 import { VOICE_LINES } from "../../audio/voiceLines";
 import { DEFAULT_MONSTER, Monster } from "../../characters/Monster";
 import { Critter, hasCritterArt, hostOf } from "../../daily/critters";
@@ -13,6 +14,7 @@ import { useSpeakOnMount } from "../useSpeak";
 import { artIdOf, spotsOf, stopWindow, stopsForAge, trailPoints, ISLAND_ASPECT } from "./data";
 import { artUrl } from "./art";
 import { useBoxSize } from "./hooks";
+import { requestZoomOut } from "./camera";
 import "./islands.css";
 
 /** Journey island (D-041): the chosen path's island. `todayLeft` = rounds the child can still play today. */
@@ -20,7 +22,7 @@ export function JourneyIsland({ todayLeft }: { todayLeft: number }) {
   const { navigate } = useApp();
   const path = currentPath();
   useEffect(() => {
-    if (!path) navigate("/paths", { replace: true });
+    if (!path) navigate("/map", { replace: true });
     else if (boatAt() !== path.id) setBoatAt(path.id); // arrived without a trip (e.g. after a path offer): the boat is here
   }, [path, navigate]);
   if (!path) return null;
@@ -82,6 +84,9 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
     const onFocus = (e: FocusEvent) => {
       userMoved.current = true;
       const t = e.target as HTMLElement;
+      // only keyboard focus: a tap focuses its target too, and scrolling then would move the button away between
+      // pointerdown and pointerup, so the tap would never click
+      if (!t.matches(":focus-visible")) return;
       const b = t.getBoundingClientRect(), w = el.getBoundingClientRect();
       if (b.left < w.left || b.right > w.right) el.scrollLeft += b.left + b.width / 2 - (w.left + w.width / 2);
       if (b.top < w.top || b.bottom > w.bottom) el.scrollTop += b.top + b.height / 2 - (w.top + w.height / 2);
@@ -93,6 +98,7 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
   }, []);
 
   const moved = useRef(false);
+  useEffect(() => void audio.playMusic(islandMusicFor(path.id)), [path.id]);
   useSpeakOnMount(() => [{ id: path.line, vars: { host: path.hostName } }, { id: atEnd ? "path.view.end" : "path.view.hello" }], () => moved.current);
   useLayoutEffect(() => document.getElementById("path-title")?.focus({ preventScroll: true }), []);
   const [hop, setHop] = useState<string | null>(null);
@@ -122,6 +128,12 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
     window.setTimeout(() => setHop((h) => (h === who ? null : h)), 700);
     speak(line, vars);
   };
+  const back = () => {
+    moved.current = true;
+    audio.play("tap");
+    requestZoomOut(path.id);
+    navigate("/map");
+  };
   const hear = () => {
     audio.play("tap");
     speak(path.line, { host: path.hostName });
@@ -134,6 +146,9 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
   return (
     <section className="journey" style={{ ["--lib-main" as string]: path.library.theme.main, ["--lib-deep" as string]: path.library.theme.deep }} data-testid="path-view" data-path={path.id} data-world={world.id} data-level={level} aria-labelledby="path-title">
       <header className="journey-plaque">
+        <button type="button" className="journey-back" data-testid="island-back" aria-label="Back to the ocean" onClick={back}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 L4 11 L10 17 M4.5 11 H15 Q20 11 20 16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
         <button type="button" className="journey-hear" data-testid="path-hear" aria-label={`Hear: ${path.title}`} onClick={hear}>
           <span aria-hidden="true"><Critter id={path.host} color={path.library.theme.main} /></span>
         </button>

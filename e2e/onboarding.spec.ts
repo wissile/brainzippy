@@ -1,5 +1,5 @@
 import { type Page, expect, test } from "@playwright/test";
-import { collectErrors, openFromMap, press, seed, beginIfAsked } from "./helpers";
+import { collectErrors, openFromMap, press, seed, beginIfAsked, toToday } from "./helpers";
 
 test.beforeEach(({}, info) => {
   test.skip(info.project.name === "tablet", "onboarding runs on desktop, phone and phone-landscape");
@@ -112,7 +112,12 @@ test("first-time child: story → bubbles → build monster → names → age �
   await expect(page.getByTestId("map")).toBeVisible();
   // the greeting text is visually hidden on small phones (the monster says it), so check content, not visibility
   await expect(page.getByTestId("map")).toContainText("Sam");
-  await expect(page.getByTestId("map")).toContainText("Nova");
+  // home is the zoomed-out ocean (D-049); Monster Island glows for a first-time child
+  await expect(page.getByTestId("path-picker")).toBeVisible();
+  await expect(page.locator(".ocean-home.start-here")).toHaveCount(1);
+  await shot("4-ocean");
+  await toToday(page);
+  await expect(page.getByTestId("map")).toContainText("Nova"); // the monster's nameplate on Monster Island's trail
   // today's trail is planned from every world for the child's age (src/daily/planner.ts), so don't assume which
   await expect(page.locator(".trail-stop").first()).toBeVisible();
   await shot("4-map");

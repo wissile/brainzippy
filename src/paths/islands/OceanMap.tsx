@@ -1,295 +1,320 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useApp } from "../../app/AppContext";
 import { audio } from "../../audio/AudioEngine";
+import { OCEAN_MUSIC } from "../../audio/islandMusic";
 import { VOICE_LINES } from "../../audio/voiceLines";
-import { DEFAULT_MONSTER, Monster } from "../../characters/Monster";
+import { DEFAULT_MONSTER } from "../../characters/Monster";
 import { Critter } from "../../daily/critters";
 import { loadState } from "../../services/storage";
 import { visiblePaths } from "../flags";
 import { allPaths, type LearningPath } from "../registry";
-import { boatAt, childBand, hasSailedTo, pickPath, setBoatAt } from "../state";
+import { boatAt, currentPath, hasSailedTo, pickPath, setBoatAt } from "../state";
 import { useSpeakOnMount } from "../useSpeak";
 import { Boat } from "./Boat";
-import { type Box, type Pt, artIdOf, dockOf, oceanLayout, sailPath, stopsForAge } from "./data";
-import { artUrl, fogUrl, homeUrl } from "./art";
+import { takeZoomOut } from "./camera";
+import { type Box, artIdOf, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, sailMs, sailPoints, unionBox } from "./data";
+import { artUrl, fogArtUrl, homeUrl } from "./art";
 import { useBoxSize } from "./hooks";
 import "./islands.css";
 
-type Item = { kind: "path"; id: string; path: LearningPath } | { kind: "soon"; id: string; path: LearningPath };
-type Phase = { at: "idle" } | { at: "sail" | "zoom"; to: string; d: string; dist: number; ms: number };
+type Item = { id: string; kind: "home" } | { id: string; kind: "live" | "fog"; path: LearningPath };
+type Phase = { at: "idle" } | { at: "sail"; to: string; ms: number } | { at: "fade"; to: string };
 
-const pitchLine = (id: string) => `lib.${id}.pitch`;
 const HOME = "home";
+const BOAT_ASPECT = 0.83;
+const ARROWS: Record<string, "left" | "right" | "up" | "down"> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 
 /**
- * The ocean map (D-041): one island per visible path, Monster Island (home, today's adventure) in the middle, and
- * the next path in fog. Tap an island to hear its journey; Sail! takes the monster's boat there (full ride the first
- * time, a short hop after, none with reduced motion; Skip ends it) and zooms in to that island.
+ * The zoomed-out ocean (D-049): the child's home once onboarding is done. Every journey island at once (live ones
+ * sailable, the rest fogged "still being built"), Monster Island (home, today's games) in the middle, the child's boat
+ * at the island it is at, and progress on every plaque. Never scrolls: `oceanLayout` fits all islands into the box.
+ * Tap an island → the camera zooms towards it while the boat sails there, rocking on little waves, then the island
+ * view opens (Skip ends it, Escape calls it off; reduced motion: a short cross-fade). Back on an island zooms out.
  */
-export function OceanMap() {
+export function OceanMap({ today }: { today: { done: number; limit: number } }) {
   const { navigate, reducedMotion: reduce } = useApp();
   const st = loadState();
   const monster = st.profile.monster ?? DEFAULT_MONSTER;
-  const paths = visiblePaths();
-  const soon = allPaths().find((p) => p.library.path?.soon && !paths.some((q) => q.id === p.id));
-  const items: Item[] = [...paths.map((path) => ({ kind: "path" as const, id: path.id, path })), ...(soon ? [{ kind: "soon" as const, id: soon.id, path: soon }] : [])];
-  const at = boatAt(paths);
-  const nStops = stopsForAge(childBand(st.ageBand));
+  const live = visiblePaths();
+  const items: Item[] = [
+    { id: HOME, kind: "home" },
+    ...live.map((path) => ({ id: path.id, kind: "live" as const, path })),
+    ...allPaths().filter((p) => !live.some((q) => q.id === p.id)).map((path) => ({ id: path.id, kind: "fog" as const, path })),
+  ];
+  const at = boatAt(live);
+  const cur = currentPath(live)?.id ?? null;
+  const levels = st.progress.levels ?? {};
+  const firstEver = st.progress.roundsCompleted === 0 && today.done === 0;
 
   const wrap = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const boat = useRef<HTMLSpanElement>(null);
   const size = useBoxSize(wrap);
-  const portrait = size.h > size.w * 1.05;
-  const layout = oceanLayout(items.length, portrait);
-  const baseH = portrait ? 1600 : 900;
-  const s = size.w ? (layout.stage.h > baseH ? size.w / layout.stage.w : Math.min(size.w / layout.stage.w, size.h / layout.stage.h)) : 0;
-  const stageW = layout.stage.w * s, stageH = layout.stage.h * s;
-  const off = { x: Math.max(0, (size.w - stageW) / 2), y: Math.max(0, (size.h - stageH) / 2) };
-  const px = (b: Box) => ({ left: b.x * s, top: b.y * s, width: b.w * s, height: b.h * s });
-  const boxOf = (id: string): Box => (id === HOME ? layout.home : layout.islands[items.findIndex((i) => i.id === id)] ?? layout.home);
-  const dock = (id: string): Pt => {
-    const d = dockOf(boxOf(id), id === HOME);
-    return { x: d.x * s, y: d.y * s };
+  const layout = oceanLayout(items.map((i) => i.id), size.w, size.h, HOME);
+  const slot = (id: string) => layout.slots.find((s) => s.id === id);
+  const bw = boatWidth(layout.island);
+  const bh = bw * BOAT_ASPECT;
+  const dockAt = (id: string) => {
+    const s = slot(id);
+    return s ? dockOf(s.art) : { x: 0, y: 0 };
   };
+  const docked = dockAt(at);
+  const boatXY = (p: { x: number; y: number }) => `translate(${p.x - bw / 2}px, ${p.y - bh / 2}px)`;
 
-  const [sel, setSel] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>({ at: "idle" });
+  const [fog, setFog] = useState<string | null>(null);
+  const [shake, setShake] = useState<string | null>(null);
+  const [faceLeft, setFaceLeft] = useState(false);
   const moved = useRef(false);
   const timers = useRef<number[]>([]);
-  const lastIsland = useRef<string | null>(null);
-  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
-  useSpeakOnMount(() => [{ id: "ocean.hello" }], () => moved.current);
-
-  const item = items.find((i) => i.id === sel) ?? null;
-  // each new choice (or closing, sailing, leaving) cancels the lines still queued for the previous one
-  const sayRun = useRef(0);
-  useEffect(() => () => void sayRun.current++, []);
-  const say = (lines: { id: string; vars?: Record<string, string> }[]) => {
-    const run = ++sayRun.current;
-    void (async () => {
-      for (const [k, l] of lines.entries()) {
-        if (run !== sayRun.current) return;
-        if (!VOICE_LINES[l.id]) continue;
-        await audio.speak(l.id, l.vars, { interrupt: true });
-        if (k === lines.length - 1) return;
-      }
-    })();
-  };
-  const choose = (id: string) => {
-    if (phase.at !== "idle") return;
-    moved.current = true;
-    audio.play("tap");
-    lastIsland.current = id;
-    setSel(id);
-    const it = items.find((i) => i.id === id);
-    if (id === HOME) say([{ id: "ocean.home" }]);
-    else if (it?.kind === "soon") say([{ id: "ocean.soon" }]);
-    else if (it) say([{ id: it.path.line, vars: { host: it.path.hostName } }, { id: pitchLine(it.id) }]);
-  };
-  const close = () => {
-    sayRun.current++;
-    setSel(null);
-    const back = lastIsland.current;
-    window.setTimeout(() => document.querySelector<HTMLElement>(`[data-island="${back}"]`)?.focus({ preventScroll: true }), 0);
-  };
-
-  // a tap on the scrim: on the visible part of another island = choose that island; on open water = close the card
-  const scrimTap = (e: React.MouseEvent) => {
-    const under = document.elementsFromPoint(e.clientX, e.clientY).map((el) => el.closest<HTMLElement>("[data-island]")).find((el) => el && !el.classList.contains("ocean-card"));
-    const id = under?.dataset.island;
-    if (id && id !== sel) choose(id);
-    else close();
-  };
-
-  const arrive = (to: string) => {
+  const anims = useRef<Animation[]>([]);
+  const clearMotion = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
+    anims.current.forEach((a) => a.cancel());
+    anims.current = [];
+  };
+  useEffect(() => () => clearMotion(), []);
+  useEffect(() => void audio.playMusic(OCEAN_MUSIC), []);
+  useSpeakOnMount(() => [{ id: firstEver ? "ocean.first" : "ocean.hello" }], () => moved.current);
+
+  const item = (id: string) => items.find((i) => i.id === id);
+  const nameOf = (id: string) => {
+    const it = item(id);
+    return !it || it.kind === "home" ? "Monster Island" : it.path.library.kidTitle;
+  };
+  const focusIsland = (id: string | null) => window.setTimeout(() => document.querySelector<HTMLElement>(`[data-island="${id}"]`)?.focus({ preventScroll: true }), 0);
+
+  // ------------------------------------------------------------------ arriving, sailing, skipping, calling it off
+  const arrive = (to: string) => {
+    clearMotion();
     if (to === HOME) {
       setBoatAt(HOME);
-      navigate("/map");
+      navigate("/today");
       return;
     }
-    const it = items.find((i) => i.id === to);
-    if (!it || it.kind !== "path") return;
+    const it = item(to);
+    if (!it || it.kind !== "live") return;
     pickPath(it.path);
     setBoatAt(to);
     navigate("/path");
   };
-  const sail = () => {
-    if (!sel || phase.at !== "idle") return;
-    const to = sel;
-    sayRun.current++;
-    setSel(null);
+
+  const sail = (to: string) => {
+    if (phase.at !== "idle") return;
+    moved.current = true;
+    setFog(null);
     audio.play("whoosh");
-    if (reduce || to === at) {
-      arrive(to);
+    // the caption (and voice) follow the trip at once: never a stale "which island?" or a fog line during the ride
+    if (VOICE_LINES["ocean.sail"]) void audio.speak("ocean.sail", { island: nameOf(to) }, { interrupt: true });
+    if (reduce) {
+      // reduced motion: a short cross-fade, no ride, no rocking
+      setPhase({ at: "fade", to });
+      timers.current.push(window.setTimeout(() => arrive(to), 220));
       return;
     }
-    const ms = hasSailedTo(to) ? 1200 : 2400;
-    setPhase({ at: "sail", to, d: sailPath(dock(at), dock(to)), dist: 0, ms });
+    const a = dockAt(at), b = dockAt(to);
+    const ms = to === at ? 900 : sailMs(Math.hypot(b.x - a.x, b.y - a.y), !hasSailedTo(to));
+    setFaceLeft(b.x < a.x - 1);
+    setPhase({ at: "sail", to, ms });
+    timers.current.push(window.setTimeout(() => arrive(to), ms + 80));
     // keyboard and screen-reader users: focus moves to Skip and the trip is announced
     window.setTimeout(() => document.querySelector<HTMLElement>('[data-testid="ocean-skip"]')?.focus({ preventScroll: true }), 0);
-    const t1 = window.setTimeout(() => setPhase((p) => (p.at === "sail" ? { ...p, dist: 100 } : p)), 40);
-    const t2 = window.setTimeout(() => setPhase((p) => (p.at === "sail" ? { ...p, at: "zoom" } : p)), ms + 120);
-    const t3 = window.setTimeout(() => arrive(to), ms + 120 + 750);
-    timers.current.push(t1, t2, t3);
   };
+
+  // start the camera and the boat once the trip is on screen (transforms only, so the compositor can run them)
+  useLayoutEffect(() => {
+    if (phase.at !== "sail") return;
+    const s = slot(phase.to);
+    if (!s || !stage.current) return;
+    const pts = phase.to === at ? [docked, docked] : sailPoints(dockAt(at), dockAt(phase.to), 24);
+    // end framed on the island AND its docked boat (both fully in view, the island near the middle, room for Skip)
+    const end = dockAt(phase.to);
+    const frame = unionBox(s.art, { x: end.x - bw / 2, y: end.y - bh / 2, w: bw, h: bh });
+    const cams = cameraPath(pts.length > 2 ? pts : [docked, docked, docked], frame, layout.w, layout.h, 16, bw / 2, 0.8);
+    const camAnim = stage.current.animate?.(cams.map((c) => ({ transform: `translate(${c.x}px, ${c.y}px) scale(${c.k})` })), { duration: phase.ms, easing: "linear", fill: "forwards" });
+    const boatAnim = boat.current?.animate?.(pts.map((p) => ({ transform: boatXY(p) })), { duration: phase.ms, easing: "linear", fill: "forwards" });
+    anims.current = [camAnim, boatAnim].filter((x): x is Animation => !!x);
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const skip = () => {
     if (phase.at !== "idle") arrive(phase.to);
   };
+  const callOff = () => {
+    if (phase.at === "idle") return;
+    const to = phase.to;
+    clearMotion();
+    setPhase({ at: "idle" });
+    focusIsland(to);
+  };
 
-  // Escape closes the card; focus moves into it when it opens
-  useEffect(() => {
-    if (!sel) return;
-    document.querySelector<HTMLElement>('[data-testid="path-go"], [data-testid="ocean-card-close"]')?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [sel]); // eslint-disable-line react-hooks/exhaustive-deps
+  // back from an island: open zoomed in on it, then zoom out to the whole ocean
+  const zoomFrom = useRef<string | null | undefined>(undefined);
+  if (zoomFrom.current === undefined) zoomFrom.current = takeZoomOut();
   useLayoutEffect(() => {
+    const from = zoomFrom.current;
+    if (!from || !size.w || !stage.current) return;
+    zoomFrom.current = null;
+    const s = slot(from);
+    if (s && !reduce) {
+      const d = dockOf(s.art);
+      const cam = cameraOn(unionBox(s.art, { x: d.x - bw / 2, y: d.y - bh / 2, w: bw, h: bh }), layout.w, layout.h, 4, 0.8);
+      const a = stage.current.animate?.(
+        [{ transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})` }, { transform: "translate(0px, 0px) scale(1)" }],
+        { duration: 700, easing: "cubic-bezier(.4,0,.2,1)" },
+      );
+      if (a) anims.current.push(a);
+    }
+    focusIsland(from);
+  }, [size.w]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    if (zoomFrom.current) return;
     document.getElementById("ocean-title")?.focus({ preventScroll: true });
   }, []);
 
-  // zoom: move the target island to the middle of the view and scale it up
-  let zoom: React.CSSProperties = {};
-  if (phase.at === "zoom") {
-    const b = px(boxOf(phase.to));
-    const k = Math.min(3.2, (size.w * 0.86) / b.width);
-    const scrollY = wrap.current?.scrollTop ?? 0;
-    const tx = size.w / 2 - off.x - (b.left + b.width / 2) * k;
-    const ty = size.h / 2 + scrollY - off.y - (b.top + b.height / 2) * k;
-    zoom = { transform: `translate(${tx}px, ${ty}px) scale(${k})`, transition: "transform 0.75s cubic-bezier(.5,0,.3,1), opacity 0.75s", opacity: 0.9 };
-  }
-  const moving = phase.at !== "idle";
-  const boatW = Math.max(72, Math.min(124, 150 * s));
-  const boatStyle = { width: boatW, height: boatW * 0.83 };
-  const docked = dock(at);
-  const selBox = sel ? px(boxOf(sel)) : null;
-  // the card sits on the side away from the chosen island (top or bottom in portrait); a scrim over the rest of the
-  // ocean closes it on a tap, so no tap meant for another island can land on Sail
-  const selMid = selBox ? { x: off.x + selBox.left + selBox.width / 2, y: off.y + selBox.top + selBox.height / 2 - (wrap.current?.scrollTop ?? 0) } : null;
-  const cardSide = portrait ? (selMid && selMid.y > size.h / 2 ? "top" : "bottom") : selMid && selMid.x < size.w / 2 ? "right" : "left";
-  const targetName = phase.at !== "idle" ? (phase.to === HOME ? "Monster Island" : items.find((i) => i.id === phase.to)?.path.library.kidTitle ?? "") : "";
-  const here = (id: string) => at === id;
+  // ------------------------------------------------------------------ choosing
+  const fogRun = useRef(0);
+  const choose = (id: string) => {
+    if (phase.at !== "idle") return;
+    const it = item(id);
+    if (!it) return;
+    if (it.kind === "fog") {
+      moved.current = true;
+      audio.play("tap");
+      setFog(id);
+      setShake(id);
+      const run = ++fogRun.current;
+      timers.current.push(window.setTimeout(() => run === fogRun.current && setShake(null), 650));
+      if (VOICE_LINES["ocean.soon"]) void audio.speak("ocean.soon", undefined, { interrupt: true });
+      return;
+    }
+    sail(id);
+  };
+  const closeFog = () => {
+    const id = fog;
+    setFog(null);
+    focusIsland(id);
+  };
+
+  // keys: arrows move between islands, Escape closes the fog card or calls off a trip
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      if (phase.at !== "idle") callOff();
+      else if (fog) closeFog();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }); // re-bound every render: reads the current phase and card
+  const onArrow = (e: React.KeyboardEvent) => {
+    const dir = ARROWS[e.key];
+    const from = (e.target as HTMLElement).closest<HTMLElement>("[data-island]")?.dataset.island;
+    if (!dir || !from) return;
+    const next = nearestInDirection(layout.slots, from, dir);
+    e.preventDefault();
+    if (next) document.querySelector<HTMLElement>(`[data-island="${next}"]`)?.focus({ preventScroll: true });
+  };
+  useEffect(() => {
+    if (fog) document.querySelector<HTMLElement>('[data-testid="ocean-card-close"]')?.focus({ preventScroll: true });
+  }, [fog]);
+
+  // ------------------------------------------------------------------ drawing
+  const moving = phase.at === "sail";
+  const px = (b: Box, o: Box = { x: 0, y: 0, w: 0, h: 0 }) => ({ left: b.x - o.x, top: b.y - o.y, width: b.w, height: b.h });
+  const target = phase.at !== "idle" ? nameOf(phase.to) : "";
+  const fogItem = fog ? item(fog) : undefined;
+  // the fog card never covers the island it talks about: beside it on wide screens, above or below it on tall ones
+  const cardSide = (b?: Box) => {
+    if (!b) return "bottom";
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    return layout.w > layout.h * 1.1 ? (cx < layout.w / 2 ? "right" : "left") : cy > layout.h / 2 ? "top" : "bottom";
+  };
+  const fontVar = { ["--fs" as string]: `${layout.font}px` };
 
   return (
-    <section className={`ocean ${moving ? "is-moving" : ""}`} data-testid="path-picker" data-boat={at} aria-labelledby="ocean-title">
+    <section className={`ocean ${moving ? "is-moving" : ""} ${phase.at === "fade" ? "is-fading" : ""}`} data-testid="path-picker" data-boat={at} data-phase={phase.at} aria-labelledby="ocean-title">
       <h2 id="ocean-title" className="sr-only" tabIndex={-1}>Choose an island</h2>
       <div className="ocean-wrap" ref={wrap}>
-        <div className="ocean-stage" style={{ width: stageW, height: stageH, marginLeft: off.x, marginTop: off.y, ...zoom }} inert={moving || undefined}>
-          <button
-            type="button"
-            className={`ocean-island ocean-home ${sel && sel !== HOME ? "dim" : ""} ${sel === HOME ? "on" : ""}`}
-            style={px(layout.home)}
-            data-island={HOME}
-            data-testid="ocean-home"
-            aria-pressed={sel === HOME}
-            aria-label={`Monster Island: today's adventure${here(HOME) ? ", you are here" : ""}. Hear it and choose`}
-            onClick={() => choose(HOME)}
-          >
-            <img src={homeUrl} alt="" draggable={false} />
-            <span className="ocean-plaque small" aria-hidden="true"><b>Monster Island</b></span>
-          </button>
-          {items.map((it, i) => {
-            const b = layout.islands[i]!;
+        <div className="ocean-stage" ref={stage} style={{ width: layout.w, height: layout.h }} inert={moving || undefined} onKeyDown={onArrow} data-cols={layout.cols} data-rows={layout.rows}>
+          {layout.slots.map((s) => {
+            const it = item(s.id)!;
+            const here = at === s.id;
+            if (it.kind === "home") {
+              const label = `Monster Island: today's games, ${today.done} of ${today.limit} played.${here ? " Your boat is here." : ""} ${here ? "Go ashore" : "Sail home"}`;
+              return (
+                <button key={s.id} type="button" className={`ocean-island ocean-home ${firstEver ? "start-here" : ""} ${here ? "here" : ""}`} style={px(s.box)} data-island={HOME} data-testid="ocean-home" aria-label={label} onClick={() => choose(HOME)}>
+                  <span className="ocean-art" style={px(s.art, s.box)}><img src={homeUrl} alt="" draggable={false} /></span>
+                  <span className={`ocean-plaque lines-${layout.lines}`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
+                    <b>Monster Island</b>
+                    <span className="ocean-dots">{Array.from({ length: today.limit }, (_, i) => <i key={i} className={i < today.done ? "on" : ""} />)}</span>
+                  </span>
+                </button>
+              );
+            }
             const lib = it.path.library;
-            const isSoon = it.kind === "soon";
-            return (
-              <button
-                key={it.id}
-                type="button"
-                className={`ocean-island ${isSoon ? "soon" : ""} ${sel && sel !== it.id ? "dim" : ""} ${sel === it.id ? "on" : ""}`}
-                style={px(b)}
-                data-island={it.id}
-                data-testid={`path-card-${it.id}`}
-                aria-pressed={sel === it.id}
-                aria-label={isSoon ? `${lib.kidTitle}: coming soon` : `${lib.kidTitle}: ${it.path.title}${here(it.id) ? ", you are here" : ""}. Hear it and choose`}
-                onClick={() => choose(it.id)}
-              >
-                <img src={artUrl(artIdOf(it.id))} alt="" draggable={false} />
-                {isSoon && <img className="ocean-fog" src={fogUrl} alt="" draggable={false} />}
-                <span className="ocean-plaque" aria-hidden="true">
-                  {!isSoon && <span className="ocean-plaque-host"><Critter id={it.path.host} color={lib.theme.main} /></span>}
-                  <span className="ocean-plaque-text">
+            if (it.kind === "fog") {
+              return (
+                <button key={s.id} type="button" className={`ocean-island fog ${shake === s.id ? "shake" : ""} ${fog === s.id ? "on" : ""}`} style={px(s.box)} data-island={s.id} data-testid={`path-card-${s.id}`} data-kind="fog" aria-label={`${lib.kidTitle}: still being built`} onClick={() => choose(s.id)}>
+                  <span className="ocean-art" style={px(s.art, s.box)}><img src={fogArtUrl(artIdOf(s.id))} alt="" draggable={false} /></span>
+                  <span className={`ocean-plaque lines-${layout.lines}`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
                     <b>{lib.kidTitle}</b>
-                    <small style={{ color: lib.theme.deep }}>{isSoon ? "Coming soon" : it.path.title}</small>
+                    <span className="ocean-building">
+                      <svg viewBox="0 0 24 24"><path d="M4 20 L13 11 M11 7 L17 13 L20 10 L14 4 Z" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      Being built
+                    </span>
+                  </span>
+                </button>
+              );
+            }
+            const prog = journeyProgress(it.path, st.paths.by[s.id]?.w, levels);
+            const mine = cur === s.id;
+            const label = `${lib.kidTitle}: ${it.path.title}. ${prog ? `Stop ${prog.at} of ${prog.total}.` : "Not started yet."}${mine ? " Your journey." : ""}${here ? " Your boat is here." : ""} ${here ? "Go ashore" : "Sail there"}`;
+            return (
+              <button key={s.id} type="button" className={`ocean-island live ${mine ? "mine" : ""} ${here ? "here" : ""}`} style={{ ...px(s.box), ["--lib-main" as string]: lib.theme.main, ["--lib-deep" as string]: lib.theme.deep }} data-island={s.id} data-testid={`path-card-${s.id}`} data-kind="live" aria-label={label} onClick={() => choose(s.id)}>
+                <span className="ocean-art" style={px(s.art, s.box)}><img src={artUrl(artIdOf(s.id))} alt="" draggable={false} /></span>
+                <span className={`ocean-plaque lines-${layout.lines}`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
+                  {mine && (
+                    <span className="ocean-flag" title="">
+                      <svg viewBox="0 0 24 24"><path d="M6 21 V3" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /><path d="M7 4 L19 8 L7 12 Z" fill="var(--lib-main)" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
+                    </span>
+                  )}
+                  <b>{lib.kidTitle}</b>
+                  <span className="ocean-bar" data-testid={`ocean-progress-${s.id}`} data-at={prog?.at ?? 0} data-total={prog?.total ?? 0}>
+                    <i style={{ width: `${prog ? Math.max(6, (100 * prog.at) / prog.total) : 0}%` }} />
                   </span>
                 </span>
-                {here(it.id) && <span className="ocean-here" aria-hidden="true">You are here</span>}
               </button>
             );
           })}
-          {!moving && (
-            <span className="ocean-boat docked" style={{ ...boatStyle, left: docked.x - boatW / 2, top: docked.y - (boatW * 0.83) / 2 }} data-testid="ocean-boat">
-              <span className="boat-bob"><Boat monster={monster} /></span>
+          <span ref={boat} className="ocean-boat" style={{ width: bw, height: bh, transform: boatXY(docked) }} data-testid={moving ? "ocean-boat-sailing" : "ocean-boat"} aria-hidden="true">
+            <span className={`boat-face ${faceLeft && moving ? "left" : ""}`}>
+              <span className="boat-rock"><Boat monster={monster} /></span>
             </span>
-          )}
-          {moving && (
-            <span
-              className="ocean-boat sailing"
-              data-testid="ocean-boat-sailing"
-              style={{ ...boatStyle, offsetPath: `path('${phase.d}')`, offsetDistance: `${phase.dist}%`, transition: phase.dist ? `offset-distance ${phase.ms}ms cubic-bezier(.45,.05,.35,1)` : "none" }}
-            >
-              <span className="boat-bob"><Boat monster={monster} /></span>
-            </span>
-          )}
+            <svg className="boat-waves" viewBox="0 0 120 30"><path d="M4 18 q8 -8 16 0 t16 0 M84 20 q8 -8 16 0 t16 0" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" /></svg>
+          </span>
         </div>
       </div>
 
-      {(item || sel === HOME) && <div className="ocean-scrim" aria-hidden="true" data-testid="ocean-scrim" onClick={scrimTap} />}
-      {item || sel === HOME ? (
-        <div className={`ocean-card side-${cardSide}`} role="dialog" aria-labelledby="ocean-card-title" data-testid="ocean-card" data-island={sel}>
-          {sel === HOME ? (
-            <>
-              <div className="ocean-card-head">
-                <span className="ocean-card-host" aria-hidden="true"><Monster config={monster} size={96} label="" /></span>
-                <div><h3 id="ocean-card-title">Monster Island</h3><p className="ocean-card-journey">Today's adventure</p></div>
-              </div>
-              <p className="ocean-card-blurb">A mix of games picked for you today.</p>
-              <CardButtons go={sail} close={close} ashore={here(HOME)} />
-            </>
-          ) : item!.kind === "soon" ? (
-            <>
-              <div className="ocean-card-head">
-                <div><h3 id="ocean-card-title">{item!.path.library.kidTitle}</h3><p className="ocean-card-journey">Coming soon</p></div>
-              </div>
-              <p className="ocean-card-blurb">This island is still being built. Come back soon!</p>
-              <div className="ocean-card-actions">
-                <button type="button" className="ocean-btn" data-testid="ocean-card-close" onClick={close}>OK</button>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="ocean-card-head">
-                <span className="ocean-card-host" aria-hidden="true"><Critter id={item!.path.host} color={item!.path.library.theme.main} /></span>
-                <div>
-                  <h3 id="ocean-card-title">{item!.path.library.kidTitle}</h3>
-                  <p className="ocean-card-journey" style={{ color: item!.path.library.theme.deep }}>{item!.path.title}</p>
-                </div>
-              </div>
-              <p className="ocean-card-blurb">{item!.path.library.pitch}</p>
-              <p className="ocean-card-chips"><span data-testid="ocean-card-stops">{nStops} stops for you</span></p>
-              <CardButtons go={sail} close={close} ashore={here(item!.id)} />
-            </>
-          )}
+      {fogItem && fogItem.kind === "fog" && (
+        <div className={`ocean-card side-${cardSide(slot(fogItem.id)?.box)}`} role="dialog" aria-labelledby="ocean-card-title" aria-describedby="ocean-card-text" data-testid="ocean-card" data-island={fogItem.id}>
+          <div className="ocean-card-head">
+            <span className="ocean-card-host" aria-hidden="true"><Critter id={fogItem.path.host} color={fogItem.path.library.theme.main} /></span>
+            <div>
+              <h3 id="ocean-card-title">{fogItem.path.library.kidTitle}</h3>
+              <p className="ocean-card-journey">Still being built</p>
+            </div>
+          </div>
+          <p className="ocean-card-blurb" id="ocean-card-text">This island is still being built. Come back soon!</p>
+          <div className="ocean-card-actions">
+            <button type="button" className="ocean-btn primary" data-testid="ocean-card-close" onClick={closeFog}>OK</button>
+          </div>
         </div>
-      ) : null}
+      )}
 
       {moving && (
-        <button type="button" className="ocean-skip ocean-btn" data-testid="ocean-skip" aria-label={`Skip the boat trip to ${targetName}`} onClick={skip}>Skip</button>
+        <button type="button" className="ocean-skip ocean-btn" data-testid="ocean-skip" aria-label={`Skip the boat trip to ${target}`} onClick={skip}>Skip</button>
       )}
-      <p className="sr-only" role="status" aria-live="polite" data-testid="ocean-status">{moving ? `Sailing to ${targetName}` : ""}</p>
+      <p className="sr-only" role="status" aria-live="polite" data-testid="ocean-status">{phase.at !== "idle" ? `Sailing to ${target}` : ""}</p>
     </section>
-  );
-}
-
-function CardButtons({ go, close, ashore }: { go: () => void; close: () => void; ashore: boolean }) {
-  return (
-    <div className="ocean-card-actions">
-      <button type="button" className="ocean-btn primary" data-testid="path-go" onClick={go}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M12 4l6 9h-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /><path d="M3 16h18l-2.5 4h-13z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" /></svg>
-        <span>{ashore ? "Go ashore" : "Sail!"}</span>
-      </button>
-      <button type="button" className="ocean-btn" data-testid="ocean-card-close" onClick={close}>Not now</button>
-    </div>
   );
 }

@@ -9,7 +9,7 @@ import type { OfferReason, PathNote } from "../engine/pathProgress";
 import { type RoundHooks, RoundHooksContext } from "../game/roundHooks";
 import { pathsEnabled } from "./flags";
 import type { LearningPath } from "./registry";
-import { type PathRoundResult, isPathPlay, recordRound, setPathPlay } from "./state";
+import { type PathRoundResult, isHomePlay, isPathPlay, recordRound, setPathPlay } from "./state";
 import "./paths.css";
 
 /** Voice line for a path note. Kind words only: never framed as failure (tested). */
@@ -60,7 +60,7 @@ export function PathGate({ children }: { children: React.ReactNode }) {
         }
         last.current = { n: (last.current?.n ?? 0) + 1, gameId: r.gameId, result };
       },
-      backTo: (g) => (isPathPlay(g) ? "/path" : parent.backTo?.(g)),
+      backTo: (g) => (isPathPlay(g) ? "/path" : isHomePlay(g) ? "/today" : parent.backTo?.(g)),
       levelNote: (g) => (last.current?.gameId === g ? noteText(last.current.result?.note ?? null) : undefined) ?? parent.levelNote?.(g),
       rewardExtra: (g) => {
         const l = last.current;
@@ -168,7 +168,7 @@ export function PathOffer({ path, reason }: { path: LearningPath; reason: OfferR
               audio.play("whoosh");
               document.getElementById("root")?.removeAttribute("inert");
               setPathPlay(null);
-              navigate("/paths");
+              navigate("/map");
             }}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8 H17 M13 4 L17 8 L13 12 M20 16 H7 M11 12 L7 16 L11 20" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>

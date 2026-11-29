@@ -22,6 +22,8 @@
   "path.note.down": {"text": "Great practice! Next time: a warm-up round!"},
   "path.note.end": {"text": "You explored the whole path!"},
   "ocean.hello": {"text": "Which island shall we sail to? Tap one!"},
+  "ocean.first": {"text": "This is our ocean! Tap Monster Island to start today's games."},
+  "ocean.sail": {"text": "Off to {island}!", "vary": {"island": ["Monster Island", "Word Woods", "Sky School", "Number Hill", "Fizz Lab", "Code Garden", "Wild Shore", "Postcard Port", "Market Square", "Calm Cove", "Build Yard", "Safety Lookout"]}},
   "ocean.home": {"text": "Monster Island! Your home, with a mix of games picked for you today."},
   "ocean.soon": {"text": "This island is still being built. Come back soon!"},
   "island.stop.wait": {"text": "Play the glowing stop first!"},

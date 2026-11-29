@@ -3,4 +3,5 @@ const urls = import.meta.glob("./art/*.svg", { eager: true, query: "?url", impor
 
 export const artUrl = (artId: string): string => urls[`./art/${artId}.svg`] ?? urls["./art/generic.svg"]!;
 export const homeUrl: string = urls["./art/home.svg"]!;
-export const fogUrl: string = urls["./art/fog.svg"]!;
+/** The island "still being built": coloured coast, greyed ground, clouds over the middle (scripts/gen_islands.py). */
+export const fogArtUrl = (artId: string): string => urls[`./art/${artId}-fog.svg`] ?? artUrl(artId);

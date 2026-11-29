@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { audio } from "../audio/AudioEngine";
+import { OCEAN_MUSIC } from "../audio/islandMusic";
 import { DEFAULT_MONSTER, Monster } from "../characters/Monster";
 import { getWorld } from "../content/registry";
 import { Critter, hostOf } from "../daily/critters";
@@ -14,35 +15,35 @@ import { AudioButtons, SpeechBubble } from "../ui/controls";
 import { IconLock } from "../ui/icons";
 import { useApp } from "./AppContext";
 import { pathsEnabled } from "../paths/flags";
-import { boatAt, setPathPlay } from "../paths/state";
+import { boatAt, setHomePlay, setPathPlay } from "../paths/state";
+import { requestZoomOut } from "../paths/islands/camera";
 import { AgeBadge } from "../paths/islands/AgeBadge";
 import { JourneyIsland } from "../paths/islands/JourneyIsland";
 import { OceanMap } from "../paths/islands/OceanMap";
 import "../daily/daily.css";
 
 /**
- * Home: "Today's Adventure" on Monster Island. Today's plan (src/daily/planner.ts) is a trail of glowing stops;
+ * Views (D-049): the zoomed-out ocean ("ocean", /map: home once onboarding is done, whenever a journey is visible),
+ * Monster Island's trail ("today", /today), a journey island ("path", /path) and Explore. Monster Island: Today's plan (src/daily/planner.ts) is a trail of glowing stops;
  * the child's monster walks to the next one and each completed round lights a stop ("3 of 5"). Explore shows the
  * library shelves (src/daily/Explore.tsx, D-029). When today's rounds are done, the end-of-day scene replaces the
  * island until tomorrow.
  */
-export type MapView = "today" | "explore" | "path" | "paths";
+export type MapView = "today" | "explore" | "path" | "ocean";
 
-export function MapScreen({ view = "today" }: { view?: MapView }) {
+export function MapScreen({ view = "ocean" }: { view?: MapView }) {
   const day = useToday();
   const status = dailyStatus(day);
   const { navigate } = useApp();
-  // learning paths (D-034) exist only while at least one is visible (live, or the dev override)
-  const hidden = (view === "path" || view === "paths") && !pathsEnabled();
-  // D-041: the map opens on the island the child's boat is at (a journey island, or Monster Island = today)
-  const toIsland = view === "today" && !status.locked && pathsEnabled() && boatAt() !== "home";
+  // learning paths (D-034) exist only while at least one is visible (live, or the dev override); without one the
+  // map is Monster Island's trail, as before journeys
+  const enabled = pathsEnabled();
+  const hidden = view === "path" && !enabled;
   useEffect(() => {
     if (hidden) navigate("/map", { replace: true });
-    else if (toIsland) navigate("/path", { replace: true });
-  }, [hidden, toIsland, navigate]);
+  }, [hidden, navigate]);
   if (status.locked) return <EndOfDay key={day} />;
-  if (toIsland) return null;
-  return <Island key={day} status={status} view={hidden ? "today" : view} />;
+  return <Island key={day} status={status} view={hidden || (view === "ocean" && !enabled) ? "today" : view} />;
 }
 
 const KIND_LABEL: Record<DailyPlanStop["k"], string> = {
@@ -124,15 +125,18 @@ function Island({ status, view }: { status: DailyStatus; view: MapView }) {
   const firstEver = st.progress.roundsCompleted === 0 && done === 0;
   const goingRef = useRef(false);
   const showPaths = pathsEnabled();
-  const onPathView = view === "path" || view === "paths";
+  const onPathView = view === "path" || view === "ocean";
+  const onSea = onPathView || (view === "today" && showPaths); // islands: the Islands tab is "on" and Escape zooms out
   const [, setAgeTick] = useState(0); // re-render after a grown-up changes the age group
   // rounds started from Today or Explore return here, not to the path view
   useEffect(() => {
     if (!onPathView) setPathPlay(null);
-  }, [onPathView]);
+    if (view === "explore") setHomePlay(null);
+  }, [onPathView, view]);
 
   useEffect(() => {
-    void audio.playMusic("island");
+    // the ocean and the journey islands request their own music; the trail and Explore use the ocean's (src/audio/islandMusic.ts)
+    if (!onPathView) void audio.playMusic(OCEAN_MUSIC);
     const walk = window.setTimeout(() => setAt(going ?? Math.max(0, next)), 380);
     return () => window.clearTimeout(walk);
   }, [next, going]);
@@ -150,9 +154,27 @@ function Island({ status, view }: { status: DailyStatus; view: MapView }) {
     () => goingRef.current,
   );
 
+  // back to the ocean: zoom out from the island the child is on (Escape does the same when nothing else uses it)
+  const toOcean = () => {
+    if (view === "path" || view === "today") requestZoomOut(view === "today" ? "home" : boatAt());
+    navigate("/map");
+  };
+  const toOceanRef = useRef(toOcean);
+  toOceanRef.current = toOcean;
+  useEffect(() => {
+    if (!showPaths || (view !== "path" && view !== "today")) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || goingRef.current || document.querySelector('[role="dialog"]')) return;
+      toOceanRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showPaths, view]);
+
   const go = (index: number, world: string) => {
     audio.play("whoosh");
     setActiveStop(index, world);
+    if (showPaths) setHomePlay(world); // "back" from this round returns to Monster Island's trail, not the ocean
     goingRef.current = true;
     setGoing(index);
     window.setTimeout(() => navigate(`/play/${world}`), 700);
@@ -210,7 +232,7 @@ function Island({ status, view }: { status: DailyStatus; view: MapView }) {
 
       <nav className={`view-tabs ${showPaths ? "with-path" : ""}`} aria-label="Choose a view">
         {showPaths ? (
-          <button type="button" className={view !== "explore" ? "on" : ""} aria-pressed={view !== "explore"} data-testid="view-islands" aria-label="Islands: choose where to sail" onClick={() => view !== "paths" && navigate("/paths")}>
+          <button type="button" className={onSea ? "on" : ""} aria-pressed={onSea} data-testid="view-islands" aria-label={view === "ocean" ? "Islands: choose where to sail" : "Islands: back to the ocean"} onClick={() => view !== "ocean" && toOcean()}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 q3 -2.5 6 0 t6 0 t6 0" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /><path d="M6 15 C6 9 10 6 14 6 C17 6 19 9 19 15 Z" fill="currentColor" /><path d="M12 6 V2.5 M12 3 L16 4.5 L12 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             <span>Islands</span>
           </button>
@@ -231,8 +253,8 @@ function Island({ status, view }: { status: DailyStatus; view: MapView }) {
       <div className="map-content">
       {view === "explore" ? (
         <Explore band={bandOf(st.ageBand)} />
-      ) : view === "paths" ? (
-        <OceanMap />
+      ) : view === "ocean" ? (
+        <OceanMap today={{ done, limit }} />
       ) : view === "path" ? (
         <JourneyIsland todayLeft={Math.max(0, limit - done)} />
       ) : (

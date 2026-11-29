@@ -44,7 +44,7 @@ async function noOverflow(page: Page, sel: string) {
 
 test("play up to the daily limit → end-of-day scene; Again is gone", async ({ page }, info) => {
   await start(page, { roundsToday: 2 });
-  await page.goto("/map");
+  await page.goto("/today") /* Monster Island's trail (D-049: /map is the ocean) */;
   await expect(page.getByTestId("today-progress")).toHaveAttribute("data-done", "2");
   await expect(page.getByTestId("today-progress")).toContainText("2 of 3");
   await expect(page.locator('.trail-stop[data-state="done"]')).toHaveCount(2);
@@ -84,7 +84,7 @@ test("after the limit, /play URLs show the end-of-day scene; the next local day 
   await page.goto("/play/glow-cave-hops");
   await expect(page.getByTestId("end-of-day")).toBeVisible();
   await expect(page.getByTestId("story")).toHaveCount(0);
-  await page.goto("/map");
+  await page.goto("/today") /* Monster Island's trail (D-049: /map is the ocean) */;
   await expect(page.getByTestId("end-of-day")).toBeVisible();
   await expect(page.getByTestId("map")).toHaveCount(0);
 
@@ -161,7 +161,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 915, height: 412 }, { wi
     test.skip(info.project.name !== "desktop");
     await page.setViewportSize(vp);
     await start(page, { roundsToday: 2, limit: 10 });
-    await page.goto("/map");
+    await page.goto("/today") /* Monster Island's trail (D-049: /map is the ocean) */;
     await expect(page.getByTestId("trail")).toHaveAttribute("data-stops", "10");
     await page.waitForTimeout(1500);
     await noOverflow(page, '[data-testid^="stop-"], [data-testid="today-progress"], [data-testid="view-islands"], [data-testid="view-explore"], [data-testid="map-grown-ups"], [data-testid="sound-toggle"]');
@@ -234,7 +234,7 @@ test.describe("full page load onto the map (audio still locked)", () => {
   test("the welcome line is captioned at once and voiced again after the first tap", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop");
     await start(page, { roundsToday: 2, muted: false });
-    await page.goto("/map");
+    await page.goto("/today") /* Monster Island's trail (D-049: /map is the ocean) */;
     const live = page.getByTestId("live-caption");
     await expect(live).not.toHaveText("", { timeout: 10_000 }); // captioned at once (wording depends on today's plan)
     const line = (await live.textContent())!.trim();
@@ -246,7 +246,7 @@ test.describe("full page load onto the map (audio still locked)", () => {
   test("the first tap is never swallowed: tapping a stop opens it", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop");
     await start(page, { roundsToday: 0, muted: false });
-    await page.goto("/map");
+    await page.goto("/today") /* Monster Island's trail (D-049: /map is the ocean) */;
     await page.locator('.trail-stop[data-state="next"] [data-testid^="stop-"]').first().click();
     await expect(page).toHaveURL(/\/play\/counting-adventure$/);
     await expect(page.locator('[data-testid="story"], [data-testid="start-game"]').first()).toBeVisible({ timeout: 20_000 });

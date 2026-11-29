@@ -113,6 +113,31 @@ export function isPathPlay(worldId: string): boolean {
   return playing === worldId;
 }
 
+// ---------------------------------------------------------------- "this round was started from Monster Island's trail" (D-049)
+
+const HOME_KEY = "bz.home.play";
+let homePlaying: string | null | undefined;
+/** Remember that the next round of `worldId` was started from Monster Island's trail (so "back" returns there, not the ocean). */
+export function setHomePlay(worldId: string | null): void {
+  homePlaying = worldId;
+  try {
+    if (worldId) sessionStorage.setItem(HOME_KEY, worldId);
+    else sessionStorage.removeItem(HOME_KEY);
+  } catch {
+    /* in-memory only */
+  }
+}
+export function isHomePlay(worldId: string): boolean {
+  if (homePlaying === undefined) {
+    try {
+      homePlaying = sessionStorage.getItem(HOME_KEY);
+    } catch {
+      homePlaying = null;
+    }
+  }
+  return homePlaying === worldId;
+}
+
 // ---------------------------------------------------------------- ocean map (D-041): where the boat is
 
 /** "home" (Monster Island, today's adventure) or the id of a visible path's island. Unknown/hidden = home. */
