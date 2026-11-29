@@ -7,8 +7,9 @@ import type { Exercise, ExerciseResult } from "./types";
  * in tests/unit/path-progress.test.ts.
  *
  *  A1  Placement age = the middle year of the onboarding band (3–5 → 4 …); the age guard (U3) uses the band's youngest year.
- *  A2  Start world = nearest by years to the placement age (0 = inside its range), then the younger world, then path
- *      order, then id. A child who already played a later world of this path starts there.
+ *  A2  Start world = nearest by years to the placement age (0 = inside its range); among equally near worlds the one
+ *      whose age-range centre is nearest the placement age (D-047), then the younger world, then path order. A child
+ *      who already played a later world of this path starts there.
  *  A3  Every world starts at level 0 (its tutorial and first skills run). PLACEMENT: in a child's first 3 rounds in a
  *      world, ONE easy round already skips ahead (U1's evidence cap applies).
  *  C1  Round outcome: EASY ≥ 4 items, ≥ 85 % first try, ≤ 1 hint · OK = R0 pass (≥ 50 % first try) ·
@@ -164,14 +165,21 @@ export const placementAge = (band: AgeRange): number => Math.floor((band[0] + ba
 /** Years between an age and a world's age range (0 = inside). */
 const distance = (w: PathWorld, age: number): number => (age < w.ages[0] ? w.ages[0] - age : age > w.ages[1] ? age - w.ages[1] : 0);
 
-/** A2 (by age only): index of the start world; −1 for a path without worlds. */
+/** Twice the years between an age and the centre of a world's age range (doubled to stay in whole numbers). */
+const centreGap = (w: PathWorld, age: number): number => Math.abs(2 * age - (w.ages[0] + w.ages[1]));
+
+/**
+ * A2 (by age only): index of the start world; −1 for a path without worlds. Nearer world first; among equally near
+ * worlds (usually several containing the age) the one whose range centre is nearest the age (D-047: overlapping worlds
+ * would otherwise put a child at the top edge of a younger world at level 0), then the younger world; still equal →
+ * the earlier world in path order keeps it (path order is unique, so id never decides).
+ */
 export function startWorldIndex(path: PathDef, age: number): number {
   let best = -1;
   path.worlds.forEach((w, i) => {
     if (best < 0) return void (best = i);
     const b = path.worlds[best]!;
-    // nearer, then younger; equal → the earlier world in path order keeps it (path order is unique, so id never decides)
-    if ((distance(w, age) - distance(b, age) || w.ages[0] - b.ages[0]) < 0) best = i;
+    if ((distance(w, age) - distance(b, age) || centreGap(w, age) - centreGap(b, age) || w.ages[0] - b.ages[0]) < 0) best = i;
   });
   return best;
 }
