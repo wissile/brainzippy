@@ -238,6 +238,11 @@
   .lp-cards.is-article, .lp-article { gap: 4px; }
   .lp-chain { gap: 3px; }
   .lp-chain li { padding: 0.1em 0.5em; line-height: 1.22; }
+  /* CI's fonts set the worked steps ~1–5 px taller than local ones (Done ended 1 px below 390×844 on CI): smaller steps and
+     tighter stage padding give a safer margin on tall phones */
+  .lp-chain li { font-size: 0.94em; line-height: 1.16; }
+  .lp-stage { padding-block: 0; }
+  .lp-stage, .lp-lower { gap: 4px; }
 }
 
 /* ---------- big portrait boards (tablets): roomier, larger reading text ---------- */
