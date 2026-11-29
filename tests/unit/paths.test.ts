@@ -5,7 +5,7 @@ import type { ContentPack, Library, World } from "../../src/content/types";
 import { ensurePlan } from "../../src/daily/store";
 import { planDay, toStored } from "../../src/daily/planner";
 import { emptyDailyLog, type DailyPlanStop } from "../../src/engine/progressSchema";
-import { emptyPathsState } from "../../src/engine/pathProgress";
+import { emptyPathsState, placementAge, startWorldIndex } from "../../src/engine/pathProgress";
 import { initPathsOverride, pathsEnabled, visiblePaths } from "../../src/paths/flags";
 import { planWithPath, preferPathWorld } from "../../src/paths/plan";
 import { allPaths, pathAgeGaps, pathWorlds, renderPathTitle, toPathDef } from "../../src/paths/registry";
@@ -46,6 +46,25 @@ describe("path data in the packs", () => {
   });
   it("owner rule (D-034): a live path has a world for every age 3–14", () => {
     for (const p of paths) if (p.live) expect(pathAgeGaps(p), `${p.id} is live but has no world for these ages`).toEqual([]);
+  });
+  it("A2 (D-047) on every path: a child starts in a world that contains their placement age whenever one does", () => {
+    for (const p of paths) {
+      const def = toPathDef(p);
+      for (const band of [[3, 5], [6, 8], [9, 11], [12, 14]] as const) {
+        const age = placementAge(band);
+        const w = def.worlds[startWorldIndex(def, age)]!;
+        if (def.worlds.some((x) => x.ages[0] <= age && age <= x.ages[1])) expect(w.ages[0] <= age && age <= w.ages[1], `${p.id} ${band.join("–")} → ${w.id}`).toBe(true);
+      }
+    }
+  });
+  it("A2 (D-047) start worlds of the live paths per band (3–5 · 6–8 · 9–11 · 12–14)", () => {
+    const starts = Object.fromEntries(paths.filter((p) => p.live).map((p) => [p.id, ([[3, 5], [6, 8], [9, 11], [12, 14]] as const).map((b) => toPathDef(p).worlds[startWorldIndex(toPathDef(p), placementAge(b))]!.id)]));
+    expect(starts).toEqual({
+      math: ["bubble-bath", "sky-balloon-race", "bakery", "lighthouse-night"], // was glow-cave-hops (5–7) and balance-island (11–13) before D-047
+      english: ["rhyme-lanterns", "paper-boat-post", "wordroot-grove", "lantern-press"],
+      sci: ["splash-lab", "wonder-fair", "rocket-lab", "coaster-park"],
+      pilot: ["busy-airport", "sky-hoops", "compass-runways", "flight-plan"],
+    });
   });
   it("coverage today (informational): which ages each path still needs", () => {
     const gaps = Object.fromEntries(paths.map((p) => [p.id, pathAgeGaps(p)]));
@@ -219,19 +238,22 @@ describe("app glue: storage, rounds, plan", () => {
     expect(loadState().paths.cur).toBe("math");
     expect(currentPath()?.id).toBe("math");
     const stop = currentStop(math());
-    expect(stop.world.id).toBe("glow-cave-hops"); // nearest + younger for 7: Glow Cave Hops (5–7)
+    // 7 is inside Glow Cave Hops (5–7), Sky Balloon Race (6–8) and Cookie Kitchen / Sleepy Trail (7–9): A2 (D-047)
+    // takes the world whose range centre is nearest 7 → Sky Balloon Race, not the top edge of Glow Cave Hops
+    expect(stop.world.id).toBe("sky-balloon-race");
     expect(stop.level).toBe(0);
-    expect(loadState().progress.levels?.["glow-cave-hops"]).toBe(0);
-    expect(pathFocus()).toEqual({ path: "math", world: "glow-cave-hops", warm: null });
+    expect(loadState().progress.levels?.["sky-balloon-race"]).toBe(0);
+    expect(loadState().progress.levels?.["glow-cave-hops"]).toBeUndefined();
+    expect(pathFocus()).toEqual({ path: "math", world: "sky-balloon-race", warm: null });
   });
   it("switching path keeps both paths' stops", () => {
     pickPath(math());
     pickPath(pilot());
     expect(loadState().paths.cur).toBe("pilot");
-    expect(loadState().paths.by.math?.w).toBe("glow-cave-hops");
+    expect(loadState().paths.by.math?.w).toBe("sky-balloon-race");
     expect(loadState().paths.by.pilot?.w).toBe("sky-hoops");
     pickPath(math());
-    expect(currentStop(math()).world.id).toBe("glow-cave-hops");
+    expect(currentStop(math()).world.id).toBe("sky-balloon-race");
   });
   /** What GameRunner does first: store the R0 level for the round (≥ 50 % first try → + 1). */
   const r0 = (world: string, level: number) => saveState({ progress: { ...loadState().progress, levels: { ...loadState().progress.levels, [world]: level } } });
@@ -247,17 +269,17 @@ describe("app glue: storage, rounds, plan", () => {
     expect(noteText(r!.note)).toBe("Zoom! You're ready for a bigger challenge!");
   });
   it("records rounds: hand forward at the top level; the 3rd round of the run offers another path after a drop", () => {
-    pickPath(math());
-    r0("glow-cave-hops", 3);
-    expect(recordRound({ gameId: "glow-cave-hops", level: 2, results: results(8) })?.note).toBeNull(); // nothing above level 2 answered: no skip
-    const r = recordRound({ gameId: "glow-cave-hops", level: 3, results: results(6) }); // top level, 75 %
-    expect(r?.note).toEqual({ kind: "next-world", world: "sky-balloon-race", level: 0 });
+    pickPath(math()); // 6–8 → Sky Balloon Race (A2)
+    r0("sky-balloon-race", 3);
+    expect(recordRound({ gameId: "sky-balloon-race", level: 2, results: results(8) })?.note).toBeNull(); // nothing above level 2 answered: no skip
+    const r = recordRound({ gameId: "sky-balloon-race", level: 3, results: results(6) }); // top level, 75 %
+    expect(r?.note).toEqual({ kind: "next-world", world: "cookie-kitchen", level: 0 });
     expect(noteText(r!.note)).toBe("You're ready for the next stop on your path!");
-    expect(currentStop(math()).world.id).toBe("sky-balloon-race");
-    expect(lv("sky-balloon-race")).toBe(0);
+    expect(currentStop(math()).world.id).toBe("cookie-kitchen");
+    expect(lv("cookie-kitchen")).toBe(0);
     expect(r?.offer).toBeNull();
-    expect(recordRound({ gameId: "sky-balloon-race", level: 0, results: results(5) })?.offer).toBe("tired"); // 62.5 % vs 100 %
-    expect(recordRound({ gameId: "sky-balloon-race", level: 0, results: results(1) })?.offer).toBeNull(); // once a day
+    expect(recordRound({ gameId: "cookie-kitchen", level: 0, results: results(5) })?.offer).toBe("tired"); // 62.5 % vs 100 %
+    expect(recordRound({ gameId: "cookie-kitchen", level: 0, results: results(1) })?.offer).toBeNull(); // once a day
     expect(recordRound({ gameId: "nope", level: 0, results: results(8) })).toBeNull();
   });
   it("records rounds: two struggling rounds go one level down; at level 0–1 of a later world a warm-up joins the next plan", () => {
@@ -268,9 +290,9 @@ describe("app glue: storage, rounds, plan", () => {
     expect(r?.note).toEqual({ kind: "down", world: "sky-hoops", level: 1, warm: null });
     expect(noteText(r!.note)).toBe("Great practice! Next time: a warm-up round!");
     expect(lv("sky-hoops")).toBe(1);
-    pickPath(math());
-    r0("glow-cave-hops", 3);
-    recordRound({ gameId: "glow-cave-hops", level: 3, results: results(6) }); // → Sky Balloon Race, level 0
+    pickPath(math()); // 6–8 → Sky Balloon Race at level 0 (A2), a later world than Glow Cave Hops
+    r0("glow-cave-hops", 3); // Glow Cave Hops played earlier (Explore)
+    expect(currentStop(math())).toMatchObject({ world: { id: "sky-balloon-race" }, level: 0 });
     recordRound({ gameId: "sky-balloon-race", level: 0, results: results(2) });
     const w = recordRound({ gameId: "sky-balloon-race", level: 0, results: results(2) });
     expect(w?.note).toEqual({ kind: "down", world: "sky-balloon-race", level: 0, warm: "glow-cave-hops" });
