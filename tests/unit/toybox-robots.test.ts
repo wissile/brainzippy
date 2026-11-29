@@ -173,6 +173,8 @@ describe("Toybox Robots: levels, generator and determinism", () => {
         const modes = played.map(modeOf);
         const tag = `L${level} s${seed}: ${modes.join(",")}`;
         expect(played.at(-1)!.closer, tag).toBe(true);
+        // arrow cards are never met in a finale before Robot Hop has been played in the round or at an earlier level
+        if (modeOf(played.at(-1)!) === "party" && level < 1) expect(modes.slice(0, -1), tag).toContain("hop");
         expect(played.slice(0, -1).some((e) => e.closer), tag).toBe(false);
         const counts = new Map<Mode, number>();
         for (const m of modes) counts.set(m, (counts.get(m) ?? 0) + 1);

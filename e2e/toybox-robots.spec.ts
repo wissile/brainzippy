@@ -229,9 +229,11 @@ test("a whole round from the tutorial by tap: pointing hand, first card, Bobbo's
   await noOverflow(page, "tutorial");
   const modes = await playRound(page, ["tap"], desk ? "round" : undefined);
   expect(modes[0]).toBe("first");
-  // level 0 stays one inner game: its finale is Bobbo's cake (Getting Ready), no arrow cards yet
-  expect(modes.at(-1)).toBe("order");
-  expect(modes.some((m) => m.startsWith("party"))).toBe(false);
+  // level 0's finale is Bobbo's cake (Getting Ready); an all-first-try round steps up into level 1, where Robot Hop
+  // teaches the arrows before a 1-card Party Run can end the round
+  expect(["order", "party1"]).toContain(modes.at(-1));
+  if (modes.at(-1) === "party1") expect(modes.slice(0, -1)).toContain("hop");
+  expect(modes.slice(0, -1).some((m) => m.startsWith("party"))).toBe(false);
   await expect(page.getByTestId("outro")).toBeVisible({ timeout: 30_000 });
   if (desk) {
     for (let b = 0; b < 3; b++) {
