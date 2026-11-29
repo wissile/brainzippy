@@ -253,9 +253,9 @@ export function sailPoints(a: Pt, b: Pt, n = 24): Pt[] {
   });
 }
 
-/** Trip length: a first visit gets the longer ride; never more than 2.8 s (the landing adds ~0.3 s). */
+/** Trip length: a first visit gets the longer ride; never more than 2.6 s (the landing adds ~0.1 s). */
 export function sailMs(distance: number, first: boolean): number {
-  return Math.round(first ? Math.max(2200, Math.min(2800, 1500 + distance * 1.4)) : Math.max(1500, Math.min(2200, 1100 + distance)));
+  return Math.round(first ? Math.max(2200, Math.min(2600, 1500 + distance * 1.4)) : Math.max(1500, Math.min(2200, 1100 + distance)));
 }
 
 /** The camera at the end of the zoom: `translate(x, y) scale(k)` (origin top-left) that centres a box (the island and its docked boat). */
