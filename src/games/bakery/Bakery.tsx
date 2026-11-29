@@ -18,7 +18,7 @@ const skin: GameSkin = {
   Mascot: Bobbo,
   Board: BakeryBoard,
   Tray: BakeryTray,
-  music: "kitchen",
+  music: "number-hill-a",
   story: { intro: bkIntro, outro: bkOutro, between: bkBetween },
   helper: { Character: Puff, name: "Puff", explainLine: "bk.help.count", hintLine: "bk.help.count", explainFor, hintFor },
   praise: ["bk.praise.rows"],

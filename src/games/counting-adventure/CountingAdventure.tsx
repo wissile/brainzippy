@@ -11,7 +11,7 @@ const skin: GameSkin = {
   Basket: BasketArt,
   Sticker: ChampSticker,
   Mascot: Bobbo,
-  music: "meadow",
+  music: "number-hill-b",
   story: { intro: breakfastIntro, outro: breakfastOutro, between: breakfastBetween },
   helper: { Character: Hoot, name: "Hoot", explainLine: "ca.help.explain", hintLine: "ca.help.hint" },
 };

@@ -24,7 +24,7 @@ const skin: GameSkin = {
   Mascot: Gloop,
   Board: BathBoard,
   Tray: BathTray,
-  music: "sky",
+  music: "number-hill-a",
   story: { intro: bathIntro, outro: bathOutro, between: bathBetween },
   // Bobbo explains each inner game the first time it appears in a round (explainKey), not only on the first item
   helper: { Character: BobboHelper, name: "Bobbo", explainLine: "gb.help.sort", explainFor, explainKey: innerGameKey, hintLine: "gb.retry", hintFor },

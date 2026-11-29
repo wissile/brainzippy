@@ -20,7 +20,7 @@ const skin: GameSkin = {
   Mascot: Rumble,
   Board: TrailBoard,
   Tray: TrailTray,
-  music: "meadow",
+  music: "number-hill-b",
   story: { intro: trailIntro, outro: trailOutro, between: trailBetween },
   helper: {
     Character: Gloop,

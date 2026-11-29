@@ -28,7 +28,7 @@ const skin: GameSkin = {
   Mascot: Host,
   Board: LighthouseBoard,
   Tray: LighthouseTray,
-  music: "cave",
+  music: "number-hill-a",
   story: lnStory,
   helper: { Character: Helper, name: "Ripple", explainLine: "ln.help.line", hintLine: "ln.help.line", explainFor, hintFor },
   praise: ["ln.praise.angle"],

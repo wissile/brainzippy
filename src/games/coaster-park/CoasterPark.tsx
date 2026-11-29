@@ -28,7 +28,7 @@ const skin: GameSkin = {
   Mascot: Host,
   Board: CoasterParkBoard,
   Tray: CoasterParkTray,
-  music: "parade",
+  music: "fizz-lab-b",
   story: cpStory,
   helper: { Character: Helper, name: "Brix", explainLine: "cp.help.peGpe", hintLine: "cp.help.peGpe", explainFor, explainKey, hintFor },
   praise: ["cp.praise.calc"],

@@ -1,6 +1,7 @@
 import { shouldExplain } from "./explainRule";
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { audio } from "../audio/AudioEngine";
+import { OCEAN_MUSIC } from "../audio/islandMusic";
 import { useApp } from "../app/AppContext";
 import { applyResult, clampLevel, initialProgression, isRoundComplete, levelAfterRound, markPlayed, selectNextExercise, startDifficultyFor } from "../engine/progression";
 import { hashSeed, randomSeed } from "../engine/rng";
@@ -34,7 +35,7 @@ export interface GameSkin {
   Board?: (p: BoardProps) => React.JSX.Element;
   /** Custom answer tray. Answer buttons must use data-testid="choice" data-value={n}. */
   Tray?: (p: BoardProps) => React.JSX.Element;
-  /** Background music track id (public/audio/music/<id>.mp3). */
+  /** Background music track id (public/audio/music/<id>.mp3): the journey's theme, see src/audio/islandMusic.ts (D-050). */
   music?: string;
   /** Cinematic story: intro before the first exercise, outro after the round, and short lines between exercises. */
   story?: { intro?: StoryBeat[]; outro?: StoryBeat[]; between?: Record<number, { line: string; vars?: Record<string, string | number> }> };
@@ -164,7 +165,7 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
     h.done();
   };
   useEffect(() => {
-    void audio.playMusic(skin.music ?? "meadow");
+    void audio.playMusic(skin.music ?? OCEAN_MUSIC);
   }, [skin.music]);
   const [st, setSt] = useState<ExerciseState | null>(null);
   const stRef = useRef<ExerciseState | null>(null);

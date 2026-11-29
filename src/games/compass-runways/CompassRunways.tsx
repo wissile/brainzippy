@@ -17,7 +17,7 @@ const skin: GameSkin = {
   Mascot: Ziggy,
   Board: CompassBoard,
   Tray: CompassTray,
-  music: "sky",
+  music: "sky-school-a",
   story: { intro: crIntro, outro: crOutro, between: crBetween },
   helper: { Character: Gloop, name: "Gloop", explainLine: "cr.help.from", explainFor, hintLine: "cr.help.from", hintFor },
   praiseFor,

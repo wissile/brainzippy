@@ -17,7 +17,7 @@ const skin: GameSkin = {
   Mascot: Hoot,
   Board: RhymeBoard,
   Tray: RhymeTray,
-  music: "sky",
+  music: "word-woods-a",
   story: { intro: lanternIntro, outro: lanternOutro, between: lanternBetween },
   helper: { Character: Zuzu, name: "Zuzu", explainLine: "rl.help.explain", hintLine: "rl.help.hint" },
   praise: ["rl.praise.1", "rl.praise.2", "rl.praise.3", "rl.praise.4"],

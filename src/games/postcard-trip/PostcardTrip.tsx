@@ -22,7 +22,7 @@ const skin: GameSkin = {
   Mascot: YonderMascot,
   Board: PostcardBoard,
   Tray: PostcardTray,
-  music: "sky",
+  music: "postcard-port",
   story: { intro: tripIntro, outro: tripOutro, between: tripBetween },
   helper: {
     Character: Zephy,

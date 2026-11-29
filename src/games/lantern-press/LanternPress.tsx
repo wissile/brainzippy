@@ -32,7 +32,7 @@ function makeSkin(firstVisit: boolean): GameSkin {
     Mascot: Editor,
     Board: PressBoard,
     Tray: PressTray,
-    music: "island",
+    music: "word-woods-b",
     story: storyFor(firstVisit),
     helper: { Character: FactChecker, name: "Hoot", explainLine: "lp.help.combine", hintLine: "lp.hint.relation", explainFor, hintFor },
     praise: ["lp.praise.1"],

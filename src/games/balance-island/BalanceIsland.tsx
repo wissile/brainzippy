@@ -16,7 +16,7 @@ const skin: GameSkin = {
   Mascot: StallBobbo,
   Board: BalanceBoard,
   Tray: BalanceTray,
-  music: "island",
+  music: "number-hill-b",
   story: { intro: balanceIntro, outro: balanceOutro, between: balanceBetween },
   helper: { Character: Rumble, name: "Rumble", explainLine: "bi.help.explain", hintLine: "bi.help.hint" },
   praise: ["bi.praise.1", "bi.praise.2", "bi.praise.3", "bi.praise.4"],

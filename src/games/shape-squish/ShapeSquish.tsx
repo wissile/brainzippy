@@ -18,7 +18,7 @@ const skin: GameSkin = {
   Mascot: GloopHost,
   Board: SquishBoard,
   Tray: SquishTray,
-  music: "meadow",
+  music: "number-hill-b",
   story: { intro: squishIntro, outro: squishOutro, between: squishBetween },
   helper: { Character: Zuzu, name: "Zuzu", explainLine: "ss.help.explain", hintLine: "ss.help.hint" },
   praise: ["ss.praise.1", "ss.praise.2", "ss.praise.3", "ss.praise.4"],

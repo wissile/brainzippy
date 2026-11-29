@@ -46,7 +46,7 @@ test("after one online visit, a world plays a full exercise offline", async ({ p
   // opening the world caches its whole bundle: chunk + deps, music, voice clips
   await expect.poll(() => worldCached(page, "counting-adventure"), { timeout: 90_000 }).toBe(true);
   const media = await page.evaluate(async () => (await (await caches.open("bz-media")).keys()).map((r) => new URL(r.url).pathname));
-  expect(media).toEqual(expect.arrayContaining(["/audio/music/meadow.mp3", "/audio/voice/ca.story.1.mp3", "/audio/voice/number.3.mp3"]));
+  expect(media).toEqual(expect.arrayContaining(["/audio/music/number-hill-b.mp3", "/audio/voice/ca.story.1.mp3", "/audio/voice/number.3.mp3"]));
 
   await context.setOffline(true);
   await page.reload();

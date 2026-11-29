@@ -18,7 +18,7 @@ const skin: GameSkin = {
   Mascot: Snug,
   Board: FgBoard,
   Tray: FgTray,
-  music: "meadow",
+  music: "calm-cove",
   story: { intro: gardenIntro, outro: gardenOutro, between: gardenBetween },
   helper: { Character: Rumble, name: "Rumble", explainLine: "fg.help.start", hintLine: "fg.help.face", explainFor, hintFor },
   praise: ["fg.praise.clues"],

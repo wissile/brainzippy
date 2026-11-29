@@ -17,7 +17,7 @@ const skin: GameSkin = {
   Mascot: ZuzuLantern,
   Board: HopBoard,
   Tray: HopTray,
-  music: "cave",
+  music: "number-hill-a",
   story: { intro: caveIntro, outro: caveOutro, between: caveBetween },
   helper: { Character: ZuzuLantern, name: "Zuzu", explainLine: "gc.help.explain", hintLine: "gc.help.hint" },
   praise: ["gc.praise.1", "gc.praise.2", "gc.praise.3"],

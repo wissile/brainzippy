@@ -105,7 +105,7 @@ const skin: GameSkin = {
   Mascot: Dabble,
   Board: RocketBoard,
   Tray: RocketTray,
-  music: "sky",
+  music: "fizz-lab-a",
   story: { intro: rocketIntro, outro: rocketOutro, between: rocketBetween },
   helper: { Character: Rumble, name: "Rumble", explainLine: "rl.help.start", hintLine: "rl.help.start", explainFor, hintFor },
   praise: ["rl.praise.1"],
