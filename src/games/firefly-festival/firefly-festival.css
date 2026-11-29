@@ -392,7 +392,7 @@
   .ff-cue-word { display: none; }
   .ff-tests { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ff-fruit-tag.is-compact .ff-fruit-pic { width: 26px; height: 26px; }
-  .ff-fruit-tag.is-compact .ff-fruit-words { font-size: 0.82rem; }
+  .ff-fruit-tag.is-compact .ff-fruit-words { font-size: 0.82rem; line-height: 1.3; }
 }
 /* very short screens: the game's name tab gives its row to the board */
 @media (max-height: 400px) { .ff-tab { display: none; } }
@@ -403,7 +403,6 @@
   .ff-rule-card { padding: 4px 8px; font-size: 0.86rem; }
   .ff-rule-card::before { display: none; }
   .ff-gate-pic { display: none; }
-  .ff-scene { gap: 3px; }
   .ff-tests { gap: 2px; }
   .ff-test { padding: 1px 3px; }
   .ff-caught { padding: 2px 8px; font-size: 0.86rem; }
