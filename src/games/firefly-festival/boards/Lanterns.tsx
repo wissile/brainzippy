@@ -53,9 +53,10 @@ export function DecodeBoard({ st, act, alongIndex, busy }: BoardProps) {
     setPicked(keep);
   });
   useMissFocus(st, root, '[data-testid="done"]:not([aria-disabled="true"])');
-  const codes = grid.map((row) => (form === "rle" ? codeText(rleRow(row)) : row.split("").join(" ")));
-  const codeW = form === "rle" ? 76 : n === 5 ? 92 : 76;
-  const size = cellSize(n, box.w, box.h, codeW);
+  const codes = grid.map((row) => (form === "rle" ? codeText(rleRow(row)) : row));
+  const codeW = form === "rle" ? 70 : n === 5 ? 72 : 64;
+  // the scene's box includes its 4 px border and 3 px padding on each side (.ff-lantern-scene)
+  const size = cellSize(n, box.w - 14, box.h - 14, codeW);
   const toggle = (id: string) => {
     if (!canAct || locked || st.eliminated.includes(id)) return;
     busy?.();
@@ -68,7 +69,7 @@ export function DecodeBoard({ st, act, alongIndex, busy }: BoardProps) {
         <div className="ff-grid" role="group" aria-label={`Lantern, ${n} by ${n}`} style={{ gridTemplateColumns: `${codeW}px repeat(${n}, ${size}px)`, gridAutoRows: `${size}px`, gap: GAP }}>
           {grid.map((row, r) => (
             <div key={r} className="ff-grid-row" style={{ display: "contents" }}>
-              <span className={`ff-code-cell ${model && st.phase === "feedback" && alongIndex === r ? "is-now" : ""}`} aria-hidden="true" {...(r === 0 ? { "data-ff-idle": "" } : {})}>{codes[r]}</span>
+              <span className={`ff-code-cell ${form === "rle" ? "" : "is-binary"} ${model && st.phase === "feedback" && alongIndex === r ? "is-now" : ""}`} aria-hidden="true" {...(r === 0 ? { "data-ff-idle": "" } : {})}>{codes[r]}</span>
               {[...row].map((_, c) => {
                 const id = cellId(r, c);
                 const on = shown.includes(id);
