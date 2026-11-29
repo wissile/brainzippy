@@ -57,8 +57,9 @@ test("the ocean shows live journeys, the next one in fog and Monster Island", as
   await expect(page.getByTestId("path-card-pilot")).toHaveAttribute("aria-label", /^Sky School: Learn to fly with Ziggy/);
   await expect(page.getByTestId("path-card-math")).toHaveAttribute("aria-label", /^Number Hill: Count and build with Bobbo/); // live since D-044
   await expect(page.getByTestId("path-card-sci")).toHaveAttribute("aria-label", /^Fizz Lab: Experiment like a scientist with Dabble/); // live since D-046
-  await expect(page.getByTestId("path-card-cs")).toHaveAttribute("aria-label", "Code Garden: coming soon");
-  for (const id of ["nature", "money"]) await expect(page.getByTestId(`path-card-${id}`)).toHaveCount(0);
+  await expect(page.getByTestId("path-card-cs")).toHaveAttribute("aria-label", /^Code Garden: Learn to code with Toggle/); // live since D-048
+  await expect(page.getByTestId("path-card-nature")).toHaveAttribute("aria-label", "Wild Shore: coming soon");
+  for (const id of ["money"]) await expect(page.getByTestId(`path-card-${id}`)).toHaveCount(0);
   await expect(page.getByTestId("ocean-home")).toHaveAttribute("aria-label", /you are here/); // a new child's boat is at home
   await expect(caption(page)).toHaveText("Which island shall we sail to? Tap one!");
   await expect(page.getByTestId("view-islands")).toHaveAttribute("aria-pressed", "true");
@@ -152,7 +153,7 @@ test("sail home to Monster Island: today's trail, and the map stays there", asyn
 test("the island in fog only says it is coming soon", async ({ page }) => {
   await start(page);
   await page.goto("/paths");
-  await press(page, '[data-testid="path-card-cs"]');
+  await press(page, '[data-testid="path-card-nature"]');
   await expect(page.getByTestId("ocean-card")).toContainText("This island is still being built. Come back soon!");
   await expect(page.getByTestId("path-go")).toHaveCount(0);
   await expect(caption(page)).toHaveText("This island is still being built. Come back soon!");
