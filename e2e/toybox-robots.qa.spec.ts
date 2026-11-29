@@ -505,7 +505,9 @@ test("QA contrast: board text and control borders against their backgrounds", as
         return { r: 255, g: 255, b: 255, a: 1 };
       };
       const bad: string[] = [];
-      for (const e of Array.from(document.querySelectorAll<HTMLElement>('[data-testid="tr-board"] *, .tray *, .prompt-pill *'))) {
+      // the shared prompt pill is left out: its background is a gradient this first-colour heuristic cannot sample (it read
+      // 1.66:1 for dark ink on a light pill); it is shared by every world and covered by the shared accessibility audits
+      for (const e of Array.from(document.querySelectorAll<HTMLElement>('[data-testid="tr-board"] *, .tray *'))) {
         if (e instanceof SVGElement) continue;
         const own = Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent?.trim());
         if (!own || e.closest(".sr-only") || e.closest('[aria-disabled="true"]')) continue;
