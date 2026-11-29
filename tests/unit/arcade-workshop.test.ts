@@ -16,7 +16,7 @@ import {
   HINT_KEYS, countKindOf, diagnose, examplesOf, explainFor, explainKey, hintFor, ideasOfItem, labelsOf, methodFor, modelSteps, opOf, praiseFor, scriptOf, testsOf, testsShown,
 } from "../../src/games/arcade-workshop/hints";
 import {
-  ALTS, ALT_PATCH, ALT_SCRIPT, BUGS, BUG_PATCH, BUG_SCRIPT, CASES, CONFUSIONS, FIX_TEXT, GAME_OF, GOOD, LETTERS, type Mode, OPS, REWRITE_TEXT, SCRIPT_IDS, buildScript, caseVals, clearWinner,
+  ALTS, ALT_PATCH, ALT_SCRIPT, BUGS, CHART, blockSpeech, chartXY, parentsOf, program, BUG_PATCH, BUG_SCRIPT, CASES, CONFUSIONS, FIX_TEXT, GAME_OF, GOOD, LETTERS, type Mode, OPS, REWRITE_TEXT, SCRIPT_IDS, buildScript, caseVals, clearWinner,
   altsOf, bugsOf, countMistakes, countTotal, d2, evalOp, evsOf, failing, fixedScript, gameOf, gridId, modeOf, nearest, openSet, passes, runTrace, sameSet, traceMistakes, trueShelf, unpack,
 } from "../../src/games/arcade-workshop/logic";
 import { awBetween, awIntro, awOutro } from "../../src/games/arcade-workshop/story";
@@ -323,6 +323,21 @@ describe("logic: every answer recomputed independently", () => {
       expect(nearest(exs, q).shelf === trueShelf(q), ex.id).toBe(!P(ex, "bias"));
     }
   });
+  it("the chart is drawn to scale: square cells, and the nearest example in drawn pixels is the answer key's, clearly", () => {
+    expect(chartXY({ x: 2, y: 0 }).x - chartXY({ x: 1, y: 0 }).x).toBe(CHART.U);
+    expect(chartXY({ x: 0, y: 1 }).y - chartXY({ x: 0, y: 2 }).y).toBe(CHART.U);
+    const drawn = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(chartXY(a).x - chartXY(b).x, chartXY(a).y - chartXY(b).y);
+    const check = (exs: { x: number; y: number }[], q: { x: number; y: number }, id: string) => {
+      const order = exs.map((e, i) => ({ i, d: drawn(e, q) })).sort((a, b) => a.d - b.d);
+      const win = order[0]!;
+      expect(win.i === nearest(exs, q).i || trueShelf(exs[win.i]!) === nearest(exs, q).shelf, id).toBe(true);
+      const other = order.find((o) => trueShelf(exs[o.i]!) !== trueShelf(exs[win.i]!))!;
+      expect(other.d / win.d, `${id}: other shelf clearly further on the drawn chart`).toBeGreaterThanOrEqual(1.3);
+    };
+    for (const ex of ofMode("nearest")) check(examplesOf(ex), unpack(P(ex, "q")), ex.id);
+    for (const ex of ofMode("test")) testsOf(ex).forEach((t, i) => check(examplesOf(ex), t, `${ex.id} T${i + 1}`));
+    for (const ex of ofMode("fix")) for (const k of ["t0", "t1"]) check(examplesOf(ex), unpack(P(ex, k)), `${ex.id} ${k}`);
+  });
   it("lopsided examples really are lopsided (every spiky example big, every round one small), and fail on the test prizes", () => {
     for (const ex of [...ofMode("test"), ...ofMode("fix"), ...ofMode("nearest").filter((e) => P(e, "bias"))]) {
       const exs = examplesOf(ex);
@@ -460,6 +475,33 @@ describe("diagnosed first-miss hints", () => {
         expect(hintFor({ exercise: ex, lastAnswer: [...a.correct, t] })).toBe(`aw.hint.rules.${bug}`);
       }
     }
+  });
+  it("sorter wording is accurate for nearest-neighbour: straight-line distance, both features, no confidence, no fixed range", () => {
+    expect(lines["aw.hint.near.straight"]!.text).toMatch(/nearest in a straight line/);
+    expect(lines["aw.hint.test.wrongToo"]!.text).toMatch(/even a wrong one/);
+    for (const [id, l] of Object.entries(lines)) {
+      expect(l.text, id).not.toMatch(/count the squares|sound sure|confident/i);
+      expect(l.text, id).not.toMatch(/range of three/i);
+    }
+    expect(lines["aw.hint.pred.rangeN"]!.text).toMatch(/range of n/i);
+    expect(lines["aw.help.predictRange"]!.text).toMatch(/range of n/i);
+    const why = ofMode("fix").find((e) => P(e, "q") === 0)!;
+    const fx = ofMode("fix").find((e) => P(e, "q") === 1)!;
+    for (const t of [...FIX_OPTIONS.why.map((o) => o.text), ...modelSteps(why), ...modelSteps(fx)]) expect(t).not.toMatch(/instead of points|not points/i);
+    expect(modelSteps(fx)[0]).toMatch(/as well as points/);
+    // the hint after picking a wrong range option names n generally, whatever range(n) the item uses
+    for (const ex of ofMode("predict").filter((e) => P(e, "kind") === 0)) {
+      if (ex.answer.kind !== "choice") throw new Error("choice");
+      const wrong = ex.answer.options.find((o) => o.text === String((P(ex, "a") + 1) * P(ex, "b")))!;
+      expect(hintFor({ exercise: ex, lastAnswer: wrong.id })).toBe("aw.hint.pred.rangeN");
+    }
+  });
+  it("Parsons: the block nesting is spoken (inside …) in the description, and each block knows its parent", () => {
+    expect(parentsOf(program("loop", 3, 2))).toEqual([-1, -1, 1, -1]);
+    expect(parentsOf(program("nested", 2, 3))).toEqual([-1, 0, 1, 0]);
+    expect(blockSpeech(program("ifelse", 0, 0), 4)).toBe('inside else: say "Keep going"');
+    expect(blockSpeech(program("if", 5, 5), 2)).toBe('inside if score = 5: say "You win"');
+    for (const ex of ofMode("parsons")) expect(ex.a11yDescription, ex.id).toMatch(/inside /);
   });
   it("hint texts name the misconception (text, not only ids), and every hint key has a line", () => {
     for (const k of HINT_KEYS) expect(lines[`aw.hint.${k}`], k).toBeDefined();

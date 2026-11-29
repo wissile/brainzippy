@@ -77,16 +77,7 @@
 .aw-svg-small { font: 800 15px var(--font-body); fill: #33496b; }
 .aw-svg-mini { font: 800 15px var(--font-body); fill: #33496b; }
 .aw-svg-strong { font: 900 15px var(--font-body); fill: var(--ink); }
-.aw-svg-read { font: 800 18px var(--mono); fill: #fff; }
 .aw-halo { paint-order: stroke; stroke: #fbf8f1; stroke-width: 4.5px; stroke-linejoin: round; }
-.aw-dim { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 3; }
-.aw-dim.is-model { stroke: #b07a00; stroke-width: 3; }
-.aw-level path { stroke: #4e5b6e; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
-.aw-level.is-model path, .aw-level-line.is-model { stroke: #c7423f; stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
-.aw-level.is-model text { fill: #8a1f26; }
-.aw-car { transition: transform 900ms ease-in-out; }
-.aw-kebar { fill: #c9661b; opacity: 0.35; transition: width 600ms ease-out; }
-.aw-kebar.is-model { opacity: 1; }
 
 /* ---------- panel: data card, options, keypad, dials, cards, slots, notes, model ---------- */
 .aw-card { margin: 0; padding: 6px 10px; border-radius: 12px; background: #eef3f8; border: 2px solid #9db4d4; }
@@ -116,8 +107,6 @@
 .aw-opt.is-model { animation: aw-model 1.4s ease-in-out infinite; background: #fff3c9; }
 @keyframes aw-nudge { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-5px); } 65% { transform: translateX(5px); } }
 @keyframes aw-model { 0%, 100% { box-shadow: 0 0 0 3px var(--amber); } 50% { box-shadow: 0 0 0 8px var(--amber); } }
-.aw-bars { width: 100%; height: auto; }
-.aw-bars-label { font: 800 16px var(--font-body); fill: #33496b; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
 
 .aw-keyblock { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .aw-display { align-self: center; min-width: 170px; min-height: 52px; padding: 2px 16px; display: flex; align-items: baseline; justify-content: center; gap: 8px; border-radius: 12px; background: var(--navy); color: #fff; border: 3px solid var(--ink); }
@@ -149,7 +138,7 @@
 .aw-check.is-wrong { animation: aw-nudge 480ms ease-in-out; }
 .aw-check.is-model { animation: aw-model 1.4s ease-in-out infinite; }
 
-.aw-chart { aspect-ratio: 476 / 252; width: min(100cqw, calc(100cqh * 476 / 252)); }
+.aw-chart { aspect-ratio: 340 / 256; width: min(100cqw, calc(100cqh * 340 / 256)); }
 
 .aw-nn-line { stroke: #b07a00; stroke-width: 3; stroke-dasharray: 6 4; fill: none; }
 
@@ -189,7 +178,7 @@
 .aw-ev { display: grid; grid-template-rows: auto auto auto; justify-items: center; min-width: 52px; padding: 3px 4px; border-radius: 10px; background: #fff; border: 2px solid #9db4d4; }
 .aw-evicon { width: 28px; height: 28px; }
 .aw-ev-name { font-size: 13px; font-weight: 800; color: #33496b; }
-.aw-ev-score { font: 800 15px var(--mono); color: #8a8496; }
+.aw-ev-score { font: 800 15px var(--mono); color: #5f5870; }
 .aw-ev-score.is-on { color: var(--ink); }
 
 /* level loops */
@@ -330,7 +319,13 @@
   .aw-res { font-size: 12px; padding: 0 6px; }
   .aw-toggle { min-width: 56px; }
   .aw-bridge-block { font-size: 13px; }
-  .aw-slot .aw-line.is-mono, .aw-linecard .aw-line.is-mono { font-size: 13.5px; }
+  .aw-slot .aw-line.is-mono, .aw-linecard .aw-line.is-mono { font-size: 13px; }
+  /* Parsons: the Python column gets the room; a line that still doesn't fit wraps inside its slot, never clipped */
+  .aw-bridge-head, .aw-bridge-row { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 5px; }
+  .aw-bridge { padding: 5px 6px; }
+  .aw-slot { padding: 2px 6px; }
+  .aw-slot .aw-indent, .aw-linecard .aw-indent { width: 2.2ch; margin-right: 0.3ch; }
+  .aw-slot .aw-line, .aw-slot .aw-line-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   .aw-ev { min-width: 44px; }
   .aw-loops.has-preview .aw-code-title { display: none; }
   .aw-loops.has-preview .aw-preview { max-height: 36cqh; }
@@ -343,7 +338,7 @@
 @container aw-stage (aspect-ratio > 1.1) and (max-height: 380px) {
   .aw-tab { display: none; }
   .aw-layout { gap: 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .aw-panel { padding: 5px; gap: 4px; }
+  .aw-panel { padding: 7px; gap: 4px; } /* ≥ 7 px so a 4 px focus ring with its 2 px offset is never cut by the panel */
   .aw-card { padding: 2px 8px; }
   .aw-card-title, .aw-card-note { display: none; }
   .aw-card-row { font-size: 13px; }
@@ -407,9 +402,11 @@
   .aw-prizecard { min-height: 44px; }
   .aw-prizecard .aw-prize { width: 34px; height: 34px; }
   .aw-prizecard-text { font-size: 12.5px; }
-  .mode-label .aw-model { display: none; } /* the sorted shelves are the worked model here */
-  /* ticks, door cases: the board's own ticks / settings are the worked model; the step list would push Check off */
-  .mode-rules .aw-model, .mode-test .aw-model, .mode-cases .aw-model { display: none; }
+  /* worked model: only the right ticks stay (ticked), so the step list fits under Check; door cases put it in the scene */
+  .aw-panel:has(.aw-model) .aw-tick:not(.is-on) { display: none; }
+  .aw-doorscene { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+  .aw-doorscene .aw-model { width: 100%; }
+  .mode-label .aw-tray-empty { display: none; }
   .mode-rules .aw-layout { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
   .aw-ticks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .aw-tick { gap: 6px; font-size: 12.5px; }

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { audio } from "../../../audio/AudioEngine";
 import type { BoardProps } from "../../../game/boards";
 import { predictKindOf, programOf } from "../hints";
-import { modeOf, p, predictSnippet, program } from "../logic";
+import { blockSpeech, modeOf, p, predictSnippet, program } from "../logic";
 import { CheckButton, CodeCard, CodeLine, Method, ModelSteps, Options, Stage, flags, focusOnDone, focusSoon, indentWords, useDrag, useKeyboardFlag, useSubmit } from "./shared";
 
 /**
@@ -104,7 +104,7 @@ function ParsonsBoard({ st, act, alongIndex, busy }: BoardProps) {
                     data-testid="aw-slot"
                     data-value={String(i)}
                     data-drop={`slot-${i}`}
-                    aria-label={id ? `Python for block ${i + 1}, "${b}": ${indentWords(textOf(id))}${textOf(id).trim()}${mark ? " (checked: right)" : ""}. Press to take it out` : `Python for block ${i + 1}, "${b}": empty`}
+                    aria-label={id ? `Python line for block ${i + 1} (${blockSpeech(pr, i)}): ${indentWords(textOf(id))}${textOf(id).trim()}${mark ? " (checked: right)" : ""}. Press to take it out` : `Python line for block ${i + 1} (${blockSpeech(pr, i)}): empty`}
                     aria-disabled={!f.canAct || !id || !!model} tabIndex={!f.canAct || !id || !!model ? -1 : undefined}
                     onClick={() => unplace(i)}
                   >

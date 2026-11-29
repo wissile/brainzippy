@@ -44,6 +44,9 @@ export function useKeyboardFlag() {
   return kb;
 }
 
+/** Phones on their side (the stage is ≤ ~380 px tall): some boards move the worked steps into the scene column. */
+export const SHORT_LANDSCAPE = "(orientation: landscape) and (max-height: 480px)";
+
 /** True when focus sits on Check / Done / Run or on a control a miss just disabled (a reset or a greyed-out option). */
 export const focusOnDone = () => {
   const e = document.activeElement as HTMLElement | null;
@@ -297,7 +300,7 @@ export function Keypad({ st, act, busy, unit, maxLen = 4, label }: Pick<BoardPro
           type="button"
           className={`aw-key is-done ${modelValue !== null && f.canAct ? "is-model" : ""}`}
           data-testid="done"
-          aria-label={`Done: ${entry || "nothing typed"} ${unit}`}
+          aria-label={entry ? `Done: ${entry} ${unit}` : "Done (nothing typed yet)"}
           aria-disabled={!f.canAct} tabIndex={!f.canAct ? -1 : undefined}
           onClick={done}
         >

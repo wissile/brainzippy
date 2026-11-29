@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { audio } from "../../../audio/AudioEngine";
 import type { BoardProps } from "../../../game/boards";
+import { useMediaQuery } from "../../../game/useMediaQuery";
 import { DoorArt } from "../art";
 import { opOf } from "../hints";
 import { CASES, type Case, caseText, caseVals, evalOp, exprText, modeOf, p } from "../logic";
-import { CheckButton, Method, ModelSteps, Options, Stage, flags, focusFirstSoon, useKeyboardFlag, useSubmit } from "./shared";
+import { CheckButton, Method, ModelSteps, Options, SHORT_LANDSCAPE, Stage, flags, focusFirstSoon, useKeyboardFlag, useSubmit } from "./shared";
 
 /**
  * Logic Doors (cs.game.nested): compound conditions on two game variables.
@@ -44,6 +45,9 @@ function CasesBoard({ st, act, alongIndex, busy }: BoardProps) {
     setSet((s) => ({ ...s, [id]: t }));
   };
   const full = items.every((it) => shown[it.id]);
+  // short landscape: the four rows and Check fill the panel, so the worked steps go beside the door rule instead
+  const short = useMediaQuery(SHORT_LANDSCAPE);
+  const steps = <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />;
   const openNow = (shown["c-tt"] ?? "") === "open";
   return (
     <Stage
@@ -57,6 +61,7 @@ function CasesBoard({ st, act, alongIndex, busy }: BoardProps) {
             <code><span className="aw-kw">if</span> {exprText(op, inp)}<span className="aw-kw">:</span></code>
             <code className="aw-rule-then">    open the door</code>
           </figure>
+          {short && steps}
         </div>
       }
       panel={<>
@@ -89,7 +94,7 @@ function CasesBoard({ st, act, alongIndex, busy }: BoardProps) {
           })}
         </div>
         <CheckButton st={st} ready={full} label={full ? "Check the door cases" : "Check: set every case first"} text="Check" onPress={() => submit(shown)} />
-        <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
+        {!short && steps}
       </>}
     />
   );

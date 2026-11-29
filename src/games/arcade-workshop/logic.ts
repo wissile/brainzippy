@@ -415,6 +415,19 @@ export const DISTRACTORS: Record<ProgramId, { basic: readonly DistractorKind[]; 
 /** The nested program's "colon"-slot distractor is really an indentation slip; name it by what it teaches. */
 export const distractorWhy = (id: ProgramId, kind: DistractorKind): DistractorKind => (id === "nested" ? "indent" : kind);
 export const indentOf = (line: string) => Math.floor((line.length - line.trimStart().length) / 4);
+/** For each block of a program: the block it sits inside (the nearest block above with a smaller indent), or -1. */
+export function parentsOf(pr: Pick<Program, "lines">): number[] {
+  return pr.lines.map((l, i) => {
+    const d = indentOf(l);
+    for (let j = i - 1; j >= 0; j--) if (indentOf(pr.lines[j]!) < d) return j;
+    return -1;
+  });
+}
+/** A block as a screen reader hears it, with its nesting ("inside repeat 3 times: change total by 2"). */
+export const blockSpeech = (pr: Program, i: number) => {
+  const par = parentsOf(pr)[i]!;
+  return par < 0 ? pr.blocks[i]! : `inside ${pr.blocks[par]!.replace(/ then$/, "")}: ${pr.blocks[i]!}`;
+};
 
 // ------------------------------------------------------------------------------------------------ Prize Sorter
 /**
@@ -449,5 +462,12 @@ export const pack = (q: Prize) => q.x * 10 + q.y;
 export const unpack = (n: number): Prize => ({ x: Math.floor(n / 10), y: n % 10 });
 export const LETTERS = "ABCDEFGH";
 export const prizeText = (q: Prize) => `size ${q.x}, ${q.y} ${q.y === 1 ? "point" : "points"}`;
+/**
+ * The chart as drawn: one feature unit is U px across AND up (square cells), so "closest on the chart" by eye is the
+ * same straight-line distance the sorter uses (unit-tested in drawn pixels).
+ */
+export const CHART = { X0: 40, Y0: 214, U: 29 } as const;
+export const chartXY = (q: Prize) => ({ x: CHART.X0 + q.x * CHART.U, y: CHART.Y0 - q.y * CHART.U });
+
 /** "Sorted by size": big (≥ 4) → spiky. The pattern a lopsided set of examples teaches. */
 export const sizeShelf = (q: Prize): Shelf => (q.x >= 4 ? "spiky" : "round");

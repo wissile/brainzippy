@@ -52,6 +52,7 @@ export function ideasOfItem(ex: Pick<Exercise, "params">): string[] {
     }
     case "label": return p(ex, "n") === 6 ? ["label", "label6"] : ["label"];
     case "nearest": return p(ex, "bias") ? ["nearest", "bias"] : ["nearest"];
+    case "test": return ["test", "bias"];
     case "fix": return [p(ex, "q") ? "fix" : "why"];
     default: return [mode];
   }
@@ -75,8 +76,9 @@ export function explainFor(ex: Pick<Exercise, "params">): string {
     case "count": return { rc: "aw.help.count", torch: "aw.help.countTorch", triple: "aw.help.countTriple" }[countKindOf(ex)];
     case "cases": return { and: "aw.help.cases", or: "aw.help.casesOr", andNot: "aw.help.casesNot", orNot: "aw.help.casesNot" }[opOf(ex)];
     case "parsons": return p(ex, "set") === 0 ? "aw.help.parsons" : p(ex, "set") === 1 ? "aw.help.parsonsIndent" : "aw.help.parsonsAdv";
-    case "predict": return { loop: "aw.help.predict", eq: "aw.help.predictEq", indent: "aw.help.predictIndent", bool: "aw.help.predictBool", nested: "aw.help.predictNested" }[predictKindOf(ex)];
+    case "predict": return { loop: "aw.help.predictRange", eq: "aw.help.predictEq", indent: "aw.help.predictIndent", bool: "aw.help.predictBool", nested: "aw.help.predictNested" }[predictKindOf(ex)];
     case "nearest": return p(ex, "bias") ? "aw.help.nearestBias" : "aw.help.nearest";
+    case "test": return "aw.help.testBias";
     case "fix": return p(ex, "q") ? "aw.help.fix" : "aw.help.why";
     default: return `aw.help.${mode}`;
   }
@@ -125,7 +127,7 @@ export function diagnose(ex: Ex, value: unknown): string | null {
     case "predict": {
       const text = optText(ex, value);
       const o = predictOptions(predictKindOf(ex), p(ex, "a"), p(ex, "b"), p(ex, "q")).find((x) => x.out === text);
-      return o?.why ? `pred.${o.why}` : null;
+      return o?.why ? `pred.${o.why === "range" ? "rangeN" : o.why}` : null;
     }
     case "label": {
       if (!value || typeof value !== "object" || Array.isArray(value)) return null;
@@ -138,7 +140,7 @@ export function diagnose(ex: Ex, value: unknown): string | null {
       if (value === "none") return "near.unseen";
       if (value !== "spiky" && value !== "round") return null;
       const q = unpack(p(ex, "q"));
-      return value === trueShelf(q) ? "near.knows" : "near.closest";
+      return value === trueShelf(q) ? "near.knows" : "near.straight";
     }
     case "test": {
       if (!Array.isArray(value)) return null;
@@ -146,7 +148,7 @@ export function diagnose(ex: Ex, value: unknown): string | null {
       const ts = testsOf(ex);
       const ticked = value as string[];
       if (ts.some((t, i) => ticked.includes(`t${i + 1}`) && nearest(ex6, t).shelf === trueShelf(t))) return "test.right";
-      return ts.some((t, i) => !ticked.includes(`t${i + 1}`) && nearest(ex6, t).shelf !== trueShelf(t)) ? "test.missed" : null;
+      return ts.some((t, i) => !ticked.includes(`t${i + 1}`) && nearest(ex6, t).shelf !== trueShelf(t)) ? "test.wrongToo" : null;
     }
     case "fix": return typeof value === "string" && ["always", "thinks", "more", "keep"].includes(value) ? `fix.${value}` : null;
     case "playtest": {
@@ -198,8 +200,8 @@ export function methodFor(ex: Ex): string {
       nested: "The inner loop runs all the way through for every pass of the outer loop.",
     }[predictKindOf(ex)];
     case "label": return "Count the points: 4 or more is Spiky, 2 or fewer is Round. Size doesn't decide.";
-    case "nearest": return "The sorter finds the closest example on the chart and copies its shelf. It doesn't know the rule.";
-    case "test": return "For each test prize: find the closest example, take its shelf, compare it with the person's label.";
+    case "nearest": return "The sorter finds the example nearest in a straight line on the chart and copies its shelf. It doesn't know the rule.";
+    case "test": return "For each test prize: find the example nearest in a straight line, take its shelf, compare it with the person's label.";
     case "fix": return "A sorter can only learn patterns that are in its examples. Lopsided examples teach the wrong pattern.";
     case "playtest": return "Find the failing test, find the script it checks, and change one block there.";
   }
@@ -275,8 +277,8 @@ export function modelSteps(ex: Ex): string[] {
     }
     case "fix":
       return p(ex, "q")
-        ? ["Size, not points, splits these examples: that's the pattern the sorter copies.", "More of the same examples keep the same pattern.", "Examples that break it (small spiky, big round) fix it. Then test again."]
-        : ["Spiky examples: all big. Round examples: all small.", "So size splits them, and the sorter copies that pattern.", "Small spiky and big round prizes land on the wrong shelf."];
+        ? ["Size splits these examples as well as points do, so a small spiky prize sits closest to a round example.", "More of the same examples keep the same gap.", "Examples that fill it (small spiky, big round) fix it. Then test again."]
+        : ["Spiky examples: all big. Round examples: all small.", "So size splits them as well as points do.", "A small spiky prize sits closest to a round example, and a big round prize closest to a spiky one."];
     case "playtest": {
       const bug = BUGS[p(ex, "bug")] ?? "setScore";
       return [`Failing: the ${TEST_SHORT[BUG_SCRIPT[bug]].toLowerCase()}.`, `It checks the ${BUG_SCRIPT[bug] === "lose" ? "game-over" : BUG_SCRIPT[bug]} script only.`, `Smallest fix: ${FIX_TEXT[bug].fix.charAt(0).toLowerCase()}${FIX_TEXT[bug].fix.slice(1)}.`];
@@ -324,10 +326,10 @@ export const HINT_KEYS: readonly string[] = [
   "cases.andAsOr", "cases.orAsAnd", "cases.notIgnored", "cases.notMoved", "cases.allSame", "cases.rows",
   "cond.andAsOr", "cond.orAsAnd", "cond.notIgnored", "cond.notMoved",
   "py.range", "py.colon", "py.eq", "py.indent", "py.order",
-  "pred.range", "pred.once", "pred.eqAssigns", "pred.printsCompare", "pred.valueNotBool", "pred.indentInside", "pred.indentOutside", "pred.printFirst", "pred.andOr", "pred.andAsOr", "pred.orAsAnd", "pred.add", "pred.inner",
+  "pred.rangeN", "pred.once", "pred.eqAssigns", "pred.printsCompare", "pred.valueNotBool", "pred.indentInside", "pred.indentOutside", "pred.printFirst", "pred.andOr", "pred.andAsOr", "pred.orAsAnd", "pred.add", "pred.inner",
   "label.bySize", "label.count",
-  "near.unseen", "near.knows", "near.closest",
-  "test.right", "test.missed",
+  "near.unseen", "near.knows", "near.straight",
+  "test.right", "test.wrongToo",
   "fix.always", "fix.thinks", "fix.more", "fix.keep",
   "pt.wrong", "pt.rewrite",
 ];

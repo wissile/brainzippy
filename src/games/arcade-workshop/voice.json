@@ -176,8 +176,8 @@
       "text": "Nested blocks become nested indents: one extra step in for each block inside another.",
       "speaker": "hoot"
     },
-    "aw.help.predict": {
-      "text": "Trace it like the computer would. Range of three gives zero, one and two: three passes.",
+    "aw.help.predictRange": {
+      "text": "Trace it like the computer would. Range of n counts from zero up to n minus one: that's n passes.",
       "speaker": "hoot"
     },
     "aw.help.predictEq": {
@@ -208,8 +208,8 @@
       "text": "Same sorter, different examples. Look where the examples sit before you predict.",
       "speaker": "hoot"
     },
-    "aw.help.test": {
-      "text": "Testing means trying new prizes. Find each prize's closest example, then compare with the person's label.",
+    "aw.help.testBias": {
+      "text": "A sorter can get new prizes wrong, especially when its examples are lopsided, or biased. Compare each prize's nearest example with the person's label.",
       "speaker": "hoot"
     },
     "aw.help.why": {
@@ -384,8 +384,8 @@
       "text": "Match each block to its line, top to bottom. The line inside a loop or if goes right under it.",
       "speaker": "hoot"
     },
-    "aw.hint.pred.range": {
-      "text": "Count the passes: range of three gives zero, one and two. That's three, not four.",
+    "aw.hint.pred.rangeN": {
+      "text": "Count the passes: range of n gives zero up to n minus one. That's n passes, not n plus one.",
       "speaker": "hoot"
     },
     "aw.hint.pred.once": {
@@ -452,16 +452,16 @@
       "text": "The sorter doesn't know the rule. It only copies the shelf of the closest example, right or wrong.",
       "speaker": "hoot"
     },
-    "aw.hint.near.closest": {
-      "text": "Find the example closest to the new prize on the chart. Count the squares across and up.",
+    "aw.hint.near.straight": {
+      "text": "Find the example nearest in a straight line on the chart. Its shelf is the sorter's answer.",
       "speaker": "hoot"
     },
     "aw.hint.test.right": {
       "text": "The sorter gets that one right. Its closest example has the same shelf the person says.",
       "speaker": "hoot"
     },
-    "aw.hint.test.missed": {
-      "text": "A sorter can sound sure and still be wrong. Check every test prize against the person's label.",
+    "aw.hint.test.wrongToo": {
+      "text": "A sorter always gives an answer, even a wrong one. Check every test prize against the person's label.",
       "speaker": "hoot"
     },
     "aw.hint.fix.always": {

@@ -1,7 +1,7 @@
 import type { AnswerOption, Exercise, ExerciseGenerator } from "../../engine/types";
 import type { Rng } from "../../engine/rng";
 import {
-  ALTS, ALT_SCRIPT, type Alt, BASIC_BUGS, BUGS, BUG_SCRIPT, type Bug, CASES, CONFUSIONS, COUNT_KINDS, type CountKind, DISTRACTORS, type DistractorKind, type Ev, FIX_TEXT,
+  ALTS, ALT_SCRIPT, type Alt, blockSpeech, BASIC_BUGS, BUGS, BUG_SCRIPT, type Bug, CASES, CONFUSIONS, COUNT_KINDS, type CountKind, DISTRACTORS, type DistractorKind, type Ev, FIX_TEXT,
   GAME_OF, LETTERS, MODES, type Mode, OPS, type Op, PREDICT_KINDS, type PredictKind, type Prize, type ProgramId, REWRITE_TEXT, SCRIPT_IDS, SHELF_RULE, SHELF_TEXT, type ScriptId,
   TEST_TEXT, altMask, buildScript, bugMask, caseText, clearWinner, countTotal, distractor, evCode, evalOp, exprText, gridId, lineId, nearest, pack, passes, predictOptions,
   predictSnippet, prizeText, program, runTrace, scriptSpeech, traceScore, trueShelf, caseVals,
@@ -68,9 +68,9 @@ export const IDEAS: readonly (readonly string[])[] = [
   ["cases", "or", "reset"],
   ["parsons", "predict", "eq"],
   ["label", "nearest", "torch"],
-  ["test", "not", "moreBugs"],
+  ["test", "not", "bias"],
   ["cond", "indent", "why"],
-  ["fix", "bias", "triple"],
+  ["fix", "moreBugs", "triple"],
   ["pyBool", "pyBlocks", "label6"],
 ];
 export function ideaOf(s: Slot): string[] {
@@ -84,6 +84,7 @@ export function ideaOf(s: Slot): string[] {
     case "predict": return s.kind === "loop" ? ["predict"] : ["predict", { eq: "eq", indent: "indent", bool: "pyBool", nested: "pyBlocks" }[s.kind]];
     case "label": return s.n === 6 ? ["label", "label6"] : ["label"];
     case "nearest": return s.bias ? ["nearest", "bias"] : ["nearest"];
+    case "test": return ["test", "bias"]; // test items always use lopsided examples: the sorter gets some prizes wrong
     case "fix": return [s.q];
     default: return [s.mode];
   }
@@ -102,9 +103,9 @@ export const LEVELS: readonly LevelSpec[] = [
   { label: "Logic Doors opens: and and or on door cases; a reset block in the score trace", slots: [{ mode: "cases", op: "and" }, { mode: "count", kind: "rc" }, { mode: "cases", op: "or" }, TRR, { mode: "grid" }, RU, { mode: "cases", op: "and" }, PT] },
   { label: "Blocks to Python opens: order the lines; predict the print; = and ==", slots: [{ mode: "parsons", set: "basic" }, { mode: "predict", kind: "loop" }, { mode: "cases", op: "or" }, { mode: "predict", kind: "eq" }, { mode: "count", kind: "rc" }, { mode: "parsons", set: "basic" }, TRR, PT] },
   { label: "Prize Sorter opens: label the examples; predict the nearest example's shelf; a torch per row", slots: [{ mode: "label", n: 4 }, { mode: "nearest", bias: false }, { mode: "count", kind: "torch" }, { mode: "parsons", set: "basic" }, { mode: "cases", op: "or" }, { mode: "label", n: 4 }, { mode: "predict", kind: "eq" }, PT] },
-  { label: "Test the sorter on new prizes; not in a condition; two bugs and more kinds", slots: [{ mode: "test" }, { mode: "cases", op: "not" }, RUM, { mode: "nearest", bias: false }, { mode: "predict", kind: "loop" }, { mode: "test" }, { mode: "grid" }, PTM] },
-  { label: "Truth table to condition; indentation changes the program; why the sorter fails", slots: [{ mode: "cond" }, { mode: "predict", kind: "indent" }, { mode: "fix", q: "why" }, { mode: "test" }, { mode: "cases", op: "not" }, { mode: "parsons", set: "indent" }, TRR, PTM] },
-  { label: "Choose the sorter's fix; lopsided examples; three nested loops", slots: [{ mode: "fix", q: "fix" }, { mode: "nearest", bias: true }, { mode: "count", kind: "triple" }, { mode: "cond" }, { mode: "predict", kind: "indent" }, RUM, { mode: "label", n: 4 }, PTM] },
+  { label: "Test the sorter on new prizes; not in a condition; lopsided examples make the sorter wrong", slots: [{ mode: "test" }, { mode: "cases", op: "not" }, RU, { mode: "nearest", bias: false }, { mode: "predict", kind: "loop" }, { mode: "test" }, { mode: "grid" }, PT] },
+  { label: "Truth table to condition; indentation changes the program; why the sorter fails", slots: [{ mode: "cond" }, { mode: "predict", kind: "indent" }, { mode: "fix", q: "why" }, { mode: "test" }, { mode: "cases", op: "not" }, { mode: "parsons", set: "indent" }, TRR, PT] },
+  { label: "Choose the sorter's fix; two bugs and more kinds; three nested loops", slots: [{ mode: "fix", q: "fix" }, { mode: "nearest", bias: true }, { mode: "count", kind: "triple" }, { mode: "cond" }, { mode: "predict", kind: "indent" }, RUM, { mode: "label", n: 4 }, PTM] },
   { label: "and and or in Python; nested blocks in Python; six examples to label", slots: [{ mode: "predict", kind: "bool" }, { mode: "parsons", set: "adv" }, { mode: "label", n: 6 }, { mode: "fix", q: "fix" }, { mode: "predict", kind: "nested" }, { mode: "count", kind: "triple" }, { mode: "test" }, PTM] },
 ];
 export const AW_MAX_LEVEL = LEVELS.length - 1;
@@ -257,7 +258,7 @@ function parsonsItem(rng: Rng, set: "basic" | "indent" | "adv", id: string, seed
     answer: { kind: "sequence", order: pr.lines.map((_, i) => `l${i + 1}`), pieces },
     params: { m: m("parsons"), prog: PROGRAMS.indexOf(prog), dk: DKINDS.indexOf(dk), x, y, set: PSETS.indexOf(set) },
     prompt: { line: "aw.prompt.parsons", text: "Put the Python lines in order to match the blocks. One line card doesn't belong." },
-    a11yDescription: `Block script, ${pr.blocks.length} blocks in order: ${pr.blocks.join("; ")}. ${pieces.length} Python line cards; one doesn't belong. Place one line for each block, in order, then press Run.`,
+    a11yDescription: `Block script, ${pr.blocks.length} blocks in order: ${pr.blocks.map((_, i) => blockSpeech(pr, i)).join("; ")}. ${pieces.length} Python line cards; one doesn't belong. A block inside another becomes a line indented under it. Place one line for each block, in order, then press Run.`,
   };
 }
 
@@ -394,7 +395,7 @@ function testItem(rng: Rng, id: string, seed: number): Item {
 
 export const FIX_OPTIONS = {
   why: [
-    { id: "pattern", text: "Every spiky example was big, so it learned size instead of points" },
+    { id: "pattern", text: "Every spiky example was big and every round one small, so small spiky prizes sit closest to round examples" },
     { id: "always", text: "The sorter is always right, so the person's labels must be wrong" },
     { id: "thinks", text: "It understands prizes like a person but made a typing slip" },
   ],

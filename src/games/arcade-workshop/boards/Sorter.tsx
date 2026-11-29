@@ -5,7 +5,7 @@ import type { BoardProps } from "../../../game/boards";
 import type { ExerciseState } from "../../../engine/session";
 import { AW, PrizeArt } from "../art";
 import { examplesOf, labelsOf, testsOf } from "../hints";
-import { LETTERS, type Prize, SHELF_RULE, SHELF_TEXT, type Shelf, modeOf, nearest, p, prizeText, trueShelf, unpack } from "../logic";
+import { CHART, LETTERS, SHELF_RULE, SHELF_TEXT, type Shelf, chartXY, modeOf, nearest, p, prizeText, trueShelf, unpack } from "../logic";
 import { CheckButton, DataCard, Method, ModelSteps, Options, Stage, Ticks, flags, focusSoon, useDrag, useKeyboardFlag, useSubmit } from "./shared";
 
 /**
@@ -42,13 +42,40 @@ export function SorterBoard(props: BoardProps) {
 }
 
 // ------------------------------------------------------------------------------------------------ the chart
-const W = 476, H = 252;
-const X0 = 48, Y0 = 196, DX = 50, DY = 27;
-const px = (x: number) => X0 + x * DX;
-const py = (y: number) => Y0 - y * DY;
+/** Square cells (CHART.U px per unit across and up), so the nearest example by eye is the sorter's nearest. */
+const W = 340, H = 256;
+const px = (x: number) => CHART.X0 + x * CHART.U;
+const py = (y: number) => CHART.Y0 - y * CHART.U;
+type Pt = { x: number; y: number };
 
-function Marker({ q, shelf }: { q: Prize; shelf: Shelf }) {
-  const x = px(q.x), y = py(q.y);
+/**
+ * Where a label goes next to a point: of four spots (upper / lower, right / left), the one pointing most away from
+ * every line leaving the point and from every nearby point, so labels never sit on the nearest-example lines.
+ */
+function labelSpot(at: Pt, away: readonly Pt[], w: number): { x: number; y: number; anchor: "start" | "end" } {
+  const spots = [
+    { dx: 10, dy: -6, anchor: "start" as const }, { dx: 10, dy: 17, anchor: "start" as const },
+    { dx: -10, dy: -6, anchor: "end" as const }, { dx: -10, dy: 17, anchor: "end" as const },
+  ];
+  const score = (sp: (typeof spots)[number]) => {
+    const cx = sp.dx + (sp.anchor === "start" ? w / 2 : -w / 2), cy = sp.dy - 6;
+    const n = Math.hypot(cx, cy);
+    let worst = -1;
+    for (const o of away) {
+      const vx = o.x - at.x, vy = o.y - at.y, m = Math.hypot(vx, vy);
+      if (m < 1) continue;
+      worst = Math.max(worst, (cx * vx + cy * vy) / (n * m));
+    }
+    // stay inside the plot (the key sits right of it)
+    const x = at.x + sp.dx + (sp.anchor === "start" ? w : -w);
+    return worst + (x > px(6.6) || x < px(0.3) ? 2 : 0);
+  };
+  const best = spots.reduce((b, sp) => (score(sp) < score(b) ? sp : b), spots[0]!);
+  return { x: at.x + best.dx, y: at.y + best.dy, anchor: best.anchor };
+}
+
+function Marker({ at, shelf }: { at: Pt; shelf: Shelf }) {
+  const { x, y } = at;
   return shelf === "spiky"
     ? <path d={`M${x} ${y - 9} L${x + 3} ${y - 3} L${x + 9} ${y - 2} L${x + 4} ${y + 2} L${x + 6} ${y + 9} L${x} ${y + 5} L${x - 6} ${y + 9} L${x - 4} ${y + 2} L${x - 9} ${y - 2} L${x - 3} ${y - 3} Z`} fill={AW.spiky} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
     : <circle cx={x} cy={y} r="7.5" fill={AW.round} stroke={INK} strokeWidth="1.6" />;
@@ -61,51 +88,65 @@ function Chart({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
   const q = unpack(p(ex, "q"));
   const tests = mode === "test" ? testsOf(ex) : mode === "fix" ? [unpack(p(ex, "t0")), unpack(p(ex, "t1"))] : [];
   const nn = mode === "nearest" ? nearest(exs, q) : null;
-  const aria = `Prize Sorter chart: size across from 1 to 6, points up from 0 to 6. Examples: ${exs.map((e, i) => `${LETTERS[i]} at ${prizeText(e)}, ${trueShelf(e)}`).join("; ")}.${mode === "nearest" ? ` New prize at ${prizeText(q)}.` : ""}${tests.length ? ` Test prizes: ${tests.map((t, i) => `T${i + 1} at ${prizeText(t)}${mode === "fix" ? ", sorted wrong" : ""}`).join("; ")}.` : ""}${reveal && nn ? ` Closest example: ${LETTERS[nn.i]}.` : ""}`;
+  const E = exs.map(chartXY), T = tests.map(chartXY), Q = chartXY(q);
+  // nearest-example lines (drawn after the answer; label spots avoid them from the start, so labels never jump)
+  const lines: [Pt, Pt][] = [
+    ...(nn ? [[Q, E[nn.i]!] as [Pt, Pt]] : []),
+    ...(mode === "test" ? tests.map((t, i) => [T[i]!, E[nearest(exs, t).i]!] as [Pt, Pt]) : []),
+  ];
+  const all: Pt[] = [...E, ...T, ...(mode === "nearest" ? [Q] : [])];
+  const awayFrom = (at: Pt) => [...lines.flatMap(([a, b]) => (a === at ? [b] : b === at ? [a] : [])), ...all.filter((o) => o !== at && Math.hypot(o.x - at.x, o.y - at.y) < 3 * CHART.U)];
+  const aria = `Prize Sorter chart: size across from 1 to 6, points up from 0 to 6, the same scale both ways. Examples: ${exs.map((e, i) => `${LETTERS[i]} at ${prizeText(e)}, ${trueShelf(e)}`).join("; ")}.${mode === "nearest" ? ` New prize at ${prizeText(q)}.` : ""}${tests.length ? ` Test prizes: ${tests.map((t, i) => `T${i + 1} at ${prizeText(t)}${mode === "fix" ? ", sorted wrong" : ""}`).join("; ")}.` : ""}${reveal && nn ? ` Closest example: ${LETTERS[nn.i]}.` : ""}`;
   return (
     <svg className="aw-diagram aw-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} data-testid="aw-diagram">
       <rect width={W} height={H} fill={AW.paper} />
       {/* the person's rule: points 4+ spiky, 2 or fewer round (band at 3 left empty) */}
-      <rect x={px(0.5)} y={py(6.5)} width={DX * 6} height={DY * 3} fill="#FBE3E1" />
-      <rect x={px(0.5)} y={py(2.5)} width={DX * 6} height={DY * 3} fill="#E1ECFA" />
-      {Array.from({ length: 6 }, (_, i) => <path key={`v${i}`} d={`M${px(i + 1)} ${py(-0.3)} V${py(6.5)}`} stroke="#C9D3DE" strokeWidth="1" />)}
+      <rect x={px(0.5)} y={py(6.5)} width={CHART.U * 6} height={CHART.U * 3} fill="#FBE3E1" />
+      <rect x={px(0.5)} y={py(2.5)} width={CHART.U * 6} height={CHART.U * 3} fill="#E1ECFA" />
+      {Array.from({ length: 6 }, (_, i) => <path key={`v${i}`} d={`M${px(i + 1)} ${py(-0.5)} V${py(6.5)}`} stroke="#C9D3DE" strokeWidth="1" />)}
       {Array.from({ length: 7 }, (_, i) => <path key={`h${i}`} d={`M${px(0.5)} ${py(i)} H${px(6.5)}`} stroke="#C9D3DE" strokeWidth="1" />)}
       <path d={`M${px(0.5)} ${py(-0.5)} H${px(6.6)} M${px(0.5)} ${py(-0.5)} V${py(6.6)}`} stroke={INK} strokeWidth="2" />
-      {Array.from({ length: 6 }, (_, i) => <text key={`xt${i}`} x={px(i + 1)} y={Y0 + 30} className="aw-svg-tick" textAnchor="middle">{i + 1}</text>)}
-      {[0, 2, 4, 6].map((y) => <text key={`yt${y}`} x={px(0.5) - 8} y={py(y) + 5} className="aw-svg-tick" textAnchor="end">{y}</text>)}
-      <text x={px(6.5) + 6} y={py(-0.5) + 6} className="aw-svg-small aw-halo">size</text>
-      <text x={8} y={py(6.4) - 6} className="aw-svg-small aw-halo">points</text>
-      {reveal && nn && <path d={`M${px(q.x)} ${py(q.y)} L${px(exs[nn.i]!.x)} ${py(exs[nn.i]!.y)}`} className="aw-nn-line" />}
-      {mode === "test" && reveal && tests.map((t, i) => {
-        const n2 = nearest(exs, t);
-        return <path key={`l${i}`} d={`M${px(t.x)} ${py(t.y)} L${px(exs[n2.i]!.x)} ${py(exs[n2.i]!.y)}`} className="aw-nn-line" />;
+      {Array.from({ length: 6 }, (_, i) => <text key={`xt${i}`} x={px(i + 1)} y={py(-0.5) + 19} className="aw-svg-tick" textAnchor="middle">{i + 1}</text>)}
+      {[0, 2, 4, 6].map((y) => <text key={`yt${y}`} x={px(0.5) - 6} y={py(y) + 6} className="aw-svg-tick" textAnchor="end">{y}</text>)}
+      <text x={px(6.5) + 6} y={py(-0.5) + 19} className="aw-svg-small aw-halo">size</text>
+      <text x={6} y={py(6.5) - 7} className="aw-svg-small aw-halo">points</text>
+      {reveal && lines.map(([a, b], i) => <path key={`l${i}`} d={`M${a.x} ${a.y} L${b.x} ${b.y}`} className="aw-nn-line" />)}
+      {exs.map((e, i) => {
+        const sp = labelSpot(E[i]!, awayFrom(E[i]!), 11);
+        return (
+          <g key={i}>
+            <Marker at={E[i]!} shelf={trueShelf(e)} />
+            <text x={sp.x} y={sp.y} textAnchor={sp.anchor} className="aw-svg-strong aw-halo">{LETTERS[i]}</text>
+          </g>
+        );
       })}
-      {exs.map((e, i) => (
-        <g key={i}>
-          <Marker q={e} shelf={trueShelf(e)} />
-          <text x={px(e.x) + 11} y={py(e.y) - 7} className="aw-svg-strong aw-halo">{LETTERS[i]}</text>
-        </g>
-      ))}
-      {mode === "nearest" && (
-        <g className={reveal ? "is-model" : ""}>
-          <rect x={px(q.x) - 9} y={py(q.y) - 9} width="18" height="18" transform={`rotate(45 ${px(q.x)} ${py(q.y)})`} fill={AW.gold} stroke={INK} strokeWidth="2" />
-          <text x={px(q.x) + 13} y={py(q.y) + 15} className="aw-svg-strong aw-halo">new</text>
-        </g>
-      )}
-      {tests.map((t, i) => (
-        <g key={`t${i}`}>
-          <rect x={px(t.x) - 8} y={py(t.y) - 8} width="16" height="16" rx="3" fill="#fff" stroke={INK} strokeWidth="2" />
-          {trueShelf(t) === "spiky" ? <path d={`M${px(t.x) - 4} ${py(t.y) + 4} L${px(t.x)} ${py(t.y) - 5} L${px(t.x) + 4} ${py(t.y) + 4}`} fill="none" stroke={AW.spiky} strokeWidth="2.4" /> : <circle cx={px(t.x)} cy={py(t.y)} r="3.6" fill="none" stroke={AW.round} strokeWidth="2.4" />}
-          <text x={px(t.x) + 11} y={py(t.y) + 16} className="aw-svg-strong aw-halo">{mode === "fix" ? `✗${i + 1}` : `T${i + 1}`}</text>
-        </g>
-      ))}
+      {mode === "nearest" && (() => {
+        const sp = labelSpot(Q, awayFrom(Q), 32);
+        return (
+          <g className={reveal ? "is-model" : ""}>
+            <rect x={Q.x - 8} y={Q.y - 8} width="16" height="16" transform={`rotate(45 ${Q.x} ${Q.y})`} fill={AW.gold} stroke={INK} strokeWidth="2" />
+            <text x={sp.x} y={sp.y} textAnchor={sp.anchor} className="aw-svg-strong aw-halo">new</text>
+          </g>
+        );
+      })()}
+      {tests.map((t, i) => {
+        const at = T[i]!;
+        const sp = labelSpot(at, awayFrom(at), 22);
+        return (
+          <g key={`t${i}`}>
+            <rect x={at.x - 8} y={at.y - 8} width="16" height="16" rx="3" fill="#fff" stroke={INK} strokeWidth="2" />
+            {trueShelf(t) === "spiky" ? <path d={`M${at.x - 4} ${at.y + 4} L${at.x} ${at.y - 5} L${at.x + 4} ${at.y + 4}`} fill="none" stroke={AW.spiky} strokeWidth="2.4" /> : <circle cx={at.x} cy={at.y} r="3.6" fill="none" stroke={AW.round} strokeWidth="2.4" />}
+            <text x={sp.x} y={sp.y} textAnchor={sp.anchor} className="aw-svg-strong aw-halo">{mode === "fix" ? `✗${i + 1}` : `T${i + 1}`}</text>
+          </g>
+        );
+      })}
       {/* key, outside the plot so it never covers a point */}
-      <g transform="translate(388 40)">
-        <rect width="84" height="62" rx="6" fill="#fff" stroke={INK} strokeWidth="1.5" />
-        <g transform={`translate(${14 - px(0)} ${18 - py(0)})`}><Marker q={{ x: 0, y: 0 }} shelf="spiky" /></g>
-        <text x="27" y="23" className="aw-svg-mini">spiky</text>
-        <g transform={`translate(${14 - px(0)} ${44 - py(0)})`}><Marker q={{ x: 0, y: 0 }} shelf="round" /></g>
-        <text x="27" y="49" className="aw-svg-mini">round</text>
+      <g transform={`translate(${px(6.5) + 12} 30)`}>
+        <rect width="78" height="62" rx="6" fill="#fff" stroke={INK} strokeWidth="1.5" />
+        <Marker at={{ x: 14, y: 18 }} shelf="spiky" />
+        <text x="27" y="24" className="aw-svg-mini">spiky</text>
+        <Marker at={{ x: 14, y: 44 }} shelf="round" />
+        <text x="27" y="50" className="aw-svg-mini">round</text>
       </g>
     </svg>
   );
