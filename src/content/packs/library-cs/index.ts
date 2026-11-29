@@ -17,13 +17,13 @@ const pack: ContentPack = {
       kidTitle: "Code Garden",
       host: "toggle",
       theme: { main: "#A8D83F", soft: "#F1F9DD", deep: "#46650E" },
-      ages: [5, 14],
+      ages: [3, 14],
       pitch: "Give Toggle step-by-step instructions.",
       description: "Unplugged-style puzzles about sequences, loops, conditions, debugging and data, aligned with the CSTA computer science standards. No typing or real devices needed.",
       status: "live",
       order: 4,
       // D-034: the library as a path for every age; live once ages 3–14 all have a world (docs/PATHS.md)
-      path: { title: "Learn to code with {host}", line: "path.cs.title", live: false, soon: true },
+      path: { title: "Learn to code with {host}", line: "path.cs.title", live: true },
     },
   ],
   topics: [

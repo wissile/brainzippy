@@ -78,6 +78,31 @@ Mastery uses the Phase 4 rule above (still a hypothesis) and counts only items f
 
 Prerequisites are deliberately local so the daily planner never locks a journey stop: `sci.force.push-pull` → `sci.force.balanced` is **not** added (it would gate Rocket Lab for a child who starts the path at 8+), and Coaster Park drops science.md's `sci.force.net` → `sci.energy.kinetic` so a child who starts at 12–14 is not blocked (Bumper Cars re-teaches a = F ÷ m; unit-tested per the pack). Level detail, hint lines and accuracy notes: `docs/worlds/{splash-lab,wonder-fair,coaster-park}.md`.
 
+## Coding journey worlds: Toybox Robots, Firefly Festival, Arcade Workshop
+Path "Learn to code with Toggle" (library `cs`, ages 3–14): Toybox Robots (3–5) → Garden Path (5–10) → Firefly Festival (10–12) → Arcade Workshop (12–14). Toybox Robots and Arcade Workshop are merged; Firefly Festival is still on its branch (rows below describe it after integration, skill ids unchanged). New topics: `cs.io` (packs/toybox-robots), `cs.cond`, `cs.data`, `cs.var` (packs/firefly-festival), `cs.game`, `cs.ai`, `cs.text` (packs/arcade-workshop). Skill table, CSTA alignment and the planned → built map: `docs/curriculum/computer-science.md` §7.
+
+Mastery uses the Phase 4 rule above (still a hypothesis) and counts only items from the level shown upward (0-based world levels). These levels are proposals taken from each world's level table; check them against the engine before relying on them. No answer is timed.
+
+| Skill id | Title | Topic | Ages | Prerequisites | World | Mastered on | Main misconceptions |
+|---|---|---|---|---|---|---|---|
+| `cs.seq.order` | Put steps in order | `cs.seq` | 3–6 | none | Toybox Robots (3–5), Getting Ready, L0–7 | L4+: order 4 | start at the top; any order works; uses a card not in the picture |
+| `cs.seq.follow` | Follow step-by-step instructions | `cs.seq` | 3–7 | none | Toybox, Robot Hop, L1–7 | L5+: 2-row rug | one arrow moves "all the way"; counts the start square; arrow direction |
+| `cs.io.cause` | Buttons make things happen | `cs.io` | 3–5 | none | Toybox, Remote Control, L3–7 | L4+: both "which button?" and "what will it do?" | the robot knows what I mean; reads the wrong chart row |
+| `cs.debug.spot` | Spot the silly step | `cs.debug` | 3–6 | none | Toybox, Silly Step, L5–7 | L6+: silly card in 4, swapped cards (L7) | doesn't check against the picture; fixes the end, not the first error |
+| `cs.cond.events` | Events start scripts | `cs.cond` | 7–9 | loop.debug | Firefly Festival (10–12), When Tapped, L1–8 | L6+: wiring and event order | events run in screen order; every script runs; a shared hat runs once; "this firefly tapped" hears any tap |
+| `cs.cond.if-else` | If and else | `cs.cond` | 8–10 | cond.events | Firefly, Fruit Sorter, L2–8 | L6+: else-if, building rules | `if` runs both branches; the last true rule wins; swapped branches; "100 g or more" vs "more than 100 g" |
+| `cs.debug.test` | Tests that catch bugs | `cs.debug` | 9–10 | cond.if-else | Firefly, Bug Patrol finale, L3–8 | L7+: which test and which fix | one passing test proves it works; a fix that breaks another test |
+| `cs.data.encode` | Pictures as numbers | `cs.data` | 7–10 | none | Firefly, Pixel Lanterns, L4–8 | L7+: run-length decode and encode | numbers only mean amounts; inverted or mirrored rows; run-length code without the leading 0 |
+| `cs.var.counter` | Counting with a variable | `cs.var` | 10–12 | loop.repeat | Firefly, Gate Counter, L3–8 | L7+: value vs formula | a variable stores a formula; the reset never runs; forgot the start value |
+| `cs.game.events` | Game events and rules | `cs.game` | 11–13 | none | Arcade Workshop (12–14), Rule Wiring + Playtest Night, L0–8 | L7+: two bugs, all eight bug kinds, 5 tests | rocks run blocks too; "set" ignored by later events; written differently = broken; rewrite everything |
+| `cs.game.nested` | Nested loops and compound conditions | `cs.game` | 11–13 | game.events | Arcade, Level Loops + Logic Doors, L1–8 | L6+: `not`, truth table → condition | nested loops add instead of multiply; `and` vs `or`; `not` ignored |
+| `cs.text.bridge` | Blocks to Python | `cs.text` | 12–14 | game.nested | Arcade, Blocks to Python, L3–8 | L6+: indentation; L8 nested Python | `range(n)` runs n + 1 times; `=` vs `==`; indentation is cosmetic; missing colon |
+| `cs.ai.examples` | AI learns from examples | `cs.ai` | 10–14 | none | Arcade, Prize Sorter, L4–8 | L6+: why lopsided examples fail, choose the fix | AI "knows" the rule; AI is always right; AI thinks like a person; more of the same data fixes bias |
+
+Reused, not new: Toybox also teaches `math.pattern.repeat` (Robot Dance) and `cs.seq.build` (Party Run finale, shared with Garden Path so progress carries over); Firefly also teaches `cs.loop.repeat` and `cs.loop.debug`. Every Firefly prerequisite is taught inside Firefly; Toybox and Arcade take none from outside.
+
+**Cross-world prerequisites (D-046 rule):** one is added only if it can never gate a child who starts the path at that world's ages. Not linked for that reason: `cs.seq.follow` → `cs.seq.build` (ends at 7, would gate a 5-year-old starting Garden Path), `cs.debug.spot` → `cs.debug.sequence`. Arcade's spec links `cs.var.counter`, `cs.cond.if-else` → `cs.game.events` and `cs.data.encode` → `cs.ai.examples` all end by age 12 (assumed by age for 12–14), so they may be linked once Firefly is integrated; none is linked yet. **Placement (D-047):** among equally near worlds the nearest age-range centre wins, so a 9–11 child (placement age 10) starts at Firefly Festival (10–12), not Garden Path (5–10). Level detail, hint lines and accuracy notes: `docs/worlds/{toybox-robots,arcade-workshop}.md`, and `docs/worlds/firefly-festival.md` on the Firefly branch.
+
 ## Next skills (Phase 6 candidates)
 `math.number.numeral-match`, `math.add.within-5` (Puff/Rumble games), `literacy.letters.recognise` (Zuzu), `shapes.2d.identify` (Gloop).
 

@@ -55,19 +55,46 @@ describe("placement (A1–A3)", () => {
   it("A1: placement age is the band's middle year", () => {
     expect([[3, 5], [6, 8], [9, 11], [12, 14]].map((b) => placementAge(b as unknown as AgeRange))).toEqual([4, 7, 10, 13]);
   });
-  it("A2: nearest, then younger, then path order", () => {
+  it("A2: nearest, then the nearest range centre, then younger, then path order", () => {
     expect(PATH.worlds[startWorldIndex(PATH, 4)]!.id).toBe("w-a");
-    expect(PATH.worlds[startWorldIndex(PATH, 5)]!.id).toBe("w-a"); // in w-a (3–5) and w-b (5–7): the younger
+    expect(PATH.worlds[startWorldIndex(PATH, 5)]!.id).toBe("w-a"); // in w-a (3–5) and w-b (5–7), both centres 1 year away: the younger
     expect(PATH.worlds[startWorldIndex(PATH, 7)]!.id).toBe("w-b");
     expect(PATH.worlds[startWorldIndex(PATH, 10)]!.id).toBe("w-c"); // none for 10: w-c is 1 year away, w-d 2
     expect(PATH.worlds[startWorldIndex(PATH, 13)]!.id).toBe("w-d");
     const gap: PathDef = { id: "g", worlds: [{ id: "hi", ages: [9, 11], maxLevel: 3 }, { id: "lo", ages: [3, 5], maxLevel: 3 }] };
-    expect(gap.worlds[startWorldIndex(gap, 7)]!.id).toBe("lo"); // 2 years from both: the younger, even later in the path
+    expect(gap.worlds[startWorldIndex(gap, 7)]!.id).toBe("lo"); // 2 years from both, centres 3 years from both: the younger, even later in the path
     const inside: PathDef = { id: "i", worlds: [{ id: "x", ages: [5, 9], maxLevel: 3 }, { id: "y", ages: [4, 6], maxLevel: 3 }] };
-    expect(inside.worlds[startWorldIndex(inside, 5)]!.id).toBe("y"); // both contain 5: the younger
+    expect(inside.worlds[startWorldIndex(inside, 5)]!.id).toBe("y"); // both contain 5: y's centre (5) is nearer than x's (7)
     const same: PathDef = { id: "s", worlds: [{ id: "z", ages: [4, 6], maxLevel: 3 }, { id: "a", ages: [4, 6], maxLevel: 3 }] };
     expect(same.worlds[startWorldIndex(same, 5)]!.id).toBe("z"); // full tie: path order
     expect(startWorldIndex({ id: "e", worlds: [] }, 7)).toBe(-1);
+  });
+  it("A2 tie-break (D-047): among worlds containing the age, the nearest range centre beats the younger world", () => {
+    // Coding: a 9–11 child (placement age 10) is inside Garden Path (5–10) at its top edge and Firefly Festival (10–12)
+    const cs: PathDef = { id: "cs", worlds: [{ id: "garden-path", ages: [5, 10], maxLevel: 5 }, { id: "firefly-festival", ages: [10, 12], maxLevel: 5 }] };
+    expect(cs.worlds[startWorldIndex(cs, placementAge([9, 11]))]!.id).toBe("firefly-festival");
+    expect(startPath(cs, [9, 11], {})).toEqual({ progress: freshProgress("firefly-festival"), setLevel: 0 });
+    expect(cs.worlds[startWorldIndex(cs, 7)]!.id).toBe("garden-path"); // only Garden Path contains 7
+    expect(cs.worlds[startWorldIndex(cs, 4)]!.id).toBe("garden-path"); // distance still comes first (1 year vs 6)
+    // path order does not change it
+    const flipped: PathDef = { id: "f", worlds: [...cs.worlds].reverse() };
+    expect(flipped.worlds[startWorldIndex(flipped, 10)]!.id).toBe("firefly-festival");
+    expect(flipped.worlds[startWorldIndex(flipped, 9)]!.id).toBe("garden-path"); // 9 is only inside Garden Path
+    const wide: PathDef = { id: "w", worlds: [{ id: "young", ages: [6, 8], maxLevel: 3 }, { id: "broad", ages: [3, 14], maxLevel: 3 }] };
+    expect(wide.worlds[startWorldIndex(wide, 7)]!.id).toBe("young"); // centres 7 vs 8.5
+    expect(wide.worlds[startWorldIndex(wide, 9)]!.id).toBe("broad"); // only broad contains 9
+    // equal distance outside every range: the nearer centre too (age 9 between 5–8 and 10–12: centres 6.5 vs 11)
+    const gap: PathDef = { id: "g", worlds: [{ id: "lo", ages: [5, 8], maxLevel: 3 }, { id: "hi", ages: [10, 12], maxLevel: 3 }] };
+    expect(gap.worlds[startWorldIndex(gap, 9)]!.id).toBe("hi");
+    // equal centres → the younger world (lower youngest age), then path order
+    const nested: PathDef = { id: "n", worlds: [{ id: "narrow", ages: [6, 8], maxLevel: 3 }, { id: "wider", ages: [5, 9], maxLevel: 3 }] };
+    expect(nested.worlds[startWorldIndex(nested, 7)]!.id).toBe("wider");
+  });
+  it("A2 + A3 (D-047): progress in a later world still wins over the centre rule; earlier progress never pulls back", () => {
+    const cs: PathDef = { id: "cs", worlds: [{ id: "garden-path", ages: [5, 10], maxLevel: 5 }, { id: "firefly-festival", ages: [10, 12], maxLevel: 5 }, { id: "robot-city", ages: [12, 14], maxLevel: 5 }] };
+    expect(startPath(cs, [9, 11], { "garden-path": 5 })).toEqual({ progress: freshProgress("firefly-festival"), setLevel: 0 });
+    expect(startPath(cs, [9, 11], { "robot-city": 2 })).toEqual({ progress: freshProgress("robot-city"), setLevel: undefined });
+    expect(startPath(cs, [9, 11], { "firefly-festival": 3 })).toEqual({ progress: freshProgress("firefly-festival"), setLevel: undefined });
   });
   it("A3: a new world always starts at level 0; a child who played further starts there with the stored level", () => {
     expect(startPath(PATH, [3, 5], {})).toEqual({ progress: freshProgress("w-a"), setLevel: 0 });

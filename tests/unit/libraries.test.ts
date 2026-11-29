@@ -55,7 +55,7 @@ describe("library registry integrity", () => {
   });
 
   it("checkRegistry catches library mistakes", () => {
-    const lib: Library = { ...getLibrary("cs")!, id: "zz", status: "live", host: "nobody", theme: { main: "#ffffff", soft: "#ffffff", deep: "#eeeeee" }, pitch: "one two three four five six seven eight nine ten eleven twelve thirteen" };
+    const lib: Library = { ...getLibrary("cs")!, id: "zz", ages: [5, 14], status: "live", host: "nobody", theme: { main: "#ffffff", soft: "#ffffff", deep: "#eeeeee" }, pitch: "one two three four five six seven eight nine ten eleven twelve thirteen" };
     const world = { ...registry.worlds[0]!, id: "zz-world", subject: "zz", ages: [3, 14] as const };
     const packs: ContentPack[] = [
       { id: "wrong-folder", title: "x", libraries: [{ ...lib, id: "yy" }] },
