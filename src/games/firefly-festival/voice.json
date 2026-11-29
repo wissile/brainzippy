@@ -1,0 +1,698 @@
+{
+ "lines": {
+  "ff.ready": {
+   "text": "Hi, I'm Toggle! Will you help me code the Firefly Festival?",
+   "speaker": "toggle"
+  },
+  "ff.back": {
+   "text": "Welcome back! The festival code is waiting for you.",
+   "speaker": "toggle"
+  },
+  "ff.story.1": {
+   "text": "Tonight is the Firefly Festival in the Code Garden!",
+   "speaker": "toggle"
+  },
+  "ff.story.2": {
+   "text": "The fireflies, Rumble's fruit sorter and the gate counter all run on my code.",
+   "speaker": "toggle"
+  },
+  "ff.story.3": {
+   "text": "Fun fact: fireflies are beetles, not flies. They make their own light to signal to each other.",
+   "speaker": "toggle"
+  },
+  "ff.story.4": {
+   "text": "I'm Fenn. I hunt bugs with my magnifier. The code kind of bugs!",
+   "speaker": "fenn"
+  },
+  "ff.story.5": {
+   "text": "Let's get every program ready before the moon is up!",
+   "speaker": "toggle"
+  },
+  "ff.story.mid1": {
+   "text": "The first lanterns are glowing over the garden!",
+   "speaker": "toggle"
+  },
+  "ff.story.mid2": {
+   "text": "Visitors are lining up at the gate!",
+   "speaker": "toggle"
+  },
+  "ff.story.mid3": {
+   "text": "Nearly showtime! One last check to go.",
+   "speaker": "toggle"
+  },
+  "ff.story.end1": {
+   "text": "Lights up! Every program runs, and the festival begins.",
+   "speaker": "toggle"
+  },
+  "ff.story.end2": {
+   "text": "You planned, ran, tested and fixed your code, like a real programmer.",
+   "speaker": "toggle"
+  },
+  "ff.story.end3": {
+   "text": "Here's your Festival Coder badge!",
+   "speaker": "toggle"
+  },
+  "ff.prompt.count": {
+   "text": "Set the repeat count so the firefly matches the cue card.",
+   "speaker": "toggle"
+  },
+  "ff.prompt.build": {
+   "text": "Build the body of the repeat, then set its count. Match the cue card!",
+   "speaker": "toggle"
+  },
+  "ff.prompt.fix": {
+   "text": "This dance has one bug. Fix the program, then run it.",
+   "speaker": "toggle"
+  },
+  "ff.prompt.predict": {
+   "text": "Which light pattern will this program make?",
+   "speaker": "toggle"
+  },
+  "ff.prompt.show": {
+   "text": "Opening Show! Which program makes the cue card's dance?",
+   "speaker": "toggle"
+  },
+  "ff.prompt.listen.start": {
+   "text": "The show starts. Tap every firefly that lights up, then press Check.",
+   "speaker": "toggle"
+  },
+  "ff.prompt.listen.drum": {
+   "text": "The drum beats. Tap every firefly that lights up, then press Check.",
+   "speaker": "toggle"
+  },
+  "ff.prompt.listen.moon": {
+   "text": "Someone taps the moon. Tap every firefly that lights up, then press Check.",
+   "speaker": "toggle"
+  },
+  "ff.prompt.listen.tapa": {
+   "text": "Someone taps Firefly 1. Tap every firefly that lights up, then press Check.",
+   "speaker": "toggle"
+  },
+  "ff.prompt.listen.tapb": {
+   "text": "Someone taps Firefly 2. Tap every firefly that lights up, then press Check.",
+   "speaker": "toggle"
+  },
+  "ff.prompt.listen.tapc": {
+   "text": "Someone taps Firefly 3. Tap every firefly that lights up, then press Check.",
+   "speaker": "toggle"
+  },
+  "ff.prompt.order": {
+   "text": "First {e1}, then {e2}. In what order do they light up?",
+   "speaker": "toggle",
+   "vary": {
+    "e1": [
+     "the drum beats",
+     "someone taps the moon",
+     "someone taps Firefly 1",
+     "someone taps Firefly 2",
+     "someone taps Firefly 3"
+    ],
+    "e2": [
+     "the drum beats",
+     "someone taps the moon",
+     "someone taps Firefly 1",
+     "someone taps Firefly 2",
+     "someone taps Firefly 3"
+    ]
+   }
+  },
+  "ff.prompt.wire": {
+   "text": "Give each firefly a hat so the show follows the cue card. Then press Run.",
+   "speaker": "toggle"
+  },
+  "ff.prompt.route": {
+   "text": "Where will the {fruit} go?",
+   "speaker": "toggle",
+   "vary": {
+    "fruit": [
+     "cherry",
+     "strawberry",
+     "apple",
+     "apricot",
+     "orange",
+     "mango",
+     "lime",
+     "pear",
+     "lemon",
+     "banana"
+    ]
+   }
+  },
+  "ff.prompt.rules": {
+   "text": "Build an if, else rule for the goal card. Then press Run.",
+   "speaker": "toggle"
+  },
+  "ff.prompt.rules.elif": {
+   "text": "Build an if, else-if, else rule for the goal card. Then press Run.",
+   "speaker": "toggle"
+  },
+  "ff.prompt.ptest": {
+   "text": "Bug Patrol! Which test will catch the bug?",
+   "speaker": "toggle"
+  },
+  "ff.prompt.pfix": {
+   "text": "Bug Patrol! Test {t} fails. Which fix makes every test pass?",
+   "speaker": "toggle",
+   "vary": {
+    "t": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ]
+   }
+  },
+  "ff.prompt.decode": {
+   "text": "Light the lantern from its code: 1 means lit. Then press Check.",
+   "speaker": "toggle"
+  },
+  "ff.prompt.rle": {
+   "text": "Light the lantern from its run-length code. Then press Check.",
+   "speaker": "toggle"
+  },
+  "ff.prompt.encode": {
+   "text": "Which code makes row {row}?",
+   "speaker": "toggle",
+   "vary": {
+    "row": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ]
+   }
+  },
+  "ff.prompt.counter": {
+   "text": "What is {v} now?",
+   "speaker": "toggle",
+   "vary": {
+    "v": [
+     "visitors",
+     "lanterns",
+     "total"
+    ]
+   }
+  },
+  "ff.help.count": {
+   "text": "A repeat plays its body again and again. Count how many times the body shows on the cue card.",
+   "speaker": "fenn"
+  },
+  "ff.help.predict": {
+   "text": "Read it like the firefly does: play the whole body, then start again, as many times as the count says.",
+   "speaker": "fenn"
+  },
+  "ff.help.build": {
+   "text": "Find the part of the cue card that repeats. That's the body. Then count how many times it repeats.",
+   "speaker": "fenn"
+  },
+  "ff.help.fix": {
+   "text": "Run it in your head and compare with the cue card. Is the count wrong, or a block in the body?",
+   "speaker": "fenn"
+  },
+  "ff.help.show": {
+   "text": "Play each program in your head, beat by beat, and compare it with the cue card.",
+   "speaker": "fenn"
+  },
+  "ff.help.listen": {
+   "text": "A script runs only when its own event happens. Scripts don't take turns from the top of the screen.",
+   "speaker": "fenn"
+  },
+  "ff.help.order": {
+   "text": "Scripts run when their events happen. Follow the events in order, not the scripts' places on the screen.",
+   "speaker": "fenn"
+  },
+  "ff.help.wire": {
+   "text": "Read each cue: what happens, and who must light up. Give that firefly the hat for that event.",
+   "speaker": "fenn"
+  },
+  "ff.help.route": {
+   "text": "An if rule checks its condition once. True: the if crate. False: the else crate. Never both.",
+   "speaker": "fenn"
+  },
+  "ff.help.route.ormore": {
+   "text": "An if rule checks its condition once: true, the if crate; false, the else crate. Careful: 100 g or more includes exactly 100 g.",
+   "speaker": "fenn"
+  },
+  "ff.help.elif": {
+   "text": "Check the rules from the top. The first one that's true decides, and the rest are skipped.",
+   "speaker": "fenn"
+  },
+  "ff.help.elif.ormore": {
+   "text": "Check the rules from the top; the first true one decides. Careful: 100 g or more includes exactly 100 g, more than 100 g doesn't.",
+   "speaker": "fenn"
+  },
+  "ff.help.rules": {
+   "text": "Choose the condition that splits the fruit like the goal card. Then pick a crate for true and one for false.",
+   "speaker": "fenn"
+  },
+  "ff.help.rules.ormore": {
+   "text": "Choose the condition that splits the fruit like the goal card, then a crate for true and false. 100 g or more includes 100 g.",
+   "speaker": "fenn"
+  },
+  "ff.help.rules.elif": {
+   "text": "The first true rule wins, so put the rules in the order the goal card needs. Else catches the rest.",
+   "speaker": "fenn"
+  },
+  "ff.help.rules.elif.ormore": {
+   "text": "The first true rule wins, so order the rules like the goal card. And 100 g or more includes exactly 100 g.",
+   "speaker": "fenn"
+  },
+  "ff.help.ptest": {
+   "text": "A test catches a bug only if the program gets it wrong. Run each test through Toggle's rule and compare with the goal card.",
+   "speaker": "fenn"
+  },
+  "ff.help.ptest.ormore": {
+   "text": "A test catches a bug only if the program gets it wrong. Watch the edge: 100 g or more includes exactly 100 g.",
+   "speaker": "fenn"
+  },
+  "ff.help.pfix": {
+   "text": "A good fix makes the failing test pass and keeps every other test passing. Check all four.",
+   "speaker": "fenn"
+  },
+  "ff.help.pfix.ormore": {
+   "text": "A good fix passes every test and sorts every fruit like the goal card. Remember: 100 g or more includes 100 g.",
+   "speaker": "fenn"
+  },
+  "ff.help.decode": {
+   "text": "Read each row's code from the left. A 1 means a lit square and a 0 means a dark one.",
+   "speaker": "fenn"
+  },
+  "ff.help.rle": {
+   "text": "Run-length codes count squares in a row. They always start with dark: dark, lit, dark, and so on.",
+   "speaker": "fenn"
+  },
+  "ff.help.encode": {
+   "text": "Count the runs from the left, starting with dark. If the row starts lit, the code starts with 0.",
+   "speaker": "fenn"
+  },
+  "ff.help.tally": {
+   "text": "Start with the value the set block gives. Then change it once for every time the gate opens.",
+   "speaker": "fenn"
+  },
+  "ff.help.reset": {
+   "text": "Trace it one opening at a time. When the if becomes true, its blocks run right then.",
+   "speaker": "fenn"
+  },
+  "ff.help.formula": {
+   "text": "Set works out a number right then and stores it. The variable doesn't change later by itself.",
+   "speaker": "fenn"
+  },
+  "ff.hint.count.extra": {
+   "text": "One round too many! A repeat plays its body exactly as many times as its count.",
+   "speaker": "fenn"
+  },
+  "ff.hint.count.short": {
+   "text": "One round short. Count how many times the body shows on the cue card.",
+   "speaker": "fenn"
+  },
+  "ff.hint.count.beats": {
+   "text": "That count is every beat on the card. Count the rounds of the body instead.",
+   "speaker": "fenn"
+  },
+  "ff.hint.count.count": {
+   "text": "Compare your run with the cue card. How many times does the body show?",
+   "speaker": "fenn"
+  },
+  "ff.hint.build.empty": {
+   "text": "The body is empty, so nothing plays. Put blocks in the body first.",
+   "speaker": "fenn"
+  },
+  "ff.hint.build.order": {
+   "text": "The right blocks, in a different order. Which beat comes first on the cue card?",
+   "speaker": "fenn"
+  },
+  "ff.hint.build.body": {
+   "text": "Look at one round of the cue card. Which blocks make it, in order?",
+   "speaker": "fenn"
+  },
+  "ff.hint.build.both": {
+   "text": "Find the part that repeats first. That's the body. Then count its rounds.",
+   "speaker": "fenn"
+  },
+  "ff.hint.fix.fixcount": {
+   "text": "The count looks right. The bug is inside the body: compare one round with the cue card.",
+   "speaker": "fenn"
+  },
+  "ff.hint.fix.fixbody": {
+   "text": "The body was fine. Count the rounds on the cue card: the count is the bug.",
+   "speaker": "fenn"
+  },
+  "ff.hint.predict.extra": {
+   "text": "That pattern has one round too many. A repeat plays its body exactly as many times as its count.",
+   "speaker": "fenn"
+  },
+  "ff.hint.predict.first": {
+   "text": "Not just the first block! The whole body repeats, every block inside it.",
+   "speaker": "fenn"
+  },
+  "ff.hint.show.extra": {
+   "text": "That program plays one round too many. Count the rounds on the cue card.",
+   "speaker": "fenn"
+  },
+  "ff.hint.show.short": {
+   "text": "That program plays one round too few. Count the rounds on the cue card.",
+   "speaker": "fenn"
+  },
+  "ff.hint.show.order": {
+   "text": "Same blocks, but in another order. Check the first beat of the cue card.",
+   "speaker": "fenn"
+  },
+  "ff.hint.listen.all": {
+   "text": "Only scripts whose event happened run. The others keep waiting.",
+   "speaker": "fenn"
+  },
+  "ff.hint.listen.top": {
+   "text": "Being at the top doesn't make a script run. Check each hat: did its event happen?",
+   "speaker": "fenn"
+  },
+  "ff.hint.listen.missed": {
+   "text": "Two scripts have that hat. When the event happens, both of them run.",
+   "speaker": "fenn"
+  },
+  "ff.hint.listen.wrong": {
+   "text": "Check that firefly's hat. Did its event really happen?",
+   "speaker": "fenn"
+  },
+  "ff.hint.order.screen": {
+   "text": "Scripts don't run in screen order. The first event decides who lights first.",
+   "speaker": "fenn"
+  },
+  "ff.hint.order.all": {
+   "text": "One firefly's event never happened, so its script never ran.",
+   "speaker": "fenn"
+  },
+  "ff.hint.wire.start": {
+   "text": "When the show starts runs once, at the very start. It doesn't make scripts take turns.",
+   "speaker": "fenn"
+  },
+  "ff.hint.wire.swap": {
+   "text": "Two hats are swapped. Read each cue: who lights up when that happens?",
+   "speaker": "fenn"
+  },
+  "ff.hint.wire.tapme": {
+   "text": "When this firefly is tapped listens only to its own firefly being tapped.",
+   "speaker": "fenn"
+  },
+  "ff.hint.wire.nohat": {
+   "text": "A firefly with no hat never runs. Every firefly on the cue card needs a hat.",
+   "speaker": "fenn"
+  },
+  "ff.hint.wire.cue": {
+   "text": "Run the cue card one line at a time. Who must light, and which hat hears that event?",
+   "speaker": "fenn"
+  },
+  "ff.hint.route.both": {
+   "text": "A fruit lands in one crate only. If the condition is true, the if crate. If not, the else crate.",
+   "speaker": "fenn"
+  },
+  "ff.hint.route.iffalse": {
+   "text": "Check the condition against this fruit's tag. Is it really true?",
+   "speaker": "fenn"
+  },
+  "ff.hint.route.elsetrue": {
+   "text": "The condition is true for this fruit, so the if crate wins.",
+   "speaker": "fenn"
+  },
+  "ff.hint.route.other": {
+   "text": "Check the tag against the condition. True or false?",
+   "speaker": "fenn"
+  },
+  "ff.hint.elif.lastmatch": {
+   "text": "Both rules are true for this fruit, but the first true rule wins. The sorter stops there.",
+   "speaker": "fenn"
+  },
+  "ff.hint.elif.elif": {
+   "text": "The else-if crate needs its own condition to be true. Check it against the tag.",
+   "speaker": "fenn"
+  },
+  "ff.hint.elif.iffalse": {
+   "text": "Check the first condition against this fruit's tag. Is it really true?",
+   "speaker": "fenn"
+  },
+  "ff.hint.elif.elsetrue": {
+   "text": "One of the rules is true for this fruit, so else never runs.",
+   "speaker": "fenn"
+  },
+  "ff.hint.elif.other": {
+   "text": "Go from the top: check each condition against the tag, and stop at the first true one.",
+   "speaker": "fenn"
+  },
+  "ff.hint.rules.swap": {
+   "text": "The right test, but the crates are swapped. Where should the true fruit go?",
+   "speaker": "fenn"
+  },
+  "ff.hint.rules.same": {
+   "text": "Both branches send fruit to the same crate, so the rule changes nothing.",
+   "speaker": "fenn"
+  },
+  "ff.hint.rules.order": {
+   "text": "Your rules are the other way round. The first true rule wins, so which one must come first?",
+   "speaker": "fenn"
+  },
+  "ff.hint.rules.cond": {
+   "text": "Look at a test that went wrong. Which condition splits the fruit like the goal card?",
+   "speaker": "fenn"
+  },
+  "ff.hint.ptest.nobug": {
+   "text": "One of these tests goes to the wrong crate. Run each one through Toggle's rule and compare with should go.",
+   "speaker": "fenn"
+  },
+  "ff.hint.ptest.passing": {
+   "text": "That test passes: the rule sends it where the goal card says. Try another one.",
+   "speaker": "fenn"
+  },
+  "ff.hint.pfix.breaks": {
+   "text": "That fix mends the failing test but breaks another one. Check all four tests.",
+   "speaker": "fenn"
+  },
+  "ff.hint.pfix.still": {
+   "text": "With that change, the failing test still goes to the wrong crate.",
+   "speaker": "fenn"
+  },
+  "ff.hint.decode.inverted": {
+   "text": "Swapped round! 1 means lit and 0 means dark.",
+   "speaker": "fenn"
+  },
+  "ff.hint.decode.mirrored": {
+   "text": "Read each code from the left, the same way the squares go.",
+   "speaker": "fenn"
+  },
+  "ff.hint.decode.amount": {
+   "text": "The right number of lit squares, in the wrong places. Each digit stands for one square, in order.",
+   "speaker": "fenn"
+  },
+  "ff.hint.decode.cells": {
+   "text": "Check one row at a time against its code.",
+   "speaker": "fenn"
+  },
+  "ff.hint.rle.inverted": {
+   "text": "Run-length codes start with dark. The first number says how many dark squares come first.",
+   "speaker": "fenn"
+  },
+  "ff.hint.rle.mirrored": {
+   "text": "Start counting at the left end of the row.",
+   "speaker": "fenn"
+  },
+  "ff.hint.rle.full": {
+   "text": "The numbers take turns: dark, lit, dark. Not every number means lit squares.",
+   "speaker": "fenn"
+  },
+  "ff.hint.rle.cells": {
+   "text": "Check one row at a time: a dark run, a lit run, a dark run, and so on.",
+   "speaker": "fenn"
+  },
+  "ff.hint.encode.noZero": {
+   "text": "That row starts lit. The code must start with 0, for zero dark squares.",
+   "speaker": "fenn"
+  },
+  "ff.hint.encode.extraZero": {
+   "text": "That row starts dark, so the code doesn't need a 0 at the start.",
+   "speaker": "fenn"
+  },
+  "ff.hint.encode.count": {
+   "text": "That's only how many squares are lit. A run-length code also says where they are.",
+   "speaker": "fenn"
+  },
+  "ff.hint.encode.swapped": {
+   "text": "The right numbers in the wrong order. Count the runs from the left.",
+   "speaker": "fenn"
+  },
+  "ff.hint.tally.start": {
+   "text": "Don't forget the start value from the set block.",
+   "speaker": "fenn"
+  },
+  "ff.hint.tally.step": {
+   "text": "Each opening changes it by the change block's amount. Check that number.",
+   "speaker": "fenn"
+  },
+  "ff.hint.tally.plus1": {
+   "text": "One change too many. Count the openings again: one change for each.",
+   "speaker": "fenn"
+  },
+  "ff.hint.tally.minus1": {
+   "text": "One change too few. Count the openings again: one change for each.",
+   "speaker": "fenn"
+  },
+  "ff.hint.tally.trace": {
+   "text": "Trace it line by line: the start value, then one change for each opening.",
+   "speaker": "fenn"
+  },
+  "ff.hint.reset.noreset": {
+   "text": "Look at the if block. When it's true, it sets visitors back to 0.",
+   "speaker": "fenn"
+  },
+  "ff.hint.reset.mixed": {
+   "text": "That's the other variable. Which one does the question ask about?",
+   "speaker": "fenn"
+  },
+  "ff.hint.reset.atk": {
+   "text": "Visitors doesn't stop there. The if block sets it back to 0, and the counting goes on.",
+   "speaker": "fenn"
+  },
+  "ff.hint.reset.lanterns.atk": {
+   "text": "A lantern is added only when visitors reaches the if block's number. Count those moments.",
+   "speaker": "fenn"
+  },
+  "ff.hint.reset.lanterns.noreset": {
+   "text": "The if block does run: each time visitors reaches its number, lanterns goes up by 1.",
+   "speaker": "fenn"
+  },
+  "ff.hint.reset.trace": {
+   "text": "Trace one opening at a time and write down both variables.",
+   "speaker": "fenn"
+  },
+  "ff.hint.formula.formula": {
+   "text": "Total was set once, at the start. It keeps that number. It doesn't follow visitors.",
+   "speaker": "fenn"
+  },
+  "ff.hint.formula.start": {
+   "text": "Don't forget the start value from the set block.",
+   "speaker": "fenn"
+  },
+  "ff.hint.formula.trace": {
+   "text": "Trace the scripts in order and write each value down as it changes.",
+   "speaker": "fenn"
+  },
+  "ff.praise.repeat": {
+   "text": "You found the repeating part and counted its rounds.",
+   "speaker": "toggle"
+  },
+  "ff.praise.count": {
+   "text": "You counted the rounds on the cue card.",
+   "speaker": "toggle"
+  },
+  "ff.praise.trace": {
+   "text": "You ran the program in your head, beat by beat.",
+   "speaker": "toggle"
+  },
+  "ff.praise.fix": {
+   "text": "You compared the run with the cue card and fixed the bug.",
+   "speaker": "toggle"
+  },
+  "ff.praise.hats": {
+   "text": "You checked each hat against what happened.",
+   "speaker": "toggle"
+  },
+  "ff.praise.wire": {
+   "text": "You matched every cue to the right hat.",
+   "speaker": "toggle"
+  },
+  "ff.praise.route": {
+   "text": "You checked the condition against the tag.",
+   "speaker": "toggle"
+  },
+  "ff.praise.elif": {
+   "text": "You checked the rules from the top and stopped at the first true one.",
+   "speaker": "toggle"
+  },
+  "ff.praise.rules": {
+   "text": "You built a rule and ran every test.",
+   "speaker": "toggle"
+  },
+  "ff.praise.ptest": {
+   "text": "You traced the tests and found the one that fails.",
+   "speaker": "toggle"
+  },
+  "ff.praise.pfix": {
+   "text": "You checked the fix against every single test.",
+   "speaker": "toggle"
+  },
+  "ff.praise.decode": {
+   "text": "You read the code square by square.",
+   "speaker": "toggle"
+  },
+  "ff.praise.encode": {
+   "text": "You counted the runs from the left.",
+   "speaker": "toggle"
+  },
+  "ff.praise.counter": {
+   "text": "You traced the variable step by step.",
+   "speaker": "toggle"
+  },
+  "ff.praise.again": {
+   "text": "You used the hint and ran it again. That's debugging!",
+   "speaker": "toggle"
+  },
+  "ff.praise.checked": {
+   "text": "You used the hint and checked it again.",
+   "speaker": "toggle"
+  },
+  "ff.praise.model": {
+   "text": "You followed the worked example step by step.",
+   "speaker": "toggle"
+  },
+  "ff.retry": {
+   "text": "Not yet. Let's look again.",
+   "speaker": "toggle"
+  },
+  "ff.hint.show": {
+   "text": "Watch: here's one way that works.",
+   "speaker": "fenn"
+  },
+  "ff.model.run": {
+   "text": "Here's a program that works. Press Run to see it.",
+   "speaker": "fenn"
+  },
+  "ff.model.check": {
+   "text": "There it is. Now press Check.",
+   "speaker": "fenn"
+  },
+  "ff.model.pick": {
+   "text": "There it is. Tap the glowing answer.",
+   "speaker": "fenn"
+  },
+  "ff.idle.count": {
+   "text": "Use minus and plus to set the count, then press Run.",
+   "speaker": "toggle"
+  },
+  "ff.idle.build": {
+   "text": "Tap a block to put it in the body, set the count, then press Run.",
+   "speaker": "toggle"
+  },
+  "ff.idle.wire": {
+   "text": "Tap a hat, then tap a firefly to give it that hat.",
+   "speaker": "toggle"
+  },
+  "ff.idle.rules": {
+   "text": "Choose a condition and the crates, then press Run.",
+   "speaker": "toggle"
+  },
+  "ff.idle.listen": {
+   "text": "Tap each firefly that lights up, then press Check.",
+   "speaker": "toggle"
+  },
+  "ff.idle.lantern": {
+   "text": "Tap squares to light them, then press Check.",
+   "speaker": "toggle"
+  },
+  "ff.idle.counter": {
+   "text": "Type the number on the keypad, then press Check.",
+   "speaker": "toggle"
+  },
+  "ff.idle.pick": {
+   "text": "Take your time. Tap the answer you think is right.",
+   "speaker": "toggle"
+  }
+ }
+}
