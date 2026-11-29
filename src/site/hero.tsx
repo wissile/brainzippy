@@ -247,19 +247,29 @@ export function HeroSky() {
   );
 }
 
-export function HeroSea({ isles }: { isles: readonly { art: IsleArt; name: string; soon?: boolean }[] }) {
+/** The sea band. Each live journey island links to its card below ("Number Hill journey"); the fog island is decoration. */
+export function HeroSea({ isles }: { isles: readonly { art: IsleArt; name: string; href?: string }[] }) {
   return (
-    <div className="hero-sea" aria-hidden="true">
-      <span className="wave w1" />
-      <span className="wave w2" />
-      <span className="wave w3" />
+    <div className="hero-sea">
+      <span className="wave w1" aria-hidden="true" />
+      <span className="wave w2" aria-hidden="true" />
+      <span className="wave w3" aria-hidden="true" />
       {/* Columns are fixed from the server-known count, so the first islands don't move when the rest of the
           HTML streams in (layout shift). */}
       <ul className="isles" style={{ "--n": isles.length, "--n5": Math.min(isles.length, 5), "--n3": Math.min(isles.length, 3) } as CSSProperties}>
         {isles.map((i, n) => (
-          <li key={i.name} className={`isle isle-${n + 1}${i.soon ? " isle-soon" : ""}`}>
-            <Isle art={i.art} />
-            <span className="isle-name">{i.name}</span>
+          <li key={i.name} className={`isle isle-${n + 1}${i.href ? "" : " isle-soon"}`} aria-hidden={i.href ? undefined : "true"}>
+            {i.href ? (
+              <a className="isle-link" href={i.href} aria-label={`${i.name} journey`}>
+                <Isle art={i.art} />
+                <span className="isle-name">{i.name}</span>
+              </a>
+            ) : (
+              <>
+                <Isle art={i.art} />
+                <span className="isle-name">{i.name}</span>
+              </>
+            )}
           </li>
         ))}
       </ul>

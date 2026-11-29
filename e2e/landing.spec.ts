@@ -8,6 +8,8 @@ import { collectErrors, reviewDir, seed } from "./helpers";
 
 const VIEWPORTS = [
   { name: "phone", width: 390, height: 844, touch: true },
+  { name: "small-phone", width: 375, height: 667, touch: true },
+  { name: "smallest-phone", width: 360, height: 640, touch: true },
   { name: "phone-landscape", width: 915, height: 412, touch: true },
   { name: "short-landscape", width: 863, height: 360, touch: true },
   { name: "tablet", width: 1024, height: 1366, touch: true },
@@ -15,6 +17,22 @@ const VIEWPORTS = [
 ] as const;
 
 const heroAnimations = (page: Page) => page.evaluate(() => document.querySelector(".hero")!.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName ?? "transition"));
+const pageAnimations = (page: Page) => page.evaluate(() => document.getAnimations().map((a) => (a as CSSAnimation).animationName ?? "transition"));
+
+/** Hit extents of each visible critter button: sample its box and keep the points that land on that button. */
+const critterHits = (page: Page) =>
+  page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>(".hero [data-critter]"))
+      .filter((b) => b.offsetParent !== null)
+      .map((b) => {
+        const r = b.getBoundingClientRect();
+        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        for (let x = r.left + 1; x < r.right; x += 3)
+          for (let y = r.top + 1; y < r.bottom; y += 3)
+            if (document.elementFromPoint(x, y)?.closest("[data-critter]") === b) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        return { id: b.dataset.critter!, w: Math.round(x1 - x0), h: Math.round(y1 - y0) };
+      }),
+  );
 
 test.describe("landing page", () => {
   test("the hero is alive: the crew bob and blink, the sea moves, Play breathes, and no errors", async ({ page }) => {
@@ -40,15 +58,19 @@ test.describe("landing page", () => {
     await page.goto("/");
     const say = page.locator("[data-say]");
     await expect(say).toHaveText("Let's play!");
-    // a tap on the critter's painted shape (the button box itself lets taps through to the critters behind)
+    // count sparkles as they are added (they only live for 0.8 s, too short to poll for on a slow device)
+    await page.evaluate(() => {
+      const w = window as unknown as { __sparks: number };
+      w.__sparks = 0;
+      new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => (n as Element).classList?.contains("spark") && w.__sparks++))).observe(document.querySelector(".hero")!, { childList: true });
+    });
+    // a tap anywhere on the critter's button (force: the crew bob forever, so they are never "stable")
     const zuzu = page.locator(".crew-zuzu");
-    if (await zuzu.isVisible()) {
-      await page.locator(".crew-zuzu .critter-body").click({ force: true });
-      await expect(say).toHaveText("Wheee!");
-      await expect(zuzu).toHaveClass(/is-jump/);
-      await expect(page.locator(".hero .spark").first()).toBeAttached();
-      await expect(zuzu).not.toHaveClass(/is-jump/, { timeout: 3_000 });
-    }
+    await zuzu.click({ force: true });
+    await expect(say).toHaveText("Wheee!");
+    await expect(zuzu).toHaveClass(/is-jump/);
+    expect(await page.evaluate(() => (window as unknown as { __sparks: number }).__sparks)).toBeGreaterThan(0);
+    await expect(zuzu).not.toHaveClass(/is-jump/, { timeout: 3_000 });
     const bobbo = page.getByRole("button", { name: "Make Bobbo jump" });
     await bobbo.focus();
     await page.keyboard.press("Enter");
@@ -64,7 +86,7 @@ test.describe("landing page", () => {
     const errors = collectErrors(page);
     await page.goto("/");
     await expect(page.getByTestId("site-play")).toBeVisible();
-    expect(await heroAnimations(page)).toEqual([]);
+    expect(await pageAnimations(page)).toEqual([]);
     await page.mouse.move(100, 200);
     await page.mouse.move(900, 500, { steps: 5 });
     expect(await page.locator(".hero").evaluate((el) => (el as HTMLElement).style.getPropertyValue("--mx"))).toBe("");
@@ -73,10 +95,26 @@ test.describe("landing page", () => {
     await expect(page.locator("[data-say]")).toHaveText("One, two, jump!");
     await expect(page.locator(".crew-bobbo")).not.toHaveClass(/is-jump/);
     await expect(page.locator(".hero .spark")).toHaveCount(0);
-    expect(await heroAnimations(page)).toEqual([]);
+    await page.locator(".crew-gloop").hover();
+    expect(await pageAnimations(page)).toEqual([]);
     await page.screenshot({ path: reviewDir("landing-v2/desktop-reduced-motion.png") });
     expect(errors).toEqual([]);
     await ctx.close();
+  });
+
+  test("the sea islands lead to their journeys; animation pauses when the hero is off screen", async ({ page }) => {
+    await page.goto("/");
+    const links = page.locator(".hero .isle-link");
+    expect(await links.count()).toBeGreaterThanOrEqual(3);
+    const first = links.first();
+    const href = (await first.getAttribute("href"))!;
+    await first.click({ force: true });
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page.locator(href)).toBeInViewport();
+    await expect(page.locator(".hero")).toHaveClass(/is-off/);
+    expect(await page.locator(".crew-bob").first().evaluate((el) => getComputedStyle(el).animationPlayState)).toBe("paused");
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(page.locator(".hero")).not.toHaveClass(/is-off/);
   });
 
   test("a returning child goes straight to the map; ?landing and our own links keep the landing page", async ({ page }) => {
@@ -115,7 +153,7 @@ test.describe("landing page", () => {
     }
   });
 
-  test("no overflow, Play on the first screen and big crew targets at all five viewports (screenshots)", async ({ browser }, info) => {
+  test("no overflow, Play on the first screen and big crew targets at every viewport (screenshots)", async ({ browser }, info) => {
     test.skip(info.project.name !== "desktop", "sweeps every viewport itself");
     const shoot = async (b: Browser, v: (typeof VIEWPORTS)[number]) => {
       const ctx = await b.newContext({ viewport: { width: v.width, height: v.height }, hasTouch: v.touch, isMobile: v.touch && v.width < 1000 });
@@ -127,11 +165,11 @@ test.describe("landing page", () => {
       const play = (await page.getByTestId("site-play").boundingBox())!;
       expect(play.y + play.height, `${v.name}: Play on the first screen`).toBeLessThanOrEqual(v.height);
       expect(play.height).toBeGreaterThanOrEqual(64);
-      for (const b of await page.locator(".hero [data-critter]").all()) {
-        if (!(await b.isVisible())) continue;
-        const box = (await b.boundingBox())!;
-        expect(Math.min(box.width, box.height), `${v.name}: ${await b.getAttribute("aria-label")}`).toBeGreaterThanOrEqual(64);
-      }
+      // the area that really takes taps (not just the button's box) is large for every visible critter
+      for (const h of await critterHits(page)) expect(Math.min(h.w, h.h), `${v.name}: ${h.id} hit area`).toBeGreaterThanOrEqual(48);
+      // the bottom Play button stays on one line
+      const bottom = (await page.getByTestId("site-play-bottom").boundingBox())!;
+      expect(bottom.height, `${v.name}: bottom Play on one line`).toBeLessThan(90);
       await page.waitForTimeout(600); // the speech bubble pops in
       await page.screenshot({ path: reviewDir(`landing-v2/${v.name}.png`) });
       await page.screenshot({ path: reviewDir(`landing-v2/${v.name}-full.png`), fullPage: true });

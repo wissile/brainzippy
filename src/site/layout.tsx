@@ -35,6 +35,7 @@ export function PlayLink({ big = false, hero = false, label = "Play", sub, testI
   const cls = hero ? "play play-big play-hero" : big ? "play play-big" : "play";
   return (
     <a className={cls} href="/hello" data-play="" data-testid={testId ?? (big || hero ? "site-play" : undefined)} aria-label={sub ? `${label}, ${sub.toLowerCase()}` : undefined}>
+      {hero && <span className="play-shine" aria-hidden="true" />}
       {hero ? <span className="play-disc"><PlayIcon /></span> : <PlayIcon />}
       {sub ? (
         <span className="play-text">

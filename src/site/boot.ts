@@ -1,5 +1,5 @@
 /**
- * Returning children skip the landing page (D-049). This tiny script is inlined at the top of the landing page's
+ * Returning children skip the landing page (D-051). This tiny script is inlined at the top of the landing page's
  * <head> so it runs before anything paints: if this device already finished onboarding (bz.v1 profile.step "done",
  * src/services/storage.ts), it replaces "/" with the ocean map at "/map". Only the step is read; nothing is sent.
  *

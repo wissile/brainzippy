@@ -227,7 +227,11 @@ describe("prerendered public pages", () => {
       expect(b.getAttribute("type")).toBe("button");
       expect(b.getAttribute("aria-label")).toMatch(/^Make \w+ jump$/);
     }
-    for (const el of home.querySelectorAll(".hero-sky, .hero-sea")) expect(el.getAttribute("aria-hidden")).toBe("true");
+    for (const el of home.querySelectorAll(".hero-sky, .wave, .mboat, .isle-soon")) expect(el.getAttribute("aria-hidden")).toBe("true");
+    // each live journey island on the sea links to its card below
+    const isles = [...home.querySelectorAll<HTMLAnchorElement>(".hero .isle-link")];
+    expect(isles.map((a) => a.getAttribute("href"))).toEqual(JOURNEYS.map((j) => `#journey-${j.lib.id}`));
+    for (const a of isles) expect(a.getAttribute("aria-label")).toMatch(/ journey$/);
     expect(home.querySelector('.hero-note a[href="#grown-ups"]')?.textContent).toBe("For grown-ups");
     for (const j of JOURNEYS) expect(home.querySelector(`main .journey a[href="/libraries/${j.lib.id}"]`), j.lib.id).not.toBeNull();
     for (const g of GAMES) expect(home.querySelector(`main a[href="/games/${g.id}"]`), g.id).not.toBeNull();

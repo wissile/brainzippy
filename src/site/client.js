@@ -11,7 +11,16 @@
     /* storage unavailable: keep /hello */
   }
 
-  // Landing hero toy (decorative): tap a critter and it jumps and says something; sparkles; a soft pointer parallax.
+  // Off-screen animated blocks pause (landing.css .is-off).
+  if (window.IntersectionObserver) {
+    var io = new IntersectionObserver(function (es) {
+      for (var j = 0; j < es.length; j++) es[j].target.classList.toggle("is-off", !es[j].isIntersecting);
+    });
+    var anim = document.querySelectorAll(".hero, .cta");
+    for (var k = 0; k < anim.length; k++) io.observe(anim[k]);
+  }
+
+  // Landing hero toy (decorative): tap a critter and it jumps and talks; sparkles; a soft pointer parallax.
   var hero = document.querySelector("[data-hero]");
   if (!hero) return;
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;

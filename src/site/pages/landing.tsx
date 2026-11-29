@@ -22,7 +22,7 @@ function GameChips({ lib }: { lib: SiteLibrary }) {
 function JourneyCard({ j }: { j: Journey }) {
   const host = isCritterId(j.lib.host) ? j.lib.host : "bobbo";
   return (
-    <article className={`journey tint-${host}`}>
+    <article className={`journey tint-${host}`} id={`journey-${j.lib.id}`}>
       <div className="journey-art">
         <Isle art={j.art} />
         <Critter c={host} size={88} className="journey-host" />
@@ -40,7 +40,7 @@ function JourneyCard({ j }: { j: Journey }) {
 const FACT_ICONS = ["noads", "guest", "device", "voice", "hands", "hint"] as const;
 
 export function Landing({ agePaths, subjectPaths }: { agePaths: readonly { path: string; label: string }[]; subjectPaths: readonly { path: string; label: string }[] }) {
-  const isles = [...JOURNEYS.map((j) => ({ art: j.art, name: j.lib.kidTitle })), ...(SOON ? [{ art: isleArt(SOON.id), name: "Coming soon", soon: true }] : [])];
+  const isles = [...JOURNEYS.map((j) => ({ art: j.art, name: j.lib.kidTitle, href: `#journey-${j.lib.id}` })), ...(SOON ? [{ art: isleArt(SOON.id), name: "Coming soon" }] : [])];
   const allAges = `${SITE.agesNow.min}–${SITE.agesNow.max}`;
   return (
     <>
