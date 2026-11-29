@@ -150,3 +150,16 @@ export async function beginIfAsked(page: Page) {
 export function reviewDir(name: string): string {
   return `${process.env.BZ_REVIEW_DIR ?? "test-results/review"}/${name}`;
 }
+
+/**
+ * From the ocean (home since D-049) to Monster Island's trail: tap Monster Island and skip the boat ride if one plays.
+ * Does nothing when the trail is already showing (no journey visible: /map is the trail).
+ */
+export async function toToday(page: Page) {
+  const home = page.getByTestId("ocean-home");
+  await home.or(page.getByTestId("trail")).first().waitFor({ state: "visible", timeout: 20_000 });
+  if (!(await home.isVisible())) return;
+  await home.click({ force: true });
+  await page.getByTestId("ocean-skip").click({ force: true, timeout: 1_500 }).catch(() => undefined);
+  await expect(page.getByTestId("trail")).toBeVisible({ timeout: 8_000 });
+}

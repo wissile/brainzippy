@@ -50,11 +50,10 @@ async function noOverflow(page: Page, sel: string) {
   }
 }
 
-/** Sail to the selected island: Skip ends the boat ride if one plays. */
-async function sail(page: Page) {
-  await press(page, '[data-testid="path-go"]');
-  const skip = page.getByTestId("ocean-skip");
-  if (await skip.isVisible().catch(() => false)) await press(page, '[data-testid="ocean-skip"]');
+/** Tap an island on the ocean (D-049: a tap sails at once); Skip ends the boat ride if one plays. */
+async function sail(page: Page, id: string) {
+  await press(page, `[data-testid="${id}"]`);
+  await page.getByTestId("ocean-skip").click({ force: true, timeout: 1_500 }).catch(() => undefined);
 }
 
 /** Press Tab until the element with `testid` has focus (keyboard-only navigation). */
@@ -66,43 +65,37 @@ async function tabTo(page: Page, testid: string, max = 60) {
   throw new Error(`Tab never reached ${testid}`);
 }
 
-test("only live paths show without the dev override: English and Pilot are live (ages 3–14), Maths is next (in fog)", async ({ page }) => {
+test("without the dev override only live journeys are sailable; the others are fogged islands (D-049)", async ({ page }) => {
   await start(page);
   await page.goto("/map");
-  await expect(page.getByTestId("trail")).toBeVisible(); // a new child's boat is at home: today's trail
+  await expect(page.getByTestId("path-picker")).toBeVisible(); // home is the ocean (D-049)
   await expect(page.getByTestId("view-explore")).toBeVisible();
   await expect(page.getByTestId("view-islands")).toBeVisible(); // a live path exists
-  await page.goto("/paths");
-  await expect(page.getByTestId("path-picker")).toBeVisible();
   await expect(page.getByTestId("path-card-english")).toHaveAttribute("aria-label", /Learn English with Sarah/);
   await expect(page.getByTestId("path-card-pilot")).toHaveAttribute("aria-label", /^Sky School: Learn to fly with Ziggy/);
   await expect(page.getByTestId("path-card-math")).toHaveAttribute("aria-label", /^Number Hill: Count and build with Bobbo/); // live since D-044
   await expect(page.getByTestId("path-card-sci")).toHaveAttribute("aria-label", /^Fizz Lab: Experiment like a scientist with Dabble/); // live since D-046
   await expect(page.getByTestId("path-card-cs")).toHaveAttribute("aria-label", /^Code Garden: Learn to code with Toggle/); // live since D-048
-  await expect(page.getByTestId("path-card-nature")).toHaveAttribute("aria-label", "Wild Shore: coming soon");
-  for (const id of ["money"]) await expect(page.getByTestId(`path-card-${id}`)).toHaveCount(0);
+  for (const [id, name] of [["nature", "Wild Shore"], ["money", "Market Square"], ["geo", "Postcard Port"]]) await expect(page.getByTestId(`path-card-${id}`)).toHaveAttribute("aria-label", `${name}: still being built`);
 });
 
 test("pick a path, hear it, sail there, play from it, come back to the island", async ({ page }, info) => {
   await start(page);
-  await page.goto("/paths?paths=all");
+  await page.goto("/map?paths=all");
   await expect(page.getByTestId("path-picker")).toBeVisible();
   await expect(page.getByTestId("view-islands")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByTestId("path-go")).toHaveCount(0); // nothing chosen yet
+  await expect(page.locator('.ocean-island[data-kind="fog"]')).toHaveCount(0); // the dev override: every journey is live
   await expect(page.getByTestId("path-card-pilot")).toHaveAttribute("aria-label", /Learn to fly with Ziggy/);
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${SHOTS}/${info.project.name}-01-ocean.png` });
 
-  await press(page, '[data-testid="path-card-math"]');
-  await expect(page.getByTestId("path-card-math")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByTestId("ocean-card")).toContainText("Count and build with Bobbo");
-  await expect(page.getByTestId("live-caption")).toHaveText("Count, add and share with Bobbo."); // title, then pitch: always captioned
-  await sail(page);
+  await sail(page, "path-card-math");
 
   await expect(page).toHaveURL(/\/path$/);
   const view = page.getByTestId("path-view");
   await expect(page.getByTestId("path-title")).toHaveText("Count and build with Bobbo");
   await expect(page.getByTestId("path-title")).toBeFocused(); // focus moves to the new screen
+  await expect(page.getByTestId("live-caption")).toHaveText("Here is your island! Tap the glowing stop to play.", { timeout: 15_000 }); // the island speaks on arrival (title, then this; captioned)
   await expect(view).toHaveAttribute("data-world", "bubble-bath"); // age band 3–5 → age 4: inside Bubble Bath (3–4) and the 4–6 worlds; nearest range centre (A2, D-047): Gloop's Bubble Bath
   await expect(view).toHaveAttribute("data-level", "0");
   await expect(page.locator('.journey-stop[aria-current="step"]')).toHaveAttribute("data-world", "bubble-bath");
@@ -114,8 +107,8 @@ test("pick a path, hear it, sail there, play from it, come back to the island", 
 
   // today's trail (Monster Island) prefers the chosen path: its world is the first learning stop
   await press(page, '[data-testid="view-islands"]');
-  await press(page, '[data-testid="ocean-home"]');
-  await sail(page);
+  await sail(page, "ocean-home");
+  await expect(page).toHaveURL(/\/today$/);
   await expect(page.getByTestId("trail")).toBeVisible();
   const plan = (await stored(page)).progress.daily.plan.stops as { w: string; k: string }[];
   expect(plan.find((s) => s.k !== "review" && s.k !== "pick")?.w).toBe("bubble-bath");
@@ -213,12 +206,11 @@ test("accepting the offer opens the ocean; switching path keeps each path's stop
   await playRound(page, 2);
   await expect(page.getByTestId("path-offer")).toBeVisible({ timeout: 25_000 });
   await press(page, '[data-testid="path-offer-yes"]');
-  await expect(page).toHaveURL(/\/paths$/);
+  await expect(page).toHaveURL(/\/map$/);
   await expect(page.getByTestId("path-picker")).toHaveAttribute("data-boat", "math"); // the boat waits at the current island
-  await expect(page.getByTestId("path-card-math")).toHaveAttribute("aria-label", /you are here/);
+  await expect(page.getByTestId("path-card-math")).toHaveAttribute("aria-label", /Your boat is here/);
 
-  await press(page, '[data-testid="path-card-english"]');
-  await sail(page);
+  await sail(page, "path-card-english");
   await expect(page.getByTestId("path-title")).toHaveText("Learn English with Sarah");
   await expect(page.getByTestId("path-view")).toHaveAttribute("data-world", "rhyme-lanterns");
   let st = await stored(page);
@@ -226,8 +218,7 @@ test("accepting the offer opens the ocean; switching path keeps each path's stop
   expect(st.paths.by.math.w).toBe("counting-adventure");
 
   await press(page, '[data-testid="view-islands"]');
-  await press(page, '[data-testid="path-card-math"]');
-  await sail(page);
+  await sail(page, "path-card-math");
   await expect(page.getByTestId("path-view")).toHaveAttribute("data-world", "counting-adventure");
   st = await stored(page);
   expect(st.paths.cur).toBe("math");
@@ -237,14 +228,11 @@ test("accepting the offer opens the ocean; switching path keeps each path's stop
 test("keyboard only: choose a path, sail, start it and open the game", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await start(page);
-  await page.goto("/paths?paths=all");
+  await page.goto("/map?paths=all");
   await expect(page.getByTestId("path-picker")).toBeVisible();
   await expect(page.locator("#ocean-title")).toBeFocused();
   await tabTo(page, "path-card-pilot");
-  await page.keyboard.press("Enter");
-  await expect(page.getByTestId("path-card-pilot")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByTestId("path-go")).toBeFocused(); // the card takes focus
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter"); // D-049: Enter sails (reduced motion: a short cross-fade)
   await expect(page).toHaveURL(/\/path$/);
   await expect(page.getByTestId("path-title")).toHaveText("Learn to fly with Ziggy");
   await tabTo(page, "path-play");
@@ -258,13 +246,16 @@ for (const vp of [{ width: 390, height: 844 }, { width: 915, height: 412 }, { wi
     test.skip(info.project.name !== "desktop", "viewport sweep runs once (desktop project)");
     await start(page, { progress: progress({ "glow-cave-hops": 1 }), paths: { v: 1, cur: "math", by: { math: { w: "glow-cave-hops", easy: 0, hard: 0 } }, run: null } });
     await page.setViewportSize(vp);
-    await page.goto("/paths?paths=all");
+    await page.goto("/map?paths=all");
     await expect(page.getByTestId("path-picker")).toBeVisible();
     await page.waitForTimeout(800);
     await page.screenshot({ path: `${SHOTS}/vp-${vp.width}x${vp.height}-ocean.png` });
     await noOverflow(page, '[data-testid="view-islands"], [data-testid="view-explore"], [data-testid="path-picker"], [data-testid="sound-toggle"], [data-testid="age-badge"]');
-    // every island is a big target
-    for (const h of await page.locator("button.ocean-island").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(64);
+    // every island is a big target and on screen (D-049: the ocean never scrolls)
+    for (const b of await page.locator("button.ocean-island").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
+      expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(64);
+      expect(b.bottom).toBeLessThanOrEqual(vp.height + 1);
+    }
 
     await page.goto("/path");
     await expect(page.getByTestId("path-view")).toBeVisible();

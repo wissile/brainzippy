@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { enterGame, seed, beginIfAsked } from "./helpers";
+import { enterGame, seed, beginIfAsked, toToday } from "./helpers";
 
 /** Public, prerendered content pages (src/site). Run: PW_PORT=4182 npx playwright test e2e/site.spec.ts --project=desktop --project=phone */
 
@@ -66,6 +66,7 @@ test.describe("public site", () => {
     await expect(page.getByTestId("site-play")).toHaveAttribute("href", "/map");
     await page.getByTestId("site-play").click();
     await expect(page.getByTestId("map")).toBeVisible();
+    await toToday(page); // /map is the ocean (D-049): sail home to Monster Island's trail
     // today's trail may visit a world twice (new + practice), so take the next glowing stop
     await page.locator('.trail-stop[data-state="next"] [data-testid^="stop-"]').first().click({ force: true });
     await enterGame(page);
