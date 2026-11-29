@@ -1,6 +1,6 @@
 # Snug's Feelings Garden (`feelings-garden`)
 
-Ages 4–7 · Social and emotional skills library (`sel`, "Calm Cove"), topic `sel.feel` · host **Snug**, helper **Rumble** · music `meadow`.
+Ages 4–7 · Social and emotional skills library (`sel`, "Calm Cove"), topic `sel.feel` · host **Snug**, helper **Rumble** · music `calm-cove` (journey theme, D-050).
 Spec: `docs/curriculum/social-emotional.md` §4. Code: `src/games/feelings-garden/`. Registry: `src/content/packs/library-sel/` (library now `live`).
 
 ## Objective

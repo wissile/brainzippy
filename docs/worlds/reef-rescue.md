@@ -24,7 +24,7 @@ coral → bleaching → restore; chain → change). The spec's `sci.life.needs` 
 ## Story ("Bring the Reef Back", spec §4.2)
 Lines are verbatim except `between6` (see Deviations). After a hot summer part of Ripple's reef has turned white. "The coral
 isn't gone. It's weak, and it needs help to recover." The outro shows a colourful reef full of fish, then the **Reef Guardian**
-shell sticker. Music: the existing `island` loop.
+shell sticker. Music: `wild-shore` (journey theme, D-050).
 
 ## Interaction: a living reef
 - **Layout.** A side-view reef scene with 10 coral patches along the bottom (2 healthy, 8 white or pale). A shelf holds the

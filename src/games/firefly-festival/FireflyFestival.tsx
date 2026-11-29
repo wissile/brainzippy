@@ -25,7 +25,7 @@ const skin: GameSkin = {
   Mascot: Host,
   Board: FestivalBoard,
   Tray: FestivalTray,
-  music: "cave",
+  music: "code-garden-a",
   story: ffStory,
   // Fenn explains each form the first time it appears in a round (explainKey), and diagnoses the first miss (hintFor)
   helper: { Character: Helper, name: "Fenn", explainLine: "ff.help.count", explainFor, explainKey, hintLine: "ff.retry", hintFor },

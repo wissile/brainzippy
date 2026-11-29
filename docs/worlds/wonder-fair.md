@@ -1,6 +1,6 @@
 # Dabble's Wonder Fair (`wonder-fair`)
 
-Ages 5–8 · Science library (`sci`, "Fizz Lab"), **second stop of the Science journey** (after Splash Lab 3–5, before Rocket Lab 8–12) · host **Dabble**, helper **Rumble** (does the pushes, explains each stall), cameo **Zuzu** (plays the drums) · music `parade` · analytics prefix `wf`.
+Ages 5–8 · Science library (`sci`, "Fizz Lab"), **second stop of the Science journey** (after Splash Lab 3–5, before Rocket Lab 8–12) · host **Dabble**, helper **Rumble** (does the pushes, explains each stall), cameo **Zuzu** (plays the drums) · music `fizz-lab-b` (journey theme, D-050) · analytics prefix `wf`.
 Code: `src/games/wonder-fair/`. Registry: `src/content/packs/wonder-fair/`. Plan: JOURNEYS_PLAN §1 "S2".
 
 ## Objective

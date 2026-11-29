@@ -17,7 +17,7 @@ const skin: GameSkin = {
   Mascot: Zephy,
   Board: SkyBoard,
   Tray: SkyTray,
-  music: "sky",
+  music: "sky-school-b",
   story: { intro: shIntro, outro: shOutro, between: shBetween },
   helper: { Character: Bobbo, name: "Bobbo", explainLine: "sh.help.pitch", explainFor, hintLine: "sh.help.pitch", hintFor },
   praiseFor,

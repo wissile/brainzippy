@@ -25,7 +25,7 @@ function makeSkin(firstVisit: boolean): GameSkin {
     Mascot: Sarah,
     Board: BoatBoard,
     Tray: BoatTray,
-    music: "meadow",
+    music: "word-woods-b",
     story: storyFor(firstVisit),
     helper: { Character: Zuzu, name: "Zuzu", explainLine: "pb.help.start", hintLine: "pb.hint.read.1", explainFor, hintFor },
     praise: ["pb.praise.sort"],

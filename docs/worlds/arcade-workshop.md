@@ -1,6 +1,6 @@
 # Toggle's Arcade Workshop (`arcade-workshop`)
 
-Ages 12–14 · Computer science library (`cs`, island Code Garden, journey host **Toggle**), the last stop of the Coding journey (toybox-robots → garden-path → firefly-festival → arcade-workshop → Teen Lab Python Workbench) · world host **Toggle** (mentor) · helper **Hoot** (runs the playtests, checks the sorter's mistakes, explains the method) · cameo **Fenn** (fair play: between-line 4 and the outro) · music `cave` (existing loop; no new loop added) · analytics prefix `aw`.
+Ages 12–14 · Computer science library (`cs`, island Code Garden, journey host **Toggle**), the last stop of the Coding journey (toybox-robots → garden-path → firefly-festival → arcade-workshop → Teen Lab Python Workbench) · world host **Toggle** (mentor) · helper **Hoot** (runs the playtests, checks the sorter's mistakes, explains the method) · cameo **Fenn** (fair play: between-line 4 and the outro) · music `code-garden-b` (journey theme, D-050) · analytics prefix `aw`.
 Code: `src/games/arcade-workshop/`. Registry: `src/content/packs/arcade-workshop/`. Spec: JOURNEYS_PLAN §2 C3 and `docs/curriculum/computer-science.md` (spec skills `cs.game.events`, `cs.game.nested`, `cs.ai.examples`).
 
 ## Story

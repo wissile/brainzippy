@@ -1,6 +1,6 @@
 # Toggle's Toybox Robots (`toybox-robots`)
 
-Ages 3–5 · Computer science library (`cs`, "Code Garden"), **first stop of the Coding journey** ("Learn to code with Toggle") · world host **Toggle**, helper **Puff** (counts every card and hop), cameo **Bobbo** (birthday boy) · music `meadow` · analytics prefix `tr`.
+Ages 3–5 · Computer science library (`cs`, "Code Garden"), **first stop of the Coding journey** ("Learn to code with Toggle") · world host **Toggle**, helper **Puff** (counts every card and hop), cameo **Bobbo** (birthday boy) · music `code-garden-a` (journey theme, D-050) · analytics prefix `tr`.
 Code: `src/games/toybox-robots/`. Registry: `src/content/packs/toybox-robots/`. Hands off to **Garden Path** (5–10): the same lime arrow cards, now on a 5×5 grid (`cs.seq.build` is shared, so progress carries over).
 
 ## Objective

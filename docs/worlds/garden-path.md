@@ -1,6 +1,6 @@
 # Toggle's Garden Path (`garden-path`)
 
-Ages 5–10 (playable from 5; levels 0–3 are rated 5–7, the loop levels 7–10) · computer science library (`cs`, "Code Garden"), topic `cs.seq` · host **Toggle** (the spec's "Loopi"), helper **Puff** · music `meadow`.
+Ages 5–10 (playable from 5; levels 0–3 are rated 5–7, the loop levels 7–10) · computer science library (`cs`, "Code Garden"), topic `cs.seq` · host **Toggle** (the spec's "Loopi"), helper **Puff** · music `code-garden-b` (journey theme, D-050).
 Spec: `docs/curriculum/computer-science.md` §4. Code: `src/games/garden-path/`. Registry: `src/content/packs/library-cs/` (library now `live`).
 
 ## Objective

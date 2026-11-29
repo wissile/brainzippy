@@ -17,7 +17,7 @@ const skin: GameSkin = {
   Mascot: BudgeMascot,
   Board: StandBoard,
   Tray: StandTray,
-  music: "island",
+  music: "market-square",
   story: { intro: lemonadeIntro, outro: lemonadeOutro, between: lemonadeBetween },
   helper: {
     Character: Puff,

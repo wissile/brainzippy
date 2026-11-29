@@ -1,6 +1,6 @@
 # Compass Rose Runways (`compass-runways`)
 
-Ages 10–12 · Pilot ground school library (`pilot`, island "Sky School", journey "Learn to fly with Ziggy") · topics `pilot.nav` and `pilot.wx` (new, registered by this world's pack) · host **Ziggy** (in the control tower), helper **Gloop** (who can stretch into any angle) · music `sky`.
+Ages 10–12 · Pilot ground school library (`pilot`, island "Sky School", journey "Learn to fly with Ziggy") · topics `pilot.nav` and `pilot.wx` (new, registered by this world's pack) · host **Ziggy** (in the control tower), helper **Gloop** (who can stretch into any angle) · music `sky-school-a` (journey theme, D-050).
 On the Pilot journey it sits between Zephy's Sky Hoops (6–9) and Ziggy's Flight Plan (12–14).
 Spec: `docs/curriculum/pilot.md` §3 world 5 (Compass Rose Runways) and world 3 (Windsock Weather Station) for the wind skill. Code: `src/games/compass-runways/`. Registry: `src/content/packs/compass-runways/`.
 

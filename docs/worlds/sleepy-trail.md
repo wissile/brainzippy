@@ -1,6 +1,6 @@
 # Rumble's Sleepy Trail (`sleepy-trail`)
 
-Ages 7–9 · subject `math` · topic `math.frac` · host Rumble, helper Gloop (Bobbo joins in compare levels) · music `meadow`.
+Ages 7–9 · subject `math` · topic `math.frac` · host Rumble, helper Gloop (Bobbo joins in compare levels) · music `number-hill-b` (journey theme, D-050).
 Spec: `docs/curriculum/maths.md` §4. Code: `src/games/sleepy-trail/`, pack `src/content/packs/math-sleepy-trail/`.
 
 ## What it teaches

@@ -27,7 +27,7 @@ const skin: GameSkin = {
   Mascot: Host,
   Board: FlightBoard,
   Tray: FlightTray,
-  music: "sky",
+  music: "sky-school-b",
   story: fpStory,
   helper: { Character: Helper, name: "Dabble", explainLine: "fp.help.find", hintLine: "fp.hint.card", explainFor, hintFor },
   praise: ["fp.praise.brief"],

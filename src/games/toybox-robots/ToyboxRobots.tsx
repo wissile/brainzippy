@@ -20,7 +20,7 @@ const skin: GameSkin = {
   Mascot: Toggle,
   Board: ToyBoard,
   Tray: ToyTray,
-  music: "meadow",
+  music: "code-garden-a",
   story: { intro: toyIntro, outro: toyOutro, between: toyBetween },
   // Puff explains each kind of item the first time it appears in a round (explainKey), and diagnoses a first miss
   helper: { Character: Puff, name: "Puff", explainLine: "tr.help.first", explainFor, explainKey: innerGameKey, hintLine: "tr.retry", hintFor },

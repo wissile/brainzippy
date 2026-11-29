@@ -1,6 +1,6 @@
 # Yonder's Postcard Trip (`postcard-trip`)
 
-Ages 5–9 · geography library (`geo`, "Postcard Port"), topics `geo.map` and `geo.world` · host **Yonder** (the spec's "Pico", renamed), helper **Zephy** (postcard pilot) · music `sky`.
+Ages 5–9 · geography library (`geo`, "Postcard Port"), topics `geo.map` and `geo.world` · host **Yonder** (the spec's "Pico", renamed), helper **Zephy** (postcard pilot) · music `postcard-port` (journey theme, D-050).
 Spec: `docs/curriculum/geography.md` §4. Code: `src/games/postcard-trip/`. Registry: `src/content/packs/library-geo/` (library now `live`).
 
 ## 1. Objective and skills

@@ -1,6 +1,6 @@
 # Fenn's Message Mystery (`message-mystery`)
 
-Ages 7–11 · digital safety library (`cyber`, "Safety Lookout"), topic `cyber.scam` · host **Fenn**, helper **Hoot** · music `meadow`.
+Ages 7–11 · digital safety library (`cyber`, "Safety Lookout"), topic `cyber.scam` · host **Fenn**, helper **Hoot** · music `safety-lookout` (journey theme, D-050).
 Spec: `docs/curriculum/cyber.md` §4. Code: `src/games/message-mystery/`. Registry: `src/content/packs/library-cyber/` (library now `live`).
 
 ## Objective

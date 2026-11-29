@@ -1,6 +1,6 @@
 # Dabble's Coaster Park (`coaster-park`)
 
-Ages 12–14 · Science library (`sci`, island Fizz Lab, journey host **Dabble**), the last stop of the Science journey (splash-lab → wonder-fair → rocket-lab → coaster-park) · world host **Dabble** (the park's chief scientist) · helper **Brix** (ride engineer; brings the data, explains the method) · cameo **Zephy** (test rider, between-line and outro) · music `parade` (existing loop; no new loop added) · analytics prefix `cp`.
+Ages 12–14 · Science library (`sci`, island Fizz Lab, journey host **Dabble**), the last stop of the Science journey (splash-lab → wonder-fair → rocket-lab → coaster-park) · world host **Dabble** (the park's chief scientist) · helper **Brix** (ride engineer; brings the data, explains the method) · cameo **Zephy** (test rider, between-line and outro) · music `fizz-lab-b` (journey theme, D-050) · analytics prefix `cp`.
 Code: `src/games/coaster-park/`. Registry: `src/content/packs/coaster-park/`. Spec: JOURNEYS_PLAN §1 S3 and `docs/curriculum/science.md` (spec skills `sci.energy.kinetic`, `sci.energy.potential`, `sci.chem.particles`, `sci.chem.change`).
 
 ## Story

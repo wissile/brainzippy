@@ -97,7 +97,7 @@ const skin: GameSkin = {
   Mascot: Ripple,
   Board: ReefBoard,
   Tray: ReefTray,
-  music: "island",
+  music: "wild-shore",
   story: { intro: reefIntro, outro: reefOutro, between: reefBetween },
   helper: { Character: Dabble, name: "Dabble", explainLine: "rr.help.eats", hintLine: "rr.help.eats", explainFor, hintFor },
   praise: ["rr.praise.eats"],

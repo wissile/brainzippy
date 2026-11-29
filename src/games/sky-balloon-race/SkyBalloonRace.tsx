@@ -17,7 +17,7 @@ const skin: GameSkin = {
   Mascot: BalloonRide,
   Board: SkyBoard,
   Tray: SkyTray,
-  music: "sky",
+  music: "number-hill-b",
   story: { intro: skyIntro, outro: skyOutro, between: skyBetween },
   helper: { Character: Puff, name: "Puff", explainLine: "sb.help.explain", hintLine: "sb.help.hint" },
   praise: ["sb.praise.1", "sb.praise.2", "sb.praise.3", "sb.praise.4"],

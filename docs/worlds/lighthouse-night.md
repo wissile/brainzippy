@@ -1,6 +1,6 @@
 # Lighthouse Night (`lighthouse-night`)
 
-Ages 12–14 · Maths library (`math`, island Number Hill, journey host **Bobbo**), the last stop of the Maths journey · world host **Hoot** (the Critter Crew owl, here the lighthouse keeper: an owl keeps watch at night) · helper **Ripple** (the nature host, a sea otter who swims the harbour and notices tiny things) · cameo **Bobbo** (his little boat is the last ship home) · music `cave` (the darkest existing loop; no new loop added).
+Ages 12–14 · Maths library (`math`, island Number Hill, journey host **Bobbo**), the last stop of the Maths journey · world host **Hoot** (the Critter Crew owl, here the lighthouse keeper: an owl keeps watch at night) · helper **Ripple** (the nature host, a sea otter who swims the harbour and notices tiny things) · cameo **Bobbo** (his little boat is the last ship home) · music `number-hill-a` (journey theme, D-050).
 Code: `src/games/lighthouse-night/`. Registry: `src/content/packs/lighthouse-night/`. Spec: `docs/curriculum/maths.md` §3 item 6 ("Lighthouse Angles", ages 9–13, angle measuring), widened here to the 12–14 end of the journey.
 
 ## Story

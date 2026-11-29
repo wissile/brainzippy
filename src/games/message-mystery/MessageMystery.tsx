@@ -16,7 +16,7 @@ const skin: GameSkin = {
   Mascot: MessageFenn,
   Board: MessageBoard,
   Tray: MessageTray,
-  music: "meadow",
+  music: "safety-lookout",
   story: { intro: mmIntro, outro: mmOutro, between: mmBetween },
   helper: {
     Character: Hoot,

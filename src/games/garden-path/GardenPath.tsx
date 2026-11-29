@@ -36,7 +36,7 @@ const skin: GameSkin = {
   Mascot: GardenToggle,
   Board: GardenBoard,
   Tray: GardenTray,
-  music: "meadow",
+  music: "code-garden-b",
   story: { intro: gardenIntro, outro: gardenOutro, between: gardenBetween },
   helper: {
     Character: Puff,

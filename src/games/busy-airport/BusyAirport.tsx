@@ -20,7 +20,7 @@ const skin: GameSkin = {
   Mascot: Ziggy,
   Board: AirportBoard,
   Tray: AirportTray,
-  music: "sky",
+  music: "sky-school-a",
   story: { intro: airportIntro, outro: airportOutro, between: airportBetween },
   helper: { Character: Hoot, name: "Hoot", explainLine: "ba.help.bags.colour", explainFor, hintLine: "ba.hint.count", hintFor },
   praise: ["ba.praise.bags.1"],

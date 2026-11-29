@@ -1,6 +1,6 @@
 # Puff's Pattern Parade (`pattern-parade`)
 
-Ages 4–6 · maths library (`math`), topic `math.pattern` · host **Puff**, helper **Gloop** · music `parade` (new original loop in `scripts/gen_music.py`).
+Ages 4–6 · maths library (`math`), topic `math.pattern` · host **Puff**, helper **Gloop** · music `number-hill-a` (journey theme, D-050).
 Spec: `docs/curriculum/maths.md` §3 item 3. Code: `src/games/pattern-parade/`. Registry: `src/content/packs/math-pattern-parade/`.
 
 ## Objective

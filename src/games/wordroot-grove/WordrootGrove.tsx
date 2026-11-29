@@ -25,7 +25,7 @@ function makeSkin(firstVisit: boolean): GameSkin {
     Mascot: Sarah,
     Board: GroveBoard,
     Tray: GroveTray,
-    music: "meadow",
+    music: "word-woods-a",
     story: storyFor(firstVisit),
     helper: { Character: Gloop, name: "Gloop", explainLine: "wg.help.prefix", hintLine: "wg.hint.test", explainFor, hintFor },
     praise: ["wg.praise.1"],

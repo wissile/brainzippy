@@ -28,7 +28,7 @@ const skin: GameSkin = {
   Mascot: Host,
   Board: ArcadeWorkshopBoard,
   Tray: ArcadeWorkshopTray,
-  music: "cave",
+  music: "code-garden-b",
   story: awStory,
   helper: { Character: Helper, name: "Hoot", explainLine: "aw.help.trace", hintLine: "aw.help.trace", explainFor, explainKey, hintFor },
   praise: ["aw.praise.trace"],

@@ -23,7 +23,7 @@ const skin: GameSkin = {
   Mascot: DabbleMascot,
   Board: FairBoard,
   Tray: FairTray,
-  music: "parade",
+  music: "fizz-lab-b",
   story: { intro: fairIntro, outro: fairOutro, between: fairBetween },
   // Rumble explains each form the first time it appears in a round (explainKey), not only on the round's first item
   helper: { Character: Rumble, name: "Rumble", explainLine: "wf.help.push", explainFor, explainKey: innerGameKey, hintLine: "wf.retry", hintFor },

@@ -20,7 +20,7 @@ const skin: GameSkin = {
   Mascot: Dabble,
   Board: LabBoard,
   Tray: LabTray,
-  music: "island",
+  music: "fizz-lab-a",
   story: { intro: labIntro, outro: labOutro, between: labBetween },
   // Gloop explains each kind of item the first time it appears in a round (explainKey), and diagnoses a first miss
   helper: { Character: Gloop, name: "Gloop", explainLine: "sl.help.guess", explainFor, explainKey: innerGameKey, hintLine: "sl.retry", hintFor },

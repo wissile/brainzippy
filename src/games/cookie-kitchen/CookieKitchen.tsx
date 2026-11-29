@@ -16,7 +16,7 @@ const skin: GameSkin = {
   Mascot: ChefRumble,
   Board: CookieBoard,
   Tray: ShareTray,
-  music: "kitchen",
+  music: "number-hill-a",
   story: { intro: kitchenIntro, outro: kitchenOutro, between: kitchenBetween },
   helper: { Character: Hoot, name: "Hoot", explainLine: "ck.help.explain", hintLine: "ck.help.hint" },
   praise: ["ck.praise.1", "ck.praise.2", "ck.praise.3", "ck.praise.4"],

@@ -16,7 +16,7 @@ const skin: GameSkin = {
   Mascot: ParadePuff,
   Board: ParadeBoard,
   Tray: ParadeTray,
-  music: "parade",
+  music: "number-hill-a",
   story: { intro: paradeIntro, outro: paradeOutro, between: paradeBetween },
   helper: { Character: Gloop, name: "Gloop", explainLine: "pp.help.explain", hintLine: "pp.help.hint" },
   praise: ["pp.praise.1", "pp.praise.2", "pp.praise.3", "pp.praise.4"],

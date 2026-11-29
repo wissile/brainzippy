@@ -21,7 +21,7 @@ const skin: GameSkin = {
   Mascot: BrixMascot,
   Board: BridgeBoard,
   Tray: BridgeTray,
-  music: "meadow",
+  music: "build-yard",
   story: { intro: bridgeIntro, outro: bridgeOutro, between: bridgeBetween },
   helper: {
     Character: Budge,
