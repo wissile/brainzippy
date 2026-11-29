@@ -535,7 +535,7 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
   const { Mascot, Background, ObjectArt, Basket, Sticker } = skin;
   const profile = loadState().profile;
   const backTo = hooks.backTo?.(game.id) ?? (profile.step === "done" ? "/map" : `/play/${loadState().ageBand ?? "ages-3-5"}`);
-  const backLabel = backTo === "/path" ? "Back to my path" : "Back to the map";
+  const backLabel = backTo === "/path" ? "Back to my path" : backTo === "/today" ? "Back to Monster Island" : "Back to the map";
   const ex = st?.exercise;
   const doneCount = prog.results.length;
   const bubble = helper ? "" : caption; // while a helper talks, only the helper's bubble shows

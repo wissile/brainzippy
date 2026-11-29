@@ -45,11 +45,11 @@ const TITLES: Record<string, string> = {
   "/": "BrainZippy — Learning games for kids",
   "/grown-ups": "For grown-ups — BrainZippy",
   "/hello": "Welcome — BrainZippy",
-  "/map": "Monster Island — BrainZippy",
+  "/map": "Islands — BrainZippy",
+  "/today": "Monster Island — BrainZippy",
   "/parents": "Parents — BrainZippy",
   "/explore": "Explore — BrainZippy",
   "/path": "My path — BrainZippy",
-  "/paths": "Choose your adventure — BrainZippy",
   "/plan": "Keep playing — BrainZippy",
 };
 
@@ -68,7 +68,10 @@ function Router() {
   if (path === "/play" || /^\/play\/ages-[0-9-]+$/.test(path)) return <ExploreRedirect />;
   if (path === "/grown-ups") return <GrownUpsScreen />;
   if (path === "/hello") return <Onboarding />;
+  // D-049: /map is the zoomed-out ocean (home for returning children); Monster Island's trail is /today
   if (path === "/map") return <MapScreen />;
+  if (path === "/today") return <MapScreen view="today" />;
+  if (path === "/paths") return <Redirect to="/map" />;
   if (path === "/parents" || path.startsWith("/parents/"))
     return (
       <Suspense fallback={<Loading />}>
@@ -90,7 +93,6 @@ function Router() {
     );
   if (path === "/explore") return <MapScreen view="explore" />;
   if (path === "/path") return <MapScreen view="path" />;
-  if (path === "/paths") return <MapScreen view="paths" />;
   if (path === "/insights")
     return (
       <Suspense fallback={<Loading />}>
@@ -125,12 +127,16 @@ function Router() {
 }
 
 function ExploreRedirect() {
+  return <Redirect to="/explore" />;
+}
+
+function Redirect({ to }: { to: string }) {
   const { navigate } = useApp();
-  useEffect(() => navigate("/explore", { replace: true }), [navigate]);
+  useEffect(() => navigate(to, { replace: true }), [navigate, to]);
   return <Loading />;
 }
 
-/** In-app "/" and unknown paths: returning players go to Monster Island, new players to the first-run story. */
+/** In-app "/" and unknown paths: returning players go to the ocean (/map, D-049), new players to the first-run story. */
 function RootRedirect() {
   const { navigate } = useApp();
   useEffect(() => navigate(loadState().profile.step === "done" ? "/map" : "/hello", { replace: true }), [navigate]);
