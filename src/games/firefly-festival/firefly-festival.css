@@ -403,6 +403,10 @@
   .ff-rule-card { padding: 4px 8px; font-size: 0.86rem; }
   .ff-rule-card::before { display: none; }
   .ff-gate-pic { display: none; }
+  .ff-scene { gap: 3px; }
+  .ff-tests { gap: 2px; }
+  .ff-test { padding: 1px 3px; }
+  .ff-caught { padding: 2px 8px; font-size: 0.86rem; }
   .ff-scripts { font-size: 0.84rem; padding: 4px 8px; }
 }
 
