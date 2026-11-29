@@ -10,7 +10,7 @@ import islandsJson from "./islands.json";
 export type Pt = { x: number; y: number };
 export interface Box { x: number; y: number; w: number; h: number }
 
-/** Island art id per library (path id). Libraries without their own island yet use "generic". */
+/** Island art id per library (path id): every journey has its own silhouette and landmark (D-049). Unknown ids use "generic". */
 const ART_OF: Record<string, string> = {
   english: "word-woods",
   math: "number-hill",
@@ -18,6 +18,11 @@ const ART_OF: Record<string, string> = {
   sci: "fizz-lab",
   cs: "code-garden",
   nature: "wild-shore",
+  geo: "postcard-port",
+  money: "market-square",
+  sel: "calm-cove",
+  engr: "build-yard",
+  cyber: "safety-lookout",
 };
 export const ISLAND_ASPECT = 480 / 300;
 export const HOME_ASPECT = 240 / 160;
@@ -62,6 +67,40 @@ export interface IslandStop {
   last: boolean;
 }
 
+// a world's stops run from level 0 to its hand-off level (where the path moves on), the last world's to its top level
+const lastLevelOf = (path: Pick<LearningPath, "worlds">, i: number): number => {
+  const w = path.worlds[i]!;
+  return i === path.worlds.length - 1 ? w.maxLevel : Math.max(0, Math.min(w.maxLevel, w.handoff ?? w.maxLevel));
+};
+
+/** Every stop of a path in trail order (one per level of each world, up to its hand-off level). */
+export function pathStops(path: Pick<LearningPath, "worlds">): { world: LearningPath["worlds"][number]; level: number }[] {
+  const all: { world: LearningPath["worlds"][number]; level: number }[] = [];
+  path.worlds.forEach((world, i) => {
+    for (let level = 0; level <= lastLevelOf(path, i); level++) all.push({ world, level });
+  });
+  return all;
+}
+
+function stopIndex(path: Pick<LearningPath, "worlds">, all: ReturnType<typeof pathStops>, current: { index: number; level: number }): number {
+  const curWorld = path.worlds[current.index];
+  const at = curWorld ? all.findIndex((s) => s.world === curWorld && s.level === Math.max(0, Math.min(current.level, lastLevelOf(path, current.index)))) : -1;
+  return at < 0 ? 0 : at;
+}
+
+/**
+ * Where the child is on a whole journey, for the zoomed-out ocean (D-049): stop `at` (1-based) of `total`. Null when
+ * the child has never started this journey (`world` = the path's stored world id, undefined if none).
+ */
+export function journeyProgress(path: Pick<LearningPath, "worlds">, world: string | undefined, levels: Readonly<Record<string, number>>): { at: number; total: number } | null {
+  if (!world) return null;
+  const index = path.worlds.findIndex((w) => w.id === world);
+  if (index < 0) return null;
+  const all = pathStops(path);
+  if (!all.length) return null;
+  return { at: stopIndex(path, all, { index, level: levels[world] ?? 0 }) + 1, total: all.length };
+}
+
 /**
  * The window of stops shown on the island: each stop is one level of one of the path's worlds, in trail order.
  * Starts `behind` stops (at most 2) before the current one, so the child sees what they did (callers pass only as
@@ -70,19 +109,9 @@ export interface IslandStop {
  * including the current one) and the rest as later.
  */
 export function stopWindow(path: Pick<LearningPath, "worlds">, current: { index: number; level: number }, n: number, todayLeft: number, behind = 2): IslandStop[] {
-  // a world's stops run from level 0 to its hand-off level (where the path moves on), the last world's to its top level
-  const lastLevel = (i: number) => {
-    const w = path.worlds[i]!;
-    return i === path.worlds.length - 1 ? w.maxLevel : Math.max(0, Math.min(w.maxLevel, w.handoff ?? w.maxLevel));
-  };
-  const all: { world: LearningPath["worlds"][number]; level: number }[] = [];
-  path.worlds.forEach((world, i) => {
-    for (let level = 0; level <= lastLevel(i); level++) all.push({ world, level });
-  });
+  const all = pathStops(path);
   if (!all.length) return [];
-  const curWorld = path.worlds[current.index];
-  let at = curWorld ? all.findIndex((s) => s.world === curWorld && s.level === Math.max(0, Math.min(current.level, lastLevel(current.index)))) : -1;
-  if (at < 0) at = 0;
+  const at = stopIndex(path, all, current);
   const size = Math.min(n, all.length);
   const start = Math.max(0, Math.min(at - Math.max(0, Math.min(2, behind)), all.length - size));
   return all.slice(start, start + size).map((s, k) => {
@@ -92,49 +121,165 @@ export function stopWindow(path: Pick<LearningPath, "worlds">, current: { index:
   });
 }
 
-// ------------------------------------------------------------------------------------------- ocean layout
+// ------------------------------------------------------------------------------------------- ocean layout (D-049)
 
 /**
- * Ocean stage in virtual units (the screen scales it to its width and scrolls if it is taller): landscape 1600 wide,
- * portrait 900 wide, at least 900 / 1600 tall and taller when there are many islands. Returns a box per island (in
- * order) and the home islet. Islands keep the art's 1.6 aspect; up to two islands are drawn big.
+ * The zoomed-out ocean: every island at once, scaled to fit the box (w × h px) with no scrolling. Islands sit in the
+ * grid of columns × rows that gives the biggest islands, home in the most central cell, the next ids (callers pass
+ * live islands before fogged ones) in the cells nearest it; a small deterministic nudge per island inside its cell
+ * makes an archipelago instead of a table. Each slot: `art` (the island picture, 1.6 aspect), `plaque` (the name
+ * plaque under it, overlapping the art's bottom edge) and `box` (the button: art + the plaque's band).
  */
-export function oceanLayout(count: number, portrait: boolean): { stage: { w: number; h: number }; islands: Box[]; home: Box } {
-  const isl = (cx: number, cy: number, w: number): Box => ({ x: cx - w / 2, y: cy - w / ISLAND_ASPECT / 2, w, h: w / ISLAND_ASPECT });
-  const homeAt = (cx: number, cy: number, w: number): Box => ({ x: cx - w / 2, y: cy - w / HOME_ASPECT / 2, w, h: w / HOME_ASPECT });
-  const n = Math.max(0, count);
-  if (portrait) {
-    if (n <= 2) return { stage: { w: 900, h: 1600 }, islands: [isl(450, 330, 680), isl(450, 1250, 680)].slice(0, n), home: homeAt(450, 790, 300) };
-    const rowY = (r: number) => (r === 0 ? 300 : 980 + (r - 1) * 340);
-    const islands = Array.from({ length: n }, (_, i) => isl(i % 2 ? 665 : 235, rowY(Math.floor(i / 2)) + (i % 2 ? 50 : 0), 380));
-    const h = Math.max(1600, rowY(Math.ceil(n / 2) - 1) + 300);
-    return { stage: { w: 900, h }, islands, home: homeAt(450, 640, 300) };
+export interface OceanSlot { id: string; art: Box; plaque: Box; box: Box; row: number; col: number }
+export interface OceanLayout { w: number; h: number; cols: number; rows: number; slots: OceanSlot[]; island: number; plaqueH: number }
+
+export const OCEAN = {
+  /** Biggest island picture (px wide) on very large screens. */
+  maxIsland: 360,
+  /** The plaque overlaps the art's bottom edge by this share of its height. */
+  plaqueOver: 0.45,
+  /** Home is drawn a little smaller than the journeys in its cell. */
+  homeScale: 0.86,
+} as const;
+
+export const plaqueHeight = (art: number): number => Math.round(Math.max(30, Math.min(46, art * 0.21)));
+const plaqueWidth = (art: number, cell: number, gap: number): number => Math.min(cell - gap, Math.max(art * 1.2, Math.min(cell - gap, 150)));
+
+/** A stable pseudo-random number in [-1, 1] per string (FNV-1a), for the archipelago nudge. */
+function jitter(id: string, salt: number): number {
+  let h = 2166136261 ^ salt;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return ((h >>> 0) % 2001) / 1000 - 1;
+}
+
+export function oceanLayout(ids: readonly string[], w: number, h: number, home = "home"): OceanLayout {
+  const n = ids.length;
+  const empty: OceanLayout = { w, h, cols: 1, rows: 1, slots: [], island: 0, plaqueH: 0 };
+  if (!n || w <= 0 || h <= 0) return empty;
+  let best: { cols: number; rows: number; aw: number; cw: number; ch: number; gap: number } | null = null;
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols);
+    if (rows * cols - n >= cols) continue; // never a whole empty row
+    const cw = w / cols, ch = h / rows;
+    const gap = Math.max(6, Math.min(18, Math.min(cw, ch) * 0.06));
+    let aw = Math.min(cw - gap, OCEAN.maxIsland);
+    for (let k = 0; k < 3; k++) aw = Math.min(cw - gap, (ch - gap - plaqueHeight(aw) * (1 - OCEAN.plaqueOver)) * ISLAND_ASPECT, OCEAN.maxIsland);
+    // prefer the bigger island; on a tie (both capped) prefer the more balanced grid
+    if (!best || aw > best.aw + 0.5 || (Math.abs(aw - best.aw) <= 0.5 && Math.abs(cw / ch - ISLAND_ASPECT) < Math.abs(best.cw / best.ch - ISLAND_ASPECT))) best = { cols, rows, aw, cw, ch, gap };
   }
-  if (n <= 2) return { stage: { w: 1600, h: 900 }, islands: [isl(420, 400, 620), isl(1190, 420, 620)].slice(0, n), home: homeAt(800, 735, 270) };
-  if (n <= 4) {
-    const slots: Pt[] = [{ x: 340, y: 270 }, { x: 1260, y: 270 }, { x: 340, y: 650 }, { x: 1260, y: 650 }];
-    return { stage: { w: 1600, h: 900 }, islands: slots.slice(0, n).map((s) => isl(s.x, s.y, 520)), home: homeAt(800, 480, 280) };
+  const { cols, rows, cw, ch, gap } = best!;
+  const aw = Math.max(0, best!.aw);
+  const ph = plaqueHeight(aw);
+  const pw = plaqueWidth(aw, cw, gap);
+  // cells, most central first (rows a little cheaper than columns: wide screens keep home in the middle row)
+  const cells: { r: number; c: number; x: number; y: number }[] = [];
+  for (let r = 0; r < rows; r++) {
+    const inRow = r === rows - 1 ? n - cols * (rows - 1) : cols;
+    const off = ((cols - inRow) * cw) / 2; // a short last row is centred
+    for (let c = 0; c < inRow; c++) cells.push({ r, c, x: off + cw * (c + 0.5), y: ch * (r + 0.5) });
   }
-  const rowY = (r: number) => (r === 0 ? 250 : 710 + (r - 1) * 430);
-  const islands = Array.from({ length: n }, (_, i) => {
-    const col = i % 3, row = Math.floor(i / 3);
-    return isl([270, 800, 1330][col]!, rowY(row) + (col === 1 ? (row === 0 ? -20 : 20) : 0), 440);
+  const order = cells.map((c, i) => ({ c, i, d: Math.hypot((c.x - w / 2) / w, ((c.y - h / 2) / h) * 1.15) })).sort((a, b) => a.d - b.d || a.i - b.i);
+  const homeIndex = ids.indexOf(home);
+  const queue = homeIndex >= 0 ? [ids[homeIndex]!, ...ids.filter((_, i) => i !== homeIndex)] : [...ids];
+  const slots: OceanSlot[] = queue.map((id, k) => {
+    const cell = order[k]!.c;
+    const s = id === home ? OCEAN.homeScale : 1;
+    const artW = aw * s, artH = artW / ISLAND_ASPECT;
+    const boxH = artH + ph * (1 - OCEAN.plaqueOver);
+    const slackX = Math.max(0, (cw - gap - Math.max(artW, pw)) / 2);
+    const slackY = Math.max(0, (ch - gap - boxH) / 2);
+    const cx = cell.x + (id === home ? 0 : slackX * 0.8 * jitter(id, 1));
+    const top = cell.y - boxH / 2 + (id === home ? 0 : slackY * 0.8 * jitter(id, 2));
+    const art: Box = { x: cx - artW / 2, y: top, w: artW, h: artH };
+    const plaque: Box = { x: cx - pw / 2, y: top + artH - ph * OCEAN.plaqueOver, w: pw, h: ph };
+    return { id, art, plaque, box: { x: art.x, y: art.y, w: artW, h: boxH }, row: cell.r, col: cell.c };
   });
-  const h = Math.max(900, rowY(Math.ceil(n / 3) - 1) + 230);
-  return { stage: { w: 1600, h }, islands, home: homeAt(800, 478, 230) };
+  // reading order (Tab, screen readers): row by row, left to right
+  slots.sort((a, b) => a.row - b.row || a.art.x - b.art.x);
+  return { w, h, cols, rows, slots, island: aw, plaqueH: ph };
 }
 
-/** Where a boat parks: an island's lower-left shallows, or the home islet's dock. Stage units. */
-export function dockOf(box: Box, home = false): Pt {
-  // home: just off the end of the jetty; islands: the water off the left shore (clear of the name plaque below)
-  return home ? { x: box.x + box.w * 1.1, y: box.y + box.h * 0.42 } : { x: box.x + box.w * 0.02, y: box.y + box.h * 0.62 };
+/** Where a boat parks at an island: in the water off its left shore, a little below the middle. Stage px. */
+export function dockOf(art: Box): Pt {
+  return { x: art.x + art.w * 0.06, y: art.y + art.h * 0.58 };
 }
 
-/** A gentle curve between two docks (SVG path, stage units) for the boat to follow. */
-export function sailPath(a: Pt, b: Pt): string {
+/** The boat's width on the zoomed-out ocean for an island picture `art` px wide. */
+export const boatWidth = (art: number): number => Math.round(Math.max(40, Math.min(120, art * 0.42)));
+
+/** Control point of the gentle curve between two docks (bends to the left of the direction of travel). */
+function bend(a: Pt, b: Pt): Pt {
   const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
-  const bend = Math.min(120, len * 0.25);
-  const c = { x: mx - (dy / len) * bend, y: my + (dx / len) * bend };
+  const k = Math.min(120, len * 0.25);
+  return { x: mx - (dy / len) * k, y: my + (dx / len) * k };
+}
+
+/** A gentle curve between two docks (SVG path) for the boat to follow. */
+export function sailPath(a: Pt, b: Pt): string {
+  const c = bend(a, b);
   const f = (v: number) => Math.round(v);
   return `M${f(a.x)} ${f(a.y)} Q${f(c.x)} ${f(c.y)} ${f(b.x)} ${f(b.y)}`;
+}
+
+/** n + 1 points along that curve at equal time steps, eased in and out (keyframes for a transform-only animation). */
+export function sailPoints(a: Pt, b: Pt, n = 24): Pt[] {
+  const c = bend(a, b);
+  const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const t = ease(i / n), u = 1 - t;
+    return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y };
+  });
+}
+
+/** Trip length: a first visit gets the longer ride; never more than 2.8 s (the landing adds ~0.3 s). */
+export function sailMs(distance: number, first: boolean): number {
+  return Math.round(first ? Math.max(1800, Math.min(2800, 1400 + distance * 1.4)) : Math.max(1300, Math.min(2000, 1000 + distance)));
+}
+
+/** The camera at the end of the zoom: `translate(x, y) scale(k)` (origin top-left) that centres the island art. */
+export function cameraOn(art: Box, w: number, h: number, maxScale = 4): { x: number; y: number; k: number } {
+  const k = Math.max(1, Math.min(maxScale, (w * 0.92) / art.w, (h * 0.92) / art.h));
+  return { x: w / 2 - (art.x + art.w / 2) * k, y: h / 2 - (art.y + art.h / 2) * k, k };
+}
+
+/** Arrow-key move on the ocean: the nearest island whose centre lies in that direction (within ±60°), else null. */
+export function nearestInDirection(slots: readonly Pick<OceanSlot, "id" | "art">[], from: string, dir: "left" | "right" | "up" | "down"): string | null {
+  const c = (b: Box) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+  const me = slots.find((s) => s.id === from);
+  if (!me) return null;
+  const o = c(me.art);
+  const [ux, uy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[dir] as [number, number];
+  let best: { id: string; score: number } | null = null;
+  for (const s of slots) {
+    if (s.id === from) continue;
+    const p = c(s.art), dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy) || 1;
+    const along = (dx * ux + dy * uy) / d; // cosine to the arrow's direction
+    if (along < 0.5) continue;
+    const score = d * (2 - along); // nearer and straighter wins
+    if (!best || score < best.score) best = { id: s.id, score };
+  }
+  return best?.id ?? null;
+}
+
+/**
+ * Camera keyframes for a trip (one per boat point, same timing): starts at the whole ocean (identity), follows the
+ * boat while zooming in, and ends exactly on `cameraOn(art)`, so the boat stays in view and lands at the island.
+ */
+export function cameraPath(boat: readonly Pt[], art: Box, w: number, h: number, margin = 40): { x: number; y: number; k: number }[] {
+  const end = cameraOn(art, w, h);
+  const goal = { x: art.x + art.w / 2, y: art.y + art.h / 2 };
+  const n = Math.max(1, boat.length - 1);
+  const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  return boat.map((p, i) => {
+    const t = i / n;
+    if (i === n) return end;
+    const k = 1 + (end.k - 1) * ease(t);
+    const e = ease(t);
+    // look between the boat and the island, but never so far from the boat that it leaves the view
+    const rx = Math.max(0, w / 2 - margin) / k, ry = Math.max(0, h / 2 - margin) / k;
+    const f = { x: Math.max(p.x - rx, Math.min(p.x + rx, p.x + (goal.x - p.x) * e)), y: Math.max(p.y - ry, Math.min(p.y + ry, p.y + (goal.y - p.y) * e)) };
+    const wgt = smooth(Math.min(1, t / 0.35)); // ease in from the still ocean
+    return { x: (w / 2 - f.x * k) * wgt, y: (h / 2 - f.y * k) * wgt, k: 1 + (k - 1) * wgt };
+  });
 }

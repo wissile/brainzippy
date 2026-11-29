@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { artIdOf, dockOf, oceanLayout, sailPath, spotsOf, stopWindow, stopsForAge, trailPoints, type Box } from "../../src/paths/islands/data";
+import { artIdOf, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, sailMs, sailPath, sailPoints, spotsOf, stopWindow, stopsForAge, trailPoints, type Box } from "../../src/paths/islands/data";
 import islands from "../../src/paths/islands/islands.json";
 
 // maxLevel = the highest 0-based level; handoff = the level where the path moves on to the next world
@@ -24,7 +24,7 @@ describe("island data (D-041)", () => {
   it("libraries map to their island, unknown ones to the generic island", () => {
     expect(artIdOf("english")).toBe("word-woods");
     expect(artIdOf("pilot")).toBe("sky-school");
-    expect(artIdOf("geo")).toBe("generic");
+    expect(artIdOf("geo")).toBe("postcard-port");
     expect(spotsOf("nope")).toEqual(spotsOf("generic"));
   });
 
@@ -73,27 +73,168 @@ describe("island data (D-041)", () => {
     expect(stopWindow(path, { index: 0, level: 0 }, 5, 0).filter((s) => s.state !== "later").length).toBe(1);
   });
 
-  it("ocean layout: islands and the home islet never overlap and stay on the stage, for 1–12 islands", () => {
-    for (const portrait of [false, true]) {
-      for (let n = 1; n <= 12; n++) {
-        const { stage, islands: boxes, home } = oceanLayout(n, portrait);
-        expect(boxes).toHaveLength(n);
-        const all = [...boxes, home];
-        all.forEach((b, i) => {
-          expect(b.x, `${portrait} ${n} #${i}`).toBeGreaterThanOrEqual(0);
-          expect(b.y).toBeGreaterThanOrEqual(60); // room for the island name plaques above the bottom edge
-          expect(b.x + b.w).toBeLessThanOrEqual(stage.w);
-          expect(b.y + b.h + 60).toBeLessThanOrEqual(stage.h);
-          all.slice(i + 1).forEach((c, j) => expect(overlap(b, c, 20), `${portrait ? "portrait" : "landscape"} n=${n}: ${i} vs ${i + j + 1}`).toBe(false));
+  it("journey progress: where the child is on the whole journey; null before they start", () => {
+    // stops: a0 a1 a2 | b0 b1 b2 b3 | c0 c1 (9)
+    expect(journeyProgress(path, undefined, {})).toBeNull();
+    expect(journeyProgress(path, "nope", {})).toBeNull();
+    expect(journeyProgress(path, "a", {})).toEqual({ at: 1, total: 9 });
+    expect(journeyProgress(path, "b", { b: 1 })).toEqual({ at: 5, total: 9 });
+    expect(journeyProgress(path, "a", { a: 4 })).toEqual({ at: 3, total: 9 }); // beyond the hand-off level = the world's last stop
+    expect(journeyProgress(path, "c", { c: 9 })).toEqual({ at: 9, total: 9 });
+  });
+});
+
+// ------------------------------------------------------------------------------------------- the zoomed-out ocean (D-049)
+
+const LIBS = ["english", "pilot", "math", "sci", "cs", "nature", "geo", "money", "sel", "engr", "cyber"];
+const IDS = ["home", ...LIBS];
+/** The ocean's box at a viewport: below the top bar and tabs, above the caption band (src/paths/islands/islands.css, src/daily/daily.css). */
+const area = (vw: number, vh: number) => (vh <= 520 ? { w: vw, h: vh - 86 - 68 } : { w: vw, h: vh - 146 - 92 });
+const VIEWPORTS: [number, number][] = [[390, 844], [412, 839], [915, 412], [863, 360], [1024, 1366], [1280, 800]];
+const union = (s: { box: Box; plaque: Box }): Box => {
+  const x = Math.min(s.box.x, s.plaque.x), y = Math.min(s.box.y, s.plaque.y);
+  return { x, y, w: Math.max(s.box.x + s.box.w, s.plaque.x + s.plaque.w) - x, h: Math.max(s.box.y + s.box.h, s.plaque.y + s.plaque.h) - y };
+};
+
+function checkFit(vw: number, vh: number) {
+  const { w, h } = area(vw, vh);
+  const L = oceanLayout(IDS, w, h);
+  const tag = `${vw}x${vh}`;
+  expect(L.slots.map((s) => s.id).sort(), tag).toEqual([...IDS].sort());
+  const all = L.slots.map(union);
+  all.forEach((b, i) => {
+    // everything inside the box: nothing to scroll to
+    expect(b.x, tag).toBeGreaterThanOrEqual(-0.5);
+    expect(b.y, tag).toBeGreaterThanOrEqual(-0.5);
+    expect(b.x + b.w, tag).toBeLessThanOrEqual(w + 0.5);
+    expect(b.y + b.h, tag).toBeLessThanOrEqual(h + 0.5);
+    all.slice(i + 1).forEach((c, j) => expect(overlap(b, c, 2), `${tag}: ${L.slots[i]!.id} vs ${L.slots[i + j + 1]!.id}`).toBe(false));
+  });
+  return L;
+}
+
+describe("zoomed-out ocean layout (D-049)", () => {
+  it("every journey has its own island art", () => {
+    const arts = LIBS.map(artIdOf);
+    expect(new Set(arts).size).toBe(LIBS.length);
+    for (const a of arts) expect(islands, a).toHaveProperty(a);
+    expect(artIdOf("someday")).toBe("generic");
+  });
+
+  it("all 12 islands fit at the review viewports: no scroll, no overlap, islands ≥ 64 px, plaques ≥ 118 px", () => {
+    for (const [vw, vh] of VIEWPORTS) {
+      const L = checkFit(vw, vh);
+      for (const s of L.slots) {
+        expect(Math.min(s.box.w, s.box.h), `${vw}x${vh} ${s.id}`).toBeGreaterThanOrEqual(64);
+        expect(s.plaque.w, `${vw}x${vh} ${s.id}`).toBeGreaterThanOrEqual(118);
+        expect(s.plaque.h).toBeGreaterThanOrEqual(30);
+      }
+    }
+  });
+
+  it("and at every size between them (phones to desktops, both orientations)", () => {
+    for (let vw = 360; vw <= 1920; vw += 37) {
+      for (let vh = 360; vh <= 1400; vh += 41) {
+        if (vw / vh > 2.6 || vh / vw > 2.4) continue; // not a real screen
+        const L = checkFit(vw, vh);
+        for (const s of L.slots) expect(Math.min(s.box.w, s.box.h), `${vw}x${vh} ${s.id}`).toBeGreaterThanOrEqual(56);
+      }
+    }
+  });
+
+  it("home sits in the most central cell; reading order is row by row", () => {
+    for (const [vw, vh] of VIEWPORTS) {
+      const { w, h } = area(vw, vh);
+      const L = oceanLayout(IDS, w, h);
+      const mid = (s: (typeof L.slots)[number]) => Math.hypot((s.art.x + s.art.w / 2 - w / 2) / w, (s.art.y + s.art.h / 2 - h / 2) / h);
+      const home = L.slots.find((s) => s.id === "home")!;
+      for (const s of L.slots) expect(mid(home), `${vw}x${vh} ${s.id}`).toBeLessThanOrEqual(mid(s) + 0.12);
+      for (let i = 1; i < L.slots.length; i++) {
+        const a = L.slots[i - 1]!, b = L.slots[i]!;
+        expect(a.row < b.row || (a.row === b.row && a.art.x < b.art.x)).toBe(true);
+      }
+    }
+  });
+
+  it("is deterministic and handles an empty box", () => {
+    expect(oceanLayout(IDS, 900, 500)).toEqual(oceanLayout(IDS, 900, 500));
+    expect(oceanLayout(IDS, 0, 0).slots).toEqual([]);
+    expect(oceanLayout([], 900, 500).slots).toEqual([]);
+  });
+
+  it("arrow keys move to the nearest island in that direction", () => {
+    const L = oceanLayout(IDS, 1280, 562);
+    for (const s of L.slots) {
+      for (const dir of ["left", "right", "up", "down"] as const) {
+        const next = nearestInDirection(L.slots, s.id, dir);
+        if (!next) continue;
+        const a = L.slots.find((x) => x.id === s.id)!.art, b = L.slots.find((x) => x.id === next)!.art;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        if (dir === "left") expect(dx).toBeLessThan(0);
+        if (dir === "right") expect(dx).toBeGreaterThan(0);
+        if (dir === "up") expect(dy).toBeLessThan(0);
+        if (dir === "down") expect(dy).toBeGreaterThan(0);
+      }
+    }
+    // from the top-left island, right and down exist, left and up do not
+    const first = L.slots[0]!.id;
+    expect(nearestInDirection(L.slots, first, "left")).toBeNull();
+    expect(nearestInDirection(L.slots, first, "up")).toBeNull();
+    expect(nearestInDirection(L.slots, first, "right")).not.toBeNull();
+    expect(nearestInDirection(L.slots, "nope", "right")).toBeNull();
+  });
+
+  it("the sail: eased points from dock to dock, a short trip (≤ 2.8 s), and a camera that centres the island", () => {
+    const a = { x: 10, y: 20 }, b = { x: 400, y: 300 };
+    const pts = sailPoints(a, b, 24);
+    expect(pts).toHaveLength(25);
+    expect(pts[0]).toEqual(a);
+    expect(pts[24]!.x).toBeCloseTo(b.x, 6);
+    expect(pts[24]!.y).toBeCloseTo(b.y, 6);
+    const step = (i: number) => Math.hypot(pts[i + 1]!.x - pts[i]!.x, pts[i + 1]!.y - pts[i]!.y);
+    expect(step(0)).toBeLessThan(step(11)); // eases in
+    expect(step(23)).toBeLessThan(step(12)); // and out
+    for (const d of [0, 100, 600, 3000]) {
+      expect(sailMs(d, true)).toBeLessThanOrEqual(2800);
+      expect(sailMs(d, false)).toBeLessThanOrEqual(sailMs(d, true));
+    }
+    const art = { x: 100, y: 50, w: 160, h: 100 };
+    const cam = cameraOn(art, 1000, 600);
+    expect((art.x + art.w / 2) * cam.k + cam.x).toBeCloseTo(500, 6);
+    expect((art.y + art.h / 2) * cam.k + cam.y).toBeCloseTo(300, 6);
+    expect(art.w * cam.k).toBeLessThanOrEqual(1000 * 0.92 + 1e-9);
+    expect(cam.k).toBeLessThanOrEqual(4);
+  });
+
+  it("the camera follows the boat: starts on the whole ocean, keeps the boat in view, ends centred on the island", () => {
+    for (const [vw, vh] of VIEWPORTS) {
+      const { w, h } = area(vw, vh);
+      const L = oceanLayout(IDS, w, h);
+      const m = 40;
+      for (const from of L.slots) for (const to of L.slots) {
+        if (from.id === to.id) continue;
+        const pts = sailPoints(dockOf(from.art), dockOf(to.art), 24);
+        const cams = cameraPath(pts, to.art, w, h, m);
+        expect(cams).toHaveLength(pts.length);
+        expect(Math.abs(cams[0]!.x) + Math.abs(cams[0]!.y) + Math.abs(cams[0]!.k - 1)).toBeLessThan(1e-9);
+        expect(cams.at(-1)).toEqual(cameraOn(to.art, w, h));
+        cams.forEach((c, i) => {
+          const sx = pts[i]!.x * c.k + c.x, sy = pts[i]!.y * c.k + c.y;
+          const tag = `${vw}x${vh} ${from.id}→${to.id} #${i}`;
+          expect(sx, tag).toBeGreaterThanOrEqual(-1);
+          expect(sx, tag).toBeLessThanOrEqual(w + 1);
+          expect(sy, tag).toBeGreaterThanOrEqual(-1);
+          expect(sy, tag).toBeLessThanOrEqual(h + 1);
         });
       }
     }
   });
 
-  it("docks sit at the island's shore and the sail path joins them", () => {
-    const box = { x: 100, y: 100, w: 480, h: 300 };
-    expect(dockOf(box)).toEqual({ x: 100 + 480 * 0.02, y: 100 + 300 * 0.62 });
-    const p = sailPath({ x: 0, y: 0 }, { x: 100, y: 0 });
-    expect(p).toMatch(/^M0 0 Q50 25 100 0$/);
+  it("docks sit off the island's left shore and the sail path joins them", () => {
+    const art = { x: 100, y: 100, w: 480, h: 300 };
+    expect(dockOf(art)).toEqual({ x: 100 + 480 * 0.06, y: 100 + 300 * 0.58 });
+    expect(sailPath({ x: 0, y: 0 }, { x: 100, y: 0 })).toMatch(/^M0 0 Q50 25 100 0$/);
+    expect(boatWidth(122)).toBeGreaterThanOrEqual(40);
+    expect(boatWidth(1000)).toBe(120);
   });
 });
