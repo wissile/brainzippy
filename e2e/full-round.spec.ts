@@ -7,10 +7,9 @@ test("child plays a complete round from home to sticker, then plays again", asyn
   await seed(page, { muted: info.project.name !== "desktop" });
   const shot = (name: string) => page.screenshot({ path: `test-results/screens/${info.project.name}-${name}.png` });
 
+  // a returning child skips the landing page: "/" goes straight to the map (src/site/boot.ts)
   await page.goto("/");
-  await expect(page.getByTestId("site-play")).toBeVisible(); // prerendered landing page
-  await shot("01-home");
-  await press(page, '[data-testid="site-play"]');
+  await expect(page).toHaveURL(/\/map$/);
   await expect(page.getByTestId("map")).toBeVisible();
   await shot("02-map");
   await openFromMap(page);
