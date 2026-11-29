@@ -366,7 +366,14 @@
   .ff-fly-rows.is-static .ff-hat { border-radius: 8px 0 0 8px; }
   .ff-fly-rows.is-static .ff-script-do { padding: 1px 8px; }
 }
-@container ffscene (max-width: 430px) { .ff-cue-word { display: none; } }
+@container ffscene (max-width: 430px) {
+  .ff-cue-word { display: none; }
+  .ff-tests { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ff-fruit-tag.is-compact .ff-fruit-pic { width: 26px; height: 26px; }
+  .ff-fruit-tag.is-compact .ff-fruit-words { font-size: 0.82rem; }
+}
+/* very short screens: the game's name tab gives its row to the board */
+@media (max-height: 400px) { .ff-tab { display: none; } }
 @container ffscene (max-height: 300px) {
   .ff-strip-label { display: none; }
   .ff-scene .ff-event { padding: 3px 8px; }

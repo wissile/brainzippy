@@ -25,7 +25,7 @@ function useBox<T extends HTMLElement>(): [React.RefObject<T | null>, { w: numbe
   }, []);
   return [ref, box];
 }
-const GAP = 5;
+const GAP = 4;
 /** Cell size for an n × n grid with a code column of `codeW` px in a w × h box (≥ 44 px, ≤ 72 px). Pure. */
 export function cellSize(n: number, w: number, h: number, codeW: number): number {
   const byW = (w - codeW - GAP * n) / n;
