@@ -13,6 +13,7 @@
   "path.sci.title": {"text": "Experiment like a scientist with {host}!", "vary": {"host": ["Dabble"]}},
   "path.sel.title": {"text": "Understand feelings with {host}!", "vary": {"host": ["Snug"]}},
   "path.view.hello": {"text": "Here is your island! Tap the glowing stop to play."},
+  "path.view.play": {"text": "Here is your island! Tap PLAY to start."},
   "path.view.end": {"text": "You explored this whole path! Play again, or choose a new adventure."},
   "path.offer.tired": {"text": "Great playing! Want to try another path for a while? You can come back anytime."},
   "path.offer.tricky": {"text": "Shall we try another path for a bit? This one will wait for you."},

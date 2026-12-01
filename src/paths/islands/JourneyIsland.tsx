@@ -99,7 +99,7 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
 
   const moved = useRef(false);
   useEffect(() => void audio.playMusic(islandMusicFor(path.id)), [path.id]);
-  useSpeakOnMount(() => [{ id: path.line, vars: { host: path.hostName } }, { id: atEnd ? "path.view.end" : "path.view.hello" }], () => moved.current);
+  useSpeakOnMount(() => [{ id: path.line, vars: { host: path.hostName } }, { id: atEnd ? "path.view.end" : "path.view.play" }], () => moved.current);
   useLayoutEffect(() => document.getElementById("path-title")?.focus({ preventScroll: true }), []);
   const [hop, setHop] = useState<string | null>(null);
 
@@ -161,7 +161,8 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
         <div className="journey-stage" ref={stage} style={{ width: stageW, height: stageH, ["--stop" as string]: `${stop}px` }}>
           <img className="journey-art" src={artUrl(artId)} alt="" draggable={false} />
           <svg className="journey-trail" viewBox="0 0 480 300" preserveAspectRatio="none" aria-hidden="true">
-            <polyline points={trail} />
+            <polyline className="trail-shadow" points={trail} />
+            <polyline className="trail-dash" points={trail} />
           </svg>
           <ol className="journey-stops" aria-label={`${path.library.kidTitle}: ${stops.length} stops`}>
             {stops.map((s, i) => {
@@ -177,7 +178,14 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
                     aria-label={s.state === "here" ? `Play ${s.world.title}, level ${s.level + 1}` : s.state === "done" ? `Stop ${i + 1}: ${s.world.title}, done. Play this game again` : `${label}, ${s.state === "today" ? "coming up today" : "another day"}`}
                     onClick={() => (s.state === "here" ? play() : s.state === "done" ? replay(s.world.id) : speak(s.state === "today" ? "island.stop.wait" : "island.stop.later"))}
                   >
-                    <span className="journey-stop-critter" aria-hidden="true"><Critter id={hostOf(s.world)} color={path.library.theme.main} /></span>
+                    {s.state === "here" || s.state === "done" ? (
+                      <span className="journey-stop-critter" aria-hidden="true"><Critter id={hostOf(s.world)} color={path.library.theme.main} /></span>
+                    ) : (
+                      <span className="journey-ring" aria-hidden="true" />
+                    )}
+                    {s.state === "here" && (
+                      <span className="journey-pin" aria-hidden="true" data-testid="journey-pin"><b>PLAY</b><i /></span>
+                    )}
                   </button>
                   {s.state === "done" && (
                     <span className="journey-badge done" aria-hidden="true">

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../../app/AppContext";
 import { audio } from "../../audio/AudioEngine";
 import { OCEAN_MUSIC } from "../../audio/islandMusic";
@@ -12,13 +12,14 @@ import { boatAt, currentPath, hasSailedTo, pickPath, setBoatAt } from "../state"
 import { useSpeakOnMount } from "../useSpeak";
 import { Boat } from "./Boat";
 import { takeZoomOut } from "./camera";
-import { type Box, artIdOf, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, sailMs, sailPoints, unionBox } from "./data";
-import { artUrl, fogArtUrl, homeUrl } from "./art";
+import { type Box, type Pt, alongRoute, artIdOf, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, roundRoute, routeD, routeLength, sailMs, seaDecor, seaRoute, unionBox } from "./data";
+import { artUrl, fogArtUrl, homeUrl, liteArtUrl } from "./art";
+import { SeaLife } from "./SeaLife";
 import { useBoxSize } from "./hooks";
 import "./islands.css";
 
 type Item = { id: string; kind: "home" } | { id: string; kind: "live" | "fog"; path: LearningPath };
-type Phase = { at: "idle" } | { at: "sail"; to: string; ms: number } | { at: "fade"; to: string };
+type Phase = { at: "idle" } | { at: "sail"; to: string; ms: number; route: Pt[] } | { at: "fade"; to: string };
 
 const HOME = "home";
 const BOAT_ASPECT = 0.83;
@@ -59,12 +60,21 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
     return s ? dockOf(s.art) : { x: 0, y: 0 };
   };
   const docked = dockAt(at);
-  const boatXY = (p: { x: number; y: number }) => `translate(${p.x - bw / 2}px, ${p.y - bh / 2}px)`;
+  const boatXY = (p: { x: number; y: number }, face = 1) => `translate(${p.x - bw / 2}px, ${p.y - bh / 2}px) scaleX(${face})`;
+  // D-052: dashed sea routes from Monster Island to every journey island (fogged ones faint), along the channels
+  // between the islands; a trip follows its own route, highlighted
+  const routeOf = (from: string, to: string): Pt[] => roundRoute(seaRoute(layout, from, to), layout.gap);
+  const fogKey = items.filter((i) => i.kind === "fog").map((i) => i.id).join(",");
+  const { network, decor } = useMemo(() => {
+    const network = layout.slots.filter((s) => s.id !== HOME).map((s) => ({ id: s.id, fog: fogKey.split(",").includes(s.id), pts: routeOf(HOME, s.id) }));
+    return { network, decor: seaDecor(layout, network.map((r) => alongRoute(r.pts, 60))) };
+  }, [layout.w, layout.h, fogKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // small islands show the lite picture (no tiny props); bigger ones every detail
+  const pic = (id: string) => (layout.island >= 200 ? artUrl(artIdOf(id)) : liteArtUrl(artIdOf(id)));
 
   const [phase, setPhase] = useState<Phase>({ at: "idle" });
   const [fog, setFog] = useState<string | null>(null);
   const [shake, setShake] = useState<string | null>(null);
-  const [faceLeft, setFaceLeft] = useState(false);
   const moved = useRef(false);
   const timers = useRef<number[]>([]);
   const anims = useRef<Animation[]>([]);
@@ -113,10 +123,9 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
       timers.current.push(window.setTimeout(() => arrive(to), 220));
       return;
     }
-    const a = dockAt(at), b = dockAt(to);
-    const ms = to === at ? 900 : sailMs(Math.hypot(b.x - a.x, b.y - a.y), !hasSailedTo(to));
-    setFaceLeft(b.x < a.x - 1);
-    setPhase({ at: "sail", to, ms });
+    const route = to === at ? [docked, docked] : routeOf(at, to);
+    const ms = to === at ? 900 : sailMs(routeLength(route), !hasSailedTo(to));
+    setPhase({ at: "sail", to, ms, route });
     timers.current.push(window.setTimeout(() => arrive(to), ms + 80));
     // keyboard and screen-reader users: focus moves to Skip and the trip is announced
     window.setTimeout(() => document.querySelector<HTMLElement>('[data-testid="ocean-skip"]')?.focus({ preventScroll: true }), 0);
@@ -127,13 +136,21 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
     if (phase.at !== "sail") return;
     const s = slot(phase.to);
     if (!s || !stage.current) return;
-    const pts = phase.to === at ? [docked, docked] : sailPoints(dockAt(at), dockAt(phase.to), 24);
+    // the boat follows the dashed route (not a straight line), turning to face where it is going
+    const pts = phase.to === at ? [docked, docked] : alongRoute(phase.route, 40);
+    let face = 1;
+    const faces = pts.map((_, i) => {
+      const n = pts[Math.min(pts.length - 1, i + 1)]!, q = pts[Math.max(0, i - 1)]!;
+      const dx = n.x - q.x;
+      if (Math.abs(dx) > 2) face = dx < 0 ? -1 : 1;
+      return face;
+    });
     // end framed on the island AND its docked boat (both fully in view, the island near the middle, room for Skip)
     const end = dockAt(phase.to);
     const frame = unionBox(s.art, { x: end.x - bw / 2, y: end.y - bh / 2, w: bw, h: bh });
     const cams = cameraPath(pts.length > 2 ? pts : [docked, docked, docked], frame, layout.w, layout.h, 16, bw / 2, 0.8);
     const camAnim = stage.current.animate?.(cams.map((c) => ({ transform: `translate(${c.x}px, ${c.y}px) scale(${c.k})` })), { duration: phase.ms, easing: "linear", fill: "forwards" });
-    const boatAnim = boat.current?.animate?.(pts.map((p) => ({ transform: boatXY(p) })), { duration: phase.ms, easing: "linear", fill: "forwards" });
+    const boatAnim = boat.current?.animate?.(pts.map((p, i) => ({ transform: boatXY(p, faces[i]) })), { duration: phase.ms, easing: "linear", fill: "forwards" });
     anims.current = [camAnim, boatAnim].filter((x): x is Animation => !!x);
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -236,6 +253,11 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
       <h2 id="ocean-title" className="sr-only" tabIndex={-1}>Choose an island</h2>
       <div className="ocean-wrap" ref={wrap}>
         <div className="ocean-stage" ref={stage} style={{ width: layout.w, height: layout.h }} inert={moving || undefined} onKeyDown={onArrow} data-cols={layout.cols} data-rows={layout.rows}>
+          <svg className="ocean-sea" width={layout.w} height={layout.h} viewBox={`0 0 ${layout.w} ${layout.h}`} aria-hidden="true" data-testid="ocean-routes">
+            <SeaLife decor={decor} />
+            {network.map((r) => <path key={r.id} className={`ocean-route ${r.fog ? "fog" : ""}`} d={routeD(r.pts)} data-route={r.id} />)}
+            {phase.at === "sail" && phase.to !== at && <path className="ocean-route trip" d={routeD(phase.route)} data-testid="ocean-trip" />}
+          </svg>
           {layout.slots.map((s) => {
             const it = item(s.id)!;
             const here = at === s.id;
@@ -271,7 +293,7 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
             const label = `${lib.kidTitle}: ${it.path.title}. ${prog ? `Stop ${prog.at} of ${prog.total}.` : "Not started yet."}${mine ? " Your journey." : ""}${here ? " Your boat is here." : ""} ${here ? "Go ashore" : "Sail there"}`;
             return (
               <button key={s.id} type="button" className={`ocean-island live ${mine ? "mine" : ""} ${here ? "here" : ""}`} style={{ ...px(s.box), ["--lib-main" as string]: lib.theme.main, ["--lib-deep" as string]: lib.theme.deep }} data-island={s.id} data-testid={`path-card-${s.id}`} data-kind="live" aria-label={label} onClick={() => choose(s.id)}>
-                <span className="ocean-art" style={px(s.art, s.box)}><img src={artUrl(artIdOf(s.id))} alt="" draggable={false} /></span>
+                <span className="ocean-art" style={px(s.art, s.box)}><img src={pic(s.id)} alt="" draggable={false} /></span>
                 <span className={`ocean-plaque lines-${layout.lines}`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
                   {mine && (
                     <span className="ocean-flag" title="">
@@ -287,7 +309,7 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
             );
           })}
           <span ref={boat} className="ocean-boat" style={{ width: bw, height: bh, transform: boatXY(docked) }} data-testid={moving ? "ocean-boat-sailing" : "ocean-boat"} aria-hidden="true">
-            <span className={`boat-face ${faceLeft && moving ? "left" : ""}`}>
+            <span className="boat-face">
               <span className="boat-rock"><Boat monster={monster} /></span>
             </span>
             <svg className="boat-waves" viewBox="0 0 120 30"><path d="M4 18 q8 -8 16 0 t16 0 M84 20 q8 -8 16 0 t16 0" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" /></svg>
