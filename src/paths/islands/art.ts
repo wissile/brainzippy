@@ -4,6 +4,8 @@ const urls = import.meta.glob("./art/*.svg", { eager: true, query: "?url", impor
 export const artUrl = (artId: string): string => urls[`./art/${artId}.svg`] ?? urls["./art/generic.svg"]!;
 /** The island without its tiny props, for small ocean islands (scripts/gen_islands.py, D-053). */
 export const liteArtUrl = (artId: string): string => urls[`./art/${artId}-lite.svg`] ?? artUrl(artId);
+/** The journey picture for a trail layout: phone trails have their own (props fitted to that trail). */
+export const trailArtUrl = (artId: string, kind: "wide" | "tall" | "short"): string => (kind === "wide" ? artUrl(artId) : urls[`./art/${artId}-${kind}.svg`] ?? artUrl(artId));
 export const homeUrl: string = urls["./art/home.svg"]!;
 /** The island "still being built": coloured coast, greyed ground, clouds over the middle (scripts/gen_islands.py). */
 export const fogArtUrl = (artId: string): string => urls[`./art/${artId}-fog.svg`] ?? artUrl(artId);

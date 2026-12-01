@@ -137,7 +137,7 @@
 .eod-end { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 /* "Keep playing" (D-052): a friendly secondary button under "Come back tomorrow!" — picture + words, ≥ 64 px */
 .eod-end > .eod-keep {
-  align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap-min); padding: 4px 22px 4px 8px;
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: calc(var(--tap-min) + 2px); padding: 4px 22px 4px 8px; /* +2 px: subpixel layout never dips under 64 */
   border-radius: var(--r-pill); border: 4px solid var(--ink); background: rgba(255, 255, 255, 0.95); color: var(--ink); cursor: pointer;
   box-shadow: 0 4px 0 var(--ink); font: inherit; transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
 }

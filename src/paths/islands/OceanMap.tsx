@@ -82,7 +82,12 @@ export function OceanMap({ today }: { today: { done: number; limit: number; extr
   // between the islands; a trip follows its own route, highlighted
   const routeOf = (from: string, to: string): Pt[] => roundRoute(seaRoute(layout, from, to), layout.gap);
   const { network, decor } = useMemo(() => {
-    const network = layout.slots.filter((s) => s.id !== HOME).map((s) => ({ id: s.id, fog: fogKey.split(",").includes(s.id), pts: routeOf(HOME, s.id) })).map((r) => ({ ...r, d: routeD(r.pts) }));
+    // narrow phones: only the routes you can sail (the faint routes to islands still being built would crowd the water)
+    const fogRoutes = layout.w >= 600;
+    const network = layout.slots
+      .filter((s) => s.id !== HOME && (fogRoutes || !fogKey.split(",").includes(s.id)))
+      .map((s) => ({ id: s.id, fog: fogKey.split(",").includes(s.id), pts: routeOf(HOME, s.id) }))
+      .map((r) => ({ ...r, d: routeD(r.pts) }));
     return { network, decor: seaDecor(layout, network.map((r) => alongRoute(r.pts, 60))) };
   }, [layout.w, layout.h, fogKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // small islands show the lite picture (no tiny props); bigger ones every detail

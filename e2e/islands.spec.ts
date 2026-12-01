@@ -71,8 +71,10 @@ test("home is the zoomed-out ocean: the app's home (/map) shows every island at 
   await expect(page.getByTestId("path-picker")).toBeVisible();
   await expect(caption(page)).toHaveText("Which island shall we sail to? Tap one!"); // (muted: the caption clears after a moment)
   // D-053: a dashed route from Monster Island to every journey island; routes to fogged islands are faint
-  await expect(page.locator(".ocean-route[data-route]")).toHaveCount(11);
-  await expect(page.locator(".ocean-route.fog")).toHaveCount(6);
+  // narrow phones draw only the sailable routes; wider screens also the faint ones to islands still being built
+  const narrow = (await page.locator(".ocean-stage").evaluate((e) => (e as HTMLElement).offsetWidth)) < 600;
+  await expect(page.locator(".ocean-route[data-route]")).toHaveCount(narrow ? 5 : 11);
+  await expect(page.locator(".ocean-route.fog")).toHaveCount(narrow ? 0 : 6);
   await expect(page.locator("button.ocean-island")).toHaveCount(12);
   await expect(page.getByTestId("path-card-english")).toHaveAttribute("aria-label", /^Word Woods: Learn English with Sarah\. Stop \d+ of \d+\. Your journey\. Your boat is here\. Go ashore$/);
   await expect(page.getByTestId("path-card-pilot")).toHaveAttribute("aria-label", /^Sky School: Learn to fly with Ziggy\. Not started yet\. Sail there$/);

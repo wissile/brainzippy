@@ -11,8 +11,8 @@ import { loadState } from "../../services/storage";
 import type { LearningPath } from "../registry";
 import { boatAt, childBand, currentPath, currentStop, preparePlay, setBoatAt, setPathPlay } from "../state";
 import { useSpeakOnMount } from "../useSpeak";
-import { type TrailKind, artIdOf, hasTallTrail, pinsOf, spotsOf, stopWindow, stopsForAge, tallWindow, trailLine, trailPoints, ISLAND_ASPECT } from "./data";
-import { artUrl } from "./art";
+import { artIdOf, phoneWindow, pinsOf, spotsOf, stopWindow, stopsForAge, trailKindFor, trailLine, trailPoints, ISLAND_ASPECT } from "./data";
+import { trailArtUrl } from "./art";
 import { useBoxSize } from "./hooks";
 import { requestZoomOut } from "./camera";
 import "./islands.css";
@@ -44,10 +44,10 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
   const wrap = useRef<HTMLDivElement>(null);
   const size = useBoxSize(wrap);
   const want = n <= 7 ? 64 : 56;
-  // a portrait phone shows only part of the 960 px stage: the island's tall trail (more rows, inside that part) keeps
-  // every stop in view; scripts/gen_islands.py checks it at TALL_WIN of the picture width
-  const win = tallWindow(artId);
-  const kind: TrailKind = win && hasTallTrail(artId) && size.w > 0 && size.w < 0.75 * Math.max(960, size.h * ISLAND_ASPECT) ? "tall" : "wide";
+  // a phone shows only part of the stage: its own trail (portrait: rows; short landscape: one waving row) fits in that
+  // part at the zoom scripts/gen_islands.py checked it at; the camera crops the landmark, never the trail
+  const kind = trailKindFor(artId, size.w, size.h, stops.length);
+  const phone = phoneWindow(artId, kind);
   const pts = trailPoints(artId, stops.length, kind);
   const line = trailLine(artId, stops.length, kind);
   const pins = pinsOf(artId, stops.length, kind); // where each stop's PLAY pin goes: U above (D below, R/L beside)
@@ -58,7 +58,7 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
   const minGap = Math.min(...pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i]!.x, (p.y - pts[i]!.y) / ISLAND_ASPECT)), 0.2);
   // ≥ 960 px: scripts/gen_islands.py checks stops, pins and people against the island at that size (2 px per unit)
   const minW = Math.max(960, Math.ceil(want / 0.86 / minGap));
-  const stageW = size.w ? Math.max(minW, Math.min(size.w, size.h * ISLAND_ASPECT)) : 0;
+  const stageW = !size.w ? 0 : phone ? Math.max(phone.stage, size.w) : Math.max(minW, Math.min(size.w, size.h * ISLAND_ASPECT));
   const stageH = stageW / ISLAND_ASPECT;
   const stop = want;
   // centre the glowing stop once the stage is laid out (it can report 0×0 for a frame after mounting), and again on
@@ -70,11 +70,25 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
     const el = wrap.current;
     const p = pts[here];
     if (!el || !p || !stageW || userMoved.current) return;
-    // the tall trail: its whole window in view (every stop); otherwise the glowing stop in the middle
-    const cx = kind === "tall" && win ? (win[0] + win[1]) / 2 : p.x;
-    const cy = kind === "tall" ? (Math.min(...pts.map((q) => q.y)) + Math.max(...pts.map((q) => q.y))) / 2 : p.y;
-    el.scrollLeft = Math.max(0, cx * stageW - el.clientWidth / 2);
-    el.scrollTop = Math.max(0, cy * stageH - el.clientHeight / 2);
+    const maxL = el.scrollWidth - el.clientWidth, maxT = el.scrollHeight - el.clientHeight;
+    const clamp = (v: number, m: number) => Math.max(0, Math.min(m, v));
+    if (phone) {
+      const [x0, x1, y0, y1] = phone.win;
+      // the island plaque floats over the top of the island: portrait trails are centred in the clear part below it;
+      // short landscape trails sit bottom-right, clear of the plaque in the top-left corner
+      const plaque = el.parentElement?.querySelector(".journey-plaque")?.getBoundingClientRect();
+      const top = plaque ? Math.max(0, plaque.bottom - el.getBoundingClientRect().top) : 0;
+      if (kind === "tall") {
+        el.scrollLeft = clamp(((x0 + x1) / 2) * stageW - el.clientWidth / 2, maxL);
+        el.scrollTop = clamp(((y0 + y1) / 2) * stageH - (top + el.clientHeight) / 2, maxT);
+      } else {
+        el.scrollLeft = clamp(x1 * stageW - (el.clientWidth - 6), maxL);
+        el.scrollTop = clamp(y1 * stageH - (el.clientHeight - 4), maxT);
+      }
+      return;
+    }
+    el.scrollLeft = clamp(p.x * stageW - el.clientWidth / 2, maxL);
+    el.scrollTop = clamp(p.y * stageH - el.clientHeight / 2, maxT);
   };
   useLayoutEffect(() => centreRef.current(), [stageW, size.w, size.h, kind]);
   useEffect(() => {
@@ -96,8 +110,9 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
       // pointerdown and pointerup, so the tap would never click
       if (!t.matches(":focus-visible")) return;
       const b = t.getBoundingClientRect(), w = el.getBoundingClientRect();
-      if (b.left < w.left || b.right > w.right) el.scrollLeft += b.left + b.width / 2 - (w.left + w.width / 2);
-      if (b.top < w.top || b.bottom > w.bottom) el.scrollTop += b.top + b.height / 2 - (w.top + w.height / 2);
+      const ring = 10; // the focus ring (outline + offset) must show too
+      if (b.left - ring < w.left || b.right + ring > w.right) el.scrollLeft += b.left + b.width / 2 - (w.left + w.width / 2);
+      if (b.top - ring < w.top || b.bottom + ring > w.bottom) el.scrollTop += b.top + b.height / 2 - (w.top + w.height / 2);
     };
     el.addEventListener("pointerdown", stop);
     el.addEventListener("wheel", stop, { passive: true });
@@ -149,7 +164,7 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
 
   // the dashed trail is the whole smooth curve; the stops sit on it (its ends are the first and last stops)
   const trail = line.map((p) => `${(p.x * 480).toFixed(1)},${(p.y * 300).toFixed(1)}`).join(" ");
-  const hostSpot = spots[0]!, friendSpot = spots[1]!;
+  const hostSpot = spots[0] ?? null, friendSpot = spots[1] ?? null;
   const friendName = friendId ? (getCharacter(friendId)?.name ?? friendId) : "";
 
   return (
@@ -168,8 +183,10 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
       </header>
       <div className="journey-wrap" ref={wrap}>
         <div className="journey-stage" ref={stage} style={{ width: stageW, height: stageH, ["--stop" as string]: `${stop}px` }}>
-          <img className="journey-art" src={artUrl(artId)} alt="" draggable={false} />
+          <img className="journey-art" src={trailArtUrl(artId, kind)} alt="" draggable={false} />
           <svg className="journey-trail" viewBox="0 0 480 300" preserveAspectRatio="none" aria-hidden="true">
+            <polyline className="trail-edge" points={trail} />
+            <polyline className="trail-sand" points={trail} />
             <polyline className="trail-shadow" points={trail} />
             <polyline className="trail-dash" points={trail} />
           </svg>
@@ -213,13 +230,15 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
             })}
           </ol>
           {/* zero-size anchors at the spot: the button's real box is where it is drawn, so focus scrolls it fully into view */}
-          <span className="journey-person-anchor" style={{ left: `${hostSpot.x * 100}%`, top: `${hostSpot.y * 100}%` }}>
-            <button type="button" className={`journey-person ${hop === path.host ? "hop" : ""}`} data-testid="journey-host" aria-label={`Talk to ${path.hostName}`} onClick={() => talk(path.host, `lib.${path.id}.pitch`)}>
-              <span className="journey-person-art" aria-hidden="true"><Critter id={path.host} color={path.library.theme.main} /></span>
-              <span className="journey-person-name" aria-hidden="true">{path.hostName}</span>
-            </button>
-          </span>
-          {friendId && (
+          {hostSpot && (
+            <span className="journey-person-anchor" style={{ left: `${hostSpot.x * 100}%`, top: `${hostSpot.y * 100}%` }}>
+              <button type="button" className={`journey-person ${hop === path.host ? "hop" : ""}`} data-testid="journey-host" aria-label={`Talk to ${path.hostName}`} onClick={() => talk(path.host, `lib.${path.id}.pitch`)}>
+                <span className="journey-person-art" aria-hidden="true"><Critter id={path.host} color={path.library.theme.main} /></span>
+                <span className="journey-person-name" aria-hidden="true">{path.hostName}</span>
+              </button>
+            </span>
+          )}
+          {friendId && friendSpot && (
             <span className="journey-person-anchor" style={{ left: `${friendSpot.x * 100}%`, top: `${friendSpot.y * 100}%` }}>
               <button type="button" className={`journey-person ${hop === friendId ? "hop" : ""}`} data-testid="journey-friend" aria-label={`Talk to ${friendName}`} onClick={() => talk(friendId, "island.friend", { name: friendName })}>
                 <span className="journey-person-art" aria-hidden="true"><Critter id={friendId} /></span>

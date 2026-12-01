@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OCEAN, alongRoute, artIdOf, hasTallTrail, nameWidth, tallWindow, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, plaqueHeight, plaqueTextWidth, roundRoute, routeLength, sailMs, sailPath, sailPoints, seaDecor, seaRoute, spotsOf, stopWindow, stopsForAge, trailPoints, unionBox, type Box } from "../../src/paths/islands/data";
+import { ISLAND_ASPECT, OCEAN, plaqueAtFor, alongRoute, artIdOf, nameWidth, phoneWindow, trailKindFor, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, plaqueHeight, plaqueTextWidth, roundRoute, routeLength, sailMs, sailPath, sailPoints, seaDecor, seaRoute, spotsOf, stopWindow, stopsForAge, trailPoints, unionBox, type Box } from "../../src/paths/islands/data";
 import islands from "../../src/paths/islands/islands.json";
 
 // maxLevel = the highest 0-based level; handoff = the level where the path moves on to the next world
@@ -21,38 +21,60 @@ describe("island data (D-041)", () => {
     }
   });
 
-  it("trails of 5+ stops wind: the stops span at least 0.2 of the island's height (wide and portrait trails)", () => {
+  it("the wide trails of 5+ stops wind: the stops span at least 0.2 of the island's height", () => {
     for (const id of Object.keys(islands)) {
-      for (const kind of ["wide", "tall"] as const) {
-        if (kind === "tall" && !hasTallTrail(id)) continue;
-        for (const n of [5, 6, 7, 8]) {
-          const ys = trailPoints(id, n, kind).map((p) => p.y);
-          expect(Math.max(...ys) - Math.min(...ys), `${id} ${kind} ${n}`).toBeGreaterThanOrEqual(0.2);
+      for (const n of [5, 6, 7, 8]) {
+        const ys = trailPoints(id, n).map((p) => p.y);
+        expect(Math.max(...ys) - Math.min(...ys), `${id} ${n}`).toBeGreaterThanOrEqual(0.2);
+      }
+    }
+  });
+
+  it("every journey island has a portrait and a short-landscape trail (Calm Cove: no portrait one), whole inside what that phone shows", () => {
+    // scripts/gen_islands.py PHONE: portrait 352 × 430 px (below the plaque), landscape 650 × 150 px
+    const view = { tall: [352, 430], short: [650, 150] } as const;
+    for (const id of Object.keys(islands)) {
+      for (const kind of ["tall", "short"] as const) {
+        const ph = phoneWindow(id, kind);
+        if (kind === "tall" && id === "calm-cove") continue; // its ring round the lagoon has no room: phones scroll the wide trail
+        expect(ph, `${id} ${kind}`).not.toBeNull();
+        const { win, stage } = ph!;
+        expect(stage, `${id} ${kind}`).toBeGreaterThanOrEqual(960);
+        expect((win[1] - win[0]) * stage, `${id} ${kind} width`).toBeLessThanOrEqual(view[kind][0] + 1);
+        expect((win[3] - win[2]) * (stage / ISLAND_ASPECT), `${id} ${kind} height`).toBeLessThanOrEqual(view[kind][1] + 1);
+        const half = 32 / stage; // a 64 px stop, as a share of the stage width
+        for (const n of [5, 6, 7, 8]) for (const p of trailPoints(id, n, kind)) {
+          expect(p.x - half, `${id} ${kind} ${n}`).toBeGreaterThanOrEqual(win[0] - 0.003);
+          expect(p.x + half, `${id} ${kind} ${n}`).toBeLessThanOrEqual(win[1] + 0.003);
+          expect(p.y - half * ISLAND_ASPECT, `${id} ${kind} ${n}`).toBeGreaterThanOrEqual(win[2] - 0.005);
+          expect(p.y + half * ISLAND_ASPECT, `${id} ${kind} ${n}`).toBeLessThanOrEqual(win[3] + 0.005);
         }
       }
     }
   });
 
-  it("a portrait trail stays inside its window, which a 390 px phone shows of the 960 px stage", () => {
-    for (const id of Object.keys(islands)) {
-      const win = tallWindow(id);
-      if (!win) continue;
-      expect((win[1] - win[0]) * 960, id).toBeLessThanOrEqual(390);
-      for (const n of [5, 6, 7, 8]) for (const p of trailPoints(id, n, "tall")) {
-        expect(p.x, `${id} ${n}`).toBeGreaterThanOrEqual(win[0]);
-        expect(p.x, `${id} ${n}`).toBeLessThanOrEqual(win[1]);
-      }
-    }
+  it("phones get their own trail: portrait phones the tall one, short landscape screens the single row", () => {
+    expect(trailKindFor("fizz-lab", 390, 606)).toBe("tall");
+    expect(trailKindFor("fizz-lab", 412, 601)).toBe("tall");
+    expect(trailKindFor("fizz-lab", 915, 258)).toBe("short");
+    expect(trailKindFor("fizz-lab", 863, 206)).toBe("short");
+    expect(trailKindFor("fizz-lab", 1280, 554)).toBe("wide");
+    expect(trailKindFor("fizz-lab", 1022, 971)).toBe("wide");
+    expect(trailKindFor("fizz-lab", 0, 0)).toBe("wide");
   });
 
-  it("2 to 4 stops sit on the plain arc; the stops of every trail are its two ends and evenly spaced", () => {
-    const d = islands as Record<string, { line: number[][]; arc?: { line: number[][] } }>;
+  it("2 to 4 stops sit on the wide trail; the stops of every trail are its two ends", () => {
+    const d = islands as Record<string, { line: number[][] }>;
     for (const id of Object.keys(d)) {
-      const arc = d[id]!.arc!.line;
-      expect(trailPoints(id, 3)[0]!.x).toBeCloseTo(arc[0]![0]!, 4);
+      const line = d[id]!.line;
+      for (const n of [3, 7]) {
+        const pts = trailPoints(id, n, "tall");
+        if (n === 3) expect(pts[0]!.x).toBeCloseTo(line[0]![0]!, 4); // a short journey: the wide trail even on a phone
+        if (n === 3) expect(trailKindFor(id, 390, 606, 3)).toBe("wide");
+      }
       const pts = trailPoints(id, 7);
-      expect(pts[0]!.x).toBeCloseTo(d[id]!.line[0]![0]!, 4);
-      expect(pts[6]!.x).toBeCloseTo(d[id]!.line[d[id]!.line.length - 1]![0]!, 4);
+      expect(pts[0]!.x).toBeCloseTo(line[0]![0]!, 4);
+      expect(pts[6]!.x).toBeCloseTo(line[line.length - 1]![0]!, 4);
     }
   });
 
@@ -148,7 +170,7 @@ function checkFit(vw: number, vh: number) {
     expect(b.x + b.w, tag).toBeLessThanOrEqual(w - OCEAN.ring + 0.5);
     expect(b.y + b.h, tag).toBeLessThanOrEqual(h - OCEAN.ring + 0.5);
     // the plaque sits below the coast (the art's last 5 % is open water): it never hides the island's shape
-    expect(s.plaque.y, tag).toBeGreaterThanOrEqual(s.art.y + s.art.h * OCEAN.plaqueAt - 0.01);
+    expect(s.plaque.y, tag).toBeGreaterThanOrEqual(s.art.y + s.art.h * plaqueAtFor(s.art.w) - 0.01);
     all.slice(i + 1).forEach((c, j) => expect(overlap(b, c, 2), `${tag}: ${L.slots[i]!.id} vs ${L.slots[i + j + 1]!.id}`).toBe(false));
   });
   return L;
@@ -317,9 +339,9 @@ describe("zoomed-out ocean layout (D-049)", () => {
 
   it("docks sit off the island's left shore and the sail path joins them", () => {
     const art = { x: 100, y: 100, w: 480, h: 300 };
-    expect(dockOf(art)).toEqual({ x: 100 + 480 * 0.21, y: 100 + 300 * 0.6 });
-    // a docked boat (0.42 of the picture wide) never hangs off the picture's left edge
-    expect(dockOf(art).x - (boatWidth(480) * 0) - 0.21 * 480).toBeGreaterThanOrEqual(art.x - 0.01);
+    expect(dockOf(art)).toEqual({ x: 100 + 480 * 0.18, y: 100 + 300 * 0.62 });
+    // a docked boat never hangs off the picture's left edge
+    expect(dockOf(art, boatWidth(480) / 2).x - boatWidth(480) / 2).toBeGreaterThanOrEqual(art.x - 0.01);
     expect(sailPath({ x: 0, y: 0 }, { x: 100, y: 0 })).toMatch(/^M0 0 Q50 25 100 0$/);
     expect(boatWidth(122)).toBeGreaterThanOrEqual(40);
     expect(boatWidth(1000)).toBe(120);

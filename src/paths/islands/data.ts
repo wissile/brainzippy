@@ -28,7 +28,9 @@ export const ISLAND_ASPECT = 480 / 300;
 export const HOME_ASPECT = 240 / 160;
 
 type Band = { line: number[][]; pins?: Record<string, string> };
-type IslandData = Band & { spots: number[][]; arc?: Band; tall?: Band & { spots: number[][]; win: number[] } };
+/** A phone trail: the window (x0, x1, y0, y1 picture fractions) it fits in on a stage `stage` px wide. */
+type PhoneBand = Band & { spots: (number[] | null)[]; win: number[]; stage: number };
+type IslandData = Band & { spots: number[][]; tall?: PhoneBand; short?: PhoneBand };
 const DATA = islandsJson as Record<string, IslandData>;
 const dataOf = (artId: string): IslandData => DATA[artId] ?? DATA.generic!;
 
@@ -40,19 +42,32 @@ export function stopsForAge(band: readonly [number, number]): number {
   return age <= 5 ? 5 : age <= 8 ? 7 : 8;
 }
 
-/** Which trail a journey island shows (scripts/gen_islands.py, D-053): the wide serpentine, the tall one a portrait
- * phone shows inside its window, or (2–4 stops) a plain arc. */
-export type TrailKind = "wide" | "tall";
-export const hasTallTrail = (artId: string): boolean => !!dataOf(artId).tall;
-/** The part of the picture (x from–to, 0..1) the tall trail stays inside; null when the island has none. */
-export const tallWindow = (artId: string): [number, number] | null => {
-  const t = dataOf(artId).tall;
-  return t ? [t.win[0]!, t.win[1]!] : null;
-};
+/** Which trail a journey island shows (scripts/gen_islands.py, D-053): the wide serpentine; on a portrait phone the
+ * tall one (rows inside the part of the stage the phone shows); on a short landscape phone one waving row. Each has
+ * its own picture (props fitted to that trail). A short journey (2–4 stops) uses the wide trail everywhere. */
+export type TrailKind = "wide" | "tall" | "short";
+export const PHONE_TRAIL = {
+  /** A portrait phone: narrower than this (px) and taller than wide. */
+  portraitMaxW: 600,
+  /** A short screen: the island's box is lower than this (px) and wider than high. */
+  shortMaxH: 320,
+} as const;
+/** The trail for an island box `w` × `h` px and `n` stops (the wide one where the island has no phone trail). */
+export function trailKindFor(artId: string, w: number, h: number, n = 7): TrailKind {
+  const d = dataOf(artId);
+  if (n < 5) return "wide";
+  if (w > 0 && w < PHONE_TRAIL.portraitMaxW && h > w && d.tall) return "tall";
+  if (h > 0 && h < PHONE_TRAIL.shortMaxH && w > h && d.short) return "short";
+  return "wide";
+}
+/** A phone trail's window (x0, x1, y0, y1 picture fractions) and the stage width it was checked at; null for "wide". */
+export function phoneWindow(artId: string, kind: TrailKind): { win: [number, number, number, number]; stage: number } | null {
+  const b = kind === "wide" ? undefined : dataOf(artId)[kind];
+  return b ? { win: [b.win[0]!, b.win[1]!, b.win[2]!, b.win[3]!], stage: b.stage } : null;
+}
 function bandOf(artId: string, n: number, kind: TrailKind): Band {
   const d = dataOf(artId);
-  if (n <= 4 && d.arc) return d.arc;
-  return kind === "tall" && d.tall ? d.tall : d;
+  return (n >= 5 && kind !== "wide" && d[kind]) || d;
 }
 
 /** The whole trail (the dashed curve the stops sit on), picture fractions. */
@@ -77,10 +92,12 @@ export function trailPoints(artId: string, n: number, kind: TrailKind = "wide"):
 /** Where each of n stops shows its PLAY pin (U above, D below, R/L beside; checked by scripts/gen_islands.py). */
 export const pinsOf = (artId: string, n: number, kind: TrailKind = "wide"): string => bandOf(artId, n, kind).pins?.[String(n)] ?? "U".repeat(n);
 
-/** Where the host (0) and a friend (1) stand: bottom-centre of the figure, island coordinates (clear of that trail). */
-export const spotsOf = (artId: string, kind: TrailKind = "wide"): Pt[] => {
+/** Where the host (0) and a friend (1) stand: bottom-centre of the figure, island coordinates (clear of that trail);
+ * null where a phone trail leaves no room for that person. */
+export const spotsOf = (artId: string, kind: TrailKind = "wide"): (Pt | null)[] => {
   const d = dataOf(artId);
-  return (kind === "tall" && d.tall ? d.tall.spots : d.spots).map(([x, y]) => ({ x: x!, y: y! }));
+  const src: (number[] | null)[] = (kind !== "wide" && d[kind]?.spots) || d.spots;
+  return src.map((q) => (q ? { x: q[0]!, y: q[1]! } : null));
 };
 
 // ------------------------------------------------------------------------------------------- stops (levels)
@@ -179,6 +196,8 @@ export const OCEAN = {
   smallScale: 0.78,
 } as const;
 
+/** Where the pill starts (share of the picture height): small islands tuck it closer under the coast. */
+export const plaqueAtFor = (art: number): number => (art < 200 ? 0.8 : OCEAN.plaqueAt);
 /** Plaque text size for an island picture `art` px wide. */
 export const plaqueFont = (art: number): number => Math.round(Math.max(OCEAN.minFont, Math.min(OCEAN.maxFont, art * 0.085)));
 /** The pill's border + side padding (islands.css .ocean-plaque: 3 px border, 7 px padding each side). */
@@ -244,7 +263,7 @@ export function oceanLayout(ids: readonly string[], w: number, h: number, home =
     if (B.boxW > B.room + 0.01 || !B.ok || (ns && (S.boxW > S.room + 0.01 || !S.ok))) return null;
     const phB = plaqueHeight(font, B.lines), phS = plaqueHeight(font, ns ? S.lines : B.lines);
     const rowsB = Math.ceil(nb / kb), rowsS = ns ? Math.ceil(ns / ks) : 0;
-    const hB = (aw / ISLAND_ASPECT) * OCEAN.plaqueAt + phB, hS = (as / ISLAND_ASPECT) * OCEAN.plaqueAt + phS;
+    const hB = (aw / ISLAND_ASPECT) * plaqueAtFor(aw) + phB, hS = (as / ISLAND_ASPECT) * plaqueAtFor(as) + phS;
     if (rowsB * hB + rowsS * hS + (rowsB + rowsS - 1) * gap > ih) return null;
     const lines: 1 | 2 = B.lines === 2 || (ns > 0 && S.lines === 2) ? 2 : 1;
     return { aw, kb, ks, rowsB, rowsS, font, lines, phB, phS, pwB: B.pw, pwS: S.pw };
@@ -283,7 +302,7 @@ export function oceanLayout(ids: readonly string[], w: number, h: number, home =
     rowsItems[r] = q.splice(0, take);
     if (k === "B" && hasHome && r === homeRow) rowsItems[r]!.splice(Math.floor(rowsItems[r]!.length / 2), 0, home);
   });
-  const rowH = kinds.map((k) => ((k === "B" ? aw : as) / ISLAND_ASPECT) * OCEAN.plaqueAt + (k === "B" ? phB : phS));
+  const rowH = kinds.map((k) => ((k === "B" ? aw : as) / ISLAND_ASPECT) * plaqueAtFor(k === "B" ? aw : as) + (k === "B" ? phB : phS));
   const slackY = Math.max(0, ih - rowH.reduce((p, x) => p + x, 0) - (kinds.length - 1) * gap);
   const padY = slackY / (kinds.length + 1);
   const slots: OceanSlot[] = [];
@@ -294,7 +313,7 @@ export function oceanLayout(ids: readonly string[], w: number, h: number, home =
     const boxW = Math.max(a, pw), boxH = rowH[r]!;
     const slackX = Math.max(0, iw - items.length * boxW - (items.length - 1) * gap);
     const sp = slackX / (items.length + 1);
-    const stagger = (r % 2 ? 1 : -1) * sp * 0.35; // neighbouring rows shift opposite ways
+    const stagger = (r % 2 ? 1 : -1) * sp * (k === "B" ? 0.6 : 0.35); // neighbouring rows shift opposite ways (live rows more)
     items.forEach((id, c) => {
       const cx0 = OCEAN.ring + sp * (c + 1) + gap * c + boxW * (c + 0.5) + stagger;
       const cx = cx0 + (id === home ? 0 : sp * 0.3 * jitter(id, 1));
@@ -302,7 +321,7 @@ export function oceanLayout(ids: readonly string[], w: number, h: number, home =
       const art: Box = { x: cx - a / 2, y: top, w: a, h: a / ISLAND_ASPECT };
       // each pill as small as its own name allows (one line where it fits)
       const own: 1 | 2 = oneLine(id, font) <= pw + 0.01 ? 1 : 2;
-      const plaque: Box = { x: cx - pw / 2, y: top + art.h * OCEAN.plaqueAt, w: pw, h: plaqueHeight(font, own) };
+      const plaque: Box = { x: cx - pw / 2, y: top + art.h * plaqueAtFor(a), w: pw, h: plaqueHeight(font, own) };
       const box: Box = { x: cx - boxW / 2, y: top, w: boxW, h: boxH };
       // the cell: the box widened to half the space to its neighbours (used by the tight-layout route fallback)
       const cell: Box = { x: box.x - (sp + gap) / 2, y: y - gap / 2, w: boxW + sp + gap, h: boxH + gap };
@@ -324,12 +343,13 @@ export function oceanLayout(ids: readonly string[], w: number, h: number, home =
  * Where a boat parks at an island: by its west coast, a little below the middle, never hanging off the picture (a boat
  * `half` px half-wide stays inside it, also at the smaller islands still being built). Stage px.
  */
-export function dockOf(art: Box, half = art.w * 0.21): Pt {
-  return { x: art.x + Math.max(art.w * 0.21, half), y: art.y + art.h * 0.6 };
+export function dockOf(art: Box, half = art.w * 0.18): Pt {
+  // by the west shore (the coast runs at ~12 % of the picture), as low as the pill below allows
+  return { x: art.x + Math.max(art.w * 0.15, half), y: art.y + art.h * 0.62 };
 }
 
 /** The boat's width on the zoomed-out ocean for an island picture `art` px wide. */
-export const boatWidth = (art: number): number => Math.round(Math.max(40, Math.min(120, art * 0.42)));
+export const boatWidth = (art: number): number => Math.round(Math.max(40, Math.min(120, art * 0.36)));
 
 /** Control point of the gentle curve between two docks (bends to the left of the direction of travel). */
 function bend(a: Pt, b: Pt): Pt {
@@ -595,16 +615,31 @@ export function seaRoute(L: OceanLayout, from: string, to: string): Pt[] {
   const raw: Pt[] = [dA, ...cells.slice(1, -1), dB];
   // smooth (Chaikin, endpoints kept) as far as the route stays clear of the islands
   const okPath = (pts: Pt[]) => pts.every((p, i) => i === 0 || i === pts.length - 1 || !obstacles.some((o) => p.x > o.x - 0.5 && p.x < o.x + o.w + 0.5 && p.y > o.y - 0.5 && p.y < o.y + o.h + 0.5));
-  let best = raw;
-  let cur = raw;
-  for (let it = 0; it < 4; it++) {
+  // pull the grid staircase taut (straight runs between the corners it needs), then round those corners: sea lanes
+  // that curve instead of turning at right angles
+  const hits = (p: Pt) => obstacles.some((o) => p.x > o.x - 1.5 && p.x < o.x + o.w + 1.5 && p.y > o.y - 1.5 && p.y < o.y + o.h + 1.5);
+  const segFree = (a: Pt, b: Pt) => {
+    const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / Math.max(2, cs / 2)));
+    for (let i = 1; i < n; i++) if (hits({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n })) return false;
+    return true;
+  };
+  const taut: Pt[] = [raw[0]!];
+  for (let i = 0; i < raw.length - 1; ) {
+    let j = raw.length - 1;
+    while (j > i + 1 && !segFree(raw[i]!, raw[j]!)) j--;
+    taut.push(raw[j]!);
+    i = j;
+  }
+  let best: Pt[] = taut.length >= 2 ? taut : raw;
+  let cur = best;
+  for (let it = 0; it < 6; it++) {
     const nxt: Pt[] = [cur[0]!];
     for (let i = 0; i < cur.length - 1; i++) {
       const a = cur[i]!, b = cur[i + 1]!;
       nxt.push({ x: 0.75 * a.x + 0.25 * b.x, y: 0.75 * a.y + 0.25 * b.y }, { x: 0.25 * a.x + 0.75 * b.x, y: 0.25 * a.y + 0.75 * b.y });
     }
     nxt.push(cur[cur.length - 1]!);
-    if (!okPath(nxt)) break;
+    if (!okPath(nxt) || !nxt.every((p, i) => i === 0 || segFree(nxt[i - 1]!, p))) break;
     best = cur = nxt;
   }
   // drop the points a reader could not see (within 0.5 px of the curve): a grid route smoothed four times has thousands
@@ -699,9 +734,9 @@ export function seaDecor(L: OceanLayout, routes: readonly (readonly Pt[])[]): De
   const wants: { kind: DecorKind; size: number }[] = [
     { kind: "compass", size: Math.min(84, Math.max(44, L.island * 0.42)) },
     { kind: "whale", size: Math.min(96, Math.max(48, L.island * 0.46)) },
-    { kind: "turtle", size: Math.min(56, Math.max(30, L.island * 0.26)) },
-    { kind: "fish", size: Math.min(56, Math.max(30, L.island * 0.26)) },
-    { kind: "fish", size: Math.min(48, Math.max(26, L.island * 0.22)) },
+    { kind: "turtle", size: Math.min(56, Math.max(26, L.island * 0.24)) },
+    { kind: "fish", size: Math.min(56, Math.max(26, L.island * 0.24)) },
+    { kind: "fish", size: Math.min(48, Math.max(24, L.island * 0.2)) },
     { kind: "cloud", size: Math.min(90, Math.max(44, L.island * 0.4)) },
     { kind: "cloud", size: Math.min(80, Math.max(40, L.island * 0.36)) },
   ];
@@ -709,8 +744,9 @@ export function seaDecor(L: OceanLayout, routes: readonly (readonly Pt[])[]): De
   const busy = L.slots.map((s) => ({ x: s.box.x - pad, y: s.box.y - pad, w: s.box.w + 2 * pad, h: s.box.h + 2 * pad }));
   const routePts = routes.flatMap((r) => r);
   const out: Decor[] = [];
+  const edge = 8; // clear of the ocean's edge (the fish swim ±4 px, the whale's tail pokes out)
   const free = (b: Box) =>
-    b.x >= 0 && b.y >= 0 && b.x + b.w <= L.w && b.y + b.h <= L.h &&
+    b.x >= edge && b.y >= edge && b.x + b.w <= L.w - edge && b.y + b.h <= L.h - edge &&
     !busy.some((q) => b.x < q.x + q.w && q.x < b.x + b.w && b.y < q.y + q.h && q.y < b.y + b.h) &&
     !out.some((d) => b.x < d.x + d.size / 2 + 6 && d.x - d.size / 2 - 6 < b.x + b.w && b.y < d.y + d.size / 2 + 6 && d.y - d.size / 2 - 6 < b.y + b.h) &&
     !routePts.some((p) => p.x > b.x - 6 && p.x < b.x + b.w + 6 && p.y > b.y - 6 && p.y < b.y + b.h + 6);
