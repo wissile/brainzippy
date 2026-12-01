@@ -41,21 +41,27 @@
    wrap onto two lines on narrow phones (oceanLayout reserves the room) */
 .ocean-plaque {
   position: absolute; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; align-items: center;
-  column-gap: 4px; padding: 3px 8px; background: #fff; border: 3px solid var(--ink); border-radius: 18px;
+  column-gap: 4px; padding: 3px 9px; background: #fff; border: 3px solid var(--ink); border-radius: 16px;
   box-shadow: 0 3px 0 rgba(43, 33, 64, 0.25); text-align: center; line-height: 1.1; pointer-events: none;
 }
 .ocean-plaque b { grid-column: 2; grid-row: 1; font-family: var(--font-display); font-weight: 800; font-size: var(--fs, 15px); color: var(--ink); white-space: nowrap; word-break: keep-all; overflow-wrap: normal; }
 .ocean-plaque.lines-2 b { white-space: normal; }
 .ocean-flag { grid-column: 1; grid-row: 1 / span 2; width: max(13px, calc(var(--fs, 15px) * 1.1)); color: var(--ink); }
 .ocean-flag svg { display: block; width: 100%; height: auto; }
-.ocean-bar, .ocean-dots, .ocean-building { grid-column: 2; grid-row: 2; justify-self: center; }
-.ocean-bar { display: block; width: 86%; height: max(6px, calc(var(--fs, 15px) * 0.4)); margin-top: 3px; border-radius: 99px; background: #e6e1f0; border: 1.5px solid var(--ink); overflow: hidden; }
+.ocean-bar, .ocean-dots { grid-column: 2; grid-row: 2; justify-self: center; }
+.ocean-bar { display: block; width: 82%; height: 5px; margin-top: 2px; border-radius: 99px; background: #e6e1f0; border: 1.2px solid var(--ink); overflow: hidden; }
+.ocean-plaque.name-only { grid-template-rows: auto; }
 .ocean-bar > i { display: block; height: 100%; background: linear-gradient(var(--gold-top), var(--gold-bottom)); }
 .ocean-dots { display: flex; gap: 3px; margin-top: 3px; }
 .ocean-dots i { width: max(6px, calc(var(--fs, 15px) * 0.42)); height: max(6px, calc(var(--fs, 15px) * 0.42)); border-radius: 50%; border: 1.5px solid var(--ink); background: #fff; }
 .ocean-dots i.on { background: var(--gold-bottom); }
-.ocean-building { display: flex; align-items: center; gap: 3px; margin-top: 2px; font-weight: 800; font-size: max(13px, calc(var(--fs, 15px) * 0.85)); color: #4a4458; white-space: nowrap; }
+/* "Being built": a small badge on the island, not a line on the plaque (D-052) */
+.ocean-building {
+  position: absolute; left: 50%; top: 4%; translate: -50% 0; display: flex; align-items: center; gap: 3px; padding: 1px 8px 1px 6px;
+  border-radius: var(--r-pill); border: 2px solid #4a4458; background: rgba(255, 255, 255, 0.92); font-weight: 800; font-size: 13px; line-height: 1.2; color: #4a4458; white-space: nowrap;
+}
 .ocean-building svg { width: 1.1em; height: 1.1em; }
+.ocean-building.icon { left: auto; right: 8%; translate: 0 0; padding: 3px; width: 22px; height: 22px; justify-content: center; box-sizing: border-box; }
 .ocean-island.fog .ocean-plaque { background: #f1eff5; border-color: #5d5670; }
 .ocean-island.fog .ocean-plaque b { color: #4a4458; }
 .ocean-plaque { transition: opacity 0.25s ease-out; }
@@ -147,7 +153,7 @@
 .journey-ring { width: 46%; height: 46%; border-radius: 50%; border: 4px solid rgba(43, 33, 64, 0.28); }
 /* the current stop's PLAY pin floats over the monster's head and bounces (part of the play button) */
 .journey-pin {
-  position: absolute; left: 50%; bottom: calc(100% + 90px); translate: -50% 0; display: flex; flex-direction: column; align-items: center;
+  position: absolute; left: 50%; translate: -50% 0; display: flex; flex-direction: column; align-items: center;
   pointer-events: none; animation: isl-pin 1.1s ease-in-out infinite;
 }
 .journey-pin b {
@@ -155,6 +161,17 @@
   color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; letter-spacing: 0.04em; line-height: 1.1; box-shadow: 0 3px 0 var(--ink);
 }
 .journey-pin i { width: 0; height: 0; margin-top: -1px; border: 9px solid transparent; border-top: 11px solid var(--ink); border-bottom: 0; }
+.journey-pin.pin-U { bottom: calc(100% + 6px); }
+.journey-pin.pin-D { bottom: auto; top: calc(100% + 6px); flex-direction: column-reverse; }
+.journey-pin.pin-D i { margin: 0 0 -1px; border-top: 0; border-bottom: 11px solid var(--ink); }
+.journey-pin.pin-R, .journey-pin.pin-L { bottom: auto; top: 50%; translate: 0 -50%; flex-direction: row-reverse; }
+.journey-pin.pin-R { left: calc(100% + 6px); }
+.journey-pin.pin-L { left: auto; right: calc(100% + 6px); flex-direction: row; }
+.journey-pin.pin-R i { margin: 0 -1px 0 0; border: 9px solid transparent; border-right: 11px solid var(--ink); border-left: 0; }
+.journey-pin.pin-L i { margin: 0 0 0 -1px; border: 9px solid transparent; border-left: 11px solid var(--ink); border-right: 0; }
+/* the child's monster stands in the current stop's glowing circle */
+.journey-stop-monster { width: 96%; display: grid; place-items: center; }
+.journey-stop-monster svg { width: 100%; height: auto; }
 .journey-badge { position: absolute; top: -10px; right: -12px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 3px solid var(--ink); pointer-events: none; }
 .journey-badge svg { width: 20px; height: 20px; }
 .journey-badge.done { background: #3BB273; color: #fff; }

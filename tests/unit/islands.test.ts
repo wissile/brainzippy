@@ -88,6 +88,7 @@ describe("island data (D-041)", () => {
 
 const LIBS = ["english", "pilot", "math", "sci", "cs", "nature", "geo", "money", "sel", "engr", "cyber"];
 const IDS = ["home", ...LIBS];
+const FOGS = ["nature", "geo", "money", "sel", "engr", "cyber"]; // production: journeys still being built (smaller islands)
 /** The ocean's box at a viewport: below the top bar and tabs, above the caption band (src/paths/islands/islands.css, src/daily/daily.css). */
 const area = (vw: number, vh: number) => (vh <= 520 ? { w: vw, h: vh - 86 - 68 } : { w: vw, h: vh - 146 - 92 });
 const VIEWPORTS: [number, number][] = [[390, 844], [412, 839], [915, 412], [863, 360], [1024, 1366], [1280, 800], [360, 640], [667, 375], [844, 390], [768, 1024], [1440, 900], [600, 960]];
@@ -98,7 +99,7 @@ const union = (s: { box: Box; plaque: Box }): Box => {
 
 function checkFit(vw: number, vh: number) {
   const { w, h } = area(vw, vh);
-  const L = oceanLayout(IDS, w, h);
+  const L = oceanLayout(IDS, w, h, "home", FOGS);
   const tag = `${vw}x${vh}`;
   expect(L.slots.map((s) => s.id).sort(), tag).toEqual([...IDS].sort());
   const all = L.slots.map(union);
@@ -162,7 +163,7 @@ describe("zoomed-out ocean layout (D-049)", () => {
   it("home sits in the most central cell; reading order is row by row", () => {
     for (const [vw, vh] of VIEWPORTS) {
       const { w, h } = area(vw, vh);
-      const L = oceanLayout(IDS, w, h);
+      const L = oceanLayout(IDS, w, h, "home", FOGS);
       const mid = (s: (typeof L.slots)[number]) => Math.hypot((s.box.x + s.box.w / 2 - w / 2) / w, (s.box.y + s.box.h / 2 - h / 2) / h);
       const home = L.slots.find((s) => s.id === "home")!;
       for (const s of L.slots) expect(mid(home), `${vw}x${vh} ${s.id}`).toBeLessThanOrEqual(mid(s) + 0.12);
@@ -174,13 +175,13 @@ describe("zoomed-out ocean layout (D-049)", () => {
   });
 
   it("is deterministic and handles an empty box", () => {
-    expect(oceanLayout(IDS, 900, 500)).toEqual(oceanLayout(IDS, 900, 500));
-    expect(oceanLayout(IDS, 0, 0).slots).toEqual([]);
+    expect(oceanLayout(IDS, 900, 500, "home", FOGS)).toEqual(oceanLayout(IDS, 900, 500, "home", FOGS));
+    expect(oceanLayout(IDS, 0, 0, "home", FOGS).slots).toEqual([]);
     expect(oceanLayout([], 900, 500).slots).toEqual([]);
   });
 
   it("arrow keys move to the nearest island in that direction", () => {
-    const L = oceanLayout(IDS, 1280, 562);
+    const L = oceanLayout(IDS, 1280, 562, "home", FOGS);
     for (const s of L.slots) {
       for (const dir of ["left", "right", "up", "down"] as const) {
         const next = nearestInDirection(L.slots, s.id, dir);
@@ -202,7 +203,7 @@ describe("zoomed-out ocean layout (D-049)", () => {
     // every island is reachable by arrows from home, at every review viewport (grid-aware moves)
     for (const [vw, vh] of VIEWPORTS) {
       const { w, h } = area(vw, vh);
-      const G = oceanLayout(IDS, w, h);
+      const G = oceanLayout(IDS, w, h, "home", FOGS);
       const seen = new Set(["home"]), queue = ["home"];
       while (queue.length) {
         const at = queue.shift()!;
@@ -240,13 +241,13 @@ describe("zoomed-out ocean layout (D-049)", () => {
   it("the camera follows the boat: starts on the whole ocean, keeps the boat in view, ends centred on the island", () => {
     for (const [vw, vh] of VIEWPORTS) {
       const { w, h } = area(vw, vh);
-      const L = oceanLayout(IDS, w, h);
+      const L = oceanLayout(IDS, w, h, "home", FOGS);
       const m = 40;
       const half = boatWidth(L.island) / 2;
       for (const from of L.slots) for (const to of L.slots) {
         if (from.id === to.id) continue;
-        const pts = sailPoints(dockOf(from.art), dockOf(to.art), 24);
-        const d = dockOf(to.art);
+        const pts = sailPoints(dockOf(from.art, half), dockOf(to.art, half), 24);
+        const d = dockOf(to.art, half);
         const frame = unionBox(to.art, { x: d.x - half, y: d.y - half, w: 2 * half, h: 2 * half });
         const cams = cameraPath(pts, frame, w, h, m, half, 0.8);
         expect(cams).toHaveLength(pts.length);
@@ -279,13 +280,14 @@ describe("zoomed-out ocean layout (D-049)", () => {
     const bad: string[] = [];
     for (const [vw, vh] of VIEWPORTS) {
       const { w, h } = area(vw, vh);
-      const L = oceanLayout(IDS, w, h);
+      const L = oceanLayout(IDS, w, h, "home", FOGS);
       for (const a of L.slots) for (const b of L.slots) {
         if (a.id === b.id) continue;
         const raw = seaRoute(L, a.id, b.id);
         const tag = `${vw}x${vh} ${a.id}→${b.id}`;
-        expect(raw[0], tag).toEqual(dockOf(a.art));
-        expect(raw.at(-1), tag).toEqual(dockOf(b.art));
+        const half = boatWidth(L.island) / 2;
+        expect(raw[0], tag).toEqual(dockOf(a.art, half));
+        expect(raw.at(-1), tag).toEqual(dockOf(b.art, half));
         const pts = alongRoute(roundRoute(raw, L.gap), 80);
         for (const p of pts) {
           if (p.x < -0.5 || p.y < -0.5 || p.x > w + 0.5 || p.y > h + 0.5) bad.push(`${tag} leaves the ocean at ${p.x.toFixed(0)},${p.y.toFixed(0)}`);
@@ -304,7 +306,7 @@ describe("zoomed-out ocean layout (D-049)", () => {
   }, 30_000);
 
   it("the boat's keyframes follow the rounded route from dock to dock, eased", () => {
-    const L = oceanLayout(IDS, 1280, 562);
+    const L = oceanLayout(IDS, 1280, 562, "home", FOGS);
     const r = roundRoute(seaRoute(L, "home", "cyber"), L.gap);
     const k = alongRoute(r, 32);
     expect(k).toHaveLength(33);
@@ -318,7 +320,7 @@ describe("zoomed-out ocean layout (D-049)", () => {
   it("sea life sits in open water only: never on an island, its plaque, its focus ring or a route", () => {
     for (const [vw, vh] of VIEWPORTS) {
       const { w, h } = area(vw, vh);
-      const L = oceanLayout(IDS, w, h);
+      const L = oceanLayout(IDS, w, h, "home", FOGS);
       const routes = L.slots.filter((s) => s.id !== "home").map((s) => alongRoute(roundRoute(seaRoute(L, "home", s.id), L.gap), 80));
       const decor = seaDecor(L, routes);
       expect(seaDecor(L, routes), `${vw}x${vh} deterministic`).toEqual(decor);

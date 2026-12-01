@@ -11,7 +11,7 @@ import { loadState } from "../../services/storage";
 import type { LearningPath } from "../registry";
 import { boatAt, childBand, currentPath, currentStop, preparePlay, setBoatAt, setPathPlay } from "../state";
 import { useSpeakOnMount } from "../useSpeak";
-import { artIdOf, spotsOf, stopWindow, stopsForAge, trailPoints, ISLAND_ASPECT } from "./data";
+import { artIdOf, pinsOf, spotsOf, stopWindow, stopsForAge, trailPoints, ISLAND_ASPECT } from "./data";
 import { artUrl } from "./art";
 import { useBoxSize } from "./hooks";
 import { requestZoomOut } from "./camera";
@@ -40,6 +40,7 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
   const stops = stopWindow(path, { index, level }, n, todayLeft, Math.min(2, played, level));
   const artId = artIdOf(path.id);
   const pts = trailPoints(artId, stops.length);
+  const pins = pinsOf(artId, stops.length); // where each stop's PLAY pin goes: U above (D below, R/L beside where the trail climbs)
   const here = stops.findIndex((x) => x.state === "here");
   const atEnd = index === path.worlds.length - 1 && level >= world.maxLevel;
   const friendId = path.worlds.map((w) => hostOf(w)).find((h) => h !== path.host && hasCritterArt(h)) ?? null;
@@ -178,13 +179,15 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
                     aria-label={s.state === "here" ? `Play ${s.world.title}, level ${s.level + 1}` : s.state === "done" ? `Stop ${i + 1}: ${s.world.title}, done. Play this game again` : `${label}, ${s.state === "today" ? "coming up today" : "another day"}`}
                     onClick={() => (s.state === "here" ? play() : s.state === "done" ? replay(s.world.id) : speak(s.state === "today" ? "island.stop.wait" : "island.stop.later"))}
                   >
-                    {s.state === "here" || s.state === "done" ? (
+                    {s.state === "here" ? (
+                      <span className="journey-stop-monster" aria-hidden="true" data-testid="journey-monster"><Monster config={monster} state="greeting" size={84} label="" /></span>
+                    ) : s.state === "done" ? (
                       <span className="journey-stop-critter" aria-hidden="true"><Critter id={hostOf(s.world)} color={path.library.theme.main} /></span>
                     ) : (
                       <span className="journey-ring" aria-hidden="true" />
                     )}
                     {s.state === "here" && (
-                      <span className="journey-pin" aria-hidden="true" data-testid="journey-pin"><b>PLAY</b><i /></span>
+                      <span className={`journey-pin pin-${pins[i] ?? "U"}`} aria-hidden="true" data-testid="journey-pin"><b>PLAY</b><i /></span>
                     )}
                   </button>
                   {s.state === "done" && (
@@ -201,11 +204,6 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
               );
             })}
           </ol>
-          {here >= 0 && (
-            <span className="journey-monster" style={{ left: `${pts[here]!.x * 100}%`, top: `${pts[here]!.y * 100}%` }} aria-hidden="true" data-testid="journey-monster">
-              <Monster config={monster} state="greeting" size={92} label="" />
-            </span>
-          )}
           {/* zero-size anchors at the spot: the button's real box is where it is drawn, so focus scrolls it fully into view */}
           <span className="journey-person-anchor" style={{ left: `${hostSpot.x * 100}%`, top: `${hostSpot.y * 100}%` }}>
             <button type="button" className={`journey-person ${hop === path.host ? "hop" : ""}`} data-testid="journey-host" aria-label={`Talk to ${path.hostName}`} onClick={() => talk(path.host, `lib.${path.id}.pitch`)}>

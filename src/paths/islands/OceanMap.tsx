@@ -51,13 +51,14 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
   const stage = useRef<HTMLDivElement>(null);
   const boat = useRef<HTMLSpanElement>(null);
   const size = useBoxSize(wrap);
-  const layout = oceanLayout(items.map((i) => i.id), size.w, size.h, HOME);
+  // fogged journeys are drawn a little smaller, in their own staggered rows (D-052)
+  const layout = oceanLayout(items.map((i) => i.id), size.w, size.h, HOME, items.filter((i) => i.kind === "fog").map((i) => i.id));
   const slot = (id: string) => layout.slots.find((s) => s.id === id);
   const bw = boatWidth(layout.island);
   const bh = bw * BOAT_ASPECT;
   const dockAt = (id: string) => {
     const s = slot(id);
-    return s ? dockOf(s.art) : { x: 0, y: 0 };
+    return s ? dockOf(s.art, bw / 2) : { x: 0, y: 0 };
   };
   const docked = dockAt(at);
   const boatXY = (p: { x: number; y: number }, face = 1) => `translate(${p.x - bw / 2}px, ${p.y - bh / 2}px) scaleX(${face})`;
@@ -174,7 +175,7 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
     zoomFrom.current = null;
     const s = slot(from);
     if (s && !reduce) {
-      const d = dockOf(s.art);
+      const d = dockOf(s.art, bw / 2);
       const cam = cameraOn(unionBox(s.art, { x: d.x - bw / 2, y: d.y - bh / 2, w: bw, h: bh }), layout.w, layout.h, 4, 0.8);
       const a = stage.current.animate?.(
         [{ transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})` }, { transform: "translate(0px, 0px) scale(1)" }],
@@ -277,13 +278,16 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
             if (it.kind === "fog") {
               return (
                 <button key={s.id} type="button" className={`ocean-island fog ${shake === s.id ? "shake" : ""} ${fog === s.id ? "on" : ""}`} style={px(s.box)} data-island={s.id} data-testid={`path-card-${s.id}`} data-kind="fog" aria-label={`${lib.kidTitle}: still being built`} onClick={() => choose(s.id)}>
-                  <span className="ocean-art" style={px(s.art, s.box)}><img src={fogArtUrl(artIdOf(s.id))} alt="" draggable={false} /></span>
-                  <span className={`ocean-plaque lines-${layout.lines}`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
-                    <b>{lib.kidTitle}</b>
-                    <span className="ocean-building">
+                  <span className="ocean-art" style={px(s.art, s.box)}>
+                    <img src={fogArtUrl(artIdOf(s.id))} alt="" draggable={false} />
+                    {/* a small badge: words on roomy islands, the hammer alone on small ones (the plaque and label say the rest) */}
+                    <span className={`ocean-building ${s.art.w < 150 ? "icon" : ""}`} aria-hidden="true">
                       <svg viewBox="0 0 24 24"><path d="M4 20 L13 11 M11 7 L17 13 L20 10 L14 4 Z" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                      Being built
+                      {s.art.w >= 150 && "Being built"}
                     </span>
+                  </span>
+                  <span className={`ocean-plaque lines-${layout.lines} name-only`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
+                    <b>{lib.kidTitle}</b>
                   </span>
                 </button>
               );

@@ -27,7 +27,7 @@ const ART_OF: Record<string, string> = {
 export const ISLAND_ASPECT = 480 / 300;
 export const HOME_ASPECT = 240 / 160;
 
-const DATA = islandsJson as Record<string, { line: number[][]; spots: number[][] }>;
+const DATA = islandsJson as Record<string, { line: number[][]; spots: number[][]; pins?: Record<string, string> }>;
 
 export const artIdOf = (pathId: string): string => ART_OF[pathId] ?? "generic";
 
@@ -52,6 +52,9 @@ export function trailPoints(artId: string, n: number): Pt[] {
     return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
   });
 }
+
+/** Where each of n stops shows its PLAY pin (U above, D below, R/L beside; checked by scripts/gen_islands.py). */
+export const pinsOf = (artId: string, n: number): string => (DATA[artId] ?? DATA.generic!).pins?.[String(n)] ?? "U".repeat(n);
 
 /** Where the host (0) and a friend (1) stand: bottom-centre of the figure, island coordinates. */
 export const spotsOf = (artId: string): Pt[] => (DATA[artId] ?? DATA.generic!).spots.map(([x, y]) => ({ x: x!, y: y! }));
@@ -137,25 +140,27 @@ export interface OceanLayout { w: number; h: number; cols: number; rows: number;
 
 export const OCEAN = {
   /** Biggest island picture (px wide) on very large screens. */
-  maxIsland: 340,
-  /** The plaque starts at this share of the picture's height (the coast ends above it: scripts/gen_islands.py). */
-  plaqueAt: 0.95,
+  maxIsland: 360,
+  /** The name pill starts at this share of the picture's height: on the cliff, just under the coast (D-052). */
+  plaqueAt: 0.9,
   /** Room for a focus ring (5 px outline + 4 px offset) round every island. */
   ring: 10,
   /** Plaque text size range (px). */
   minFont: 13,
-  maxFont: 18,
+  maxFont: 17,
   /** Characters in the longest island name ("Monster Island", "Safety Lookout") and the longest word ("Postcard"). */
   longestName: 14,
   longestWord: 8,
+  /** Islands still being built are drawn this much smaller than the live journeys and Monster Island. */
+  smallScale: 0.78,
 } as const;
 
 /** Plaque text size for an island picture `art` px wide. */
-export const plaqueFont = (art: number): number => Math.round(Math.max(OCEAN.minFont, Math.min(OCEAN.maxFont, art * 0.1)));
+export const plaqueFont = (art: number): number => Math.round(Math.max(OCEAN.minFont, Math.min(OCEAN.maxFont, art * 0.085)));
 /** Width a line of `chars` characters needs at `font` px in the plaque (bold rounded display face + padding). */
 export const plaqueTextWidth = (chars: number, font: number): number => chars * 0.6 * font + 22;
-/** Plaque height: padding + border + name lines + the progress row (a bar, dots or "Being built" at ≥ 13 px). */
-export const plaqueHeight = (font: number, lines: 1 | 2): number => Math.ceil(10 + lines * font * 1.1 + Math.max(OCEAN.minFont, font * 0.85) * 1.15 + 3);
+/** A compact name pill: padding + border + name lines + a thin progress bar. */
+export const plaqueHeight = (font: number, lines: 1 | 2): number => Math.ceil(12 + lines * font * 1.12 + 7);
 
 /** A stable pseudo-random number in [-1, 1] per string (FNV-1a), for the archipelago nudge. */
 function jitter(id: string, salt: number): number {
@@ -164,66 +169,121 @@ function jitter(id: string, salt: number): number {
   return ((h >>> 0) % 2001) / 1000 - 1;
 }
 
-export function oceanLayout(ids: readonly string[], w: number, h: number, home = "home"): OceanLayout {
-  const n = ids.length;
+/**
+ * The zoomed-out ocean (D-049, D-052): every island at once, no scrolling, laid out as an archipelago rather than a
+ * table. Rows alternate between big islands (Monster Island and the live journeys) and smaller ones (journeys still
+ * being built), staggered, with Monster Island in the middle row. The search picks the row sizes that give the biggest
+ * pictures. Each slot: `art` (the picture, 1.6 aspect), `plaque` (a compact name pill on the coast) and `box` (the
+ * button: picture + pill); everything stays `OCEAN.ring` px inside the box so a focus ring is never clipped.
+ */
+export interface OceanSlot { id: string; art: Box; plaque: Box; box: Box; row: number; col: number; cell: Box; small: boolean }
+export interface OceanLayout { w: number; h: number; cols: number; rows: number; slots: OceanSlot[]; island: number; plaqueH: number; font: number; lines: 1 | 2; cw: number; ch: number; gap: number }
+
+export function oceanLayout(ids: readonly string[], w: number, h: number, home = "home", smallIds: readonly string[] = []): OceanLayout {
   const empty: OceanLayout = { w, h, cols: 1, rows: 1, slots: [], island: 0, plaqueH: 0, font: OCEAN.minFont, lines: 1, cw: 0, ch: 0, gap: 0 };
   const iw = w - 2 * OCEAN.ring, ih = h - 2 * OCEAN.ring;
-  if (!n || iw <= 0 || ih <= 0) return empty;
-  type Pick = { cols: number; rows: number; aw: number; cw: number; ch: number; gap: number; pw: number; ph: number; font: number; lines: 1 | 2 };
-  let best: Pick | null = null;
-  for (let cols = 1; cols <= n; cols++) {
-    const rows = Math.ceil(n / cols);
-    if (rows * cols - n >= cols) continue; // never a whole empty row
-    const cw = iw / cols, ch = ih / rows;
-    const gap = Math.max(6, Math.min(18, Math.min(cw, ch) * 0.06));
-    const room = cw - gap; // the widest a plaque (or picture) may be
-    // the picture size and the plaque depend on each other (font grows with the picture): settle in a few rounds
-    let aw = Math.min(room, OCEAN.maxIsland);
-    let font = plaqueFont(aw), lines: 1 | 2 = 1, pw = room, ph = 0;
-    for (let k = 0; k < 4; k++) {
-      font = plaqueFont(aw);
-      pw = Math.min(room, Math.max(aw * 1.15, Math.min(room, plaqueTextWidth(OCEAN.longestName, font))));
-      lines = plaqueTextWidth(OCEAN.longestName, font) <= pw ? 1 : 2;
-      ph = plaqueHeight(font, lines);
-      aw = Math.max(0, Math.min(room, OCEAN.maxIsland, (ch - gap - ph) / OCEAN.plaqueAt * ISLAND_ASPECT));
+  if (!ids.length || iw <= 0 || ih <= 0) return empty;
+  const small = ids.filter((i) => smallIds.includes(i) && i !== home);
+  const bigLive = ids.filter((i) => !small.includes(i) && i !== home);
+  const hasHome = ids.includes(home);
+  const nb = bigLive.length + (hasHome ? 1 : 0), ns = small.length;
+  const gap = Math.max(8, Math.min(18, Math.min(iw, ih) * 0.025));
+  type Fit = { aw: number; kb: number; ks: number; rowsB: number; rowsS: number; font: number; lines: 1 | 2; ph: number; pwB: number; pwS: number };
+  // one row type: k boxes of a picture `a` px wide side by side, plaques sharing the font
+  const rowBox = (a: number, k: number, font: number) => {
+    const room = (iw - (k - 1) * gap) / k;
+    const pw = Math.min(room, Math.max(a, plaqueTextWidth(OCEAN.longestName, font)));
+    return { room, pw, boxW: Math.max(a, pw) };
+  };
+  const fits = (aw: number, kb: number, ks: number): Fit | null => {
+    const as = aw * OCEAN.smallScale;
+    const font = plaqueFont(ns ? as : aw);
+    const B = rowBox(aw, kb, font), S = rowBox(as, Math.max(1, ks), font);
+    if (B.boxW > B.room + 0.01 || (ns && S.boxW > S.room + 0.01)) return null;
+    const pwMin = Math.min(B.pw, ns ? S.pw : B.pw);
+    if (plaqueTextWidth(OCEAN.longestWord, font) > pwMin) return null;
+    const lines: 1 | 2 = plaqueTextWidth(OCEAN.longestName, font) <= pwMin ? 1 : 2;
+    const ph = plaqueHeight(font, lines);
+    const rowsB = Math.ceil(nb / kb), rowsS = ns ? Math.ceil(ns / ks) : 0;
+    const hB = (aw / ISLAND_ASPECT) * OCEAN.plaqueAt + ph, hS = (as / ISLAND_ASPECT) * OCEAN.plaqueAt + ph;
+    if (rowsB * hB + rowsS * hS + (rowsB + rowsS - 1) * gap > ih) return null;
+    return { aw, kb, ks, rowsB, rowsS, font, lines, ph, pwB: B.pw, pwS: S.pw };
+  };
+  let best: Fit | null = null;
+  for (let kb = 1; kb <= Math.max(1, nb); kb++) {
+    for (let ks = 1; ks <= Math.max(1, ns); ks++) {
+      let lo = 16, hi: number = OCEAN.maxIsland, ok: Fit | null = null;
+      for (let it = 0; it < 24; it++) {
+        const mid = (lo + hi) / 2, f = fits(mid, kb, ks);
+        if (f) { ok = f; lo = mid; } else hi = mid;
+      }
+      if (ok && (!best || ok.aw > best.aw + 0.5)) best = ok;
     }
-    if (plaqueTextWidth(OCEAN.longestWord, font) > pw) continue; // a word would not fit even on two lines
-    const cand: Pick = { cols, rows, aw, cw, ch, gap, pw, ph, font, lines };
-    // prefer the bigger picture; on a tie (both capped) prefer the more balanced grid
-    if (!best || aw > best.aw + 0.5 || (Math.abs(aw - best.aw) <= 0.5 && Math.abs(cw / ch - ISLAND_ASPECT) < Math.abs(best.cw / best.ch - ISLAND_ASPECT))) best = cand;
   }
   if (!best) return empty;
-  const { cols, rows, cw, ch, gap, pw, ph, font, lines, aw } = best;
-  const cells: { r: number; c: number; x: number; y: number }[] = [];
-  for (let r = 0; r < rows; r++) {
-    const inRow = r === rows - 1 ? n - cols * (rows - 1) : cols;
-    const off = ((cols - inRow) * cw) / 2; // a short last row is centred
-    for (let c = 0; c < inRow; c++) cells.push({ r, c, x: OCEAN.ring + off + cw * (c + 0.5), y: OCEAN.ring + ch * (r + 0.5) });
-  }
-  // cells, most central first (rows a little cheaper than columns: wide screens keep home in the middle row)
-  const order = cells.map((c, i) => ({ c, i, d: Math.hypot((c.x - w / 2) / w, ((c.y - h / 2) / h) * 1.15) })).sort((a, b) => a.d - b.d || a.i - b.i);
-  const homeIndex = ids.indexOf(home);
-  const queue = homeIndex >= 0 ? [ids[homeIndex]!, ...ids.filter((_, i) => i !== homeIndex)] : [...ids];
-  const slots: OceanSlot[] = queue.map((id, k) => {
-    const cell = order[k]!.c;
-    const artW = aw, artH = artW / ISLAND_ASPECT;
-    const boxW = Math.max(artW, pw), boxH = artH * OCEAN.plaqueAt + ph;
-    const slackX = Math.max(0, (cw - gap - boxW) / 2);
-    const slackY = Math.max(0, (ch - gap - boxH) / 2);
-    const cx = cell.x + (id === home ? 0 : slackX * 0.8 * jitter(id, 1));
-    const top = cell.y - boxH / 2 + (id === home ? 0 : slackY * 0.8 * jitter(id, 2));
-    const art: Box = { x: cx - artW / 2, y: top, w: artW, h: artH };
-    const plaque: Box = { x: cx - pw / 2, y: top + artH * OCEAN.plaqueAt, w: pw, h: ph };
-    return { id, art, plaque, box: { x: cx - boxW / 2, y: top, w: boxW, h: boxH }, row: cell.r, col: cell.c, cell: { x: cell.x - cw / 2, y: cell.y - ch / 2, w: cw, h: ch } };
+  const { aw, kb, ks, rowsB, rowsS, font, lines, ph, pwB, pwS } = best;
+  const as = aw * OCEAN.smallScale;
+  // rows: the big rows in the middle (Monster Island and the live journeys at the heart of the archipelago), the
+  // smaller islands still being built round them
+  const R_ = rowsB + rowsS, mid = (R_ - 1) / 2;
+  const central = Array.from({ length: R_ }, (_, i) => i).sort((p, q) => Math.abs(p - mid) - Math.abs(q - mid) || p - q);
+  const kinds: ("B" | "S")[] = Array.from({ length: R_ }, () => "S");
+  for (const i of central.slice(0, rowsB)) kinds[i] = "B";
+  // Monster Island: the big row nearest the middle, in the middle of it
+  const bigRows = kinds.map((k, i) => (k === "B" ? i : -1)).filter((i) => i >= 0);
+  const homeRow = bigRows.reduce((p, i) => (Math.abs(i - (kinds.length - 1) / 2) < Math.abs(p - (kinds.length - 1) / 2) ? i : p), bigRows[0] ?? 0);
+  const rowsItems: string[][] = kinds.map(() => []);
+  const bigQueue = [...bigLive], smallQueue = [...small];
+  kinds.forEach((k, r) => {
+    const cap = k === "B" ? kb : ks;
+    const q = k === "B" ? bigQueue : smallQueue;
+    const remainingRows = kinds.slice(r).filter((x) => x === k).length;
+    const want = Math.min(cap, Math.ceil((q.length + (k === "B" && hasHome && r <= homeRow ? 1 : 0)) / remainingRows));
+    const take = k === "B" && hasHome && r === homeRow ? Math.max(0, want - 1) : want;
+    rowsItems[r] = q.splice(0, take);
+    if (k === "B" && hasHome && r === homeRow) rowsItems[r]!.splice(Math.floor(rowsItems[r]!.length / 2), 0, home);
   });
-  // reading order (Tab, screen readers): row by row, left to right
-  slots.sort((a, b) => a.row - b.row || a.art.x - b.art.x);
-  return { w, h, cols, rows, slots, island: aw, plaqueH: ph, font, lines, cw, ch, gap };
+  const rowH = kinds.map((k) => ((k === "B" ? aw : as) / ISLAND_ASPECT) * OCEAN.plaqueAt + ph);
+  const slackY = Math.max(0, ih - rowH.reduce((p, x) => p + x, 0) - (kinds.length - 1) * gap);
+  const padY = slackY / (kinds.length + 1);
+  const slots: OceanSlot[] = [];
+  let y = OCEAN.ring + padY;
+  kinds.forEach((k, r) => {
+    const items = rowsItems[r]!;
+    const a = k === "B" ? aw : as, pw = k === "B" ? pwB : pwS;
+    const boxW = Math.max(a, pw), boxH = rowH[r]!;
+    const slackX = Math.max(0, iw - items.length * boxW - (items.length - 1) * gap);
+    const sp = slackX / (items.length + 1);
+    const stagger = (r % 2 ? 1 : -1) * sp * 0.35; // neighbouring rows shift opposite ways
+    items.forEach((id, c) => {
+      const cx0 = OCEAN.ring + sp * (c + 1) + gap * c + boxW * (c + 0.5) + stagger;
+      const cx = cx0 + (id === home ? 0 : sp * 0.3 * jitter(id, 1));
+      const top = y + (id === home ? padY * 0.2 : padY * 0.6 * jitter(id, 2));
+      const art: Box = { x: cx - a / 2, y: top, w: a, h: a / ISLAND_ASPECT };
+      const plaque: Box = { x: cx - pw / 2, y: top + art.h * OCEAN.plaqueAt, w: pw, h: ph };
+      const box: Box = { x: cx - boxW / 2, y: top, w: boxW, h: boxH };
+      // the cell: the box widened to half the space to its neighbours (used by the tight-layout route fallback)
+      const cell: Box = { x: box.x - (sp + gap) / 2, y: y - gap / 2, w: boxW + sp + gap, h: boxH + gap };
+      slots.push({ id, art, plaque, box, row: r, col: c, cell, small: k === "S" });
+    });
+    y += boxH + gap + padY;
+  });
+  // keep everything inside (the stagger and nudge never push a box over the ring margin)
+  for (const sl of slots) {
+    const dx = Math.max(0, OCEAN.ring - sl.box.x) - Math.max(0, sl.box.x + sl.box.w - (w - OCEAN.ring));
+    const dy = Math.max(0, OCEAN.ring - sl.box.y) - Math.max(0, sl.box.y + sl.box.h - (h - OCEAN.ring));
+    for (const bx of [sl.art, sl.plaque, sl.box, sl.cell]) { bx.x += dx; bx.y += dy; }
+  }
+  slots.sort((p, q) => p.row - q.row || p.art.x - q.art.x);
+  return { w, h, cols: Math.max(kb, ks), rows: kinds.length, slots, island: aw, plaqueH: ph, font, lines, cw: iw / Math.max(kb, ks), ch: ih / kinds.length, gap };
 }
 
-/** Where a boat parks at an island: by its west coast, a little below the middle, never hanging off the picture. Stage px. */
-export function dockOf(art: Box): Pt {
-  return { x: art.x + art.w * 0.21, y: art.y + art.h * 0.6 };
+/**
+ * Where a boat parks at an island: by its west coast, a little below the middle, never hanging off the picture (a boat
+ * `half` px half-wide stays inside it, also at the smaller islands still being built). Stage px.
+ */
+export function dockOf(art: Box, half = art.w * 0.21): Pt {
+  return { x: art.x + Math.max(art.w * 0.21, half), y: art.y + art.h * 0.6 };
 }
 
 /** The boat's width on the zoomed-out ocean for an island picture `art` px wide. */
@@ -336,7 +396,8 @@ export function unionBox(...boxes: Box[]): Box {
  * centred, so a route leaving it first runs along its row boundary to a full-row boundary.
  */
 function channelRoute(L: OceanLayout, A: OceanSlot, B: OceanSlot): Pt[] {
-  const dA = dockOf(A.art), dB = dockOf(B.art);
+  const half = boatWidth(L.island) / 2;
+  const dA = dockOf(A.art, half), dB = dockOf(B.art, half);
   const short = (s: OceanSlot) => s.row === L.rows - 1 && L.slots.filter((q) => q.row === s.row).length < L.cols;
   const fullBoundary = (x: number) => OCEAN.ring + Math.round((x - OCEAN.ring) / L.cw) * L.cw;
   const xA = A.cell.x, xB = B.cell.x;
@@ -365,10 +426,11 @@ function channelRoute(L: OceanLayout, A: OceanSlot, B: OceanSlot): Pt[] {
 export function seaRoute(L: OceanLayout, from: string, to: string): Pt[] {
   const A = L.slots.find((s) => s.id === from), B = L.slots.find((s) => s.id === to);
   if (!A || !B) return [];
-  const dA = dockOf(A.art), dB = dockOf(B.art);
+  const half = boatWidth(L.island) / 2;
+  const dA = dockOf(A.art, half), dB = dockOf(B.art, half);
   if (A.id === B.id) return [dA, dB];
   const clear = 2;
-  const cs = Math.max(5, Math.min(10, L.gap * 0.9)); // grid step (px): finer than the narrowest channel
+  const cs = Math.max(3, Math.min(12, L.gap * 0.45)); // grid step (px): at least two nodes across the narrowest channel
   const nx = Math.ceil(L.w / cs) + 1, ny = Math.ceil(L.h / cs) + 1;
   // obstacles: every other island's box (picture + plaque); the two islands' plaques (their pictures hold the docks)
   const obstacles: Box[] = [];
@@ -401,15 +463,48 @@ export function seaRoute(L: OceanLayout, from: string, to: string): Pt[] {
   blocked[goal] = 0;
   const gx = goal % nx, gy = (goal / nx) | 0;
   const g = new Float64Array(nx * ny).fill(Infinity), came = new Int32Array(nx * ny).fill(-1);
-  const open: { k: number; f: number }[] = [{ k: start, f: 0 }];
+  const done = new Uint8Array(nx * ny);
+  // binary min-heap of [f, k] (stale entries are skipped when popped)
+  const hf: number[] = [], hk: number[] = [];
+  const push = (f: number, k: number) => {
+    let i = hf.length;
+    hf.push(f);
+    hk.push(k);
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (hf[p]! <= hf[i]!) break;
+      [hf[p], hf[i]] = [hf[i]!, hf[p]!];
+      [hk[p], hk[i]] = [hk[i]!, hk[p]!];
+      i = p;
+    }
+  };
+  const pop = (): number => {
+    const top = hk[0]!;
+    const lf = hf.pop()!, lk = hk.pop()!;
+    if (hf.length) {
+      hf[0] = lf;
+      hk[0] = lk;
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1, r = l + 1;
+        let m = i;
+        if (l < hf.length && hf[l]! < hf[m]!) m = l;
+        if (r < hf.length && hf[r]! < hf[m]!) m = r;
+        if (m === i) break;
+        [hf[m], hf[i]] = [hf[i]!, hf[m]!];
+        [hk[m], hk[i]] = [hk[i]!, hk[m]!];
+        i = m;
+      }
+    }
+    return top;
+  };
+  push(0, start);
   g[start] = 0;
   const steps = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]] as const;
-  while (open.length) {
-    let bi = 0;
-    for (let t = 1; t < open.length; t++) if (open[t]!.f < open[bi]!.f) bi = t;
-    const { k } = open[bi]!;
-    open[bi] = open[open.length - 1]!;
-    open.pop();
+  while (hf.length) {
+    const k = pop();
+    if (done[k]) continue;
+    done[k] = 1;
     if (k === goal) break;
     const i = k % nx, j = (k / nx) | 0;
     for (const [di, dj, len] of steps) {
@@ -422,7 +517,7 @@ export function seaRoute(L: OceanLayout, from: string, to: string): Pt[] {
       if (cost < g[kk]!) {
         g[kk] = cost;
         came[kk] = k;
-        open.push({ k: kk, f: cost + Math.hypot(ii - gx, jj - gy) });
+        push(cost + Math.hypot(ii - gx, jj - gy), kk);
       }
     }
   }
