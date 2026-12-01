@@ -182,7 +182,8 @@ describe("zoomed-out ocean layout (D-049)", () => {
     const named = oceanLayout(IDS, w, h, "home", FOGS, names);
     expect(named.island).toBeGreaterThanOrEqual(plain.island);
     for (const s of named.slots) {
-      expect(s.plaque.w, s.id).toBeGreaterThanOrEqual(s.lines === 1 ? nameWidth(names[s.id]!, named.font) - 0.01 : Math.max(...names[s.id]!.split(" ").map((x) => nameWidth(x, named.font))) - 0.01);
+      const flag = s.id !== "home" && !FOGS.includes(s.id) ? Math.max(13, named.font * 1.05) + 4 : 0; // room for the "your journey" flag
+      expect(s.plaque.w, s.id).toBeGreaterThanOrEqual(s.lines === 1 ? nameWidth(names[s.id]!, named.font) + flag - 0.01 : Math.max(...names[s.id]!.split(" ").map((x) => nameWidth(x, named.font))) - 0.01);
       if (names[s.id]!.length <= 10) expect(s.lines, s.id).toBe(1);
       expect(s.plaque.h, s.id).toBeLessThanOrEqual(plaqueHeight(named.font, s.lines));
     }
@@ -206,7 +207,7 @@ describe("zoomed-out ocean layout (D-049)", () => {
         for (const s of L.slots) expect(Math.min(s.box.w, s.box.h), `${vw}x${vh} ${s.id}`).toBeGreaterThanOrEqual(64);
       }
     }
-  });
+  }, 30_000); // ~1,000 layouts: slow on a busy machine
 
   it("home sits in the most central cell; reading order is row by row", () => {
     for (const [vw, vh] of VIEWPORTS) {

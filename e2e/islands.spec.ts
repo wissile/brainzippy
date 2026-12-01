@@ -105,7 +105,11 @@ test("tap an island: the camera zooms in while the boat sails there, then the jo
   await start(page, PLAYED);
   await page.goto("/map");
   await expect(page.getByTestId("ocean-boat")).toBeVisible();
+  // hold the page's timers for the mid-trip checks (the ride itself is a compositor animation and keeps going): on a
+  // busy test machine the 2.2 s trip could otherwise land before they finish
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
   await press(page, '[data-testid="path-card-math"]');
+  await page.clock.runFor(50); // the 0 ms timer that moves focus to Skip
   // mid-way: the trip is announced, Skip has focus, the ocean stage is being zoomed (a transform, no scroll)
   await expect(page.getByTestId("ocean-boat-sailing")).toBeVisible();
   await expect(page.getByTestId("ocean-status")).toHaveText("Sailing to Number Hill");
@@ -134,6 +138,7 @@ test("tap an island: the camera zooms in while the boat sails there, then the jo
   });
   expect(onRoute.best, JSON.stringify(onRoute)).toBeLessThan(onRoute.size * 0.3);
   await page.screenshot({ path: `${SHOTS}/sail-${info.project.name}.png` });
+  await page.clock.resume();
   const view = page.getByTestId("path-view");
   await expect(view).toBeVisible({ timeout: 6_000 }); // ≤ 2.8 s trip + landing
   await expect(view).toHaveAttribute("data-path", "math");

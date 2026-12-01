@@ -222,7 +222,11 @@ export function oceanLayout(ids: readonly string[], w: number, h: number, home =
   const gap = Math.max(8, Math.min(18, Math.min(iw, ih) * 0.025));
   type Fit = { aw: number; kb: number; ks: number; rowsB: number; rowsS: number; font: number; lines: 1 | 2; phB: number; phS: number; pwB: number; pwS: number };
   // what each plaque needs: its own name on one line (known names are measured), or its longest word on each of two
-  const oneLine = (id: string, font: number) => (names[id] ? nameWidth(names[id]!, font) : plaqueTextWidth(OCEAN.longestName, font));
+  // a live journey's pill also holds the "your journey" flag (reserved on all of them: the layout never jumps when the
+  // child switches journeys)
+  const flag = (id: string, font: number) => (id !== home && !small.includes(id) ? Math.max(13, font * 1.05) + 4 : 0);
+  // (the unmeasured estimate is generous enough to hold it)
+  const oneLine = (id: string, font: number) => (names[id] ? nameWidth(names[id]!, font) + flag(id, font) : plaqueTextWidth(OCEAN.longestName, font));
   const oneWord = (id: string, font: number) => (names[id] ? Math.max(...names[id]!.split(" ").map((wd) => nameWidth(wd, font))) : plaqueTextWidth(OCEAN.longestWord, font));
   const bigIds = ids.filter((i) => !small.includes(i));
   // one row type: k boxes of a picture `a` px wide side by side, plaques sharing the font

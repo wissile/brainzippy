@@ -100,13 +100,17 @@ for (const [w, h] of SIZES) {
     expect.soft(ok.height, "fog OK height").toBeGreaterThanOrEqual(64);
     await page.screenshot({ path: `${SHOTS}/fog-${w}x${h}.png` });
     await page.keyboard.press("Escape");
-    // mid-sail
+    // mid-sail (the page's timers are held so a busy test machine cannot land the trip before the checks; the ride
+    // itself is a compositor animation and keeps going)
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
     await press(page, '[data-testid="path-card-math"]');
+    await page.clock.runFor(50);
     await page.waitForTimeout(1_000);
     expect.soft(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth), "scroll during sail").toBe(false);
     const skip = await page.getByTestId("ocean-skip").boundingBox();
     expect.soft(skip && skip.height >= 64, `Skip target ${JSON.stringify(skip)}`).toBe(true);
     await page.screenshot({ path: `${SHOTS}/sail-${w}x${h}.png` });
+    await page.clock.resume();
     await expect(page.getByTestId("path-view")).toBeVisible({ timeout: 6_000 });
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${SHOTS}/island-${w}x${h}.png` });
