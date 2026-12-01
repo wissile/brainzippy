@@ -285,6 +285,18 @@ describe("zoomed-out ocean layout (D-049)", () => {
       }
       expect(seen.size, `${vw}x${vh}`).toBe(12);
     }
+    // the opposite arrow goes straight back where the last move came from (staggered rows), at every review viewport
+    for (const [vw, vh] of VIEWPORTS) {
+      const { w, h } = area(vw, vh);
+      const G = oceanLayout(IDS, w, h, "home", FOGS);
+      const back = { left: "right", right: "left", up: "down", down: "up" } as const;
+      for (const s of G.slots) {
+        for (const d of ["left", "right", "up", "down"] as const) {
+          const to = nearestInDirection(G.slots, s.id, d);
+          if (to) expect(nearestInDirection(G.slots, to, back[d], { from: s.id, to, dir: d }), `${vw}x${vh} ${s.id} ${d}`).toBe(s.id);
+        }
+      }
+    }
   });
 
   it("the sail: eased points from dock to dock, a short trip (≤ 2.8 s), and a camera that centres the island", () => {

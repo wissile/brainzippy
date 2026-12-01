@@ -12,7 +12,7 @@ import { boatAt, currentPath, hasSailedTo, pickPath, setBoatAt } from "../state"
 import { useSpeakOnMount } from "../useSpeak";
 import { Boat } from "./Boat";
 import { takeZoomOut } from "./camera";
-import { type Box, type Pt, alongRoute, artIdOf, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, roundRoute, routeD, routeLength, sailMs, seaDecor, seaRoute, unionBox } from "./data";
+import { type ArrowDir, type Box, type Pt, alongRoute, artIdOf, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, roundRoute, routeD, routeLength, sailMs, seaDecor, seaRoute, unionBox } from "./data";
 import { artUrl, fogArtUrl, homeUrl, liteArtUrl } from "./art";
 import { SeaLife } from "./SeaLife";
 import { useBoxSize } from "./hooks";
@@ -243,12 +243,14 @@ export function OceanMap({ today }: { today: { done: number; limit: number; extr
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }); // re-bound every render: reads the current phase and card
+  const lastMove = useRef<{ from: string; to: string; dir: ArrowDir } | null>(null); // ↓ then ↑ comes straight back
   const onArrow = (e: React.KeyboardEvent) => {
     const dir = ARROWS[e.key];
     const from = (e.target as HTMLElement).closest<HTMLElement>("[data-island]")?.dataset.island;
     if (!dir || !from) return;
-    const next = nearestInDirection(layout.slots, from, dir);
+    const next = nearestInDirection(layout.slots, from, dir, lastMove.current);
     e.preventDefault();
+    lastMove.current = next ? { from, to: next, dir } : null;
     if (next) document.querySelector<HTMLElement>(`[data-island="${next}"]`)?.focus({ preventScroll: true });
   };
   useEffect(() => {

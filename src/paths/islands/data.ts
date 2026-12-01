@@ -389,12 +389,17 @@ export function cameraOn(art: Box, w: number, h: number, maxScale = 4, fill = 0.
 /**
  * Arrow-key move on the ocean. Grid-aware so every island is reachable: left/right go to the next island in the same
  * row, up/down to the nearest island (by x) in the row above/below. Slots without rows (or no grid neighbour) fall back
- * to the nearest island whose centre lies in that direction (within ±60°). Null at the edge.
+ * to the nearest island whose centre lies in that direction (within ±60°). Null at the edge. `last` (the previous
+ * move) makes the opposite arrow go straight back where it came from: staggered rows would otherwise send ↓ then ↑ to a
+ * different island (Postcard Port ↓ Number Hill ↑ Wild Shore on a tablet).
  */
-export function nearestInDirection(slots: readonly (Pick<OceanSlot, "id" | "art"> & { row?: number })[], from: string, dir: "left" | "right" | "up" | "down"): string | null {
+export type ArrowDir = "left" | "right" | "up" | "down";
+const OPPOSITE: Record<ArrowDir, ArrowDir> = { left: "right", right: "left", up: "down", down: "up" };
+export function nearestInDirection(slots: readonly (Pick<OceanSlot, "id" | "art"> & { row?: number })[], from: string, dir: ArrowDir, last?: { from: string; to: string; dir: ArrowDir } | null): string | null {
   const c = (b: Box) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
   const me = slots.find((s) => s.id === from);
   if (!me) return null;
+  if (last && last.to === from && OPPOSITE[last.dir] === dir && slots.some((s) => s.id === last.from)) return last.from;
   const o = c(me.art);
   if (me.row !== undefined) {
     if (dir === "left" || dir === "right") {
