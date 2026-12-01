@@ -37,6 +37,7 @@ import itertools
 import math
 import os
 import random
+import zlib
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 ART = os.path.join(ROOT, "src", "paths", "islands", "art")
@@ -1675,7 +1676,7 @@ TOPLIGHT = ('<radialGradient id="toplight" cx="0.3" cy="0.18" r="0.85"><stop off
 
 
 def islets_svg(k):
-    return "".join(islet(*i[:4], kind=i[4], seed=hash(k) % 1000 + n) for n, i in enumerate(islands[k]["islets"]))
+    return "".join(islet(*i[:4], kind=i[4], seed=zlib.crc32(k.encode()) % 1000 + n) for n, i in enumerate(islands[k]["islets"]))
 
 
 def picture(k, mode="full", variant=None):
