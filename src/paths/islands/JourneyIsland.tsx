@@ -66,6 +66,7 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
   const userMoved = useRef(false);
   const stage = useRef<HTMLDivElement>(null);
   const centreRef = useRef<() => void>(() => {});
+  const [lead, setLead] = useState(0); // short landscape trails: a left margin that keeps the trail clear of the plaque
   centreRef.current = () => {
     const el = wrap.current;
     const p = pts[here];
@@ -82,7 +83,15 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
         el.scrollLeft = clamp(((x0 + x1) / 2) * stageW - el.clientWidth / 2, maxL);
         el.scrollTop = clamp(((y0 + y1) / 2) * stageH - (top + el.clientHeight) / 2, maxT);
       } else {
-        el.scrollLeft = clamp(x1 * stageW - (el.clientWidth - 6), maxL);
+        // right end clear of the edge; where the screen has room, the left end also clear of the plaque (an 863 ×
+        // 360 phone, right-aligned, slid the first stop's pin under it). If the stage cannot scroll far enough left
+        // for that, it is nudged right instead (`lead`, a left margin), as far as the right end still fits.
+        const right = plaque ? Math.max(0, plaque.right - el.getBoundingClientRect().left) + 8 : 0;
+        const fitR = el.clientWidth - 6 - x1 * stageW, needL = right - x0 * stageW; // with no scroll
+        const nudge = fitR >= needL && needL > 0 ? Math.round((needL + fitR) / 2) : 0;
+        if (nudge !== lead) { setLead(nudge); return; } // centred again once the margin is laid out
+        const slRight = x1 * stageW + lead - (el.clientWidth - 6), slLeft = x0 * stageW + lead - right;
+        el.scrollLeft = clamp(slRight <= slLeft ? (slRight + slLeft) / 2 : slRight, maxL);
         el.scrollTop = clamp(y1 * stageH - (el.clientHeight - 4), maxT);
       }
       return;
@@ -90,7 +99,7 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
     el.scrollLeft = clamp(p.x * stageW - el.clientWidth / 2, maxL);
     el.scrollTop = clamp(p.y * stageH - el.clientHeight / 2, maxT);
   };
-  useLayoutEffect(() => centreRef.current(), [stageW, size.w, size.h, kind]);
+  useLayoutEffect(() => centreRef.current(), [stageW, size.w, size.h, kind, lead]);
   useEffect(() => {
     const el = stage.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -182,7 +191,7 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
         </div>
       </header>
       <div className="journey-wrap" ref={wrap}>
-        <div className="journey-stage" ref={stage} style={{ width: stageW, height: stageH, ["--stop" as string]: `${stop}px` }}>
+        <div className="journey-stage" ref={stage} style={{ width: stageW, height: stageH, ["--stop" as string]: `${stop}px`, ...(kind === "short" && lead ? { marginLeft: lead } : {}) }}>
           <img className="journey-art" src={trailArtUrl(artId, kind)} alt="" draggable={false} />
           <svg className="journey-trail" viewBox="0 0 480 300" preserveAspectRatio="none" aria-hidden="true">
             <polyline className="trail-edge" points={trail} />
