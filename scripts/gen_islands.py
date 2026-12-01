@@ -649,7 +649,7 @@ hb += (f'<path d="M198 42 L204 28 L210 42 M204 28 L204 42" stroke="{INK}" stroke
        f'<g transform="rotate(-28 204 26)"><rect x="194" y="21" width="24" height="9" rx="3" fill="#8E6CEF" stroke="{INK}" stroke-width="2.2"/><rect x="216" y="19" width="5" height="13" rx="2" fill="#5B3FC4" stroke="{INK}" stroke-width="2"/></g>')
 hb += hero(152, 8, 328, 172)
 dt = det(100, 176, 12, f'<rect x="88" y="182" width="24" height="5" rx="2" fill="#B6A28C" stroke="{INK}" stroke-width="1.4"/>' + "".join(f'<rect x="{90 + 7 * i}" y="168" width="5" height="16" rx="2.5" fill="#E6F7FF" stroke="{INK}" stroke-width="1.2"/><rect x="{90 + 7 * i}" y="{176 - 2 * i}" width="5" height="{8 + 2 * i}" rx="2.5" fill="{["#FF8FB1", "#2EC4B6", "#FFD43B"][i]}"/>' for i in range(3))) + "".join(det(x, y, r + 1, f'<circle cx="{x}" cy="{y}" r="{r}" fill="#E6F7FF" stroke="{INK}" stroke-width="1.2" opacity="0.9"/>') for x, y, r in [(356, 180, 4), (364, 170, 3), (350, 166, 2.5)]) + rock(62, 200, .8) + bush(424, 176, .7)
-done("fizz-lab", sh, shore(sh), gr, hb, [(90, 210), (140, 226), (195, 236), (240, 238), (285, 236), (340, 226), (390, 210)], [(110, 180), (380, 180)],
+done("fizz-lab", sh, shore(sh), gr, hb, [(90, 210), (140, 226), (195, 236), (240, 238), (285, 236), (340, 226), (390, 210)], [(160, 168), (404, 172)],
      extra=[], detail=dt, islets=[(66, 60, 22, 13, "grass"), (424, 62, 13, 9, "rocks"), (456, 270, 12, 8, "rocks")])
 
 # --- Code Garden (Coding): a hard square island, grid paths, a giant </> tile
@@ -851,6 +851,44 @@ def crystals(x, y):
                                      for dx, w, h, c in ((-8, 5, 12, "#B79CFF"), (7, 5, 10, "#8E6CEF"), (0, 6, 19, "#C9B6FF"))))
 
 
+def microscope(x, y):
+    return det(x, y - 10, 13, f'<rect x="{x - 11}" y="{y - 4}" width="22" height="5" rx="2" fill="#5B6478" stroke="{INK}" stroke-width="1.6"/>'
+               f'<path d="M{x + 5} {y - 4} Q{x + 9} {y - 14} {x + 2} {y - 22}" fill="none" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>'
+               f'<path d="M{x + 5} {y - 4} Q{x + 9} {y - 14} {x + 2} {y - 22}" fill="none" stroke="#8C93A8" stroke-width="2.4" stroke-linecap="round"/>'
+               f'<rect x="{x - 9}" y="{y - 13}" width="13" height="3" rx="1.5" fill="#DDE3EA" stroke="{INK}" stroke-width="1.3"/>'
+               f'<g transform="rotate(-28 {x - 2} {y - 20})"><rect x="{x - 5}" y="{y - 30}" width="7" height="16" rx="2.5" fill="#2EC4B6" stroke="{INK}" stroke-width="1.6"/>'
+               f'<rect x="{x - 6}" y="{y - 32}" width="9" height="4" rx="1.5" fill="#E6F7FF" stroke="{INK}" stroke-width="1.3"/></g>')
+
+
+def tube_rack(x, y):
+    return det(x, y - 7, 13, f'<rect x="{x - 13}" y="{y - 3}" width="26" height="5" rx="2" fill="#B6A28C" stroke="{INK}" stroke-width="1.5"/>'
+               + "".join(f'<rect x="{x - 11 + 6.5 * i}" y="{y - 17}" width="5" height="15" rx="2.5" fill="#E6F7FF" stroke="{INK}" stroke-width="1.2"/>'
+                         f'<rect x="{x - 10.4 + 6.5 * i}" y="{y - 9}" width="3.8" height="6.4" rx="1.9" fill="{c}"/>' for i, c in enumerate(("#FF8FB1", "#2EC4B6", "#FFD43B", "#8E6CEF")))
+               + f'<rect x="{x - 13}" y="{y - 12}" width="26" height="3" rx="1.2" fill="#C9935F" stroke="{INK}" stroke-width="1.1"/>')
+
+
+def fizz_volcano(x, y):  # a science-fair baking-soda volcano: a little cone with foam on top
+    return det(x, y - 8, 14, f'<path d="M{x - 14} {y + 1} L{x - 4} {y - 15} L{x + 4} {y - 15} L{x + 14} {y + 1}Z" fill="#C08B55" stroke="{INK}" stroke-width="1.8" stroke-linejoin="round"/>'
+               f'<path d="M{x - 6} {y - 15} q2 -6 6 -3 q4 -5 7 1 q3 3 -1 4 L{x + 2} {y - 10} q-1 4 -3 1Z" fill="#FF8FB1" stroke="{INK}" stroke-width="1.4" stroke-linejoin="round"/>'
+               f'<circle cx="{x + 7}" cy="{y - 22}" r="2.2" fill="#FFC2D4" stroke="{INK}" stroke-width="1"/><path d="M{x - 9} {y - 4} L{x - 5} {y - 11}" stroke="#fff" stroke-width="1.4" opacity="0.5" stroke-linecap="round"/>')
+
+
+def small(f, s=0.72):
+    """A themed prop drawn smaller (its footprint, checks included, scaled with it)."""
+    def g(x, y):
+        n0, o0 = len(DET), len(OBS)
+        out = f(0, 0)
+        for i in range(n0, len(DET)):
+            dx, dy, r = DET[i]
+            DET[i] = (x + dx * s, y + dy * s, r * s)
+        for i in range(o0, len(OBS)):
+            o = OBS[i]
+            OBS[i] = (x + o[0] * s, y + o[1] * s, o[2] * s) + tuple(o[3:])
+        return f'<g transform="translate({x} {y}) scale({s})">{out}</g>'
+    g.__name__ = f"small_{f.__name__}"
+    return g
+
+
 def number_sign(n):
     def f(x, y):
         return det(x, y - 10, 11, f'<rect x="{x - 1.5}" y="{y - 12}" width="3" height="12" fill="#8B5A3C"/><rect x="{x - 9}" y="{y - 28}" width="18" height="17" rx="4" fill="#fff" stroke="{INK}" stroke-width="1.8"/>'
@@ -905,10 +943,13 @@ def watering_can(x, y):
                f'<path d="M{x + 11} {y - 13} L{x + 15} {y - 9}" stroke="{INK}" stroke-width="2.6" stroke-linecap="round"/>')
 
 
+# room a themed prop keeps (its radius, its gap to a stop, to the landmark, grid step): Fizz Lab's props are small and
+# may stand by the flask, so its wide picture (a trail across the whole lower land) still gets its science corner
+THEMED_ROOM = {"fizz-lab": (12, 8, 0, 4, 24)}
 STREAM_FROM = {"fizz-lab": ((240, 182), (0.0, 1.0))}  # (source, direction): Fizz Lab's creek runs out of the flask
 
 THEMED = {
-    "fizz-lab": [seedling_bed, rock_pool, weather_vane, magnet, greenhouse, crystals, seedling_bed],
+    "fizz-lab": [small(f) for f in (microscope, tube_rack, magnet, crystals, fizz_volcano, greenhouse, weather_vane, rock_pool, seedling_bed, tube_rack)],
     "number-hill": [number_sign(1), number_sign(2), number_sign(3), bead_fence, dice, dice, sheep, sheep, sheep],
     "code-garden": [veg_rows, veg_rows, arrow_sign, robot_scarecrow, watering_can, arrow_sign],
 }
@@ -920,6 +961,7 @@ def hut(x, y, roof="#E5484D"):
 
 
 PIN_OVER_HERO_OK = {"calm-cove"}  # its hero is a lagoon: a PLAY pin over the water hides nothing
+PIN_OVER_HERO_BOTTOM = {"word-woods": 34}  # a PLAY pin may float over this much of the landmark's foot (the book's lower edge and ribbon tip)
 
 
 def auto_trail(k, isl):
@@ -1013,7 +1055,8 @@ def auto_trail(k, isl):
 TALL_WIN = 0.40   # share of the picture width a portrait phone shows of the 960 px journey stage (390 px phones and up)
 WIDE_ROWS = (0.55, 0.80)
 WIDE_WINDOW = {"sky-school": (92, 388)}
-PINS_UP = {"word-woods", "code-garden", "number-hill", "sky-school", "market-square", "wild-shore"}  # rows with room above  # leave the ribbon island's two ends to the host and the friend               # target heights (share of the picture) of the wide serpentine's two passes
+WIDE_TARGETS = {}  # per-island target heights of the wide serpentine's passes (default WIDE_ROWS)
+PINS_UP = {"code-garden", "number-hill", "sky-school", "market-square", "wild-shore"}  # rows with room above  # leave the ribbon island's two ends to the host and the friend               # target heights (share of the picture) of the wide serpentine's two passes
 
 
 def serpentine(k, isl, r_=None, row=None, pin_up=None, window=None, rows=(2,), targets=WIDE_ROWS, need=0.0, accept=None, inset=0):
@@ -1328,16 +1371,16 @@ def life(k, isl):
     stops = band_stops(isl)
     boxes = [pin_box(x, y, r_stop) for x, y in stops]
 
-    def spot(pad, away):
-        for gy in range(30, 280, 6):
-            for gx in range(30, 456, 6):
+    def spot(pad, away, hero_m=12, step=6, pref_w=40):
+        for gy in range(30, 280, step):
+            for gx in range(30, 456, step):
                 if not sh.ground(gx, gy, pad) or any(math.dist((gx, gy), p) < r_stop + away for p in stops):
                     continue
-                if any(circle_rect(gx, gy, pad, *b) for b in boxes) or any(circle_rect(gx, gy, pad + 12, *h) for h in HERO):
+                if any(circle_rect(gx, gy, pad, *b) for b in boxes) or any(circle_rect(gx, gy, pad + hero_m, *h) for h in HERO):
                     continue
                 if any(math.dist((gx, gy), o[:2]) < o[2] + pad for o in OBS) or any(math.dist((gx, gy), (sx, sy)) < sr + pad for sx, sy, sr in SIGNS):
                     continue
-                if any(abs(gx - q[0]) < 40 + pad and q[1] - 70 - pad < gy < q[1] + 10 + pad for q in isl["prefs"]):
+                if any(abs(gx - q[0]) < pref_w + pad and q[1] - 70 - pad < gy < q[1] + 10 + pad for q in isl["prefs"]):
                     continue  # leave the host's and the friend's places free
                 yield gx, gy
 
@@ -1345,11 +1388,25 @@ def life(k, isl):
     # stop; a little bridge wherever any trail crosses it; it never runs under a stop away from a bridge
     lines_ = [ln for ln, _ in active_lines(isl)]
     src = STREAM_FROM.get(k)
+    seg = [math.dist(a, b) for a, b in zip(line, line[1:])]
     if src:
+        # out of its source, aimed at the trail where it is farthest from every stop for 5..8 stops (so its bridge is
+        # never hidden under a stop); straight on where that point is not ahead
         (cx, cy), (nx_, ny_) = src
+        al = lines_[0]  # this picture's own trail
+        sg = [math.dist(a, b) for a, b in zip(al, al[1:])]
+        d, j = stop_fraction() * sum(sg), 0
+        while j < len(sg) - 1 and d > sg[j]:
+            d -= sg[j]
+            j += 1
+        a, b = al[j], al[j + 1]
+        t = d / (sg[j] or 1)
+        aim = (a[0] + (b[0] - a[0]) * t - cx, a[1] + (b[1] - a[1]) * t - cy)
+        la = math.hypot(*aim) or 1
+        if la > 40 and (aim[0] * nx_ + aim[1] * ny_) / la > 0.6:
+            nx_, ny_ = aim[0] / la, aim[1] / la
         sides_ = (1,)
     else:
-        seg = [math.dist(a, b) for a, b in zip(line, line[1:])]
         L = sum(seg)
         d, j = stop_fraction() * L, 0
         while j < len(seg) - 1 and d > seg[j]:
@@ -1453,6 +1510,22 @@ def life(k, isl):
             for x, y in stream[::3]:
                 OBS.append((x, y, 7, "stream"))
             OBS.append((ex, ey, 13, "stream"))
+    def themed():
+        """The island's own themed props, spread over the free ground (farthest from each other)."""
+        placed, res = [], ""
+        for f in THEMED.get(k, []):
+            cand = list(spot(*THEMED_ROOM.get(k, (14, 24))))  # (a prop's own centre may sit up to 12 units above its foot)
+            if os.environ.get("BZ_DEBUG_PROPS"):
+                print("DBG", k, isl.get("variant"), f.__name__, len(cand), flush=True)
+            if not cand:
+                break
+            pick = max(cand, key=lambda c: (min([math.dist(c, q) for q in placed] or [999]), -abs(c[1] - 160)))
+            res += f(*pick)
+            placed.append(pick)
+        return res
+
+    if k in THEMED_ROOM:  # small props first: they get the free ground before the hut and the pond
+        out += themed()
     # a hut near the trail's end with a footpath to it, and a pond
     end = line[-1]
     huts = sorted(spot(16, 14), key=lambda p: math.dist(p, end))
@@ -1467,15 +1540,8 @@ def life(k, isl):
     if ponds:
         px_, py_ = ponds[len(ponds) // 2]
         out += pond(px_, py_, 13, 8)
-    # the island's own themed props, spread over the free ground (farthest from each other)
-    placed = []
-    for f in THEMED.get(k, []):
-        cand = list(spot(14, 24))  # (a prop's own centre may sit up to 12 units above its foot)
-        if not cand:
-            break
-        pick = max(cand, key=lambda c: (min([math.dist(c, q) for q in placed] or [999]), -abs(c[1] - 160)))
-        out += f(*pick)
-        placed.append(pick)
+    if k not in THEMED_ROOM:
+        out += themed()
     out += fill_clusters(k, sh, line)
     isl["detail"] += out
     isl["obs"] = [o for o in OBS if o[3] != "extra"]
@@ -1542,7 +1608,7 @@ def check_band(k, isl, line, ns, label, window=None, spread=True, pin_dims=None,
                     continue
                 if any(circle_rect(sx, sy, sr - 4, *pb) for sx, sy, sr in isl["signs"]):
                     continue
-                if k not in PIN_OVER_HERO_OK and any(rects_hit(pb, h) for h in isl["parts"]):
+                if k not in PIN_OVER_HERO_OK and any(rects_hit(pb, (h[0], h[1], h[2], h[3] - PIN_OVER_HERO_BOTTOM.get(k, 0))) for h in isl["parts"]):
                     continue
                 if to_pic(0, pb[1])[1] < 0.2 * H or to_pic(0, pb[3])[1] > H or to_pic(pb[0], 0)[0] < 0 or to_pic(pb[2], 0)[0] > W:
                     continue
@@ -1614,8 +1680,9 @@ for k, isl in islands.items():
         sd, _m, _c, pr = check_band(k, isl, pts, (5, 6, 7), "trail", movable_ok=True)
         return not pr and all(set(v) == {"U"} for v in sd.values()) and ok_wide(pts)
 
-    wide = serpentine(k, isl, window=WIDE_WINDOW.get(k), need=7 * (2 * R + 4) * 1.1, accept=ok_pins_up) if k in PINS_UP else None
-    wide = wide or serpentine(k, isl, window=WIDE_WINDOW.get(k), need=7 * (2 * R + 4) * 1.1, accept=ok_wide)
+    tg = WIDE_TARGETS.get(k, WIDE_ROWS)
+    wide = serpentine(k, isl, window=WIDE_WINDOW.get(k), targets=tg, need=7 * (2 * R + 4) * 1.1, accept=ok_pins_up) if k in PINS_UP else None
+    wide = wide or serpentine(k, isl, window=WIDE_WINDOW.get(k), targets=tg, need=7 * (2 * R + 4) * 1.1, accept=ok_wide)
     if not wide:
         wide = loop_trail(k, isl, need=7 * (2 * R + 4) * 1.1, accept=ok_wide)
     if not wide and k in TRAIL_HINTS:
@@ -1630,7 +1697,7 @@ for k, isl in islands.items():
     # no tall band (Postcard Port's diagonal strip, Calm Cove's ring round its lagoon): phones scroll the wide one
     if os.environ.get("BZ_BANDS_ONLY"):
         sp = lambda ln: max(to_pic(0, y)[1] for _, y in ln) / H - min(to_pic(0, y)[1] for _, y in ln) / H
-        print(k, "wide", bool(wide), f"spread {sp(isl['line']):.2f}", *[f"{kd}: " + (f"stage {isl[kd][2]} win {tuple(round(v) for v in isl[kd][1])}" if isl[kd] else "NONE") for kd in ("tall", "short")], flush=True)
+        print(k, "wide", bool(wide), f"spread {sp(isl['line']):.2f}", "pins", check_band(k, isl, isl["line"], (5, 6, 7, 8), "trail", movable_ok=True)[0], *[f"{kd}: " + (f"stage {isl[kd][2]} win {tuple(round(v) for v in isl[kd][1])}" if isl[kd] else "NONE") for kd in ("tall", "short")], flush=True)
         continue
     # one picture per layout: props, streams and bridges fitted to that layout's trail (the wide one last: it stays in
     # the island's own fields for the checks, the -lite and -fog pictures)
@@ -1730,7 +1797,7 @@ for k, isl in islands.items():
         """The host and a friend near their preferred spots, clear of every stop, PLAY pin and each other."""
         fw, fh = FIG_W * scale, FIG_H * scale
 
-        def clear(x, y, taken):
+        def clear(x, y, taken, avoid_hero=avoid_hero):
             fig = (x - fw / 2, y - fh, x + fw / 2, y)
             if not all(sh.ground(px_, py_) for px_, py_ in [(x - fw / 2 + 6, y), (x + fw / 2 - 6, y), (x, y - fh / 2)]):
                 return False
@@ -1747,14 +1814,18 @@ for k, isl in islands.items():
             return True
 
         chosen, taken, missing = [], [], []
+        hero_ok = not avoid_hero
         for px_, py_ in isl["prefs"]:
             best = None
-            for gx in range(30, 451, 4):
-                for gy in range(60, 291, 4):
-                    if clear(gx, gy, taken):
-                        d = math.hypot(gx - px_, gy - py_)
-                        if best is None or d < best[0]:
-                            best = (d, gx, gy)
+            for away in ((True, False) if not hero_ok else (False,)):  # each person: off the landmark if any room is
+                for gx in range(30, 451, 4):
+                    for gy in range(60, 291, 4):
+                        if clear(gx, gy, taken, away):
+                            d = math.hypot(gx - px_, gy - py_)
+                            if best is None or d < best[0]:
+                                best = (d, gx, gy)
+                if best is not None:
+                    break
             if best is None:
                 missing.append((px_, py_))
                 chosen.append(None)  # keeps the host first and the friend second
@@ -1874,14 +1945,16 @@ if problems:
     print("DRAFT (not valid):\n  " + "\n  ".join(problems))
 
 os.makedirs(ART, exist_ok=True)
+import re
+bare = lambda t: re.sub(r"<!--/?o\d+-->|<!--rim-->", "", t)  # the prune markers are for this script only: stable files
 for k, isl in islands.items():
-    open(os.path.join(ART, f"{k}.svg"), "w").write(picture(k) + "\n")
+    open(os.path.join(ART, f"{k}.svg"), "w").write(bare(picture(k)) + "\n")
     for v in ("tall", "short"):  # the journey picture each phone layout shows (props fitted to its own trail)
         if isl.get(v):
-            open(os.path.join(ART, f"{k}-{v}.svg"), "w").write(picture(k, "full", v) + "\n")
+            open(os.path.join(ART, f"{k}-{v}.svg"), "w").write(bare(picture(k, "full", v)) + "\n")
     if k != "generic":
-        open(os.path.join(ART, f"{k}-lite.svg"), "w").write(picture(k, "lite") + "\n")
-        open(os.path.join(ART, f"{k}-fog.svg"), "w").write(picture(k, "fog") + "\n")
+        open(os.path.join(ART, f"{k}-lite.svg"), "w").write(bare(picture(k, "lite")) + "\n")
+        open(os.path.join(ART, f"{k}-fog.svg"), "w").write(bare(picture(k, "fog")) + "\n")
 open(os.path.join(ART, "home.svg"), "w").write(svg(f'<g transform="translate(16 2) scale(0.86)">{hb}</g>', 240, 160, defs=f"<defs>{TOPLIGHT}</defs>") + "\n")
 if os.path.exists(os.path.join(ART, "fog.svg")):
     os.remove(os.path.join(ART, "fog.svg"))
