@@ -44,6 +44,11 @@ INK = "#2B2140"
 HS = 5.5           # hero outline width (units): holds at ~150 px
 INSET = 8          # ground inset from the land edge (units)
 PLAQUE_LINE = 0.95  # the ocean plaque starts here (share of the picture height); src/paths/islands/data.ts
+# Islands are drawn in local 480x300 units and placed in the picture at scale S (D-052): the margin holds the cliff,
+# the turquoise shallows and little satellite islets. islands.json and every check use picture coordinates.
+S, TX, TY = 0.88, 29, 6
+CLIFF = 16         # cliff (side thickness) under the coast, local units
+to_pic = lambda x, y: (TX + S * x, TY + S * y)
 
 
 # ------------------------------------------------------------------------------------------- geometry
@@ -138,6 +143,25 @@ def ribbon(spine, widths, n=80):
     return left + tip[::-1] + right[::-1] + tail[::-1]
 
 
+def roughen(pts, amp, seed, l1=130.0, l2=58.0):
+    """An organic coast: push each outline point along its normal by two slow waves (amp units). Keeps big features."""
+    if amp <= 0:
+        return pts
+    rnd = random.Random(seed)
+    p1, p2 = rnd.uniform(0, 6.28), rnd.uniform(0, 6.28)
+    m = len(pts)
+    out, s = [], 0.0
+    for i in range(m):
+        a, b, c = pts[i - 1], pts[i], pts[(i + 1) % m]
+        s += math.dist(a, b)
+        dx, dy = c[0] - a[0], c[1] - a[1]
+        L = math.hypot(dx, dy) or 1
+        nx, ny = dy / L, -dx / L
+        o = amp * (0.62 * math.sin(2 * math.pi * s / l1 + p1) + 0.38 * math.sin(2 * math.pi * s / l2 + p2))
+        out.append((b[0] + nx * o, b[1] + ny * o))
+    return out
+
+
 def heart(cx, cy, w, h, n=90):
     pts = []
     for i in range(n):
@@ -194,10 +218,39 @@ class Shape:
         return min(xs), min(ys), max(xs), max(ys)
 
 
+def sample(line, n):
+    seg = [math.dist(a, b) for a, b in zip(line, line[1:])]
+    L = sum(seg)
+    out = []
+    for i in range(n):
+        d = L * i / (n - 1)
+        j = 0
+        while j < len(seg) - 1 and d > seg[j]:
+            d -= seg[j]
+            j += 1
+        t = d / seg[j]
+        a, b = line[j], line[j + 1]
+        out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+    return out
+
+
+def circle_rect(cx, cy, r, x0, y0, x1, y1):
+    nx, ny = max(x0, min(cx, x1)), max(y0, min(cy, y1))
+    return math.hypot(cx - nx, cy - ny) < r
+
+
+R = 16
+PX = 2.0 * S          # stage px per local unit on the smallest journey stage (960 px wide)
+MON_W, MON_H = 92 / PX, 96 / PX      # the monster standing above the current stop
+FIG_W, FIG_H = 92 / PX, 104 / PX     # a person (80 px art + name tag; islands.css .journey-person)
+PIN = (-44 / PX, 134 / PX, 44 / PX, 90 / PX)  # PLAY pin floating over the monster's head: x ±44 px, y 90..134 px above the stop's top
+
+
 # ------------------------------------------------------------------------------------------- drawing helpers
 OBS = []   # (x, y, r, kind) recorded while drawing props: stops keep clear of them
 HERO = []  # hero boxes (x0, y0, x1, y1)
 SIGNS = []
+DET = []   # (x, y, r) of small detail props: on the ground, clear of stops and the hero (checked)
 
 
 def tree(x, y, s=1.0, c="#5FAE5F", d="#4E9A50"):
@@ -227,6 +280,71 @@ def signpost(x, y, ch, color="#1F6B2B"):
             f'<text x="{x}" y="{y - 8}" font-family="Baloo 2, Nunito, Arial Rounded MT Bold, Arial, sans-serif" font-weight="800" font-size="17" text-anchor="middle" fill="{color}">{ch}</text>')
 
 
+# ---- small detail props (D-052): registered in DET (checked: on the ground, clear of stops and the hero) and OBS
+def det(x, y, r, svg_):
+    DET.append((x, y, r))
+    OBS.append((x, y, r, "detail"))
+    return svg_
+
+
+def bush(x, y, s=1.0, c="#4FA85A"):
+    return det(x, y, 12 * s, f'<g stroke="{INK}" stroke-width="1.8"><circle cx="{x - 7 * s}" cy="{y + 2 * s}" r="{7 * s}" fill="{c}"/><circle cx="{x + 7 * s}" cy="{y + 2 * s}" r="{7 * s}" fill="{c}"/>'
+                                    f'<circle cx="{x}" cy="{y - 4 * s}" r="{8.5 * s}" fill="{c}"/></g><circle cx="{x - 3 * s}" cy="{y - 7 * s}" r="{2.6 * s}" fill="#fff" opacity="0.35"/>')
+
+
+def rock(x, y, s=1.0, c="#B7AEA4"):
+    return det(x, y, 9 * s, f'<path d="M{x - 10 * s} {y + 4 * s} Q{x - 9 * s} {y - 7 * s} {x - 1 * s} {y - 8 * s} Q{x + 9 * s} {y - 7 * s} {x + 10 * s} {y + 4 * s}Z" fill="{c}" stroke="{INK}" stroke-width="1.8" stroke-linejoin="round"/>'
+                                   f'<path d="M{x - 5 * s} {y - 4 * s} Q{x - 2 * s} {y - 6 * s} {x + 1 * s} {y - 6 * s}" stroke="#fff" stroke-width="1.6" opacity="0.5" fill="none" stroke-linecap="round"/>')
+
+
+def flowers(x, y, cols=("#FF8FB1", "#FFD43B", "#B79CFF")):
+    return det(x, y, 8, "".join(f'<circle cx="{x + dx}" cy="{y + dy}" r="2.8" fill="{c}" stroke="{INK}" stroke-width="0.9"/>' for (dx, dy), c in zip([(-5, 1), (0, -4), (5, 2), (1, 4)], cols * 2)))
+
+
+def pond(x, y, rx, ry, c="#7FD6E8"):
+    return det(x, y, max(rx, ry), f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="{c}" stroke="{INK}" stroke-width="2"/><ellipse cx="{x - rx * 0.3}" cy="{y - ry * 0.35}" rx="{rx * 0.35}" ry="{ry * 0.2}" fill="#fff" opacity="0.5"/>')
+
+
+def lamp(x, y):
+    return det(x, y - 10, 8, f'<rect x="{x - 1.6}" y="{y - 22}" width="3.2" height="24" fill="#5A4636"/><circle cx="{x}" cy="{y - 25}" r="8" fill="#FFE27A" opacity="0.45"/><rect x="{x - 5}" y="{y - 30}" width="10" height="10" rx="2.5" fill="#FFD43B" stroke="{INK}" stroke-width="1.8"/>')
+
+
+def books(x, y):
+    cols = ["#E5484D", "#5B3FC4", "#2EC4B6"]
+    return det(x, y - 6, 10, "".join(f'<rect x="{x - 9 + (k % 2) * 2}" y="{y - 6 * (k + 1)}" width="18" height="6" rx="1.5" fill="{cols[k]}" stroke="{INK}" stroke-width="1.5"/>' for k in range(3)))
+
+
+def crate(x, y, c="#C9935F"):
+    return det(x, y - 8, 10, f'<rect x="{x - 9}" y="{y - 17}" width="18" height="17" rx="2" fill="{c}" stroke="{INK}" stroke-width="1.8"/><path d="M{x - 9} {y - 17} L{x + 9} {y} M{x + 9} {y - 17} L{x - 9} {y}" stroke="{INK}" stroke-width="1.2" opacity="0.5"/>')
+
+
+def shell(x, y, c="#FFBE98"):
+    return det(x, y, 6, f'<path d="M{x - 6} {y + 3} Q{x} {y - 9} {x + 6} {y + 3}Z" fill="{c}" stroke="{INK}" stroke-width="1.4"/><path d="M{x} {y + 3} L{x} {y - 4} M{x - 3} {y + 3} L{x - 2} {y - 2} M{x + 3} {y + 3} L{x + 2} {y - 2}" stroke="{INK}" stroke-width="0.8" opacity="0.5"/>')
+
+
+def starfish(x, y, c="#FF9F43"):
+    pts = " ".join(f"{x + (7 if i % 2 == 0 else 3) * math.cos(-math.pi / 2 + i * math.pi / 5):.1f},{y + (7 if i % 2 == 0 else 3) * math.sin(-math.pi / 2 + i * math.pi / 5):.1f}" for i in range(10))
+    return det(x, y, 7, f'<polygon points="{pts}" fill="{c}" stroke="{INK}" stroke-width="1.3" stroke-linejoin="round"/>')
+
+
+def islet(x, y, rx, ry, kind="grass", seed=0):
+    """A little satellite islet (local units), drawn as its own chunky tile: shallows, cliff, beach, a bush or rocks."""
+    pts = roughen(resample(ellipse_pts(x, y, rx, ry, n=48)), min(rx, ry) * 0.12, seed, 30, 14)
+    d = "M" + " L".join(f"{px:.1f} {py:.1f}" for px, py in pts) + "Z"
+    if kind == "rocks":
+        return (f'<ellipse cx="{x}" cy="{y + 6}" rx="{rx + 10}" ry="{ry + 7}" fill="{SHALLOW}" opacity="0.9"/>'
+                f'<path d="M{x - rx} {y + 5} Q{x - rx * 0.9} {y - ry * 1.3} {x - rx * 0.1} {y - ry * 1.4} Q{x + rx * 0.4} {y - ry * 1.1} {x + rx * 0.3} {y - ry * 0.2} Q{x + rx} {y - ry * 0.9} {x + rx} {y + 5}Z" fill="#B7AEA4" stroke="{INK}" stroke-width="2.4" stroke-linejoin="round"/>'
+                f'<path d="M{x - rx * 0.6} {y - ry * 0.6} Q{x - rx * 0.4} {y - ry * 1.1} {x - rx * 0.05} {y - ry * 1.15}" stroke="#fff" stroke-width="2" opacity="0.5" fill="none" stroke-linecap="round"/>')
+    top = "#A6DC93" if kind == "grass" else "#F6E3A8"
+    out = (f'<path d="{d}" fill="{SHALLOW}" stroke="{SHALLOW}" stroke-width="18" stroke-linejoin="round" opacity="0.95" transform="translate(0 3)"/>'
+           f'<path d="{d}" fill="#C08B55" stroke="{INK}" stroke-width="2.6" stroke-linejoin="round" transform="translate(0 6)"/>'
+           f'<path d="{d}" fill="#F6E3A8" stroke="{INK}" stroke-width="2.6" stroke-linejoin="round"/>')
+    if kind == "grass":
+        out += f'<ellipse cx="{x}" cy="{y - ry * 0.1}" rx="{rx * 0.7}" ry="{ry * 0.62}" fill="{top}"/>'
+        out += f'<g stroke="{INK}" stroke-width="1.6"><circle cx="{x - 4}" cy="{y - 2}" r="{min(rx, ry) * 0.38}" fill="#4FA85A"/><circle cx="{x + 5}" cy="{y}" r="{min(rx, ry) * 0.3}" fill="#5FAE5F"/></g>'
+    return out
+
+
 def hero(x0, y0, x1, y1):
     HERO.append((x0, y0, x1, y1))
     return ""
@@ -236,15 +354,27 @@ def svg(body, w=W, h=H, defs=""):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">{defs}{body}</svg>'
 
 
-def shore(shape, sand="#F6E3A8", halo="#BDE8F7", lagoon=None):
+SHALLOW, SHALLOW_OUT = "#8FE3D9", "#C2F0EA"
+
+
+def shore(shape, sand="#F6E3A8", halo=None, lagoon=None, cliff="#C08B55"):
+    """The island as a chunky tile (D-052): turquoise shallows, a cliff side under the south-facing coast, the beach
+    with its ink rim and a wet edge. `halo` tints the shallows (None = turquoise)."""
     d = shape.d()
-    out = f'<path d="{d}" fill="{halo}" fill-rule="evenodd" stroke="{halo}" stroke-width="40" stroke-linejoin="round" opacity="0.85"/>'
+    sh_in = halo or SHALLOW
+    out = (f'<path d="{d}" fill="{SHALLOW_OUT}" fill-rule="evenodd" stroke="{SHALLOW_OUT}" stroke-width="64" stroke-linejoin="round" opacity="0.6" transform="translate(0 {CLIFF / 2})"/>'
+           f'<path d="{d}" fill="{sh_in}" fill-rule="evenodd" stroke="{sh_in}" stroke-width="42" stroke-linejoin="round" opacity="0.95" transform="translate(0 {CLIFF / 2})"/>')
     if lagoon:
         out += "".join(f'<path d="M' + " L".join(f"{x:.1f} {y:.1f}" for x, y in h) + f'Z" fill="{lagoon}"/>' for h in shape.holes)
+    # the cliff: the coast shifted down, with its own ink rim, and a darker strata line
+    out += (f'<g transform="translate(0 {CLIFF})"><path d="{d}" fill="{cliff}" fill-rule="evenodd" stroke="{INK}" stroke-width="26" stroke-linejoin="round"/>'
+            f'<path d="{d}" fill="{cliff}" fill-rule="evenodd" stroke="{cliff}" stroke-width="19" stroke-linejoin="round"/></g>'
+            f'<path d="{d}" fill="none" stroke="#7A5232" stroke-width="10" stroke-linejoin="round" opacity="0.35" transform="translate(0 {CLIFF * 0.75})"/>'
+            f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round" opacity="0.25" transform="translate(0 {CLIFF * 0.45})"/>')
     out += f'<path d="{d}" fill="{sand}" fill-rule="evenodd" stroke="{INK}" stroke-width="26" stroke-linejoin="round"/>'
     out += f'<path d="{d}" fill="{sand}" fill-rule="evenodd" stroke="{sand}" stroke-width="19" stroke-linejoin="round"/>'
     # a lighter wet edge on the sand, light from the top-left
-    out += f'<path d="{d}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" opacity="0.35" transform="translate(-2 -2)"/>'
+    out += f'<path d="{d}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" opacity="0.4" transform="translate(-2 -2)"/>'
     return out
 
 
@@ -253,24 +383,65 @@ RIM = "<!--rim-->"  # where the ground's fill ends and its props begin: the fog 
 
 def ground(shape, grass, sand="#F6E3A8"):
     d = shape.d()
-    return (f'<path d="{d}" fill="{grass}" fill-rule="evenodd"/>' + RIM
+    # top light: a soft highlight from the top-left over the ground (the gradient lives in the picture's defs)
+    return (f'<path d="{d}" fill="{grass}" fill-rule="evenodd"/><path d="{d}" fill="url(#toplight)" fill-rule="evenodd"/>' + RIM
             + f'<path d="{d}" fill="none" stroke="{sand}" stroke-width="{2 * INSET}" stroke-linejoin="round"/>' + RIM)
 
 
 islands = {}   # id -> dict(shape, shore, ground, hero, line, prefs, extra, accent)
 
 
-def done(k, shape, shore_svg, ground_svg, hero_svg, line, prefs, extra=()):
+def fill_clusters(k, shape, line, n=10, seed=0):
+    """Richness without clutter (D-052): small bush/tree/rock clusters on free ground only: clear of every stop, the
+    monster and PLAY pin above any stop, the hero, signs and other props. Deterministic; goes into the detail layer."""
+    r_stop = 22
+    stops = [p for m in (5, 6, 7, 8) for p in sample(line, m)]
+    boxes = [(x - MON_W / 2 - 4, y - r_stop - PIN[1] - 4, x + MON_W / 2 + 4, y - r_stop + 10) for x, y in stops]
+    taken = [(o[0], o[1], o[2]) for o in OBS] + [(x, y, r) for x, y, r in DET] + [(x, y, r + 6) for x, y, r in SIGNS]
+    cand = []
+    for gy in range(20, 290, 6):
+        for gx in range(20, 470, 6):
+            if not shape.ground(gx, gy, 14):
+                continue
+            if any(math.dist((gx, gy), p) < r_stop + 20 for p in stops):
+                continue
+            if any(circle_rect(gx, gy, 16, *b) for b in boxes) or any(circle_rect(gx, gy, 16, *h) for h in HERO):
+                continue
+            if any(math.dist((gx, gy), t[:2]) < t[2] + 18 for t in taken):
+                continue
+            cand.append((gx, gy))
+    rnd = random.Random(f"{k}-{seed}")
+    out, picked = "", []
+    while cand and len(picked) < n:
+        c = rnd.choice(cand) if not picked else max(cand, key=lambda q: min(math.dist(q, p) for p in picked) + rnd.uniform(0, 8))
+        picked.append(c)
+        cand = [q for q in cand if math.dist(q, c) > 34]
+        x, y = c
+        kind = rnd.choice(["bushes", "bushes", "trees", "rocks"])
+        if kind == "bushes":
+            out += bush(x - 7, y + 2, 0.75) + bush(x + 8, y - 2, 0.6)
+        elif kind == "trees":
+            out += tree(x - 6, y - 10, 0.5) + bush(x + 9, y + 4, 0.55)
+        else:
+            out += rock(x - 5, y + 2, 0.8) + rock(x + 7, y + 4, 0.55)
+    return out
+
+
+def done(k, shape, shore_svg, ground_svg, hero_svg, line, prefs, extra=(), detail="", islets=()):
+    """detail: small themed props (dropped in the -lite picture used on small screens); islets: satellite islets/rocks."""
+    if k != "generic":
+        detail += fill_clusters(k, shape, line)
     islands[k] = dict(shape=shape, shore=shore_svg, ground=ground_svg, hero=hero_svg, line=line, prefs=prefs, extra=list(extra),
-                      obs=OBS[:], heroes=HERO[:], signs=SIGNS[:])
+                      obs=OBS[:], heroes=HERO[:], signs=SIGNS[:], detail=detail, dets=DET[:], islets=list(islets))
     OBS.clear()
     HERO.clear()
     SIGNS.clear()
+    DET.clear()
 
 
 # ------------------------------------------------------------------------------------------- the islands
 # --- Word Woods (English): a crescent round a bay to the north-east, a dark pine rim and a giant open storybook
-sh = Shape(resample(carve(ellipse_pts(236, 152, 212, 122), 384, 44, 104)))
+sh = Shape(resample(roughen(resample(carve(ellipse_pts(236, 152, 212, 122), 384, 44, 104)), 6, 11)))
 gr = ground(sh, "#9FD88E")
 gr += "".join(pine(x, y, s, "#245E33") for x, y, s in [(62, 140, 1.0), (66, 214, 1.0), (122, 236, .95), (176, 256, .85), (300, 254, .85), (360, 238, .9)])
 gr += signpost(214, 250, "A") + signpost(258, 252, "b")
@@ -283,12 +454,13 @@ hb = (f'<g transform="translate({hx} {hy}) scale(1.35)">'
       + f'<text x="29" y="-2" font-family="Baloo 2, Nunito, Arial Rounded MT Bold, Arial, sans-serif" font-weight="800" font-size="24" text-anchor="middle" fill="#1F6B2B">Aa</text>'
       f'<path d="M22 24 L22 42 L28 36 L34 42 L34 22" fill="#FF6B6B" stroke="{INK}" stroke-width="2" stroke-linejoin="round"/></g>')
 hb += hero(hx - 92, hy - 62, hx + 92, hy + 56)
+dt = books(300, 152) + books(206, 152) + lamp(348, 160) + bush(404, 168, .8) + flowers(150, 150) + pond(262, 160, 12, 7) + rock(70, 104, .8)
 done("word-woods", sh, shore(sh), gr, hb,
      [(96, 176), (150, 190), (206, 200), (262, 204), (318, 198), (372, 184)], [(300, 150), (130, 150)],
-     extra=[(214, 240, 18), (258, 242, 18)])
+     extra=[(214, 240, 18), (258, 242, 18)], detail=dt, islets=[(406, 62, 24, 14, "grass"), (24, 30, 14, 10, "rocks"), (456, 258, 13, 9, "rocks")])
 
 # --- Sky School (Pilot): a long thin ribbon island, a runway down its length, a big plane flying over it
-sh = Shape(resample(ellipse_pts(240, 182, 220, 78, sq=2.6)))
+sh = Shape(resample(roughen(resample(ellipse_pts(240, 182, 220, 78, sq=2.6)), 4, 12)))
 gr = ground(sh, "#B8E59C")
 gr += f'<rect x="96" y="164" width="296" height="40" rx="20" fill="#8C93A8" stroke="{INK}" stroke-width="2.5"/>'
 gr += "".join(f'<rect x="{x}" y="182" width="18" height="4" rx="2" fill="#fff"/>' for x in range(120, 372, 30))
@@ -303,12 +475,13 @@ hb = (f'<path d="M96 110 Q130 96 160 86" stroke="#fff" stroke-width="5" stroke-d
       + "".join(f'<circle cx="{cx}" cy="-2" r="4" fill="#9DD6F5" stroke="{INK}" stroke-width="1.6"/>' for cx in (34, 22, 10, -2))
       + '</g>')
 hb += hero(158, 8, 344, 140)
-done("sky-school", sh, shore(sh), gr, hb, [(104, 184), (358, 184)], [(52, 206), (410, 214)])
+dt = det(430, 196, 8, f'<rect x="428" y="176" width="3" height="24" fill="{INK}"/><path d="M431 178 L450 182 L448 190 L431 192Z" fill="#FF9F43" stroke="{INK}" stroke-width="1.5"/><path d="M437 179 L441 180 L441 191 L437 191Z" fill="#fff"/>') + "".join(det(x, 214, 5, f'<path d="M{x - 5} 218 L{x} 206 L{x + 5} 218Z" fill="#FF9F43" stroke="{INK}" stroke-width="1.4"/>') for x in (96, 392)) + bush(206, 240, .8) + flowers(266, 238) + rock(60, 210, .8)
+done("sky-school", sh, shore(sh), gr, hb, [(104, 184), (358, 184)], [(52, 206), (410, 214)], detail=dt, islets=[(58, 52, 22, 13, "grass"), (444, 74, 13, 9, "rocks"), (40, 280, 12, 8, "rocks")])
 
 # --- Number Hill (Maths): stepped terraces rising to the north, a giant counting-block staircase
 # a staircase of terraces climbing from the south-east to a high cliff in the north-west
 tiers = [(W - x, y) for x, y in [(36, 268), (36, 204), (118, 204), (118, 148), (206, 148), (206, 92), (294, 92), (294, 38), (444, 38), (444, 268)]][::-1]
-sh = Shape(resample(round_corners(tiers, 14)))
+sh = Shape(resample(roughen(resample(round_corners(tiers, 14)), 1.5, 13)))
 gr = ground(sh, "#C9E59A")
 for y0, x0, x1 in [(204, 48, 432), (148, 48, 350), (92, 48, 262)]:  # terrace steps (a darker band at each cliff)
     gr += f'<path d="M{x0} {y0} L{x1} {y0}" stroke="#9ACB6E" stroke-width="7" stroke-linecap="round"/><path d="M{x0} {y0 + 4} L{x1} {y0 + 4}" stroke="{INK}" stroke-width="1.6" opacity="0.25" stroke-linecap="round"/>'
@@ -321,8 +494,9 @@ for i, n in enumerate([1, 2, 3, 4, 3]):
         hb += f'<rect x="{X0 + B * i + 5}" y="{Y0 - B * (k + 1) + 5}" width="{B * 0.35:.0f}" height="4" rx="2" fill="#fff" opacity="0.5"/>'
 hb += f'<rect x="{X0 + 3 * B + 14}" y="{Y0 - 4 * B - 28}" width="3" height="26" fill="{INK}"/><path d="M{X0 + 3 * B + 17} {Y0 - 4 * B - 27} L{X0 + 3 * B + 36} {Y0 - 4 * B - 21} L{X0 + 3 * B + 17} {Y0 - 4 * B - 15}Z" fill="#FF9F43" stroke="{INK}" stroke-width="2"/>'
 hb += hero(X0 - 4, Y0 - 4 * B - 30, X0 + 5 * B + 4, Y0 + 3)
+dt = det(306, 176, 20, f'<rect x="286" y="160" width="40" height="30" rx="3" fill="#C9935F" stroke="{INK}" stroke-width="2"/>' + "".join(f'<path d="M290 {166 + 8 * r} L322 {166 + 8 * r}" stroke="{INK}" stroke-width="1.2"/>' + "".join(f'<circle cx="{294 + 6 * b + (r % 2) * 3}" cy="{166 + 8 * r}" r="2.8" fill="{["#FF6B6B", "#FFD43B", "#2EC4B6"][r]}" stroke="{INK}" stroke-width="0.8"/>' for b in range(3)) for r in range(3))) + flowers(254, 122) + bush(424, 214, .8) + rock(46, 248, .8) + det(226, 196, 10, "".join(f'<rect x="{218 + 9 * i}" y="{188 + (i % 2) * 2}" width="9" height="9" rx="2" fill="{["#FF9F43", "#2EC4B6", "#8E6CEF"][i]}" stroke="{INK}" stroke-width="1.2"/>' for i in range(3)))
 done("number-hill", sh, shore(sh), gr, hb, [(W - x, y) for x, y in [(70, 238), (124, 236), (178, 230), (232, 220), (290, 214), (348, 216), (404, 222)]][::-1], [(320, 180), (390, 180)],
-     extra=[])
+     extra=[], detail=dt, islets=[(404, 62, 24, 14, "grass"), (446, 150, 13, 9, "rocks")])
 
 # --- Fizz Lab (Science): a flask-shaped island (round body, narrow neck to the north), a giant bubbling flask, teal
 # the body is an ellipse; the upper arc between x 200..280 is replaced by a neck with a lip reaching y 22
@@ -337,7 +511,7 @@ for x, y in outline:
             inserted = True
         continue
     o2.append((x, y))
-sh = Shape(resample(smooth(o2, 2)))
+sh = Shape(resample(roughen(resample(smooth(o2, 2)), 4, 14)))
 gr = ground(sh, "#A9D78E")
 gr += f'<path d="M210 38 L270 38" stroke="#2EC4B6" stroke-width="10" stroke-linecap="round" opacity="0.6"/>'
 for x, y in [(400, 206), (414, 214)]:
@@ -350,11 +524,12 @@ hb = (f'<path d="M226 52 L226 92 Q160 104 156 146 Q156 196 240 196 Q324 196 324 
       + "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}" stroke="{INK}" stroke-width="2.5"/>' for x, y, r, c in [(300, 44, 7, "#2EC4B6"), (314, 28, 5, "#FF8FB1"), (302, 15, 5.5, "#8E6CEF"), (256, 168, 6, "#fff"), (220, 176, 4.5, "#fff"), (282, 154, 4, "#fff")])
       + '')
 hb += hero(152, 8, 328, 200)
+dt = det(100, 176, 12, f'<rect x="88" y="182" width="24" height="5" rx="2" fill="#B6A28C" stroke="{INK}" stroke-width="1.4"/>' + "".join(f'<rect x="{90 + 7 * i}" y="168" width="5" height="16" rx="2.5" fill="#E6F7FF" stroke="{INK}" stroke-width="1.2"/><rect x="{90 + 7 * i}" y="{176 - 2 * i}" width="5" height="{8 + 2 * i}" rx="2.5" fill="{["#FF8FB1", "#2EC4B6", "#FFD43B"][i]}"/>' for i in range(3))) + "".join(det(x, y, r + 1, f'<circle cx="{x}" cy="{y}" r="{r}" fill="#E6F7FF" stroke="{INK}" stroke-width="1.2" opacity="0.9"/>') for x, y, r in [(356, 180, 4), (364, 170, 3), (350, 166, 2.5)]) + rock(62, 200, .8) + bush(424, 176, .7)
 done("fizz-lab", sh, shore(sh), gr, hb, [(90, 210), (140, 226), (195, 236), (240, 238), (285, 236), (340, 226), (390, 210)], [(110, 180), (380, 180)],
-     extra=[(414, 200, 14)])
+     extra=[(414, 200, 14)], detail=dt, islets=[(66, 60, 22, 13, "grass"), (424, 62, 13, 9, "rocks"), (456, 270, 12, 8, "rocks")])
 
 # --- Code Garden (Coding): a hard square island, grid paths, a giant </> tile
-sh = Shape(resample(ellipse_pts(240, 152, 196, 120, sq=10)))
+sh = Shape(resample(roughen(resample(ellipse_pts(240, 152, 196, 120, sq=10)), 1.2, 15)))
 gr = ground(sh, "#BCE384")
 for x in (120, 200, 280, 360):
     gr += f'<path d="M{x} 46 L{x} 262" stroke="#E7F2C8" stroke-width="9" stroke-linecap="round"/>'
@@ -365,10 +540,11 @@ for x, y in [(64, 52), (366, 52), (64, 240), (366, 240)]:
 hb = (f'<rect x="146" y="22" width="188" height="104" rx="18" fill="#FFD43B" stroke="{INK}" stroke-width="{HS}"/><rect x="149" y="108" width="182" height="15" rx="7" fill="#E6B800"/>'
       f'<path d="M206 46 L178 72 L206 98 M274 46 L302 72 L274 98 M254 40 L226 104" stroke="{INK}" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
 hb += hero(143, 19, 337, 129)
-done("code-garden", sh, shore(sh), gr, hb, [(72, 196), (132, 200), (192, 204), (252, 206), (312, 204), (372, 200), (408, 196)], [(80, 150), (400, 150)])
+dt = "".join(det(x, y, 9, f'<rect x="{x - 8}" y="{y - 8}" width="16" height="16" rx="3" fill="#E7F2C8" stroke="{INK}" stroke-width="1.5"/><text x="{x}" y="{y + 4.5}" font-family="Baloo 2, Nunito, Arial Rounded MT Bold, Arial, sans-serif" font-weight="800" font-size="12" text-anchor="middle" fill="#46650E">{t}</text>') for x, y, t in [(80, 130, "1"), (400, 130, "0"), (240, 250, "{}")]) + flowers(130, 244) + flowers(350, 246)
+done("code-garden", sh, shore(sh), gr, hb, [(72, 196), (132, 200), (192, 204), (252, 206), (312, 204), (372, 200), (408, 196)], [(80, 150), (400, 150)], detail=dt, islets=[(6, 22, 12, 8, "rocks"), (470, 272, 12, 8, "rocks")])
 
 # --- Wild Shore (Nature): a long curved crescent round a coral reef to the north, a big sea turtle swimming in the reef
-sh = Shape(resample(carve(ellipse_pts(240, 150, 216, 124), 240, -46, 182)))
+sh = Shape(resample(roughen(resample(carve(ellipse_pts(240, 150, 216, 124), 240, -46, 182)), 6, 16)))
 gr = ground(sh, "#A6DC93", "#F3E0A0")
 gr += tree(70, 108, .8) + tree(410, 108, .8)
 gr += "".join(f'<circle cx="{x}" cy="{y}" r="5" fill="#FF8FB1" stroke="{INK}" stroke-width="1.5"/>' for x, y in [(120, 230), (360, 230)])
@@ -384,10 +560,11 @@ hb += (f'<g transform="translate(240 84) scale(1.95)">'
        f'<ellipse rx="27" ry="20" fill="#5FAE5F" stroke="{INK}" stroke-width="{HS / 1.95:.2f}"/><path d="M-14 -9 L0 -15 L14 -9 L14 7 L0 13 L-14 7Z" fill="#3F8F4F" stroke="#2F7A40" stroke-width="1"/>'
        f'<circle cx="0" cy="-27" r="9" fill="#7CCB7C" stroke="{INK}" stroke-width="{HS / 1.95:.2f}"/><circle cx="-3.5" cy="-30" r="1.8" fill="{INK}"/><circle cx="3.5" cy="-30" r="1.8" fill="{INK}"/></g>')
 hb += hero(130, 10, 350, 130)
-done("wild-shore", sh, shore(sh, "#F3E0A0", "#B5EFE0"), gr, hb, [(62, 170), (108, 206), (166, 228), (240, 236), (314, 228), (372, 206), (418, 170)], [(150, 190), (330, 190)])
+dt = shell(200, 258) + starfish(300, 258) + bush(150, 178, .8) + bush(330, 184, .8) + rock(240, 196, .8) + shell(120, 246, "#FF8FB1")
+done("wild-shore", sh, shore(sh, "#F3E0A0", "#B5EFE0"), gr, hb, [(92, 196), (144, 222), (200, 236), (256, 238), (312, 228), (362, 206)], [(60, 160), (424, 160)], detail=dt, islets=[(30, 272, 12, 8, "rocks"), (452, 270, 20, 12, "grass")])
 
 # --- Postcard Port (Geography): a long hook with a breakwater, a giant globe, a small lighthouse on the point
-sh = Shape(resample(ribbon([(86, 214), (150, 224), (264, 222), (356, 196), (410, 140), (414, 86), (384, 52)], (112, 72))))
+sh = Shape(resample(roughen(resample(ribbon([(86, 214), (150, 224), (264, 222), (356, 196), (410, 140), (414, 86), (384, 52)], (112, 72))), 4, 17)))
 gr = ground(sh, "#B4DE95")
 gr += "".join(f'<ellipse cx="{x}" cy="{y}" rx="9" ry="7" fill="#A79A8E" stroke="{INK}" stroke-width="2"/>' for x, y in [(352, 36), (330, 40), (308, 46), (286, 52), (264, 60)])  # breakwater
 gr += (f'<path d="M376 40 L380 6 L390 6 L394 40Z" fill="#fff" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M377.5 28 L392.5 28 L392 18 L378 18Z" fill="#E5484D"/>'
@@ -404,11 +581,12 @@ hb = (f'<rect x="{hx - 34}" y="{hy + 82}" width="68" height="16" rx="6" fill="#8
       f'<path d="M{hx - 82} {hy + 10} A84 84 0 0 0 {hx + 82} {hy + 10}" stroke="{INK}" stroke-width="{HS}" fill="none" stroke-linecap="round"/>'
       f'<circle cx="{hx - 24}" cy="{hy - 28}" r="10" fill="#fff" opacity="0.35"/>')
 hb += hero(hx - 88, hy - 76, hx + 88, hy + 100)
-done("postcard-port", sh, shore(sh), gr, hb, [(120, 240), (168, 247), (218, 246), (266, 240), (316, 222), (366, 190)], [(412, 110), (54, 214)])
+dt = crate(300, 184) + crate(318, 184, "#B98A5E") + det(62, 238, 8, f'<rect x="60" y="230" width="3" height="16" fill="#8B5A3C"/><rect x="54" y="222" width="16" height="11" rx="3" fill="#4F5BD5" stroke="{INK}" stroke-width="1.5"/>') + bush(70, 196, .7)
+done("postcard-port", sh, shore(sh), gr, hb, [(120, 240), (168, 247), (218, 246), (266, 240), (316, 222), (366, 190)], [(412, 110), (54, 214)], detail=dt, islets=[(40, 56, 22, 13, "grass"), (452, 262, 13, 9, "rocks")])
 
 # --- Market Square (Money): a hard hexagon, warm paving in the middle, three striped market stalls, a coin stack
 hexo = [(240 + 222 * math.cos(math.pi / 3 * i), 154 + 126 * math.sin(math.pi / 3 * i)) for i in range(6)]
-sh = Shape(resample(round_corners(hexo, 10)))
+sh = Shape(resample(roughen(resample(round_corners(hexo, 10)), 2, 18)))
 gr = ground(sh, "#C2E39A")
 gr += f'<ellipse cx="240" cy="200" rx="160" ry="50" fill="#E9C9A0" stroke="{INK}" stroke-width="2" opacity="0.95"/>'
 gr += "".join(f'<path d="M{110 + 26 * k} 182 L{120 + 26 * k} 222" stroke="#D5AF82" stroke-width="2"/>' for k in range(10))
@@ -425,10 +603,11 @@ for i, (c, goods) in enumerate([("#E5484D", "#FF9F43"), ("#2EC4B6", "#FFD43B"), 
     hb += f'<path d="M{x - 40} 62 L{x - 32} 32 L{x + 32} 32 L{x + 40} 62Z" fill="#fff" stroke="{INK}" stroke-width="{HS}" stroke-linejoin="round"/>'
     hb += "".join(f'<path d="M{x - 37 + 20 * k} 61 L{x - 30 + 16 * k} 34 L{x - 22 + 16 * k} 34 L{x - 27 + 20 * k} 61Z" fill="{c}"/>' for k in range(4))
 hb += hero(120, 28, 360, 130)
-done("market-square", sh, shore(sh), gr, hb, [(84, 180), (136, 198), (190, 210), (240, 214), (290, 210), (344, 198), (396, 180)], [(100, 140), (380, 228)])
+dt = det(330, 250, 9, f'<path d="M322 258 Q320 242 330 240 Q340 242 338 258Z" fill="#E9D7A6" stroke="{INK}" stroke-width="1.5"/>') + crate(290, 256, "#B98A5E") + flowers(200, 250)
+done("market-square", sh, shore(sh), gr, hb, [(84, 180), (136, 198), (190, 210), (240, 214), (290, 210), (344, 198), (396, 180)], [(100, 140), (380, 228)], detail=dt, islets=[(36, 40, 20, 12, "grass"), (446, 262, 13, 9, "rocks"), (446, 40, 11, 8, "rocks")])
 
 # --- Calm Cove (Feelings): a ring round a heart-shaped teal lagoon with lily pads
-outer = resample(ellipse_pts(240, 148, 196, 126, sq=2.3))
+outer = resample(roughen(resample(ellipse_pts(240, 148, 196, 126, sq=2.3)), 5, 19))
 lag = resample(heart(240, 110, 196, 150))
 sh = Shape(outer, [lag])
 gr = ground(sh, "#A9DDA0")
@@ -440,11 +619,12 @@ hb = (f'<path d="M' + " L".join(f"{x:.1f} {y:.1f}" for x, y in lag) + f'Z" fill=
 lx = [p[0] for p in lag]
 ly = [p[1] for p in lag]
 hb += hero(min(lx) - 4, min(ly) - 4, max(lx) + 4, max(ly) + 4)
-done("calm-cove", sh, shore(sh, lagoon="#4FD1C5"), gr, hb, [(82, 172), (110, 212), (160, 238), (220, 250), (284, 248), (340, 234), (378, 208), (398, 172)], [(90, 120), (390, 120)])
+dt = det(110, 84, 12, f'<rect x="98" y="80" width="24" height="5" rx="2" fill="#B98A5E" stroke="{INK}" stroke-width="1.5"/><rect x="100" y="85" width="3" height="8" fill="#8B5A3C"/><rect x="117" y="85" width="3" height="8" fill="#8B5A3C"/><rect x="98" y="72" width="24" height="4" rx="2" fill="#B98A5E" stroke="{INK}" stroke-width="1.2"/>') + bush(378, 84, .8)
+done("calm-cove", sh, shore(sh, lagoon="#4FD1C5"), gr, hb, [(96, 194), (128, 222), (176, 240), (236, 246), (296, 244), (348, 230), (382, 202)], [(76, 150), (404, 150)], detail=dt, islets=[(20, 20, 13, 9, "rocks"), (456, 264, 20, 12, "grass")])
 
 # --- Build Yard (Engineering): a rectangle with a notched dock to the north-east, a concrete quay, a tall crane
 yard = [(36, 150), (214, 150), (214, 40), (444, 40), (444, 262), (36, 262)]  # an L: the dock basin cuts out the north-west
-sh = Shape(resample(round_corners(yard, 12)))
+sh = Shape(resample(roughen(resample(round_corners(yard, 12)), 1.2, 20)))
 quay = "#C9CED6"
 gr = ground(sh, "#C6DE9C", quay)
 gr += "".join(f'<path d="M{48 + 12 * k} 142 l8 0 l-6 10 l-8 0Z" fill="{["#FFD43B", INK][k % 2]}"/>' for k in range(14))  # hazard stripes along the dock
@@ -463,10 +643,11 @@ hb = f'<g transform="translate(110 22)">' + (f'<rect x="96" y="140" width="52" h
       f'<path d="M262 28 L262 62" stroke="{INK}" stroke-width="3"/><path d="M255 62 L269 62 L262 71Z" fill="{INK}"/>'
       f'<rect x="216" y="72" width="92" height="16" rx="2" fill="#E5484D" stroke="{INK}" stroke-width="{HS - 1}"/>' + "".join(f'<circle cx="{228 + 17 * k}" cy="80" r="3" fill="#fff"/>' for k in range(5))) + '</g>'
 hb += hero(180, 22, 420, 174)
-done("build-yard", sh, shore(sh, quay, "#D5E6EE"), gr, hb, [(72, 210), (128, 222), (188, 228), (248, 230), (308, 228), (364, 220), (410, 208)], [(120, 200), (260, 120)])
+dt = det(120, 182, 18, "".join(f'<rect x="{104 + (k % 2) * 4}" y="{186 - 6 * k}" width="30" height="5" rx="1" fill="#E5484D" stroke="{INK}" stroke-width="1.2"/>' for k in range(3))) + "".join(det(x, 192, 8, f'<rect x="{x - 6}" y="180" width="12" height="16" rx="3" fill="#4F5BD5" stroke="{INK}" stroke-width="1.5"/><path d="M{x - 6} 186 L{x + 6} 186" stroke="#fff" stroke-width="1.5"/>') for x in (292, 308)) + bush(432, 70, .7)
+done("build-yard", sh, shore(sh, quay, "#D5E6EE"), gr, hb, [(72, 210), (128, 222), (188, 228), (248, 230), (308, 228), (364, 220), (410, 208)], [(120, 200), (260, 120)], detail=dt, islets=[(112, 88, 24, 14, "grass"), (470, 282, 12, 8, "rocks")])
 
 # --- Safety Lookout (Online safety): a twin-peaked rock with a stone rim and a big shield with a keyhole
-sh = Shape(resample(ellipse_pts(240, 172, 222, 100, sq=1.5, extra=lambda t: 0.85 * g(t, -2.08, 0.26) + 0.85 * g(t, -1.06, 0.26))))
+sh = Shape(resample(roughen(resample(ellipse_pts(240, 172, 222, 100, sq=1.5, extra=lambda t: 0.85 * g(t, -2.08, 0.26) + 0.85 * g(t, -1.06, 0.26))), 6, 21)))
 stone = "#D3CCC2"
 gr = ground(sh, "#B2D99A", stone)
 gr += "".join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r * 0.6}" fill="#A79A8E" stroke="{INK}" stroke-width="2"/>' for x, y, r in [(128, 64, 11), (352, 64, 11), (70, 220, 10), (410, 220, 10)])
@@ -477,12 +658,13 @@ hb = (f'<path d="M{hx - 84} {hy - 64} Q{hx} {hy - 80} {hx + 84} {hy - 64} L{hx +
       f'<circle cx="{hx}" cy="{hy - 6}" r="17" fill="#FFD43B" stroke="{INK}" stroke-width="4"/><path d="M{hx - 9} {hy + 4} L{hx + 9} {hy + 4} L{hx + 6} {hy + 40} L{hx - 6} {hy + 40}Z" fill="#FFD43B" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>'
       f'<circle cx="{hx}" cy="{hy - 6}" r="8" fill="{INK}"/><path d="M{hx - 3} {hy} L{hx + 3} {hy} L{hx + 2} {hy + 18} L{hx - 2} {hy + 18}Z" fill="{INK}"/>')
 hb += hero(hx - 92, hy - 80, hx + 92, hy + 84)
-done("safety-lookout", sh, shore(sh, stone, "#CFE6F2"), gr, hb, [(84, 200), (134, 218), (186, 228), (240, 232), (294, 228), (346, 218), (396, 200)], [(110, 120), (370, 120)])
+dt = det(430, 190, 9, f'<rect x="428" y="186" width="3" height="14" fill="#8B5A3C"/><rect x="420" y="174" width="20" height="14" rx="3" fill="#FFD43B" stroke="{INK}" stroke-width="1.5"/><path d="M426 174 Q430 166 434 174" stroke="{INK}" stroke-width="2" fill="none"/>') + bush(300, 252, .7)
+done("safety-lookout", sh, shore(sh, stone, "#CFE6F2"), gr, hb, [(84, 200), (134, 218), (186, 228), (240, 232), (294, 228), (346, 218), (396, 200)], [(110, 120), (370, 120)], detail=dt, islets=[(30, 272, 13, 9, "rocks"), (452, 268, 20, 12, "grass")])
 
 # --- Generic island (a path without its own island yet)
-sh = Shape(resample(ellipse_pts(240, 158, 200, 114, extra=lambda t: 0.06 * math.sin(3 * t + 1))))
+sh = Shape(resample(ellipse_pts(240, 150, 214, 128, extra=lambda t: 0.05 * math.sin(3 * t + 1))))
 gr = ground(sh, "#A9DB91") + "".join(tree(x, y, s) for x, y, s in [(90, 100, .9), (140, 74, .8), (330, 70, .9), (390, 104, .8)])
-done("generic", sh, shore(sh), gr, "", [(110, 166), (168, 146), (228, 170), (288, 186), (344, 166), (376, 156)], [(240, 128), (180, 236)])
+done("generic", sh, shore(sh), gr, "", [(110, 196), (168, 180), (228, 200), (288, 212), (344, 196), (376, 186)], [(130, 120), (330, 120)])
 
 # --- Home islet (Monster Island, 240x160): the monster's house, two horn rocks, a dock and a flag
 home = Shape(resample(ellipse_pts(116, 92, 84, 44, extra=lambda t: 0.5 * g(t, -2.2, 0.25) + 0.5 * g(t, -0.95, 0.25))))
@@ -519,11 +701,28 @@ FOG_DEFS = ('<defs><filter id="grey" color-interpolation-filters="sRGB"><feColor
             '<filter id="half" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0.5"/></filter></defs>')
 
 
-def fog_svg(k):
+TOPLIGHT = ('<radialGradient id="toplight" cx="0.3" cy="0.18" r="0.85"><stop offset="0" stop-color="#fff" stop-opacity="0.32"/>'
+            '<stop offset="0.55" stop-color="#fff" stop-opacity="0.08"/><stop offset="1" stop-color="#2B2140" stop-opacity="0.08"/></radialGradient>')
+
+
+def islets_svg(k):
+    return "".join(islet(*i[:4], kind=i[4], seed=hash(k) % 1000 + n) for n, i in enumerate(islands[k]["islets"]))
+
+
+def picture(k, mode="full"):
+    """full: every detail (journey island, big ocean islands); lite: no small props (ocean islands on phones);
+    fog: the lite picture still being built (coloured coast, greyed ground, half-grey hero, clouds over the middle)."""
     isl = islands[k]
-    clouds = "".join(cloud(x, y, 0.85, 0.88) for x, y in isl["fog"])
     fill, rim, props = isl["ground"].split(RIM)
-    return svg(isl["shore"] + f'<g filter="url(#grey)">{fill}</g>{rim}<g filter="url(#grey)" opacity="0.9">{props}</g><g filter="url(#half)">{isl["hero"]}</g>' + clouds, defs=FOG_DEFS)
+    if mode == "fog":
+        clouds = "".join(cloud(x, y, 0.85, 0.88) for x, y in isl["fog"])
+        body = (f'<g filter="url(#grey)">{islets_svg(k)}</g>' + isl["shore"] + f'<g filter="url(#grey)">{fill}</g>{rim}<g filter="url(#grey)" opacity="0.9">{props}</g>'
+                f'<g filter="url(#half)">{isl["hero"]}</g>' + clouds)
+        defs = FOG_DEFS.replace("</defs>", TOPLIGHT + "</defs>")
+    else:
+        body = islets_svg(k) + isl["shore"] + fill + rim + props + (isl["detail"] if mode == "full" else "") + isl["hero"]
+        defs = f"<defs>{TOPLIGHT}</defs>"
+    return svg(f'<g transform="translate({TX} {TY}) scale({S})">{body}</g>', defs=defs)
 
 
 for k in islands:
@@ -531,35 +730,11 @@ for k in islands:
 
 
 # ------------------------------------------------------------------------------------------- journey checks
-def sample(line, n):
-    seg = [math.dist(a, b) for a, b in zip(line, line[1:])]
-    L = sum(seg)
-    out = []
-    for i in range(n):
-        d = L * i / (n - 1)
-        j = 0
-        while j < len(seg) - 1 and d > seg[j]:
-            d -= seg[j]
-            j += 1
-        t = d / seg[j]
-        a, b = line[j], line[j + 1]
-        out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
-    return out
 
-
-R = 16
-PX = 2.0
-MON_W, MON_H = 46, 48
-FIG_W, FIG_H = 52, 59
 
 
 def stop_r(gap):
     return min(44 / PX, 0.43 * gap)
-
-
-def circle_rect(cx, cy, r, x0, y0, x1, y1):
-    nx, ny = max(x0, min(cx, x1)), max(y0, min(cy, y1))
-    return math.hypot(cx - nx, cy - ny) < r
 
 
 def rects_hit(a, b):
@@ -586,10 +761,18 @@ for k, isl in islands.items():
             if hit:
                 problems.append(f"{k}: stop {i + 1}/{n} at ({x:.0f},{y:.0f}) hits {tuple(round(v) for v in hit[0][:4] if isinstance(v, (int, float)))}")
             m = (x - MON_W / 2, y - r - MON_H + 6, x + MON_W / 2, y - r + 6)
+            pin = (x + PIN[0], y - r - PIN[1], x + PIN[2], y - r - PIN[3])
             for sx, sy, sr in isl["signs"]:
                 if circle_rect(sx, sy, sr - 4, *m):
                     problems.append(f"{k}: the monster on stop {i + 1}/{n} hits a sign")
-            monsters.append(m)
+                if circle_rect(sx, sy, sr - 4, *pin):
+                    problems.append(f"{k}: the PLAY pin on stop {i + 1}/{n} hits a sign")
+            for j, (ox, oy) in enumerate(st):
+                if j != i and circle_rect(ox, oy, r - 2, *pin):
+                    problems.append(f"{k}: the PLAY pin on stop {i + 1}/{n} covers stop {j + 1}")
+            if to_pic(0, pin[1])[1] < 0:
+                problems.append(f"{k}: the PLAY pin on stop {i + 1}/{n} leaves the top of the picture")
+            monsters += [m, pin]
             stopcircles.append((x, y, r))
 
     def clear(x, y, taken):
@@ -618,7 +801,24 @@ for k, isl in islands.items():
             continue
         chosen.append((best[1], best[2]))
         taken.append((best[1] - FIG_W / 2, best[2] - FIG_H, best[1] + FIG_W / 2, best[2]))
-    data[k] = {"line": [[round(x / W, 4), round(y / H, 4)] for x, y in line], "spots": [[round(x / W, 4), round(y / H, 4)] for x, y in chosen]}
+    # small detail props: on the ground, never on the hero, above the plaque line
+    for dx_, dy_, dr in isl["dets"]:
+        if not sh.inside(dx_, dy_):
+            problems.append(f"{k}: a detail prop at ({dx_:.0f},{dy_:.0f}) is off the island")
+        if any(circle_rect(dx_, dy_, dr - 2, *h) for h in isl["heroes"]):
+            problems.append(f"{k}: a detail prop at ({dx_:.0f},{dy_:.0f}) covers the hero")
+    # satellite islets: clear of the island, inside the picture, above the plaque, away from the boat's dock and route
+    for ix, iy, irx, iry, kind in isl["islets"]:
+        if min(sh.edge(ix + irx * math.cos(a), iy + iry * math.sin(a)) for a in [i * math.pi / 8 for i in range(16)]) < 22 or sh.inside(ix, iy):
+            problems.append(f"{k}: islet at ({ix},{iy}) touches the island")
+        (px0, py0), (px1, py1) = to_pic(ix - irx - 10, iy - iry - 8), to_pic(ix + irx + 10, iy + iry + 14)
+        if px0 < 0 or py0 < 0 or px1 > W or py1 > H * PLAQUE_LINE:
+            problems.append(f"{k}: islet at ({ix},{iy}) leaves the picture or runs under the plaque")
+        cx_, cy_ = to_pic(ix, iy)
+        if cx_ < 0.34 * W and 0.42 * H < cy_ < 0.8 * H:
+            problems.append(f"{k}: islet at ({ix},{iy}) sits where the boat docks (west, middle)")
+    pic = lambda pts: [[round(to_pic(x, y)[0] / W, 4), round(to_pic(x, y)[1] / H, 4)] for x, y in pts]
+    data[k] = {"line": pic(line), "spots": pic(chosen)}
 
 # ------------------------------------------------------------------------------------------- ocean checks (D-049)
 NAMES = {"word-woods": "Word Woods", "number-hill": "Number Hill", "sky-school": "Sky School", "fizz-lab": "Fizz Lab",
@@ -669,7 +869,8 @@ for i, a in enumerate(journeys):
 for k in journeys:
     isl = islands[k]
     x0, y0, x1, y1 = isl["shape"].bbox()
-    if x0 < 15 or y0 < 15 or x1 > W - 15 or (y1 + 9.5) > H * PLAQUE_LINE + 2:
+    (cx0, cy0), (cx1, cy1) = to_pic(x0 - 13, y0 - 13), to_pic(x1 + 13, y1 + 13 + CLIFF)
+    if cx0 < 0 or cy0 < 0 or cx1 > W or cy1 > H * PLAQUE_LINE + 2:
         problems.append(f"{k}: the coast {tuple(round(v) for v in (x0, y0, x1, y1))} leaves the picture or runs under the plaque")
     heroes = isl["heroes"]
     if len(heroes) != 1:
@@ -697,10 +898,11 @@ if problems:
 
 os.makedirs(ART, exist_ok=True)
 for k, isl in islands.items():
-    open(os.path.join(ART, f"{k}.svg"), "w").write(svg(isl["shore"] + isl["ground"] + isl["hero"]) + "\n")
+    open(os.path.join(ART, f"{k}.svg"), "w").write(picture(k) + "\n")
     if k != "generic":
-        open(os.path.join(ART, f"{k}-fog.svg"), "w").write(fog_svg(k) + "\n")
-open(os.path.join(ART, "home.svg"), "w").write(svg(hb, 240, 160) + "\n")
+        open(os.path.join(ART, f"{k}-lite.svg"), "w").write(picture(k, "lite") + "\n")
+        open(os.path.join(ART, f"{k}-fog.svg"), "w").write(picture(k, "fog") + "\n")
+open(os.path.join(ART, "home.svg"), "w").write(svg(f'<g transform="translate(16 2) scale(0.86)">{hb}</g>', 240, 160, defs=f"<defs>{TOPLIGHT}</defs>") + "\n")
 if os.path.exists(os.path.join(ART, "fog.svg")):
     os.remove(os.path.join(ART, "fog.svg"))
 json.dump(data, open(os.path.join(ROOT, "src", "paths", "islands", "islands.json"), "w"), indent=1)
