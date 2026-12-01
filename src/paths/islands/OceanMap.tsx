@@ -32,7 +32,8 @@ const ARROWS: Record<string, "left" | "right" | "up" | "down"> = { ArrowLeft: "l
  * Tap an island → the camera zooms towards it while the boat sails there, rocking on little waves, then the island
  * view opens (Skip ends it, Escape calls it off; reduced motion: a short cross-fade). Back on an island zooms out.
  */
-export function OceanMap({ today }: { today: { done: number; limit: number } }) {
+/** `today`: the current trail's progress; `extra` = a "keep playing" bonus trail after the daily goal (D-052). */
+export function OceanMap({ today }: { today: { done: number; limit: number; extra?: boolean } }) {
   const { navigate, reducedMotion: reduce } = useApp();
   const st = loadState();
   const monster = st.profile.monster ?? DEFAULT_MONSTER;
@@ -59,7 +60,7 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
   const box = frozen.current;
   const fogKey = items.filter((i) => i.kind === "fog").map((i) => i.id).join(",");
   const idKey = items.map((i) => i.id).join(",");
-  // fogged journeys are drawn a little smaller, in their own staggered rows (D-052); one layout object per size, so
+  // fogged journeys are drawn a little smaller, in their own staggered rows (D-053); one layout object per size, so
   // its water grid (data.ts) is built once and shared by every route
   // each plaque measured by its own name (one line where it fits)
   const nameKey = items.map((i) => (i.kind === "home" ? "Monster Island" : i.path.library.kidTitle)).join("|");
@@ -77,7 +78,7 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
   };
   const docked = dockAt(at);
   const boatXY = (p: { x: number; y: number }, face = 1) => `translate(${p.x - bw / 2}px, ${p.y - bh / 2}px) scaleX(${face})`;
-  // D-052: dashed sea routes from Monster Island to every journey island (fogged ones faint), along the channels
+  // D-053: dashed sea routes from Monster Island to every journey island (fogged ones faint), along the channels
   // between the islands; a trip follows its own route, highlighted
   const routeOf = (from: string, to: string): Pt[] => roundRoute(seaRoute(layout, from, to), layout.gap);
   const { network, decor } = useMemo(() => {
@@ -278,13 +279,13 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
             const it = item(s.id)!;
             const here = at === s.id;
             if (it.kind === "home") {
-              const label = `Monster Island: today's games, ${today.done} of ${today.limit} played.${here ? " Your boat is here." : ""} ${here ? "Go ashore" : "Sail home"}`;
+              const label = `Monster Island: ${today.extra ? "bonus trail" : "today's games"}, ${today.done} of ${today.limit} played.${here ? " Your boat is here." : ""} ${here ? "Go ashore" : "Sail home"}`;
               return (
                 <button key={s.id} type="button" className={`ocean-island ocean-home ${firstEver ? "start-here" : ""} ${here ? "here" : ""}`} style={px(s.box)} data-island={HOME} data-testid="ocean-home" aria-label={label} onClick={() => choose(HOME)}>
                   <span className="ocean-art" style={px(s.art, s.box)}><img src={homeUrl} alt="" draggable={false} /></span>
                   <span className={`ocean-plaque lines-${s.lines}`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
                     <b>Monster Island</b>
-                    <span className="ocean-dots">{Array.from({ length: today.limit }, (_, i) => <i key={i} className={i < today.done ? "on" : ""} />)}</span>
+                    <span className={`ocean-dots ${today.extra ? "bonus" : ""}`} data-extra={today.extra ? "true" : "false"}>{today.extra && <i className="plus">+</i>}{Array.from({ length: today.limit }, (_, i) => <i key={i} className={i < today.done ? "on" : ""} />)}</span>
                   </span>
                 </button>
               );

@@ -14,7 +14,7 @@
 .ocean.is-moving .ocean-wrap { overflow: visible; }
 .ocean-stage { position: relative; transform-origin: 0 0; will-change: transform; transition-property: none; } /* sized by JS: never animate a resize */
 .ocean.is-fading .ocean-stage { opacity: 0; transition: opacity 0.2s ease-out; }
-/* D-052: the sea between the islands: dashed routes from Monster Island (fogged islands: faint dots), the trip's
+/* D-053: the sea between the islands: dashed routes from Monster Island (fogged islands: faint dots), the trip's
    route highlighted while the boat follows it, friendly sea life and a compass rose in open water */
 .ocean-sea { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .ocean-route { fill: none; stroke: #fff; stroke-width: 3.5; stroke-dasharray: 9 8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
@@ -63,11 +63,14 @@
 .ocean-dots { display: flex; gap: 3px; }
 .ocean-dots i { flex: 1; height: 100%; border-radius: 99px; background: #e6e1f0; box-shadow: inset 0 0 0 1px rgba(43, 33, 64, 0.55); }
 .ocean-dots i.on { background: var(--gold-bottom); }
-/* "Being built": a small badge on the island, not a line on the plaque (D-052) */
+/* "Being built": a small badge on the island, not a line on the plaque (D-053) */
 .ocean-building {
   position: absolute; left: 50%; top: 4%; translate: -50% 0; display: flex; align-items: center; gap: 3px; padding: 1px 8px 1px 6px;
   border-radius: var(--r-pill); border: 2px solid #4a4458; background: rgba(255, 255, 255, 0.92); font-weight: 800; font-size: 13px; line-height: 1.2; color: #4a4458; white-space: nowrap;
 }
+/* a "keep playing" bonus trail (D-052): the bars get a gold rim and a small + leads them */
+.ocean-dots.bonus i { box-shadow: inset 0 0 0 1px #b8860b; }
+.ocean-dots i.plus { flex: 0 0 auto; display: grid; place-items: center; width: 8px; height: 8px; margin-top: -2px; background: none; box-shadow: none; font-style: normal; font-weight: 800; font-size: 10px; line-height: 1; color: var(--ink); }
 .ocean-building svg { width: 1.1em; height: 1.1em; }
 .ocean-building.icon { left: auto; right: 8%; translate: 0 0; padding: 3px; width: 22px; height: 22px; justify-content: center; box-sizing: border-box; }
 .ocean-island.fog .ocean-plaque { background: #f1eff5; border-color: #5d5670; }
@@ -139,7 +142,7 @@
 .journey-stage { position: relative; flex: none; margin: auto; }
 .journey-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
 .journey-trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-/* D-052: a dashed trail winds through the stops (a soft ink shadow under white dashes) */
+/* D-053: a dashed trail winds through the stops (a soft ink shadow under white dashes) */
 .journey-trail polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: none; }
 .journey-trail .trail-shadow { stroke: rgba(43, 33, 64, 0.22); stroke-width: 7.5; stroke-dasharray: 10 8; transform: translateY(1.2px); }
 .journey-trail .trail-dash { stroke: #fff; stroke-width: 5; stroke-dasharray: 10 8; }

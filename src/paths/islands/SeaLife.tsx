@@ -1,7 +1,7 @@
 import type { Decor } from "./data";
 
 /**
- * Friendly sea life and a compass rose for the open water of the ocean map (D-052): original flat drawings with the
+ * Friendly sea life and a compass rose for the open water of the ocean map (D-053): original flat drawings with the
  * BrainZippy ink line, placed by `seaDecor` where they never cover an island, a plaque or a route. Decorative only
  * (aria-hidden, no pointer events). The whale's spout and the fish bob gently; reduced motion: still.
  * Each creature is its own small SVG in an HTML wrapper, and only the wrappers move (transform/opacity): a moving

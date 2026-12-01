@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearState, loadState, saveState } from "../../src/services/storage";
-import { bandOf, dailyHooks, dailyStatus, ensurePlan, recordCompleted, setActiveStop, today, tomorrowPreview } from "../../src/daily/store";
-import { DAILY_LIMIT, getDailySettings, setDailyLimit, setDailySettingsAdapter, localSettingsAdapter } from "../../src/daily/settings";
+import { DAY_ROUND_CAP, bandOf, dailyHooks, dailyStatus, ensurePlan, keepPlaying, keepPlayingNeedsGrownUp, recordCompleted, setActiveStop, today, tomorrowPreview } from "../../src/daily/store";
+import { DAILY_LIMIT, getDailySettings, setDailyLimit, setDailySettingsAdapter, setKeepPlaying, localSettingsAdapter } from "../../src/daily/settings";
+import { MAX_DAY_ROUNDS, parseDailyLog } from "../../src/engine/progressSchema";
 import { roundSeed } from "../../src/daily/planner";
 
 const result = (firstTry = true) => ({ skillId: "math.count.one-to-one", difficulty: 2, firstTry });
@@ -70,6 +71,120 @@ describe("daily limit", () => {
     await setDailyLimit(4);
     expect(dailyStatus().locked).toBe(false);
     expect(dailyStatus().plan.stops).toHaveLength(4);
+  });
+});
+
+describe("keep playing after the daily goal (D-052)", () => {
+  const reachLimit = async (k = 3) => {
+    await setDailyLimit(k);
+    for (let i = 0; i < k; i++) play(i % 2 ? "glow-cave-hops" : "counting-adventure");
+    expect(dailyStatus().locked).toBe(true);
+  };
+
+  it("the setting is on by default, stored on the device, and survives the limit setting", async () => {
+    expect(getDailySettings()).toEqual({ limit: 5, keepPlaying: true });
+    expect(await setKeepPlaying(false)).toBe(false);
+    expect(loadState().keepPlaying).toBe(false);
+    await setDailyLimit(4);
+    expect(getDailySettings()).toEqual({ limit: 4, keepPlaying: false });
+    setDailySettingsAdapter({ read: () => { throw new Error("offline"); }, write: () => undefined });
+    expect(getDailySettings().keepPlaying).toBe(true); // a failing adapter falls back to the defaults
+  });
+
+  it("only works at the sleep scene", async () => {
+    await setDailyLimit(3);
+    play();
+    expect(keepPlaying()).toBe(false);
+    expect(loadState().progress.daily!.bonus).toBeUndefined();
+  });
+
+  it("unlocks one more block of K rounds with its own trail; the sleep scene returns when it is used up", async () => {
+    await reachLimit(3);
+    expect(dailyStatus().canKeepPlaying).toBe(true);
+    const teaser = tomorrowPreview()!; // what the sleep scene shows
+    expect(teaser.isNew).toBe(true);
+    expect(keepPlaying()).toBe(true);
+    let s = dailyStatus();
+    expect(s).toMatchObject({ done: 3, blockDone: 0, extra: true, allowance: 6, locked: false });
+    expect(dailyHooks.canPlayAgain!()).toBe(true); // GameRunner's "Again" and DailyGate follow `locked`
+    expect(s.plan).toMatchObject({ day: "2026-11-18", k: 3, f: 3 });
+    expect(s.plan.stops).toHaveLength(3);
+    expect(s.lit).toEqual([false, false, false]);
+    expect(s.plan.stops[0]!.w).not.toBe("counting-adventure"); // P12: not the world played last
+    // P12: tomorrow's teaser (a brand-new world on the sleep scene) stays a surprise
+    for (const st of s.plan.stops) expect(st.o ?? [st.w]).not.toContain(teaser.world.id);
+    expect(loadState().progress.daily!.bonus).toEqual({ d: "2026-11-18", f: 3, n: 1 });
+    // the block's plan is made once (D1) and its stops light as before
+    const stops = s.plan.stops;
+    setActiveStop(0, stops[0]!.w);
+    play(stops[0]!.w);
+    s = dailyStatus();
+    expect(s.plan.stops).toEqual(stops);
+    expect(s).toMatchObject({ done: 4, blockDone: 1, locked: false });
+    expect(s.lit[0]).toBe(true);
+    // seeds keep counting today's rounds: new content for a repeat
+    expect(dailyHooks.seed!("counting-adventure")).toBe(roundSeed("2026-11-18", "counting-adventure", 2));
+    play();
+    play("glow-cave-hops");
+    s = dailyStatus();
+    expect(s).toMatchObject({ done: 6, blockDone: 3, locked: true, canKeepPlaying: true });
+    expect(dailyHooks.canPlayAgain!()).toBe(false);
+    // and again
+    expect(keepPlaying()).toBe(true);
+    expect(dailyStatus()).toMatchObject({ allowance: 9, blockDone: 0, locked: false });
+    expect(loadState().progress.daily!.bonus).toEqual({ d: "2026-11-18", f: 6, n: 2 });
+  });
+
+  it("with the setting off, only a grown-up can allow it", async () => {
+    await setKeepPlaying(false);
+    await reachLimit(3);
+    expect(keepPlayingNeedsGrownUp()).toBe(true);
+    expect(keepPlaying()).toBe(false);
+    expect(dailyStatus().locked).toBe(true);
+    expect(keepPlaying({ grownUp: true })).toBe(true);
+    expect(dailyStatus().locked).toBe(false);
+    await setKeepPlaying(true);
+    expect(keepPlayingNeedsGrownUp()).toBe(false);
+  });
+
+  it("a new local day resets it: the daily goal and a fresh plan without the extra block", async () => {
+    await reachLimit(3);
+    keepPlaying();
+    play();
+    vi.setSystemTime(new Date(2026, 10, 19, 7, 0));
+    const s = dailyStatus();
+    expect(s).toMatchObject({ day: "2026-11-19", done: 0, blockDone: 0, extra: false, allowance: 3, locked: false });
+    expect(s.plan.f).toBeUndefined();
+    expect(s.plan.day).toBe("2026-11-19");
+    for (let i = 0; i < 3; i++) play();
+    expect(dailyStatus().locked).toBe(true); // the old bonus doesn't carry over
+  });
+
+  it(`stops offering more at ${DAY_ROUND_CAP} rounds a day, so the stored day log (≤ ${MAX_DAY_ROUNDS} rounds) stays valid`, async () => {
+    await reachLimit(10);
+    let blocks = 0;
+    while (keepPlaying()) {
+      blocks++;
+      for (let i = 0; i < 10; i++) play(i % 2 ? "glow-cave-hops" : "counting-adventure");
+    }
+    expect(blocks).toBe(3);
+    expect(dailyStatus()).toMatchObject({ done: DAY_ROUND_CAP, locked: true, canKeepPlaying: false });
+    const log = loadState().progress.daily!;
+    expect(parseDailyLog(JSON.parse(JSON.stringify(log)))).toEqual(log);
+  });
+
+  it("a parent changing the limit mid-block re-plans the block, keeping its completed stops", async () => {
+    await reachLimit(3);
+    keepPlaying();
+    const first = dailyStatus().plan.stops[0]!;
+    setActiveStop(0, first.w);
+    play(first.w);
+    await setDailyLimit(5);
+    const s = dailyStatus();
+    expect(s).toMatchObject({ allowance: 8, blockDone: 1, locked: false });
+    expect(s.plan.stops).toHaveLength(5);
+    expect(s.plan.stops[0]).toEqual(first);
+    expect(s.lit[0]).toBe(true);
   });
 });
 

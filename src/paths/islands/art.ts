@@ -2,7 +2,7 @@
 const urls = import.meta.glob("./art/*.svg", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 
 export const artUrl = (artId: string): string => urls[`./art/${artId}.svg`] ?? urls["./art/generic.svg"]!;
-/** The island without its tiny props, for small ocean islands (scripts/gen_islands.py, D-052). */
+/** The island without its tiny props, for small ocean islands (scripts/gen_islands.py, D-053). */
 export const liteArtUrl = (artId: string): string => urls[`./art/${artId}-lite.svg`] ?? artUrl(artId);
 export const homeUrl: string = urls["./art/home.svg"]!;
 /** The island "still being built": coloured coast, greyed ground, clouds over the middle (scripts/gen_islands.py). */

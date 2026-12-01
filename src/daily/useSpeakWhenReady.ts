@@ -8,7 +8,7 @@ import { audio } from "../audio/AudioEngine";
  * queued and voiced right after the first tap — unless `skip()` says that tap started something else (a
  * stop opening), so the first tap is never swallowed and never talked over.
  */
-export function useSpeakWhenReady(lines: () => string[], skip: () => boolean = () => false, delayMs = 450) {
+export function useSpeakWhenReady(lines: () => string[], skip: () => boolean = () => false, delayMs = 450, onLine?: (id: string) => void) {
   const { audioReady } = useApp();
   const readyAtMount = useRef(audioReady);
   const replayed = useRef(false);
@@ -20,6 +20,7 @@ export function useSpeakWhenReady(lines: () => string[], skip: () => boolean = (
       await new Promise((r) => window.setTimeout(r, wait));
       for (const line of lines()) {
         if (id !== run.current || skip()) return;
+        onLine?.(line);
         await audio.speak(line);
       }
     })();

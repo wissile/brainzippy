@@ -70,7 +70,7 @@ test("home is the zoomed-out ocean: the app's home (/map) shows every island at 
   await expect(page).toHaveURL(/\/map$/);
   await expect(page.getByTestId("path-picker")).toBeVisible();
   await expect(caption(page)).toHaveText("Which island shall we sail to? Tap one!"); // (muted: the caption clears after a moment)
-  // D-052: a dashed route from Monster Island to every journey island; routes to fogged islands are faint
+  // D-053: a dashed route from Monster Island to every journey island; routes to fogged islands are faint
   await expect(page.locator(".ocean-route[data-route]")).toHaveCount(11);
   await expect(page.locator(".ocean-route.fog")).toHaveCount(6);
   await expect(page.locator("button.ocean-island")).toHaveCount(12);
@@ -184,7 +184,7 @@ test("on the island: the glowing stop plays; others ask to wait; the host and a 
   await expect(page.locator(".journey-stop.done")).toHaveCount(0);
   await expect(page.locator(".journey-stop.today")).toHaveCount(4); // 5 rounds left today = this stop + 4
   await expect(page.locator(".journey-stop.later")).toHaveCount(2);
-  // D-052: the current stop carries the PLAY pin; stops still to come are empty rings
+  // D-053: the current stop carries the PLAY pin; stops still to come are empty rings
   await expect(page.getByTestId("journey-pin")).toBeVisible();
   await expect(page.getByTestId("path-play")).toHaveAttribute("aria-label", /^Play /);
   await expect(page.locator(".journey-stop.today .journey-ring")).toHaveCount(4);

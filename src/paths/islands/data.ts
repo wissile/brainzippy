@@ -40,7 +40,7 @@ export function stopsForAge(band: readonly [number, number]): number {
   return age <= 5 ? 5 : age <= 8 ? 7 : 8;
 }
 
-/** Which trail a journey island shows (scripts/gen_islands.py, D-052): the wide serpentine, the tall one a portrait
+/** Which trail a journey island shows (scripts/gen_islands.py, D-053): the wide serpentine, the tall one a portrait
  * phone shows inside its window, or (2–4 stops) a plain arc. */
 export type TrailKind = "wide" | "tall";
 export const hasTallTrail = (artId: string): boolean => !!dataOf(artId).tall;
@@ -165,7 +165,7 @@ export interface OceanLayout { w: number; h: number; cols: number; rows: number;
 export const OCEAN = {
   /** Biggest island picture (px wide) on very large screens. */
   maxIsland: 360,
-  /** The name pill starts at this share of the picture's height: on the cliff, just under the coast (D-052). */
+  /** The name pill starts at this share of the picture's height: on the cliff, just under the coast (D-053). */
   plaqueAt: 0.86,
   /** Room for a focus ring (5 px outline + 4 px offset) round every island. */
   ring: 10,
@@ -202,7 +202,7 @@ function jitter(id: string, salt: number): number {
 }
 
 /**
- * The zoomed-out ocean (D-049, D-052): every island at once, no scrolling, laid out as an archipelago rather than a
+ * The zoomed-out ocean (D-049, D-053): every island at once, no scrolling, laid out as an archipelago rather than a
  * table. Rows alternate between big islands (Monster Island and the live journeys) and smaller ones (journeys still
  * being built), staggered, with Monster Island in the middle row. The search picks the row sizes that give the biggest
  * pictures. Each slot: `art` (the picture, 1.6 aspect), `plaque` (a compact name pill on the coast) and `box` (the
@@ -430,7 +430,7 @@ export function unionBox(...boxes: Box[]): Box {
   return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
 }
 
-// ------------------------------------------------------------------------------------------- sea routes (D-052)
+// ------------------------------------------------------------------------------------------- sea routes (D-053)
 
 /**
  * Fallback for very tight layouts (channels narrower than the water grid): the route runs exactly along the channel
@@ -499,7 +499,7 @@ function waterGrid(L: OceanLayout) {
 }
 
 /**
- * The dashed sea route between two islands (D-052): a shortest path over open water (A* on a small grid) that prefers
+ * The dashed sea route between two islands (D-053): a shortest path over open water (A* on a small grid) that prefers
  * the middle of the water, so it curves naturally between the islands, then smoothed. It never crosses another
  * island's picture or plaque (each kept `clear` px away) and starts and ends at the two docks. If smoothing would
  * touch an island, the less smoothed path is used. Deterministic.
@@ -685,7 +685,7 @@ export function alongRoute(pts: readonly Pt[], n = 32): Pt[] {
   });
 }
 
-// ------------------------------------------------------------------------------------------- sea life (D-052)
+// ------------------------------------------------------------------------------------------- sea life (D-053)
 
 export type DecorKind = "compass" | "whale" | "fish" | "turtle" | "cloud";
 export interface Decor { kind: DecorKind; x: number; y: number; size: number }

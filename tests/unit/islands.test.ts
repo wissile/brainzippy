@@ -175,7 +175,7 @@ describe("zoomed-out ocean layout (D-049)", () => {
     }
   });
 
-  it("phones: measured names get one-line pills where they fit, and the pictures grow (compact plaques, D-052)", () => {
+  it("phones: measured names get one-line pills where they fit, and the pictures grow (compact plaques, D-053)", () => {
     const names: Record<string, string> = { home: "Monster Island", english: "Word Woods", pilot: "Sky School", math: "Number Hill", sci: "Fizz Lab", cs: "Code Garden", nature: "Wild Shore", geo: "Postcard Port", money: "Market Square", sel: "Calm Cove", engr: "Build Yard", cyber: "Safety Lookout" };
     const { w, h } = area(390, 844);
     const plain = oceanLayout(IDS, w, h, "home", FOGS);

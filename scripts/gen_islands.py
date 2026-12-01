@@ -45,7 +45,7 @@ INK = "#2B2140"
 HS = 5.5           # hero outline width (units): holds at ~150 px
 INSET = 8          # ground inset from the land edge (units)
 PLAQUE_LINE = 0.95  # the ocean plaque starts here (share of the picture height); src/paths/islands/data.ts
-# Islands are drawn in local 480x300 units and placed in the picture at scale S (D-052): the margin holds the cliff,
+# Islands are drawn in local 480x300 units and placed in the picture at scale S (D-053): the margin holds the cliff,
 # the turquoise shallows and little satellite islets. islands.json and every check use picture coordinates.
 S, TX, TY = 0.88, 29, 6
 CLIFF = 16         # cliff (side thickness) under the coast, local units
@@ -345,7 +345,7 @@ def signpost(x, y, ch, color="#1F6B2B"):
             f'<text x="{x}" y="{y - 8}" font-family="Baloo 2, Nunito, Arial Rounded MT Bold, Arial, sans-serif" font-weight="800" font-size="17" text-anchor="middle" fill="{color}">{ch}</text>')
 
 
-# ---- small detail props (D-052): registered in DET (checked: on the ground, clear of stops and the hero) and OBS
+# ---- small detail props (D-053): registered in DET (checked: on the ground, clear of stops and the hero) and OBS
 def det(x, y, r, svg_):
     DET.append((x, y, r))
     return movable("detail", x, y, r, svg_)
@@ -422,7 +422,7 @@ SHALLOW, SHALLOW_OUT = "#8FE3D9", "#C2F0EA"
 
 
 def shore(shape, sand="#F6E3A8", halo=None, lagoon=None, cliff="#C08B55"):
-    """The island as a chunky tile (D-052): turquoise shallows, a cliff side under the south-facing coast, the beach
+    """The island as a chunky tile (D-053): turquoise shallows, a cliff side under the south-facing coast, the beach
     with its ink rim and a wet edge. `halo` tints the shallows (None = turquoise)."""
     d = shape.d()
     sh_in = halo or SHALLOW
@@ -456,7 +456,7 @@ islands = {}   # id -> dict(shape, shore, ground, hero, line, prefs, extra, acce
 
 
 def fill_clusters(k, shape, line, n=24, seed=0):
-    """Richness without clutter (D-052): small bush/tree/rock clusters on free ground only: clear of every stop, the
+    """Richness without clutter (D-053): small bush/tree/rock clusters on free ground only: clear of every stop, the
     monster and PLAY pin above any stop, the hero, signs and other props. Deterministic; goes into the detail layer."""
     r_stop = 22
     stops = band_stops(islands[k])
@@ -748,7 +748,7 @@ hb += (f'<path d="M58 70 Q50 40 64 26 Q70 48 78 66Z M152 66 Q162 40 176 30 Q174 
 
 
 
-# ------------------------------------------------------------------------------------------- second pass (D-052)
+# ------------------------------------------------------------------------------------------- second pass (D-053)
 # Once every island is drawn: a winding trail across the free ground (it zig-zags in passes from the south-west and
 # ends near the landmark), then the life around it: a hut with a footpath to the trail, a pond, a stream with a
 # bridge where it crosses the trail, and many small clusters, all clear of the stops, the monster and the PLAY pin.
@@ -848,7 +848,7 @@ def auto_trail(k, isl):
     return out
 
 
-# ---- the serpentine trail (D-052 follow-up): the stops wind across the island's lower land in rows joined by U-bends
+# ---- the serpentine trail (D-053 follow-up): the stops wind across the island's lower land in rows joined by U-bends
 TALL_WIN = 0.40   # share of the picture width a portrait phone shows of the 960 px journey stage (390 px phones and up)
 WIDE_ROWS = (0.55, 0.80)
 WIDE_WINDOW = {"sky-school": (92, 388)}  # leave the ribbon island's two ends to the host and the friend               # target heights (share of the picture) of the wide serpentine's two passes

@@ -33,7 +33,7 @@ export const ROUND_SOURCES = ["daily", "explore", "map", "resume", "again"] as c
 export const HINTS = ["helper", "eliminate-choice", "highlight-last-count", "count-along", "show-slots", "mark-parts", "direction", "model-answer"] as const;
 export const SETTINGS = ["sound", "music", "reduced-motion", "installed", "online"] as const;
 export const ON_OFF = ["on", "off"] as const;
-export const DAILY = ["limit-reached", "limit-changed"] as const;
+export const DAILY = ["limit-reached", "limit-changed", "keep-playing"] as const;
 export const ERROR_AREAS = ["app", "game"] as const;
 export const LOAD_BUCKETS = ["0-1s", "1-2s", "2-4s", "4-8s", "8s+"] as const;
 export const QUIT_BUCKETS = ["0", "1-2", "3-5", "6+"] as const;
@@ -80,7 +80,7 @@ export const EVENTS = {
   screen: { game: true, k1: any(SCREENS), k2: any([]), total: false },
   /** Onboarding step reached (the funnel). k2 "skip" when the step was skipped. */
   onb_step: { game: false, k1: any(ONB_STEPS), k2: any(["skip"]), total: false },
-  /** Daily learning: today's limit reached, or the limit changed by a grown-up (k2 = new limit, "3".."10"). */
+  /** Daily learning: today's limit reached, the limit changed by a grown-up (k2 = new limit, "3".."10"), or "Keep playing" pressed at the sleep scene (D-052). */
   daily: { game: true, k1: any(DAILY), k2: { pattern: /^(?:|[0-9]|10)$/ }, total: false },
   /** A round started. k1 level, k2 where it was started from. */
   round_start: { game: true, k1: { pattern: LEVEL }, k2: any(ROUND_SOURCES), total: false },

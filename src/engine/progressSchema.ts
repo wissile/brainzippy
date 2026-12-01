@@ -61,6 +61,17 @@ export interface DailyPlan {
   /** Registry fingerprint (world ids) — a new world in the registry triggers a re-plan. */
   reg: number;
   stops: DailyPlanStop[];
+  /** Rounds already completed today when this trail block began (absent = the daily goal; > 0 = a "keep playing" block, D-052). */
+  f?: number;
+}
+/**
+ * "Keep playing" after the daily goal (D-052): on local date `d` the latest extra block of K rounds started after `f`
+ * completed rounds; `n` extra blocks were granted that day. Any other date means no extra rounds today.
+ */
+export interface DailyBonus {
+  d: string;
+  f: number;
+  n: number;
 }
 export interface DailyLog {
   /** Local date → rounds completed that day (only the most recent MAX_DAILY_DAYS dates are kept). */
@@ -71,8 +82,11 @@ export interface DailyLog {
   /** Distinct local dates with at least one completed round ("days learning" sparks; never decreases). */
   learned: number;
   plan?: DailyPlan;
+  bonus?: DailyBonus;
 }
 export const MAX_DAILY_DAYS = 8;
+/** Rounds kept per local date in `days` (older ones are dropped by recordRound). */
+export const MAX_DAY_ROUNDS = 50;
 const DATE_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const KINDS: readonly DailyStopKind[] = ["review", "new", "practice", "stretch", "pick"];
 export const emptyDailyLog = (): DailyLog => ({ days: {}, seen: {}, skills: {}, learned: 0 });
@@ -129,12 +143,12 @@ const isSmall = (n: unknown, max: number): n is number => isCount(n) && n <= max
 
 /** Strict validator for the daily learning log (unknown keys, bad dates or oversized collections → null). */
 export function parseDailyLog(input: unknown): DailyLog | null {
-  if (!isObj(input) || !onlyKeys(input, ["days", "seen", "skills", "learned", "plan"])) return null;
-  const { days, seen, skills, learned, plan } = input;
+  if (!isObj(input) || !onlyKeys(input, ["days", "seen", "skills", "learned", "plan", "bonus"])) return null;
+  const { days, seen, skills, learned, plan, bonus } = input;
   if (!isObj(days) || Object.keys(days).length > MAX_DAILY_DAYS) return null;
   const outDays: Record<string, DailyRound[]> = {};
   for (const [d, rounds] of Object.entries(days)) {
-    if (!isDate(d) || !Array.isArray(rounds) || rounds.length > 50) return null;
+    if (!isDate(d) || !Array.isArray(rounds) || rounds.length > MAX_DAY_ROUNDS) return null;
     const out: DailyRound[] = [];
     for (const r of rounds as unknown[]) {
       if (!isObj(r) || !onlyKeys(r, ["w", "l", "ft", "n", "s"])) return null;
@@ -164,7 +178,8 @@ export function parseDailyLog(input: unknown): DailyLog | null {
   if (!isCount(learned)) return null;
   const out: DailyLog = { days: outDays, seen: outSeen, skills: outSkills, learned };
   if (plan !== undefined) {
-    if (!isObj(plan) || !onlyKeys(plan, ["day", "k", "reg", "stops"]) || !isDate(plan.day) || !isSmall(plan.k, 20)) return null;
+    if (!isObj(plan) || !onlyKeys(plan, ["day", "k", "reg", "stops", "f"]) || !isDate(plan.day) || !isSmall(plan.k, 20)) return null;
+    if (plan.f !== undefined && !isSmall(plan.f, MAX_DAY_ROUNDS)) return null;
     if (typeof plan.reg !== "number" || !Number.isInteger(plan.reg) || plan.reg < 0 || plan.reg > 0xffffffff) return null;
     if (!Array.isArray(plan.stops) || plan.stops.length > 20) return null;
     const stops: DailyPlanStop[] = [];
@@ -174,6 +189,11 @@ export function parseDailyLog(input: unknown): DailyLog | null {
       stops.push(st.o === undefined ? { w: st.w, k: st.k as DailyStopKind } : { w: st.w, k: st.k as DailyStopKind, o: [...(st.o as string[])] });
     }
     out.plan = { day: plan.day, k: plan.k, reg: plan.reg, stops };
+    if (plan.f !== undefined) out.plan.f = plan.f as number;
+  }
+  if (bonus !== undefined) {
+    if (!isObj(bonus) || !onlyKeys(bonus, ["d", "f", "n"]) || !isDate(bonus.d) || !isSmall(bonus.f, MAX_DAY_ROUNDS) || !isSmall(bonus.n, MAX_DAY_ROUNDS)) return null;
+    out.bonus = { d: bonus.d, f: bonus.f, n: bonus.n };
   }
   return out;
 }
