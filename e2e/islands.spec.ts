@@ -6,9 +6,9 @@ import { ONBOARDED, press, reviewDir, seed } from "./helpers";
  * (/ and /map), every journey island is visible at once with no scroll (live ones sailable, the rest fogged), progress
  * on the plaques, tap → the camera zooms in while the boat sails there → the island; Skip, Escape, Back zooms out,
  * reduced motion, keyboard. Production-like (no dev override). Synthetic test data only.
- * Screenshots: reviewDir("ocean-v2") — the ocean, a sail mid-way and a landed island at each viewport.
+ * Screenshots: reviewDir("islands-v5") — the ocean, a sail mid-way and a landed island at each viewport.
  */
-const SHOTS = reviewDir("islands-v4");
+const SHOTS = reviewDir("islands-v5");
 const DAY = "2026-11-25";
 const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("bz.v1")!));
 const LIVE = ["english", "pilot", "math", "sci", "cs"];
