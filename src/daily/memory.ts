@@ -1,5 +1,5 @@
 import type { DailyLog, DailyRound, SkillMemory } from "../engine/progressSchema";
-import { MAX_DAILY_DAYS, emptyDailyLog } from "../engine/progressSchema";
+import { MAX_DAILY_DAYS, MAX_DAY_ROUNDS, emptyDailyLog } from "../engine/progressSchema";
 import { type LocalDate, addDays } from "./date";
 
 /**
@@ -99,7 +99,7 @@ export function recordRound(log: DailyLog | undefined, round: CompletedRound): D
   const firstToday = !(base.days[round.day]?.length);
   const entry: DailyRound = { w: round.world, l: round.level, ft: round.results.filter((r) => r.firstTry).length, n: round.results.length };
   if (round.stop !== undefined) entry.s = round.stop;
-  const days = { ...base.days, [round.day]: [...(base.days[round.day] ?? []), entry].slice(-50) };
+  const days = { ...base.days, [round.day]: [...(base.days[round.day] ?? []), entry].slice(-MAX_DAY_ROUNDS) };
   const keep = Object.keys(days).sort().slice(-MAX_DAILY_DAYS);
   const pruned = Object.fromEntries(keep.map((d) => [d, days[d]!]));
 

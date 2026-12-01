@@ -1,15 +1,19 @@
 import { track } from "../analytics/track";
 import { useState } from "react";
-import { DAILY_LIMIT, getDailySettings, setDailyLimit } from "./settings";
+import { DAILY_LIMIT, getDailySettings, setDailyLimit, setKeepPlaying } from "./settings";
+import "./daily.css";
 
 /**
- * Grown-ups page: "Daily pace". The number of games per day can only be changed behind the parent gate
- * (2-digit × 1-digit multiplication — a speed bump for children, not a security boundary).
+ * Grown-ups page: "Daily pace". The number of games per day and whether a child may keep playing after the daily
+ * goal (D-052) can only be changed behind the parent gate (2-digit × 1-digit multiplication — a speed bump for
+ * children, not a security boundary).
  */
 export function DailyLimitSetting() {
   const [limit, setLimit] = useState(() => getDailySettings().limit);
   const [mode, setMode] = useState<"view" | "gate" | "edit" | "saved">("view");
   const [draft, setDraft] = useState(limit);
+  const [keep, setKeep] = useState(() => getDailySettings().keepPlaying);
+  const [keepDraft, setKeepDraft] = useState(keep);
   const [answer, setAnswer] = useState("");
   const [gate, setGate] = useState(() => ({ a: 12 + Math.floor(Math.random() * 8), b: 6 + Math.floor(Math.random() * 4) }));
 
@@ -17,11 +21,13 @@ export function DailyLimitSetting() {
     <section className="daily-pace" aria-labelledby="daily-pace-h">
       <h2 id="daily-pace-h">Daily pace</h2>
       <p><strong>BrainZippy works best a little every day.</strong> Each day your child follows a short trail of games that mixes something new, a quick review of skills learned on earlier days (spaced out over 2, 4, 8, 16 and 32 days) and one slightly harder "star" challenge. After the last game of the day, play pauses until tomorrow (midnight on this device), so children pace themselves and come back fresh.</p>
-      <p>A game that has already started always finishes. Games chosen in Explore count too. There is no way for a child to unlock more games today, and missing a day is fine: nothing is lost and there are no streaks to break.</p>
+      <p>A game that has already started always finishes. Games chosen in Explore count too. Missing a day is fine: nothing is lost and there are no streaks to break.</p>
+      <p>When the daily goal is done, your monster falls asleep and your child sees "Come back tomorrow!" with a "Keep playing" button underneath. Pressing it starts one more short trail of the same number of games, after which the monster sleeps again. You can switch this off, so the button asks a grown-up first.</p>
       <p className="daily-pace-now">Games per day: <b data-testid="daily-limit-value">{limit}</b></p>
+      <p className="daily-pace-now">After the daily goal: <b data-testid="keep-playing-value">{keep ? "my child can keep playing" : "ask a grown-up"}</b></p>
       {mode !== "gate" && mode !== "edit" && (
         <p>
-          <button type="button" className="pill-btn" data-testid="daily-limit-change" onClick={() => { setAnswer(""); setMode("gate"); }}>Change games per day</button>
+          <button type="button" className="pill-btn" data-testid="daily-limit-change" onClick={() => { setAnswer(""); setMode("gate"); }}>Change daily pace</button>
           {mode === "saved" && <span role="status" data-testid="daily-limit-saved"> Saved. Today's trail now has {limit} games.</span>}
         </p>
       )}
@@ -32,6 +38,7 @@ export function DailyLimitSetting() {
             e.preventDefault();
             if (Number(answer) === gate.a * gate.b) {
               setDraft(limit);
+              setKeepDraft(keep);
               setMode("edit");
             } else {
               setAnswer("");
@@ -55,17 +62,23 @@ export function DailyLimitSetting() {
             className="pill-btn"
             data-testid="daily-limit-save"
             onClick={() => {
-              void setDailyLimit(draft).then((n) => {
-                track("daily", { k1: "limit-changed", k2: String(n) });
-                setLimit(n);
-                setMode("saved");
-              });
+              void setDailyLimit(draft)
+                .then(async (n) => {
+                  if (n !== limit) track("daily", { k1: "limit-changed", k2: String(n) });
+                  setLimit(n);
+                  setKeep(await setKeepPlaying(keepDraft));
+                })
+                .then(() => setMode("saved"));
             }}
           >
             Save
           </button>
           <button type="button" className="pill-btn" onClick={() => setMode("view")}>Cancel</button>
           <p className="daily-pace-hint">Between {DAILY_LIMIT.min} and {DAILY_LIMIT.max}. Each game is one short round of 8 questions (about 3–5 minutes).</p>
+          <label className="daily-keep-toggle">
+            <input type="checkbox" role="switch" data-testid="keep-playing-setting" checked={keepDraft} onChange={(e) => setKeepDraft(e.target.checked)} />
+            <span>After the daily goal: let my child keep playing<small>Off: the "Keep playing" button asks a grown-up (the same multiplication question) before more games.</small></span>
+          </label>
         </div>
       )}
     </section>

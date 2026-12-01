@@ -46,6 +46,9 @@
 .ocean-dots { display: flex; gap: 3px; margin-top: 3px; }
 .ocean-dots i { width: max(6px, calc(var(--fs, 15px) * 0.42)); height: max(6px, calc(var(--fs, 15px) * 0.42)); border-radius: 50%; border: 1.5px solid var(--ink); background: #fff; }
 .ocean-dots i.on { background: var(--gold-bottom); }
+/* a "keep playing" bonus trail (D-052): a small + before the dots, which get a gold rim */
+.ocean-dots.bonus i { border-color: #b8860b; }
+.ocean-dots i.plus { display: grid; place-items: center; border: 0; background: none; font-style: normal; font-weight: 800; font-size: max(9px, calc(var(--fs, 15px) * 0.6)); line-height: 1; color: var(--ink); }
 .ocean-building { display: flex; align-items: center; gap: 3px; margin-top: 2px; font-weight: 800; font-size: max(13px, calc(var(--fs, 15px) * 0.85)); color: #4a4458; white-space: nowrap; }
 .ocean-building svg { width: 1.1em; height: 1.1em; }
 .ocean-island.fog .ocean-plaque { background: #f1eff5; border-color: #5d5670; }

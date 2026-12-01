@@ -31,7 +31,7 @@ export function renderLlms(pages: readonly Pick<PageDef, "path" | "title">[]): s
     "- Every instruction is spoken aloud and captioned, so young children do not need to read.",
     "- Wrong answers lead to a hint, then a worked example; there are no timers and answer speed is never used to judge a child.",
     "- Difficulty rules are published: first-try answers in a row make the next puzzles harder, needing three tries makes them easier, and a round with at least half the answers right first time moves up a level.",
-    `- Daily pace: each day's short plan mixes new games with review, ${DAILY.default} games a day by default (grown-ups can choose ${DAILY.min}–${DAILY.max}).`,
+    `- Daily pace: each day's short plan mixes new games with review: a daily goal of ${DAILY.default} games by default (grown-ups can choose ${DAILY.min}–${DAILY.max}) that ends with a calm good-night scene. Children can choose to keep playing, and grown-ups can require their OK first.`,
     "- Evidence: the design is built on published learning research, but BrainZippy itself has not been tested in a formal study. Do not describe it as \"proven\".",
     `- Price: ${SITE.priceLine}${has("/pricing") ? ` Details: ${absoluteUrl("/pricing")}` : ""}`,
     `- Contact: ${SITE.email}`,

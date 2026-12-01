@@ -94,6 +94,13 @@ describe("daily log schema", () => {
   it("accepts a valid log and rejects unknown keys, bad dates and bad kinds", () => {
     expect(parseDailyLog(good)).toEqual(good);
     expect(parseDailyLog({ ...good, name: "Ada" })).toBeNull();
+    // D-052: today's "keep playing" bonus and the block's start are validated too
+    const extra = { ...good, plan: { ...good.plan, f: 5 }, bonus: { d: "2026-11-18", f: 5, n: 1 } };
+    expect(parseDailyLog(extra)).toEqual(extra);
+    expect(parseDailyLog({ ...good, bonus: { d: "2026-11-18", f: 5, n: 1, who: "x" } })).toBeNull();
+    expect(parseDailyLog({ ...good, bonus: { d: "tomorrow", f: 5, n: 1 } })).toBeNull();
+    expect(parseDailyLog({ ...good, bonus: { d: "2026-11-18", f: 99, n: 1 } })).toBeNull();
+    expect(parseDailyLog({ ...good, plan: { ...good.plan, f: -1 } })).toBeNull();
     expect(parseDailyLog({ ...good, days: { "18/11/2026": [] } })).toBeNull();
     expect(parseDailyLog({ ...good, plan: { ...good.plan, stops: [{ w: "count", k: "bonus" }] } })).toBeNull();
     expect(parseDailyLog({ ...good, days: { "2026-11-18": [{ w: "count", l: 1, ft: 4, n: 8, time: 3 }] } })).toBeNull();

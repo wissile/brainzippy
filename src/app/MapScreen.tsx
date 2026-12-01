@@ -4,7 +4,7 @@ import { OCEAN_MUSIC } from "../audio/islandMusic";
 import { DEFAULT_MONSTER, Monster } from "../characters/Monster";
 import { getWorld } from "../content/registry";
 import { Critter, hostOf } from "../daily/critters";
-import { EndOfDay } from "../daily/EndOfDay";
+import { EndOfDay, takeTrailFocus } from "../daily/EndOfDay";
 import { Explore } from "../daily/Explore";
 import { type DailyStatus, bandOf, dailyStatus, setActiveStop } from "../daily/store";
 import { useSpeakWhenReady } from "../daily/useSpeakWhenReady";
@@ -33,6 +33,7 @@ export type MapView = "today" | "explore" | "path" | "ocean";
 
 export function MapScreen({ view = "ocean" }: { view?: MapView }) {
   const day = useToday();
+  const [woke, setWoke] = useState(0); // "Keep playing" (D-052) changed today's status: render again
   const status = dailyStatus(day);
   const { navigate } = useApp();
   // learning paths (D-034) exist only while at least one is visible (live, or the dev override); without one the
@@ -42,8 +43,8 @@ export function MapScreen({ view = "ocean" }: { view?: MapView }) {
   useEffect(() => {
     if (hidden) navigate("/map", { replace: true });
   }, [hidden, navigate]);
-  if (status.locked) return <EndOfDay key={day} />;
-  return <Island key={day} status={status} view={hidden || (view === "ocean" && !enabled) ? "today" : view} />;
+  if (status.locked) return <EndOfDay key={`${day}-${woke}`} onContinue={() => { setWoke((n) => n + 1); if (view !== "today") navigate("/today"); }} />;
+  return <Island key={`${day}-${status.plan.f ?? 0}`} status={status} view={hidden || (view === "ocean" && !enabled) ? "today" : view} />;
 }
 
 const KIND_LABEL: Record<DailyPlanStop["k"], string> = {
@@ -115,7 +116,8 @@ function Island({ status, view }: { status: DailyStatus; view: MapView }) {
   const monster = p.monster ?? DEFAULT_MONSTER;
   const levels = st.progress.levels ?? {};
   const portrait = usePortrait();
-  const { plan, lit, next, done, limit, learned } = status;
+  // in a "keep playing" block (D-052) the trail, its "n of K" and the voice lines are about that block
+  const { plan, lit, next, blockDone: done, limit, learned, extra } = status;
   const stops = plan.stops;
   const pts = trailPoints(stops.length, portrait);
   const [going, setGoing] = useState<number | null>(null);
@@ -146,6 +148,7 @@ function Island({ status, view }: { status: DailyStatus; view: MapView }) {
     () => onPathView ? [] : [ // the path panels speak their own lines (with the host's name)
       view === "explore" ? "daily.explore.hello"
       : firstEver ? "daily.map.first"
+      : extra && done === 0 ? "daily.more.hello"
       : done === 0 ? "daily.map.hello"
       : stops[next]?.k === "pick" ? "daily.map.pick"
       : limit - done === 1 ? "daily.map.last"
@@ -153,6 +156,14 @@ function Island({ status, view }: { status: DailyStatus; view: MapView }) {
     ],
     () => goingRef.current,
   );
+
+  // arriving from "Keep playing" (D-052): keyboard focus goes to the bonus trail's next stop, not <body> (WCAG 2.4.3)
+  const trailRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!takeTrailFocus()) return;
+    // no cleanup: the flag is read once, and StrictMode's development re-run must not cancel the focus
+    window.setTimeout(() => trailRef.current?.querySelector<HTMLElement>('.trail-stop[data-state="next"] .stop-btn')?.focus({ preventScroll: true }), 50);
+  }, []);
 
   // back to the ocean: zoom out from the island the child is on (Escape does the same when nothing else uses it)
   const toOcean = () => {
@@ -217,7 +228,8 @@ function Island({ status, view }: { status: DailyStatus; view: MapView }) {
           <span className="map-hello-name">{p.kidName ? `Hi, ${p.kidName}!` : "Monster Island"}</span>
         </div>
         <div className="daily-chips">
-          <div className="today-progress" data-testid="today-progress" data-done={done} data-limit={limit} role="img" aria-label={`Today: ${done} of ${limit} games played`}>
+          <div className={`today-progress ${extra ? "extra" : ""}`} data-testid="today-progress" data-done={done} data-limit={limit} data-extra={extra ? "true" : "false"} role="img" aria-label={extra ? `Bonus trail: ${done} of ${limit} games played` : `Today: ${done} of ${limit} games played`}>
+            {extra && <span className="today-bonus" aria-hidden="true">+</span>}
             <span className="today-dots" aria-hidden="true">{Array.from({ length: limit }, (_, i) => <i key={i} className={i < done ? "on" : ""} />)}</span>
             <b>{done} of {limit}</b>
           </div>
@@ -254,11 +266,11 @@ function Island({ status, view }: { status: DailyStatus; view: MapView }) {
       {view === "explore" ? (
         <Explore band={bandOf(st.ageBand)} />
       ) : view === "ocean" ? (
-        <OceanMap today={{ done, limit }} />
+        <OceanMap today={{ done, limit, extra }} />
       ) : view === "path" ? (
         <JourneyIsland todayLeft={Math.max(0, limit - done)} />
       ) : (
-        <div className={`map-stops trail ${stops.length > (portrait ? 5 : 7) ? "crowded" : ""}`} data-testid="trail" data-stops={stops.length}>
+        <div ref={trailRef} className={`map-stops trail ${stops.length > (portrait ? 5 : 7) ? "crowded" : ""}`} data-testid="trail" data-stops={stops.length}>
           <svg className="trail-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <path d={pathD} className="trail-line" vectorEffect="non-scaling-stroke" />
             {litUpTo >= 1 && <path d={litD} className="trail-line lit" vectorEffect="non-scaling-stroke" />}

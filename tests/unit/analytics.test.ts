@@ -6,7 +6,7 @@ import { handleApi } from "../../worker/index";
 import { purge } from "../../worker/jobs/purge";
 import { publicConfig } from "../../worker/lib/config";
 import { parseBatch } from "../../worker/routes/stats";
-import { answerDim, deviceClass, EVENTS, EXERCISE_PREFIX, outcomeFor, secondsBucket, validRow } from "../../src/analytics/schema";
+import { answerDim, DAILY, deviceClass, EVENTS, EXERCISE_PREFIX, outcomeFor, secondsBucket, validRow } from "../../src/analytics/schema";
 import { registry } from "../../src/content/registry";
 import { buildRound } from "../../src/engine/round";
 import { limiterKey } from "../../worker/routes/stats";
@@ -246,6 +246,16 @@ describe("the privacy notice describes every counter", () => {
     };
     expect(Object.keys(WORDING).sort()).toEqual(Object.keys(EVENTS).sort());
     for (const [event, words] of Object.entries(WORDING)) expect(notice, event).toContain(words);
+  });
+  it("each daily value has its wording too, incl. D-052's “Keep playing” (add a value → update /privacy)", () => {
+    const notice = readFileSync(new URL("../../src/site/pages/privacy.tsx", import.meta.url), "utf8");
+    const DAILY_WORDING: Record<(typeof DAILY)[number], string> = {
+      "limit-reached": "when it was reached",
+      "limit-changed": "the daily game limit chosen",
+      "keep-playing": "when “Keep playing” was chosen after it",
+    };
+    expect(Object.keys(DAILY_WORDING).sort()).toEqual([...DAILY].sort());
+    for (const [value, words] of Object.entries(DAILY_WORDING)) expect(notice, value).toContain(words);
   });
 });
 

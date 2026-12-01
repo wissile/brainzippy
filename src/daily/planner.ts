@@ -28,6 +28,11 @@ import { UNLOCK_COUNT, isDue, isMastered, masteryLevel } from "./memory";
  *                libraries with the fewest queued stops (P4), and a library over the cap hands its non-review stops to
  *                unlocked worlds of libraries under the cap while any exist (familiar worlds first). The pick (P8)
  *                offers two libraries when it can. Reviews are never displaced.
+ *  P12 extra     a "keep playing" block after the daily goal (D-052, `input.extra`): planned the same way from the
+ *                state after today's rounds (today's reviews are no longer due, today's worlds are familiar), with no
+ *                planned brand-new world (P4 adds none, P11 prefers familiar worlds; P7 may still add the fewest
+ *                needed for variety), the world played last never opens the block when it can be avoided (P9), and
+ *                worlds in `extra.hold` (tomorrow's teaser) are kept for tomorrow: never added for variety or offered.
  */
 
 export type AgeRange = readonly [number, number];
@@ -55,6 +60,11 @@ export interface PlanInput {
   /** Stored world levels (a key means the world has been completed at least once). */
   levels: Readonly<Record<string, number>>;
   log: Pick<DailyLog, "skills" | "seen">;
+  /**
+   * P12: plan a "keep playing" block after the daily goal; `after` = the world played last today; `hold` = brand-new
+   * worlds kept for tomorrow (the sleep scene's teaser), never used in the block.
+   */
+  extra?: { after?: string; hold?: readonly string[] };
 }
 export interface PlanStop {
   world: string;
@@ -156,7 +166,7 @@ export function planDay(input: PlanInput): PlanStop[] {
   const fresh = open
     .filter((w) => !played(w) && !belowBand(w))
     .sort((a, b) => load(a) - load(b) || Math.abs(mid(a.ages) - mid(band)) - Math.abs(mid(b.ages) - mid(band)) || a.ages[0] - b.ages[0] || byId(a, b));
-  const news = fresh.slice(0, newCap(band));
+  const news = input.extra ? [] : fresh.slice(0, newCap(band)); // P12: no planned brand-new world in an extra block
   // P5 stretch
   const stretchWorld = K >= 3 ? practising.find((w) => (levels[w.id] ?? 0) < w.maxLevel) : undefined;
 
@@ -170,6 +180,8 @@ export function planDay(input: PlanInput): PlanStop[] {
   const coreLen = pickSlot ? K - 1 : K;
   const count = new Map<string, number>();
   const core: PlanStop[] = [];
+  // the world just before the next slot: the last core stop, or (P12) the world played last before an extra block
+  const prevWorld = (): string | undefined => core.at(-1)?.world ?? input.extra?.after;
   const push = (s: PlanStop) => {
     core.push(s);
     count.set(s.world, (count.get(s.world) ?? 0) + 1);
@@ -185,7 +197,7 @@ export function planDay(input: PlanInput): PlanStop[] {
     const first = (turn === "r" && rq.length) || !lq.length ? rq : lq;
     // P9: take the queue's first stop in a different world from the last one (else the other queue's, else as is)
     const other = first === rq ? lq : rq;
-    const last = core.at(-1)?.world;
+    const last = prevWorld();
     const iFirst = first.findIndex((x) => x.world !== last);
     const iOther = other.findIndex((x) => x.world !== last);
     const [q, i] = iFirst >= 0 ? [first, iFirst] : iOther >= 0 ? [other, iOther] : [first, 0];
@@ -196,7 +208,7 @@ export function planDay(input: PlanInput): PlanStop[] {
   }
   // the stretch never directly follows a round in the same world (P9); another levelling world may take its place
   const stretchAt = [stretchWorld, ...practising.filter((w) => (levels[w.id] ?? 0) < w.maxLevel)].find(
-    (w) => w && w.id !== core.at(-1)?.world && fits({ world: w.id, kind: "stretch" }),
+    (w) => w && w.id !== prevWorld() && fits({ world: w.id, kind: "stretch" }),
   );
   if (stretchWorld && stretchAt && coreLen >= 2 && core.length < coreLen) push({ world: stretchAt.id, kind: "stretch" });
 
@@ -209,12 +221,13 @@ export function planDay(input: PlanInput): PlanStop[] {
   const others = open.filter((w) => !used.includes(w.id) && played(w)).sort(recent).map((w) => w.id);
   const easy = open.filter((w) => !used.includes(w.id) && !others.includes(w.id) && belowBand(w)).map((w) => w.id);
   const pool = [...used, ...others, ...easy];
-  const extras = fresh.map((w) => w.id).filter((id) => !pool.includes(id));
+  const held = new Set(input.extra?.hold ?? []); // P12: tomorrow's teaser world stays a surprise
+  const extras = fresh.map((w) => w.id).filter((id) => !pool.includes(id) && !held.has(id));
   const isExtra = new Set<string>();
   // room each world has left today, also capped so the fill can avoid two in a row (≤ ceil(n/2) per world, ≤ floor(n/2)
   // for the world just played)
   const fillN = coreLen - core.length;
-  const cap = (id: string) => (id === core.at(-1)?.world ? Math.floor(fillN / 2) : Math.ceil(fillN / 2));
+  const cap = (id: string) => (id === prevWorld() ? Math.floor(fillN / 2) : Math.ceil(fillN / 2));
   const roomFor = (id: string) => Math.min(cap(id), Math.max(0, MAX_PER_WORLD - (count.get(id) ?? 0)));
   const short = () => pool.reduce((t, id) => t + roomFor(id), 0) < fillN;
   while (short() && extras.length) {
@@ -243,7 +256,7 @@ export function planDay(input: PlanInput): PlanStop[] {
   }
   // arrange: the world with the most allocated slots left that isn't the one just played (pool order breaks ties)
   while (core.length < coreLen) {
-    const prev = core.at(-1)?.world;
+    const prev = prevWorld();
     const avail = fillPool.filter((id) => (alloc.get(id) ?? 0) > 0);
     const most = (ids: readonly string[]) => ids.reduce<string | undefined>((best, x) => (best === undefined || alloc.get(x)! > alloc.get(best)! ? x : best), undefined);
     const id = most(avail.filter((x) => x !== prev)) ?? most(avail)!;
@@ -252,7 +265,7 @@ export function planDay(input: PlanInput): PlanStop[] {
   }
 
   // P11 libraries: hand stops from a library over LIB_CAP to unlocked worlds of libraries under it
-  if (rebalanceLibraries(core, all, open, (w) => played(w) || belowBand(w), isExtra, newCap(band))) {
+  if (rebalanceLibraries(core, all, open.filter((w) => !held.has(w.id)), (w) => played(w) || belowBand(w), isExtra, input.extra ? 0 : newCap(band))) {
     count.clear();
     for (const s of core) count.set(s.world, (count.get(s.world) ?? 0) + 1);
   }
@@ -278,6 +291,20 @@ export function planDay(input: PlanInput): PlanStop[] {
       }
     }
   }
+  // P12 + P9: an extra block doesn't open with the world played last (one swap that adds no same-world neighbours)
+  const after = input.extra?.after;
+  if (after && core.length > 1 && core[0]!.world === after) {
+    const before = adjacent(core);
+    const tryAt = [...Array.from({ length: core.length - 2 }, (_, k) => k + 1), core.length - 1]; // the pick's neighbour last
+    for (const j of tryAt) {
+      const trial = [...core];
+      [trial[0], trial[j]] = [trial[j]!, trial[0]!];
+      if (trial[0]!.world !== after && adjacent(trial) <= before) {
+        core.splice(0, core.length, ...trial);
+        break;
+      }
+    }
+  }
   // a world added for variety is NEW at its first stop and practice after (P9 may have reordered them)
   for (const id of isExtra) {
     let first = true;
@@ -286,10 +313,10 @@ export function planDay(input: PlanInput): PlanStop[] {
 
   if (!pickSlot) return core;
   // P8 pick: two options the child hasn't just played; learning and review leftovers first
-  const prev = core.at(-1)?.world;
+  const prev = prevWorld();
   const leftovers = [...lq, ...rq, ...learning, ...reviews].map((s) => s.world);
   const options: string[] = [];
-  const ranked = [...leftovers, ...fillPool, ...open.map((w) => w.id)];
+  const ranked = [...leftovers, ...fillPool, ...open.map((w) => w.id)].filter((id) => !held.has(id));
   // prefer worlds the child hasn't just played; the previous world may be the second option if nothing else is open
   const fitsId = (id: string) => (count.get(id) ?? 0) < MAX_PER_WORLD;
   const fewestFirst = (ids: string[]) => [...ids].sort((a, b) => (count.get(a) ?? 0) - (count.get(b) ?? 0)); // stable
