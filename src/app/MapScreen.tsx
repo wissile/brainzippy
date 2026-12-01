@@ -4,7 +4,7 @@ import { OCEAN_MUSIC } from "../audio/islandMusic";
 import { DEFAULT_MONSTER, Monster } from "../characters/Monster";
 import { getWorld } from "../content/registry";
 import { Critter, hostOf } from "../daily/critters";
-import { EndOfDay } from "../daily/EndOfDay";
+import { EndOfDay, takeTrailFocus } from "../daily/EndOfDay";
 import { Explore } from "../daily/Explore";
 import { type DailyStatus, bandOf, dailyStatus, setActiveStop } from "../daily/store";
 import { useSpeakWhenReady } from "../daily/useSpeakWhenReady";
@@ -157,6 +157,14 @@ function Island({ status, view }: { status: DailyStatus; view: MapView }) {
     () => goingRef.current,
   );
 
+  // arriving from "Keep playing" (D-052): keyboard focus goes to the bonus trail's next stop, not <body> (WCAG 2.4.3)
+  const trailRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!takeTrailFocus()) return;
+    // no cleanup: the flag is read once, and StrictMode's development re-run must not cancel the focus
+    window.setTimeout(() => trailRef.current?.querySelector<HTMLElement>('.trail-stop[data-state="next"] .stop-btn')?.focus({ preventScroll: true }), 50);
+  }, []);
+
   // back to the ocean: zoom out from the island the child is on (Escape does the same when nothing else uses it)
   const toOcean = () => {
     if (view === "path" || view === "today") requestZoomOut(view === "today" ? "home" : boatAt());
@@ -258,11 +266,11 @@ function Island({ status, view }: { status: DailyStatus; view: MapView }) {
       {view === "explore" ? (
         <Explore band={bandOf(st.ageBand)} />
       ) : view === "ocean" ? (
-        <OceanMap today={{ done, limit }} />
+        <OceanMap today={{ done, limit, extra }} />
       ) : view === "path" ? (
         <JourneyIsland todayLeft={Math.max(0, limit - done)} />
       ) : (
-        <div className={`map-stops trail ${stops.length > (portrait ? 5 : 7) ? "crowded" : ""}`} data-testid="trail" data-stops={stops.length}>
+        <div ref={trailRef} className={`map-stops trail ${stops.length > (portrait ? 5 : 7) ? "crowded" : ""}`} data-testid="trail" data-stops={stops.length}>
           <svg className="trail-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <path d={pathD} className="trail-line" vectorEffect="non-scaling-stroke" />
             {litUpTo >= 1 && <path d={litD} className="trail-line lit" vectorEffect="non-scaling-stroke" />}

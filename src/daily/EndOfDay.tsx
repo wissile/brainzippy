@@ -62,18 +62,12 @@ function NightBackground() {
   );
 }
 
-/** A small sun peeking over a hill with a "go" arrow: the picture on the "Keep playing" button. */
-function SunnyGo() {
+/** A gold star with a "go" arrow: the picture on the "Keep playing" button (not a sun: the sun means "tomorrow" here). */
+function StarGo() {
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true" className="eod-keep-pic">
-      <g stroke="#2B2140" strokeWidth="3" strokeLinecap="round">
-        {[-60, -30, 0, 30, 60].map((a) => (
-          <line key={a} x1={24 + Math.sin((a * Math.PI) / 180) * 15} y1={30 - Math.cos((a * Math.PI) / 180) * 15} x2={24 + Math.sin((a * Math.PI) / 180) * 21} y2={30 - Math.cos((a * Math.PI) / 180) * 21} />
-        ))}
-      </g>
-      <circle cx="24" cy="30" r="11" fill="#FFE066" stroke="#2B2140" strokeWidth="3" />
-      <path d="M21 25 L29 30 L21 35 Z" fill="#2B2140" strokeLinejoin="round" />
-      <path d="M3 44 Q24 34 45 44" fill="#7CCB6B" stroke="#2B2140" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M24 3.5 L30 16.4 L44.2 18 L33.6 27.6 L36.6 41.6 L24 34.4 L11.4 41.6 L14.4 27.6 L3.8 18 L18 16.4 Z" fill="#FFD43B" stroke="#2B2140" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M20.5 19.5 L30 25 L20.5 30.5 Z" fill="#2B2140" stroke="#2B2140" strokeWidth="2" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -114,6 +108,20 @@ function GrownUpDialog({ onPass, onClose }: { onPass: () => void; onClose: () =>
   );
 }
 
+/** The "Keep playing" button shows this long after the monster falls asleep if the voice hasn't reached its cue. */
+const OFFER_AFTER_SLEEP_MS = 6000;
+
+/**
+ * Set when "Keep playing" leads back to the trail, so the trail can put keyboard focus on its next stop (WCAG 2.4.3)
+ * instead of leaving it on <body>. Read once by `takeTrailFocus()`.
+ */
+let focusTrailOnArrival = false;
+export function takeTrailFocus(): boolean {
+  const v = focusTrailOnArrival;
+  focusTrailOnArrival = false;
+  return v;
+}
+
 /**
  * "That's today's adventure!" — shown once today's limit is reached (map, and any /play URL). The monster falls asleep;
  * "Keep playing" (D-052) wakes it and starts one more block of K rounds today, then `onContinue` takes the child back
@@ -134,6 +142,8 @@ export function EndOfDay({ onContinue }: { onContinue: () => void }) {
   const gateRef = useRef(false); // the gate opened: the scene's voice sequence stops (a ref: the sequence reads it later)
   const keepBtn = useRef<HTMLButtonElement>(null);
   const alive = useRef(true);
+  // the button comes after the celebration: when the voice reaches its cue, or a few seconds after the monster sleeps
+  const [offer, setOffer] = useState(false);
 
   // the whole scene is voiced; if audio is still locked (full page load) it replays after the first tap.
   // Pressing "Keep playing" stops the sequence (skip), so the wake-up line is never talked over.
@@ -141,10 +151,17 @@ export function EndOfDay({ onContinue }: { onContinue: () => void }) {
     () => [
       "daily.end.title", "daily.end.yawn", "daily.end.recap", ...played.slice(0, 3).map((w) => recapLine(w.id)),
       teaser?.isNew ? "daily.teaser.new" : "daily.teaser.more", "daily.end.tomorrow",
-      ...(canKeep ? [needsGrownUp ? "daily.end.more.ask" : "daily.end.more"] : []),
+      ...(canKeep ? [needsGrownUp ? "daily.end.star.ask" : "daily.end.star"] : []),
     ],
     () => wakingRef.current || gateRef.current,
+    450,
+    (line) => line.startsWith("daily.end.star") && setOffer(true),
   );
+  useEffect(() => {
+    if (!asleep || offer) return;
+    const t = window.setTimeout(() => setOffer(true), OFFER_AFTER_SLEEP_MS);
+    return () => window.clearTimeout(t);
+  }, [asleep, offer]);
   useEffect(() => {
     alive.current = true; // (StrictMode runs effects twice in development)
     track("daily", { k1: "limit-reached" });
@@ -165,17 +182,19 @@ export function EndOfDay({ onContinue }: { onContinue: () => void }) {
   const wake = (grownUp: boolean) => {
     const now = dailyStatus();
     if (wakingRef.current || !now.locked || !now.canKeepPlaying || (needsGrownUp && !grownUp)) return;
-    track("daily", { k1: "keep-playing" });
     wakingRef.current = true;
     setWaking(true);
     audio.play("star");
     // the line plays while the monster stretches; navigation never waits on audio for more than a moment
     const minMs = reducedMotion ? 700 : 1500;
     void Promise.all([
-      Promise.race([audio.speak("daily.more.wake"), new Promise((r) => window.setTimeout(r, 3200))]),
+      Promise.race([audio.speak("daily.more.yay"), new Promise((r) => window.setTimeout(r, 3200))]),
       new Promise((r) => window.setTimeout(r, minMs)),
     ]).then(() => {
-      if (alive.current && keepPlaying({ grownUp })) onContinue();
+      if (!alive.current || !keepPlaying({ grownUp })) return;
+      track("daily", { k1: "keep-playing" }); // counted only once the block really started
+      focusTrailOnArrival = true;
+      onContinue();
     });
   };
   const onKeep = () => {
@@ -234,8 +253,9 @@ export function EndOfDay({ onContinue }: { onContinue: () => void }) {
             <span><b>Tomorrow{teaser.isNew ? ": something new!" : ""}</b><small>{teaser.world.title} is waiting for you.</small></span>
           </div>
         )}
+        <div className="eod-end">
         <p className="eod-come-back" data-testid="come-back">Come back tomorrow!</p>
-        {canKeep && (
+        {canKeep && offer && (
           <button
             ref={keepBtn}
             type="button"
@@ -244,16 +264,17 @@ export function EndOfDay({ onContinue }: { onContinue: () => void }) {
             data-needs-grown-up={needsGrownUp ? "true" : "false"}
             aria-label={needsGrownUp ? "Keep playing: ask a grown-up first" : "Keep playing: wake up and play a little more"}
             aria-haspopup={needsGrownUp ? "dialog" : undefined}
-            disabled={waking}
+            aria-disabled={waking || undefined}
             onClick={onKeep}
           >
-            <SunnyGo />
+            <StarGo />
             <span className="eod-keep-text">
               <b>Keep playing</b>
               {needsGrownUp && <small>Ask a grown-up</small>}
             </span>
           </button>
         )}
+        </div>
       </section>
       {/* the caption has its own band at the bottom, so it never covers a card */}
       <div className="eod-caption-band">

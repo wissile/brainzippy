@@ -19,7 +19,7 @@ export function PricingPage() {
         <ul>
           <li>Every BrainZippy game, with spoken instructions, hints and worked examples.</li>
           <li>Up to four child profiles, with progress saved across devices.</li>
-          <li>A parent dashboard with skills practised, time played and a daily game limit you choose.</li>
+          <li>A parent dashboard with skills practised, time played and a daily goal you choose.</li>
           <li>No ads, no chat between children, no third-party trackers, and no in-game purchases.</li>
         </ul>
       </Section>

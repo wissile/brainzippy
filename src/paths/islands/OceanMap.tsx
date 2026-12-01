@@ -31,7 +31,8 @@ const ARROWS: Record<string, "left" | "right" | "up" | "down"> = { ArrowLeft: "l
  * Tap an island → the camera zooms towards it while the boat sails there, rocking on little waves, then the island
  * view opens (Skip ends it, Escape calls it off; reduced motion: a short cross-fade). Back on an island zooms out.
  */
-export function OceanMap({ today }: { today: { done: number; limit: number } }) {
+/** `today`: the current trail's progress; `extra` = a "keep playing" bonus trail after the daily goal (D-052). */
+export function OceanMap({ today }: { today: { done: number; limit: number; extra?: boolean } }) {
   const { navigate, reducedMotion: reduce } = useApp();
   const st = loadState();
   const monster = st.profile.monster ?? DEFAULT_MONSTER;
@@ -240,13 +241,13 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
             const it = item(s.id)!;
             const here = at === s.id;
             if (it.kind === "home") {
-              const label = `Monster Island: today's games, ${today.done} of ${today.limit} played.${here ? " Your boat is here." : ""} ${here ? "Go ashore" : "Sail home"}`;
+              const label = `Monster Island: ${today.extra ? "bonus trail" : "today's games"}, ${today.done} of ${today.limit} played.${here ? " Your boat is here." : ""} ${here ? "Go ashore" : "Sail home"}`;
               return (
                 <button key={s.id} type="button" className={`ocean-island ocean-home ${firstEver ? "start-here" : ""} ${here ? "here" : ""}`} style={px(s.box)} data-island={HOME} data-testid="ocean-home" aria-label={label} onClick={() => choose(HOME)}>
                   <span className="ocean-art" style={px(s.art, s.box)}><img src={homeUrl} alt="" draggable={false} /></span>
                   <span className={`ocean-plaque lines-${layout.lines}`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
                     <b>Monster Island</b>
-                    <span className="ocean-dots">{Array.from({ length: today.limit }, (_, i) => <i key={i} className={i < today.done ? "on" : ""} />)}</span>
+                    <span className={`ocean-dots ${today.extra ? "bonus" : ""}`} data-extra={today.extra ? "true" : "false"}>{today.extra && <i className="plus">+</i>}{Array.from({ length: today.limit }, (_, i) => <i key={i} className={i < today.done ? "on" : ""} />)}</span>
                   </span>
                 </button>
               );

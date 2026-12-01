@@ -292,13 +292,14 @@ test("keep playing: limit → sleep → Keep playing → another round → sleep
   await expect(keep).toHaveAttribute("data-needs-grown-up", "false");
   expect((await keep.boundingBox())!.height).toBeGreaterThanOrEqual(64);
   // the spoken cue for pre-readers is captioned (the scene's last line)
-  await expect(page.getByTestId("live-caption")).toContainText("tap the sunny button", { timeout: 40_000 });
+  await expect(page.getByTestId("live-caption")).toContainText("tap the star button", { timeout: 40_000 });
   await expect(page.getByTestId("eod-monster")).toHaveAttribute("data-state", "sleeping");
   await page.screenshot({ path: `${SHOTS}/${info.project.name}-05-keep-playing-button.png` });
 
   await press(page, '[data-testid="keep-playing"]');
   await expect(page.getByTestId("eod-monster")).toHaveAttribute("data-state", "awake");
-  await expect(page.getByTestId("live-caption")).toContainText("a little more");
+  await expect(page.getByTestId("live-caption")).toContainText("Yay, more adventures!");
+  await expect(page.getByTestId("keep-playing")).toBeFocused(); // focus stays on the button while the monster wakes (not <body>)
   await page.screenshot({ path: `${SHOTS}/${info.project.name}-06-waking.png` });
   // back on Monster Island: a bonus trail of K stops, "0 of 3"
   await expect(page).toHaveURL(/\/today$/, { timeout: 10_000 });
@@ -397,6 +398,7 @@ test("keep playing by keyboard: Tab reaches the button, Enter wakes the monster;
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/today$/, { timeout: 10_000 });
   await expect(page.getByTestId("today-progress")).toHaveAttribute("data-extra", "true");
+  await expect(page.locator('.trail-stop[data-state="next"] .stop-btn').first()).toBeFocused(); // WCAG 2.4.3
 });
 
 test("keep playing with reduced motion: the monster is awake at once (no stretch)", async ({ page }) => {
@@ -440,15 +442,20 @@ for (const vp of [{ width: 390, height: 844 }, { width: 915, height: 412 }, { wi
     await start(page, { roundsToday: 3, keepPlaying: false });
     await page.goto("/today");
     await expect(page.getByTestId("eod-monster")).toHaveAttribute("data-state", "sleeping", { timeout: 10_000 });
+    await expect(page.getByTestId("keep-playing")).toBeVisible(); // offered after the celebration
     await page.waitForTimeout(600);
     const sel = '[data-testid="nav-back"], [data-testid="sound-toggle"], .eod-title, [data-testid="teaser"], [data-testid="come-back"], [data-testid="keep-playing"]';
     await noOverflow(page, sel);
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(vp.height + 1);
     const keep = (await page.getByTestId("keep-playing").boundingBox())!;
     expect(Math.min(keep.width, keep.height)).toBeGreaterThanOrEqual(64);
-    // the button sits below "Come back tomorrow!" and never under the caption band
+    // the button follows "Come back tomorrow!" (below it, or beside it on short landscape screens) and never sits under the caption band
     const back = (await page.getByTestId("come-back").boundingBox())!;
-    expect(keep.y).toBeGreaterThanOrEqual(back.y + back.height - 1);
+    expect(keep.y >= back.y + back.height - 1 || keep.x >= back.x + back.width - 1).toBe(true);
+    // every card (recap included) is fully visible: nothing clipped by the panel
+    const panel = (await page.locator(".eod-panel").boundingBox())!;
+    for (const c of await page.locator('.eod-recap-item, [data-testid="teaser"]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON())))
+      expect(c.bottom).toBeLessThanOrEqual(panel.y + panel.height + 1);
     const band = (await page.locator(".eod-caption-band").boundingBox())!;
     expect(keep.y + keep.height).toBeLessThanOrEqual(band.y + 1);
     await page.screenshot({ path: `${SHOTS}/${vp.width}x${vp.height}-keep-playing.png` });

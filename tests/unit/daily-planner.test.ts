@@ -283,12 +283,14 @@ describe("daily planner: variety (P7) on the real registry", () => {
     for (const { input: day, label } of cases.filter((_, i) => i % 3 === 0)) {
       const { familiar, open } = dayWorlds(day);
       const after = familiar[0] ?? open[0];
-      const input: PlanInput = { ...day, extra: { after } };
+      const hold = open.find((w) => !familiar.includes(w)); // tomorrow's teaser: a brand-new world kept for tomorrow
+      const input: PlanInput = { ...day, extra: { after, hold: hold ? [hold] : [] } };
       const plan = planDay(input);
       const K = input.limit;
       const core = plan.slice(0, -1);
-      const ctx = `${label} after ${after}: ${plan.map((s) => `${s.kind}:${s.world}`).join(" ")}`;
+      const ctx = `${label} after ${after} hold ${hold}: ${plan.map((s) => `${s.kind}:${s.world}`).join(" ")}`;
       expect(plan, ctx).toHaveLength(K);
+      if (hold && open.length >= 2) for (const s of plan) expect(s.options ?? [s.world], ctx).not.toContain(hold); // no spoiler
       expect(planDay({ ...input, worlds: [...input.worlds].reverse(), skills: [...input.skills].reverse() }), ctx).toEqual(plan); // D9
       // P12: the world played last doesn't open the block when another world can
       if (open.length >= 2) expect(plan[0]!.world, ctx).not.toBe(after);
@@ -301,7 +303,7 @@ describe("daily planner: variety (P7) on the real registry", () => {
       for (const r of reviews) expect(isDue(input.log.skills[r.skill!], input.day), ctx).toBe(true);
       expect(libraryCapProblem(plan, input), ctx).toBeNull();
       if (open.length >= 2) for (let i = 1; i < plan.length; i++) expect(plan[i]!.world === plan[i - 1]!.world, `${ctx} @${i}`).toBe(false);
-      const avail = [...new Set([...open, ...plan.map((s) => s.world)])];
+      const avail = [...new Set([...open.filter((w) => w !== hold), ...plan.map((s) => s.world)])];
       if (avail.length * MAX_PER_WORLD >= K) for (const w of avail) expect(roundsOf(plan, w), `${ctx} (${w})`).toBeLessThanOrEqual(MAX_PER_WORLD);
     }
   }, 60_000);
@@ -324,6 +326,14 @@ describe("daily planner: keep-playing blocks (P12, D-052)", () => {
       expect(planDay(base({ ...played, limit: 4, extra: { after } }))).toEqual(plan);
       for (let i = 1; i < plan.length; i++) expect(plan[i]!.world).not.toBe(plan[i - 1]!.world);
     }
+  });
+  it("keeps tomorrow's teaser world for tomorrow: never added for variety, never offered in the pick", () => {
+    const one = { ...played, levels: { count: 3 }, log: { ...emptyDailyLog(), seen: { count: "2026-11-18" } } };
+    const free = planDay(base({ ...one, limit: 5, extra: { after: "count" } }));
+    const teaser = free.find((s) => s.kind === "new")!.world; // the world variety would add
+    const plan = planDay(base({ ...one, limit: 5, extra: { after: "count", hold: [teaser] } }));
+    expect(plan).toHaveLength(5);
+    for (const s of plan) expect(s.options ?? [s.world]).not.toContain(teaser);
   });
   it("still adds the fewest unplayed worlds needed for variety (P7 over D4), badged NEW", () => {
     const one = { ...played, levels: { count: 3 }, log: { ...emptyDailyLog(), seen: { count: "2026-11-18" } } };

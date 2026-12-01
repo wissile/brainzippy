@@ -221,7 +221,7 @@ export function ForParents() {
       <Section title="How to help at home">
         <ul>
           <li><strong>Play together sometimes.</strong> Ask your child to show you how a game works. Explaining is learning.</li>
-          <li><strong>Little and often.</strong> A few minutes most days works better than a long session once a week. BrainZippy's daily plan stops after a few games (5 by default; you can choose 3 to 10 on the grown-ups page). See <a href="/guides/daily-learning-habit">building a daily learning habit</a>.</li>
+          <li><strong>Little and often.</strong> A few minutes most days works better than a long session once a week. BrainZippy's daily plan is a short goal of a few games (5 by default; you can choose 3 to 10 on the grown-ups page) that ends with a calm good-night scene. Children can choose to keep playing, and you can require your OK for that. See <a href="/guides/daily-learning-habit">building a daily learning habit</a>.</li>
           <li><strong>Take it off-screen.</strong> Each game page has an activity to try with everyday objects.</li>
           <li><strong>Praise the effort.</strong> “You counted carefully” rather than “you're so clever”. See <a href="/guides/when-your-child-gets-it-wrong">what to say when your child gets it wrong</a>.</li>
         </ul>
@@ -246,7 +246,7 @@ export function ForTeachers() {
           <li><strong>Guest mode only.</strong> Open BrainZippy in the browser on a classroom tablet or computer. No sign-up, no student accounts, no student data sent to us. Progress stays on that device.</li>
           <li><strong>Good for stations and small groups.</strong> Rounds are eight puzzles long, instructions are spoken, and a helper character gives hints, so children can work independently.</li>
           <li><strong>Headphones recommended.</strong> Every spoken line is also captioned, and games work with sound off.</li>
-          <li><strong>A short daily plan.</strong> Each device stops after a few games a day (5 by default). A grown-up can change this from 3 to 10 on the grown-ups page.</li>
+          <li><strong>A short daily plan.</strong> Each device has a daily goal of a few games (5 by default) that ends with a calm good-night scene. Children can choose to keep playing; on the grown-ups page you can change the goal from 3 to 10 games and require a grown-up's OK before more play.</li>
           <li><strong>Not available yet:</strong> class codes, teacher dashboards and reports. We'll design these with privacy reviews before launch.</li>
         </ul>
       </Section>

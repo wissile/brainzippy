@@ -31,7 +31,8 @@ import { UNLOCK_COUNT, isDue, isMastered, masteryLevel } from "./memory";
  *  P12 extra     a "keep playing" block after the daily goal (D-052, `input.extra`): planned the same way from the
  *                state after today's rounds (today's reviews are no longer due, today's worlds are familiar), with no
  *                planned brand-new world (P4 adds none, P11 prefers familiar worlds; P7 may still add the fewest
- *                needed for variety), and the world played last never opens the block when it can be avoided (P9).
+ *                needed for variety), the world played last never opens the block when it can be avoided (P9), and
+ *                worlds in `extra.hold` (tomorrow's teaser) are kept for tomorrow: never added for variety or offered.
  */
 
 export type AgeRange = readonly [number, number];
@@ -59,8 +60,11 @@ export interface PlanInput {
   /** Stored world levels (a key means the world has been completed at least once). */
   levels: Readonly<Record<string, number>>;
   log: Pick<DailyLog, "skills" | "seen">;
-  /** P12: plan a "keep playing" block after the daily goal; `after` = the world played last today. */
-  extra?: { after?: string };
+  /**
+   * P12: plan a "keep playing" block after the daily goal; `after` = the world played last today; `hold` = brand-new
+   * worlds kept for tomorrow (the sleep scene's teaser), never used in the block.
+   */
+  extra?: { after?: string; hold?: readonly string[] };
 }
 export interface PlanStop {
   world: string;
@@ -217,7 +221,8 @@ export function planDay(input: PlanInput): PlanStop[] {
   const others = open.filter((w) => !used.includes(w.id) && played(w)).sort(recent).map((w) => w.id);
   const easy = open.filter((w) => !used.includes(w.id) && !others.includes(w.id) && belowBand(w)).map((w) => w.id);
   const pool = [...used, ...others, ...easy];
-  const extras = fresh.map((w) => w.id).filter((id) => !pool.includes(id));
+  const held = new Set(input.extra?.hold ?? []); // P12: tomorrow's teaser world stays a surprise
+  const extras = fresh.map((w) => w.id).filter((id) => !pool.includes(id) && !held.has(id));
   const isExtra = new Set<string>();
   // room each world has left today, also capped so the fill can avoid two in a row (≤ ceil(n/2) per world, ≤ floor(n/2)
   // for the world just played)
@@ -260,7 +265,7 @@ export function planDay(input: PlanInput): PlanStop[] {
   }
 
   // P11 libraries: hand stops from a library over LIB_CAP to unlocked worlds of libraries under it
-  if (rebalanceLibraries(core, all, open, (w) => played(w) || belowBand(w), isExtra, input.extra ? 0 : newCap(band))) {
+  if (rebalanceLibraries(core, all, open.filter((w) => !held.has(w.id)), (w) => played(w) || belowBand(w), isExtra, input.extra ? 0 : newCap(band))) {
     count.clear();
     for (const s of core) count.set(s.world, (count.get(s.world) ?? 0) + 1);
   }
@@ -311,7 +316,7 @@ export function planDay(input: PlanInput): PlanStop[] {
   const prev = prevWorld();
   const leftovers = [...lq, ...rq, ...learning, ...reviews].map((s) => s.world);
   const options: string[] = [];
-  const ranked = [...leftovers, ...fillPool, ...open.map((w) => w.id)];
+  const ranked = [...leftovers, ...fillPool, ...open.map((w) => w.id)].filter((id) => !held.has(id));
   // prefer worlds the child hasn't just played; the previous world may be the second option if nothing else is open
   const fitsId = (id: string) => (count.get(id) ?? 0) < MAX_PER_WORLD;
   const fewestFirst = (ids: string[]) => [...ids].sort((a, b) => (count.get(a) ?? 0) - (count.get(b) ?? 0)); // stable

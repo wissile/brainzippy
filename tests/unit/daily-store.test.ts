@@ -101,6 +101,8 @@ describe("keep playing after the daily goal (D-052)", () => {
   it("unlocks one more block of K rounds with its own trail; the sleep scene returns when it is used up", async () => {
     await reachLimit(3);
     expect(dailyStatus().canKeepPlaying).toBe(true);
+    const teaser = tomorrowPreview()!; // what the sleep scene shows
+    expect(teaser.isNew).toBe(true);
     expect(keepPlaying()).toBe(true);
     let s = dailyStatus();
     expect(s).toMatchObject({ done: 3, blockDone: 0, extra: true, allowance: 6, locked: false });
@@ -109,6 +111,8 @@ describe("keep playing after the daily goal (D-052)", () => {
     expect(s.plan.stops).toHaveLength(3);
     expect(s.lit).toEqual([false, false, false]);
     expect(s.plan.stops[0]!.w).not.toBe("counting-adventure"); // P12: not the world played last
+    // P12: tomorrow's teaser (a brand-new world on the sleep scene) stays a surprise
+    for (const st of s.plan.stops) expect(st.o ?? [st.w]).not.toContain(teaser.world.id);
     expect(loadState().progress.daily!.bonus).toEqual({ d: "2026-11-18", f: 3, n: 1 });
     // the block's plan is made once (D1) and its stops light as before
     const stops = s.plan.stops;

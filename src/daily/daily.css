@@ -133,8 +133,10 @@
 .eod-recap-item b, .eod-teaser b { font-family: var(--font-display); font-size: 1.1rem; line-height: 1.2; }
 .eod-recap-item small, .eod-teaser small { font-size: 0.82rem; font-weight: 700; color: var(--ink-soft); }
 .eod-come-back { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; text-shadow: 0 2px 0 var(--ink); }
+/* "Come back tomorrow!" and, under it, "Keep playing" (side by side on short landscape screens) */
+.eod-end { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 /* "Keep playing" (D-052): a friendly secondary button under "Come back tomorrow!" — picture + words, ≥ 64 px */
-.eod-panel > .eod-keep {
+.eod-end > .eod-keep {
   align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap-min); padding: 4px 22px 4px 8px;
   border-radius: var(--r-pill); border: 4px solid var(--ink); background: rgba(255, 255, 255, 0.95); color: var(--ink); cursor: pointer;
   box-shadow: 0 4px 0 var(--ink); font: inherit; transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
@@ -142,7 +144,9 @@
 .eod-keep:hover { background: #fff8d6; }
 .eod-keep:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .eod-keep:focus-visible { outline: 4px solid var(--sparkle); outline-offset: 3px; }
-.eod-keep:disabled { cursor: default; opacity: 0.85; }
+.eod-keep[aria-disabled="true"] { cursor: default; opacity: 0.85; }
+.eod-end > .eod-keep { animation: eod-keep-in 400ms var(--ease-out) both; }
+@keyframes eod-keep-in { from { opacity: 0; transform: translateY(8px); } }
 .eod-keep-pic { width: 50px; height: 50px; flex: none; }
 .eod-keep-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
 .eod-keep-text b { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; }
@@ -207,6 +211,7 @@
   .eod-recap-item b, .eod-teaser b { font-size: 0.95rem; }
   .eod-recap-item small, .eod-teaser small { font-size: 0.72rem; line-height: 1.2; }
   .eod-come-back { font-size: 1.15rem; }
+  .eod-end { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
   .eod-keep-pic { width: 44px; height: 44px; }
   .eod-keep-text b { font-size: 1.1rem; }
   .eod-caption-band { min-height: 50px; padding-top: 2px; }
@@ -220,11 +225,11 @@
   .eod-panel { padding: 4px 16px 0; gap: 8px; justify-content: flex-start; }
   .eod-title { font-size: clamp(1.5rem, 6vw, 2.4rem); text-align: center; }
   .eod-come-back { text-align: center; }
-  .eod-panel > .eod-keep { align-self: center; }
+  .eod-end { align-items: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .trail-stop.next .stop-critter, .eod-moon, .eod-monster.yawning .critter, .eod-monster.waking .critter, .eod .twinkle, .lib-teaser .host-egg-body { animation: none !important; }
+  .trail-stop.next .stop-critter, .eod-moon, .eod-monster.yawning .critter, .eod-monster.waking .critter, .eod-end > .eod-keep, .eod .twinkle, .lib-teaser .host-egg-body { animation: none !important; }
   .lib-row, .teaser-row { scroll-behavior: auto; }
   .daily-monster, .eod-monster.asleep .critter, .eod-keep { transition: none !important; }
 }

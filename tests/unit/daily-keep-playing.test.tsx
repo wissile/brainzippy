@@ -34,13 +34,17 @@ describe("Keep playing (D-052)", () => {
   it("at the limit DailyGate shows the sleep scene with the button; pressing it unlocks today and leaves for the trail", async () => {
     render(gate());
     expect(screen.queryByTestId("game")).toBeNull();
+    expect(screen.queryByTestId("keep-playing")).toBeNull(); // the celebration comes first
+    await tick(3000);
+    await tick(7000);
     const btn = screen.getByTestId("keep-playing");
     expect(btn.tagName).toBe("BUTTON");
     expect(btn.getAttribute("aria-label")).toMatch(/Keep playing/);
     expect(btn.textContent).toContain("Keep playing");
     fireEvent.click(btn);
     expect(screen.getByTestId("eod-monster").dataset.state).toBe("awake");
-    expect((btn as HTMLButtonElement).disabled).toBe(true); // one press, one block
+    expect(btn.getAttribute("aria-disabled")).toBe("true"); // one press, one block; still focusable (no focus loss)
+    fireEvent.click(btn);
     expect(dailyStatus().locked).toBe(true); // the scene stays while the monster wakes up…
     await tick(4000);
     expect(dailyStatus().locked).toBe(false); // …then the extra block starts
@@ -53,6 +57,8 @@ describe("Keep playing (D-052)", () => {
   it("switched off by a grown-up: the button opens the parent gate; a wrong answer changes nothing, the right one unlocks", async () => {
     await setKeepPlaying(false);
     render(gate());
+    await tick(3000);
+    await tick(7000);
     const btn = screen.getByTestId("keep-playing");
     expect(btn.getAttribute("aria-label")).toMatch(/ask a grown-up/);
     expect(btn.textContent).toContain("Ask a grown-up");
@@ -75,6 +81,8 @@ describe("Keep playing (D-052)", () => {
   it("Escape closes the parent gate without unlocking", async () => {
     await setKeepPlaying(false);
     render(gate());
+    await tick(3000);
+    await tick(7000);
     fireEvent.click(screen.getByTestId("keep-playing"));
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();

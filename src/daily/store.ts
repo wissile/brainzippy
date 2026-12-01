@@ -72,7 +72,10 @@ export function ensurePlan(day: LocalDate = today()): DailyPlan {
   const sameBlock = !!old && old.day === day && (old.f ?? 0) === from;
   if (old && sameBlock && old.k === limit && old.reg === reg) return old;
   const roundsToday = roundsOn(log, day);
-  const input: PlanInput = { ...plannerInput(day, log, limit), ...(from > 0 ? { extra: { after: roundsToday.at(-1)?.w } } : {}) };
+  // P12: an extra block keeps tomorrow's teaser world (shown on the sleep scene) for tomorrow
+  const teaser = from > 0 ? tomorrowPreview(day) : null;
+  const hold = teaser?.isNew ? [teaser.world.id] : [];
+  const input: PlanInput = { ...plannerInput(day, log, limit), ...(from > 0 ? { extra: { after: roundsToday.at(-1)?.w, hold } } : {}) };
   const planned = planDay(input).map(toStored);
   const fresh = planWithPath(planned, focus, input.levels[focus?.world ?? ""] === undefined && log.seen[focus?.world ?? ""] === undefined); // + one owed warm-up stop (D1)
   let stops: DailyPlanStop[] = fresh;
