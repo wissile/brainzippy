@@ -14,6 +14,7 @@
 .today-dots i.on { background: var(--sparkle); box-shadow: 0 0 6px 2px rgba(255, 212, 59, 0.8); }
 .days-learning .spark-icon { width: 28px; height: 28px; }
 /* a "keep playing" bonus trail (D-052): a small sun badge on the progress pill */
+.today-progress.extra { background: #fff3c4; }
 .today-bonus { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--sparkle); border: 3px solid var(--ink); font-size: 1rem; line-height: 1; }
 .days-word { font-size: 0.9rem; font-weight: 700; }
 
@@ -164,6 +165,7 @@
 
 /* ---------- small screens ---------- */
 @media (max-width: 760px) {
+  .today-bonus { display: none; } /* the pale-gold pill still marks the bonus trail; the top bar has no room for the badge */
   .daily-top .map-hello { padding-right: 10px; }
   .map-hello-name, .days-word { display: none; }
   .today-progress, .days-learning { font-size: 1rem; padding: 2px 10px; border-width: 3px; }

@@ -11,13 +11,14 @@ const DAY = "2026-11-18";
 const NEXT = "2026-11-19";
 const round = (l: number) => ({ w: "counting-adventure", l, ft: 7, n: 8 });
 
-async function start(page: Page, opts: { roundsToday: number; limit?: number; ageBand?: string; muted?: boolean }) {
+async function start(page: Page, opts: { roundsToday: number; limit?: number; ageBand?: string; muted?: boolean; keepPlaying?: boolean }) {
   await page.clock.install({ time: new Date(`${DAY}T10:00:00`) });
   const state = {
     muted: opts.muted ?? true,
     profile: ONBOARDED,
     ageBand: opts.ageBand ?? "ages-3-5",
     dailyLimit: opts.limit ?? 3,
+    ...(opts.keepPlaying === false ? { keepPlaying: false } : {}),
     progress: {
       v: 1, stickers: ["counting-champ"], roundsCompleted: opts.roundsToday + 2, skills: {}, levels: { "counting-adventure": 2 },
       daily: { days: { "2026-11-17": [round(0)], [DAY]: Array.from({ length: opts.roundsToday }, (_, i) => round(i + 1)) }, seen: { "counting-adventure": DAY }, skills: {}, learned: opts.roundsToday ? 2 : 1 },
@@ -252,3 +253,214 @@ test.describe("full page load onto the map (audio still locked)", () => {
     await expect(page.locator('[data-testid="story"], [data-testid="start-game"]').first()).toBeVisible({ timeout: 20_000 });
   });
 });
+
+// ---------------------------------------------------------------- "Keep playing" after the daily goal (D-052)
+
+/** Answer the parent gate in the open dialog (wrong first when asked). */
+async function answerGate(page: Page, opts: { wrongFirst?: boolean } = {}) {
+  const input = page.getByTestId("pa-gate-answer");
+  await expect(input).toBeFocused();
+  if (opts.wrongFirst) {
+    await input.fill("1");
+    await page.getByTestId("pa-gate-ok").click();
+    await expect(page.getByRole("alert")).toBeVisible();
+  }
+  const q = await page.locator('label[for="pa-gate-answer"]').innerText();
+  const [a, b] = q.match(/(\d+) × (\d+)/)!.slice(1).map(Number);
+  await input.fill(String(a! * b!));
+  await page.getByTestId("pa-gate-ok").click();
+}
+
+/** Mark more rounds as done today (synthetic data), as if they had been played. */
+async function addRounds(page: Page, n: number) {
+  await page.evaluate((count) => {
+    const s = JSON.parse(localStorage.getItem("bz.v1")!);
+    for (let i = 0; i < count; i++) s.progress.daily.days["2026-11-18"].push({ w: i % 2 ? "glow-cave-hops" : "counting-adventure", l: 1, ft: 6, n: 8 });
+    localStorage.setItem("bz.v1", JSON.stringify(s));
+  }, n);
+}
+
+test("keep playing: limit → sleep → Keep playing → another round → sleep again with the button", async ({ page }, info) => {
+  await start(page, { roundsToday: 3 });
+  await page.goto("/today");
+  await expect(page.getByTestId("end-of-day")).toBeVisible();
+  await expect(page.getByTestId("come-back")).toBeVisible();
+  const keep = page.getByTestId("keep-playing");
+  await expect(keep).toBeVisible();
+  await expect(keep).toHaveAccessibleName(/Keep playing/);
+  await expect(keep).toContainText("Keep playing");
+  await expect(keep).toHaveAttribute("data-needs-grown-up", "false");
+  expect((await keep.boundingBox())!.height).toBeGreaterThanOrEqual(64);
+  // the spoken cue for pre-readers is captioned (the scene's last line)
+  await expect(page.getByTestId("live-caption")).toContainText("tap the sunny button", { timeout: 40_000 });
+  await expect(page.getByTestId("eod-monster")).toHaveAttribute("data-state", "sleeping");
+  await page.screenshot({ path: `${SHOTS}/${info.project.name}-05-keep-playing-button.png` });
+
+  await press(page, '[data-testid="keep-playing"]');
+  await expect(page.getByTestId("eod-monster")).toHaveAttribute("data-state", "awake");
+  await expect(page.getByTestId("live-caption")).toContainText("a little more");
+  await page.screenshot({ path: `${SHOTS}/${info.project.name}-06-waking.png` });
+  // back on Monster Island: a bonus trail of K stops, "0 of 3"
+  await expect(page).toHaveURL(/\/today$/, { timeout: 10_000 });
+  await expect(page.getByTestId("map")).toBeVisible();
+  await expect(page.getByTestId("today-progress")).toHaveAttribute("data-extra", "true");
+  await expect(page.getByTestId("today-progress")).toHaveAttribute("data-done", "0");
+  await expect(page.getByTestId("today-progress")).toHaveAccessibleName("Bonus trail: 0 of 3 games played");
+  await expect(page.getByTestId("trail")).toHaveAttribute("data-stops", "3");
+  await expect(page.locator('.trail-stop[data-state="next"]')).toHaveCount(1);
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("bz.v1")!).progress.daily);
+  expect(stored.bonus).toEqual({ d: DAY, f: 3, n: 1 });
+  expect(stored.plan.f).toBe(3);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${SHOTS}/${info.project.name}-07-bonus-trail.png` });
+
+  // another round can be played today (and "Again" is back, the block isn't done)
+  await page.goto("/play/counting-adventure");
+  await enterGame(page);
+  for (let i = 0; i < 8; i++) {
+    const id = await solve(page);
+    await waitForNext(page, id);
+  }
+  await expect(page.getByTestId("outro")).toBeVisible({ timeout: 30_000 });
+  await press(page, '[data-testid="outro-skip"]');
+  await expect(page.getByTestId("achievement")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("play-again")).toBeVisible();
+  expect((await page.evaluate(() => JSON.parse(localStorage.getItem("bz.v1")!).progress.daily.days["2026-11-18"])).length).toBe(4);
+
+  // the rest of the bonus block (synthetic), then the sleep scene comes back with the button again
+  await addRounds(page, 2);
+  await page.goto("/today");
+  await expect(page.getByTestId("end-of-day")).toBeVisible();
+  await expect(page.getByTestId("keep-playing")).toBeVisible();
+  await page.goto("/play/glow-cave-hops");
+  await expect(page.getByTestId("end-of-day")).toBeVisible();
+  await expect(page.getByTestId("story")).toHaveCount(0);
+});
+
+test("keep playing switched off by a grown-up: the button asks for a grown-up (parent gate)", async ({ page }, info) => {
+  await start(page, { roundsToday: 3, keepPlaying: false });
+  await page.goto("/today");
+  const keep = page.getByTestId("keep-playing");
+  await expect(keep).toBeVisible();
+  await expect(keep).toContainText("Ask a grown-up");
+  await expect(keep).toHaveAccessibleName(/ask a grown-up/);
+  await press(page, '[data-testid="keep-playing"]');
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(page.getByTestId("live-caption")).toContainText("ask a grown-up");
+  await page.screenshot({ path: `${SHOTS}/${info.project.name}-08-keep-playing-gate.png` });
+  // a wrong answer changes nothing; cancelling keeps the sleep scene
+  await page.getByTestId("pa-gate-answer").fill("1");
+  await page.getByTestId("pa-gate-ok").click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await dialog.getByRole("button", { name: "Back to the games" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(keep).toBeFocused();
+  await expect(page.getByTestId("end-of-day")).toBeVisible();
+  // the grown-up answers: the monster wakes and the bonus trail opens
+  await press(page, '[data-testid="keep-playing"]');
+  await answerGate(page, { wrongFirst: true });
+  await expect(page.getByTestId("eod-monster")).toHaveAttribute("data-state", "awake");
+  await expect(page).toHaveURL(/\/today$/, { timeout: 10_000 });
+  await expect(page.getByTestId("today-progress")).toHaveAttribute("data-extra", "true");
+});
+
+test("keep playing by keyboard: Tab reaches the button, Enter wakes the monster; Escape closes the grown-up gate", async ({ page }, info) => {
+  test.skip(info.project.name === "phone" || info.project.name === "phone-landscape", "keyboard on desktop/tablet");
+  await start(page, { roundsToday: 3, keepPlaying: false });
+  await page.goto("/today");
+  await expect(page.getByTestId("keep-playing")).toBeVisible();
+  let reached = false;
+  for (let i = 0; i < 12 && !reached; i++) {
+    await page.keyboard.press("Tab");
+    reached = await page.evaluate(() => document.activeElement?.getAttribute("data-testid") === "keep-playing");
+  }
+  expect(reached).toBe(true);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByTestId("pa-gate-answer")).toBeFocused();
+  // focus stays inside the dialog
+  for (let i = 0; i < 5; i++) await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByTestId("keep-playing")).toBeFocused();
+  await expect(page.getByTestId("end-of-day")).toBeVisible(); // Escape didn't leave the scene either
+  // with the setting on, Enter goes straight to the bonus trail
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("bz.v1")!);
+    s.keepPlaying = true;
+    localStorage.setItem("bz.v1", JSON.stringify(s));
+  });
+  await page.reload();
+  await page.getByTestId("keep-playing").focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/today$/, { timeout: 10_000 });
+  await expect(page.getByTestId("today-progress")).toHaveAttribute("data-extra", "true");
+});
+
+test("keep playing with reduced motion: the monster is awake at once (no stretch)", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await start(page, { roundsToday: 3 });
+  await page.goto("/today");
+  await press(page, '[data-testid="keep-playing"]');
+  const monster = page.getByTestId("eod-monster");
+  await expect(monster).toHaveAttribute("data-state", "awake");
+  expect(await monster.locator(".critter").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  await expect(page).toHaveURL(/\/today$/, { timeout: 10_000 });
+});
+
+test("grown-ups: 'let my child keep playing' is changed only behind the parent gate", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  await start(page, { roundsToday: 0, limit: 5 });
+  await page.goto("/grown-ups");
+  await expect(page.getByTestId("keep-playing-value")).toHaveText("my child can keep playing");
+  await expect(page.getByTestId("keep-playing-setting")).toHaveCount(0);
+  await page.getByTestId("daily-limit-change").click();
+  const q = await page.locator('label[for="limit-gate-answer"]').innerText();
+  const [a, b] = q.match(/(\d+) × (\d+)/)!.slice(1).map(Number);
+  await page.getByTestId("limit-gate-answer").fill(String(a! * b!));
+  await page.getByTestId("limit-gate-confirm").click();
+  const sw = page.getByTestId("keep-playing-setting");
+  await expect(sw).toBeChecked();
+  await expect(sw).toHaveAccessibleName(/After the daily goal: let my child keep playing/);
+  await sw.uncheck();
+  await page.getByTestId("daily-limit-save").click();
+  await expect(page.getByTestId("keep-playing-value")).toHaveText("ask a grown-up");
+  const st = await page.evaluate(() => JSON.parse(localStorage.getItem("bz.v1")!));
+  expect(st.keepPlaying).toBe(false);
+  expect(st.dailyLimit).toBe(5);
+  await page.screenshot({ path: `${SHOTS}/${info.project.name}-09-grown-ups-keep-playing.png`, fullPage: true });
+});
+
+for (const vp of [{ width: 390, height: 844 }, { width: 915, height: 412 }, { width: 863, height: 360 }, { width: 1024, height: 1366 }, { width: 1280, height: 800 }]) {
+  test(`no overflow at ${vp.width}x${vp.height}: sleep scene with Keep playing, grown-up gate, bonus trail`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop");
+    await page.setViewportSize(vp);
+    await start(page, { roundsToday: 3, keepPlaying: false });
+    await page.goto("/today");
+    await expect(page.getByTestId("eod-monster")).toHaveAttribute("data-state", "sleeping", { timeout: 10_000 });
+    await page.waitForTimeout(600);
+    const sel = '[data-testid="nav-back"], [data-testid="sound-toggle"], .eod-title, [data-testid="teaser"], [data-testid="come-back"], [data-testid="keep-playing"]';
+    await noOverflow(page, sel);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(vp.height + 1);
+    const keep = (await page.getByTestId("keep-playing").boundingBox())!;
+    expect(Math.min(keep.width, keep.height)).toBeGreaterThanOrEqual(64);
+    // the button sits below "Come back tomorrow!" and never under the caption band
+    const back = (await page.getByTestId("come-back").boundingBox())!;
+    expect(keep.y).toBeGreaterThanOrEqual(back.y + back.height - 1);
+    const band = (await page.locator(".eod-caption-band").boundingBox())!;
+    expect(keep.y + keep.height).toBeLessThanOrEqual(band.y + 1);
+    await page.screenshot({ path: `${SHOTS}/${vp.width}x${vp.height}-keep-playing.png` });
+    await page.getByTestId("keep-playing").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await noOverflow(page, '[role="dialog"], [data-testid="pa-gate-answer"], [data-testid="pa-gate-ok"]');
+    await page.screenshot({ path: `${SHOTS}/${vp.width}x${vp.height}-keep-playing-gate.png` });
+    await answerGate(page);
+    await expect(page).toHaveURL(/\/today$/, { timeout: 10_000 });
+    await expect(page.getByTestId("today-progress")).toHaveAttribute("data-extra", "true");
+    await page.waitForTimeout(1200);
+    await noOverflow(page, '[data-testid^="stop-"], [data-testid="today-progress"], [data-testid="map-grown-ups"], [data-testid="sound-toggle"]');
+    await page.screenshot({ path: `${SHOTS}/${vp.width}x${vp.height}-bonus-trail.png` });
+  });
+}
