@@ -132,8 +132,8 @@ export function stopWindow(path: Pick<LearningPath, "worlds">, current: { index:
  * stays `OCEAN.ring` px inside the box so a focus ring is never clipped. Plaque text is `font` px (never under
  * `OCEAN.minFont`) and wraps onto two lines when the longest name does not fit on one.
  */
-export interface OceanSlot { id: string; art: Box; plaque: Box; box: Box; row: number; col: number }
-export interface OceanLayout { w: number; h: number; cols: number; rows: number; slots: OceanSlot[]; island: number; plaqueH: number; font: number; lines: 1 | 2 }
+export interface OceanSlot { id: string; art: Box; plaque: Box; box: Box; row: number; col: number; cell: Box }
+export interface OceanLayout { w: number; h: number; cols: number; rows: number; slots: OceanSlot[]; island: number; plaqueH: number; font: number; lines: 1 | 2; cw: number; ch: number; gap: number }
 
 export const OCEAN = {
   /** Biggest island picture (px wide) on very large screens. */
@@ -166,7 +166,7 @@ function jitter(id: string, salt: number): number {
 
 export function oceanLayout(ids: readonly string[], w: number, h: number, home = "home"): OceanLayout {
   const n = ids.length;
-  const empty: OceanLayout = { w, h, cols: 1, rows: 1, slots: [], island: 0, plaqueH: 0, font: OCEAN.minFont, lines: 1 };
+  const empty: OceanLayout = { w, h, cols: 1, rows: 1, slots: [], island: 0, plaqueH: 0, font: OCEAN.minFont, lines: 1, cw: 0, ch: 0, gap: 0 };
   const iw = w - 2 * OCEAN.ring, ih = h - 2 * OCEAN.ring;
   if (!n || iw <= 0 || ih <= 0) return empty;
   type Pick = { cols: number; rows: number; aw: number; cw: number; ch: number; gap: number; pw: number; ph: number; font: number; lines: 1 | 2 };
@@ -214,11 +214,11 @@ export function oceanLayout(ids: readonly string[], w: number, h: number, home =
     const top = cell.y - boxH / 2 + (id === home ? 0 : slackY * 0.8 * jitter(id, 2));
     const art: Box = { x: cx - artW / 2, y: top, w: artW, h: artH };
     const plaque: Box = { x: cx - pw / 2, y: top + artH * OCEAN.plaqueAt, w: pw, h: ph };
-    return { id, art, plaque, box: { x: cx - boxW / 2, y: top, w: boxW, h: boxH }, row: cell.r, col: cell.c };
+    return { id, art, plaque, box: { x: cx - boxW / 2, y: top, w: boxW, h: boxH }, row: cell.r, col: cell.c, cell: { x: cell.x - cw / 2, y: cell.y - ch / 2, w: cw, h: ch } };
   });
   // reading order (Tab, screen readers): row by row, left to right
   slots.sort((a, b) => a.row - b.row || a.art.x - b.art.x);
-  return { w, h, cols, rows, slots, island: aw, plaqueH: ph, font, lines };
+  return { w, h, cols, rows, slots, island: aw, plaqueH: ph, font, lines, cw, ch, gap };
 }
 
 /** Where a boat parks at an island: by its west coast, a little below the middle, never hanging off the picture. Stage px. */
@@ -326,4 +326,216 @@ export function cameraPath(boat: readonly Pt[], art: Box, w: number, h: number, 
 export function unionBox(...boxes: Box[]): Box {
   const x = Math.min(...boxes.map((b) => b.x)), y = Math.min(...boxes.map((b) => b.y));
   return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
+}
+
+// ------------------------------------------------------------------------------------------- sea routes (D-052)
+
+/**
+ * Fallback for very tight layouts (channels narrower than the water grid): the route runs exactly along the channel
+ * boundaries between the cells (column and row boundaries), so it can never cross another island. A short last row is
+ * centred, so a route leaving it first runs along its row boundary to a full-row boundary.
+ */
+function channelRoute(L: OceanLayout, A: OceanSlot, B: OceanSlot): Pt[] {
+  const dA = dockOf(A.art), dB = dockOf(B.art);
+  const short = (s: OceanSlot) => s.row === L.rows - 1 && L.slots.filter((q) => q.row === s.row).length < L.cols;
+  const fullBoundary = (x: number) => OCEAN.ring + Math.round((x - OCEAN.ring) / L.cw) * L.cw;
+  const xA = A.cell.x, xB = B.cell.x;
+  const facing = (s: OceanSlot, other: OceanSlot) => (other.row > s.row || (other.row === s.row && s.row < L.rows - 1) ? s.cell.y + s.cell.h : s.cell.y);
+  const yA = facing(A, B), yB = facing(B, A);
+  const pts: Pt[] = [dA, { x: xA, y: dA.y }];
+  if (A.row === B.row) pts.push({ x: xA, y: yA }, { x: xB, y: yA });
+  else {
+    let xv = xA;
+    if (short(A)) {
+      xv = fullBoundary(xA);
+      pts.push({ x: xA, y: yA }, { x: xv, y: yA });
+    }
+    pts.push({ x: xv, y: yB }, { x: xB, y: yB });
+  }
+  pts.push({ x: xB, y: dB.y }, dB);
+  return roundRoute(pts, L.gap);
+}
+
+/**
+ * The dashed sea route between two islands (D-052): a shortest path over open water (A* on a small grid) that prefers
+ * the middle of the water, so it curves naturally between the islands, then smoothed. It never crosses another
+ * island's picture or plaque (each kept `clear` px away) and starts and ends at the two docks. If smoothing would
+ * touch an island, the less smoothed path is used. Deterministic.
+ */
+export function seaRoute(L: OceanLayout, from: string, to: string): Pt[] {
+  const A = L.slots.find((s) => s.id === from), B = L.slots.find((s) => s.id === to);
+  if (!A || !B) return [];
+  const dA = dockOf(A.art), dB = dockOf(B.art);
+  if (A.id === B.id) return [dA, dB];
+  const clear = 2;
+  const cs = Math.max(5, Math.min(10, L.gap * 0.9)); // grid step (px): finer than the narrowest channel
+  const nx = Math.ceil(L.w / cs) + 1, ny = Math.ceil(L.h / cs) + 1;
+  // obstacles: every other island's box (picture + plaque); the two islands' plaques (their pictures hold the docks)
+  const obstacles: Box[] = [];
+  for (const s of L.slots) {
+    if (s.id === A.id || s.id === B.id) obstacles.push(s.plaque);
+    else obstacles.push(s.box);
+  }
+  const hits = (x: number, y: number, pad: number) => obstacles.some((o) => x > o.x - pad && x < o.x + o.w + pad && y > o.y - pad && y < o.y + o.h + pad);
+  const blocked = new Uint8Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (hits(i * cs, j * cs, clear)) blocked[j * nx + i] = 1;
+  // distance (in cells) to the nearest obstacle or edge: steps near an island cost more, so routes keep to open water
+  const dist = new Float32Array(nx * ny).fill(1e9);
+  const queue: number[] = [];
+  for (let k = 0; k < nx * ny; k++) {
+    const i = k % nx, j = (k / nx) | 0;
+    if (blocked[k] || i === 0 || j === 0 || i === nx - 1 || j === ny - 1) { dist[k] = 0; queue.push(k); }
+  }
+  for (let q = 0; q < queue.length; q++) {
+    const k = queue[q]!, i = k % nx, j = (k / nx) | 0;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const ii = i + di, jj = j + dj;
+      if (ii < 0 || jj < 0 || ii >= nx || jj >= ny) continue;
+      const kk = jj * nx + ii;
+      if (dist[kk]! > dist[k]! + 1) { dist[kk] = dist[k]! + 1; queue.push(kk); }
+    }
+  }
+  const node = (p: Pt) => Math.min(ny - 1, Math.max(0, Math.round(p.y / cs))) * nx + Math.min(nx - 1, Math.max(0, Math.round(p.x / cs)));
+  const start = node(dA), goal = node(dB);
+  blocked[start] = 0;
+  blocked[goal] = 0;
+  const gx = goal % nx, gy = (goal / nx) | 0;
+  const g = new Float64Array(nx * ny).fill(Infinity), came = new Int32Array(nx * ny).fill(-1);
+  const open: { k: number; f: number }[] = [{ k: start, f: 0 }];
+  g[start] = 0;
+  const steps = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]] as const;
+  while (open.length) {
+    let bi = 0;
+    for (let t = 1; t < open.length; t++) if (open[t]!.f < open[bi]!.f) bi = t;
+    const { k } = open[bi]!;
+    open[bi] = open[open.length - 1]!;
+    open.pop();
+    if (k === goal) break;
+    const i = k % nx, j = (k / nx) | 0;
+    for (const [di, dj, len] of steps) {
+      const ii = i + di, jj = j + dj;
+      if (ii < 0 || jj < 0 || ii >= nx || jj >= ny) continue;
+      const kk = jj * nx + ii;
+      if (blocked[kk] && kk !== goal) continue;
+      if (di && dj && (blocked[j * nx + ii] || blocked[jj * nx + i])) continue; // no squeezing past a corner
+      const cost = g[k]! + len * (1 + 2.5 / (1 + dist[kk]!));
+      if (cost < g[kk]!) {
+        g[kk] = cost;
+        came[kk] = k;
+        open.push({ k: kk, f: cost + Math.hypot(ii - gx, jj - gy) });
+      }
+    }
+  }
+  if ((came[goal] ?? -1) < 0) return channelRoute(L, A, B); // channels narrower than the grid: follow them exactly
+  const cells: Pt[] = [];
+  for (let k = goal; k !== start; k = came[k]!) cells.push({ x: (k % nx) * cs, y: ((k / nx) | 0) * cs });
+  cells.reverse();
+  const raw: Pt[] = [dA, ...cells.slice(1, -1), dB];
+  // smooth (Chaikin, endpoints kept) as far as the route stays clear of the islands
+  const okPath = (pts: Pt[]) => pts.every((p, i) => i === 0 || i === pts.length - 1 || !obstacles.some((o) => p.x > o.x - 0.5 && p.x < o.x + o.w + 0.5 && p.y > o.y - 0.5 && p.y < o.y + o.h + 0.5));
+  let best = raw;
+  let cur = raw;
+  for (let it = 0; it < 4; it++) {
+    const nxt: Pt[] = [cur[0]!];
+    for (let i = 0; i < cur.length - 1; i++) {
+      const a = cur[i]!, b = cur[i + 1]!;
+      nxt.push({ x: 0.75 * a.x + 0.25 * b.x, y: 0.75 * a.y + 0.25 * b.y }, { x: 0.25 * a.x + 0.75 * b.x, y: 0.25 * a.y + 0.75 * b.y });
+    }
+    nxt.push(cur[cur.length - 1]!);
+    if (!okPath(nxt)) break;
+    best = cur = nxt;
+  }
+  return best;
+}
+
+/**
+ * A polyline with rounded corners (radius ≤ r, never more than half a leg), as dense points. A rounded corner cuts the
+ * inside of the bend by ~0.3 r: callers pass the channel's width (`OceanLayout.gap`) so a route stays in its channel.
+ */
+export function roundRoute(pts: readonly Pt[], r = 22, steps = 8): Pt[] {
+  if (pts.length < 3) return [...pts];
+  const out: Pt[] = [pts[0]!];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const a = pts[i - 1]!, b = pts[i]!, c = pts[i + 1]!;
+    const l1 = Math.hypot(b.x - a.x, b.y - a.y), l2 = Math.hypot(c.x - b.x, c.y - b.y);
+    const k = Math.min(r, l1 / 2, l2 / 2);
+    const p = { x: b.x + ((a.x - b.x) * k) / (l1 || 1), y: b.y + ((a.y - b.y) * k) / (l1 || 1) };
+    const q = { x: b.x + ((c.x - b.x) * k) / (l2 || 1), y: b.y + ((c.y - b.y) * k) / (l2 || 1) };
+    for (let j = 0; j <= steps; j++) {
+      const t = j / steps, u = 1 - t;
+      out.push({ x: u * u * p.x + 2 * u * t * b.x + t * t * q.x, y: u * u * p.y + 2 * u * t * b.y + t * t * q.y });
+    }
+  }
+  out.push(pts[pts.length - 1]!);
+  return out;
+}
+
+export const routeLength = (pts: readonly Pt[]): number => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p.x - pts[i]!.x, p.y - pts[i]!.y), 0);
+
+/** SVG path for a (rounded) route. */
+export const routeD = (pts: readonly Pt[]): string => pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+
+/** n + 1 points along a route at equal time steps, eased in and out by distance travelled (the boat's keyframes). */
+export function alongRoute(pts: readonly Pt[], n = 32): Pt[] {
+  const total = routeLength(pts);
+  if (pts.length < 2 || total === 0) return Array.from({ length: n + 1 }, () => pts[0] ?? { x: 0, y: 0 });
+  const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1]! + Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.y - pts[i - 1]!.y));
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const d = ease(i / n) * total;
+    let j = 1;
+    while (j < cum.length - 1 && cum[j]! < d) j++;
+    const seg = cum[j]! - cum[j - 1]! || 1, t = (d - cum[j - 1]!) / seg;
+    const a = pts[j - 1]!, b = pts[j]!;
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+  });
+}
+
+// ------------------------------------------------------------------------------------------- sea life (D-052)
+
+export type DecorKind = "compass" | "whale" | "fish" | "turtle" | "cloud";
+export interface Decor { kind: DecorKind; x: number; y: number; size: number }
+
+/**
+ * Friendly sea life and a compass rose in open water: never over an island, its plaque or its focus ring, never on a
+ * sea route. Biggest pieces first; a piece that finds no free water is simply left out (small phones get fewer).
+ * Clouds drift at the edges. Deterministic.
+ */
+export function seaDecor(L: OceanLayout, routes: readonly (readonly Pt[])[]): Decor[] {
+  const wants: { kind: DecorKind; size: number }[] = [
+    { kind: "compass", size: Math.min(84, Math.max(44, L.island * 0.42)) },
+    { kind: "whale", size: Math.min(96, Math.max(48, L.island * 0.46)) },
+    { kind: "turtle", size: Math.min(56, Math.max(30, L.island * 0.26)) },
+    { kind: "fish", size: Math.min(56, Math.max(30, L.island * 0.26)) },
+    { kind: "fish", size: Math.min(48, Math.max(26, L.island * 0.22)) },
+    { kind: "cloud", size: Math.min(90, Math.max(44, L.island * 0.4)) },
+    { kind: "cloud", size: Math.min(80, Math.max(40, L.island * 0.36)) },
+  ];
+  const pad = OCEAN.ring;
+  const busy = L.slots.map((s) => ({ x: s.box.x - pad, y: s.box.y - pad, w: s.box.w + 2 * pad, h: s.box.h + 2 * pad }));
+  const routePts = routes.flatMap((r) => r);
+  const out: Decor[] = [];
+  const free = (b: Box) =>
+    b.x >= 0 && b.y >= 0 && b.x + b.w <= L.w && b.y + b.h <= L.h &&
+    !busy.some((q) => b.x < q.x + q.w && q.x < b.x + b.w && b.y < q.y + q.h && q.y < b.y + b.h) &&
+    !out.some((d) => b.x < d.x + d.size / 2 + 6 && d.x - d.size / 2 - 6 < b.x + b.w && b.y < d.y + d.size / 2 + 6 && d.y - d.size / 2 - 6 < b.y + b.h) &&
+    !routePts.some((p) => p.x > b.x - 6 && p.x < b.x + b.w + 6 && p.y > b.y - 6 && p.y < b.y + b.h + 6);
+  for (const want of wants) {
+    const step = Math.max(8, want.size / 3);
+    let best: { x: number; y: number; score: number } | null = null;
+    for (let y = want.size / 2; y <= L.h - want.size / 2; y += step) {
+      for (let x = want.size / 2; x <= L.w - want.size / 2; x += step) {
+        const b = { x: x - want.size / 2, y: y - want.size / 2, w: want.size, h: want.size };
+        if (!free(b)) continue;
+        // spread out: far from the pieces already placed, a little towards the corners
+        const spread = out.length ? Math.min(...out.map((d) => Math.hypot(d.x - x, d.y - y))) : 0;
+        const corner = Math.hypot(x - L.w / 2, y - L.h / 2) * 0.3;
+        const score = spread + corner + (want.kind === "compass" ? -y * 0.2 : 0);
+        if (!best || score > best.score) best = { x, y, score };
+      }
+    }
+    if (best) out.push({ kind: want.kind, x: best.x, y: best.y, size: want.size });
+  }
+  return out;
 }

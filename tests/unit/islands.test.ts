@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OCEAN, artIdOf, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, plaqueHeight, plaqueTextWidth, sailMs, sailPath, sailPoints, spotsOf, stopWindow, stopsForAge, trailPoints, unionBox, type Box } from "../../src/paths/islands/data";
+import { OCEAN, alongRoute, artIdOf, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, plaqueHeight, plaqueTextWidth, roundRoute, routeLength, sailMs, sailPath, sailPoints, seaDecor, seaRoute, spotsOf, stopWindow, stopsForAge, trailPoints, unionBox, type Box } from "../../src/paths/islands/data";
 import islands from "../../src/paths/islands/islands.json";
 
 // maxLevel = the highest 0-based level; handoff = the level where the path moves on to the next world
@@ -273,5 +273,64 @@ describe("zoomed-out ocean layout (D-049)", () => {
     expect(sailPath({ x: 0, y: 0 }, { x: 100, y: 0 })).toMatch(/^M0 0 Q50 25 100 0$/);
     expect(boatWidth(122)).toBeGreaterThanOrEqual(40);
     expect(boatWidth(1000)).toBe(120);
+  });
+
+  it("sea routes run between the islands: never over another island or plaque, inside the ocean, ending at both docks", () => {
+    const bad: string[] = [];
+    for (const [vw, vh] of VIEWPORTS) {
+      const { w, h } = area(vw, vh);
+      const L = oceanLayout(IDS, w, h);
+      for (const a of L.slots) for (const b of L.slots) {
+        if (a.id === b.id) continue;
+        const raw = seaRoute(L, a.id, b.id);
+        const tag = `${vw}x${vh} ${a.id}→${b.id}`;
+        expect(raw[0], tag).toEqual(dockOf(a.art));
+        expect(raw.at(-1), tag).toEqual(dockOf(b.art));
+        const pts = alongRoute(roundRoute(raw, L.gap), 80);
+        for (const p of pts) {
+          if (p.x < -0.5 || p.y < -0.5 || p.x > w + 0.5 || p.y > h + 0.5) bad.push(`${tag} leaves the ocean at ${p.x.toFixed(0)},${p.y.toFixed(0)}`);
+          for (const o of L.slots) {
+            if (o.id === a.id || o.id === b.id) continue;
+            if (p.x > o.box.x + 1 && p.x < o.box.x + o.box.w - 1 && p.y > o.box.y + 1 && p.y < o.box.y + o.box.h - 1) bad.push(`${tag} crosses ${o.id} at ${p.x.toFixed(0)},${p.y.toFixed(0)}`);
+          }
+        }
+        // a route is a real trip: never shorter than the straight line, and not absurdly long
+        const straight = Math.hypot(raw.at(-1)!.x - raw[0]!.x, raw.at(-1)!.y - raw[0]!.y);
+        expect(routeLength(raw) + 0.01, tag).toBeGreaterThanOrEqual(straight);
+        expect(routeLength(raw), tag).toBeLessThanOrEqual(2.5 * (w + h));
+      }
+    }
+    expect(bad.slice(0, 5)).toEqual([]);
+  }, 30_000);
+
+  it("the boat's keyframes follow the rounded route from dock to dock, eased", () => {
+    const L = oceanLayout(IDS, 1280, 562);
+    const r = roundRoute(seaRoute(L, "home", "cyber"), L.gap);
+    const k = alongRoute(r, 32);
+    expect(k).toHaveLength(33);
+    expect(k[0]).toEqual(r[0]);
+    expect(k[32]!.x).toBeCloseTo(r.at(-1)!.x, 6);
+    const step = (i: number) => Math.hypot(k[i + 1]!.x - k[i]!.x, k[i + 1]!.y - k[i]!.y);
+    expect(step(0)).toBeLessThan(step(15));
+    expect(step(31)).toBeLessThan(step(16));
+  });
+
+  it("sea life sits in open water only: never on an island, its plaque, its focus ring or a route", () => {
+    for (const [vw, vh] of VIEWPORTS) {
+      const { w, h } = area(vw, vh);
+      const L = oceanLayout(IDS, w, h);
+      const routes = L.slots.filter((s) => s.id !== "home").map((s) => alongRoute(roundRoute(seaRoute(L, "home", s.id), L.gap), 80));
+      const decor = seaDecor(L, routes);
+      expect(seaDecor(L, routes), `${vw}x${vh} deterministic`).toEqual(decor);
+      for (const d of decor) {
+        const b = { x: d.x - d.size / 2, y: d.y - d.size / 2, w: d.size, h: d.size };
+        expect(b.x).toBeGreaterThanOrEqual(0);
+        expect(b.y).toBeGreaterThanOrEqual(0);
+        expect(b.x + b.w).toBeLessThanOrEqual(w + 0.01);
+        expect(b.y + b.h).toBeLessThanOrEqual(h + 0.01);
+        for (const s of L.slots) expect(overlap(b, s.box, OCEAN.ring - 0.01), `${vw}x${vh} ${d.kind} on ${s.id}`).toBe(false);
+        for (const r of routes) for (const p of r) expect(p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h, `${vw}x${vh} ${d.kind} on a route`).toBe(false);
+      }
+    }
   });
 });
