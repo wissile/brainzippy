@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OCEAN, alongRoute, artIdOf, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, plaqueHeight, plaqueTextWidth, roundRoute, routeLength, sailMs, sailPath, sailPoints, seaDecor, seaRoute, spotsOf, stopWindow, stopsForAge, trailPoints, unionBox, type Box } from "../../src/paths/islands/data";
+import { OCEAN, alongRoute, artIdOf, hasTallTrail, nameWidth, tallWindow, boatWidth, cameraOn, cameraPath, dockOf, journeyProgress, nearestInDirection, oceanLayout, plaqueHeight, plaqueTextWidth, roundRoute, routeLength, sailMs, sailPath, sailPoints, seaDecor, seaRoute, spotsOf, stopWindow, stopsForAge, trailPoints, unionBox, type Box } from "../../src/paths/islands/data";
 import islands from "../../src/paths/islands/islands.json";
 
 // maxLevel = the highest 0-based level; handoff = the level where the path moves on to the next world
@@ -21,6 +21,41 @@ describe("island data (D-041)", () => {
     }
   });
 
+  it("trails of 5+ stops wind: the stops span at least 0.2 of the island's height (wide and portrait trails)", () => {
+    for (const id of Object.keys(islands)) {
+      for (const kind of ["wide", "tall"] as const) {
+        if (kind === "tall" && !hasTallTrail(id)) continue;
+        for (const n of [5, 6, 7, 8]) {
+          const ys = trailPoints(id, n, kind).map((p) => p.y);
+          expect(Math.max(...ys) - Math.min(...ys), `${id} ${kind} ${n}`).toBeGreaterThanOrEqual(0.2);
+        }
+      }
+    }
+  });
+
+  it("a portrait trail stays inside its window, which a 390 px phone shows of the 960 px stage", () => {
+    for (const id of Object.keys(islands)) {
+      const win = tallWindow(id);
+      if (!win) continue;
+      expect((win[1] - win[0]) * 960, id).toBeLessThanOrEqual(390);
+      for (const n of [5, 6, 7, 8]) for (const p of trailPoints(id, n, "tall")) {
+        expect(p.x, `${id} ${n}`).toBeGreaterThanOrEqual(win[0]);
+        expect(p.x, `${id} ${n}`).toBeLessThanOrEqual(win[1]);
+      }
+    }
+  });
+
+  it("2 to 4 stops sit on the plain arc; the stops of every trail are its two ends and evenly spaced", () => {
+    const d = islands as Record<string, { line: number[][]; arc?: { line: number[][] } }>;
+    for (const id of Object.keys(d)) {
+      const arc = d[id]!.arc!.line;
+      expect(trailPoints(id, 3)[0]!.x).toBeCloseTo(arc[0]![0]!, 4);
+      const pts = trailPoints(id, 7);
+      expect(pts[0]!.x).toBeCloseTo(d[id]!.line[0]![0]!, 4);
+      expect(pts[6]!.x).toBeCloseTo(d[id]!.line[d[id]!.line.length - 1]![0]!, 4);
+    }
+  });
+
   it("libraries map to their island, unknown ones to the generic island", () => {
     expect(artIdOf("english")).toBe("word-woods");
     expect(artIdOf("pilot")).toBe("sky-school");
@@ -35,7 +70,7 @@ describe("island data (D-041)", () => {
       expect(pts[0]!.x).toBeCloseTo(islands["word-woods"].line[0]![0]!, 3);
       const gaps = pts.slice(1).map((p, i) => Math.hypot((p.x - pts[i]!.x) * 480, (p.y - pts[i]!.y) * 300));
       const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
-      expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(mean * 0.25); // equal spacing along the band (chords at bends are a little shorter)
+      expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(mean * 0.6); // equal spacing along the trail (a chord across a U-bend is shorter)
       expect(Math.min(...gaps)).toBeGreaterThan(32); // stops never touch (the generator checks 36+ along the band)
     }
   });
@@ -134,9 +169,22 @@ describe("zoomed-out ocean layout (D-049)", () => {
       for (const s of L.slots) {
         expect(Math.min(s.box.w, s.box.h), `${vw}x${vh} ${s.id}`).toBeGreaterThanOrEqual(64);
         // the longest name on one line, or its longest word on each of two lines
-        expect(s.plaque.w, `${vw}x${vh} ${s.id}`).toBeGreaterThanOrEqual(plaqueTextWidth(L.lines === 1 ? OCEAN.longestName : OCEAN.longestWord, L.font) - 0.01);
-        expect(s.plaque.h).toBeGreaterThanOrEqual(plaqueHeight(L.font, L.lines));
+        expect(s.plaque.w, `${vw}x${vh} ${s.id}`).toBeGreaterThanOrEqual(plaqueTextWidth(s.lines === 1 ? OCEAN.longestName : OCEAN.longestWord, L.font) - 0.01);
+        expect(s.plaque.h).toBeGreaterThanOrEqual(plaqueHeight(L.font, s.lines));
       }
+    }
+  });
+
+  it("phones: measured names get one-line pills where they fit, and the pictures grow (compact plaques, D-052)", () => {
+    const names: Record<string, string> = { home: "Monster Island", english: "Word Woods", pilot: "Sky School", math: "Number Hill", sci: "Fizz Lab", cs: "Code Garden", nature: "Wild Shore", geo: "Postcard Port", money: "Market Square", sel: "Calm Cove", engr: "Build Yard", cyber: "Safety Lookout" };
+    const { w, h } = area(390, 844);
+    const plain = oceanLayout(IDS, w, h, "home", FOGS);
+    const named = oceanLayout(IDS, w, h, "home", FOGS, names);
+    expect(named.island).toBeGreaterThanOrEqual(plain.island);
+    for (const s of named.slots) {
+      expect(s.plaque.w, s.id).toBeGreaterThanOrEqual(s.lines === 1 ? nameWidth(names[s.id]!, named.font) - 0.01 : Math.max(...names[s.id]!.split(" ").map((x) => nameWidth(x, named.font))) - 0.01);
+      if (names[s.id]!.length <= 10) expect(s.lines, s.id).toBe(1);
+      expect(s.plaque.h, s.id).toBeLessThanOrEqual(plaqueHeight(named.font, s.lines));
     }
   });
 

@@ -11,7 +11,7 @@ import { loadState } from "../../services/storage";
 import type { LearningPath } from "../registry";
 import { boatAt, childBand, currentPath, currentStop, preparePlay, setBoatAt, setPathPlay } from "../state";
 import { useSpeakOnMount } from "../useSpeak";
-import { artIdOf, pinsOf, spotsOf, stopWindow, stopsForAge, trailPoints, ISLAND_ASPECT } from "./data";
+import { type TrailKind, artIdOf, hasTallTrail, pinsOf, spotsOf, stopWindow, stopsForAge, tallWindow, trailLine, trailPoints, ISLAND_ASPECT } from "./data";
 import { artUrl } from "./art";
 import { useBoxSize } from "./hooks";
 import { requestZoomOut } from "./camera";
@@ -39,24 +39,28 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
   const played = st.paths.by[path.id]?.w === world.id ? (st.paths.by[path.id]?.n ?? 0) : 0;
   const stops = stopWindow(path, { index, level }, n, todayLeft, Math.min(2, played, level));
   const artId = artIdOf(path.id);
-  const pts = trailPoints(artId, stops.length);
-  const pins = pinsOf(artId, stops.length); // where each stop's PLAY pin goes: U above (D below, R/L beside where the trail climbs)
+  // stage: the island keeps its aspect; it never gets so small that stops (64 px up to age 8, 56 px for 9+) crowd,
+  // so on phones it scrolls (sideways, and on short landscape phones down) and starts centred on the trail
+  const wrap = useRef<HTMLDivElement>(null);
+  const size = useBoxSize(wrap);
+  const want = n <= 7 ? 64 : 56;
+  // a portrait phone shows only part of the 960 px stage: the island's tall trail (more rows, inside that part) keeps
+  // every stop in view; scripts/gen_islands.py checks it at TALL_WIN of the picture width
+  const win = tallWindow(artId);
+  const kind: TrailKind = win && hasTallTrail(artId) && size.w > 0 && size.w < 0.75 * Math.max(960, size.h * ISLAND_ASPECT) ? "tall" : "wide";
+  const pts = trailPoints(artId, stops.length, kind);
+  const line = trailLine(artId, stops.length, kind);
+  const pins = pinsOf(artId, stops.length, kind); // where each stop's PLAY pin goes: U above (D below, R/L beside)
   const here = stops.findIndex((x) => x.state === "here");
   const atEnd = index === path.worlds.length - 1 && level >= world.maxLevel;
   const friendId = path.worlds.map((w) => hostOf(w)).find((h) => h !== path.host && hasCritterArt(h)) ?? null;
-  const spots = spotsOf(artId);
-
-  // stage: the island keeps its aspect; it never gets so small that stops (≥56px, ≥64px for the youngest) touch,
-  // so on phones it scrolls sideways (and on short landscape phones down) and starts centred on the monster
-  const wrap = useRef<HTMLDivElement>(null);
-  const size = useBoxSize(wrap);
+  const spots = spotsOf(artId, kind);
   const minGap = Math.min(...pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i]!.x, (p.y - pts[i]!.y) / ISLAND_ASPECT)), 0.2);
-  const want = n <= 7 ? 64 : 56; // 64 px up to age 8 (under-7s included), 56 px for 9+
-  // ≥ 960 px: scripts/gen_islands.py checks the monster and the people against the island at that size (2 px per unit)
+  // ≥ 960 px: scripts/gen_islands.py checks stops, pins and people against the island at that size (2 px per unit)
   const minW = Math.max(960, Math.ceil(want / 0.86 / minGap));
   const stageW = size.w ? Math.max(minW, Math.min(size.w, size.h * ISLAND_ASPECT)) : 0;
   const stageH = stageW / ISLAND_ASPECT;
-  const stop = Math.round(Math.min(88, Math.max(want, minGap * stageW * 0.86)));
+  const stop = want;
   // centre the glowing stop once the stage is laid out (it can report 0×0 for a frame after mounting), and again on
   // size changes, until the child scrolls or taps themselves
   const userMoved = useRef(false);
@@ -66,10 +70,13 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
     const el = wrap.current;
     const p = pts[here];
     if (!el || !p || !stageW || userMoved.current) return;
-    el.scrollLeft = Math.max(0, p.x * stageW - el.clientWidth / 2);
-    el.scrollTop = Math.max(0, p.y * stageH - el.clientHeight / 2);
+    // the tall trail: its whole window in view (every stop); otherwise the glowing stop in the middle
+    const cx = kind === "tall" && win ? (win[0] + win[1]) / 2 : p.x;
+    const cy = kind === "tall" ? (Math.min(...pts.map((q) => q.y)) + Math.max(...pts.map((q) => q.y))) / 2 : p.y;
+    el.scrollLeft = Math.max(0, cx * stageW - el.clientWidth / 2);
+    el.scrollTop = Math.max(0, cy * stageH - el.clientHeight / 2);
   };
-  useLayoutEffect(() => centreRef.current(), [stageW, size.w, size.h]);
+  useLayoutEffect(() => centreRef.current(), [stageW, size.w, size.h, kind]);
   useEffect(() => {
     const el = stage.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -140,12 +147,13 @@ function Island({ path, todayLeft }: { path: LearningPath; todayLeft: number }) 
     speak(path.line, { host: path.hostName });
   };
 
-  const trail = pts.map((p) => `${(p.x * 480).toFixed(1)},${(p.y * 300).toFixed(1)}`).join(" ");
+  // the dashed trail is the whole smooth curve; the stops sit on it (its ends are the first and last stops)
+  const trail = line.map((p) => `${(p.x * 480).toFixed(1)},${(p.y * 300).toFixed(1)}`).join(" ");
   const hostSpot = spots[0]!, friendSpot = spots[1]!;
   const friendName = friendId ? (getCharacter(friendId)?.name ?? friendId) : "";
 
   return (
-    <section className="journey" style={{ ["--lib-main" as string]: path.library.theme.main, ["--lib-deep" as string]: path.library.theme.deep }} data-testid="path-view" data-path={path.id} data-world={world.id} data-level={level} aria-labelledby="path-title">
+    <section className={`journey trail-${kind}`} style={{ ["--lib-main" as string]: path.library.theme.main, ["--lib-deep" as string]: path.library.theme.deep }} data-testid="path-view" data-trail={kind} data-path={path.id} data-world={world.id} data-level={level} aria-labelledby="path-title">
       <header className="journey-plaque">
         <button type="button" className="journey-back" data-testid="island-back" aria-label="Back to the ocean" onClick={back}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 L4 11 L10 17 M4.5 11 H15 Q20 11 20 16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>

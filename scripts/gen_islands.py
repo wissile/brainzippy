@@ -32,6 +32,7 @@ Checks (the script fails on any problem):
 Run: python3 scripts/gen_islands.py   (standard library only; deterministic)
 """
 import json
+import itertools
 import math
 import os
 import random
@@ -278,7 +279,10 @@ def monster_box(x, y, r, side):
     return (x - r - 1 - MON_W, y + r - MON_H, x - r - 1, y + r)
 
 
-def pin_box(x, y, r, d="U"):
+PIN_SMALL = (-32 / PX, 40 / PX, 32 / PX, 6 / PX)  # the compact pin of the portrait (tall) trail (.journey.tall)
+
+
+def pin_box(x, y, r, d="U", PIN=PIN):
     """The PLAY pin: directly above the current stop (U), or below it (D) where the trail climbs and a stop sits above."""
     if d == "D":
         return (x + PIN[0], y + r + PIN[3], x + PIN[2], y + r + PIN[1])
@@ -455,7 +459,7 @@ def fill_clusters(k, shape, line, n=24, seed=0):
     """Richness without clutter (D-052): small bush/tree/rock clusters on free ground only: clear of every stop, the
     monster and PLAY pin above any stop, the hero, signs and other props. Deterministic; goes into the detail layer."""
     r_stop = 22
-    stops = [p for m in (5, 6, 7, 8) for p in sample(line, m)]
+    stops = band_stops(islands[k])
     boxes = [pin_box(x, y, r_stop) for x, y in stops]
     taken = [(o[0], o[1], o[2]) for o in OBS] + [(x, y, r) for x, y, r in DET] + [(x, y, r + 6) for x, y, r in SIGNS]
     cand = []
@@ -491,10 +495,15 @@ def fill_clusters(k, shape, line, n=24, seed=0):
     return out
 
 
+HERO_PARTS = {  # the landmark's real footprint where its box is mostly open ground (the trail may pass under a crane's jib)
+    "build-yard": [(180, 22, 420, 52), (204, 22, 260, 174), (324, 90, 420, 112)],
+}
+
+
 def done(k, shape, shore_svg, ground_svg, hero_svg, line, prefs, extra=(), detail="", islets=()):
     """detail: small themed props (dropped in the -lite picture used on small screens); islets: satellite islets/rocks."""
     islands[k] = dict(shape=shape, shore=shore_svg, ground=ground_svg, hero=hero_svg, line=line, prefs=prefs, extra=list(extra),
-                      obs=OBS[:], heroes=HERO[:], signs=SIGNS[:], detail=detail, dets=DET[:], islets=list(islets))
+                      obs=OBS[:], heroes=HERO[:], parts=HERO_PARTS.get(k, HERO[:]), signs=SIGNS[:], detail=detail, dets=DET[:], islets=list(islets))
     OBS.clear()
     HERO.clear()
     SIGNS.clear()
@@ -839,6 +848,272 @@ def auto_trail(k, isl):
     return out
 
 
+# ---- the serpentine trail (D-052 follow-up): the stops wind across the island's lower land in rows joined by U-bends
+TALL_WIN = 0.40   # share of the picture width a portrait phone shows of the 960 px journey stage (390 px phones and up)
+WIDE_ROWS = (0.55, 0.80)
+WIDE_WINDOW = {"sky-school": (92, 388)}  # leave the ribbon island's two ends to the host and the friend               # target heights (share of the picture) of the wide serpentine's two passes
+
+
+def serpentine(k, isl, r_=R, row=ROW, pin_up=PIN[1], window=None, rows=(2,), targets=WIDE_ROWS, need=0.0, accept=None, inset=0):
+    """Rows of trail joined by U-bends (right, left, right...), first row left to right, on the free lower land.
+    Free = on the ground, clear of the hero (with room for a PLAY pin), signs and big props, inside `window` (local x).
+    Returns (score, points) of the best layout that `accept` (the band checks) takes, or None."""
+    sh = isl["shape"]
+    obs = [o for o in isl["obs"] if o[3] not in ("detail", "tree")] + [(x, y, r, "extra") for x, y, r in isl["extra"]]
+    # the first pass may run right under the landmark: its stops show the PLAY pin below (between the passes)
+    heroes = [(h[0] - r_ - 6, h[1] - r_, h[2] + r_ + 6, h[3] + r_ + 2) for h in isl["parts"]]
+    xa, xb = window or (6, 474)
+    cache = {}
+
+    def free(x, y):
+        key = (round(x), round(y))
+        v = cache.get(key)
+        if v is None:
+            v = (xa + r_ <= x <= xb - r_ and sh.ground(x, y, r_ - 2)
+                 and not any(math.dist((x, y), o[:2]) < r_ + o[2] - 2 for o in obs)
+                 and not any(math.dist((x, y), (sx, sy)) < r_ + sr for sx, sy, sr in isl["signs"])
+                 and not any(x0 < x < x1 and y0 < y < y1 for x0, y0, x1, y1 in heroes)
+                 and to_pic(0, y - r_ - pin_up)[1] >= 0.22 * H)  # stops and pins stay clear of the island plaque (top)
+            cache[key] = v
+        return v
+
+    def runs(y):
+        out, cur = [], None
+        for x in range(int(xa), int(xb) + 1, 4):
+            if free(x, y):
+                cur = [cur[0], x] if cur else [x, x]
+            elif cur:
+                out.append(tuple(cur))
+                cur = None
+        if cur:
+            out.append(tuple(cur))
+        return [r for r in out if r[1] - r[0] >= 40]
+
+    def seg_free(a, b):
+        n = max(1, int(math.dist(a, b) / 3))
+        return all(free(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n) for t in range(n + 1))
+
+    def arc_pts(x, y0, y1, side):
+        rb, ym = (y1 - y0) / 2, (y0 + y1) / 2
+        return [(x + side * rb * math.sin(math.pi * i / 12), ym - rb * math.cos(math.pi * i / 12)) for i in range(13)]
+
+    def finish(pts):
+        # gentle waves along the rows (a hand-drawn path, not a ruler), then smooth into one curve
+        wavy = [pts[0]]
+        for a, b in zip(pts, pts[1:]):
+            if abs(a[1] - b[1]) < 0.5 and abs(a[0] - b[0]) > 70:
+                n = max(2, int(abs(b[0] - a[0]) / 36))
+                for j in range(1, n):
+                    x = a[0] + (b[0] - a[0]) * j / n
+                    cand = (x, a[1] + 7 * math.sin(math.pi * j / n * 2))
+                    wavy.append(cand if seg_free(wavy[-1], cand) and free(*cand) else (x, a[1]))
+            wavy.append(b)
+        cur = best_pts = wavy
+        for _ in range(4):
+            nxt = [cur[0]]
+            for a, b in zip(cur, cur[1:]):
+                nxt += [(0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]), (0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1])]
+            nxt.append(cur[-1])
+            if not all(free(*q) for q in nxt):
+                break
+            best_pts = cur = nxt
+        out = []
+        for x, y in best_pts:
+            p_ = (round(x, 1), round(y, 1))
+            if not out or math.dist(out[-1], p_) > 1.5:
+                out.append(p_)
+        return out
+
+    RUNS = {y: runs(y) for y in range(40, 296, 4)}
+    for nrow in rows:
+        cands = []
+        for y0 in range(40, 296, 4):
+            for gaps in itertools.product(range(int(row) + 1, int(row) + 34, 8), repeat=nrow - 1):
+                ys = [y0]
+                for gp in gaps:
+                    ys.append(ys[-1] + gp - gp % 4)
+                if ys[-1] > 292 or any(not RUNS.get(y) for y in ys):
+                    continue
+                for combo in itertools.product(*[RUNS[y] for y in ys]):
+                    # bends: between row i and i+1 on the right (i even) or left; pull each bend in until it is free
+                    pts, ok = [], True
+                    ends = [[a + 4, b - 4] for a, b in combo]
+                    bends = []
+                    for i in range(nrow - 1):
+                        side = 1 if i % 2 == 0 else -1
+                        rb = (ys[i + 1] - ys[i]) / 2
+                        if side > 0:
+                            xs = range(int(min(ends[i][1], ends[i + 1][1]) - rb), int(max(ends[i][0], ends[i + 1][0]) + 40), -6)
+                        else:
+                            xs = range(int(max(ends[i][0], ends[i + 1][0]) + rb), int(min(ends[i][1], ends[i + 1][1]) - 40), 6)
+                        hit = next((x - side * inset for x in xs if all(free(*q) for q in arc_pts(x - side * inset, ys[i], ys[i + 1], side))), None)
+                        if hit is None:
+                            ok = False
+                            break
+                        bends.append((hit, side))
+                    if not ok:
+                        continue
+                    # each row runs between its bends (or its run's end): first row from the left
+                    for i, y in enumerate(ys):
+                        left = bends[i - 1][0] if i > 0 and bends[i - 1][1] < 0 else ends[i][0]
+                        right = bends[i - 1][0] if i > 0 and bends[i - 1][1] > 0 else ends[i][1]
+                        if i < nrow - 1:
+                            if bends[i][1] > 0:
+                                right = bends[i][0]
+                            else:
+                                left = bends[i][0]
+                        if right - left < (60 if i in (0, nrow - 1) else 30):
+                            ok = False
+                            break
+                        go_right = i % 2 == 0
+                        row_pts = [(left, y), (right, y)] if go_right else [(right, y), (left, y)]
+                        if not seg_free(*row_pts):
+                            ok = False
+                            break
+                        pts += row_pts
+                        if i < nrow - 1:
+                            pts += arc_pts(bends[i][0], y, ys[i + 1], bends[i][1])[1:-1]
+                    if not ok:
+                        continue
+                    length = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+                    if length < need:
+                        continue
+                    fy = [to_pic(0, y)[1] / H for y in ys]
+                    dev = sum(abs(f - t) for f, t in zip(fy, targets)) if targets else 0
+                    score = length - 600 * dev - 120 * (nrow - rows[0])
+                    cands.append((score, pts))
+        cands.sort(key=lambda c: -c[0])
+        for sc, pts in cands[:400]:
+            out = finish(pts)
+            if accept is None or accept(out):
+                return sc, out
+    return None
+
+
+def loop_trail(k, isl, need=0.0, window=None, accept=None):
+    """Where the landmark sits too low for two passes beneath it: the trail loops round it, down the land on one side,
+    along the bottom and up the other side (a U with tall legs; inside a narrow `window`, an L with one tall leg).
+    Returns points or None."""
+    sh = isl["shape"]
+    obs = [o for o in isl["obs"] if o[3] not in ("detail", "tree")] + [(x, y, r, "extra") for x, y, r in isl["extra"]]
+    pad = -2 if k in PIN_OVER_HERO_OK else 6
+    heroes = [(h[0] - R - pad, h[1] - R, h[2] + R + pad, h[3] + R + 2) for h in isl["parts"]]
+    xa, xb = window or (6, 474)
+    cache = {}
+
+    def free(x, y):
+        key = (round(x), round(y))
+        v = cache.get(key)
+        if v is None:
+            v = cache[key] = (xa + R <= x <= xb - R and sh.ground(x, y, R - 2) and not any(math.dist((x, y), o[:2]) < R + o[2] - 2 for o in obs)
+                              and not any(math.dist((x, y), (sx, sy)) < R + sr for sx, sy, sr in isl["signs"])
+                              and not any(x0 < x < x1 and y0 < y < y1 for x0, y0, x1, y1 in heroes) and to_pic(0, y - R - PIN[1])[1] >= 0.22 * H)
+        return v
+
+    def seg_free(a, b):
+        n = max(1, int(math.dist(a, b) / 3))
+        return all(free(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n) for t in range(n + 1))
+
+    def climb(x, yb, d):
+        """A leg up from (x, yb): straight up, or leaning outwards (d = -1 left, +1 right; at most 45 degrees) along
+        a slanting coast. Returns its points, bottom first."""
+        pts_, y = [(x, yb)], yb
+        while y - 4 > 20:
+            nxt = next((x + d * dx for dx in (0, 4) if free(x + d * dx, y - 4)), None)
+            if nxt is None:
+                break
+            x, y = nxt, y - 4
+            pts_.append((x, y))
+        return pts_
+
+    rc = 22
+    cands = []
+    for yb in range(292, 150, -4):
+        xs = [x for x in range(int(xa), int(xb) + 1, 4) if free(x, yb)]
+        runs, cur = [], None
+        for x in xs:
+            cur = [cur[0], x] if cur and x - cur[1] <= 4 else [x, x]
+            if not runs or runs[-1][0] != cur[0]:
+                runs.append(cur)
+            else:
+                runs[-1] = cur
+        for a, b in runs:
+            if b - a < 100:
+                continue
+            lefts = [climb(x, yb, -1) for x in range(a, min(b, a + 64), 6)] + [None]
+            rights = [climb(x, yb, 1) for x in range(b, a + 100, -6)] + [None]
+            for lg in lefts:
+                for rg in rights:
+                    xl, xr = (lg[0][0] if lg else None), (rg[0][0] if rg else None)
+                    tl, tr = (lg[-1][1] if lg else yb), (rg[-1][1] if rg else yb)
+                    x0_, x1_ = xl if xl is not None else a, xr if xr is not None else b
+                    if x1_ - x0_ < 100:
+                        continue
+                    legs = [(xl, tl), (xr, tr)]
+                    if any(x_ is not None and yb - t_ < rc + 34 for x_, t_ in legs):
+                        continue
+                    pts = []
+                    if lg:  # the left leg, top first, joined to the bottom pass by a rounded corner
+                        up = [q for q in lg if q[1] <= yb - rc][::-1]
+                        pts += up[:1] + up[1:-1:3] + [(xl, yb - rc), (xl + rc * 0.3, yb - rc * 0.3), (xl + rc, yb)]
+                    else:
+                        pts.append((a, yb))
+                    s0, s1 = (xl + rc if xl is not None else a), (xr - rc if xr is not None else b)
+                    n = max(2, int((s1 - s0) / 36))
+                    pts += [(s0 + (s1 - s0) * j / n, yb - 6 * math.sin(math.pi * j / n)) for j in range(1, n)]
+                    if rg:
+                        up = [q for q in rg if q[1] <= yb - rc]
+                        pts += [(xr - rc, yb), (xr - rc * 0.3, yb - rc * 0.3), (xr, yb - rc)] + up[1:-1:3] + up[-1:]
+                    else:
+                        pts.append((b, yb))
+                    top = min(t_ for x_, t_ in legs if x_ is not None) if any(x_ is not None for x_, _ in legs) else yb
+                    spread = (to_pic(0, yb)[1] - to_pic(0, top)[1]) / H
+                    if spread < 0.2:
+                        continue
+                    length = sum(math.dist(p_, q_) for p_, q_ in zip(pts, pts[1:]))
+                    if length < need or not all(seg_free(p_, q_) for p_, q_ in zip(pts, pts[1:])):
+                        continue
+                    score = length + 400 * spread + (80 if xl is not None and xr is not None else 0)
+                    cands.append((score, pts))
+    cands.sort(key=lambda c: -c[0])
+    for sc, pts in cands[:400]:
+        cur = out = pts
+        for _ in range(4):
+            nxt = [cur[0]]
+            for a_, b_ in zip(cur, cur[1:]):
+                nxt += [(0.75 * a_[0] + 0.25 * b_[0], 0.75 * a_[1] + 0.25 * b_[1]), (0.25 * a_[0] + 0.75 * b_[0], 0.25 * a_[1] + 0.75 * b_[1])]
+            nxt.append(cur[-1])
+            if not all(free(*q) for q in nxt):
+                break
+            out = cur = nxt
+        res = []
+        for x, y in out:
+            p_ = (round(x, 1), round(y, 1))
+            if not res or math.dist(res[-1], p_) > 1.5:
+                res.append(p_)
+        if accept is None or accept(res):
+            return sc, res
+    return None
+
+
+def tall_band(k, isl):
+    """The portrait-phone trail: a serpentine inside a window TALL_WIN of the picture wide (the part of the 960 px stage
+    a portrait phone shows at 64 px stops), more rows where that window is narrow. Returns (points, (x0, x1) local)."""
+    wl = TALL_WIN * W / S
+    need = 7 * (2 * R + 2) * 1.05
+    best = None
+    for cpic in range(int(0.23 * W) + 4, int(0.77 * W) - 3, 12):
+        cx = (cpic - TX) / S
+        win = (cx - wl / 2, cx + wl / 2)
+        ok = lambda pts: not check_band(k, isl, pts, (5, 6, 7, 8), "tall", window=win, pin_dims=PIN_SMALL, movable_ok=True)[3]
+        res = (serpentine(k, isl, window=win, rows=(2, 3, 4), targets=None, need=need, accept=ok)
+               or serpentine(k, isl, window=win, rows=(2, 3, 4), targets=None, need=need, accept=ok, inset=24)
+               or loop_trail(k, isl, need, win, accept=ok))
+        if res and (best is None or res[0] > best[0]):
+            best = (res[0], res[1], win)
+    return (best[1], best[2]) if best else None
+
+
 def stop_fraction():
     """The point along the trail farthest from every stop for 5..8 stops (where a stream may cross it)."""
     fr = [i / (m - 1) for m in (5, 6, 7, 8) for i in range(m)]
@@ -854,7 +1129,7 @@ def life(k, isl):
     HERO[:] = isl["heroes"]
     out = ""
     r_stop = 22
-    stops = [p for m in (5, 6, 7, 8) for p in sample(line, m)]
+    stops = band_stops(isl)
     boxes = [pin_box(x, y, r_stop) for x, y in stops]
 
     def spot(pad, away):
@@ -881,11 +1156,17 @@ def life(k, isl):
     tx, ty = (b[0] - a[0]) / (seg[j] or 1), (b[1] - a[1]) / (seg[j] or 1)
     nx_, ny_ = -ty, tx
     arms = []
+    # the stream never runs under a stop of any trail, and crosses a trail only at its bridge
+    lines_ = [line] + ([isl["tall"][0]] if isl.get("tall") else [])
+    near_line = lambda x, y: any(math.dist((x, y), q) < 9 for ln in lines_ for q in ln)
+    blocked = any(math.dist((cx, cy), p) < R + 18 for p in stops)
     for sgn in (1, -1):
         arm = []
-        for st in range(1, 60):
+        for st in range(1, 0 if blocked else 60):
             px_, py_ = cx + sgn * nx_ * st * 4, cy + sgn * ny_ * st * 4
             if not sh.ground(px_, py_, 2) or any(circle_rect(px_, py_, 6, *h) for h in HERO) or any(math.dist((px_, py_), o[:2]) < o[2] for o in OBS if o[3] != "detail"):
+                break
+            if any(math.dist((px_, py_), p) < R + 8 for p in stops) or (st * 4 > 22 and near_line(px_, py_)):
                 break
             arm.append((px_ + math.sin(st * 0.7) * 3 * nx_ * 0 + math.sin(st * 0.6) * 3 * tx, py_ + math.sin(st * 0.6) * 3 * ty))
         arms.append(arm)
@@ -901,6 +1182,43 @@ def life(k, isl):
                 + f'<path d="M-15 -9 L15 -9 M-15 9 L15 9" stroke="#8B5A3C" stroke-width="3"/></g>')
         for x, y in stream[::3]:
             OBS.append((x, y, 7, "stream"))
+    else:
+        # no room for a bridge between the stops: a creek runs in from the shore to a pond, clear of every trail
+        x0, y0, x1, y1 = sh.bbox()
+        mid = ((x0 + x1) / 2, (y0 + y1) / 2)
+        best = None
+        ring = sh.outer
+        for i in range(0, len(ring), 6):
+            bx, by = ring[i]
+            dx, dy = mid[0] - bx, mid[1] - by
+            ln = math.hypot(dx, dy) or 1
+            dx, dy = dx / ln, dy / ln
+            pts_ = []
+            for st in range(3, 40):
+                px_ = bx + dx * st * 4 + math.sin(st * 0.6) * 3 * -dy
+                py_ = by + dy * st * 4 + math.sin(st * 0.6) * 3 * dx
+                if not sh.ground(px_, py_, 1) and st > 4:
+                    break
+                if any(circle_rect(px_, py_, 10, *h) for h in HERO) or any(math.dist((px_, py_), o[:2]) < o[2] + 4 for o in OBS if o[3] != "detail"):
+                    break
+                if any(math.dist((px_, py_), p) < R + 16 for p in stops) or any(math.dist((px_, py_), q) < 20 for ln_ in lines_ for q in ln_):
+                    break
+                if any(math.dist((px_, py_), (sx, sy)) < sr + 8 for sx, sy, sr in SIGNS) or any(abs(px_ - q[0]) < 48 and q[1] - 84 < py_ < q[1] + 14 for q in isl["prefs"]):
+                    break  # (and leaves the host's and the friend's places free)
+                pts_.append((px_, py_))
+            if len(pts_) >= 10 and (best is None or len(pts_) > len(best)):
+                best = pts_
+        if best:
+            stream = [ring[0]] and best
+            dpath = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in stream)
+            out += (f'<path d="{dpath}" fill="none" stroke="{INK}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>'
+                    f'<path d="{dpath}" fill="none" stroke="#7FD6E8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>'
+                    f'<path d="{dpath}" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="4 9" opacity="0.7"/>')
+            ex, ey = stream[-1]
+            out += f'<ellipse cx="{ex:.1f}" cy="{ey:.1f}" rx="12" ry="7.5" fill="#7FD6E8" stroke="{INK}" stroke-width="2"/><ellipse cx="{ex - 4:.1f}" cy="{ey - 2.5:.1f}" rx="4" ry="1.5" fill="#fff" opacity="0.5"/>'
+            for x, y in stream[::3]:
+                OBS.append((x, y, 7, "stream"))
+            OBS.append((ex, ey, 13, "stream"))
     # a hut near the trail's end with a footpath to it, and a pond
     end = line[-1]
     huts = sorted(spot(16, 34), key=lambda p: math.dist(p, end))
@@ -927,11 +1245,88 @@ def life(k, isl):
 
 rnd_roof = lambda k: ["#E5484D", "#5B3FC4", "#2EC4B6", "#FF9F43"][sum(map(ord, k)) % 4]
 
+def stop_r(gap):
+    """A stop's radius (local units) on the 960 px stage: 64 px (JourneyIsland.tsx), less where stops are close."""
+    return min(32 / PX + 0.5, 0.43 * gap)
+
+
+def rects_hit(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+SPREAD_MIN = 0.2  # a trail of 5+ stops winds: its stops span at least this share of the picture height
+
+
+def check_band(k, isl, line, ns, label, window=None, spread=True, pin_dims=PIN, movable_ok=False):
+    """Stops on the ground, apart, clear of props and the landmark; a PLAY pin with room round each (U, D, R, L);
+    (5+ stops) a real vertical spread. Returns ({n: pin sides}, pin boxes, stop circles, problems)."""
+    sh = isl["shape"]
+    obs = [o for o in isl["obs"] if not (movable_ok and o[3] in ("tree", "detail"))] + [(x, y, r, "extra") for x, y, r in isl["extra"]]
+    monsters, stopcircles, sides, problems = [], [], {}, []
+    for n in ns:
+        st = sample(line, n)
+        gap = min(math.dist(a, b) for a, b in zip(st, st[1:]))
+        if gap < 2 * R + 2:
+            problems.append(f"{k} ({label}): {n} stops are only {gap:.0f} apart")
+        for i, p in enumerate(st):
+            for q in st[i + 2:]:
+                if math.dist(p, q) < 2 * R + 2:
+                    problems.append(f"{k} ({label}): stops {p} and {q} of {n} touch across the bend")
+        ys = [to_pic(0, y)[1] / H for _, y in st]
+        if spread and n >= 5 and max(ys) - min(ys) < SPREAD_MIN:
+            problems.append(f"{k} ({label}): {n} stops span only {max(ys) - min(ys):.2f} of the height (< {SPREAD_MIN})")
+        r = stop_r(gap)
+        for i, (x, y) in enumerate(st):
+            if not sh.ground(x, y, R - 4):
+                problems.append(f"{k} ({label}): stop {i + 1}/{n} at ({x:.0f},{y:.0f}) leaves the ground")
+            if window and not (window[0] + R - 2 <= x <= window[1] - R + 2):
+                problems.append(f"{k} ({label}): stop {i + 1}/{n} at ({x:.0f},{y:.0f}) leaves the phone's window")
+            if to_pic(0, y - R)[1] < 0.22 * H:
+                problems.append(f"{k} ({label}): stop {i + 1}/{n} at ({x:.0f},{y:.0f}) runs under the island plaque")
+            hit = [o for o in obs if o[3] != "stream" and math.dist((x, y), o[:2]) < R + o[2] - 4]
+            if hit:
+                problems.append(f"{k} ({label}): stop {i + 1}/{n} at ({x:.0f},{y:.0f}) hits {tuple(round(v) for v in hit[0][:4] if isinstance(v, (int, float)))}")
+            if any(circle_rect(x, y, R - 2, *h) for h in isl["parts"]):
+                problems.append(f"{k} ({label}): stop {i + 1}/{n} touches the landmark")
+            pin, side = None, None
+            for d_ in "UDRL":
+                pb = pin_box(x, y, r, d_, pin_dims)
+                if any(j != i and circle_rect(ox, oy, r - 2, *pb) for j, (ox, oy) in enumerate(st)):
+                    continue
+                if any(circle_rect(sx, sy, sr - 4, *pb) for sx, sy, sr in isl["signs"]):
+                    continue
+                if k not in PIN_OVER_HERO_OK and any(rects_hit(pb, h) for h in isl["parts"]):
+                    continue
+                if to_pic(0, pb[1])[1] < 0.2 * H or to_pic(0, pb[3])[1] > H or to_pic(pb[0], 0)[0] < 0 or to_pic(pb[2], 0)[0] > W:
+                    continue
+                if window and (pb[0] < window[0] - 4 or pb[2] > window[1] + 4):
+                    continue
+                pin, side = pb, d_
+                break
+            if pin is None:
+                problems.append(f"{k} ({label}): no room for the PLAY pin round stop {i + 1}/{n}")
+                pin, side = pin_box(x, y, r), "U"
+            sides.setdefault(str(n), []).append(side)
+            monsters.append(pin)
+            stopcircles.append((x, y, r))
+    return {n_: "".join(v) for n_, v in sides.items()}, monsters, stopcircles, problems
+
+
+def band_stops(isl):
+    """Every stop position any band can show: the serpentine and the tall band with 5..8 stops, the arc with 2..4."""
+    out = [p for m in (5, 6, 7, 8) for p in sample(isl["line"], m)]
+    if isl.get("tall"):
+        out += [p for m in (5, 6, 7, 8) for p in sample(isl["tall"][0], m)]
+    if isl.get("arc"):
+        out += [p for m in (2, 3, 4) for p in sample(isl["arc"], m)]
+    return out
+
+
 def prune(isl):
     """Remove trees and small props that the trail now runs over (under a stop, the monster beside it or its pin)."""
     import re
     r_stop = 22
-    stops = [p for m in (5, 6, 7, 8) for p in sample(isl["line"], m)]
+    stops = band_stops(isl)
     boxes = [pin_box(x, y, r_stop) for x, y in stops]
     gone = set()
     for o in isl["obs"]:
@@ -955,13 +1350,32 @@ TRAIL_HINTS = {  # hand-drawn where the automatic trail cannot wind: Calm Cove's
     "calm-cove": [(84, 168), (106, 214), (164, 242), (240, 250), (316, 242), (374, 214), (396, 168)],
 }
 
+PRE = []  # problems found while laying the trails (reported with the checks)
 for k, isl in islands.items():
     trail = TRAIL_HINTS.get(k) or auto_trail(k, isl)
-    if trail and sum(math.dist(a, b) for a, b in zip(trail, trail[1:])) >= 260:
-        isl["line"] = trail
-        prune(isl)
+    isl["arc"] = trail if trail and sum(math.dist(a, b) for a, b in zip(trail, trail[1:])) >= 260 else isl["line"]
+    ok_wide = lambda pts: not check_band(k, isl, pts, (5, 6, 7, 8), "trail", movable_ok=True)[3]
+    wide = serpentine(k, isl, window=WIDE_WINDOW.get(k), need=7 * (2 * R + 4) * 1.1, accept=ok_wide)
+    if not wide:
+        wide = loop_trail(k, isl, need=7 * (2 * R + 4) * 1.1, accept=ok_wide)
+    if not wide and k in TRAIL_HINTS:
+        wide = (0, TRAIL_HINTS[k])
+    if wide:
+        isl["line"] = wide[1]
+    else:
+        PRE.append(f"{k}: no room for a serpentine trail")
+        isl["line"] = isl["arc"]
+    isl["tall"] = tall_band(k, isl)
+    # no tall band (Postcard Port's diagonal strip, Calm Cove's ring round its lagoon): phones scroll the wide one
+    if os.environ.get("BZ_BANDS_ONLY"):
+        sp = lambda ln: max(to_pic(0, y)[1] for _, y in ln) / H - min(to_pic(0, y)[1] for _, y in ln) / H
+        print(k, "wide", bool(wide), f"spread {sp(isl['line']):.2f}", "tall", bool(isl["tall"]), isl["tall"] and f"rows-spread {sp(isl['tall'][0]):.2f} win {isl['tall'][1][0]:.0f}-{isl['tall'][1][1]:.0f}", flush=True)
+        continue
+    prune(isl)
     if k != "generic":
         life(k, isl)
+if os.environ.get("BZ_BANDS_ONLY"):
+    raise SystemExit(0)
 
 # ------------------------------------------------------------------------------------------- fog variants
 def fog_points(k, n=5):
@@ -1020,80 +1434,57 @@ for k in islands:
 
 
 
-def stop_r(gap):
-    return min(44 / PX, 0.43 * gap)
-
-
-def rects_hit(a, b):
-    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
-
-
-problems = []
+problems = list(PRE)
 data = {}
 for k, isl in islands.items():
     sh, line = isl["shape"], isl["line"]
-    obs = isl["obs"] + [(x, y, r, "extra") for x, y, r in isl["extra"]]
-    monsters, stopcircles, sides = [], [], {}
-    for n in (5, 6, 7, 8):
-        st = sample(line, n)
-        gap = min(math.dist(a, b) for a, b in zip(st, st[1:]))
-        if gap < 2 * R + 2:
-            problems.append(f"{k}: {n} stops are only {gap:.0f} apart")
-        r = stop_r(gap)
-        for i, (x, y) in enumerate(st):
-            if not sh.ground(x, y, R - 4):
-                problems.append(f"{k}: stop {i + 1}/{n} at ({x:.0f},{y:.0f}) leaves the ground")
-            hit = [o for o in obs if o[3] != "stream" and math.dist((x, y), o[:2]) < R + o[2] - 4]
-            hit += [h for h in isl["heroes"] if circle_rect(x, y, R - 2, *h)]
-            if hit:
-                problems.append(f"{k}: stop {i + 1}/{n} at ({x:.0f},{y:.0f}) hits {tuple(round(v) for v in hit[0][:4] if isinstance(v, (int, float)))}")
-            if any(circle_rect(x, y, R - 2, *h) for h in isl["heroes"]):
-                problems.append(f"{k}: stop {i + 1}/{n} touches the landmark")
-            pin, side = None, None
-            for d_ in "UDRL":
-                pb = pin_box(x, y, r, d_)
-                if any(j != i and circle_rect(ox, oy, r - 2, *pb) for j, (ox, oy) in enumerate(st)):
-                    continue
-                if any(circle_rect(sx, sy, sr - 4, *pb) for sx, sy, sr in isl["signs"]):
-                    continue
-                if k not in PIN_OVER_HERO_OK and any(rects_hit(pb, h) for h in isl["heroes"]):
-                    continue
-                if to_pic(0, pb[1])[1] < 0 or to_pic(0, pb[3])[1] > H * PLAQUE_LINE or to_pic(pb[0], 0)[0] < 0 or to_pic(pb[2], 0)[0] > W:
-                    continue
-                pin, side = pb, d_
-                break
-            if pin is None:
-                problems.append(f"{k}: no room for the PLAY pin round stop {i + 1}/{n}")
-                pin, side = pin_box(x, y, r), "U"
-            sides.setdefault(str(n), []).append(side)
-            monsters.append(pin)
-            stopcircles.append((x, y, r))
-    def clear(x, y, taken):
-        fig = (x - FIG_W / 2, y - FIG_H, x + FIG_W / 2, y)
-        if not all(sh.ground(px_, py_) for px_, py_ in [(x - FIG_W / 2 + 6, y), (x + FIG_W / 2 - 6, y), (x, y - FIG_H / 2)]):
-            return False
-        if any(circle_rect(cx, cy, cr + 4, *fig) for cx, cy, cr in stopcircles):
-            return False
-        if any(circle_rect(sx, sy, sr - 4, *fig) for sx, sy, sr in isl["signs"]):
-            return False
-        if any(rects_hit(fig, m) for m in monsters) or any(rects_hit(fig, t) for t in taken):
-            return False
-        return True
+    sides, monsters, stopcircles, pr = check_band(k, isl, line, (5, 6, 7, 8), "trail")
+    arc_sides, m2, c2, pr2 = check_band(k, isl, isl["arc"], (2, 3, 4), "arc", spread=False)
+    monsters, stopcircles, problems = monsters + m2, stopcircles + c2, problems + pr + pr2
+    tall = isl.get("tall")
+    if tall:
+        tall_sides, m3, c3, pr3 = check_band(k, isl, tall[0], (5, 6, 7, 8), "tall", window=tall[1], pin_dims=PIN_SMALL)
+        problems += pr3
 
-    chosen, taken = [], []
-    for px_, py_ in isl["prefs"]:
-        best = None
-        for gx in range(30, 451, 4):
-            for gy in range(60, 291, 4):
-                if clear(gx, gy, taken):
-                    d = math.hypot(gx - px_, gy - py_)
-                    if best is None or d < best[0]:
-                        best = (d, gx, gy)
-        if best is None:
-            problems.append(f"{k}: no clear spot for a character near {(px_, py_)}")
-            continue
-        chosen.append((best[1], best[2]))
-        taken.append((best[1] - FIG_W / 2, best[2] - FIG_H, best[1] + FIG_W / 2, best[2]))
+    def spots_for(monsters, stopcircles, scale=1.0):
+        """The host and a friend near their preferred spots, clear of every stop, PLAY pin and each other."""
+        fw, fh = FIG_W * scale, FIG_H * scale
+
+        def clear(x, y, taken):
+            fig = (x - fw / 2, y - fh, x + fw / 2, y)
+            if not all(sh.ground(px_, py_) for px_, py_ in [(x - fw / 2 + 6, y), (x + fw / 2 - 6, y), (x, y - fh / 2)]):
+                return False
+            if any(circle_rect(cx, cy, cr + 4, *fig) for cx, cy, cr in stopcircles):
+                return False
+            if any(circle_rect(sx, sy, sr - 4, *fig) for sx, sy, sr in isl["signs"]):
+                return False
+            if any(rects_hit(fig, m) for m in monsters) or any(rects_hit(fig, t) for t in taken):
+                return False
+            if any(o[3] == "stream" and circle_rect(o[0], o[1], o[2], *fig) for o in isl["obs"]):
+                return False  # nobody stands in the creek
+            return True
+
+        chosen, taken, missing = [], [], []
+        for px_, py_ in isl["prefs"]:
+            best = None
+            for gx in range(30, 451, 4):
+                for gy in range(60, 291, 4):
+                    if clear(gx, gy, taken):
+                        d = math.hypot(gx - px_, gy - py_)
+                        if best is None or d < best[0]:
+                            best = (d, gx, gy)
+            if best is None:
+                missing.append((px_, py_))
+                continue
+            chosen.append((best[1], best[2]))
+            taken.append((best[1] - fw / 2, best[2] - fh, best[1] + fw / 2, best[2]))
+        return chosen, missing
+
+    chosen, missing = spots_for(monsters, stopcircles)
+    problems += [f"{k}: no clear spot for a character near {m}" for m in missing]
+    if tall:
+        tall_spots, tmiss = spots_for(m3, c3)
+        problems += [f"{k} (tall): no clear spot for a character near {m}" for m in tmiss]
     # small detail props: on the ground, never on the hero, above the plaque line
     for dx_, dy_, dr in isl["dets"]:
         if not sh.inside(dx_, dy_):
@@ -1111,7 +1502,9 @@ for k, isl in islands.items():
         if cx_ < 0.34 * W and 0.42 * H < cy_ < 0.8 * H:
             problems.append(f"{k}: islet at ({ix},{iy}) sits where the boat docks (west, middle)")
     pic = lambda pts: [[round(to_pic(x, y)[0] / W, 4), round(to_pic(x, y)[1] / H, 4)] for x, y in pts]
-    data[k] = {"line": pic(line), "spots": pic(chosen), "pins": {n_: "".join(v) for n_, v in sides.items()}}
+    data[k] = {"line": pic(line), "spots": pic(chosen), "pins": sides, "arc": {"line": pic(isl["arc"]), "pins": arc_sides}}
+    if tall:
+        data[k]["tall"] = {"line": pic(tall[0]), "pins": tall_sides, "spots": pic(tall_spots), "win": [round(to_pic(tall[1][0], 0)[0] / W, 4), round(to_pic(tall[1][1], 0)[0] / W, 4)]}
 
 # ------------------------------------------------------------------------------------------- ocean checks (D-049)
 NAMES = {"word-woods": "Word Woods", "number-hill": "Number Hill", "sky-school": "Sky School", "fizz-lab": "Fizz Lab",

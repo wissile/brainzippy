@@ -61,7 +61,13 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
   const idKey = items.map((i) => i.id).join(",");
   // fogged journeys are drawn a little smaller, in their own staggered rows (D-052); one layout object per size, so
   // its water grid (data.ts) is built once and shared by every route
-  const layout = useMemo(() => oceanLayout(idKey.split(","), box.w, box.h, HOME, fogKey ? fogKey.split(",") : []), [idKey, fogKey, box.w, box.h]);
+  // each plaque measured by its own name (one line where it fits)
+  const nameKey = items.map((i) => (i.kind === "home" ? "Monster Island" : i.path.library.kidTitle)).join("|");
+  const layout = useMemo(() => {
+    const ids = idKey.split(","), titles = nameKey.split("|");
+    const names = Object.fromEntries(ids.map((id, i) => [id, titles[i] ?? ""]));
+    return oceanLayout(ids, box.w, box.h, HOME, fogKey ? fogKey.split(",") : [], names);
+  }, [idKey, fogKey, nameKey, box.w, box.h]);
   const slot = (id: string) => layout.slots.find((s) => s.id === id);
   const bw = boatWidth(layout.island);
   const bh = bw * BOAT_ASPECT;
@@ -276,7 +282,7 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
               return (
                 <button key={s.id} type="button" className={`ocean-island ocean-home ${firstEver ? "start-here" : ""} ${here ? "here" : ""}`} style={px(s.box)} data-island={HOME} data-testid="ocean-home" aria-label={label} onClick={() => choose(HOME)}>
                   <span className="ocean-art" style={px(s.art, s.box)}><img src={homeUrl} alt="" draggable={false} /></span>
-                  <span className={`ocean-plaque lines-${layout.lines}`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
+                  <span className={`ocean-plaque lines-${s.lines}`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
                     <b>Monster Island</b>
                     <span className="ocean-dots">{Array.from({ length: today.limit }, (_, i) => <i key={i} className={i < today.done ? "on" : ""} />)}</span>
                   </span>
@@ -295,7 +301,7 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
                       {s.art.w >= 150 && "Being built"}
                     </span>
                   </span>
-                  <span className={`ocean-plaque lines-${layout.lines} name-only`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
+                  <span className={`ocean-plaque lines-${s.lines} name-only`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
                     <b>{lib.kidTitle}</b>
                   </span>
                 </button>
@@ -307,7 +313,7 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
             return (
               <button key={s.id} type="button" className={`ocean-island live ${mine ? "mine" : ""} ${here ? "here" : ""}`} style={{ ...px(s.box), ["--lib-main" as string]: lib.theme.main, ["--lib-deep" as string]: lib.theme.deep }} data-island={s.id} data-testid={`path-card-${s.id}`} data-kind="live" aria-label={label} onClick={() => choose(s.id)}>
                 <span className="ocean-art" style={px(s.art, s.box)}><img src={pic(s.id)} alt="" draggable={false} /></span>
-                <span className={`ocean-plaque lines-${layout.lines}`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
+                <span className={`ocean-plaque lines-${s.lines}`} style={{ ...px(s.plaque, s.box), ...fontVar }} aria-hidden="true">
                   {mine && (
                     <span className="ocean-flag" title="">
                       <svg viewBox="0 0 24 24"><path d="M6 21 V3" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /><path d="M7 4 L19 8 L7 12 Z" fill="var(--lib-main)" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
