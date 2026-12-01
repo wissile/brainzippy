@@ -13,6 +13,8 @@
 .today-dots i { width: 12px; height: 12px; border-radius: 50%; background: #d9d2e8; border: 2px solid var(--ink); }
 .today-dots i.on { background: var(--sparkle); box-shadow: 0 0 6px 2px rgba(255, 212, 59, 0.8); }
 .days-learning .spark-icon { width: 28px; height: 28px; }
+/* a "keep playing" bonus trail (D-052): a small sun badge on the progress pill */
+.today-bonus { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--sparkle); border: 3px solid var(--ink); font-size: 1rem; line-height: 1; }
 .days-word { font-size: 0.9rem; font-weight: 700; }
 
 /* ---------- view tabs ---------- */
@@ -130,6 +132,32 @@
 .eod-recap-item b, .eod-teaser b { font-family: var(--font-display); font-size: 1.1rem; line-height: 1.2; }
 .eod-recap-item small, .eod-teaser small { font-size: 0.82rem; font-weight: 700; color: var(--ink-soft); }
 .eod-come-back { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; text-shadow: 0 2px 0 var(--ink); }
+/* "Keep playing" (D-052): a friendly secondary button under "Come back tomorrow!" — picture + words, ≥ 64 px */
+.eod-panel > .eod-keep {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap-min); padding: 4px 22px 4px 8px;
+  border-radius: var(--r-pill); border: 4px solid var(--ink); background: rgba(255, 255, 255, 0.95); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink); font: inherit; transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+}
+.eod-keep:hover { background: #fff8d6; }
+.eod-keep:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.eod-keep:focus-visible { outline: 4px solid var(--sparkle); outline-offset: 3px; }
+.eod-keep:disabled { cursor: default; opacity: 0.85; }
+.eod-keep-pic { width: 50px; height: 50px; flex: none; }
+.eod-keep-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+.eod-keep-text b { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; }
+.eod-keep-text small { font-size: 0.82rem; font-weight: 700; color: var(--ink-soft); }
+/* waking up: a big stretch, then a smile (reduced motion: no stretch, the smile at once) */
+.eod-monster.waking .critter { animation: eod-wake 1.2s var(--ease-out) both; transform-origin: 50% 90%; }
+@keyframes eod-wake { 0% { transform: rotate(-6deg) scale(1, 0.96); } 40% { transform: rotate(0) scale(0.94, 1.16); } 70% { transform: scale(1.04, 0.97); } 100% { transform: scale(1); } }
+.eod-dialog-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(43, 33, 64, 0.6); display: grid; place-items: center; padding: 16px; }
+.eod-dialog { width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow: auto; box-sizing: border-box; padding: 20px 22px; background: var(--paper); color: var(--ink); border: 5px solid var(--ink); border-radius: var(--r-lg); }
+.eod-dialog h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.6rem; }
+.eod-dialog p { margin: 0 0 12px; font-weight: 700; }
+.eod-dialog .pa-btn { font: inherit; font-weight: 700; min-height: 48px; padding: 8px 18px; border-radius: var(--r-pill); border: 3px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+.eod-dialog .pa-btn.primary { background: var(--pill-shadow); border-color: var(--pill-shadow); color: #fff; }
+.eod-dialog .pa-btn:focus-visible, .eod-dialog input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.eod-dialog .pa-error { color: #b42318; margin: 10px 0 0; }
+.eod-dialog .eod-gate-note { margin: 12px 0 0; font-size: 0.9rem; font-weight: 600; color: var(--ink-soft); }
 .eod-caption-band { position: relative; z-index: 2; grid-column: 1 / -1; min-height: 64px; display: flex; align-items: center; justify-content: center; padding: 4px 12px max(8px, env(safe-area-inset-bottom)); }
 .eod-caption { color: var(--ink); max-width: min(640px, 100%); text-align: center; }
 .eod-caption::after { display: none; }
@@ -177,6 +205,8 @@
   .eod-recap-item b, .eod-teaser b { font-size: 0.95rem; }
   .eod-recap-item small, .eod-teaser small { font-size: 0.72rem; line-height: 1.2; }
   .eod-come-back { font-size: 1.15rem; }
+  .eod-keep-pic { width: 44px; height: 44px; }
+  .eod-keep-text b { font-size: 1.1rem; }
   .eod-caption-band { min-height: 50px; padding-top: 2px; }
 }
 @media (orientation: portrait) {
@@ -188,14 +218,18 @@
   .eod-panel { padding: 4px 16px 0; gap: 8px; justify-content: flex-start; }
   .eod-title { font-size: clamp(1.5rem, 6vw, 2.4rem); text-align: center; }
   .eod-come-back { text-align: center; }
+  .eod-panel > .eod-keep { align-self: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .trail-stop.next .stop-critter, .eod-moon, .eod-monster.yawning .critter, .eod .twinkle, .lib-teaser .host-egg-body { animation: none !important; }
+  .trail-stop.next .stop-critter, .eod-moon, .eod-monster.yawning .critter, .eod-monster.waking .critter, .eod .twinkle, .lib-teaser .host-egg-body { animation: none !important; }
   .lib-row, .teaser-row { scroll-behavior: auto; }
-  .daily-monster, .eod-monster.asleep .critter { transition: none !important; }
+  .daily-monster, .eod-monster.asleep .critter, .eod-keep { transition: none !important; }
 }
 
 /* ---------- grown-ups: daily pace ---------- */
 .daily-limit-edit output { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; min-width: 140px; text-align: center; }
 .daily-pace-hint { width: 100%; margin: 0; font-size: 0.9rem; }
+.daily-keep-toggle { width: 100%; display: flex; align-items: flex-start; gap: 12px; margin-top: 6px; font-weight: 700; cursor: pointer; }
+.daily-keep-toggle input { flex: none; width: 28px; height: 28px; margin: 2px 0 0; accent-color: var(--pill-shadow); }
+.daily-keep-toggle small { display: block; font-weight: 600; font-size: 0.9rem; color: var(--ink-soft); }
