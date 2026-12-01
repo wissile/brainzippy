@@ -277,6 +277,61 @@ describe("daily planner: variety (P7) on the real registry", () => {
       if (open.length >= 2) for (let i = 1; i < plan.length; i++) expect(plan[i]!.world === plan[i - 1]!.world, `${ctx} @${i}`).toBe(false);
     }
   }, 60_000); // hundreds of plans: give it room on busy machines (it hit the 5 s default under load)
+
+  // P12 (D-052): a "keep playing" block, planned after today's rounds, keeps every rule above and adds two of its own
+  it(`property: P12 "keep playing" blocks keep P7, P9, P11 and D3 over ${Math.ceil(cases.length / 3)} cases`, () => {
+    for (const { input: day, label } of cases.filter((_, i) => i % 3 === 0)) {
+      const { familiar, open } = dayWorlds(day);
+      const after = familiar[0] ?? open[0];
+      const input: PlanInput = { ...day, extra: { after } };
+      const plan = planDay(input);
+      const K = input.limit;
+      const core = plan.slice(0, -1);
+      const ctx = `${label} after ${after}: ${plan.map((s) => `${s.kind}:${s.world}`).join(" ")}`;
+      expect(plan, ctx).toHaveLength(K);
+      expect(planDay({ ...input, worlds: [...input.worlds].reverse(), skills: [...input.skills].reverse() }), ctx).toEqual(plan); // D9
+      // P12: the world played last doesn't open the block when another world can
+      if (open.length >= 2) expect(plan[0]!.world, ctx).not.toBe(after);
+      // P12: no planned brand-new world: NEW only when familiar worlds can't fill the core at ≤ 2 rounds each (P7) or P11 needs one
+      const libOf = (w: string) => input.worlds.find((x) => x.id === w)!.subject;
+      const familiarLibFill = [...new Set(familiar.map(libOf))].reduce((t, l) => t + Math.min(LIB_CAP, MAX_PER_WORLD * familiar.filter((w) => libOf(w) === l).length), 0);
+      if (plan.some((s) => s.kind === "new")) expect(familiar.length * MAX_PER_WORLD < core.length || familiar.length < 2 || familiarLibFill < core.length, ctx).toBe(true);
+      // D3 reviews still first; P11 library cap; P9 no two in a row
+      const reviews = plan.filter((s) => s.kind === "review");
+      for (const r of reviews) expect(isDue(input.log.skills[r.skill!], input.day), ctx).toBe(true);
+      expect(libraryCapProblem(plan, input), ctx).toBeNull();
+      if (open.length >= 2) for (let i = 1; i < plan.length; i++) expect(plan[i]!.world === plan[i - 1]!.world, `${ctx} @${i}`).toBe(false);
+      const avail = [...new Set([...open, ...plan.map((s) => s.world)])];
+      if (avail.length * MAX_PER_WORLD >= K) for (const w of avail) expect(roundsOf(plan, w), `${ctx} (${w})`).toBeLessThanOrEqual(MAX_PER_WORLD);
+    }
+  }, 60_000);
+});
+
+describe("daily planner: keep-playing blocks (P12, D-052)", () => {
+  // after a day of count + rhyme (both now familiar), hops is unlocked and brand-new
+  const played = { band: [5, 7] as const, levels: { count: 3, rhyme: 1 }, log: { ...emptyDailyLog(), seen: { count: "2026-11-18", rhyme: "2026-11-18" } } };
+  it("a normal day introduces the new world; an extra block plans no brand-new world when familiar ones can fill it", () => {
+    expect(planDay(base({ ...played, limit: 3 })).some((s) => s.kind === "new")).toBe(true);
+    const extra = planDay(base({ ...played, limit: 3, extra: { after: "rhyme" } }));
+    expect(extra).toHaveLength(3);
+    expect(extra.filter((s) => s.kind === "new")).toHaveLength(0);
+    expect(new Set(ids(extra.slice(0, -1)))).toEqual(new Set(["count", "rhyme"])); // (the child's pick may still offer it)
+  });
+  it("never opens with the world played last, and is deterministic", () => {
+    for (const after of ["count", "rhyme"]) {
+      const plan = planDay(base({ ...played, limit: 4, extra: { after } }));
+      expect(plan[0]!.world).not.toBe(after);
+      expect(planDay(base({ ...played, limit: 4, extra: { after } }))).toEqual(plan);
+      for (let i = 1; i < plan.length; i++) expect(plan[i]!.world).not.toBe(plan[i - 1]!.world);
+    }
+  });
+  it("still adds the fewest unplayed worlds needed for variety (P7 over D4), badged NEW", () => {
+    const one = { ...played, levels: { count: 3 }, log: { ...emptyDailyLog(), seen: { count: "2026-11-18" } } };
+    const plan = planDay(base({ ...one, limit: 5, extra: { after: "count" } }));
+    expect(plan).toHaveLength(5);
+    expect(plan.some((s) => s.kind === "new")).toBe(true);
+    for (const w of new Set(ids(plan))) expect(roundsOf(plan, w)).toBeLessThanOrEqual(MAX_PER_WORLD);
+  });
 });
 
 // ---------------------------------------------------------------- P11 library variety on a synthetic multi-library registry

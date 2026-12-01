@@ -94,6 +94,8 @@ export interface LocalState {
   challenge: ActiveChallenge | null;
   /** Parent setting: completed rounds per local day before play pauses until tomorrow (src/daily/settings.ts). */
   dailyLimit: number;
+  /** Parent setting (D-052): after the daily goal the child may tap "Keep playing" for one more block (false = ask a grown-up). */
+  keepPlaying: boolean;
   /** Learning paths (D-034): chosen path, each path's current stop and streaks. Device-only, no personal data. */
   paths: PathsState;
 }
@@ -115,6 +117,7 @@ const defaults = (): LocalState => ({
   account: null,
   challenge: null,
   dailyLimit: DAILY_LIMIT.default,
+  keepPlaying: true,
   paths: emptyPathsState(),
 });
 
@@ -176,6 +179,7 @@ export function loadState(): LocalState {
         account: parseAccount(o.account),
         challenge: parseChallenge(o.challenge),
         dailyLimit: clampDailyLimit(o.dailyLimit),
+        keepPlaying: o.keepPlaying !== false, // on unless a grown-up turned it off
         // migration: state saved before paths existed (or a corrupt entry) gets an empty path state
         paths: parsePathsState(o.paths),
       };
