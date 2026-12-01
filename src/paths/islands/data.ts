@@ -417,31 +417,25 @@ function channelRoute(L: OceanLayout, A: OceanSlot, B: OceanSlot): Pt[] {
   return roundRoute(pts, L.gap);
 }
 
-/**
- * The dashed sea route between two islands (D-052): a shortest path over open water (A* on a small grid) that prefers
- * the middle of the water, so it curves naturally between the islands, then smoothed. It never crosses another
- * island's picture or plaque (each kept `clear` px away) and starts and ends at the two docks. If smoothing would
- * touch an island, the less smoothed path is used. Deterministic.
- */
-export function seaRoute(L: OceanLayout, from: string, to: string): Pt[] {
-  const A = L.slots.find((s) => s.id === from), B = L.slots.find((s) => s.id === to);
-  if (!A || !B) return [];
-  const half = boatWidth(L.island) / 2;
-  const dA = dockOf(A.art, half), dB = dockOf(B.art, half);
-  if (A.id === B.id) return [dA, dB];
+/** The water grid of a layout (obstacles = every island's picture and plaque) and each cell's distance to the nearest
+ * obstacle or edge, built once per layout and shared by all its routes. */
+const GRIDS = new WeakMap<OceanLayout, { cs: number; nx: number; ny: number; blocked: Uint8Array; dist: Float32Array }>();
+function waterGrid(L: OceanLayout) {
+  const hit = GRIDS.get(L);
+  if (hit) return hit;
   const clear = 2;
-  const cs = Math.max(3, Math.min(12, L.gap * 0.45)); // grid step (px): at least two nodes across the narrowest channel
+  // a fine grid (two nodes across the narrowest channel), but never more than ~24k nodes
+  const cs = Math.max(3, Math.min(12, L.gap * 0.45), Math.sqrt((L.w * L.h) / 24000));
   const nx = Math.ceil(L.w / cs) + 1, ny = Math.ceil(L.h / cs) + 1;
-  // obstacles: every other island's box (picture + plaque); the two islands' plaques (their pictures hold the docks)
-  const obstacles: Box[] = [];
-  for (const s of L.slots) {
-    if (s.id === A.id || s.id === B.id) obstacles.push(s.plaque);
-    else obstacles.push(s.box);
-  }
-  const hits = (x: number, y: number, pad: number) => obstacles.some((o) => x > o.x - pad && x < o.x + o.w + pad && y > o.y - pad && y < o.y + o.h + pad);
   const blocked = new Uint8Array(nx * ny);
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (hits(i * cs, j * cs, clear)) blocked[j * nx + i] = 1;
-  // distance (in cells) to the nearest obstacle or edge: steps near an island cost more, so routes keep to open water
+  for (const o of L.slots) {
+    const i0 = Math.max(0, Math.floor((o.box.x - clear) / cs)), i1 = Math.min(nx - 1, Math.ceil((o.box.x + o.box.w + clear) / cs));
+    const j0 = Math.max(0, Math.floor((o.box.y - clear) / cs)), j1 = Math.min(ny - 1, Math.ceil((o.box.y + o.box.h + clear) / cs));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const x = i * cs, y = j * cs;
+      if (x > o.box.x - clear && x < o.box.x + o.box.w + clear && y > o.box.y - clear && y < o.box.y + o.box.h + clear) blocked[j * nx + i] = 1;
+    }
+  }
   const dist = new Float32Array(nx * ny).fill(1e9);
   const queue: number[] = [];
   for (let k = 0; k < nx * ny; k++) {
@@ -457,6 +451,37 @@ export function seaRoute(L: OceanLayout, from: string, to: string): Pt[] {
       if (dist[kk]! > dist[k]! + 1) { dist[kk] = dist[k]! + 1; queue.push(kk); }
     }
   }
+  const g = { cs, nx, ny, blocked, dist };
+  GRIDS.set(L, g);
+  return g;
+}
+
+/**
+ * The dashed sea route between two islands (D-052): a shortest path over open water (A* on a small grid) that prefers
+ * the middle of the water, so it curves naturally between the islands, then smoothed. It never crosses another
+ * island's picture or plaque (each kept `clear` px away) and starts and ends at the two docks. If smoothing would
+ * touch an island, the less smoothed path is used. Deterministic.
+ */
+export function seaRoute(L: OceanLayout, from: string, to: string): Pt[] {
+  const A = L.slots.find((s) => s.id === from), B = L.slots.find((s) => s.id === to);
+  if (!A || !B) return [];
+  const half = boatWidth(L.island) / 2;
+  const dA = dockOf(A.art, half), dB = dockOf(B.art, half);
+  if (A.id === B.id) return [dA, dB];
+  const G = waterGrid(L);
+  const { cs, nx, ny, dist } = G;
+  const inBox = (x: number, y: number, o: Box) => x > o.x - 2 && x < o.x + o.w + 2 && y > o.y - 2 && y < o.y + o.h + 2;
+  // the shared grid blocks every island; this trip may also cross its own two pictures (to reach the docks)
+  const blocked = G.blocked.slice();
+  for (const s of [A, B]) {
+    const i0 = Math.max(0, Math.floor((s.art.x - 2) / cs)), i1 = Math.min(nx - 1, Math.ceil((s.art.x + s.art.w + 2) / cs));
+    const j0 = Math.max(0, Math.floor((s.art.y - 2) / cs)), j1 = Math.min(ny - 1, Math.ceil((s.art.y + s.art.h + 2) / cs));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const x = i * cs, y = j * cs;
+      if (inBox(x, y, s.art) && !L.slots.some((o) => inBox(x, y, o.plaque) || (o.id !== A.id && o.id !== B.id && inBox(x, y, o.box)))) blocked[j * nx + i] = 0;
+    }
+  }
+  const obstacles: Box[] = L.slots.map((o) => (o.id === A.id || o.id === B.id ? o.plaque : o.box));
   const node = (p: Pt) => Math.min(ny - 1, Math.max(0, Math.round(p.y / cs))) * nx + Math.min(nx - 1, Math.max(0, Math.round(p.x / cs)));
   const start = node(dA), goal = node(dB);
   blocked[start] = 0;
@@ -540,7 +565,33 @@ export function seaRoute(L: OceanLayout, from: string, to: string): Pt[] {
     if (!okPath(nxt)) break;
     best = cur = nxt;
   }
-  return best;
+  // drop the points a reader could not see (within 0.5 px of the curve): a grid route smoothed four times has thousands
+  return simplifyRoute(best, 0.5);
+}
+
+/** Douglas-Peucker on an open polyline (endpoints kept). */
+export function simplifyRoute(pts: readonly Pt[], tol: number): Pt[] {
+  if (pts.length < 3) return [...pts];
+  const keep = new Uint8Array(pts.length);
+  keep[0] = keep[pts.length - 1] = 1;
+  const stack: [number, number][] = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop()!;
+    const p = pts[a]!, q = pts[b]!;
+    const dx = q.x - p.x, dy = q.y - p.y, l2 = dx * dx + dy * dy;
+    let far = -1, at = -1;
+    for (let i = a + 1; i < b; i++) {
+      const r = pts[i]!;
+      const t = l2 ? Math.max(0, Math.min(1, ((r.x - p.x) * dx + (r.y - p.y) * dy) / l2)) : 0;
+      const d = Math.hypot(r.x - p.x - t * dx, r.y - p.y - t * dy);
+      if (d > far) { far = d; at = i; }
+    }
+    if (far > tol) {
+      keep[at] = 1;
+      stack.push([a, at], [at, b]);
+    }
+  }
+  return pts.filter((_, i) => keep[i]);
 }
 
 /**
@@ -553,6 +604,11 @@ export function roundRoute(pts: readonly Pt[], r = 22, steps = 8): Pt[] {
   for (let i = 1; i < pts.length - 1; i++) {
     const a = pts[i - 1]!, b = pts[i]!, c = pts[i + 1]!;
     const l1 = Math.hypot(b.x - a.x, b.y - a.y), l2 = Math.hypot(c.x - b.x, c.y - b.y);
+    const cos = ((b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y)) / ((l1 * l2) || 1);
+    if (cos > 0.985) {
+      out.push(b); // already smooth (under ~10 degrees): rounding would only multiply the points
+      continue;
+    }
     const k = Math.min(r, l1 / 2, l2 / 2);
     const p = { x: b.x + ((a.x - b.x) * k) / (l1 || 1), y: b.y + ((a.y - b.y) * k) / (l1 || 1) };
     const q = { x: b.x + ((c.x - b.x) * k) / (l2 || 1), y: b.y + ((c.y - b.y) * k) / (l2 || 1) };

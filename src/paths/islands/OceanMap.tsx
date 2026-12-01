@@ -51,8 +51,17 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
   const stage = useRef<HTMLDivElement>(null);
   const boat = useRef<HTMLSpanElement>(null);
   const size = useBoxSize(wrap);
-  // fogged journeys are drawn a little smaller, in their own staggered rows (D-052)
-  const layout = oceanLayout(items.map((i) => i.id), size.w, size.h, HOME, items.filter((i) => i.kind === "fog").map((i) => i.id));
+  const [phase, setPhase] = useState<Phase>({ at: "idle" });
+  // the ocean keeps its pre-trip size during a trip (the caption band may change height mid-ride: no island may jump,
+  // and the routes are not recomputed under a moving boat)
+  const frozen = useRef(size);
+  if (phase.at === "idle") frozen.current = size;
+  const box = frozen.current;
+  const fogKey = items.filter((i) => i.kind === "fog").map((i) => i.id).join(",");
+  const idKey = items.map((i) => i.id).join(",");
+  // fogged journeys are drawn a little smaller, in their own staggered rows (D-052); one layout object per size, so
+  // its water grid (data.ts) is built once and shared by every route
+  const layout = useMemo(() => oceanLayout(idKey.split(","), box.w, box.h, HOME, fogKey ? fogKey.split(",") : []), [idKey, fogKey, box.w, box.h]);
   const slot = (id: string) => layout.slots.find((s) => s.id === id);
   const bw = boatWidth(layout.island);
   const bh = bw * BOAT_ASPECT;
@@ -65,15 +74,13 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
   // D-052: dashed sea routes from Monster Island to every journey island (fogged ones faint), along the channels
   // between the islands; a trip follows its own route, highlighted
   const routeOf = (from: string, to: string): Pt[] => roundRoute(seaRoute(layout, from, to), layout.gap);
-  const fogKey = items.filter((i) => i.kind === "fog").map((i) => i.id).join(",");
   const { network, decor } = useMemo(() => {
-    const network = layout.slots.filter((s) => s.id !== HOME).map((s) => ({ id: s.id, fog: fogKey.split(",").includes(s.id), pts: routeOf(HOME, s.id) }));
+    const network = layout.slots.filter((s) => s.id !== HOME).map((s) => ({ id: s.id, fog: fogKey.split(",").includes(s.id), pts: routeOf(HOME, s.id) })).map((r) => ({ ...r, d: routeD(r.pts) }));
     return { network, decor: seaDecor(layout, network.map((r) => alongRoute(r.pts, 60))) };
   }, [layout.w, layout.h, fogKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // small islands show the lite picture (no tiny props); bigger ones every detail
   const pic = (id: string) => (layout.island >= 200 ? artUrl(artIdOf(id)) : liteArtUrl(artIdOf(id)));
 
-  const [phase, setPhase] = useState<Phase>({ at: "idle" });
   const [fog, setFog] = useState<string | null>(null);
   const [shake, setShake] = useState<string | null>(null);
   const moved = useRef(false);
@@ -248,16 +255,18 @@ export function OceanMap({ today }: { today: { done: number; limit: number } }) 
     return layout.w > layout.h * 1.1 ? (cx < layout.w / 2 ? "right" : "left") : cy > layout.h / 2 ? "top" : "bottom";
   };
   const fontVar = { ["--fs" as string]: `${layout.font}px` };
+  const tripD = phase.at === "sail" && phase.to !== at ? routeD(phase.route) : "";
 
   return (
     <section className={`ocean ${moving ? "is-moving" : ""} ${phase.at === "fade" ? "is-fading" : ""}`} data-testid="path-picker" data-boat={at} data-phase={phase.at} aria-labelledby="ocean-title">
       <h2 id="ocean-title" className="sr-only" tabIndex={-1}>Choose an island</h2>
       <div className="ocean-wrap" ref={wrap}>
         <div className="ocean-stage" ref={stage} style={{ width: layout.w, height: layout.h }} inert={moving || undefined} onKeyDown={onArrow} data-cols={layout.cols} data-rows={layout.rows}>
+          <SeaLife decor={decor} />
           <svg className="ocean-sea" width={layout.w} height={layout.h} viewBox={`0 0 ${layout.w} ${layout.h}`} aria-hidden="true" data-testid="ocean-routes">
-            <SeaLife decor={decor} />
-            {network.map((r) => <path key={r.id} className={`ocean-route ${r.fog ? "fog" : ""}`} d={routeD(r.pts)} data-route={r.id} />)}
-            {phase.at === "sail" && phase.to !== at && <path className="ocean-route trip" d={routeD(phase.route)} data-testid="ocean-trip" />}
+            {network.map((r) => <path key={r.id} className={`ocean-route ${r.fog ? "fog" : ""}`} d={r.d} data-route={r.id} />)}
+            {tripD && <path className="ocean-route trip-shadow" d={tripD} />}
+            {tripD && <path className="ocean-route trip" d={tripD} data-testid="ocean-trip" />}
           </svg>
           {layout.slots.map((s) => {
             const it = item(s.id)!;

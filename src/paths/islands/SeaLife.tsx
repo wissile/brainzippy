@@ -3,7 +3,9 @@ import type { Decor } from "./data";
 /**
  * Friendly sea life and a compass rose for the open water of the ocean map (D-052): original flat drawings with the
  * BrainZippy ink line, placed by `seaDecor` where they never cover an island, a plaque or a route. Decorative only
- * (inside an aria-hidden SVG, no pointer events). The whale's spout and the fish bob gently; reduced motion: still.
+ * (aria-hidden, no pointer events). The whale's spout and the fish bob gently; reduced motion: still.
+ * Each creature is its own small SVG in an HTML wrapper, and only the wrappers move (transform/opacity): a moving
+ * element inside the big route SVG would repaint the whole zoomed ocean every frame.
  */
 const INK = "#2B2140";
 
@@ -21,12 +23,11 @@ function Compass() {
   );
 }
 
+const SPOUT = <path d="M6 -30 Q2 -44 -8 -46 M6 -30 Q8 -46 18 -48 M6 -30 L6 -48" stroke="#fff" strokeWidth="4" strokeLinecap="round" fill="none" />;
+
 function Whale() {
   return (
     <g>
-      <g className="sea-spout">
-        <path d="M6 -30 Q2 -44 -8 -46 M6 -30 Q8 -46 18 -48 M6 -30 L6 -48" stroke="#fff" strokeWidth="4" strokeLinecap="round" fill="none" />
-      </g>
       <path d="M-44 4 Q-40 -26 0 -26 Q36 -26 40 2 Q44 18 20 20 L-26 20 Q-46 18 -44 4Z" fill="#6C8FD6" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
       <path d="M-40 10 Q-10 22 36 10 Q30 20 18 20 L-26 20 Q-40 18 -40 10Z" fill="#DCE6FA" />
       <path d="M38 0 Q50 -10 54 -20 Q56 -6 48 2 Q56 8 56 18 Q46 10 38 8Z" fill="#6C8FD6" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
@@ -39,7 +40,7 @@ function Whale() {
 
 function Fish({ c = "#FF9F43" }: { c?: string }) {
   return (
-    <g className="sea-fish">
+    <g>
       <g transform="translate(-12 -6)">
         <path d="M-16 0 Q-6 -10 8 0 Q-6 10 -16 0Z M8 0 L18 -8 L16 0 L18 8Z" fill={c} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
         <circle cx="-9" cy="-1.5" r="1.8" fill={INK} />
@@ -54,7 +55,7 @@ function Fish({ c = "#FF9F43" }: { c?: string }) {
 
 function Turtle() {
   return (
-    <g className="sea-fish">
+    <g>
       <ellipse cx="-14" cy="12" rx="8" ry="4.5" fill="#7CCB7C" stroke={INK} strokeWidth="2" />
       <ellipse cx="14" cy="12" rx="8" ry="4.5" fill="#7CCB7C" stroke={INK} strokeWidth="2" />
       <ellipse cx="-16" cy="-10" rx="8" ry="4.5" fill="#7CCB7C" stroke={INK} strokeWidth="2" transform="rotate(-25 -16 -10)" />
@@ -84,17 +85,25 @@ const ART: Record<Decor["kind"], { node: () => React.ReactNode; base: number }> 
   cloud: { node: () => <Cloud />, base: 96 },
 };
 
+const MOVES: Partial<Record<Decor["kind"], string>> = { fish: "sea-fish", turtle: "sea-fish" };
+
 export function SeaLife({ decor }: { decor: readonly Decor[] }) {
   return (
-    <g className="sea-life" data-testid="sea-life">
+    <div className="sea-life" data-testid="sea-life" aria-hidden="true">
       {decor.map((d, i) => {
         const a = ART[d.kind];
+        const box = `${-a.base / 2} ${-a.base / 2} ${a.base} ${a.base}`;
         return (
-          <g key={`${d.kind}-${i}`} className={`sea-${d.kind}-wrap`} data-kind={d.kind} transform={`translate(${d.x.toFixed(1)} ${d.y.toFixed(1)}) scale(${(d.size / a.base).toFixed(3)})`}>
-            {a.node()}
-          </g>
+          <span key={`${d.kind}-${i}`} className={`sea-item sea-${d.kind}-wrap ${MOVES[d.kind] ?? ""}`} data-kind={d.kind} style={{ left: d.x - d.size / 2, top: d.y - d.size / 2, width: d.size, height: d.size }}>
+            <svg viewBox={box} width={d.size} height={d.size}>{a.node()}</svg>
+            {d.kind === "whale" && (
+              <span className="sea-spout">
+                <svg viewBox={box} width={d.size} height={d.size}>{SPOUT}</svg>
+              </span>
+            )}
+          </span>
         );
       })}
-    </g>
+    </div>
   );
 }

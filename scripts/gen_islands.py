@@ -91,6 +91,28 @@ def resample(pts, step=4.0, closed=True):
     return out
 
 
+def simplify(pts, tol=0.35):
+    """Douglas-Peucker on a closed ring (drawing only; the checks use the exact outline)."""
+    if len(pts) < 8:
+        return pts
+
+    def dp(a, b):
+        if b - a < 2:
+            return [pts[a]]
+        (x0, y0), (x1, y1) = pts[a], pts[b % len(pts)]
+        best, k = -1.0, a
+        for i in range(a + 1, b):
+            dd = seg_dist(pts[i][0], pts[i][1], (x0, y0), (x1, y1))
+            if dd > best:
+                best, k = dd, i
+        if best <= tol:
+            return [pts[a]]
+        return dp(a, k) + dp(k, b)
+
+    h = len(pts) // 2
+    return dp(0, h) + dp(h, len(pts))
+
+
 def smooth(pts, k=2, closed=True):
     """Chaikin corner cutting: rounds corners of a hand-drawn polygon."""
     for _ in range(k):
@@ -210,7 +232,9 @@ class Shape:
         return self.inside(x, y) and self.edge(x, y) >= INSET + pad
 
     def d(self):
-        return "".join("M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in r) + "Z" for r in self.rings)
+        # the drawn outline is simplified (0.35 units, under a pixel at any ocean zoom): an outline with thousands of
+        # points, stroked six times, made the zoomed ocean rasterise for over a second per frame on tablets
+        return "".join("M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in simplify(r)) + "Z" for r in self.rings)
 
     def bbox(self):
         xs = [p[0] for p in self.outer]
