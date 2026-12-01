@@ -734,7 +734,7 @@ def auto_trail(k, isl):
     room for the PLAY pin above a stop). Small detail props are moved instead (the checks list any under a stop)."""
     sh = isl["shape"]
     obs = [o for o in isl["obs"] if o[3] not in ("detail", "tree")] + [(x, y, r, "extra") for x, y, r in isl["extra"]]
-    below = 0  # a stop close under the landmark shows its PLAY pin below instead (the checks give every pin a clear place)
+    below = 0 if k in PIN_OVER_HERO_OK else PIN[1] + 2  # room for the PLAY pin above each stop under the landmark
     heroes = [(h[0] - R - 14, h[1] - R, h[2] + R + 14, h[3] + R + below) for h in isl["heroes"]]  # room for a pin (±25) beside the hero too
 
     def free(x, y):
