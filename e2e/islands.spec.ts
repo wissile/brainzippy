@@ -8,7 +8,7 @@ import { ONBOARDED, press, reviewDir, seed } from "./helpers";
  * reduced motion, keyboard. Production-like (no dev override). Synthetic test data only.
  * Screenshots: reviewDir("ocean-v2") — the ocean, a sail mid-way and a landed island at each viewport.
  */
-const SHOTS = reviewDir("ocean-v2");
+const SHOTS = reviewDir("islands-v4");
 const DAY = "2026-11-25";
 const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("bz.v1")!));
 const LIVE = ["english", "pilot", "math", "sci", "cs"];
@@ -70,6 +70,9 @@ test("home is the zoomed-out ocean: the app's home (/map) shows every island at 
   await expect(page).toHaveURL(/\/map$/);
   await expect(page.getByTestId("path-picker")).toBeVisible();
   await expect(caption(page)).toHaveText("Which island shall we sail to? Tap one!"); // (muted: the caption clears after a moment)
+  // D-052: a dashed route from Monster Island to every journey island; routes to fogged islands are faint
+  await expect(page.locator(".ocean-route[data-route]")).toHaveCount(11);
+  await expect(page.locator(".ocean-route.fog")).toHaveCount(6);
   await expect(page.locator("button.ocean-island")).toHaveCount(12);
   await expect(page.getByTestId("path-card-english")).toHaveAttribute("aria-label", /^Word Woods: Learn English with Sarah\. Stop \d+ of \d+\. Your journey\. Your boat is here\. Go ashore$/);
   await expect(page.getByTestId("path-card-pilot")).toHaveAttribute("aria-label", /^Sky School: Learn to fly with Ziggy\. Not started yet\. Sail there$/);
@@ -108,9 +111,28 @@ test("tap an island: the camera zooms in while the boat sails there, then the jo
   await expect(page.getByTestId("ocean-status")).toHaveText("Sailing to Number Hill");
   await expect(caption(page)).toHaveText("Off to Number Hill!"); // the caption follows the trip at once
   await expect(page.getByTestId("ocean-skip")).toBeFocused();
+  // the trip's own route is highlighted, and the boat sails along it (not a straight line)
+  await expect(page.getByTestId("ocean-trip")).toBeAttached();
   await page.waitForTimeout(1_000);
   const zoom = await page.locator(".ocean-stage").evaluate((el) => getComputedStyle(el).transform);
   expect(zoom).not.toBe("none");
+  const onRoute = await page.evaluate(() => {
+    const trip = document.querySelector<SVGPathElement>('[data-testid="ocean-trip"]')!;
+    const boat = document.querySelector<HTMLElement>('[data-testid="ocean-boat-sailing"]')!;
+    const stage = document.querySelector<HTMLElement>(".ocean-stage")!;
+    // the boat's centre in stage units (undo the camera's scale), and its distance to the nearest point of the route
+    const sr = stage.getBoundingClientRect(), br = boat.getBoundingClientRect();
+    const k = sr.width / stage.offsetWidth;
+    const bx = (br.left + br.width / 2 - sr.left) / k, by = (br.top + br.height / 2 - sr.top) / k;
+    let best = Infinity;
+    const L = trip.getTotalLength();
+    for (let i = 0; i <= 200; i++) {
+      const p = trip.getPointAtLength((L * i) / 200);
+      best = Math.min(best, Math.hypot(p.x - bx, p.y - by));
+    }
+    return { best, size: boat.offsetWidth };
+  });
+  expect(onRoute.best, JSON.stringify(onRoute)).toBeLessThan(onRoute.size * 0.3);
   await page.screenshot({ path: `${SHOTS}/sail-${info.project.name}.png` });
   const view = page.getByTestId("path-view");
   await expect(view).toBeVisible({ timeout: 6_000 }); // ≤ 2.8 s trip + landing
@@ -157,6 +179,10 @@ test("on the island: the glowing stop plays; others ask to wait; the host and a 
   await expect(page.locator(".journey-stop.done")).toHaveCount(0);
   await expect(page.locator(".journey-stop.today")).toHaveCount(4); // 5 rounds left today = this stop + 4
   await expect(page.locator(".journey-stop.later")).toHaveCount(2);
+  // D-052: the current stop carries the PLAY pin; stops still to come are empty rings
+  await expect(page.getByTestId("journey-pin")).toBeVisible();
+  await expect(page.getByTestId("path-play")).toHaveAttribute("aria-label", /^Play /);
+  await expect(page.locator(".journey-stop.today .journey-ring")).toHaveCount(4);
   await press(page, '[data-testid="path-stop-1"]');
   await expect(caption(page)).toHaveText("Play the glowing stop first!");
   await press(page, '[data-testid="path-stop-6"]');
@@ -302,3 +328,24 @@ for (const [w, h] of VIEWPORTS) {
     await page.screenshot({ path: `${SHOTS}/island-${w}x${h}.png` });
   });
 }
+
+test("a landed island with several done stops: green ticks behind, PLAY on the current stop, rings ahead", async ({ page }, info) => {
+  await start(page, {
+    progress: { v: 1, stickers: [], roundsCompleted: 6, skills: {}, levels: { "rhyme-lanterns": 3 } },
+    paths: { v: 1, cur: "english", at: "english", seen: ["english"], by: { english: { w: "rhyme-lanterns", easy: 0, hard: 0, n: 3, dn: null, warm: null } }, run: null, offered: null },
+  });
+  await page.goto("/path");
+  await expect(page.getByTestId("path-view")).toBeVisible();
+  await expect(page.locator(".journey-stop.done .journey-badge.done")).toHaveCount(2);
+  await expect(page.locator(".journey-stop.here")).toHaveCount(1);
+  await expect(page.getByTestId("journey-pin")).toBeVisible();
+  // the pin never covers the stop itself (taps on the stop always reach it)
+  const hit = await page.getByTestId("path-play").evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+  });
+  expect(hit).toBe(true);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SHOTS}/landed-${info.project.name}.png` });
+});
+

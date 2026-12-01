@@ -96,7 +96,7 @@ test("pick a path, hear it, sail there, play from it, come back to the island", 
   const view = page.getByTestId("path-view");
   await expect(page.getByTestId("path-title")).toHaveText("Count and build with Bobbo");
   await expect(page.getByTestId("path-title")).toBeFocused(); // focus moves to the new screen
-  await expect(page.getByTestId("live-caption")).toHaveText("Here is your island! Tap the glowing stop to play.", { timeout: 15_000 }); // the island speaks on arrival (title, then this; captioned)
+  await expect(page.getByTestId("live-caption")).toHaveText("Here is your island! Tap PLAY to start.", { timeout: 15_000 }); // the island speaks on arrival (title, then this; captioned)
   await expect(view).toHaveAttribute("data-world", "bubble-bath"); // age band 3–5 → age 4: inside Bubble Bath (3–4) and the 4–6 worlds; nearest range centre (A2, D-047): Gloop's Bubble Bath
   await expect(view).toHaveAttribute("data-level", "0");
   await expect(page.locator('.journey-stop[aria-current="step"]')).toHaveAttribute("data-world", "bubble-bath");
