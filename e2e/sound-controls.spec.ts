@@ -123,10 +123,10 @@ test.describe("Music and Sound controls (D-054)", () => {
     await expectState(page, { music: false, sound: true });
   });
 
-  test("narrow and short screens: the map and game top bars fit both buttons at 360×780, 390×844, 915×412 and 863×360", async ({ page }, info) => {
+  test("narrow and short screens: the map and game top bars fit both buttons from 320 px to 915×412 / 863×360, readable sizes", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "explicit viewports, run once");
     await start(page, { muted: true, progress: { v: 1, stickers: [], roundsCompleted: 3, skills: {}, levels: {}, daily: { days: {}, seen: {}, skills: {}, learned: 3 } } });
-    for (const [w, h] of [[360, 780], [390, 844], [915, 412], [863, 360]] as const) {
+    for (const [w, h] of [[320, 640], [360, 780], [390, 844], [440, 900], [500, 900], [560, 900], [915, 412], [863, 360]] as const) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto("/map");
       await expect(page.getByTestId("map")).toBeVisible();
@@ -149,8 +149,123 @@ test.describe("Music and Sound controls (D-054)", () => {
           const overlap = a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
           expect(overlap, `top bar items ${i} and ${j} overlap at ${w}x${h}`).toBe(false);
         }
+      // readable on phones: stars ≥16px, level text ≥14px (QA fix 6)
+      const sizes = await page.evaluate(() => ({ star: document.querySelector(".game-top .star-slot svg")!.getBoundingClientRect().width, font: parseFloat(getComputedStyle(document.querySelector('[data-testid="level"]')!).fontSize) }));
+      expect(sizes.star, `star size at ${w}x${h}`).toBeGreaterThanOrEqual(16);
+      expect(sizes.font, `level text at ${w}x${h}`).toBeGreaterThanOrEqual(14);
       await page.screenshot({ path: `${SHOTS}/play-top-${w}x${h}.png`, clip: { x: 0, y: 0, width: w, height: Math.min(h, 180) } });
     }
+  });
+
+  test("map top bar width sweep 320–1400 px: nothing clipped, buttons 64px, the monster pill full size or hidden (QA fix 1)", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "explicit viewports, run once");
+    test.setTimeout(300_000);
+    const bad: string[] = [];
+    // typical data, then long values everywhere: age 12–14, 9 of 10 today, 365 days, a long name
+    for (const data of [
+      { ageBand: "ages-3-5", dailyLimit: 5, done: 0, learned: 3, kid: "Testkid" },
+      { ageBand: "ages-12-14", dailyLimit: 10, done: 9, learned: 365, kid: "Maximiliana" },
+    ]) {
+      const ctx = await page.context().browser()!.newContext({ viewport: { width: 320, height: 800 } });
+      const p = await ctx.newPage();
+      await p.clock.install({ time: new Date(`${DAY}T10:00:00`) });
+      await p.addInitScript((s) => localStorage.setItem("bz.v1", JSON.stringify(s)), {
+        muted: true, profile: { ...ONBOARDED, kidName: data.kid }, ageBand: data.ageBand, dailyLimit: data.dailyLimit,
+        progress: { v: 1, stickers: [], roundsCompleted: 30, skills: {}, levels: {}, daily: { days: { [DAY]: Array.from({ length: data.done }, (_, i) => round(i)) }, seen: {}, skills: {}, learned: data.learned } },
+      });
+      for (const route of ["/today", "/map"]) {
+        await p.goto(route);
+        await expect(p.getByTestId("map")).toBeVisible();
+        await p.waitForTimeout(1000);
+        const widths = [...Array.from({ length: 39 }, (_, i) => 320 + i * 10), 481, ...Array.from({ length: 14 }, (_, i) => 750 + i * 50)];
+        for (const w of widths) {
+          await p.setViewportSize({ width: w, height: 800 });
+          await p.waitForTimeout(40);
+          const r = await p.evaluate(() => {
+            const W = innerWidth;
+            const out: string[] = [];
+            const q = (sel: string) => document.querySelector(sel);
+            for (const id of ["map-grown-ups", "age-badge", "today-progress", "days-learning", "music-toggle", "sound-toggle"]) {
+              const b = q(`[data-testid="${id}"]`)?.getBoundingClientRect();
+              if (b && b.width && (b.right > W + 0.5 || b.left < -0.5)) out.push(`${id} clipped (${b.left.toFixed(0)}–${b.right.toFixed(0)})`);
+            }
+            for (const id of ["music-toggle", "sound-toggle"]) {
+              const b = q(`[data-testid="${id}"]`)!.getBoundingClientRect();
+              if (Math.min(b.width, b.height) < 63.5) out.push(`${id} ${b.width.toFixed(0)}px`);
+            }
+            const pill = q(".map-hello")!;
+            if (getComputedStyle(pill).display !== "none") {
+              const pb = pill.getBoundingClientRect();
+              const mon = q(".map-hello .mini-monster")!.getBoundingClientRect();
+              if (mon.left < pb.left - 0.5 || mon.right > pb.right + 0.5 || pb.width < 70) out.push(`monster pill crushed to ${pb.width.toFixed(0)}px`);
+            }
+            const items = Array.from(document.querySelectorAll(".map-top > *")).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 0);
+            for (let i = 1; i < items.length; i++) if (items[i]!.left < items[i - 1]!.right - 0.5) out.push(`top bar items ${i - 1}/${i} overlap`);
+            if (document.documentElement.scrollWidth > W) out.push("sideways scroll");
+            return out;
+          });
+          for (const x of r) bad.push(`${data.ageBand} ${route} ${w}px: ${x}`);
+          if (route === "/today" && [481, 520, 560].includes(w)) await p.screenshot({ path: `${SHOTS}/map-top-${data.ageBand}-${w}.png`, clip: { x: 0, y: 0, width: w, height: 90 } });
+        }
+      }
+      await ctx.close();
+    }
+    expect(bad).toEqual([]);
+  });
+
+  test("muting mid-line keeps the caption on screen (QA fix 3)", async ({ page }) => {
+    await start(page, { muted: false, music: false });
+    await page.goto("/play/counting-adventure");
+    await enterGame(page);
+    await expect(screen(page)).toBeVisible();
+    const cap = page.getByTestId("live-caption");
+    await expect(cap).not.toHaveText("", { timeout: 15_000 });
+    const line = await cap.textContent();
+    await press(page, '[data-testid="sound-toggle"]');
+    await expectState(page, { music: false, sound: false });
+    expect(await cap.textContent(), "caption right after muting").toBe(line);
+    await page.waitForTimeout(600);
+    expect(await cap.textContent(), "caption still there 0.6 s later").toBe(line);
+  });
+
+  test("first-run Start screen (sound not yet allowed): both buttons; pressing them doesn't start the story", async ({ page }) => {
+    await page.addInitScript(() => {
+      (navigator as unknown as { getAutoplayPolicy: () => string }).getAutoplayPolicy = () => "disallowed";
+    });
+    await start(page, { fresh: true });
+    await page.goto("/hello");
+    await expect(page.getByTestId("onb-begin")).toBeVisible({ timeout: 15_000 });
+    await bothVisible(page, "Start screen");
+    await press(page, '[data-testid="sound-toggle"]');
+    await expectState(page, { music: false, sound: false });
+    await expect(page.getByTestId("onb-begin"), "a family can choose silence and stay on the Start screen").toBeVisible();
+    await page.screenshot({ path: `${SHOTS}/${test.info().project.name}-start-screen.png` });
+    await press(page, '[data-testid="onb-begin"]');
+    await expect(page.getByTestId("opening")).toBeVisible();
+    await expectState(page, { music: false, sound: false });
+  });
+
+  test("friend challenge screen shows both", async ({ page }) => {
+    await start(page, {});
+    await page.goto("/challenge/0123456789abcdef0123456789abcdef");
+    await expect(page.getByTestId("challenge")).toBeVisible({ timeout: 15_000 });
+    await bothVisible(page, "challenge");
+    await page.screenshot({ path: `${SHOTS}/${test.info().project.name}-challenge.png` });
+  });
+
+  test("story: a tap in the gap between Music and Sound does not advance the story (QA fix 2)", async ({ page }) => {
+    await start(page, { muted: true });
+    await page.goto("/play/counting-adventure");
+    const story = page.getByTestId("story");
+    await expect(story).toBeVisible({ timeout: 20_000 });
+    if (await page.getByTestId("story-begin").isVisible().catch(() => false)) await page.getByTestId("story-begin").click({ force: true });
+    await expect(page.getByTestId("story-skip")).toBeVisible({ timeout: 10_000 });
+    const m = (await music(page).boundingBox())!;
+    const s = (await sound(page).boundingBox())!;
+    const before = await story.getAttribute("data-beat");
+    await page.mouse.click((m.x + m.width + s.x) / 2, m.y + m.height / 2);
+    expect(await story.getAttribute("data-beat")).toBe(before);
+    await expectState(page, { music: false, sound: false });
   });
 
   test("onboarding: the opening story has both buttons (taps don't advance the story), and so do the later steps", async ({ page }, info) => {
