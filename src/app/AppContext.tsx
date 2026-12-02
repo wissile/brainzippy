@@ -95,12 +95,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
   }, [unlockAudio]);
 
-  // Any first tap anywhere unlocks audio (browsers require a user gesture).
+  // Any first tap anywhere unlocks audio (browsers require a user gesture), except on the Music/Sound buttons: a family
+  // can choose silence (or music only) on a Start screen before the first sound, and stay there (D-054).
   useEffect(() => {
     if (audioReady) return;
-    const once = () => unlockAudio();
-    window.addEventListener("pointerdown", once, { once: true });
-    window.addEventListener("keydown", once, { once: true });
+    const once = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.(".audio-btns")) return;
+      unlockAudio();
+    };
+    window.addEventListener("pointerdown", once);
+    window.addEventListener("keydown", once);
     return () => {
       window.removeEventListener("pointerdown", once);
       window.removeEventListener("keydown", once);

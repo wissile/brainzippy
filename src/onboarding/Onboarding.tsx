@@ -69,6 +69,8 @@ export function Onboarding() {
     return (
       <main className="onb onb-tap">
         <MeadowBackground />
+        {/* D-054: Music + Sound before the first sound, so a family can choose silence (these taps don't start sound) */}
+        <div className="onb-tap-top"><AudioButtons /></div>
         {/* The Start tap appears only when the browser really needs one, so it never flashes before auto-start. */}
         {audioChecked && (
           <button type="button" className="big-play" data-testid="onb-begin" aria-label="Start the story" onClick={() => { unlockAudio(); audio.play("tap"); }}>

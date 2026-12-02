@@ -2,6 +2,7 @@
 .onb { position: relative; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; padding: max(10px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom)); }
 .onb > :where(:not(.scene-bg)) { position: relative; z-index: 1; }
 .onb-tap { align-items: center; justify-content: center; }
+.onb-tap-top { position: absolute; z-index: 2; top: max(10px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); }
 .onb-top { display: flex; justify-content: space-between; align-items: center; }
 .onb-dots { display: flex; gap: 8px; background: rgba(43, 33, 64, 0.75); padding: 10px 14px; border-radius: var(--r-pill); }
 .onb-dots i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); transition: background var(--t-med); }
