@@ -181,14 +181,21 @@ function SoundSettings() {
   return (
     <section className="sound-settings" aria-labelledby="sound-settings-title" data-testid="sound-settings">
       <h2 id="sound-settings-title">Sound on this device</h2>
-      <label className="sound-switch">
-        <input type="checkbox" role="switch" data-testid="sound-setting-music" checked={musicAudible({ muted, musicOn })} onChange={toggleMusic} />
-        <span>Music<small>The background tune only. Voices, captions and sound effects keep playing.</small></span>
-      </label>
-      <label className="sound-switch">
-        <input type="checkbox" role="switch" data-testid="sound-setting-all" checked={!muted} onChange={toggleMute} />
-        <span>All sound<small>Off: no voices, sound effects or music. Captions still show every spoken line.</small></span>
-      </label>
+      {/* each switch is named by its short label only; the longer explanation is its description (QA fix 8) */}
+      <div className="sound-switch">
+        <input id="sound-setting-music" type="checkbox" role="switch" data-testid="sound-setting-music" aria-describedby="sound-setting-music-desc" checked={musicAudible({ muted, musicOn })} onChange={toggleMusic} />
+        <div>
+          <label htmlFor="sound-setting-music">Music</label>
+          <small id="sound-setting-music-desc">The background tune only. Voices, captions and sound effects keep playing.</small>
+        </div>
+      </div>
+      <div className="sound-switch">
+        <input id="sound-setting-all" type="checkbox" role="switch" data-testid="sound-setting-all" aria-describedby="sound-setting-all-desc" checked={!muted} onChange={toggleMute} />
+        <div>
+          <label htmlFor="sound-setting-all">All sound</label>
+          <small id="sound-setting-all-desc">Off: no voices, sound effects or music. Captions still show every spoken line.</small>
+        </div>
+      </div>
       <p className="sound-settings-note">Children can change both with the music and speaker buttons at the top of every screen. Saved on this device only; nothing is sent.</p>
     </section>
   );

@@ -536,8 +536,10 @@ button.snack:active { transform: rotate(var(--r, 0deg)) scale(0.9); }
 }
 
 /* grown-ups: "Sound on this device" (D-054) */
-.sound-settings .sound-switch { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; margin: 6px 0 10px; font-weight: 700; cursor: pointer; }
+.sound-settings .sound-switch { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; margin: 6px 0 10px; font-weight: 700; }
 .sound-settings .sound-switch input { flex: none; width: 28px; height: 28px; margin: 2px 0 0; accent-color: var(--pill-shadow); cursor: pointer; }
+/* the label is the switch's tap target too: padded to 44px tall */
+.sound-settings .sound-switch label { display: inline-flex; align-items: center; min-height: 32px; padding-right: 16px; cursor: pointer; }
 .sound-settings .sound-switch small { display: block; font-weight: 600; font-size: 0.9rem; color: var(--ink-soft); }
 .sound-settings-note { font-size: 0.95rem; color: var(--ink-soft); }
 

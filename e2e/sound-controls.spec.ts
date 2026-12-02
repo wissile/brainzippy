@@ -290,6 +290,10 @@ test.describe("Music and Sound controls (D-054)", () => {
     await expect(m).toBeChecked();
     await expect(a).toBeChecked();
     await expect(m).toHaveAttribute("role", "switch");
+    await expect(m).toHaveAccessibleName("Music");
+    await expect(m).toHaveAccessibleDescription(/background tune only/);
+    await expect(a).toHaveAccessibleName("All sound");
+    await expect(a).toHaveAccessibleDescription(/Captions still show/);
     await m.click();
     await expect(m).not.toBeChecked();
     await expect(a).toBeChecked();

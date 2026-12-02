@@ -623,8 +623,11 @@ test.describe("QA D-054 probe: edges", () => {
     }
     await expect(page.getByRole("switch", { name: /^Music/ })).toHaveCount(1);
     await expect(page.getByRole("switch", { name: /^All sound/ })).toHaveCount(1);
-    // label click toggles
-    await page.getByText("The background tune only.").click();
+    // QA fix 8: the switch's name is just its label; the explanation is its description. A label click toggles.
+    await expect(page.getByTestId("sound-setting-music")).toHaveAccessibleName("Music");
+    await expect(page.getByTestId("sound-setting-music")).toHaveAccessibleDescription(/background tune only/);
+    await expect(page.getByTestId("sound-setting-all")).toHaveAccessibleName("All sound");
+    await page.locator('label[for="sound-setting-music"]').click();
     await expect(page.getByTestId("sound-setting-music")).toBeChecked(); // muted -> Music on turns sound on
     await expect(page.getByTestId("sound-setting-all")).toBeChecked();
     await sec.screenshot({ path: `${SHOTS}/grownups-sound-360.png` });
