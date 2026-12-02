@@ -16,12 +16,12 @@ jobs:
   test:
     name: test (${{ matrix.project }} ${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         # desktop carries the five-viewport layout sweeps of every world, so it is split across seven runners
-        # (three, then five, outgrew the 75-minute job as journeys and island checks were added)
+        # (three, then five, outgrew the 75-minute job as journeys and island checks were added; the slowest of seven took 72 min, so the limit is 90)
         include:
           - { project: desktop, shard: 1/7, slug: desktop-1 }
           - { project: desktop, shard: 2/7, slug: desktop-2 }
