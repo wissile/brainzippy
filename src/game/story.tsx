@@ -69,8 +69,10 @@ export function StoryPlayer({ beats, onDone, label = "Story", testId = "story" }
       aria-label={label}
       data-testid={testId}
       data-beat={i}
-      onClick={() => {
+      onClick={(e) => {
         if (!audioReady) return;
+        // the Music + Sound corner (buttons and the gap between them) is never a "next" tap (QA fix 2)
+        if ((e.target as Element).closest?.(".audio-btns")) return;
         audio.play("tap", { gain: 0.3 });
         setI((x) => x + 1);
       }}
