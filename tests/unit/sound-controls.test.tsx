@@ -162,6 +162,42 @@ describe("AudioEngine: music switch vs all sound", () => {
     expect(heard.at(-1)).toEqual([false, renderLine(LINE)]); // caption kept (AppContext lingers it), not cleared
   });
 
+  it("muting mid-line stops the voice but keeps the caption for the line's normal reading time (QA fix 3)", async () => {
+    const e = await engine();
+    vi.useFakeTimers();
+    const heard: [boolean, string][] = [];
+    e.onSpeech((s, c) => heard.push([s, c]));
+    let resolved = false;
+    const done = e.speak(LINE).then(() => (resolved = true));
+    await vi.advanceTimersByTimeAsync(0);
+    const voice = started("/audio/voice/story1.mp3");
+    expect(voice).toHaveLength(1);
+    heard.length = 0;
+
+    e.setMuted(true);
+    expect(voice[0]!.stop).toHaveBeenCalled(); // silent at once
+    expect(heard).toEqual([]); // no "stopped" event: the caption stays
+    const readMs = Math.min(9000, 900 + renderLine(LINE).length * 70);
+    await vi.advanceTimersByTimeAsync(readMs - 100);
+    expect(resolved).toBe(false);
+    expect(heard).toEqual([]);
+    await vi.advanceTimersByTimeAsync(200);
+    await done;
+    expect(heard).toEqual([[false, renderLine(LINE)]]); // the line ends normally (AppContext lingers the caption)
+  });
+
+  it("muting while a clip is still loading keeps it silent", async () => {
+    const e = await engine();
+    let release: (r: Response) => void = () => undefined;
+    (globalThis.fetch as ReturnType<typeof vi.fn>).mockImplementationOnce(() => new Promise<Response>((r) => (release = r)));
+    const before = sources.length;
+    void e.speak(LINE);
+    e.setMuted(true);
+    release(audioRes("/audio/voice/story1.mp3"));
+    await flush();
+    expect(sources.length).toBe(before);
+  });
+
   it("unmuting restores the saved music preference", async () => {
     const e = await engine();
     e.setMusicOn(false);
@@ -284,6 +320,21 @@ describe("Music and Sound buttons (AppContext)", () => {
     expect(sound().getAttribute("aria-pressed")).toBe("true");
     expect(music().getAttribute("aria-pressed")).toBe("false");
     expect(loadState()).toMatchObject({ muted: false, music: false });
+  });
+
+  it("pressing Sound mid-line keeps the caption on screen", async () => {
+    vi.useFakeTimers();
+    ui();
+    act(() => void audio.speak(LINE));
+    expect(screen.getByTestId("live-caption").textContent).toBe(renderLine(LINE));
+    fireEvent.click(sound());
+    expect(sound().getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByTestId("live-caption").textContent).toBe(renderLine(LINE));
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(screen.getByTestId("live-caption").textContent).toBe(renderLine(LINE));
+    await act(() => vi.advanceTimersByTimeAsync(15_000));
+    expect(screen.getByTestId("live-caption").textContent).toBe(""); // cleared only after the line + linger
+    vi.useRealTimers();
   });
 
   it("captions still show while everything is muted", async () => {

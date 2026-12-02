@@ -25,6 +25,7 @@ export class AudioEngine {
   private voice: SpeechSynthesisVoice | null = null;
   private listeners = new Set<Listener>();
   private currentClip: AudioBufferSourceNode | null = null;
+  private currentUtterance: SpeechSynthesisUtterance | null = null;
   private manifest: Record<string, string> | null = null;
   private manifestLoading: Promise<void> | null = null;
   private clips = new Map<string, Promise<AudioBuffer | null>>();
@@ -41,9 +42,31 @@ export class AudioEngine {
   setMuted(m: boolean) {
     this.muted = m;
     if (m) {
-      this.stopVoice();
+      // Muting mid-line stops the sound but not the line: its caption stays for the line's normal reading time and
+      // the line ends on its own timer, so captions always show (D-054). stopVoice() would clear the caption.
+      this.silenceVoice();
       this.fadeOutMusic();
     } else if (this.wantedTrack) void this.playMusic(this.wantedTrack);
+  }
+
+  /** Stop whatever voice is audible without ending the line (no caption change; the line's cap timer finishes it). */
+  private silenceVoice() {
+    if (this.currentUtterance) this.currentUtterance.onend = null; // cancel() fires onend: don't end the line early
+    this.currentUtterance = null;
+    try {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    } catch {
+      /* ignore */
+    }
+    if (this.currentClip) {
+      try {
+        this.currentClip.onended = null;
+        this.currentClip.stop();
+      } catch {
+        /* already stopped */
+      }
+      this.currentClip = null;
+    }
   }
 
   setMusicOn(on: boolean) {
@@ -282,6 +305,7 @@ export class AudioEngine {
 
   stopVoice() {
     this.speakToken++;
+    this.currentUtterance = null;
     // clear the interrupted line's caption (e.g. a skipped story line must not linger over the game)
     this.emit(false, "");
     try {
@@ -329,7 +353,7 @@ export class AudioEngine {
       void (async () => {
         if (this.ctx && !this.manifest) await Promise.race([this.loadManifest(), new Promise((r) => window.setTimeout(r, 800))]);
         const buf = await this.clip(voiceKey(id, vars));
-        if (token !== this.speakToken || settled) return;
+        if (token !== this.speakToken || settled || this.muted) return; // muted while the clip loaded: stay silent
         if (buf) {
           const src = this.playBuffer(buf, done);
           if (src) {
@@ -344,7 +368,7 @@ export class AudioEngine {
   }
 
   private synth(text: string, token: number, done: () => void, speaker?: string) {
-    if (!("speechSynthesis" in window) || token !== this.speakToken) return;
+    if (!("speechSynthesis" in window) || token !== this.speakToken || this.muted) return;
     try {
       const u = new SpeechSynthesisUtterance(text);
       if (this.voice) u.voice = this.voice;
@@ -355,6 +379,7 @@ export class AudioEngine {
       u.pitch = pitch;
       u.onend = done;
       // onerror: leave resolution to the cap timer so the caption stays readable when no voice is available
+      this.currentUtterance = u;
       window.speechSynthesis.speak(u);
     } catch {
       /* captions still shown; cap timer resolves */
