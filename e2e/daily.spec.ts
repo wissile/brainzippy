@@ -77,7 +77,7 @@ test("play up to the daily limit → end-of-day scene; Again is gone", async ({ 
   await expect(page.getByTestId("eod-monster")).toHaveAttribute("data-state", "sleeping", { timeout: 10_000 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${SHOTS}/${info.project.name}-02-end-of-day.png` });
-  await noOverflow(page, '[data-testid="nav-back"], [data-testid="sound-toggle"]');
+  await noOverflow(page, '[data-testid="nav-back"], [data-testid="music-toggle"], [data-testid="sound-toggle"]');
 });
 
 test("after the limit, /play URLs show the end-of-day scene; the next local day unlocks a new plan", async ({ page }, info) => {
@@ -165,7 +165,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 915, height: 412 }, { wi
     await page.goto("/today") /* Monster Island's trail (D-049: /map is the ocean) */;
     await expect(page.getByTestId("trail")).toHaveAttribute("data-stops", "10");
     await page.waitForTimeout(1500);
-    await noOverflow(page, '[data-testid^="stop-"], [data-testid="today-progress"], [data-testid="view-islands"], [data-testid="view-explore"], [data-testid="map-grown-ups"], [data-testid="sound-toggle"]');
+    await noOverflow(page, '[data-testid^="stop-"], [data-testid="today-progress"], [data-testid="view-islands"], [data-testid="view-explore"], [data-testid="map-grown-ups"], [data-testid="music-toggle"], [data-testid="sound-toggle"]');
     for (const b of await page.locator('[data-testid^="stop-"]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
     await page.screenshot({ path: `${SHOTS}/${vp.width}x${vp.height}-trail10.png` });
     await press(page, '[data-testid="view-explore"]');
@@ -189,7 +189,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 915, height: 412 }, { wi
     await expect(page.getByTestId("eod-monster")).toHaveAttribute("data-state", "sleeping", { timeout: 10_000 });
     await page.waitForTimeout(600);
     // fits without scrolling, and the caption (own band) never covers a card or "Come back tomorrow!"
-    await noOverflow(page, '[data-testid="nav-back"], [data-testid="sound-toggle"], .eod-title, [data-testid="recap"], [data-testid="teaser"], [data-testid="come-back"]');
+    await noOverflow(page, '[data-testid="nav-back"], [data-testid="music-toggle"], [data-testid="sound-toggle"], .eod-title, [data-testid="recap"], [data-testid="teaser"], [data-testid="come-back"]');
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(vp.height + 1);
     const cards = await page.locator('.eod-recap-item, [data-testid="teaser"], [data-testid="come-back"]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
     for (let t = 0; t < 6; t++) {
@@ -444,7 +444,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 915, height: 412 }, { wi
     await expect(page.getByTestId("eod-monster")).toHaveAttribute("data-state", "sleeping", { timeout: 10_000 });
     await expect(page.getByTestId("keep-playing")).toBeVisible(); // offered after the celebration
     await page.waitForTimeout(600);
-    const sel = '[data-testid="nav-back"], [data-testid="sound-toggle"], .eod-title, [data-testid="teaser"], [data-testid="come-back"], [data-testid="keep-playing"]';
+    const sel = '[data-testid="nav-back"], [data-testid="music-toggle"], [data-testid="sound-toggle"], .eod-title, [data-testid="teaser"], [data-testid="come-back"], [data-testid="keep-playing"]';
     await noOverflow(page, sel);
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(vp.height + 1);
     const keep = (await page.getByTestId("keep-playing").boundingBox())!;
@@ -467,7 +467,7 @@ for (const vp of [{ width: 390, height: 844 }, { width: 915, height: 412 }, { wi
     await expect(page).toHaveURL(/\/today$/, { timeout: 10_000 });
     await expect(page.getByTestId("today-progress")).toHaveAttribute("data-extra", "true");
     await page.waitForTimeout(1200);
-    await noOverflow(page, '[data-testid^="stop-"], [data-testid="today-progress"], [data-testid="map-grown-ups"], [data-testid="sound-toggle"]');
+    await noOverflow(page, '[data-testid^="stop-"], [data-testid="today-progress"], [data-testid="map-grown-ups"], [data-testid="music-toggle"], [data-testid="sound-toggle"]');
     await page.screenshot({ path: `${SHOTS}/${vp.width}x${vp.height}-bonus-trail.png` });
   });
 }

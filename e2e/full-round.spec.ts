@@ -71,7 +71,7 @@ test("tap targets are at least 44px and nothing overflows during play", async ({
   await expect(screen(page)).toHaveAttribute("data-phase", "counting");
   await page.waitForTimeout(1500); // let drop-in animations finish before measuring
   const vp = page.viewportSize()!;
-  const targets = page.locator('[data-testid="count-object"], [data-testid="nav-back"], [data-testid="sound-toggle"], [data-testid="replay"]');
+  const targets = page.locator('[data-testid="count-object"], [data-testid="nav-back"], [data-testid="music-toggle"], [data-testid="sound-toggle"], [data-testid="replay"]');
   for (const box of await targets.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);

@@ -68,6 +68,15 @@ test("QA-6: at 390×844 the top bar's monster pill is not squeezed narrower than
   await start(page, { dailyLimit: 10 });
   await page.goto("/map");
   await expect(page.getByTestId("path-picker")).toBeVisible();
+  // D-054: on phones up to 480 px the decorative monster pill steps aside so Music + Sound fit; when shown it is never squeezed
+  if (!(await page.locator(".map-hello").isVisible())) {
+    for (const id of ["age-badge", "map-grown-ups", "music-toggle", "sound-toggle"]) {
+      const b = (await page.getByTestId(id).boundingBox())!;
+      expect(Math.min(b.width, b.height), `${id} ${b.width}x${b.height}`).toBeGreaterThanOrEqual(44);
+      expect(b.x + b.width, `${id} inside 390`).toBeLessThanOrEqual(391);
+    }
+    return;
+  }
   const r = await page.locator(".map-hello").evaluate((el) => {
     const pill = el.getBoundingClientRect();
     const mon = (el.querySelector(".mini-monster svg") ?? el.querySelector(".mini-monster"))!.getBoundingClientRect();
@@ -78,7 +87,7 @@ test("QA-6: at 390×844 the top bar's monster pill is not squeezed narrower than
   await page.screenshot({ path: "test-results/qa-390-topbar.png", clip: { x: 0, y: 0, width: 390, height: 90 } });
   expect(r.monR, JSON.stringify(r)).toBeLessThanOrEqual(r.chipL); // and does not overlap "0 of 10"
   // every top-bar control stays a real target on the narrowest phone
-  for (const id of ["age-badge", "map-grown-ups", "sound-toggle"]) {
+  for (const id of ["age-badge", "map-grown-ups", "music-toggle", "sound-toggle"]) {
     const b = (await page.getByTestId(id).boundingBox())!;
     expect(Math.min(b.width, b.height), `${id} ${b.width}x${b.height}`).toBeGreaterThanOrEqual(44);
   }

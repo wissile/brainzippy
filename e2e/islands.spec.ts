@@ -308,7 +308,7 @@ for (const [w, h] of VIEWPORTS) {
     const islands = await fitsScreen(page, "button.ocean-island");
     expect(islands).toHaveLength(12);
     for (const b of islands) expect(Math.min(b.w, b.h), `${b.id} ${b.w}x${b.h}`).toBeGreaterThanOrEqual(64);
-    await fitsScreen(page, '[data-testid="age-badge"], [data-testid="view-islands"], [data-testid="map-grown-ups"], [data-testid="sound-toggle"]');
+    await fitsScreen(page, '[data-testid="age-badge"], [data-testid="view-islands"], [data-testid="map-grown-ups"], [data-testid="music-toggle"], [data-testid="sound-toggle"]');
     // plaques: on screen, the name is never cut off, and no two plaques or islands overlap
     const plaques = await page.locator(".ocean-plaque").evaluateAll((els) => els.map((e) => {
       const r = e.getBoundingClientRect(), b = e.querySelector("b")!;
