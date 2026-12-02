@@ -447,7 +447,7 @@ button.snack:active { transform: rotate(var(--r, 0deg)) scale(0.9); }
   .game.play-screen .prompt-row { grid-area: prompt; padding: 0; align-self: center; min-width: 0; }
   .game.play-screen .stars { padding: 4px 8px; gap: 1px; }
   .game.play-screen .star-slot svg { width: 18px; }
-  .game.play-screen .top-mid .level-chip { padding: 3px 8px; font-size: 0.85rem; }
+  .game.play-screen .top-mid .level-chip { padding: 3px 8px; font-size: 0.875rem; } /* 14px: readable (D-054) */
   .prompt-text { font-size: 1.25rem; }
   .prompt-icon { width: 30px; height: 30px; }
   .replay-btn svg { width: 30px; }
