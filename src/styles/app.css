@@ -515,14 +515,24 @@ button.snack:active { transform: rotate(var(--r, 0deg)) scale(0.9); }
 @media (max-width: 440px) {
   .stars { gap: 1px; padding: 6px 8px; }
   .star-slot svg { width: 17px; }
-  .level-chip { padding: 4px 8px; font-size: 0.85rem; }
-  /* D-054: back · level+stars · Music · Sound all fit from 360 px. The level chip stacks above the stars and the stars
-     shrink with the width (8 stars + 1px gaps + padding = what is left after 3 × 64px buttons, gaps and padding). */
+  .level-chip { padding: 4px 8px; font-size: 0.875rem; }
+}
+@media (max-width: 560px) and (orientation: portrait) {
+  /* D-054: back · level · stars · Music · Sound all fit on portrait phones up to 560 px with readable sizes: the level chip becomes a
+     number badge (the word "Lv" stays for screen readers, 14px+ text) and the 8 stars sit in two rows of four
+     (16px stars at 360, 18px from 380), so nothing shrinks below legible and no button drops under 64px. */
   .game-top { gap: 6px; }
+  .game-top .top-mid { flex-direction: row; gap: 4px; }
+  .game-top .top-mid .level-chip { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; font-size: 0.9rem; border-width: 2px; line-height: 1; }
+  .game-top .top-mid .level-word { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .game .game-top .stars { display: grid; grid-template-columns: repeat(4, auto); gap: 1px 2px; padding: 3px 6px; border-radius: 14px; }
+  .game .game-top .star-slot svg { width: 16px; }
+}
+@media (min-width: 380px) and (max-width: 560px) and (orientation: portrait) { .game .game-top .star-slot svg { width: 18px; } }
+/* 320–350 px: the level badge sits above the stars (one row would not fit next to 3 × 64px buttons) */
+@media (max-width: 350px) and (orientation: portrait) {
   .game-top .top-mid { flex-direction: column; gap: 2px; }
-  .game-top .top-mid .level-chip { padding: 0 8px; font-size: 0.75rem; border-width: 2px; line-height: 1.35; }
-  .game .game-top .stars { padding: 3px 6px; gap: 1px; }
-  .game .game-top .star-slot svg { width: clamp(10px, calc((100vw - 262px) / 8), 17px); }
+  .game-top .top-mid .level-chip { height: 22px; min-width: 28px; font-size: 0.875rem; }
 }
 /* reward screen fits 800px-tall laptops */
 .reward-wrap .sticker { width: clamp(150px, 26vh, 300px); }

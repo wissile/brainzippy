@@ -666,7 +666,7 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
       <Background />
       <div className="game-top">
         <NavButton to={backTo} kind="back" label={backLabel} />
-        <span className="top-mid"><span className="level-chip" data-testid="level">Lv {level + 1}</span><Stars total={game.progression.roundLength} done={doneCount} /></span>
+        <span className="top-mid"><span className="level-chip" data-testid="level"><span className="level-word">Lv </span>{level + 1}</span><Stars total={game.progression.roundLength} done={doneCount} /></span>
         <AudioButtons />
       </div>
       <div className="prompt-row">
