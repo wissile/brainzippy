@@ -48,12 +48,13 @@
    wrap onto two lines on narrow phones (oceanLayout reserves the room) */
 .ocean-plaque {
   position: absolute; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center;
-  column-gap: 4px; padding: 3px 7px 7px; background: #fff; border: 3px solid var(--ink); border-radius: 14px;
+  column-gap: 0; padding: 3px 7px 7px; background: #fff; border: 3px solid var(--ink); border-radius: 14px;
   box-shadow: 0 3px 0 rgba(43, 33, 64, 0.25); text-align: center; line-height: 1.12; pointer-events: none;
 }
 .ocean-plaque b { grid-column: 2; grid-row: 1; font-family: var(--font-display); font-weight: 800; font-size: var(--fs, 15px); color: var(--ink); white-space: nowrap; word-break: keep-all; overflow-wrap: normal; }
 .ocean-plaque.lines-2 b { white-space: normal; }
-.ocean-flag { grid-column: 1; grid-row: 1; width: max(13px, calc(var(--fs, 15px) * 1.05)); color: var(--ink); }
+/* the 4 px gap sits on the flag, not the grid: an empty flag column must not steal width from the name (nameWidth) */
+.ocean-flag { grid-column: 1; grid-row: 1; width: max(13px, calc(var(--fs, 15px) * 1.05)); margin-right: 4px; color: var(--ink); }
 .ocean-flag svg { display: block; width: 100%; height: auto; }
 /* progress lives inside the pill: a thin bar (journeys) or five small segments (today's games) in the bottom padding */
 .ocean-bar, .ocean-dots { position: absolute; left: 14%; right: 14%; bottom: 2px; height: 4px; }

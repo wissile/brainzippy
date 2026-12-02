@@ -1,5 +1,5 @@
 import { type Page, expect, test } from "@playwright/test";
-import { ONBOARDED } from "./helpers";
+import { ONBOARDED, reviewDir } from "./helpers";
 
 /**
  * Independent QA probe for Islands v4 (D-053). Synthetic test data only (helpers.ONBOARDED). Covers: ocean fit at the
@@ -7,9 +7,9 @@ import { ONBOARDED } from "./helpers";
  * on Fizz Lab / Postcard Port / Calm Cove / Safety Lookout (PLAY in view on arrival, touch scroll, keyboard), the tall
  * portrait trail (every stop in view), tap targets, ocean keyboard order + arrow reachability, contrast of pills and
  * labels, reduced motion, the keep-playing bonus dots on Monster Island's pill, captions.
- * Screenshots: /home/claude/review/islands-v4-qa (override with BZ_QA_DIR).
+ * Screenshots: reviewDir("islands-v4-qa") (override with BZ_QA_DIR).
  */
-const SHOTS = process.env.BZ_QA_DIR ?? "/home/claude/review/islands-v4-qa";
+const SHOTS = process.env.BZ_QA_DIR ?? reviewDir("islands-v4-qa");
 const DAY = "2026-11-25";
 const SIDEWAYS = ["sci", "geo", "sel", "cyber"]; // Fizz Lab, Postcard Port, Calm Cove, Safety Lookout: no tall trail in v4
 // islands v5 (art review): every journey island but Calm Cove has a portrait (tall) trail; all have a short-landscape one
