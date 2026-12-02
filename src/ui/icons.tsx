@@ -55,6 +55,7 @@ export const IconMusic = ({ on }: { on: boolean }) => (
     <path d="M12 23 V8 L25 5 V20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
     <ellipse cx="9" cy="23.5" rx="4" ry="3.2" fill="currentColor" />
     <ellipse cx="22" cy="20.5" rx="4" ry="3.2" fill="currentColor" />
-    {!on && <path d="M5 5 L27 27" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />}
+    {/* off: a slash with a dark cut either side, so it reads against the white notes (not colour alone, D-054) */}
+    {!on && <><path d="M5 5 L27 27" stroke="#2B2140" strokeWidth="7.5" strokeLinecap="round" /><path d="M5 5 L27 27" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" /></>}
   </svg>
 );

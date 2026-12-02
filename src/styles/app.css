@@ -33,9 +33,12 @@ svg { display: block; }
   flex: none;
 }
 .icon-btn svg { width: 32px; height: 32px; }
-.audio-btns { display: inline-flex; gap: 8px; }
-.audio-btns .music-btn { width: 52px; height: 52px; align-self: center; }
-.game .audio-btns .music-btn { width: var(--tap-min); height: var(--tap-min); } /* game screens: 64px for under-7s */
+/* D-054: Music (music only) + Sound (everything) sit together in the top-right corner of every child screen, both
+   64px and never hidden. Off = a slash/cross in the icon plus a paler, dashed-ring button (never colour alone). */
+.audio-btns { display: inline-flex; gap: 8px; flex: none; align-items: center; }
+.audio-btns .icon-btn { width: var(--tap-min); height: var(--tap-min); }
+.audio-btns .icon-btn.audio-off { background: rgba(43, 33, 64, 0.62); outline: 3px dashed rgba(255, 255, 255, 0.85); outline-offset: -7px; }
+.audio-btns .icon-btn.audio-off:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
 .icon-btn:active { transform: translateY(3px) scale(0.96); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); }
 
 .pill-btn {
@@ -98,7 +101,9 @@ svg { display: block; }
   position: relative;
 }
 .screen-top { width: 100%; max-width: 1100px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.screen-top > span { width: var(--tap-min); }
+.screen-top > span:not(.audio-btns) { width: var(--tap-min); }
+.screen-top > .screen-title { min-width: 0; overflow-wrap: break-word; }
+@media (max-width: 480px) { .screen-top:has(.audio-btns) { gap: 8px; } .screen-top:has(.audio-btns) > .screen-title { font-size: 1.3rem; } }
 .screen-title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.6rem, 3vw + 1rem, 2.6rem); text-align: center; text-shadow: 0 3px 0 rgba(255, 255, 255, 0.7); }
 
 .home { justify-content: flex-start; gap: clamp(8px, 2vh, 24px); }
@@ -473,7 +478,7 @@ button.snack:active { transform: rotate(var(--r, 0deg)) scale(0.9); }
   .choice { height: 84px; width: 96px; border-radius: 24px; }
   .dots { display: none; }
   .icon-btn { width: 52px; height: 52px; }
-  .game .icon-btn, .game .audio-btns .music-btn { width: var(--tap-min); height: var(--tap-min); }
+  .game .icon-btn, .audio-btns .icon-btn { width: var(--tap-min); height: var(--tap-min); }
   .logo { font-size: 3rem; margin-top: 4px; }
   .big-play { height: 84px; font-size: 2rem; }
 }
@@ -511,7 +516,13 @@ button.snack:active { transform: rotate(var(--r, 0deg)) scale(0.9); }
   .stars { gap: 1px; padding: 6px 8px; }
   .star-slot svg { width: 17px; }
   .level-chip { padding: 4px 8px; font-size: 0.85rem; }
-  .game .audio-btns .music-btn { display: none; } /* on narrow game screens keep only the sound button */
+  /* D-054: back · level+stars · Music · Sound all fit from 360 px. The level chip stacks above the stars and the stars
+     shrink with the width (8 stars + 1px gaps + padding = what is left after 3 × 64px buttons, gaps and padding). */
+  .game-top { gap: 6px; }
+  .game-top .top-mid { flex-direction: column; gap: 2px; }
+  .game-top .top-mid .level-chip { padding: 0 8px; font-size: 0.75rem; border-width: 2px; line-height: 1.35; }
+  .game .game-top .stars { padding: 3px 6px; gap: 1px; }
+  .game .game-top .star-slot svg { width: clamp(10px, calc((100vw - 262px) / 8), 17px); }
 }
 /* reward screen fits 800px-tall laptops */
 .reward-wrap .sticker { width: clamp(150px, 26vh, 300px); }
@@ -522,4 +533,25 @@ button.snack:active { transform: rotate(var(--r, 0deg)) scale(0.9); }
   .reward-wrap { gap: 4px; }
   .reward-wrap .level-up { font-size: 0.95rem; padding: 0 12px; }
   .reward-title { font-size: 1.5rem; }
+}
+
+/* grown-ups: "Sound on this device" (D-054) */
+.sound-settings .sound-switch { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; margin: 6px 0 10px; font-weight: 700; cursor: pointer; }
+.sound-settings .sound-switch input { flex: none; width: 28px; height: 28px; margin: 2px 0 0; accent-color: var(--pill-shadow); cursor: pointer; }
+.sound-settings .sound-switch small { display: block; font-weight: 600; font-size: 0.9rem; color: var(--ink-soft); }
+.sound-settings-note { font-size: 0.95rem; color: var(--ink-soft); }
+
+/* D-054: the map's top bar keeps lock · age · today's progress · Music · Sound (all 64px except the grown-ups lock)
+   on narrow phones. The monster pill (decorative; the monster is on the trail and the boat) and then the
+   "days learning" chip step aside so nothing is pushed off screen. */
+@media (max-width: 480px) {
+  .map-top.daily-top { gap: 6px; padding-left: 6px; padding-right: 6px; }
+  .map-top.daily-top > [data-testid="map-grown-ups"] { width: 52px; height: 52px; } /* grown-ups only; still above 44px */
+  .map-top.daily-top .map-hello { display: none; }
+  .map-top.daily-top .daily-chips { gap: 4px; margin-right: 0; min-width: 0; }
+  .map-top.daily-top .today-progress, .map-top.daily-top .days-learning { font-size: 0.95rem; padding: 2px 8px; }
+  .map-top.daily-top .days-learning .spark-icon { width: 20px; height: 20px; }
+}
+@media (max-width: 400px) {
+  .map-top.daily-top .days-learning { display: none; }
 }

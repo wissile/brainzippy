@@ -10,6 +10,7 @@ import { ReminderSettings } from "../pwa/ReminderSettings";
 import { forgetReminders } from "../pwa/push";
 import { DailyLimitSetting } from "../daily/DailyLimitSetting";
 import { joinAnd, liveSubjects, playableWorlds } from "../content/registry";
+import { musicAudible } from "./soundPrefs";
 
 export const AGE_BANDS = [
   { id: "ages-3-5", label: "3–5", min: 3, max: 5, critter: "bobbo" },
@@ -67,6 +68,8 @@ export function GrownUpsScreen() {
         <p>Each game has several levels (6 to 10), and its puzzles are made fresh each day. Within a round, first-try answers make the next puzzles a little harder and puzzles that need several tries make them easier, so no child gets stuck. After a round where at least half the answers were right first time, the next round starts one level higher; otherwise your child plays the same level again. The rules are the same for every child and are published here, so you always know why a puzzle got harder or easier.</p>
 
         <DailyLimitSetting />
+
+        <SoundSettings />
 
         <h2>What children learn</h2>
         <table className="learn-table">
@@ -166,5 +169,27 @@ export function GrownUpsScreen() {
         )}
       </article>
     </main>
+  );
+}
+
+/**
+ * D-054: the same two switches as the Music and Sound buttons in every child screen's top bar, for grown-ups who set
+ * the device up. Same rules (turning Music on while all sound is off turns sound back on). Device-only; nothing is sent.
+ */
+function SoundSettings() {
+  const { muted, musicOn, toggleMusic, toggleMute } = useApp();
+  return (
+    <section className="sound-settings" aria-labelledby="sound-settings-title" data-testid="sound-settings">
+      <h2 id="sound-settings-title">Sound on this device</h2>
+      <label className="sound-switch">
+        <input type="checkbox" role="switch" data-testid="sound-setting-music" checked={musicAudible({ muted, musicOn })} onChange={toggleMusic} />
+        <span>Music<small>The background tune only. Voices, captions and sound effects keep playing.</small></span>
+      </label>
+      <label className="sound-switch">
+        <input type="checkbox" role="switch" data-testid="sound-setting-all" checked={!muted} onChange={toggleMute} />
+        <span>All sound<small>Off: no voices, sound effects or music. Captions still show every spoken line.</small></span>
+      </label>
+      <p className="sound-settings-note">Children can change both with the music and speaker buttons at the top of every screen. Saved on this device only; nothing is sent.</p>
+    </section>
   );
 }

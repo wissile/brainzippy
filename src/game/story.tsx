@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { audio } from "../audio/AudioEngine";
 import { useApp } from "../app/AppContext";
 import type { MascotState, SfxId } from "../engine/types";
-import { SpeechBubble } from "../ui/controls";
+import { AudioButtons, SpeechBubble } from "../ui/controls";
 import { IconPlay } from "../ui/icons";
 
 /**
@@ -98,6 +98,8 @@ export function StoryPlayer({ beats, onDone, label = "Story", testId = "story" }
           </button>
         )
       )}
+      {/* D-054: Music + Sound in the top-right corner of every story (their taps don't advance the story) */}
+      <AudioButtons className="story-audio" />
     </section>
   );
 }

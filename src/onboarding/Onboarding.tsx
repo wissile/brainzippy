@@ -86,7 +86,8 @@ export function Onboarding() {
         <span className="onb-dots" aria-label={`Step ${order.indexOf(step) + 1} of ${order.length - 1}`}>
           {order.slice(0, -1).map((s, i) => <i key={s} className={i <= order.indexOf(step) ? "on" : ""} />)}
         </span>
-        <AudioButtons />
+        {/* the opening story has its own Music + Sound in its corner (StoryPlayer); never two pairs at once */}
+        {step !== "intro" && <AudioButtons />}
       </div>
       {step === "intro" && <IntroStory onDone={next} />}
       {step === "pop" && <BubblePop onDone={next} />}

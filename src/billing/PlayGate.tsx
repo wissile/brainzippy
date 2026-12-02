@@ -3,7 +3,7 @@ import { audio } from "../audio/AudioEngine";
 import { useApp } from "../app/AppContext";
 import { DEFAULT_MONSTER, Monster } from "../characters/Monster";
 import { loadState } from "../services/storage";
-import { NavButton, SoundButton, SpeechBubble } from "../ui/controls";
+import { AudioButtons, NavButton, SpeechBubble } from "../ui/controls";
 import { onFeaturesChange } from "../app/features";
 import { currentDecision, markFirstPlay, onBillingChange, refreshEntitlement } from "./client";
 import "./billing.css";
@@ -66,7 +66,7 @@ export function AskGrownUp() {
       <div className="screen-top">
         <NavButton to="/map" kind="back" label="Back to the map" />
         <h1 className="screen-title">Time for a grown-up!</h1>
-        <SoundButton />
+        <AudioButtons />
       </div>
       <div className="bz-nap-scene" aria-hidden="true">
         <span className="bz-nap-z z1">z</span>

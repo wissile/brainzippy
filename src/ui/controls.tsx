@@ -1,17 +1,20 @@
 import { audio } from "../audio/AudioEngine";
 import { useApp } from "../app/AppContext";
+import { musicAudible } from "../app/soundPrefs";
 import { IconBack, IconHome, IconMusic, IconSound } from "./icons";
 
+/** All sound off/on (voice, sound effects and music). Captions keep showing when it is off (D-054). */
 export function SoundButton() {
   const { muted, toggleMute } = useApp();
   return (
     <button
       type="button"
-      className="icon-btn"
-      aria-label={muted ? "Turn sound on" : "Turn sound off"}
+      className={`icon-btn sound-btn ${muted ? "audio-off" : ""}`}
+      aria-label={muted ? "Turn all sound on" : "Turn all sound off"}
       aria-pressed={!muted}
       data-testid="sound-toggle"
-      onClick={() => {
+      onClick={(e) => {
+        e.stopPropagation(); // inside a story, a tap on the screen also means "next"
         toggleMute();
         if (muted) window.setTimeout(() => audio.play("tap"), 30);
       }}
@@ -21,20 +24,35 @@ export function SoundButton() {
   );
 }
 
+/**
+ * Music only: voice, captions and sound effects keep playing. Shown even while everything is muted (it then reads
+ * "off"), and pressing it then turns sound back on with music on, so it is never a dead button (D-054).
+ */
 export function MusicButton() {
   const { musicOn, toggleMusic, muted } = useApp();
-  if (muted) return null;
+  const on = musicAudible({ muted, musicOn });
   return (
-    <button type="button" className="icon-btn music-btn" aria-label={musicOn ? "Turn music off" : "Turn music on"} aria-pressed={musicOn} data-testid="music-toggle" onClick={toggleMusic}>
-      <IconMusic on={musicOn} />
+    <button
+      type="button"
+      className={`icon-btn music-btn ${on ? "" : "audio-off"}`}
+      aria-label={on ? "Turn music off" : "Turn music on"}
+      aria-pressed={on}
+      data-testid="music-toggle"
+      onClick={(e) => {
+        e.stopPropagation();
+        toggleMusic();
+        if (muted) window.setTimeout(() => audio.play("tap"), 30);
+      }}
+    >
+      <IconMusic on={on} />
     </button>
   );
 }
 
-/** Sound + music toggles, grouped for top bars. */
-export function AudioButtons() {
+/** Music + sound toggles, grouped for top bars: on every child-facing screen, in the top-right corner (D-054). */
+export function AudioButtons({ className = "" }: { className?: string }) {
   return (
-    <span className="audio-btns">
+    <span className={`audio-btns ${className}`} role="group" aria-label="Sound">
       <MusicButton />
       <SoundButton />
     </span>
