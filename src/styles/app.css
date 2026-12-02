@@ -543,20 +543,41 @@ button.snack:active { transform: rotate(var(--r, 0deg)) scale(0.9); }
 .sound-settings .sound-switch small { display: block; font-weight: 600; font-size: 0.9rem; color: var(--ink-soft); }
 .sound-settings-note { font-size: 0.95rem; color: var(--ink-soft); }
 
-/* D-054: the map's top bar keeps lock · age · today's progress · Music · Sound (all 64px except the grown-ups lock)
-   on narrow phones. The monster pill (decorative; the monster is on the trail and the boat) and then the
-   "days learning" chip step aside so nothing is pushed off screen. */
+/* D-054: the map's top bar keeps lock · age · today's progress · Music · Sound (64px; the grown-ups lock 52px on
+   phones) at every width. The monster pill sits in a slot that takes only the room left over and hides itself when
+   that room is narrower than the pill (a container query on the slot), so it is never crushed and never pushes the
+   buttons off screen. The "days learning" chip and today's dots step aside on narrower bars (container queries on
+   the bar). Checked by a width sweep from 320 to 1400 px in e2e/sound-controls.spec.ts. */
+.map-top.daily-top { container: maptop / inline-size; }
+.map-top.daily-top > .map-hello-slot { flex: 1 1 0; min-width: 0; display: flex; container: mapHello / inline-size; }
+.map-top.daily-top .map-hello { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.map-top.daily-top .map-hello .mini-monster { flex: none; }
+.map-top.daily-top .daily-chips { margin-left: 0; }
+/* the pill without its name is ~74px (monster + border + padding): hide it rather than squash it */
+@container mapHello (max-width: 79px) { .map-top.daily-top .map-hello { display: none; } }
+/* wide screens show "Hi, name!" in the pill; with little room the pill keeps just the monster (no "H…") */
+@container mapHello (max-width: 159px) { .map-top.daily-top .map-hello-name { display: none; } .map-top.daily-top .map-hello { padding-right: 10px; } }
 @media (max-width: 480px) {
   .map-top.daily-top { gap: 6px; padding-left: 6px; padding-right: 6px; }
   .map-top.daily-top > [data-testid="map-grown-ups"] { width: 52px; height: 52px; } /* grown-ups only; still above 44px */
-  .map-top.daily-top .map-hello { display: none; }
-  .map-top.daily-top .daily-chips { gap: 4px; margin-right: 0; min-width: 0; }
+}
+@container maptop (max-width: 480px) {
+  .map-top.daily-top .daily-chips { gap: 4px; margin-right: 0; }
   .map-top.daily-top .today-progress, .map-top.daily-top .days-learning { font-size: 0.95rem; padding: 2px 8px; }
   .map-top.daily-top .days-learning .spark-icon { width: 20px; height: 20px; }
 }
-@media (max-width: 400px) {
-  .map-top.daily-top .days-learning { display: none; }
+/* the narrowest phones (320–360 px): tighter spacing and a 46px lock (grown-ups only, still above 44px) */
+@media (max-width: 360px) {
+  .map-top.daily-top { gap: 4px; padding-left: 4px; padding-right: 4px; }
+  .map-top.daily-top > [data-testid="map-grown-ups"] { width: 46px; height: 46px; }
 }
+@container maptop (max-width: 352px) {
+  .map-top.daily-top .today-progress { font-size: 0.85rem; padding: 2px 6px; }
+  .map-top.daily-top .age-badge { padding: 0 4px; margin-left: 0; font-size: 0.85rem; }
+  .map-top.daily-top .audio-btns { gap: 4px; }
+}
+@container maptop (max-width: 559px) { .map-top.daily-top .days-learning { display: none; } }
+@container maptop (max-width: 899px) { .map-top.daily-top .today-dots, .map-top.daily-top .days-word { display: none; } }
 
 /* friend challenge screen (D-054): Music + Sound in the top-right corner, content starts below them */
 .ch-screen.with-audio { position: relative; padding-top: calc(max(10px, env(safe-area-inset-top)) + 64px + 16px); }

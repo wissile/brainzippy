@@ -223,9 +223,12 @@ function Island({ status, view }: { status: DailyStatus; view: MapView }) {
           <IconLock />
         </button>
         <AgeBadge onChange={() => setAgeTick((t) => t + 1)} />
-        <div className="map-hello">
-          <span className="mini-monster" aria-hidden="true"><Monster config={monster} size={52} label="" /></span>
-          <span className="map-hello-name">{p.kidName ? `Hi, ${p.kidName}!` : "Monster Island"}</span>
+        {/* D-054: the pill takes only the room left over and hides itself when that is too narrow (app.css) */}
+        <div className="map-hello-slot">
+          <div className="map-hello">
+            <span className="mini-monster" aria-hidden="true"><Monster config={monster} size={52} label="" /></span>
+            <span className="map-hello-name">{p.kidName ? `Hi, ${p.kidName}!` : "Monster Island"}</span>
+          </div>
         </div>
         <div className="daily-chips">
           <div className={`today-progress ${extra ? "extra" : ""}`} data-testid="today-progress" data-done={done} data-limit={limit} data-extra={extra ? "true" : "false"} role="img" aria-label={extra ? `Bonus trail: ${done} of ${limit} games played` : `Today: ${done} of ${limit} games played`}>
