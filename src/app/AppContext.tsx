@@ -1,14 +1,21 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { audio } from "../audio/AudioEngine";
 import { loadState, saveState } from "../services/storage";
+import { type SoundPrefs, pressMusic, pressSound } from "./soundPrefs";
 
 interface AppCtx {
   path: string;
   navigate: (to: string, opts?: { replace?: boolean }) => void;
+  /** All sound off (voice, sound effects, music). Captions still show. */
   muted: boolean;
+  /** The Sound button: all sound off/on; unmuting restores the saved music preference (D-054). */
   toggleMute: () => void;
+  /** The saved music-only preference. Music is heard only when `musicOn && !muted`. */
   musicOn: boolean;
+  /** The Music button: music only; while muted it turns sound back on with music on (D-054). */
   toggleMusic: () => void;
+  /** Set both switches at once (grown-ups page). */
+  setSound: (p: Partial<SoundPrefs>) => void;
   audioReady: boolean;
   /** True once we know whether the browser allows sound without a tap (so a Start button never flashes). */
   audioChecked: boolean;
@@ -22,24 +29,30 @@ const Ctx = createContext<AppCtx | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [path, setPath] = useState(() => window.location.pathname);
-  const [muted, setMuted] = useState(() => loadState().muted);
-  const [musicOn, setMusicOn] = useState(() => loadState().music);
+  // one state object so a Music press while muted changes both switches in a single update (D-054)
+  const [sound, setSoundState] = useState<SoundPrefs>(() => {
+    const st = loadState();
+    return { muted: st.muted, musicOn: st.music };
+  });
+  const { muted, musicOn } = sound;
   useEffect(() => audio.setMusicOn(musicOn), [musicOn]);
-  const toggleMusic = useCallback(() => {
-    setMusicOn((m) => {
-      saveState({ music: !m });
-      return !m;
+  useEffect(() => audio.setMuted(muted), [muted]);
+  const applySound = useCallback((next: (p: SoundPrefs) => SoundPrefs) => {
+    setSoundState((p) => {
+      const n = next(p);
+      if (n.muted === p.muted && n.musicOn === p.musicOn) return p;
+      saveState({ muted: n.muted, music: n.musicOn });
+      return n;
     });
   }, []);
+  const toggleMusic = useCallback(() => applySound(pressMusic), [applySound]);
+  const toggleMute = useCallback(() => applySound(pressSound), [applySound]);
+  const setSound = useCallback((p: Partial<SoundPrefs>) => applySound((s) => ({ ...s, ...p })), [applySound]);
   const [audioReady, setAudioReady] = useState(false);
   const [audioChecked, setAudioChecked] = useState(false);
   const [caption, setCaption] = useState("");
   const [speaking, setSpeaking] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
-
-  useEffect(() => {
-    audio.setMuted(muted);
-  }, [muted]);
 
   useEffect(() => {
     const onPop = () => setPath(window.location.pathname);
@@ -103,16 +116,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     window.scrollTo(0, 0);
   }, []);
 
-  const toggleMute = useCallback(() => {
-    setMuted((m) => {
-      saveState({ muted: !m });
-      return !m;
-    });
-  }, []);
-
   const value = useMemo(
-    () => ({ path, navigate, muted, toggleMute, musicOn, toggleMusic, audioReady, audioChecked, unlockAudio, caption, speaking, reducedMotion }),
-    [path, navigate, muted, toggleMute, musicOn, toggleMusic, audioReady, audioChecked, unlockAudio, caption, speaking, reducedMotion],
+    () => ({ path, navigate, muted, toggleMute, musicOn, toggleMusic, setSound, audioReady, audioChecked, unlockAudio, caption, speaking, reducedMotion }),
+    [path, navigate, muted, toggleMute, musicOn, toggleMusic, setSound, audioReady, audioChecked, unlockAudio, caption, speaking, reducedMotion],
   );
   return (
     <Ctx.Provider value={value}>

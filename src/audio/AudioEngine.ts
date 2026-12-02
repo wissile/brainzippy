@@ -16,7 +16,8 @@ const VOICE_PREFS = ["samantha", "aria", "jenny", "ava", "google us english", "k
 
 type Listener = (speaking: boolean, caption: string) => void;
 
-class AudioEngine {
+/** Exported for unit tests (fresh instances); the app uses the shared `audio` instance below. */
+export class AudioEngine {
   private ctx: AudioContext | null = null;
   private buffers = new Map<SfxId, AudioBuffer>();
   private loading: Promise<void> | null = null;
@@ -113,6 +114,14 @@ class AudioEngine {
   }
   isMuted() {
     return this.muted;
+  }
+  /** The music-only switch (D-054). Music is heard only when this is on and the engine is not muted. */
+  isMusicOn() {
+    return this.musicOn;
+  }
+  /** The id of the music loop currently playing, or null (nothing audible: muted, music off, not unlocked yet). */
+  playingMusic(): string | null {
+    return this.track?.id ?? null;
   }
 
   onSpeech(l: Listener) {
