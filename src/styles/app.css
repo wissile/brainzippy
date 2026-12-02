@@ -557,3 +557,7 @@ button.snack:active { transform: rotate(var(--r, 0deg)) scale(0.9); }
 @media (max-width: 400px) {
   .map-top.daily-top .days-learning { display: none; }
 }
+
+/* friend challenge screen (D-054): Music + Sound in the top-right corner, content starts below them */
+.ch-screen.with-audio { position: relative; padding-top: calc(max(10px, env(safe-area-inset-top)) + 64px + 16px); }
+.ch-top { position: absolute; z-index: 2; top: max(10px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); }

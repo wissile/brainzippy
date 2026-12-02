@@ -4,6 +4,7 @@ import { useApp } from "../app/AppContext";
 import { useFeatures } from "../app/features";
 import { loadState } from "../services/storage";
 import { postChallengeResult, startChallenge } from "../services/accountSync";
+import { AudioButtons } from "../ui/controls";
 import { IconPlay } from "../ui/icons";
 import { api, type ChallengeView } from "./api";
 import { worldName } from "./catalog";
@@ -50,7 +51,9 @@ export default function ChallengeScreen({ token }: { token: string }) {
   };
 
   return (
-    <main className="ch-screen" data-testid="challenge">
+    <main className="ch-screen with-audio" data-testid="challenge">
+      {/* D-054: Music + Sound on every child-facing screen */}
+      <div className="ch-top"><AudioButtons /></div>
       {view === "loading" && <p aria-busy="true">Loading…</p>}
       {view === "signin" && (
         <div className="ch-card">
