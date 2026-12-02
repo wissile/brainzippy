@@ -55,9 +55,12 @@ async function bothVisible(page: Page, where: string, min = MIN) {
 
 async function expectState(page: Page, o: { music: boolean; sound: boolean }) {
   await expect(music(page)).toHaveAttribute("aria-pressed", String(o.music));
-  await expect(music(page)).toHaveAccessibleName(o.music ? "Turn music off" : "Turn music on");
+  await expect(music(page)).toHaveAccessibleName("Music");
   await expect(sound(page)).toHaveAttribute("aria-pressed", String(o.sound));
-  await expect(sound(page)).toHaveAccessibleName(o.sound ? "Turn all sound off" : "Turn all sound on");
+  await expect(sound(page)).toHaveAccessibleName("All sound");
+  // while everything is muted, Music describes what pressing it does
+  if (o.sound) await expect(music(page)).not.toHaveAttribute("aria-describedby");
+  else await expect(music(page)).toHaveAccessibleDescription(/turns sound back on/);
 }
 
 async function spaGo(page: Page, path: string) {

@@ -5,7 +5,7 @@ import { musicAudible, pressMusic, pressSound } from "../../src/app/soundPrefs";
 import { AudioEngine, audio } from "../../src/audio/AudioEngine";
 import { renderLine } from "../../src/audio/voiceLines";
 import { clearState, loadState, saveState } from "../../src/services/storage";
-import { AudioButtons } from "../../src/ui/controls";
+import { AudioButtons, MUSIC_WHILE_MUTED } from "../../src/ui/controls";
 
 /** D-054: Music (music only) and Sound (everything) are two independent switches, on every child screen. */
 
@@ -229,19 +229,20 @@ describe("Music and Sound buttons (AppContext)", () => {
     audio.setMusicOn(true);
   });
 
-  it("both show and use action labels", () => {
+  it("both show, with fixed names and aria-pressed", () => {
     ui();
     expect(music().getAttribute("aria-pressed")).toBe("true");
-    expect(music().getAttribute("aria-label")).toBe("Turn music off");
+    expect(music().getAttribute("aria-label")).toBe("Music");
+    expect(music().getAttribute("aria-describedby")).toBeNull();
     expect(sound().getAttribute("aria-pressed")).toBe("true");
-    expect(sound().getAttribute("aria-label")).toBe("Turn all sound off");
+    expect(sound().getAttribute("aria-label")).toBe("All sound");
   });
 
   it("Music turns music off and leaves sound on; saved on the device", () => {
     ui();
     fireEvent.click(music());
     expect(music().getAttribute("aria-pressed")).toBe("false");
-    expect(music().getAttribute("aria-label")).toBe("Turn music on");
+    expect(music().getAttribute("aria-label")).toBe("Music");
     expect(sound().getAttribute("aria-pressed")).toBe("true");
     expect(loadState()).toMatchObject({ music: false, muted: false });
     expect(audio.isMusicOn()).toBe(false);
@@ -252,12 +253,15 @@ describe("Music and Sound buttons (AppContext)", () => {
     ui();
     fireEvent.click(sound());
     expect(sound().getAttribute("aria-pressed")).toBe("false");
-    expect(sound().getAttribute("aria-label")).toBe("Turn all sound on");
+    expect(sound().getAttribute("aria-label")).toBe("All sound");
     expect(music().isConnected).toBe(true);
     expect(music().getAttribute("aria-pressed")).toBe("false");
-    expect(music().getAttribute("aria-label")).toBe("Turn music on");
+    expect(music().getAttribute("aria-label")).toBe("Music");
     expect(loadState()).toMatchObject({ muted: true, music: true });
     expect(audio.isMuted()).toBe(true);
+    // while muted, Music's description says what pressing it does
+    const hint = document.getElementById(music().getAttribute("aria-describedby") ?? "-");
+    expect(hint?.textContent).toBe(MUSIC_WHILE_MUTED);
   });
 
   it("Music while muted turns sound back on with music on", () => {

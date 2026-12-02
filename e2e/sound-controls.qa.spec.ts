@@ -207,8 +207,10 @@ test.describe("QA D-054 probe", () => {
     await expect(page.getByTestId("sound-toggle")).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.getByTestId("sound-toggle")).toHaveAttribute("aria-pressed", "false");
-    await expect(page.getByTestId("sound-toggle")).toHaveAccessibleName("Turn all sound on");
-    await expect(page.getByTestId("music-toggle")).toHaveAccessibleName("Turn music on");
+    // D-054 fix 7: fixed names + aria-pressed; while muted Music describes that it turns sound back on
+    await expect(page.getByTestId("sound-toggle")).toHaveAccessibleName("All sound");
+    await expect(page.getByTestId("music-toggle")).toHaveAccessibleName("Music");
+    await expect(page.getByTestId("music-toggle")).toHaveAccessibleDescription(/turns sound back on/);
     await expect(page.locator(".audio-btns")).toHaveAttribute("role", "group");
     await page.locator(".audio-btns").screenshot({ path: `${SHOTS}/focus-map-sound-off.png` });
 
