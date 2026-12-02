@@ -20,14 +20,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # desktop carries the five-viewport layout sweeps of every world, so it is split across five runners
-        # (three outgrew the 75-minute job as journeys were added)
+        # desktop carries the five-viewport layout sweeps of every world, so it is split across seven runners
+        # (three, then five, outgrew the 75-minute job as journeys and island checks were added)
         include:
-          - { project: desktop, shard: 1/5, slug: desktop-1 }
-          - { project: desktop, shard: 2/5, slug: desktop-2 }
-          - { project: desktop, shard: 3/5, slug: desktop-3 }
-          - { project: desktop, shard: 4/5, slug: desktop-4 }
-          - { project: desktop, shard: 5/5, slug: desktop-5 }
+          - { project: desktop, shard: 1/7, slug: desktop-1 }
+          - { project: desktop, shard: 2/7, slug: desktop-2 }
+          - { project: desktop, shard: 3/7, slug: desktop-3 }
+          - { project: desktop, shard: 4/7, slug: desktop-4 }
+          - { project: desktop, shard: 5/7, slug: desktop-5 }
+          - { project: desktop, shard: 6/7, slug: desktop-6 }
+          - { project: desktop, shard: 7/7, slug: desktop-7 }
           - { project: phone, shard: 1/1, slug: phone }
     steps:
       - uses: actions/checkout@v6
