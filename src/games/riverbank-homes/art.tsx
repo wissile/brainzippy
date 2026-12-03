@@ -669,10 +669,10 @@ export function FamilyHomeArt({ family }: { family: Family }) {
 
 // ---------------------------------------------------------------- the raft, the river strip, the background
 
-/** Ripple's raft: three lashed logs and a leaf sail. */
-export function Raft({ withRipple = false }: { withRipple?: boolean }) {
+/** Ripple's raft: three lashed logs and a leaf sail (a group in a 120 × 90 box, so it can sit inside other art). */
+function RaftShape({ withRipple = false }: { withRipple?: boolean }) {
   return (
-    <svg viewBox="0 0 120 90" className="rh-raft" aria-hidden="true">
+    <g>
       <path d="M58 64 V14" stroke={RH.barkDeep} strokeWidth="5" strokeLinecap="round" />
       <path d="M60 14 C86 18 96 38 92 56 C78 50 66 44 60 40 Z" fill="#6BCB77" {...S} strokeWidth={3.5} />
       <path d="M62 22 Q76 34 88 52" fill="none" stroke="#2E7D3A" strokeWidth="2.5" />
@@ -687,6 +687,13 @@ export function Raft({ withRipple = false }: { withRipple?: boolean }) {
       )}
       {[64, 72, 80].map((y, i) => <rect key={y} x="8" y={y - 6} width="104" height="10" rx="5" fill={i % 2 ? "#C98A55" : "#E2A15F"} {...S} strokeWidth={3} />)}
       <path d="M28 56 V82 M92 56 V82" stroke="#7E4E22" strokeWidth="3" />
+    </g>
+  );
+}
+export function Raft({ withRipple = false }: { withRipple?: boolean }) {
+  return (
+    <svg viewBox="0 0 120 90" className="rh-raft" aria-hidden="true">
+      <RaftShape withRipple={withRipple} />
     </svg>
   );
 }
@@ -754,8 +761,8 @@ export function RiverbankHelperSticker() {
       <circle cx="120" cy="120" r="114" fill="#2E8C6E" stroke={INK} strokeWidth="6" />
       <circle cx="120" cy="120" r="88" fill="#E6F9F2" stroke={INK} strokeWidth="4" />
       <path d="M34 140 Q76 124 120 140 T206 140 V170 Q120 214 34 170 Z" fill={RH.water} stroke={INK} strokeWidth="4" />
-      <g transform="translate(58 70) scale(1.05)"><Raft /></g>
-      <g transform="translate(86 74) scale(0.36)"><AnimalShape animal="duckling" /></g>
+      <g transform="translate(60 66)"><RaftShape /></g>
+      <g transform="translate(70 92) scale(0.4)"><AnimalShape animal="duckling" /></g>
       <path id="rh-arc" d="M14.7 132 A106 106 0 0 0 225.3 132" fill="none" />
       <text className="rh-sticker-text" fill="#fff"><textPath href="#rh-arc" startOffset="50%" textAnchor="middle">RIVERBANK HELPER</textPath></text>
     </svg>
