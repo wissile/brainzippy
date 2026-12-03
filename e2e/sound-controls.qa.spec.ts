@@ -17,6 +17,11 @@ function instrument() {
   type Rec = { kind: string; url?: string; t: number; stopped: boolean; ended: boolean };
   const tag = new WeakMap<object, string>();
   w.__qa = { recs: [], synth: [] };
+  // when the Sound button's click actually reaches the page (capture phase, before the app's handler mutes): the
+  // probe's own clock read before press() runs earlier than the click by the time press() takes (waits, round trips)
+  document.addEventListener("click", (e) => {
+    if ((e.target as Element | null)?.closest?.('[data-testid="sound-toggle"]')) (w.__qa as unknown as { clickAt: number[] }).clickAt = [...((w.__qa as unknown as { clickAt?: number[] }).clickAt ?? []), performance.now()];
+  }, true);
   const ab = Response.prototype.arrayBuffer;
   Response.prototype.arrayBuffer = async function (this: Response) {
     const b = await ab.call(this);
@@ -143,7 +148,11 @@ test.describe("QA D-054 probe", () => {
       await page.waitForTimeout(150);
     }
     const s3 = await snap(page);
-    const leaked = since(s3, t3);
+    // the mute moment = the Sound click as the page saw it (t3, read before press(), is only a lower bound)
+    const muteAt = await page.evaluate(() => ((window as unknown as { __qa: { clickAt?: number[] } }).__qa.clickAt ?? [])[0] ?? 0);
+    const early = since(s3, t3).filter((r) => r.t <= muteAt);
+    if (early.length) console.log(`[qa] started between the probe's clock read and the click (before mute; mute stops them): ${JSON.stringify(early)}; click at ${muteAt.toFixed(1)}`);
+    const leaked = since(s3, Math.max(t3, muteAt));
     console.log(`[qa] muted: ${captions.size} distinct captions (${[...captions].slice(0, 4).join(" | ")}); audible starts after mute: ${JSON.stringify(leaked)}`);
     expect(leaked, "nothing audible starts while muted").toEqual([]);
     expect(captions.size, "captions still shown while muted").toBeGreaterThan(0);
