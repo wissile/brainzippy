@@ -18,7 +18,7 @@
     "rh.prompt.grown": {"text": "Who will this {baby} grow up to be?", "vary": {"baby": ["duckling", "owlet", "fox cub", "baby rabbit", "tadpole", "caterpillar"]}},
     "rh.prompt.families": {"text": "Help each baby find its grown-up!"},
     "rh.prompt.snack": {"text": "What does the {who} eat?", "vary": {"who": ["rabbit", "bee", "frog", "bat", "fox", "caterpillar", "butterfly"]}},
-    "rh.prompt.plant": {"text": "What does a flower need to grow? Tap each one, then press Ready."},
+    "rh.prompt.plant": {"text": "What does a flower need to grow?"},
     "rh.prompt.awake.night": {"text": "Who is awake at night?"},
     "rh.prompt.awake.day": {"text": "Who is awake in the sunshine?"},
     "rh.prompt.sort": {"text": "Who is awake in the day, and who is awake at night?"},

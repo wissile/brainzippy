@@ -375,7 +375,7 @@ export function plantExercise(level: number, rng: Rng, index: number, spec: Leve
     answer: { kind: "set", correct, options },
     objectKind: "flower",
     params: { mode: MODES.indexOf("plant"), n: spec.n },
-    prompt: { line: "rh.prompt.plant", text: "What does a flower need to grow? Tap each one, then press Ready." },
+    prompt: { line: "rh.prompt.plant", text: "What does a flower need to grow?" },
     a11yDescription: `A little flower droops on the riverbank. ${spec.n} things: ${needs.map((n) => NEED_NAME[n]).join(", ")}. Choose every thing the flower needs to grow, then press Ready.`,
   };
 }

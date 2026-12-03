@@ -106,9 +106,9 @@
 .rh-place.hot { box-shadow: 0 0 0 5px #fff, 0 0 22px 8px rgba(255, 226, 122, 0.85); }
 .rh-place-art { position: absolute; left: 50%; top: 3%; width: min(86cqw, 52cqh); aspect-ratio: 1; translate: -50% 0; }
 .rh-place-art svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.rh-place-in { position: absolute; left: 4%; right: 4%; top: 56%; bottom: 4%; display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; align-content: center; container-type: size; }
-.rh-chip { position: relative; width: min(46cqw, 92cqh); aspect-ratio: 1; animation: rh-plop var(--t-med) var(--ease-bounce) both; }
-.mode-sort .rh-chip { width: min(30cqw, 92cqh); }
+.rh-place-in { position: absolute; left: 4%; right: 4%; top: 54%; bottom: 3%; display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; align-content: center; container-type: size; }
+.rh-chip { position: relative; width: min(88cqw, 92cqh); aspect-ratio: 1; animation: rh-plop var(--t-med) var(--ease-bounce) both; }
+.mode-sort .rh-chip { width: min(46cqw, 46cqh); }
 .rh-chip svg { width: 100%; height: 100%; overflow: visible; }
 .rh-chip.is-ok::after { width: 18px; height: 18px; font-size: 11px; right: -2px; top: -2px; border-width: 2px; }
 .rh-chip.is-model { filter: drop-shadow(0 0 6px rgba(255, 212, 59, 0.95)); }
@@ -125,7 +125,7 @@
 .mode-roll { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
 @container rhp (aspect-ratio < 1.2) { .mode-roll { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.5fr) minmax(0, 0.7fr); } }
 .rh-rollscene { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); align-items: end; padding: 6px; gap: 4px; }
-.rh-famhome-bg { position: absolute; left: 0; bottom: 0; width: 46%; height: 70%; opacity: 0.9; }
+.rh-famhome-bg { position: absolute; left: 0; bottom: 0; width: 40%; height: 64%; opacity: 0.9; }
 .rh-famhome-bg svg { width: 100%; height: 100%; display: block; }
 .rh-grownup { position: relative; align-self: end; width: 100%; max-height: 100%; aspect-ratio: 1; z-index: 1; }
 .rh-grownup svg { width: 100%; height: 100%; display: block; overflow: visible; }
