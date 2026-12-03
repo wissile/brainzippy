@@ -1,0 +1,234 @@
+/* Ripple's Rock Pool Rangers — game-scoped styles (.rp-*). Motion: transform/opacity only; every loop has a
+   reduced-motion path (.still on the board and the media query at the end). Layout: the stage is a size container (rp);
+   boards stack in tall boxes and sit side by side in wide ones. The strip (sign, tide line, field guide) is a reserved
+   row above the board, never over it. */
+
+/* ---------- background ---------- */
+.rp-bg .rp-wave { animation: rp-drift 6s ease-in-out infinite alternate; }
+@keyframes rp-drift { to { transform: translateX(-30px); } }
+
+/* ---------- shell ---------- */
+.rp-wrap {
+  --ink: #2b2140; --game: #2ec4b6; --paper: #fffdf6;
+  position: relative; flex: 1; display: flex; flex-direction: column; width: 100%; min-width: 0; min-height: 0; max-width: 1240px; margin: 0 auto;
+  container: rpw / size;
+}
+.game-guide-sort { --game: #8ee3c8; }
+.game-is-it-a-fish { --game: #7cc8f0; }
+.game-tide-clock { --game: #ffd43b; }
+.game-pool-count { --game: #ff9f43; }
+.game-who-eats-whom { --game: #a6d36b; }
+.game-rangers-promise { --game: #ff8fb1; }
+
+.rp-strip {
+  flex: none; display: grid; grid-template-columns: auto minmax(60px, 1fr) auto; align-items: center; gap: 8px;
+  height: 40px; margin: 0 12px; padding: 0 10px; border-radius: 18px 18px 0 0; border: 4px solid var(--ink); border-bottom: none;
+  background: var(--game);
+}
+.rp-sign { padding: 2px 12px; border-radius: 999px; background: #fff; border: 3px solid var(--ink); font: 800 0.95rem/1.1 var(--font-display); color: var(--ink); white-space: nowrap; }
+.rp-tide { position: relative; height: 18px; border-radius: 999px; border: 3px solid var(--ink); overflow: hidden; background: #f3dfa8; }
+.rp-tide-sand { position: absolute; inset: 0; background: radial-gradient(circle at 20% 60%, #dcc084 2px, transparent 3px) 0 0 / 18px 14px; opacity: 0.8; }
+.rp-tide-sea {
+  position: absolute; top: 0; bottom: 0; right: 0; background: linear-gradient(90deg, #e8f7ff 0 5px, #5fb8e6 5px);
+  transition: width 900ms ease-in-out;
+}
+.rp-tide-sea.still { transition: none; }
+.rp-guide { position: relative; display: flex; align-items: center; gap: 2px; }
+.rp-guide .rp-book { width: 30px; height: 30px; }
+.rp-guide-n { min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; background: #fff; border: 3px solid var(--ink); font: 800 0.95rem/1 var(--font-display); color: var(--ink); }
+
+.rp-stage-area {
+  position: relative; flex: 1; display: flex; min-width: 0; min-height: 0; padding: 8px;
+  background: rgba(255, 253, 246, 0.92); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 rgba(43, 33, 64, 0.2);
+  container: rp / size;
+}
+/* landscape screens taller than 520 px: Dabble's hint floats in at the top right, under the prompt. A deeper strip
+   (sign and guide above, tide line below) gives her a place to stand, so she never covers the board */
+@media (orientation: landscape) and (min-height: 521px) {
+  .rp-strip { height: 92px; grid-template-columns: auto 1fr; grid-template-rows: 40px 1fr; align-items: start; padding-top: 8px; }
+  .rp-tide { grid-column: 1 / -1; grid-row: 2; align-self: center; width: min(60%, 520px); }
+  .rp-guide { grid-column: 2; grid-row: 1; justify-self: start; }
+}
+@container rpw (max-height: 300px) {
+  .rp-strip { height: 30px; margin: 0 10px; padding: 0 8px; }
+  .rp-sign { font-size: 0.8rem; padding: 1px 8px; border-width: 2px; }
+  .rp-tide { height: 14px; border-width: 2px; }
+  .rp-guide .rp-book { width: 22px; height: 22px; }
+  .rp-guide-n { min-width: 20px; height: 20px; font-size: 0.8rem; border-width: 2px; }
+  .rp-stage-area { padding: 5px; border-radius: 18px; }
+}
+@container rpw (max-width: 420px) { .rp-sign { font-size: 0.82rem; padding: 2px 8px; } }
+
+/* pick-one games answer on the board: the empty tray gives its height back to the board (this world's screen only) */
+.game.play-screen:has(.rp-tray-empty) .tray, .game.play-screen .tray > .rp-tray-empty { min-height: 0; padding-bottom: 0; }
+
+.rp-board { position: relative; flex: 1; display: grid; min-width: 0; min-height: 0; gap: 8px; grid-template: minmax(0, 1fr) / minmax(0, 1fr); user-select: none; -webkit-user-select: none; }
+
+/* ---------- field guide page (pops up when an item is solved; never during play, so it covers no live control) ---------- */
+.rp-page-pop { position: absolute; z-index: 5; right: 10px; top: 10px; max-width: min(380px, calc(100% - 20px)); pointer-events: none; animation: rp-page-in 420ms var(--ease-bounce, ease-out) both; }
+.rp-page { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; border-radius: 16px; background: var(--paper); border: 4px solid var(--ink); box-shadow: 0 8px 0 rgba(43, 33, 64, 0.2); transform: rotate(-1.5deg); }
+.rp-page-pic { flex: none; width: 64px; height: 64px; border-radius: 12px; background: #e6f9f2; border: 2px dashed rgba(43, 33, 64, 0.35); }
+.rp-page-words { display: flex; flex-direction: column; gap: 2px; font: 700 0.92rem/1.2 var(--font-body, var(--font-display)); color: var(--ink); }
+.rp-page-words b { font: 800 1rem/1.1 var(--font-display); }
+@container rp (max-height: 260px) { .rp-page-pic { width: 46px; height: 46px; } .rp-page-words { font-size: 0.82rem; } .rp-page { padding: 5px 8px 5px 5px; } }
+
+/* ---------- cards (pick-one, set, sort, chain pieces) ---------- */
+.rp-cards-wrap { display: flex; min-width: 0; min-height: 0; }
+.rp-cards { flex: 1; display: grid; place-items: center; min-width: 0; min-height: 0; }
+.rp-cards-grid { display: grid; gap: 12px; justify-content: center; align-content: center; }
+.rp-card {
+  container: rpcard / size;
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px;
+  border-radius: 20px; background: #fff; border: 4px solid var(--ink); color: var(--ink); box-shadow: 0 5px 0 rgba(43, 33, 64, 0.22);
+  animation: rp-pop-in 360ms var(--ease-bounce, ease-out) both; transition: transform var(--t-fast, 120ms), filter var(--t-med, 240ms);
+  touch-action: manipulation;
+}
+.rp-card:not([aria-disabled="true"]):active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(43, 33, 64, 0.22); }
+.rp-card-pic { flex: 1 1 0; min-height: 0; width: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; }
+.rp-card-pic > svg { width: 100%; height: 100%; display: block; }
+.rp-art { width: 100%; height: 100%; overflow: visible; }
+/* labels carry answers for readers: never under 13 px, never broken mid-word */
+.rp-card-text { flex: none; max-width: 100%; text-align: center; font: 800 0.92rem/1.1 var(--font-display); color: var(--ink); word-break: keep-all; overflow-wrap: normal; hyphens: none; }
+@container rpcard (max-height: 104px) { .rp-card-text { font-size: 0.82rem; line-height: 1.05; } }
+.rp-card.is-out { filter: grayscale(1); background: #ebe8f0; box-shadow: none; cursor: default; }
+.rp-card.is-out .rp-card-pic { opacity: 0.55; }
+.rp-card.is-wrong { animation: nudge 420ms ease-in-out 2; box-shadow: 0 0 0 5px #ff8fb1; }
+/* the worked model pulses its halo, never its size */
+.rp-card.is-model { animation: rp-halo 1.1s ease-in-out infinite; box-shadow: 0 0 0 5px #fff, 0 0 18px 7px rgba(255, 212, 59, 0.95); border-color: #b07f00; }
+.rp-card.is-shown, .rp-slot.is-shown { box-shadow: 0 0 0 4px #fff, 0 0 12px 4px rgba(255, 212, 59, 0.7); border-color: #b07f00; }
+.rp-card.is-right { box-shadow: 0 0 0 6px #fff, 0 0 24px 10px rgba(255, 212, 59, 0.95); border-color: #b07f00; }
+.rp-card:focus-visible, .rp-bin:focus-visible, .rp-slot:focus-visible, .rp-tool:focus-visible, .rp-chip-btn:focus-visible, .rp-num:focus-visible { outline: 5px solid var(--ink); outline-offset: 3px; }
+.rp-card.is-ok::after, .rp-slot.is-ok::after, .rp-chip.is-ok::after {
+  content: "✓"; position: absolute; right: -8px; top: -8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; z-index: 2;
+  background: var(--go-top, #8bd96a); border: 3px solid var(--ink); font: 800 15px/1 var(--font-display); color: var(--ink);
+}
+.rp-chip.is-ok::after { width: 18px; height: 18px; right: -5px; top: -5px; font-size: 11px; border-width: 2px; }
+.rp-fish-card.is-on { background: #e3f4ff; border-color: #2a78b5; }
+.rp-pick-mark { position: absolute; left: 6px; top: 6px; width: 22px; height: 22px; border-radius: 50%; background: #5fb8e6; border: 3px solid var(--ink); }
+.rp-swim { animation: rp-swim 900ms ease-in-out 2; }
+
+/* ---------- scenes beside the cards ---------- */
+.mode-eats { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.5fr); grid-template-rows: minmax(0, 1fr); }
+@container rp (aspect-ratio < 1.15) { .mode-eats { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 0.55fr) minmax(0, 1fr); } }
+.rp-scene { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; border-radius: 18px; background: #e3f4fb; border: 3px solid rgba(43, 33, 64, 0.18); overflow: hidden; }
+.rp-scene > svg { width: 100%; height: 100%; max-height: 260px; }
+.rp-eater { grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 8px; }
+.rp-eater-q { position: absolute; right: 10px; top: 8px; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 999px; display: grid; place-items: center; background: #fff; border: 3px solid var(--ink); font: 800 1.2rem/1 var(--font-display); color: var(--ink); }
+.rp-one-pool { padding: 8px; background: #fffaf0; }
+.rp-one-pool > svg { max-height: 100%; }
+.rp-svg-num { font: 800 11px/1 var(--font-display); fill: var(--ink); }
+
+/* ---------- sorting onto pages / into boxes ---------- */
+.mode-sort { grid-template-rows: minmax(0, 1.05fr) minmax(0, 1fr); }
+@container rp (aspect-ratio > 2.6) { .mode-sort { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
+.rp-bins, .rp-pool { min-width: 0; min-height: 0; display: grid; place-items: center; }
+.rp-bins-grid, .rp-pool-grid { display: grid; gap: 10px; justify-content: center; align-content: center; }
+.rp-bin {
+  container: rpbin / inline-size;
+  position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 4px 6px 6px; border-radius: 18px;
+  background: #fff; border: 4px solid var(--ink); color: var(--ink); box-shadow: 0 5px 0 rgba(43, 33, 64, 0.2); transition: box-shadow var(--t-med, 240ms);
+}
+.rp-bin.bin-do { background: #ecfbe9; }
+.rp-bin.bin-dont { background: #fff0f0; }
+.rp-bin.hot { box-shadow: 0 0 0 5px #fff, 0 0 22px 8px rgba(255, 212, 59, 0.85); }
+.rp-bin.is-right { box-shadow: 0 0 0 5px #fff, 0 0 22px 8px rgba(255, 212, 59, 0.9); }
+.rp-bin-head { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 0; }
+.rp-bin-art { width: 52px; height: 26px; flex: none; }
+.rp-bin-word { font: 800 0.95rem/1.05 var(--font-display); text-align: center; word-break: keep-all; }
+@container rpbin (max-width: 130px) { .rp-bin-head { flex-direction: column; gap: 0; } }
+.rp-bin-in { flex: 1; min-height: 0; display: flex; flex-wrap: nowrap; gap: 4px; align-items: center; justify-content: center; border-radius: 12px; background: rgba(43, 33, 64, 0.06); padding: 3px; container-type: size; }
+.rp-chip { position: relative; height: min(72px, 92cqh, calc((96cqw - 4px * var(--n, 1)) / var(--n, 1))); aspect-ratio: 1; flex: none; animation: rp-plop 320ms var(--ease-bounce, ease-out) both; }
+.rp-chip.is-wide { aspect-ratio: 1.33; height: min(64px, 92cqh, calc((96cqw - 4px * var(--n, 1)) / var(--n, 1) / 1.33)); }
+.rp-chip svg { width: 100%; height: 100%; }
+.rp-chip.is-model { filter: drop-shadow(0 0 5px rgba(255, 212, 59, 0.95)); }
+.rp-sort-card { padding: 4px; }
+.rp-sort-card.is-promise .rp-card-text { font-size: 0.86rem; line-height: 1.12; }
+@container rpcard (max-height: 96px) { .rp-sort-card.is-promise .rp-card-pic { display: none; } }
+.rp-slot-ring { border-radius: 16px; border: 3px dashed rgba(43, 33, 64, 0.2); }
+.rp-card.lifted { transform: translateY(-6%) rotate(-3deg); box-shadow: 0 0 0 5px #fff, 0 12px 14px rgba(43, 33, 64, 0.25); z-index: 2; }
+.rp-card.ghosted { opacity: 0.3; }
+.rp-card.is-back { animation: rp-wiggle 520ms ease-in-out 2; }
+.rp-ghost { position: fixed; z-index: 70; transform: translate(-50%, -55%) rotate(-5deg); pointer-events: none; filter: drop-shadow(0 12px 8px rgba(43, 33, 64, 0.3)); }
+.rp-ghost svg { width: 100%; height: 100%; }
+@container rp (max-height: 230px) {
+  .rp-bin-word { font-size: 0.84rem; }
+  .rp-bin-art { width: 40px; height: 20px; }
+}
+
+/* ---------- food chain ---------- */
+.mode-chain { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+@container rp (aspect-ratio > 2.4) { .mode-chain { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.rp-chain-row { min-width: 0; min-height: 0; display: grid; place-items: center; border-radius: 18px; background: #eef8e4; border: 3px solid rgba(43, 33, 64, 0.18); }
+.rp-slots { display: flex; align-items: flex-start; justify-content: center; }
+.rp-link { display: flex; align-items: flex-start; }
+.rp-arrow { flex: none; height: 20px; margin: 0 6px; align-self: center; translate: 0 -10px; }
+.rp-arrow.is-lit path { stroke: #b07f00; }
+.rp-slot-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.rp-slot-tag { height: 18px; font: 800 0.85rem/18px var(--font-display); color: #4f6a1f; }
+.rp-slot {
+  position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 4px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.6); border: 3px dashed rgba(43, 33, 64, 0.72); transition: box-shadow var(--t-med, 240ms);
+}
+.rp-slot > svg { width: 100%; height: 100%; min-height: 0; }
+.rp-slot.is-filled { border-style: solid; background: #fff; }
+.rp-slot.is-next { box-shadow: 0 0 0 4px rgba(255, 212, 59, 0.8); }
+.rp-slot.hot { box-shadow: 0 0 0 5px #fff, 0 0 20px 8px rgba(255, 212, 59, 0.85); }
+.rp-slot.is-right { box-shadow: 0 0 0 5px #fff, 0 0 20px 8px rgba(255, 212, 59, 0.9); }
+.rp-piece { padding: 4px; }
+.rp-tool {
+  flex: none; width: 76px; height: 76px; padding: 10px; border-radius: 22px; display: grid; place-items: center;
+  background: #fff; border: 4px solid var(--ink); color: var(--ink); box-shadow: 0 5px 0 rgba(43, 33, 64, 0.25);
+}
+.rp-tool svg { width: 100%; height: 100%; }
+.rp-tool[aria-disabled="true"] { opacity: 0.45; }
+.rp-undo { margin-right: 4px; }
+
+/* ---------- pools ---------- */
+.mode-compare .rp-card { background: #fffaf0; }
+
+/* ---------- tray: Ready, The same, numbers ---------- */
+.rp-ready { display: flex; flex-direction: column; gap: 0; width: 140px; }
+.rp-ready svg { width: 46px; }
+.rp-ready-word { font: 800 1.3rem/1 var(--font-display); -webkit-text-stroke: 1.5px var(--go-shadow, #1f6b1a); paint-order: stroke fill; }
+.rp-ready.is-model { animation: rp-halo 1.1s ease-in-out infinite; }
+.rp-chip-btn { gap: 2px; padding: 4px; background: linear-gradient(#fff, #e9f7ff); color: var(--ink); border-color: var(--ink); border-width: 4px; box-shadow: 0 6px 0 rgba(43, 33, 64, 0.3); }
+.rp-same { width: 132px; }
+.rp-same-art { width: 52%; height: auto; max-height: 40px; }
+.rp-chip-word { font: 800 0.9rem/1.05 var(--font-display); text-align: center; word-break: keep-all; padding: 0 2px; }
+.rp-chip-btn.is-out, .rp-num.is-out { filter: grayscale(1); opacity: 1; background: #ebe8f0; }
+.rp-chip-btn.is-model, .rp-num.is-model { animation: rp-halo 1.1s ease-in-out infinite; box-shadow: 0 0 0 5px #fff, 0 0 18px 7px rgba(255, 212, 59, 0.95); }
+.rp-num { display: flex; flex-direction: column; gap: 2px; }
+.rp-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 64px; }
+.rp-dots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.55; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .rp-ready { width: 116px; height: 84px; }
+  .rp-same { width: 112px; }
+  .rp-tool { width: 66px; height: 66px; padding: 8px; }
+}
+
+/* ---------- story ---------- */
+.rp-story .actor > svg, .rp-story .actor .critter { width: 100%; height: auto; display: block; overflow: visible; }
+.rp-story-book { display: block; width: 100%; aspect-ratio: 300 / 180; }
+.rp-story-book svg, .rp-story-icon svg { width: 100%; height: 100%; }
+.rp-story-icon { display: block; width: 100%; aspect-ratio: 1; }
+.rp-story.is-tide-in::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(transparent, rgba(95, 184, 230, 0.55)); pointer-events: none; }
+.rp-sticker { width: 100%; height: 100%; }
+.rp-sticker-text { font: 800 19px/1 var(--font-display); letter-spacing: 3px; fill: #2b2140; }
+
+/* ---------- keyframes ---------- */
+@keyframes rp-pop-in { from { transform: scale(0.5); opacity: 0; } }
+@keyframes rp-plop { 0% { transform: translateY(-30%) scale(0.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } }
+@keyframes rp-wiggle { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes rp-halo { 50% { box-shadow: 0 0 0 9px #fff, 0 0 30px 14px rgba(255, 212, 59, 0.95); } }
+@keyframes rp-swim { 50% { transform: translateX(6%) rotate(-3deg); } }
+@keyframes rp-page-in { from { transform: translateY(-24px) rotate(4deg); opacity: 0; } }
+
+/* ---------- reduced motion ---------- */
+.rp-board.still .is-model, .rp-board.still .rp-card, .rp-board.still .rp-swim, .rp-board.still .rp-chip { animation: none !important; }
+.rp-page-pop.still { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rp-bg .rp-wave, .rp-card, .rp-card.is-model, .rp-slot.is-model, .rp-chip-btn.is-model, .rp-num.is-model, .rp-ready.is-model, .rp-swim, .rp-chip, .rp-page-pop { animation: none !important; }
+  .rp-tide-sea { transition: none !important; }
+  /* a dashed gold outline: different from the solid ink focus ring */
+  .rp-card.is-model, .rp-chip-btn.is-model, .rp-num.is-model { outline: 6px dashed #b07f00; outline-offset: 4px; }
+}
