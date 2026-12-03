@@ -440,7 +440,7 @@ export function TideArt({ art }: { art: string | undefined }) {
 // ---------------------------------------------------------------- Pool Count pictures
 
 /** Fixed spots in a 200 × 120 pool (deterministic layout; never overlapping). */
-const SPOTS: [number, number][] = [[46, 44], [100, 34], [154, 44], [30, 78], [76, 72], [124, 72], [170, 78], [60, 102], [140, 102]];
+const SPOTS: [number, number][] = [[56, 36], [100, 34], [144, 36], [34, 67], [78, 67], [122, 67], [166, 67], [76, 98], [124, 98]];
 const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
 /** A rock pool with its animals. `lit` = kinds counted so far in the worked model (one of each gets a numbered ring). */
 export function PoolArt({ art, lit = -1 }: { art: string | undefined; lit?: number }) {
@@ -457,10 +457,10 @@ export function PoolArt({ art, lit = -1 }: { art: string | undefined; lit?: numb
         const [x, y] = SPOTS[order[i]!]!;
         const on = a.first && a.gi <= lit;
         return (
-          <g key={i} transform={`translate(${x - 17} ${y - 17})`}>
-            {on && <circle cx="17" cy="17" r="19" fill="#FFF3BF" stroke="#B07F00" strokeWidth="3" />}
-            <g transform="scale(0.34)"><Creature id={a.kind} /></g>
-            {on && <g><circle cx="31" cy="4" r="8" fill="#FFD43B" stroke={INK} strokeWidth="2" /><text x="31" y="8" textAnchor="middle" className="rp-svg-num">{a.gi + 1}</text></g>}
+          <g key={i} transform={`translate(${x - 19} ${y - 19})`}>
+            {on && <circle cx="19" cy="19" r="20" fill="#FFF3BF" stroke="#B07F00" strokeWidth="3" />}
+            <g transform="scale(0.38)"><Creature id={a.kind} /></g>
+            {on && <g><circle cx="34" cy="4" r="8" fill="#FFD43B" stroke={INK} strokeWidth="2" /><text x="34" y="8" textAnchor="middle" className="rp-svg-num">{a.gi + 1}</text></g>}
           </g>
         );
       })}

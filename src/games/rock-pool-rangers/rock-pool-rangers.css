@@ -23,7 +23,7 @@
 .rp-strip {
   flex: none; display: grid; grid-template-columns: auto minmax(60px, 1fr) auto; align-items: center; gap: 8px;
   height: 40px; margin: 0 12px; padding: 0 10px; border-radius: 18px 18px 0 0; border: 4px solid var(--ink); border-bottom: none;
-  background: var(--game);
+  background: color-mix(in srgb, var(--game) 55%, #fff);
 }
 .rp-sign { padding: 2px 12px; border-radius: 999px; background: #fff; border: 3px solid var(--ink); font: 800 0.95rem/1.1 var(--font-display); color: var(--ink); white-space: nowrap; }
 .rp-tide { position: relative; height: 18px; border-radius: 999px; border: 3px solid var(--ink); overflow: hidden; background: #f3dfa8; }
@@ -114,13 +114,16 @@
 .rp-scene > svg { width: 100%; height: 100%; max-height: 260px; }
 .rp-eater { grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 8px; }
 .rp-eater-q { position: absolute; right: 10px; top: 8px; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 999px; display: grid; place-items: center; background: #fff; border: 3px solid var(--ink); font: 800 1.2rem/1 var(--font-display); color: var(--ink); }
-.rp-one-pool { padding: 8px; background: #fffaf0; }
-.rp-one-pool > svg { max-height: 100%; }
+.rp-one-pool { padding: 8px; background: #fffaf0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.rp-one-pool > svg { width: 100%; height: 100%; max-height: none; }
 .rp-svg-num { font: 800 11px/1 var(--font-display); fill: var(--ink); }
 
 /* ---------- sorting onto pages / into boxes ---------- */
-.mode-sort { grid-template-rows: minmax(0, 1.05fr) minmax(0, 1fr); }
+.mode-sort { grid-template-rows: minmax(0, 0.85fr) minmax(0, 1fr); }
 @container rp (aspect-ratio > 2.6) { .mode-sort { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
+/* the promise cards carry words: they get the bigger share */
+.mode-promise { grid-template-rows: minmax(0, 0.7fr) minmax(0, 1.2fr); }
+@container rp (aspect-ratio > 2.6) { .mode-promise { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.3fr); } }
 .rp-bins, .rp-pool { min-width: 0; min-height: 0; display: grid; place-items: center; }
 .rp-bins-grid, .rp-pool-grid { display: grid; gap: 10px; justify-content: center; align-content: center; }
 .rp-bin {
@@ -143,7 +146,12 @@
 .rp-chip.is-model { filter: drop-shadow(0 0 5px rgba(255, 212, 59, 0.95)); }
 .rp-sort-card { padding: 4px; }
 .rp-sort-card.is-promise .rp-card-text { font-size: 0.86rem; line-height: 1.12; }
-@container rpcard (max-height: 96px) { .rp-sort-card.is-promise .rp-card-pic { display: none; } }
+@container rpcard (max-height: 70px) { .rp-sort-card.is-promise:not(.is-deck) .rp-card-pic { display: none; } }
+.rp-sort-card.is-deck { box-shadow: 4px 4px 0 #fff, 6px 6px 0 var(--ink), 10px 10px 0 #fff, 12px 12px 0 var(--ink); }
+.rp-sort-card.is-deck.is-promise { flex-direction: row; gap: 6px; }
+.rp-sort-card.is-deck.is-promise .rp-card-pic { flex: 0 0 38%; height: 100%; }
+.rp-sort-card.is-deck.is-promise .rp-card-text { flex: 1; text-align: left; }
+.rp-deck-n { position: absolute; right: -10px; top: -10px; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center; background: #fff; border: 3px solid var(--ink); font: 800 0.85rem/1 var(--font-display); color: var(--ink); }
 .rp-slot-ring { border-radius: 16px; border: 3px dashed rgba(43, 33, 64, 0.2); }
 .rp-card.lifted { transform: translateY(-6%) rotate(-3deg); box-shadow: 0 0 0 5px #fff, 0 12px 14px rgba(43, 33, 64, 0.25); z-index: 2; }
 .rp-card.ghosted { opacity: 0.3; }
@@ -163,6 +171,10 @@
 .rp-link { display: flex; align-items: flex-start; }
 .rp-arrow { flex: none; height: 20px; margin: 0 6px; align-self: center; translate: 0 -10px; }
 .rp-arrow.is-lit path { stroke: #b07f00; }
+.rp-slots.is-vertical { flex-direction: column; align-items: center; }
+.rp-slots.is-vertical .rp-link { flex-direction: column; align-items: center; }
+.rp-slots.is-vertical .rp-arrow { margin: 0; translate: none; rotate: 90deg; }
+@container rp (aspect-ratio < 0.9) { .mode-chain { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .rp-slot-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .rp-slot-tag { height: 18px; font: 800 0.85rem/18px var(--font-display); color: #4f6a1f; }
 .rp-slot {
@@ -198,6 +210,9 @@
 .rp-chip-btn.is-out, .rp-num.is-out { filter: grayscale(1); opacity: 1; background: #ebe8f0; }
 .rp-chip-btn.is-model, .rp-num.is-model { animation: rp-halo 1.1s ease-in-out infinite; box-shadow: 0 0 0 5px #fff, 0 0 18px 7px rgba(255, 212, 59, 0.95); }
 .rp-num { display: flex; flex-direction: column; gap: 2px; }
+.rp-num.is-out { transform: none; }
+.rp-numbers { gap: clamp(6px, 1.6vw, 18px); }
+@media (max-width: 520px) { .rp-numbers .rp-num { width: clamp(66px, 17vw, 110px); } }
 .rp-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 64px; }
 .rp-dots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.55; }
 @media (max-height: 520px) and (orientation: landscape) {

@@ -29,7 +29,12 @@ export function SortBoard({ st, alongIndex, busy }: BoardProps) {
   const cardAspect = promise ? 1.3 : 1;
   const binW = Math.max(64, Math.min(promise ? 300 : 240, Math.floor((binsBox.w - 12 - 10 * (targets.length - 1)) / targets.length)));
   const binGrid = { cols: targets.length, cw: binW, ch: Math.max(64, Math.min(200, Math.floor(binsBox.h - 10))) };
-  const cardGrid = fitGrid(items.length, poolBox.w - 12, poolBox.h - 10, cardAspect, 10, promise ? 170 : 150);
+  const allGrid = fitGrid(items.length, poolBox.w - 12, poolBox.h - 10, cardAspect, 10, promise ? 170 : 150);
+  // very short boards (a phone on its side): when every card can't fit at 64 px, the cards wait in a deck and only
+  // the next one is shown (with how many are left), so nothing is ever off screen
+  const rowsNeeded = Math.ceil(items.length / allGrid.cols);
+  const deck = allGrid.cols * allGrid.cw + 10 * (allGrid.cols - 1) > poolBox.w - 4 || rowsNeeded * allGrid.ch + 10 * (rowsNeeded - 1) > poolBox.h - 4;
+  const cardGrid = deck ? fitGrid(1, poolBox.w - 40, poolBox.h - 10, promise ? 1.7 : 1, 10, 170) : allGrid;
   const [assign, setAssign] = useState<Record<string, string>>({});
   const [okLocked, setOkLocked] = useState<string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -76,8 +81,8 @@ export function SortBoard({ st, alongIndex, busy }: BoardProps) {
   usePublish(ex.id, model ? model : complete ? assign : null);
   useReadyCue(complete && !model && canAct, speaking);
   const firstFree = items.find((it) => shown[it.id] === undefined)?.id;
+  const left = items.filter((it) => shown[it.id] === undefined).length;
   const dragged = drag ? items.find((o) => o.id === drag.id) : undefined;
-  const Pic = ({ art }: { art: string | undefined }) => (promise ? <ActArt art={art} /> : <AnimalArt art={art} />);
   return (
     <div ref={rootRef} className={`rp-board mode-sort mode-${form} ${celebrate ? "is-celebrating" : ""} ${wrong ? "is-wrong" : ""} ${reducedMotion ? "still" : ""}`} data-testid="rp-board" data-mode={form}>
       <div className="rp-bins" ref={binsRef}>
@@ -110,7 +115,7 @@ export function SortBoard({ st, alongIndex, busy }: BoardProps) {
                 <span className="rp-bin-in" aria-hidden="true" style={{ "--n": Math.max(2, inside.length) } as React.CSSProperties}>
                   {inside.map((it) => (
                     <span key={it.id} className={`rp-chip ${promise ? "is-wide" : ""} ${okLocked.includes(it.id) ? "is-ok" : ""} ${model ? "is-model" : ""}`} data-testid="placed" data-value={it.id}>
-                      <Pic art={it.art} />
+                      <Pic promise={promise} art={it.art} />
                     </span>
                   ))}
                 </span>
@@ -122,20 +127,21 @@ export function SortBoard({ st, alongIndex, busy }: BoardProps) {
       <div className="rp-pool" ref={poolRef}>
         <div className="rp-pool-grid" role="group" aria-label={promise ? "Cards to sort" : "Animal cards to sort"} style={{ gridTemplateColumns: `repeat(${cardGrid.cols}, ${cardGrid.cw}px)` }}>
           {items.map((it, i) => {
+            if (deck && it.id !== firstFree) return null;
             if (shown[it.id] !== undefined) return <span key={it.id} className="rp-slot-ring" style={{ width: cardGrid.cw, height: cardGrid.ch }} aria-hidden="true" />;
             const back = st.hintStage >= 1 && st.check?.parts?.[it.id] === false;
             return (
               <button
                 key={it.id}
                 type="button"
-                className={`rp-card rp-sort-card ${promise ? "is-promise" : ""} ${selected === it.id ? "lifted" : ""} ${drag?.id === it.id ? "ghosted" : ""} ${back ? "is-back" : ""}`}
+                className={`rp-card rp-sort-card ${promise ? "is-promise" : ""} ${deck ? "is-deck" : ""} ${selected === it.id ? "lifted" : ""} ${drag?.id === it.id ? "ghosted" : ""} ${back ? "is-back" : ""}`}
                 style={{ width: cardGrid.cw, height: cardGrid.ch, animationDelay: `${i * 80}ms` }}
                 data-testid="card"
                 data-value={it.id}
                 {...(it.id === firstFree ? { "data-rp-idle": "" } : {})}
                 aria-pressed={selected === it.id}
                 aria-disabled={!act2}
-                aria-label={selected === it.id ? `${it.text}: picked up. Now choose a ${promise ? "box" : "page"}` : `${it.text}${back ? ", try another one" : ""}. Press to pick it up`}
+                aria-label={`${selected === it.id ? `${it.text}: picked up. Now choose a ${promise ? "box" : "page"}` : `${it.text}${back ? ", try another one" : ""}. Press to pick it up`}${deck && left > 1 ? ` (${left - 1} more ${left === 2 ? "card" : "cards"} after this one)` : ""}`}
                 onPointerDown={(e) => start(e, it.id)}
                 onClick={(e) => {
                   if (ignoreClick(e) || !act2) return;
@@ -147,8 +153,9 @@ export function SortBoard({ st, alongIndex, busy }: BoardProps) {
                   if (e.detail === 0) window.setTimeout(() => focusSel(rootRef.current, '[data-testid="bin"]'), 0);
                 }}
               >
-                <span className="rp-card-pic"><Pic art={it.art} /></span>
+                <span className="rp-card-pic"><Pic promise={promise} art={it.art} /></span>
                 <span className="rp-card-text" aria-hidden="true">{it.text}</span>
+                {deck && left > 1 && <span className="rp-deck-n" aria-hidden="true">+{left - 1}</span>}
               </button>
             );
           })}
@@ -156,7 +163,11 @@ export function SortBoard({ st, alongIndex, busy }: BoardProps) {
       </div>
       <p className="sr-only">{ex.a11yDescription}</p>
       <p className="sr-only" aria-live="polite">{targets.map((t) => `${binName(t)}: ${items.filter((it) => shown[it.id] === t.id).length}.`).join(" ")}</p>
-      <Ghost drag={drag} w={cardGrid.cw} h={cardGrid.ch}>{dragged && <Pic art={dragged.art} />}</Ghost>
+      <Ghost drag={drag} w={cardGrid.cw} h={cardGrid.ch}>{dragged && <Pic promise={promise} art={dragged.art} />}</Ghost>
     </div>
   );
 }
+
+/** A card picture. Module-level (stable): a component made inside the board would remount the picture under the
+ * pointer between pointerdown and click, and the browser then drops the click. */
+const Pic = ({ promise, art }: { promise: boolean; art: string | undefined }) => (promise ? <ActArt art={art} /> : <AnimalArt art={art} />);

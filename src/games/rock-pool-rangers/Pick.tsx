@@ -80,7 +80,7 @@ export function CompareBoard(props: BoardProps) {
         describe={(o) => `${o.text}: ${poolWords(o.art)}${tested || locked ? `: ${parsePool(o.art).length} kinds` : ""}`}
         render={(o) => <PoolArt art={o.art} lit={lit} />}
         aspect={1.45}
-        maxH={300}
+        maxH={420}
       />
       <p className="sr-only">{ex.a11yDescription}</p>
       <p className="sr-only" aria-live="polite">{tested ? "Each kind is counted once, however many animals there are." : ""}</p>

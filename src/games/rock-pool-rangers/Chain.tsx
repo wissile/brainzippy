@@ -21,7 +21,11 @@ export function ChainBoard({ st, alongIndex, busy }: BoardProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [rowRef, row] = useSize<HTMLDivElement>();
   const [poolRef, pool] = useSize<HTMLDivElement>();
-  const slot = Math.max(64, Math.floor(Math.min((row.w - 16 - ARROW * (n - 1) - 6 * (n - 1) * 2) / n, row.h - 34, 150)));
+  // tall, narrow boxes (phones in portrait) stack the chain from the top (food) down (the last eater)
+  const vertical = row.h > row.w * 1.15;
+  const slot = Math.max(64, Math.floor(vertical
+    ? Math.min(row.w - 24, (row.h - 12 - n * 20 - (n - 1) * (ARROW + 4)) / n, 150)
+    : Math.min((row.w - 16 - ARROW * (n - 1) - 6 * (n - 1) * 2) / n, row.h - 34, 150)));
   const pieceGrid = fitGrid(pieces.length, pool.w - 16, pool.h - 12, 0.9, 10, 150);
   const [placed, setPlaced] = useState<(string | null)[]>(() => Array(n).fill(null));
   const [okLocked, setOkLocked] = useState<number[]>([]);
@@ -73,14 +77,14 @@ export function ChainBoard({ st, alongIndex, busy }: BoardProps) {
   return (
     <div ref={rootRef} className={`rp-board mode-chain ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="rp-board" data-mode="chain">
       <div className="rp-chain-row" ref={rowRef}>
-        <div className="rp-slots" role="group" aria-label="Food chain: each arrow points from the food to the eater">
+        <div className={`rp-slots ${vertical ? "is-vertical" : ""}`} role="group" aria-label="Food chain: each arrow points from the food to the eater">
           {shown.map((id, i) => {
             const piece = pieces.find((p) => p.id === id);
             const isNext = !model && id === null && shown.indexOf(null) === i;
             return (
               <span key={i} className="rp-link">
                 {i > 0 && (
-                  <svg className={`rp-arrow ${celebrate || (model && id) ? "is-lit" : ""}`} viewBox="0 0 26 20" style={{ width: ARROW }} aria-hidden="true">
+                  <svg className={`rp-arrow ${celebrate || (model && id) ? "is-lit" : ""}`} viewBox="0 0 26 20" style={{ width: ARROW, height: 20 }} aria-hidden="true">
                     <path d="M2 10 H20 M14 4 L22 10 L14 16" fill="none" stroke="#2B2140" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 )}
