@@ -122,32 +122,30 @@
 .rh-kindscene .rh-subject { width: min(80cqw, 86cqh); }
 
 /* ======================================================================= Family Roll Call */
-.mode-roll { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
-@container rhp (aspect-ratio < 1.2) { .mode-roll { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.5fr) minmax(0, 0.7fr); } }
-.rh-rollscene { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); align-items: end; padding: 6px; gap: 4px; }
-.rh-famhome-bg { position: absolute; left: 0; bottom: 0; width: 40%; height: 64%; opacity: 0.9; }
+.mode-roll { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.rh-rollscene { display: grid; grid-template-columns: minmax(0, 0.32fr) minmax(0, 1fr); align-items: end; padding: 6px; gap: 4px; }
+@container rhp (aspect-ratio < 1.2) { .rh-rollscene { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 0.45fr) minmax(0, 1fr); } }
+.rh-famhome-bg { position: absolute; left: 0; bottom: 0; width: 32%; height: 72%; opacity: 0.9; }
+@container rhp (aspect-ratio < 1.2) { .rh-famhome-bg { width: 50%; height: 34%; top: 2%; bottom: auto; left: 4%; } }
 .rh-famhome-bg svg { width: 100%; height: 100%; display: block; }
-.rh-grownup { position: relative; align-self: end; width: 100%; max-height: 100%; aspect-ratio: 1; z-index: 1; }
+.rh-grownup { position: relative; align-self: end; justify-self: center; width: 100%; max-width: 260px; max-height: 100%; aspect-ratio: 1; z-index: 1; }
 .rh-grownup svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .rh-babies { position: relative; align-self: stretch; display: grid; place-items: center; min-width: 0; min-height: 0; z-index: 1; }
 .rh-baby { background: rgba(255, 255, 255, 0.85); }
 .rh-baby.is-counted { background: #fff3bf; border-color: #9a6e00; }
 .rh-count { position: absolute; right: -6px; top: -8px; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 15px; display: grid; place-items: center; background: #fff; border: 3px solid var(--ink); font: 800 18px/1 var(--font-display); color: var(--ink); animation: rh-pop-in 300ms var(--ease-bounce) both; }
-.rh-numbers { display: grid; grid-template-columns: repeat(3, minmax(64px, 1fr)); gap: 10px; padding: 10px; align-content: center; }
-.rh-num { width: 100%; height: min(100%, 150px); min-height: 64px; grid-template-columns: auto minmax(0, 1fr); gap: 4px; padding: 6px; }
-.rh-num-digit { font: 800 clamp(1.6rem, 9cqmin, 2.8rem)/1 var(--font-display); color: var(--ink); }
-.rh-num .rh-dots { width: 100%; height: 100%; max-height: 70px; min-width: 24px; }
-@container rhp (aspect-ratio < 1.2) { .rh-num { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); } .rh-num .rh-dots { max-height: 52px; } }
+.rh-numbers { gap: clamp(10px, 2vw, 22px); }
+.rh-num { width: clamp(96px, 14vw, 150px); height: clamp(84px, 12vw, 116px); grid-template-columns: auto minmax(0, 1fr); gap: 6px; padding: 6px 10px; }
+.rh-num-digit { font: 800 2.4rem/1 var(--font-display); color: var(--ink); }
+.rh-num .rh-dots { width: 100%; height: 100%; max-height: 64px; min-width: 28px; }
+@media (max-height: 520px) and (orientation: landscape) { .rh-num { height: 84px; width: 116px; } .rh-num-digit { font-size: 2rem; } }
+@media (orientation: portrait) and (max-width: 699px) { .rh-num { width: clamp(90px, 27vw, 120px); height: 92px; } }
 
 /* ---------- short boxes (phones on their side) ---------- */
 @container rhp (max-height: 300px) {
   .rh-board { gap: 6px; }
   .rh-scene, .rh-bench, .rh-place { border-radius: 18px; }
   .rh-grid { gap: 8px; }
-  .rh-numbers { gap: 6px; padding: 6px; }
-  .rh-num { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 4px; }
-  .rh-num .rh-dots { max-height: 30px; }
-  .rh-num-digit { font-size: 1.5rem; }
 }
 @container rh (max-height: 330px) { .rh-trail { height: 26px; } }
 @media (max-height: 520px) and (orientation: landscape) {

@@ -7,7 +7,7 @@ import { MatchBoard } from "./MatchBoard";
 import { PickBoard } from "./PickBoard";
 import { PlantBoard } from "./PlantBoard";
 import { RiverTrail } from "./River";
-import { RollBoard } from "./RollBoard";
+import { RollBoard, RollTray } from "./RollBoard";
 import { readyStore } from "./shared";
 import "./riverbank-homes.css";
 
@@ -38,9 +38,11 @@ export const usesReady = (ex: BoardProps["st"]["exercise"]): boolean => {
 };
 
 /** The tray: Ready for the build-up kinds; every other kind answers on the board. */
-export function RiverTray({ st, act }: BoardProps) {
+export function RiverTray(props: BoardProps) {
+  const { st, act } = props;
   const ready = useSyncExternalStore(readyStore.subscribe, readyStore.get, readyStore.get);
   const ex = st.exercise;
+  if (modeOf(ex) === "roll") return <RollTray {...props} />;
   if (!usesReady(ex)) return <div className="choice-tray placeholder" aria-hidden="true" />;
   const right = st.phase === "solved" || (st.phase === "feedback" && !!st.feedback?.correct);
   const value = ready.exId === ex.id ? ready.value : null;

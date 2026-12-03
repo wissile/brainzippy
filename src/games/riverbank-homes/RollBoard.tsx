@@ -8,8 +8,9 @@ import { gridFor, useAfterMiss, useCommon, useSize } from "./shared";
 
 /**
  * Family Roll Call (finale): the family is home. Tap each baby to count it (it shows its number and the number is said),
- * then tap how many: three numbers in counting order, each with its dots. After a miss the counting starts again; the
- * worked model counts the babies one by one and the right number glows.
+ * then tap how many in the tray (RollTray): three numbers in counting order, each with its dots (the tray row keeps the
+ * whole board for the babies, so seven 64 px babies fit even on a phone on its side). After a miss the counting starts
+ * again; the worked model counts the babies one by one and the right number glows.
  */
 const DOTS: Record<number, [number, number][]> = {
   1: [[50, 50]],
@@ -28,11 +29,10 @@ export const Dots = ({ n }: { n: number }) => (
   </svg>
 );
 
-export function RollBoard({ st, act, alongIndex, busy }: BoardProps) {
+export function RollBoard({ st, alongIndex, busy }: BoardProps) {
   const ex = st.exercise;
   if (ex.answer.kind !== "number") throw new Error("roll needs a number answer");
   const n = ex.answer.value;
-  const choices = ex.answer.choices ?? [n];
   const family = familyOf(ex);
   const baby = BABY_OF[family];
   const { reducedMotion, canAct, celebrate } = useCommon(st);
@@ -86,16 +86,25 @@ export function RollBoard({ st, act, alongIndex, busy }: BoardProps) {
           </div>
         </div>
       </div>
-      <div className="rh-bench rh-numbers" role="group" aria-label={`How many ${BABIES_WORD[family]}?`}>
-        {choices.map((c) => (
-          <Pick key={c} st={st} act={act} id={c} className="rh-num" label={`${c}`}>
-            <span className="rh-num-digit" aria-hidden="true">{c}</span>
-            <Dots n={c} />
-          </Pick>
-        ))}
-      </div>
       <p className="sr-only">{ex.a11yDescription}</p>
       <p className="sr-only" aria-live="polite">{counted.length ? `Counted ${counted.length}.` : ""}</p>
+    </div>
+  );
+}
+
+/** The roll call's answer row, in the tray under the board: three numbers in counting order, each with its dots. */
+export function RollTray({ st, act }: BoardProps) {
+  const ex = st.exercise;
+  if (ex.answer.kind !== "number") return <div className="choice-tray placeholder" aria-hidden="true" />;
+  const choices = ex.answer.choices ?? [ex.answer.value];
+  return (
+    <div className="choice-tray rh-numbers" role="group" aria-label={`How many ${BABIES_WORD[familyOf(ex)]}?`}>
+      {choices.map((c) => (
+        <Pick key={c} st={st} act={act} id={c} className="rh-num" label={`${c}`}>
+          <span className="rh-num-digit" aria-hidden="true">{c}</span>
+          <Dots n={c} />
+        </Pick>
+      ))}
     </div>
   );
 }

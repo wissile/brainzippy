@@ -766,6 +766,10 @@ export function RiverIcon({ kind }: { kind: string }) {
   if (kind === "sun") return <TimeArt time="day" />;
   if (kind === "moon") return <TimeArt time="night" />;
   if (kind === "flower") return <FoodArt food="flower" />;
+  if (kind === "homes") return <HomeArt home="nest" />;
+  if (kind === "daynight") return <TimeArt time="night" />;
+  if (kind === "families") return <AnimalArt animal="duckling" />;
+  if (kind === "eggs" || kind === "log" || kind === "tadpoles" || kind === "litter") return <KindSceneArt scene={kind as Scene} />;
   return <AnimalArt animal={animalOf(`a~${kind}`)} />;
 }
 export function NoBasket() {
