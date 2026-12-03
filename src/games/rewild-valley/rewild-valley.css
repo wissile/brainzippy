@@ -254,7 +254,8 @@
   .rv-checklist { font-size: 12.5px; padding: 3px 7px; }
   /* sorted bins are the worked model here; the step list would only repeat them */
   .mode-roles .rv-model, .mode-feeds .rv-model, .mode-sortcf .rv-model, .mode-wvc .rv-model, .rv-tray-empty { display: none; }
-  .mode-roles .rv-panel:has(.rv-model) .rv-method, .mode-feeds .rv-panel:has(.rv-model) .rv-method, .mode-sortcf .rv-panel:has(.rv-model) .rv-method, .mode-wvc .rv-panel:has(.rv-model) .rv-method { display: block; }
+  /* in the model the cards' badges and the bins show the answer; the method card would only squeeze the bins */
+  .rv-mcard { padding: 3px 8px; font-size: 13.5px; line-height: 1.15; }
   .mode-plan .rv-panel:has(.rv-model) .rv-budget { display: none; }
 }
 

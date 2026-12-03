@@ -97,3 +97,5 @@ Every diagram's text alternative carries its givens (the whole web as "X to Y" l
 6. **Voice**: 131 lines in `voice.json` (speakers ripple, dabble, brix, narrator), none rendered yet. The clip-coverage unit test fails for exactly these lines until the main agent renders them with Kokoro.
 7. **Invasive example**: deliberately generic ("fast-spreading non-native shrub"); a named regional species could be added once the target region is fixed.
 8. Engagement and learning effects are design hypotheses; no child testing has been done.
+10. **Visual polish (390×844)**: in the worked model of a 5-card sort, a bin's third label can be cut off at the bin's bottom edge; each card's badge still shows its bin, so the model stays complete (no control is affected: e2e sweep passes).
+9. **Two-bin sorts** (matter/energy, weather/climate): after a first miss a wrongly placed card has only one other bin. The item is the whole card set (4–5 cards), the diagnosed hint names the idea, and right cards stay locked, but a reviewer may prefer a third bin (e.g. "both") for some cards.
