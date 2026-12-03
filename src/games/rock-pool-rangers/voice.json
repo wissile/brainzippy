@@ -9,7 +9,7 @@
     "rp.story.mid1": {"text": "Two new pages! The tide line has moved a little."},
     "rp.story.mid3": {"text": "The tide is turning. One more pool, then the Ranger's Promise!"},
     "rp.story.end1": {"text": "The tide is coming back in. Time to step back from the pools."},
-    "rp.story.end2": {"text": "Look! Your field guide is full of drawings.", "speaker": "ripple"},
+    "rp.story.end2": {"text": "Look at all the drawings in your field guide!", "speaker": "ripple"},
     "rp.story.end3": {"text": "You kept the Ranger's Promise. Here's your Rock Pool Ranger badge!", "speaker": "ripple"},
     "rp.prompt.shell1": {"text": "Which animal has a shell?", "speaker": "ripple"},
     "rp.prompt.shell": {"text": "Sort the animals: shell or no shell?", "speaker": "ripple"},
