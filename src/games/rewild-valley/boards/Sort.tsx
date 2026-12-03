@@ -95,14 +95,16 @@ export function SortBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
                     if (kb.current) focusNext(id);
                   }}
                 >
-                  <span className="rv-bin-swatch" aria-hidden="true" />
-                  <span className="rv-bin-name">{binName(t.id)}</span>
+                  <span className="rv-bin-head">
+                    <span className="rv-bin-swatch" aria-hidden="true" />
+                    <span className="rv-bin-name">{binName(t.id)}</span>
+                  </span>
+                  <span className="rv-bin-list" aria-hidden="true">
+                    {inBin.map((it) => (
+                      <span key={it.id} className={`rv-tag ${ok[it.id] ? "is-ok" : ""} ${model && f.canAct ? "is-model" : ""}`} data-testid="rv-tag" data-value={it.id}>{tagText(it.id)}</span>
+                    ))}
+                  </span>
                 </button>
-                <ul className="rv-bin-list" aria-hidden="true">
-                  {inBin.map((it) => (
-                    <li key={it.id} className={`rv-tag ${ok[it.id] ? "is-ok" : ""} ${model && f.canAct ? "is-model" : ""}`} data-testid="rv-tag" data-value={it.id}>{tagText(it.id)}</li>
-                  ))}
-                </ul>
               </div>
             );
           })}

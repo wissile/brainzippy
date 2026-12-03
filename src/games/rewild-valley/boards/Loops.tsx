@@ -126,19 +126,19 @@ function Pyramid({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
     { name: cap(ch.level1), value: steps === 1 ? (reveal ? `${fmtNum(passOn(e, 1))} kJ` : "? kJ") : reveal ? `${fmtNum(passOn(e, 1))} kJ` : "…", w: 220 },
     ...(steps === 2 ? [{ name: cap(ch.level2), value: reveal ? `${fmtNum(passOn(e, 2))} kJ` : "? kJ", w: 150 }] : []),
   ];
-  const y0 = 186;
+  const y0 = 188;
   return (
     <svg className="rv-diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Energy pyramid (example numbers): ${rows.map((r) => `${r.name}, ${r.value.replace("?", "unknown").replace("…", "not shown")}`).join("; ")}. About one tenth passes up each step; most leaves as heat.`} data-testid="rv-diagram">
       <rect width={W} height={H} rx="14" fill={RV.paper} opacity="0.94" />
       <text x="12" y="22" className="rv-svg-small rv-halo">Energy pyramid · example numbers</text>
       {rows.map((r, i) => {
-        const y = y0 - i * 54;
+        const y = y0 - i * 58;
         return (
           <g key={r.name}>
-            <rect x={200 - r.w / 2} y={y - 22} width={r.w} height="44" rx="6" fill={i === 0 ? RV.meadow : i === 1 ? "#F2D2A8" : "#F0B9A0"} stroke={INK} strokeWidth="2" />
-            <text x="200" y={y - 3} textAnchor="middle" className="rv-svg-box">{r.name}</text>
-            <text x="200" y={y + 15} textAnchor="middle" className="rv-svg-strong">{r.value}</text>
-            {i > 0 && <text x={200 + r.w / 2 + 8} y={y + 33} className="rv-svg-small rv-halo">≈ 1/10</text>}
+            <rect x={200 - r.w / 2} y={y - 25} width={r.w} height="50" rx="6" fill={i === 0 ? RV.meadow : i === 1 ? "#F2D2A8" : "#F0B9A0"} stroke={INK} strokeWidth="2" />
+            <text x="200" y={y - 6} textAnchor="middle" className="rv-svg-box">{r.name}</text>
+            <text x="200" y={y + 17} textAnchor="middle" className="rv-svg-strong">{r.value}</text>
+            {i > 0 && <text x={200 + r.w / 2 + 8} y={y + 36} className="rv-svg-small rv-halo">≈ 1/10</text>}
           </g>
         );
       })}

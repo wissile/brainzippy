@@ -142,9 +142,11 @@ export function ValleyMap({ stage, returned = 0, plan, idPrefix = "vm", decor = 
       {plan && <PlanFeatures has={has} />}
       {/* survey pins for returning species */}
       {RETURNS.slice(0, returned).map((r) => (
-        <g key={r.id} transform={`translate(${r.x} ${r.y})`} className="rv-pin">
-          <path d="M0 0 L-6 -10 A9 9 0 1 1 6 -10 Z" fill={RV.seafoam} stroke={INK} strokeWidth="1.6" />
-          <g transform="translate(-7 -26) scale(0.35)"><SpeciesGlyph id={r.id} /></g>
+        <g key={r.id} transform={`translate(${r.x} ${r.y})`}>
+          <g className="rv-pin">
+            <path d="M0 0 L-6 -10 A9 9 0 1 1 6 -10 Z" fill={RV.seafoam} stroke={INK} strokeWidth="1.6" />
+            <g transform="translate(-7 -26) scale(0.35)"><SpeciesGlyph id={r.id} /></g>
+          </g>
         </g>
       ))}
       {/* north arrow and scale bar */}
