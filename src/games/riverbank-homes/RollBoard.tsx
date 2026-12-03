@@ -100,7 +100,7 @@ export function RollTray({ st, act }: BoardProps) {
   return (
     <div className="choice-tray rh-numbers" role="group" aria-label={`How many ${BABIES_WORD[familyOf(ex)]}?`}>
       {choices.map((c) => (
-        <Pick key={c} st={st} act={act} id={c} className="rh-num" label={`${c}`}>
+        <Pick key={c} st={st} act={act} id={c} className="rh-num" label={`${c} ${c === 1 ? "baby" : "babies"}`}>
           <span className="rh-num-digit" aria-hidden="true">{c}</span>
           <Dots n={c} />
         </Pick>
