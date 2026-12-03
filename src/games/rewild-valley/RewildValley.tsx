@@ -1,7 +1,8 @@
 import { Dabble, Ripple } from "../../characters/library";
 import type { Exercise, MascotState } from "../../engine/types";
 import { GameRunner, type GameSkin } from "../../game/GameRunner";
-import { NoBasket, RewilderSticker, RvObject, ValleyBackground } from "./art";
+import { useEffect } from "react";
+import { NoBasket, RewilderSticker, RvObject, ValleyBackground, valleyStore } from "./art";
 import { RewildValleyBoard, RewildValleyTray } from "./Board";
 import { rewildValley } from "./definition";
 import { explainFor, explainKey, hintFor, modelSteps, praiseFor } from "./hints";
@@ -42,5 +43,6 @@ const skin: GameSkin = {
 
 /** Ripple's Rewild Valley — Hollow Brook's five-year rewilding plan; ages 11–14 (the oldest stop of the Nature journey). */
 export default function RewildValley() {
+  useEffect(() => valleyStore.set(0, rewildValley.progression.roundLength), []); // a new visit starts with the grey valley
   return <GameRunner game={rewildValley} skin={skin} />;
 }

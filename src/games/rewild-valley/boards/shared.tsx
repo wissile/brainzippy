@@ -104,7 +104,7 @@ export function Stage({ ex, progress, scene, panel, sub, extra }: { ex: Exercise
       <div className="rv-layout">
         <section className="rv-scene" aria-label="Survey map">
           <svg className="rv-backdrop" viewBox="0 0 400 236" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <ValleyMap stage={v.stage} returned={v.returned} idPrefix="scene" />
+            <ValleyMap stage={v.stage} returned={v.returned} idPrefix="scene" decor={false} />
           </svg>
           {scene}
         </section>

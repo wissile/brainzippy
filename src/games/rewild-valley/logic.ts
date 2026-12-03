@@ -129,6 +129,12 @@ export const FOOD_NAME: Record<FoodId, string> = {
   leaves: "Dead leaves",
   log: "Fallen log",
 };
+/** Short labels for bins and diagram pills. */
+export const FOOD_SHORT: Record<FoodId, string> = {
+  oak: "Oak", grass: "Grass", algae: "Algae", bramble: "Bramble", vole: "Vole", grasshopper: "Grasshopper", caterpillar: "Caterpillar", bluetit: "Blue tit",
+  kestrel: "Kestrel", mayfly: "Mayfly", trout: "Trout", frog: "Frog", heron: "Heron", fungus: "Fungus", bacteria: "Bacteria", earthworm: "Earthworm",
+  leaves: "Dead leaves", log: "Fallen log",
+};
 export const org = (id: string): Org | undefined => ORGS.find((o) => o.id === id);
 export const ORG_IDS = ORGS.map((o) => o.id);
 /** Who eats `id` in the model (its predators / grazers). */
@@ -303,8 +309,8 @@ export function missingText(l: number): Record<MissingPick, string> {
   const lp = LOOPS[l] ?? LOOPS[0];
   return {
     decomposers: lp.id === "carbon" ? "Decomposers break them down and breathe out carbon dioxide" : "Decomposers break them down and release nutrients into the soil",
-    vanish: "They just disappear, so new carbon and nitrogen are made",
-    energy: `The vole's leftover energy turns back into ${lp.element.toLowerCase()}`,
+    vanish: `They just disappear, so new ${lp.element.toLowerCase()} is made`,
+    energy: `The ${lp.path[2]!.toLowerCase()}'s leftover energy turns back into ${lp.element.toLowerCase()}`,
     sunlight: `Sunlight carries the ${lp.element.toLowerCase()} back to ${lp.back}`,
   };
 }

@@ -85,7 +85,11 @@ function Record({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
         );
       })}
       {mode === "mean" && reveal && (
-        <g><path d={`M${CHART.x0} ${chartY(mean30)} H${CHART.x1}`} stroke={RV.deep} strokeWidth="2.5" strokeDasharray="10 5" /><text x={CHART.x1 - 2} y={chartY(mean30) - 30} textAnchor="end" className="rv-svg-strong rv-halo">30-yr {(mean30 / 10).toFixed(1)}</text></g>
+        <g>
+          <path d={`M${CHART.x0} ${chartY(mean30)} H${CHART.x1}`} stroke={RV.deep} strokeWidth="2.5" strokeDasharray="10 5" />
+          <path d="M266 12 H288" stroke={RV.deep} strokeWidth="2.5" strokeDasharray="6 3" />
+          <text x={CHART.x1} y="17" textAnchor="end" className="rv-svg-strong rv-halo">30-yr {(mean30 / 10).toFixed(1)}</text>
+        </g>
       )}
     </svg>
   );

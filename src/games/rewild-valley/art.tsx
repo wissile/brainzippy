@@ -80,7 +80,7 @@ const TREES: readonly [number, number, number][] = [
  * The survey map of Hollow Brook (400 × 236 viewBox). `stage` 0 = car park and concrete channel, 1 = rewilded;
  * `returned` survey pins mark species that came back; `plan` draws the Valley Planner's chosen features.
  */
-export function ValleyMap({ stage, returned = 0, plan, idPrefix = "vm" }: { stage: number; returned?: number; plan?: readonly string[]; idPrefix?: string }) {
+export function ValleyMap({ stage, returned = 0, plan, idPrefix = "vm", decor = true }: { stage: number; returned?: number; plan?: readonly string[]; idPrefix?: string; decor?: boolean }) {
   const s = Math.max(0, Math.min(1, stage));
   const nTrees = 6 + Math.round(s * (TREES.length - 6));
   const has = (id: string) => !!plan?.includes(id);
@@ -148,6 +148,7 @@ export function ValleyMap({ stage, returned = 0, plan, idPrefix = "vm" }: { stag
         </g>
       ))}
       {/* north arrow and scale bar */}
+      {decor && <g>
       <g transform="translate(378 22)">
         <path d="M0 -14 L7 8 L0 3 L-7 8 Z" fill={RV.slate} stroke={INK} strokeWidth="1.2" />
       </g>
@@ -155,6 +156,7 @@ export function ValleyMap({ stage, returned = 0, plan, idPrefix = "vm" }: { stag
         <rect width="40" height="5" fill={RV.slate} />
         <rect x="20" width="20" height="5" fill="#fff" stroke={RV.slate} strokeWidth="1" />
       </g>
+      </g>}
     </g>
   );
 }
@@ -297,7 +299,7 @@ export function ValleyBackground({ story }: { story?: number }) {
   const stage = story ?? Math.min(1, pr.done / Math.max(1, pr.total));
   return (
     <svg className="scene-bg rv-bg" viewBox="0 0 400 236" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <ValleyMap stage={stage} returned={story !== undefined ? Math.round(story * 8) : pr.done} idPrefix="bg" />
+      <ValleyMap stage={stage} returned={story !== undefined ? Math.round(story * 8) : pr.done} idPrefix="bg" decor={false} />
       <rect width="400" height="236" fill={RV.paper} opacity="0.28" />
     </svg>
   );

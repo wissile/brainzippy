@@ -94,13 +94,14 @@ function LoopScene({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
   return (
     <svg className="rv-diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${lp.element} loop: ${lp.path.join(", then ")}, then ${reveal ? "decomposers break them down" : "a missing step"}, then back to ${lp.path[0]!.toLowerCase()}.`} data-testid="rv-diagram">
       <rect width={W} height={H} rx="14" fill={RV.paper} opacity="0.94" />
+      <defs><marker id="rv-loop-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill={RV.meadowDeep} /></marker></defs>
       <text x="12" y="22" className="rv-svg-small rv-halo">{lp.element} loop</text>
       {POS.map(([x, y], i) => {
         const [x2, y2] = POS[(i + 1) % POS.length]!;
         const dx = x2 - x, dy = y2 - y, len = Math.hypot(dx, dy);
         const ux = dx / len, uy = dy / len;
         const sx = x + ux * 58, sy = y + uy * 26, ex2 = x2 - ux * 60, ey2 = y2 - uy * 28;
-        return <g key={`a${i}`}><path d={`M${sx} ${sy} L${ex2} ${ey2}`} stroke={RV.meadowDeep} strokeWidth="3.5" /><circle cx={ex2} cy={ey2} r="4.5" fill={RV.meadowDeep} /></g>;
+        return <path key={`a${i}`} d={`M${sx} ${sy} L${ex2} ${ey2}`} stroke={RV.meadowDeep} strokeWidth="3.5" markerEnd="url(#rv-loop-arrow)" />;
       })}
       {boxes.map((lines, i) => {
         const [x, y] = POS[i]!;

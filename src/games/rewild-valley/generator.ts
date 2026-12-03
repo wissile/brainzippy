@@ -179,8 +179,9 @@ function feedsItem(rng: Rng, n: 2 | 3 | 4, id: string, seed: number): Item {
   // the reversal trap: the top eater of the shown links is also a source (only reachable by drawing an arrow backwards)
   targets.add(eaters[nCons - 1]!);
   if (n === 4) targets.add(chain[2] === "trout" ? "frog" : "trout"); // the heron's other food: accepted too
-  if (decomposer) targets.add(decomposer === "fungus" ? "leaves" : "log"); // a dead-matter source it doesn't use
-  else targets.add(rng.pick(["leaves", "log"] as const));
+  if (decomposer) {
+    if (n === 3) targets.add(decomposer === "fungus" ? "leaves" : "log"); // a dead-matter source it doesn't use
+  } else targets.add(rng.pick(["leaves", "log"] as const));
   const tlist = rng.shuffle([...targets]);
   const valid = (e: OrgId) => tlist.filter((t) => org(e)!.eats.includes(t));
   const pairs: Record<string, string> = {};
@@ -210,7 +211,7 @@ function arrowItem(rng: Rng, id: string, seed: number): Item {
     ...base(seed, "arrow", id),
     answer: { kind: "choice", correct: "right", options },
     params: { m: m("arrow"), li },
-    prompt: { line: "rv.prompt.arrow", text: `Field note: ${org(eater)!.note} Which arrow shows the energy in this link?` },
+    prompt: { line: "rv.prompt.arrow", text: "Read the field note. Which arrow shows the energy in this link?" },
     a11yDescription: `Field note: ${org(eater)!.note} Choose the arrow that shows how energy moves between ${f.toLowerCase()} and ${e.toLowerCase()}.`,
   };
 }
@@ -256,7 +257,7 @@ function directItem(rng: Rng, id: string, seed: number): Item {
     ...base(seed, "direct", id),
     answer: { kind: "set", correct: right, options },
     params: { m: m("direct"), x: orgIx(x), dir: dir > 0 ? 1 : 0 },
-    prompt: { line: "rv.prompt.direct", text: `${changeText({ changed: x, dir })}. Which populations change directly (one arrow away)? Tick them all, then press Check.` },
+    prompt: { line: "rv.prompt.direct", text: `${changeText({ changed: x, dir })}. Tick every population one arrow away, then press Check.` },
     a11yDescription: `Food web model of the valley. ${changeText({ changed: x, dir })}. ${webAria()} Tick every population one arrow away, then press Check.`,
   };
 }
@@ -296,7 +297,7 @@ function missingItem(rng: Rng, id: string, seed: number): Item {
     ...base(seed, "missing", id),
     answer: { kind: "choice", correct: "decomposers", options: rng.shuffle(MISSING_PICKS.map((k) => opt(k, t[k]))) },
     params: { m: m("missing"), l },
-    prompt: { line: "rv.prompt.missing", text: `${lp.element} goes round the valley: ${lp.path.join(" → ")} → ? Which step closes the loop?` },
+    prompt: { line: "rv.prompt.missing", text: `${lp.element} goes round the valley in a loop. Which step closes the gap?` },
     a11yDescription: `A loop diagram for ${lp.element.toLowerCase()}: ${lp.path.join(", then ")}, then a missing step back to ${lp.path[0]!.toLowerCase()}. Choose the missing step.`,
   };
 }
@@ -310,7 +311,7 @@ function tenthItem(rng: Rng, steps: 1 | 2, id: string, seed: number): Item {
     ...base(seed, "tenth", id),
     answer: keyed(passOn(e, steps), "kJ"),
     params: { m: m("tenth"), ci, e, steps },
-    prompt: { line: steps === 1 ? "rv.prompt.tenth" : "rv.prompt.tenth2", text: `${ch.producer} capture ${fmtNum(e)} kJ in a season (example numbers). About a tenth passes on at each step. How many kJ reach the ${who}?` },
+    prompt: { line: steps === 1 ? "rv.prompt.tenth" : "rv.prompt.tenth2", text: `${ch.producer} capture ${fmtNum(e)} kJ (example numbers). About a tenth passes on at each step. How many kJ reach the ${who}?` },
     a11yDescription: `Energy pyramid, example numbers. ${ch.producer}: ${e} kilojoules. Next level: ${ch.level1}${steps === 2 ? `. Level after that: ${ch.level2}` : ""}. About one tenth of the energy passes from each level to the next (a rule of thumb; real values vary). Type the kilojoules that reach the ${who}, then press Done.`,
   };
 }
@@ -361,7 +362,7 @@ function meanItem(rng: Rng, id: string, seed: number): Item {
     ...base(seed, "mean", id),
     answer: keyed((d[0] + d[1] + d[2]) / 30, "°C"),
     params: climateParams("mean", d, ns),
-    prompt: { line: "rv.prompt.mean", text: "Use the three decade averages to work out the valley's 30-year average temperature (1991–2020), in °C." },
+    prompt: { line: "rv.prompt.mean", text: "Work out the 30-year average (1991–2020) from the three decade averages, in °C." },
     a11yDescription: `A chart of the valley's yearly average temperature, 1991 to 2020. ${EX} ${decadeAria(d)} Each decade has ten years. Type the 30-year average in degrees Celsius, then press Done.`,
   };
 }
@@ -375,8 +376,8 @@ function coldItem(rng: Rng, id: string, seed: number): Item {
     answer: { kind: "choice", correct: "weather", options: rng.shuffle(COLD_PICKS.map((k) => opt(k, t[k]))) },
     params: { ...climateParams("cold", d, ns), hot },
     prompt: hot
-      ? { line: "rv.prompt.hot", text: "This summer brought the valley's hottest day in 10 years: 33 °C. Does that one day prove the climate is warming?" }
-      : { line: "rv.prompt.cold", text: "This winter brought the valley's coldest day in 10 years: −9 °C. Does that one day show the climate is cooling?" },
+      ? { line: "rv.prompt.hot", text: "The hottest day in 10 years: 33 °C. Does that one day prove the climate is warming?" }
+      : { line: "rv.prompt.cold", text: "The coldest day in 10 years: −9 °C. Does that one day show the climate is cooling?" },
     a11yDescription: `A chart of the valley's yearly average temperature, 1991 to 2020, with a trend line rising. ${EX} ${decadeAria(d)} A note says this ${hot ? "summer had the hottest day in 10 years, 33 degrees" : "winter had the coldest day in 10 years, minus 9 degrees"}. Choose the best answer.`,
   };
 }
@@ -424,7 +425,7 @@ export function planItem(rng: Rng, needs: readonly Need[], extras: boolean, id: 
       closer: true,
       answer: ex.answer,
       params,
-      prompt: { line: "rv.prompt.plan", text: `Plan this season's work: tick everything the valley needs, within ${budget} credits (fictional). Then run the biodiversity check.` },
+      prompt: { line: "rv.prompt.plan", text: `Tick the work the valley needs within ${budget} credits (fictional), then run the check.` },
       a11yDescription: `Valley Planner on the survey map. Budget: ${budget} credits (fictional numbers). Options and costs: ${ids.map((o) => `${PLAN_TEXT[o]}, ${costs[o]} credits`).join("; ")}. The biodiversity check needs: ${needs.map((n) => NEED_ARIA[n]).join("; ")}; and the plan must stay within the budget. Tick your plan, then run the check.`,
     };
   }
