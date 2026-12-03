@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { audio } from "../audio/AudioEngine";
 import { loadState, saveState } from "../services/storage";
 import { type SoundPrefs, pressMusic, pressSound } from "./soundPrefs";
@@ -35,15 +35,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return { muted: st.muted, musicOn: st.music };
   });
   const { muted, musicOn } = sound;
-  useEffect(() => audio.setMusicOn(musicOn), [musicOn]);
-  useEffect(() => audio.setMuted(muted), [muted]);
+  const soundRef = useRef(sound);
+  // the engine follows the saved settings from the first render (later changes are applied in applySound)
+  useEffect(() => {
+    audio.setMusicOn(soundRef.current.musicOn);
+    audio.setMuted(soundRef.current.muted);
+  }, []);
+  // A press reaches the engine synchronously, inside the tap's handler: waiting for a React effect left a window (a
+  // frame or more under load) in which a voice line could still start after the child pressed Sound (D-054).
   const applySound = useCallback((next: (p: SoundPrefs) => SoundPrefs) => {
-    setSoundState((p) => {
-      const n = next(p);
-      if (n.muted === p.muted && n.musicOn === p.musicOn) return p;
-      saveState({ muted: n.muted, music: n.musicOn });
-      return n;
-    });
+    const p = soundRef.current;
+    const n = next(p);
+    if (n.muted === p.muted && n.musicOn === p.musicOn) return;
+    soundRef.current = n;
+    saveState({ muted: n.muted, music: n.musicOn });
+    // muting: silence first; unmuting: set the music switch first so music resumes once, with the right setting
+    if (n.muted && !p.muted) audio.setMuted(true);
+    if (n.musicOn !== p.musicOn) audio.setMusicOn(n.musicOn);
+    if (!n.muted && p.muted) audio.setMuted(false);
+    setSoundState(n);
   }, []);
   const toggleMusic = useCallback(() => applySound(pressMusic), [applySound]);
   const toggleMute = useCallback(() => applySound(pressSound), [applySound]);

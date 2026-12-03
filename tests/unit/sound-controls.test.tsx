@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppProvider } from "../../src/app/AppContext";
 import { musicAudible, pressMusic, pressSound } from "../../src/app/soundPrefs";
 import { AudioEngine, audio } from "../../src/audio/AudioEngine";
-import { renderLine } from "../../src/audio/voiceLines";
+import { renderLine, voiceKey } from "../../src/audio/voiceLines";
 import { clearState, loadState, saveState } from "../../src/services/storage";
 import { AudioButtons, MUSIC_WHILE_MUTED } from "../../src/ui/controls";
 
@@ -80,10 +80,15 @@ class FakeContext {
 }
 
 const LINE = "onb.story.1";
+/** A prompt with a pre-rendered variant (the CI leak was voice/prompt.choose-count__kind-cookie.mp3). */
+const PROMPT = "prompt.choose-count";
+const PROMPT_VARS = { kind: "cookie" };
+const PROMPT_KEY = voiceKey(PROMPT, PROMPT_VARS);
 const audioRes = (url: string) => new Response(enc.encode(url), { status: 200, headers: { "content-type": "audio/mpeg" } });
 function fakeFetch(input: RequestInfo | URL) {
   const url = String(input);
-  if (url.endsWith("/audio/voice/manifest.json")) return Promise.resolve(new Response(JSON.stringify({ clips: { [LINE]: "story1.mp3" } }), { status: 200 }));
+  if (url.endsWith("/audio/voice/manifest.json"))
+    return Promise.resolve(new Response(JSON.stringify({ clips: { [LINE]: "story1.mp3", [PROMPT_KEY]: "prompt-cookie.mp3", "number.2": "n2.mp3" } }), { status: 200 }));
   return Promise.resolve(audioRes(url));
 }
 const flush = async () => {
@@ -194,6 +199,49 @@ describe("AudioEngine: music switch vs all sound", () => {
     void e.speak(LINE);
     e.setMuted(true);
     release(audioRes("/audio/voice/story1.mp3"));
+    await flush();
+    expect(sources.length).toBe(before);
+  });
+
+  it("prompt variant: mute while its clip is still being fetched, then the fetch resolves: nothing starts (CI race)", async () => {
+    const e = await engine();
+    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+    let release: (r: Response) => void = () => undefined;
+    fetchMock.mockImplementation((input: RequestInfo | URL) =>
+      String(input).includes("prompt-cookie") ? new Promise<Response>((r) => (release = r)) : fakeFetch(input));
+    const heard: [boolean, string][] = [];
+    e.onSpeech((sp, c) => heard.push([sp, c]));
+    const before = sources.length;
+    void e.speak(PROMPT, PROMPT_VARS);
+    await flush(); // the fetch is now pending
+    e.setMuted(true);
+    release(audioRes("/audio/voice/prompt-cookie.mp3"));
+    await flush();
+    expect(sources.length, "no voice source after mute").toBe(before);
+    expect(heard).toContainEqual([true, renderLine(PROMPT, PROMPT_VARS)]); // the caption still showed
+  });
+
+  it("prompt variant: mute after the clip decoded but before it starts: nothing starts", async () => {
+    const e = await engine();
+    let decodeDone: () => void = () => undefined;
+    const ctx = (e as unknown as { ctx: FakeContext }).ctx;
+    const realDecode = ctx.decodeAudioData.bind(ctx);
+    ctx.decodeAudioData = (b: ArrayBuffer) => realDecode(b).then((buf) => new Promise<AudioBuffer>((r) => (decodeDone = () => r(buf))));
+    const before = sources.length;
+    void e.speak(PROMPT, PROMPT_VARS);
+    await flush();
+    e.setMuted(true);
+    decodeDone();
+    await flush();
+    expect(sources.length).toBe(before);
+  });
+
+  it("number words: muted while a number clip loads stays silent (no speech fallback either)", async () => {
+    const e = await engine();
+    await flush();
+    const before = sources.length;
+    e.sayNumber(2); // cached promise from the manifest warm-up
+    e.setMuted(true);
     await flush();
     expect(sources.length).toBe(before);
   });
@@ -335,6 +383,15 @@ describe("Music and Sound buttons (AppContext)", () => {
     await act(() => vi.advanceTimersByTimeAsync(15_000));
     expect(screen.getByTestId("live-caption").textContent).toBe(""); // cleared only after the line + linger
     vi.useRealTimers();
+  });
+
+  it("a Sound press mutes the engine inside the tap's handler (no React-effect delay)", () => {
+    ui();
+    const spy = vi.spyOn(audio, "setMuted");
+    sound().dispatchEvent(new MouseEvent("click", { bubbles: true })); // no act(): passive effects have not run yet
+    expect(audio.isMuted()).toBe(true);
+    expect(spy).toHaveBeenCalledWith(true);
+    spy.mockRestore();
   });
 
   it("captions still show while everything is muted", async () => {

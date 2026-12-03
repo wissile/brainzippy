@@ -248,8 +248,12 @@ export class AudioEngine {
     return Boolean(this.manifest?.[voiceKey(id, vars)]);
   }
 
+  /**
+   * The one place voice clips start (speak, sayNumber). Re-checks `muted` at the moment of starting, so a clip whose
+   * fetch/decode began before a mute can never become audible after it (D-054). SFX: play(); music: playMusic().
+   */
   private playBuffer(buf: AudioBuffer, onEnd: () => void, gain = 1): AudioBufferSourceNode | null {
-    if (!this.ctx) return null;
+    if (!this.ctx || this.muted) return null;
     try {
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
@@ -392,7 +396,8 @@ export class AudioEngine {
     const cached = this.clips.get(`number.${n}`);
     if (cached) {
       void cached.then((buf) => {
-        if (!buf || this.muted) return this.synthNumber(n);
+        if (this.muted) return; // muted while the clip was loading: stay silent (no speech-synthesis fallback)
+        if (!buf) return this.synthNumber(n);
         this.playBuffer(buf, () => undefined, 0.95);
       });
       return;
@@ -401,7 +406,7 @@ export class AudioEngine {
   }
 
   private synthNumber(n: number) {
-    if (!("speechSynthesis" in window)) return;
+    if (!("speechSynthesis" in window) || this.muted) return;
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(renderLine(`number.${n}`));
