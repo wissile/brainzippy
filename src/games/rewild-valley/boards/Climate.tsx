@@ -153,9 +153,9 @@ function RecordSvg({ st, reveal, xs, level }: { st: ExerciseState; reveal: boole
       {mode === "cold" && (
         // the station note on the chart (a paper box, so no grid line runs through its text)
         <g data-testid="rv-station-note">
-          <rect x="60" y="26" width="276" height="40" rx="7" fill={RV.paper} stroke={INK} strokeWidth="1.4" />
-          <text x="70" y="42" className="rv-svg-small">Station note · example data</text>
-          <text x="70" y="60" className="rv-svg-strong">{hot ? "Hottest day in 10 years: 33 °C" : "Coldest day in 10 years: −9 °C"}</text>
+          <rect x="60" y="24" width="276" height="47" rx="7" fill={RV.paper} stroke={INK} strokeWidth="1.4" />
+          <text x="70" y="40" className="rv-svg-small">Station note · example data</text>
+          <text x="70" y="63" className="rv-svg-strong">{hot ? "Hottest day in 10 years: 33 °C" : "Coldest day in 10 years: −9 °C"}</text>
         </g>
       )}
       {level !== null && (

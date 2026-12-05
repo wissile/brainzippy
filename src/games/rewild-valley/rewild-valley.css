@@ -68,13 +68,16 @@
 .rv-scene { position: relative; flex: 1 1 0; min-height: 90px; align-items: center; justify-content: center; container: rv-scene / size; overflow: hidden; border-radius: 16px; border: 3px solid var(--ink); background: var(--paper); }
 .rv-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .rv-scene > :not(.rv-backdrop) { position: relative; }
-.rv-panel { flex: none; justify-content: flex-start; padding: 8px 8px 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.94); box-shadow: 0 0 0 2px rgba(43, 33, 64, 0.12); }
+.rv-panel { flex: none; container: rv-panel / inline-size; justify-content: flex-start; padding: 8px 8px 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.94); box-shadow: 0 0 0 2px rgba(43, 33, 64, 0.12); }
 
 @container rv-stage (aspect-ratio > 1.1) {
   .rv-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr); grid-template-rows: minmax(0, 1fr); }
   .rv-scene { height: 100%; }
   .rv-panel { align-self: center; justify-content: safe center; max-height: 100%; overflow: hidden; }
 }
+
+/* the planner's tick list needs the wider half: two-line ticks keep Run check on screen (QA 2) */
+@container rv-stage (aspect-ratio > 1.1) { .mode-plan .rv-layout { grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr); } }
 
 .rv-diagram { display: block; aspect-ratio: 400 / 236; width: min(calc(100cqw - 12px), calc((100cqh - 12px) * 400 / 236)); height: auto; max-width: 100%; max-height: 100%; border-radius: 12px; }
 .rv-diagram.is-map { width: min(100cqw, calc(100cqh * 400 / 236)); border-radius: 0; }
@@ -146,7 +149,8 @@
 /* cards, trays and bins (sorting and energy arrows) */
 .rv-tray { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; min-height: 48px; align-items: center; }
 .rv-tray.is-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-items: stretch; }
-@container rv-stage (min-width: 700px) { .rv-tray.is-cards.n-4, .rv-tray.is-cards.n-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* two columns of cards only where the panel itself is wide (a narrow side panel keeps one, so card text never squeezes) */
+@container rv-panel (min-width: 540px) { .rv-tray.is-cards.n-4, .rv-tray.is-cards.n-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .rv-tray-empty { margin: 0; font-weight: 700; color: #57516a; text-align: center; }
 .rv-mcard { min-height: 48px; padding: 4px 12px; border-radius: 12px; border: 3px solid var(--ink); background: #fff; font-weight: 800; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.2); touch-action: none; text-align: left; font-size: 15px; line-height: 1.2; }
 .rv-mcard.is-selected { background: #fff3c9 !important; box-shadow: 0 0 0 4px var(--amber); }
@@ -179,6 +183,7 @@
 }
 .rv-mcard { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rv-mcard-text { flex: 1 1 auto; min-width: 0; }
+.rv-where-tiny { display: none; }
 .rv-mcard-where { flex: none; max-width: 45%; padding: 1px 6px; border-radius: 6px; background: var(--slate); color: #fff; font-size: 12.5px; font-weight: 800; line-height: 1.2; }
 .rv-mcard.is-placed { background: #f1f6ef; }
 .rv-mcard.is-ok { box-shadow: 0 0 0 3px var(--ok); }
@@ -192,6 +197,8 @@
 .rv-tick { min-height: 46px; display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 12px; border: 3px solid var(--ink); background: #fff; text-align: left; font-weight: 700; font-size: 15px; line-height: 1.15; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.2); }
 .rv-tick-box { width: 24px; height: 24px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; border: 3px solid var(--ink); font-weight: 900; background: #fff; }
 .rv-tick-text { flex: 1 1 auto; min-width: 0; }
+.rv-tick-side { flex: none; margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.rv-tick-side .rv-tick-ok { margin-left: 0; }
 .rv-tick-extra { flex: none; margin-left: auto; padding: 1px 6px; border-radius: 6px; background: var(--slate); color: #fff; font-size: 0.8rem; font-weight: 900; font-family: var(--mono); }
 .rv-tick.is-on { background: #eef6ff; }
 .rv-tick.is-on .rv-tick-box { background: var(--slate); color: #fff; }
@@ -286,6 +293,7 @@
   .rv-panel:has(.rv-model) .rv-opt.is-out, .rv-panel:has(.rv-model) .rv-method, .rv-panel:has(.rv-model) .rv-card, .rv-panel:has(.rv-method) .rv-card-note { display: none; }
   .rv-tag { font-size: 12.5px; padding: 1px 5px; }
   .rv-tag-n { display: inline; } .rv-tag-t { display: none; }
+  .rv-where-tiny { display: inline; } .rv-where-long { display: none; }
   .rv-bins { gap: 5px; }
   .rv-bin-head { font-size: 13.5px; }
   .rv-checklist { font-size: 12.5px; padding: 3px 7px; }

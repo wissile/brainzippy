@@ -76,6 +76,8 @@ export function SortBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const cardLabel = (id: string) => (mode === "feeds" ? `${org(id)?.name}. Field note: ${org(id)?.note?.replace(/\.$/, "")}` : items.find((i) => i.id === id)?.text ?? id);
   const numOf = (id: string) => items.findIndex((i) => i.id === id) + 1;
   const where = (bin: string) => (mode === "feeds" ? `from ${binName(bin)}` : binName(bin));
+  /** A one-word bin name for the card's badge on phones (keeps each card to two lines). */
+  const whereTiny = (bin: string) => (mode === "sortcf" ? ({ matter: "Matter", energy: "Energy", both: "Both" } as Record<string, string>)[bin] ?? where(bin) : where(bin));
 
   return (
     <Stage
@@ -151,7 +153,7 @@ export function SortBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
               >
                 <span className="rv-mcard-n" aria-hidden="true">{numOf(it.id)}</span>
                 <span className="rv-mcard-text">{cardText(it.id)}</span>
-                {bin && <span className="rv-mcard-where" aria-hidden="true">{lock ? "✓ " : ""}{where(bin)}</span>}
+                {bin && <span className="rv-mcard-where" aria-hidden="true">{lock ? "✓ " : ""}<span className="rv-where-long">{where(bin)}</span><span className="rv-where-tiny">{whereTiny(bin)}</span></span>}
               </button>
             );
           })}

@@ -195,7 +195,7 @@ export function methodFor(ex: Ex): string {
     case "first": return "One arrow away: a species' food changes the opposite way; its predators change the same way.";
     case "direct": return "One arrow away means its food and the animals that eat it, in either direction.";
     case "second": return "Go one arrow at a time: first the species next to the change, then the one after it.";
-    case "sortcf": return "Matter (carbon, nitrogen, atoms) is used again. Energy flows through and leaves as heat. Eating passes on both.";
+    case "sortcf": return "Matter (atoms) is used again. Energy flows through and leaves as heat. Eating passes on both.";
     case "heat": return "Animals use most of their food's energy to live, move and keep warm: it leaves as heat.";
     case "missing": return "Matter goes round: decomposers return carbon to the air and nutrients to the soil.";
     case "tenth": return "About a tenth passes on at each step: divide by 10 once per arrow.";

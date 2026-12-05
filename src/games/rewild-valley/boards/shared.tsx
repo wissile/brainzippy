@@ -392,8 +392,13 @@ export function Ticks({ st, options, ticked, setTicked, label, outLabel, extra }
             }}
           >
             <span className="rv-tick-box" aria-hidden="true">{bad ? "✗" : on ? "✓" : ""}</span>
-            <span className="rv-tick-text">{o.text}{ok && <span className="rv-tick-ok" aria-hidden="true"> ✓ right</span>}</span>
-            {extra && <span className="rv-tick-extra" aria-hidden="true">{extra(o)}</span>}
+            <span className="rv-tick-text">{o.text}{ok && !extra && <span className="rv-tick-ok" aria-hidden="true">✓ right</span>}</span>
+            {extra && (
+              <span className="rv-tick-side" aria-hidden="true">
+                <span className="rv-tick-extra">{extra(o)}</span>
+                {ok && <span className="rv-tick-ok">✓ right</span>}
+              </span>
+            )}
           </button>
         );
       })}
