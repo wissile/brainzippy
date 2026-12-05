@@ -232,9 +232,11 @@
 .rp-num { display: flex; flex-direction: column; gap: 2px; }
 .rp-num.is-out { transform: none; }
 .rp-numbers { gap: clamp(6px, 1.6vw, 18px); padding-inline: 8px; }
-/* phones: four 64 px numbers (never squeezed) with a margin to the screen edge (4 × 64 + 3 × 4 + 12 = 280 px fits the
+/* phones: four 64 px numbers (never squeezed) with a margin to the screen edge (4 × 66 + 3 × 4 + 8 = 284 px fits the
    ~292 px beside the mascot at 390 px) */
-@media (max-width: 520px) { .rp-numbers { gap: 4px; padding-inline: 4px 8px; } .rp-numbers .rp-num { flex: none; width: 64px; min-width: 64px; } }
+@media (max-width: 520px) { .rp-numbers { gap: 4px; padding-inline: 2px 6px; } .rp-numbers .rp-num { flex: none; width: 66px; min-width: 66px; } }
+/* a greyed-out number keeps its full size (the shared .choice.is-out shrinks to 90 %, under the 64 px target) */
+.rp-numbers .rp-num.is-out { transform: none; }
 .rp-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 64px; }
 .rp-dots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.55; }
 @media (max-height: 520px) and (orientation: landscape) {
