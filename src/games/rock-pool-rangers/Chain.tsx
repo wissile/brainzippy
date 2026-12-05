@@ -27,7 +27,10 @@ export function ChainBoard({ st, alongIndex, busy }: BoardProps) {
     ? Math.min(row.w - 24, (row.h - 12 - n * 20 - (n - 1) * (arrow + 4)) / n, 150)
     : Math.min((row.w - 16 - arrow * (n - 1) - 6 * (n - 1) * 2) / n, row.h - 34, 150)));
   // the arrows grow with the spaces (a tablet's 150 px spaces get ~45 px arrows), never under 26 px
-  const arrow = Math.max(ARROW, Math.min(52, Math.round(slotFor(ARROW) * 0.3)));
+  const grown = Math.max(ARROW, Math.min(52, Math.round(slotFor(ARROW) * 0.3)));
+  // bigger arrows only where the row still fits them beside 64 px spaces
+  const fits = (a: number) => vertical || n * slotFor(a) + (n - 1) * (a + 12) <= row.w - 8;
+  const arrow = fits(grown) ? grown : ARROW;
   const slot = slotFor(arrow);
   const pieceGrid = fitGrid(pieces.length, pool.w - 16, pool.h - 12, 0.9, 10, 150);
   const [placed, setPlaced] = useState<(string | null)[]>(() => Array(n).fill(null));

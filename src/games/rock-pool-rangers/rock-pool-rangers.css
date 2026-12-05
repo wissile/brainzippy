@@ -185,7 +185,7 @@
 
 /* ---------- food chain ---------- */
 .mode-chain { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
-@container rp (aspect-ratio > 2.4) { .mode-chain { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+@container rp (aspect-ratio > 3) { .mode-chain { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
 .rp-chain-row { min-width: 0; min-height: 0; display: grid; place-items: center; border-radius: 18px; background: #eef8e4; border: 3px solid rgba(43, 33, 64, 0.18); }
 .rp-slots { display: flex; align-items: flex-start; justify-content: center; }
 .rp-link { display: flex; align-items: flex-start; }
