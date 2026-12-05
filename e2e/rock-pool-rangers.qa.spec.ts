@@ -627,10 +627,12 @@ test("QA screen-reader names (no answer leaks before solving), field-guide fact 
       await page.getByTestId("guide-page").waitFor({ timeout: 10_000 });
       // (builder, review fix QA-L5) the fact is announced after the praise, not with it: by the board's live region,
       // or as the caption of Ripple reading it; wait for either
+      // (the round's last page, the promise's, is read in the outro: the board is gone by then, see the muted-round test)
       const factText = GUIDE_FACTS[pageOf(ex)] ?? "§";
-      await expect.poll(async () => `${await page.locator(".rp-stage-area > p[aria-live]").textContent()} ${await page.getByTestId("live-caption").textContent()}`, { timeout: 15_000 }).toContain(factText).catch(() => undefined);
-      const live = `${await page.locator(".rp-stage-area > p[aria-live]").textContent()} ${await page.getByTestId("live-caption").textContent()}`;
-      const visibleFact = await page.locator(".rp-page-words").textContent().catch(() => "");
+      const both = async () => `${await page.locator(".rp-stage-area > p[aria-live]").textContent({ timeout: 2000 }).catch(() => "")} ${await page.getByTestId("live-caption").textContent({ timeout: 2000 }).catch(() => "")}`;
+      if (!ex.closer) await expect.poll(both, { timeout: 15_000 }).toContain(factText).catch(() => undefined);
+      const live = ex.closer ? `(read in the outro) ${factText}` : await both();
+      const visibleFact = await page.locator(".rp-page-words").textContent({ timeout: 2000 }).catch(() => "");
       notes.push(`${form} guide live region: "${live}" | printed: "${visibleFact}"`);
       if (!live?.includes(GUIDE_FACTS[pageOf(ex)] ?? "§")) notes.push(`PROBLEM ${form}: fact not in live region`);
       const globalLive = await page.getByTestId("live-caption").textContent();
