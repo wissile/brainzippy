@@ -174,6 +174,7 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
   const [pointer, setPointer] = useState<Pointer | null>(null);
   const [burst, setBurst] = useState(0);
   const [newSticker, setNewSticker] = useState(false);
+  const newStickerRef = useRef(false);
   const token = useRef(0); // invalidates async presentation sequences
   const lastInteraction = useRef(Date.now());
   // anonymous play statistics (D-033): when the exercise / round started, and whether the round is still open
@@ -443,6 +444,7 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
     saveState({ progress, round: null });
     hooks.onRoundComplete?.({ gameId: game.id, level, maxLevel: game.progression.maxLevel, results: prog.results });
     setNewSticker(!had);
+    newStickerRef.current = !had;
     // Server backup (services/sync.ts) is intentionally OFF until a parent-controlled restore path exists:
     // storing data that can never be restored to the child would breach data minimisation (DECISIONS D-011).
     void (async () => {
@@ -457,7 +459,8 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
     const t = ++token.current;
     audio.play("achievement");
     void (async () => {
-      await audio.speak("achievement.earned");
+      // world-neutral: the sticker's own name is on screen (reward-title); say "new" only when it really is new
+      await audio.speak(newStickerRef.current ? "achievement.earned" : "achievement.again");
       if (!(await sleep(300, t))) return;
       if (loadState().profile.monster) await audio.speak("monster.cheer");
       if (!(await sleep(300, t))) return;
