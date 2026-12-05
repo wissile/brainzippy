@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useApp } from "../../app/AppContext";
 import { audio } from "../../audio/AudioEngine";
 import type { BoardProps } from "../../game/boards";
 import { AnimalArt, FamilyHomeArt } from "./art";
@@ -114,11 +115,12 @@ export function RollBoard({ st, alongIndex, busy, say }: BoardProps) {
  * modelled number glows only once the worked count has finished (not while the babies are still being counted).
  */
 export function RollTray({ st, act }: BoardProps) {
+  const { reducedMotion } = useApp();
   const ex = st.exercise;
   if (ex.answer.kind !== "number") return <div className="choice-tray placeholder" aria-hidden="true" />;
   const choices = ex.answer.choices ?? [ex.answer.value];
   return (
-    <div className="choice-tray rh-numbers" role="group" aria-label={`How many ${BABIES_WORD[familyOf(ex)]}?`}>
+    <div className={`choice-tray rh-numbers ${reducedMotion ? "still" : ""}`} role="group" aria-label={`How many ${BABIES_WORD[familyOf(ex)]}?`}>
       {choices.map((c) => (
         <Pick key={c} st={st} act={act} id={c} className="rh-num" label={`${c} ${c === 1 ? "baby" : "babies"}`} modelOn={st.phase === "answering"}>
           <span className="rh-num-digit" aria-hidden="true">{c}</span>

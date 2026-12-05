@@ -160,6 +160,14 @@
   .rh-num-digit { font-size: 1.9rem; }
   .rh-num .rh-dots { max-height: 40px; }
 }
+/* narrow portrait phones (390 wide: the tray column is ~270 px beside the mascot): three 72 px numbers and a tighter
+   halo, so the modelled number's ring and glow stay on screen */
+@media (orientation: portrait) and (max-width: 440px) {
+  .rh-numbers { gap: 8px; padding-inline: 10px; }
+  .rh-num { width: 72px; }
+  .rh-numbers .rh-pick.is-model { animation-name: rh-halo-sm; box-shadow: 0 0 0 3px #fff, 0 0 0 7px #9a6e00, 0 0 10px 4px rgba(255, 212, 59, 0.95); }
+}
+@keyframes rh-halo-sm { 50% { box-shadow: 0 0 0 4px #fff, 0 0 0 8px #9a6e00, 0 0 14px 6px rgba(255, 212, 59, 0.95); } }
 
 /* ---------- short boxes (phones on their side) ---------- */
 @container rhp (max-height: 300px) {
@@ -198,8 +206,11 @@
 /* ---------- reduced motion ---------- */
 .rh-board.still *, .rh-board.still { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .rh-bg *, .rh-board *, .rh-story *, .rh-ready, .rh-trail * { animation: none !important; transition: none !important; }
+  .rh-bg *, .rh-board *, .rh-story *, .rh-ready, .rh-trail *, .rh-numbers * { animation: none !important; transition: none !important; }
   /* the modelled answer: a dashed gold outline, different from the solid ink focus ring */
   .rh-pick.is-model, .rh-ready.is-model, .rh-baby.is-model { outline: 6px dashed #b07f00; outline-offset: 4px; }
 }
 .rh-board.still .rh-pick.is-model, .rh-board.still .rh-baby.is-model { outline: 6px dashed #b07f00; outline-offset: 4px; }
+/* the roll call's numbers live in the tray, outside the board: the same reduced-motion path */
+.rh-numbers.still * { animation: none !important; transition: none !important; }
+.rh-numbers.still .rh-pick.is-model { outline: 6px dashed #b07f00; outline-offset: 4px; }
