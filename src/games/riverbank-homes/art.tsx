@@ -316,9 +316,13 @@ function HomeShape({ home }: { home: Home }) {
       // a mallard's nest: a bowl of grass and soft down on the ground, tucked in the grass near the water
       return (
         <g>
-          <path d="M0 66 Q18 62 34 68 C30 78 30 88 34 96 H0 Z" fill={RH.water} {...S} strokeWidth={3} />
+          {/* water and bank are filled edge to edge; only their top contours are inked, so no box edge shows when the
+              picture sits in a bigger scene (the roll call's backdrop) */}
+          <path d="M0 66 Q18 62 34 68 C30 78 30 88 34 96 H0 Z" fill={RH.water} />
+          <path d="M0 66 Q18 62 34 68" fill="none" {...S} strokeWidth={3} />
           <path d="M6 76 Q14 73 22 76 M6 86 Q14 83 22 86" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.8" />
-          <path d="M26 96 C30 74 60 64 100 68 V96 Z" fill={RH.grass} {...S} strokeWidth={3} />
+          <path d="M26 96 C30 74 60 64 100 68 V96 Z" fill={RH.grass} />
+          <path d="M26 96 C30 74 60 64 100 68" fill="none" {...S} strokeWidth={3} />
           {[44, 52, 78, 86, 92].map((x, i) => <path key={i} d={`M${x} 76 l-3 -14 M${x} 76 l2 -16 M${x} 76 l6 -12`} fill="none" stroke={RH.grassDeep} strokeWidth="2.5" strokeLinecap="round" />)}
           <path d="M38 78 C40 94 88 94 90 78 Z" fill="#C49A62" {...S} />
           <path d="M34 78 Q64 70 94 78" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" />
