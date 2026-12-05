@@ -1,0 +1,216 @@
+/* Ripple's Riverbank Homes — game-scoped styles (.rh-*). Motion: transform/opacity only; every loop and every answer
+   animation has a reduced-motion path (.still on the board and the media query at the end). Layout: the wrapper is a
+   size container (rh) holding the river trail and the play box (rhp, also a size container); boards put their two
+   areas side by side in wide boxes and stack them in tall ones. */
+
+/* ---------- background ---------- */
+.rh-bg .rh-drift { animation: rh-drift 24s ease-in-out infinite alternate; }
+.rh-bg .rh-sway { animation: rh-sway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes rh-drift { to { transform: translateX(60px); } }
+@keyframes rh-sway { 50% { transform: rotate(3deg); } }
+
+/* ---------- shell ---------- */
+.rh-wrap { position: relative; flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; max-width: 1240px; width: 100%; margin: 0 auto; container: rh / size; }
+.rh-play { position: relative; flex: 1; display: flex; min-width: 0; min-height: 0; container: rhp / size; }
+.rh-board {
+  --ink: #2b2140; --water: #7cc8f0; --water-deep: #4fa9da; --grass: #8fcb6a;
+  position: relative; flex: 1; display: grid; min-width: 0; min-height: 0; gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  user-select: none; -webkit-user-select: none;
+}
+@container rhp (aspect-ratio < 1.2) {
+  .rh-board { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+/* ---------- the river journey strip ---------- */
+.rh-trail { position: relative; flex: none; height: clamp(30px, 8cqh, 56px); margin: 0 4px; border-radius: 999px; background: linear-gradient(#cdeccf, #a9dca0); border: 3px solid rgba(43, 33, 64, 0.35); overflow: hidden; }
+.rh-trail-river { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rh-bend { position: absolute; top: 8%; height: 84%; aspect-ratio: 1; translate: -50% 0; opacity: 0.45; filter: grayscale(0.7); transition: opacity 400ms, filter 400ms; }
+.rh-bend svg { width: 100%; height: 100%; display: block; }
+.rh-bend.is-home { opacity: 1; filter: none; animation: rh-wave 900ms var(--ease-bounce) both; }
+.rh-trail-raft { position: absolute; bottom: 2%; height: 112%; aspect-ratio: 120 / 90; translate: -50% 0; transition: left 900ms cubic-bezier(0.3, 1.1, 0.5, 1); z-index: 1; }
+.rh-trail-raft svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* ---------- panels ---------- */
+.rh-scene, .rh-bench {
+  position: relative; min-width: 0; min-height: 0; border-radius: 26px; border: 4px solid var(--ink);
+  box-shadow: 0 6px 0 rgba(43, 33, 64, 0.2), inset 0 6px 0 rgba(255, 255, 255, 0.45);
+}
+.rh-scene { background: linear-gradient(#eaf8ff 0 58%, #bfe6a8 58%, #a2d68c); overflow: hidden; container-type: size; }
+.rh-scene.is-night { background: linear-gradient(#2c3e7a 0 58%, #36506b 58%, #2f5b4a); }
+.rh-scene.is-day { background: linear-gradient(#bfe8ff 0 58%, #bfe6a8 58%, #a2d68c); }
+.rh-bench { display: grid; place-items: center; background: linear-gradient(#fffaf0 0 78%, #f1dcb6 78%); }
+.rh-grid { display: grid; gap: 12px; justify-content: center; align-content: center; }
+
+/* the subject (who we are helping), big in the scene; a right answer joins it */
+.rh-subject { position: absolute; left: 50%; top: 50%; width: min(70cqw, 78cqh); aspect-ratio: 1; translate: -50% -50%; transition: left 500ms var(--ease-bounce), width 500ms var(--ease-bounce); }
+.rh-subject svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.rh-subject.is-paired { left: 30%; width: min(46cqw, 64cqh); }
+.rh-subject.is-sky { width: min(60cqw, 70cqh); }
+.rh-paired { position: absolute; left: 72%; top: 50%; width: min(46cqw, 64cqh); aspect-ratio: 1; translate: -50% -50%; animation: rh-pop-in 500ms var(--ease-bounce) both; }
+.rh-paired svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* ---------- answer buttons ---------- */
+.rh-pick, .rh-item, .rh-baby {
+  position: relative; display: grid; place-items: center; padding: 0; border-radius: 22px; color: var(--ink);
+  background: #fff; border: 4px solid var(--ink); box-shadow: 0 5px 0 rgba(43, 33, 64, 0.22);
+  transition: transform var(--t-fast) var(--ease-bounce), filter var(--t-med);
+}
+.rh-item { touch-action: none; }
+.rh-item > svg, .rh-baby > svg { width: 84%; height: 84%; overflow: visible; animation: rh-pop-in var(--t-slow) var(--ease-bounce) both; }
+.rh-pick:not([aria-disabled="true"]):active, .rh-item:not([aria-disabled="true"]):active, .rh-baby:not([aria-disabled="true"]):active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(43, 33, 64, 0.22); }
+.rh-item.lifted { transform: translateY(-8%) scale(1.06) rotate(-4deg); box-shadow: 0 0 0 5px #fff, 0 14px 16px rgba(43, 33, 64, 0.25); z-index: 2; }
+.rh-item.ghosted { opacity: 0.25; }
+.rh-item.is-back { animation: rh-wiggle 520ms ease-in-out 2; }
+.rh-pick.is-out { filter: grayscale(1) contrast(0.8) brightness(1.04); box-shadow: none; border-color: #8b8597; cursor: default; }
+/* "tried already" is never shown by grey alone: a small ink cross in a white badge (outside the grey filter's reach is
+   not needed: ink and white stay ink and white in greyscale) */
+.rh-pick.is-out::after {
+  content: ""; position: absolute; right: -6px; top: -6px; width: 26px; height: 26px; border-radius: 50%; z-index: 2;
+  background:
+    linear-gradient(45deg, transparent calc(50% - 2px), var(--ink, #2b2140) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)) center / 14px 14px no-repeat,
+    linear-gradient(-45deg, transparent calc(50% - 2px), var(--ink, #2b2140) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)) center / 14px 14px no-repeat,
+    #fff;
+  border: 3px solid var(--ink, #2b2140);
+}
+.rh-pick.is-wrong { animation: nudge 420ms ease-in-out 2; box-shadow: 0 0 0 5px #ff8fb1; }
+/* the modelled answer pulses its halo, never its size; a dark gold ring (≥ 3:1) inside the soft glow */
+.rh-pick.is-model, .rh-ready.is-model, .rh-baby.is-model { animation: rh-halo 1.1s ease-in-out infinite; box-shadow: 0 0 0 4px #fff, 0 0 0 9px #9a6e00, 0 0 22px 10px rgba(255, 212, 59, 0.95); }
+.rh-pick.is-right, .rh-place.is-right { box-shadow: 0 0 0 6px #fff, 0 0 26px 10px rgba(255, 212, 59, 0.95); }
+.rh-pick:focus-visible, .rh-item:focus-visible, .rh-place:focus-visible, .rh-baby:focus-visible { outline: 5px solid var(--ink); outline-offset: 3px; z-index: 3; }
+.rh-pick.is-on { background: #fff3bf; box-shadow: 0 0 0 4px #e0a800, 0 5px 0 rgba(43, 33, 64, 0.22); }
+.rh-tick { position: absolute; left: 6px; top: 6px; width: 26px; height: 26px; border-radius: 50%; background: #e0a800; border: 3px solid var(--ink); }
+.rh-tick::after { content: ""; position: absolute; left: 6px; top: 2px; width: 7px; height: 12px; border: solid #fff; border-width: 0 3.5px 3.5px 0; transform: rotate(45deg); }
+.rh-board .is-ok::after {
+  content: "✓"; position: absolute; right: -6px; top: -6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; z-index: 2;
+  background: var(--go-top); border: 3px solid var(--ink); font: 800 15px/1 var(--font-display); color: var(--ink);
+}
+.rh-slot-ring { border-radius: 22px; border: 3px dashed rgba(43, 33, 64, 0.25); }
+.rh-ghost { position: fixed; z-index: 70; transform: translate(-50%, -55%) scale(1.08) rotate(-6deg); pointer-events: none; filter: drop-shadow(0 14px 8px rgba(43, 33, 64, 0.3)); }
+.rh-ghost svg { width: 100%; height: 100%; overflow: visible; }
+
+/* ---------- Ready ---------- */
+.rh-ready { display: flex; flex-direction: column; gap: 0; width: 140px; }
+.rh-ready svg { width: 46px; }
+.rh-ready-word { font: 800 1.3rem/1 var(--font-display); color: #2b2140; }
+
+/* ======================================================================= one-pick kinds */
+.mode-pick { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+@container rhp (aspect-ratio < 1.2) { .mode-pick { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
+/* the flower stands in its mound of soil on the grass: anchored to the bottom of the scene, never rotated off its soil */
+.rh-subject.rh-flower { top: auto; bottom: 3%; translate: -50% 0; width: min(74cqw, 92cqh); }
+.rh-plant .rh-plant-up { transform-box: view-box; transform-origin: 50% 86%; animation: rh-grow 700ms var(--ease-bounce) both; }
+@keyframes rh-grow { from { transform: scaleY(0.6); } }
+
+/* ======================================================================= match kinds (homes, families, sort) */
+.mode-match { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+@container rhp (aspect-ratio < 1.2) { .mode-match { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr); } }
+.rh-places { display: grid; gap: 10px; min-width: 0; min-height: 0; }
+.rh-place {
+  position: relative; min-width: 0; min-height: 64px; padding: 0; border-radius: 22px; overflow: hidden; container-type: size;
+  background: linear-gradient(#eaf8ff 0 55%, #cdeccf 55%, #a9dca0); border: 4px solid var(--ink);
+  box-shadow: 0 6px 0 rgba(43, 33, 64, 0.2); transition: transform var(--t-med) var(--ease-bounce), box-shadow var(--t-med);
+}
+.rh-place.is-day { background: radial-gradient(90% 70% at 50% 0, #fff3b0, #ffe08a 60%, #ffd06b); }
+.rh-place.is-night { background: radial-gradient(90% 70% at 50% 0, #4a5fa8, #2c3e7a 60%, #23336a); }
+.rh-place.is-families { background: linear-gradient(#fff8ec, #f6e6c8); }
+.rh-place.hot { box-shadow: 0 0 0 5px #fff, 0 0 22px 8px rgba(255, 226, 122, 0.85); }
+.rh-place-art { position: absolute; left: 50%; top: 3%; width: min(86cqw, 52cqh); aspect-ratio: 1; translate: -50% 0; }
+.rh-place-art svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.rh-place-in { position: absolute; left: 4%; right: 4%; top: 54%; bottom: 3%; display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; align-content: center; container-type: size; }
+.rh-chip { position: relative; width: min(88cqw, 92cqh); aspect-ratio: 1; animation: rh-plop var(--t-med) var(--ease-bounce) both; }
+.mode-sort .rh-chip { width: min(46cqw, 46cqh); }
+.rh-place.is-night .rh-chip svg { filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.85)) drop-shadow(0 0 5px rgba(255, 241, 168, 0.55)); }
+.rh-chip svg { width: 100%; height: 100%; overflow: visible; }
+.rh-chip.is-ok::after { width: 18px; height: 18px; font-size: 11px; right: -2px; top: -2px; border-width: 2px; }
+.rh-chip.is-model { filter: drop-shadow(0 0 6px rgba(255, 212, 59, 0.95)); }
+
+/* ======================================================================= Gentle Explorer */
+.mode-kind { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.5fr); }
+@container rhp (aspect-ratio < 1.2) { .mode-kind { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 0.6fr) minmax(0, 1.4fr); } }
+.rh-idea { grid-template-rows: minmax(0, 1fr) auto; padding: 4px 4px 6px; gap: 2px; }
+.rh-idea > svg { width: 78%; height: 100%; min-height: 0; }
+.rh-idea-words { font: 700 clamp(13px, 2.6cqmin, 16px)/1.1 var(--font-body, system-ui); text-align: center; color: var(--ink); hyphens: none; overflow-wrap: normal; }
+.rh-kindscene .rh-subject { width: min(80cqw, 86cqh); }
+
+/* ======================================================================= Family Roll Call */
+.mode-roll { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.rh-rollscene { display: grid; grid-template-columns: minmax(0, 0.32fr) minmax(0, 1fr); align-items: end; padding: 6px; gap: 4px; }
+@container rhp (aspect-ratio < 1.2) { .rh-rollscene { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 0.45fr) minmax(0, 1fr); } }
+.rh-famhome-bg { position: absolute; left: 0; bottom: 0; width: 32%; height: 72%; opacity: 0.9; }
+@container rhp (aspect-ratio < 1.2) { .rh-famhome-bg { width: 50%; height: 34%; top: 2%; bottom: auto; left: 4%; } }
+.rh-famhome-bg svg { width: 100%; height: 100%; display: block; }
+.rh-grownup { position: relative; align-self: stretch; width: 100%; height: 100%; max-height: 260px; min-height: 0; z-index: 1; }
+.rh-grownup svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.rh-babies { position: relative; align-self: stretch; display: grid; place-items: center; min-width: 0; min-height: 0; z-index: 1; }
+.rh-baby { background: rgba(255, 255, 255, 0.85); }
+.rh-baby.is-counted { background: #fff3bf; border-color: #9a6e00; }
+.rh-baby.is-counted > svg { animation: rh-hop 420ms var(--ease-bounce) both; }
+@keyframes rh-hop { 0% { transform: translateY(0); } 45% { transform: translateY(-16%); } 100% { transform: translateY(0); } }
+.rh-count { position: absolute; right: -6px; top: -8px; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 15px; display: grid; place-items: center; background: #fff; border: 3px solid var(--ink); font: 800 18px/1 var(--font-display); color: var(--ink); animation: rh-pop-in 300ms var(--ease-bounce) both; }
+.rh-numbers { gap: clamp(10px, 2vw, 22px); }
+.rh-num { width: clamp(96px, 14vw, 150px); height: clamp(84px, 12vw, 116px); grid-template-columns: auto minmax(0, 1fr); gap: 6px; padding: 6px 10px; }
+.rh-num-digit { font: 800 2.4rem/1 var(--font-display); color: var(--ink); }
+.rh-num .rh-dots { width: 100%; height: 100%; max-height: 64px; min-width: 28px; }
+@media (max-height: 520px) and (orientation: landscape) { .rh-num { height: 84px; width: 116px; } .rh-num-digit { font-size: 2rem; } }
+@media (orientation: portrait) and (max-width: 699px) {
+  /* room on both sides for the modelled number's halo (9 px ring + glow), so it is never cut at the screen edge */
+  .rh-numbers { gap: 10px; padding-inline: 14px; }
+  .rh-num { width: 84px; height: 96px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 6px 4px; gap: 2px; }
+  .rh-num-digit { font-size: 1.9rem; }
+  .rh-num .rh-dots { max-height: 40px; }
+}
+/* narrow portrait phones (390 wide: the tray column is ~270 px beside the mascot): three 72 px numbers and a tighter
+   halo, so the modelled number's ring and glow stay on screen */
+@media (orientation: portrait) and (max-width: 440px) {
+  .rh-numbers { gap: 8px; padding-inline: 10px; }
+  .rh-num { width: 72px; }
+  .rh-numbers .rh-pick.is-model { animation-name: rh-halo-sm; box-shadow: 0 0 0 3px #fff, 0 0 0 7px #9a6e00, 0 0 10px 4px rgba(255, 212, 59, 0.95); }
+}
+@keyframes rh-halo-sm { 50% { box-shadow: 0 0 0 4px #fff, 0 0 0 8px #9a6e00, 0 0 14px 6px rgba(255, 212, 59, 0.95); } }
+
+/* ---------- short boxes (phones on their side) ---------- */
+@container rhp (max-height: 300px) {
+  .rh-board { gap: 6px; }
+  .rh-scene, .rh-bench, .rh-place { border-radius: 18px; }
+  .rh-grid { gap: 8px; }
+}
+@container rh (max-height: 330px) { .rh-trail { height: 26px; } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .rh-ready { width: 116px; height: 84px; }
+}
+
+/* ---------- story ---------- */
+.rh-story .actor > svg, .rh-story .actor .critter { width: 100%; height: auto; overflow: visible; display: block; }
+.rh-story.is-rainy::after { content: ""; position: absolute; inset: 0; background: rgba(60, 90, 140, 0.18); pointer-events: none; }
+.rh-story-ride { position: relative; display: block; }
+.rh-story-ride > svg { width: 100%; height: auto; display: block; }
+.rh-story-rider { position: absolute; left: 6%; width: 46%; bottom: 26%; z-index: -1; }
+.rh-story-rider .critter { width: 100%; height: auto; display: block; }
+.rh-story-home { position: relative; display: block; aspect-ratio: 1; }
+.rh-story-home > svg { width: 100%; height: 100%; display: block; }
+.rh-story-family { position: absolute; left: 30%; width: 50%; bottom: 8%; animation: rh-wave 1.4s ease-in-out infinite; }
+.rh-story-family svg { width: 100%; height: auto; display: block; }
+.rh-cloud { overflow: visible; }
+.rh-drop { animation: rh-rain 900ms ease-in infinite; }
+.rh-sticker-text { font: 800 16px/1 var(--font-display); letter-spacing: 1.4px; }
+
+/* ---------- keyframes ---------- */
+@keyframes rh-pop-in { from { transform: scale(0.4); opacity: 0; } }
+@keyframes rh-plop { 0% { transform: translateY(-30%) scale(0.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } }
+@keyframes rh-wiggle { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+@keyframes rh-wave { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-12%) rotate(-4deg); } }
+@keyframes rh-halo { 50% { box-shadow: 0 0 0 6px #fff, 0 0 0 11px #9a6e00, 0 0 32px 16px rgba(255, 212, 59, 0.95); } }
+@keyframes rh-rain { 0% { transform: translateY(-6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(10px); opacity: 0; } }
+
+/* ---------- reduced motion ---------- */
+.rh-board.still *, .rh-board.still { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .rh-bg *, .rh-board *, .rh-story *, .rh-ready, .rh-trail *, .rh-numbers * { animation: none !important; transition: none !important; }
+  /* the modelled answer: a dashed gold outline, different from the solid ink focus ring */
+  .rh-pick.is-model, .rh-ready.is-model, .rh-baby.is-model { outline: 6px dashed #b07f00; outline-offset: 4px; }
+}
+.rh-board.still .rh-pick.is-model, .rh-board.still .rh-baby.is-model { outline: 6px dashed #b07f00; outline-offset: 4px; }
+/* the roll call's numbers live in the tray, outside the board: the same reduced-motion path */
+.rh-numbers.still * { animation: none !important; transition: none !important; }
+.rh-numbers.still .rh-pick.is-model { outline: 6px dashed #b07f00; outline-offset: 4px; }

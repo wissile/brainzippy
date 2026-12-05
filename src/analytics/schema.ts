@@ -61,6 +61,7 @@ export const EXERCISE_PREFIX: Record<string, string> = {
   "arcade-workshop": "aw",
   "toybox-robots": "tr",
   "firefly-festival": "ff",
+  "riverbank-homes": "rh",
 };
 
 /**
