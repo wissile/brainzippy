@@ -276,7 +276,7 @@ export function homeExercise(level: number, rng: Rng, index: number, spec: Level
   };
 }
 
-// ---------------------------------------------------------------- Home Sweet Home: homes (2–4 animals into their homes)
+// ---------------------------------------------------------------- Home Sweet Home: homes (2–3 animals into their homes, + a spare home at levels 6–7)
 
 /** Homes that may be shown beside these animals: not one of their other plausible homes. */
 const fairHomes = (animals: readonly HomeAnimal[]) => HOME_IDS.filter((h) => animals.every((a) => !ALSO_HOME[a].includes(h)));

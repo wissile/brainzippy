@@ -15,8 +15,10 @@ import "./riverbank-homes.css";
 export function RiverBoard(props: BoardProps) {
   const mode = modeOf(props.st.exercise);
   const total = props.progress?.total ?? 8;
-  // the raft moves one bend per solved item: the item being celebrated counts as solved already
-  const solved = (props.progress?.done ?? 0) + (props.st.phase === "solved" || (props.st.phase === "feedback" && props.st.feedback?.correct) ? 1 : 0);
+  // the raft moves one bend per solved item: the item being celebrated counts as solved already. Once the phase is
+  // "solved" the runner has recorded the result (progress.done includes it), so it must not be counted twice (the raft
+  // used to jump one bend ahead during the between-items story line)
+  const solved = (props.progress?.done ?? 0) + (props.st.phase === "feedback" && props.st.feedback?.correct ? 1 : 0);
   return (
     <div className="rh-wrap" data-mode={mode}>
       <RiverTrail done={Math.min(solved, total)} total={total} />
