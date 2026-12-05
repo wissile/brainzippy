@@ -27,9 +27,10 @@
 }
 .rp-sign { padding: 2px 12px; border-radius: 999px; background: #fff; border: 3px solid var(--ink); font: 800 0.95rem/1.1 var(--font-display); color: var(--ink); white-space: nowrap; }
 .rp-tide { position: relative; height: 18px; border-radius: 999px; border: 3px solid var(--ink); overflow: hidden; background: #f3dfa8; }
+/* the sea is a deep blue (3.5:1 against the sand) with an ink edge where it meets the sand (non-text contrast ≥ 3:1) */
 .rp-tide-sand { position: absolute; inset: 0; background: radial-gradient(circle at 20% 60%, #dcc084 2px, transparent 3px) 0 0 / 18px 14px; opacity: 0.8; }
 .rp-tide-sea {
-  position: absolute; top: 0; bottom: 0; right: 0; background: linear-gradient(90deg, #e8f7ff 0 5px, #5fb8e6 5px);
+  position: absolute; top: 0; bottom: 0; right: 0; background: #2a78b5; border-left: 3px solid var(--ink);
   transition: width 900ms ease-in-out;
 }
 .rp-tide-sea.still { transition: none; }
@@ -65,7 +66,20 @@
 .rp-board { position: relative; flex: 1; display: grid; min-width: 0; min-height: 0; gap: 8px; grid-template: minmax(0, 1fr) / minmax(0, 1fr); user-select: none; -webkit-user-select: none; }
 
 /* ---------- field guide page (pops up when an item is solved; never during play, so it covers no live control) ---------- */
-.rp-page-pop { position: absolute; z-index: 5; right: 10px; top: 10px; max-width: min(380px, calc(100% - 20px)); pointer-events: none; animation: rp-page-in 420ms var(--ease-bounce, ease-out) both; }
+.rp-page-pop { position: absolute; z-index: 5; right: 10px; top: 10px; max-width: min(440px, calc(100% - 20px)); display: flex; align-items: center; gap: 6px; pointer-events: none; animation: rp-page-in 420ms var(--ease-bounce, ease-out) both; }
+.rp-page-pop.at-br { top: auto; bottom: 10px; }
+.rp-page-pop.at-tl { right: auto; left: 10px; }
+.rp-page-pop.at-bl { right: auto; left: 10px; top: auto; bottom: 10px; }
+.rp-page-pop.at-tc, .rp-page-pop.at-bc { right: auto; left: 50%; translate: -50% 0; }
+.rp-page-pop.at-bc { top: auto; bottom: 10px; }
+/* the speaker: hear the page's fact again (live once the praise is over; the page itself never takes a press) */
+.rp-page-say {
+  pointer-events: auto; flex: none; width: 64px; height: 64px; padding: 12px; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; color: var(--ink); border: 4px solid var(--ink); box-shadow: 0 5px 0 rgba(43, 33, 64, 0.25);
+}
+.rp-page-say svg { width: 100%; height: 100%; }
+.rp-page-say.is-waiting { opacity: 0.55; }
+.rp-page-say:focus-visible { outline: 5px solid var(--ink); outline-offset: 3px; }
 .rp-page { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; border-radius: 16px; background: var(--paper); border: 4px solid var(--ink); box-shadow: 0 8px 0 rgba(43, 33, 64, 0.2); transform: rotate(-1.5deg); }
 .rp-page-pic { flex: none; width: 64px; height: 64px; border-radius: 12px; background: #e6f9f2; border: 2px dashed rgba(43, 33, 64, 0.35); }
 .rp-page-words { display: flex; flex-direction: column; gap: 2px; font: 700 0.92rem/1.2 var(--font-body, var(--font-display)); color: var(--ink); }
@@ -120,10 +134,13 @@
 
 /* ---------- sorting onto pages / into boxes ---------- */
 .mode-sort { grid-template-rows: minmax(0, 0.85fr) minmax(0, 1fr); }
-@container rp (aspect-ratio > 2.6) { .mode-sort { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
+@container rp (aspect-ratio > 2.3) { .mode-sort { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
+/* the ways of staying wet carry words: the pages get half the board */
+.mode-wet { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+@container rp (aspect-ratio > 2.3) { .mode-wet { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }
 /* the promise cards carry words: they get the bigger share */
 .mode-promise { grid-template-rows: minmax(0, 0.7fr) minmax(0, 1.2fr); }
-@container rp (aspect-ratio > 2.6) { .mode-promise { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.3fr); } }
+@container rp (aspect-ratio > 2.3) { .mode-promise { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.3fr); } }
 .rp-bins, .rp-pool { min-width: 0; min-height: 0; display: grid; place-items: center; }
 .rp-bins-grid, .rp-pool-grid { display: grid; gap: 10px; justify-content: center; align-content: center; }
 .rp-bin {
@@ -136,21 +153,24 @@
 .rp-bin.hot { box-shadow: 0 0 0 5px #fff, 0 0 22px 8px rgba(255, 212, 59, 0.85); }
 .rp-bin.is-right { box-shadow: 0 0 0 5px #fff, 0 0 22px 8px rgba(255, 212, 59, 0.9); }
 .rp-bin-head { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 0; }
+.rp-bin-head.is-wordy .rp-bin-word { font-size: 0.86rem; line-height: 1.1; }
 .rp-bin-art { width: 52px; height: 26px; flex: none; }
 .rp-bin-word { font: 800 0.95rem/1.05 var(--font-display); text-align: center; word-break: keep-all; }
 @container rpbin (max-width: 130px) { .rp-bin-head { flex-direction: column; gap: 0; } }
-.rp-bin-in { flex: 1; min-height: 0; display: flex; flex-wrap: nowrap; gap: 4px; align-items: center; justify-content: center; border-radius: 12px; background: rgba(43, 33, 64, 0.06); padding: 3px; container-type: size; }
-.rp-chip { position: relative; height: min(72px, 92cqh, calc((96cqw - 4px * var(--n, 1)) / var(--n, 1))); aspect-ratio: 1; flex: none; animation: rp-plop 320ms var(--ease-bounce, ease-out) both; }
-.rp-chip.is-wide { aspect-ratio: 1.33; height: min(64px, 92cqh, calc((96cqw - 4px * var(--n, 1)) / var(--n, 1) / 1.33)); }
+/* placed cards wrap into rows and use the page's height (their size is worked out from the page: Sort.tsx chipSize) */
+.rp-bin-in { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; align-content: center; justify-content: center; border-radius: 12px; background: rgba(43, 33, 64, 0.06); padding: 4px; overflow: hidden; }
+.rp-chip { position: relative; flex: none; animation: rp-plop 320ms var(--ease-bounce, ease-out) both; }
 .rp-chip svg { width: 100%; height: 100%; }
 .rp-chip.is-model { filter: drop-shadow(0 0 5px rgba(255, 212, 59, 0.95)); }
 .rp-sort-card { padding: 4px; }
 .rp-sort-card.is-promise .rp-card-text { font-size: 0.86rem; line-height: 1.12; }
-@container rpcard (max-height: 70px) { .rp-sort-card.is-promise:not(.is-deck) .rp-card-pic { display: none; } }
+/* promise cards always keep their picture (Sort.tsx deals them from a deck when they can't be tall enough) */
+.rp-sort-card.is-promise .rp-card-pic { min-height: 40px; }
 .rp-sort-card.is-deck { box-shadow: 4px 4px 0 #fff, 6px 6px 0 var(--ink), 10px 10px 0 #fff, 12px 12px 0 var(--ink); }
 .rp-sort-card.is-deck.is-promise { flex-direction: row; gap: 6px; }
 .rp-sort-card.is-deck.is-promise .rp-card-pic { flex: 0 0 38%; height: 100%; }
-.rp-sort-card.is-deck.is-promise .rp-card-text { flex: 1; text-align: left; }
+.rp-sort-card.is-deck.is-promise .rp-card-text { flex: 1; text-align: left; overflow-wrap: break-word; }
+.rp-sort-card.is-deck.is-promise .rp-card-pic { min-height: 0; }
 .rp-deck-n { position: absolute; right: -10px; top: -10px; min-width: 28px; height: 28px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center; background: #fff; border: 3px solid var(--ink); font: 800 0.85rem/1 var(--font-display); color: var(--ink); }
 .rp-slot-ring { border-radius: 16px; border: 3px dashed rgba(43, 33, 64, 0.2); }
 .rp-card.lifted { transform: translateY(-6%) rotate(-3deg); box-shadow: 0 0 0 5px #fff, 0 12px 14px rgba(43, 33, 64, 0.25); z-index: 2; }
@@ -169,7 +189,7 @@
 .rp-chain-row { min-width: 0; min-height: 0; display: grid; place-items: center; border-radius: 18px; background: #eef8e4; border: 3px solid rgba(43, 33, 64, 0.18); }
 .rp-slots { display: flex; align-items: flex-start; justify-content: center; }
 .rp-link { display: flex; align-items: flex-start; }
-.rp-arrow { flex: none; height: 20px; margin: 0 6px; align-self: center; translate: 0 -10px; }
+.rp-arrow { flex: none; margin: 0 6px; align-self: center; translate: 0 -10px; }
 .rp-arrow.is-lit path { stroke: #b07f00; }
 .rp-slots.is-vertical { flex-direction: column; align-items: center; }
 .rp-slots.is-vertical .rp-link { flex-direction: column; align-items: center; }
@@ -211,8 +231,9 @@
 .rp-chip-btn.is-model, .rp-num.is-model { animation: rp-halo 1.1s ease-in-out infinite; box-shadow: 0 0 0 5px #fff, 0 0 18px 7px rgba(255, 212, 59, 0.95); }
 .rp-num { display: flex; flex-direction: column; gap: 2px; }
 .rp-num.is-out { transform: none; }
-.rp-numbers { gap: clamp(6px, 1.6vw, 18px); }
-@media (max-width: 520px) { .rp-numbers .rp-num { width: clamp(66px, 17vw, 110px); } }
+.rp-numbers { gap: clamp(6px, 1.6vw, 18px); padding-inline: 8px; }
+/* phones: four numbers with a margin to the screen edge on both sides */
+@media (max-width: 520px) { .rp-numbers { gap: 6px; padding-inline: 10px 14px; } .rp-numbers .rp-num { width: clamp(64px, calc((100vw - 140px - 18px) / 4), 100px); } }
 .rp-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 64px; }
 .rp-dots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.55; }
 @media (max-height: 520px) and (orientation: landscape) {
@@ -240,10 +261,50 @@
 
 /* ---------- reduced motion ---------- */
 .rp-board.still .is-model, .rp-board.still .rp-card, .rp-board.still .rp-swim, .rp-board.still .rp-chip { animation: none !important; }
+.rp-outro-guide.still * { animation: none !important; }
 .rp-page-pop.still { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .rp-bg .rp-wave, .rp-card, .rp-card.is-model, .rp-slot.is-model, .rp-chip-btn.is-model, .rp-num.is-model, .rp-ready.is-model, .rp-swim, .rp-chip, .rp-page-pop { animation: none !important; }
   .rp-tide-sea { transition: none !important; }
   /* a dashed gold outline: different from the solid ink focus ring */
-  .rp-card.is-model, .rp-chip-btn.is-model, .rp-num.is-model { outline: 6px dashed #b07f00; outline-offset: 4px; }
+  .rp-card.is-model, .rp-chip-btn.is-model, .rp-num.is-model, .rp-ready.is-model { outline: 6px dashed #b07f00; outline-offset: 4px; }
 }
+
+/* ---------- short landscape (a phone on its side): the tray stands beside the board, so the board gets the height ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .game.play-screen:has(.rp-wrap):not(:has(.rp-tray-empty)) { grid-template-areas: "back prompt status sound" "mascot board board tray" "mascot board board tray"; }
+  .game.play-screen:has(.rp-wrap):not(:has(.rp-tray-empty)) .tray { min-height: 0; padding: 0 4px 6px 0; align-items: center; }
+  .game.play-screen:has(.rp-wrap) .tray > .choice-tray { flex-direction: column; gap: 8px; }
+  .game.play-screen:has(.rp-wrap) .tray > .rp-numbers { display: grid; grid-template-columns: repeat(2, 66px); gap: 8px; padding: 0; }
+  .game.play-screen:has(.rp-wrap) .rp-numbers .rp-num { width: 66px; height: 74px; }
+  .game.play-screen:has(.rp-wrap) .rp-numbers .numeral { font-size: 2rem; }
+}
+
+/* ---------- the outro's field guide: this round's pages (tap to hear), the fact, how many the device has collected ---------- */
+.rp-outro-guide {
+  position: absolute; z-index: 3; left: 36%; right: 3%; top: max(72px, 9vh); bottom: calc(max(14vh, 96px) + 10px);
+  display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 22px; background: var(--paper, #fffdf6); border: 4px solid var(--ink, #2b2140);
+  box-shadow: 0 8px 0 rgba(43, 33, 64, 0.2); color: var(--ink, #2b2140); container: rpog / size;
+}
+.rp-outro-count { margin: 0; display: flex; align-items: center; gap: 6px; font: 800 1rem/1.1 var(--font-display); }
+.rp-outro-book { width: 26px; height: 26px; flex: none; }
+.rp-outro-book svg { width: 100%; height: 100%; }
+.rp-outro-pages { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); grid-auto-rows: minmax(64px, 1fr); gap: 6px; align-content: center; }
+.rp-outro-page {
+  min-width: 64px; min-height: 64px; padding: 4px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  background: #fff; border: 3px solid var(--ink, #2b2140); color: var(--ink, #2b2140); box-shadow: 0 4px 0 rgba(43, 33, 64, 0.2);
+}
+.rp-outro-page svg { flex: 1; min-height: 0; width: 100%; max-height: 72px; }
+.rp-outro-page.is-on { background: #fff6cc; border-color: #b07f00; box-shadow: 0 0 0 4px #fff, 0 0 12px 4px rgba(255, 212, 59, 0.8); }
+.rp-outro-page:focus-visible { outline: 5px solid var(--ink, #2b2140); outline-offset: 3px; }
+.rp-outro-name { font: 800 0.82rem/1.05 var(--font-display); text-align: center; }
+.rp-outro-fact { margin: 0; min-height: 2.3em; font: 700 0.95rem/1.2 var(--font-body, var(--font-display)); }
+@container rpog (max-height: 210px) { .rp-outro-pages { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); } .rp-outro-name { display: none; } .rp-outro-count { font-size: 0.85rem; } .rp-outro-fact { font-size: 0.85rem; min-height: 0; } }
+@media (orientation: portrait) {
+  .rp-outro-guide { left: 4%; right: 4%; top: max(118px, 13vh); bottom: 42%; }
+}
+.rp-outro-newest { position: absolute; z-index: 3; left: 40%; right: 4%; top: 32%; display: block; }
+.rp-outro-newest .rp-page { transform: none; }
+.rp-outro-newest .rp-page-pic { width: clamp(64px, 14vh, 120px); height: clamp(64px, 14vh, 120px); }
+.rp-outro-newest .rp-page-words { font-size: clamp(0.95rem, 2.4vh, 1.2rem); }
+@media (orientation: portrait) { .rp-outro-newest { left: 6%; right: 6%; top: 22%; } }

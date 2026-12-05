@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { INK } from "../../characters/palette";
 import { parseKey, parsePool, type CreatureId, type HidePlace, type Living } from "./generator";
 
@@ -442,14 +442,43 @@ export function TideArt({ art }: { art: string | undefined }) {
 /** Fixed spots in a 200 × 120 pool (deterministic layout; never overlapping). */
 const SPOTS: [number, number][] = [[56, 36], [100, 34], [144, 36], [34, 67], [78, 67], [122, 67], [166, 67], [76, 98], [124, 98]];
 const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
-/** A rock pool with its animals. `lit` = kinds counted so far in the worked model (one of each gets a numbered ring). */
+/** The rendered width of an SVG (so its labels can be drawn at a fixed screen size). */
+function useSvgWidth(): [React.RefObject<SVGSVGElement | null>, number] {
+  const ref = useRef<SVGSVGElement>(null);
+  const [w, setW] = useState(200);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      // a pool keeps its 200 × 130 shape: the drawn width is the smaller of the box's width and height × 200/130
+      const drawn = Math.min(r.width, (r.height * 200) / 130);
+      if (drawn > 0) setW((old) => (Math.abs(old - drawn) < 1 ? old : drawn));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w];
+}
+
+/**
+ * A rock pool with its animals. `lit` = kinds counted so far in the worked model (one of each gets a numbered ring).
+ * The model's numbers are drawn at a fixed screen size (at least 14 px), however small the pool is drawn.
+ */
 export function PoolArt({ art, lit = -1 }: { art: string | undefined; lit?: number }) {
   const groups = parsePool(art);
   const all = groups.flatMap((g, gi) => Array.from({ length: g.n }, (_, j) => ({ kind: g.kind, gi, first: j === 0 })));
   const h = hash(art ?? "");
   const order = SPOTS.map((_, i) => i).sort((a, b) => ((a * 7 + h) % 11) - ((b * 7 + h) % 11));
+  const [ref, drawn] = useSvgWidth();
+  const k = 200 / Math.max(60, drawn); // user units per screen pixel
+  const font = Math.max(11, 14 * k);
+  const r = Math.max(8, font * 0.72);
   return (
-    <svg viewBox="0 0 200 130" className="rp-art rp-pool-art" aria-hidden="true">
+    <svg ref={ref} viewBox="0 0 200 130" className="rp-art rp-pool-art" aria-hidden="true">
       <path d="M4 70 C4 20 50 6 100 8 C150 6 196 20 196 70 C196 118 150 128 100 126 C50 128 4 118 4 70 Z" fill={RP.rock} stroke={INK} strokeWidth="4" />
       <path d="M16 70 C16 30 56 18 100 20 C144 18 184 30 184 70 C184 108 144 116 100 114 C56 116 16 108 16 70 Z" fill={RP.pool} stroke={INK} strokeWidth="3" />
       <path d="M40 36 Q60 28 80 34" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.8" />
@@ -460,7 +489,7 @@ export function PoolArt({ art, lit = -1 }: { art: string | undefined; lit?: numb
           <g key={i} transform={`translate(${x - 19} ${y - 19})`}>
             {on && <circle cx="19" cy="19" r="20" fill="#FFF3BF" stroke="#B07F00" strokeWidth="3" />}
             <g transform="scale(0.38)"><Creature id={a.kind} /></g>
-            {on && <g><circle cx="34" cy="4" r="8" fill="#FFD43B" stroke={INK} strokeWidth="2" /><text x="34" y="8" textAnchor="middle" className="rp-svg-num">{a.gi + 1}</text></g>}
+            {on && <g><circle cx="34" cy="4" r={r} fill="#FFD43B" stroke={INK} strokeWidth={Math.max(2, 2 * k)} /><text x="34" y={4 + font * 0.36} textAnchor="middle" className="rp-svg-num" style={{ fontSize: font }}>{a.gi + 1}</text></g>}
           </g>
         );
       })}
@@ -470,14 +499,40 @@ export function PoolArt({ art, lit = -1 }: { art: string | undefined; lit?: numb
 
 // ---------------------------------------------------------------- sorting pages and the promise boxes (viewBox 0 0 60 30)
 
+/**
+ * Page and box icons. They draw the FEATURE, never an animal that is dealt as a card (that would give the answer
+ * away): an empty spiral shell outline (crossed out for "No shell"), a bent, jointed leg, an arm spreading from a
+ * middle, a plain body with neither; for the ways of staying wet, seaweed with drops, a pool, a press-down onto a
+ * rock, a little round door, a shell closing, and things drawn in towards a middle.
+ */
+const ShellOutline = () => (
+  <g fill="none" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M20 24 C16 14 24 5 33 7 C41 9 43 18 38 24 Z" fill="#fff" />
+    <path d="M27 22 C24 16 28 11 33 12 C37 13 37 18 34 20 C32 21 30 19 31 17" />
+  </g>
+);
 export function BinArt({ id }: { id: string }) {
   return (
     <svg viewBox="0 0 60 30" className="rp-bin-art" aria-hidden="true">
-      {id === "shell" && <g transform="translate(15 -2) scale(0.32)"><Periwinkle pose="closed" /></g>}
-      {id === "noshell" && <g transform="translate(15 -2) scale(0.32)"><Anemone pose="normal" /></g>}
-      {id === "legs" && <g transform="translate(14 -2) scale(0.32)"><Crab /></g>}
-      {id === "arms" && <g transform="translate(15 -1) scale(0.32)"><SeaStar /></g>}
-      {id === "none" && <g transform="translate(15 -1) scale(0.32)"><Fish /></g>}
+      {id === "shell" && <g transform="translate(1 0)"><ShellOutline /></g>}
+      {id === "noshell" && <g transform="translate(1 0)"><g opacity="0.55"><ShellOutline /></g><path d="M18 5 L44 26" stroke={RP.no} strokeWidth="4" strokeLinecap="round" /><path d="M18 5 L44 26" stroke={INK} strokeWidth="1.2" strokeLinecap="round" opacity="0.6" /></g>}
+      {id === "legs" && <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M14 8 L26 13 L22 26 M34 8 L46 13 L42 26" stroke={INK} strokeWidth="5" />
+        <path d="M14 8 L26 13 L22 26 M34 8 L46 13 L42 26" stroke="#9FD6C2" strokeWidth="2.5" />
+        <g fill={INK}><circle cx="26" cy="13" r="2.2" /><circle cx="46" cy="13" r="2.2" /></g>
+      </g>}
+      {id === "arms" && <g>
+        <circle cx="22" cy="15" r="5" fill="#fff" stroke={INK} strokeWidth="2.5" />
+        <path d="M26 13 C34 9 44 8 52 11 C44 14 34 17 26 17 Z" fill="#fff" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M18 12 L12 6 M18 18 L12 24" stroke={INK} strokeWidth="2.5" strokeLinecap="round" opacity="0.5" />
+      </g>}
+      {id === "none" && <g><ellipse cx="30" cy="15" rx="14" ry="9" fill="#fff" stroke={INK} strokeWidth="2.5" /><circle cx="24" cy="13" r="1.8" fill={INK} /></g>}
+      {id === "weed" && <g><path d="M22 28 C20 20 16 14 18 6 C22 12 26 16 28 24 C30 16 34 10 40 6 C40 14 36 22 34 28 Z" fill={RP.weed} stroke={INK} strokeWidth="2" strokeLinejoin="round" /><Drops pts={[[44, 18], [12, 20]]} /></g>}
+      {id === "pool" && <g><path d="M6 24 Q8 10 30 10 Q52 10 54 24 Z" fill={RP.rock} stroke={INK} strokeWidth="2" strokeLinejoin="round" /><ellipse cx="30" cy="20" rx="18" ry="5" fill={RP.pool} stroke={INK} strokeWidth="2" /></g>}
+      {id === "clamp" && <g><path d="M8 26 H52" stroke={INK} strokeWidth="3" strokeLinecap="round" /><path d="M22 4 V18 M17 13 L22 19 L27 13 M38 4 V18 M33 13 L38 19 L43 13" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></g>}
+      {id === "door" && <g><circle cx="30" cy="15" r="11" fill="#8A5A3A" stroke={INK} strokeWidth="2.5" /><path d="M24 12 Q30 9 36 12" fill="none" stroke="#C8A17A" strokeWidth="2" strokeLinecap="round" /><circle cx="36" cy="17" r="1.8" fill="#FFD43B" stroke={INK} strokeWidth="1" /></g>}
+      {id === "shut" && <g fill="none" stroke={INK} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 16 Q30 2 46 16" fill="#E8EEF8" /><path d="M14 16 Q30 30 46 16" fill="#E8EEF8" /><path d="M8 8 L14 14 M52 8 L46 14" /></g>}
+      {id === "tentacles" && <g fill="none" stroke={INK} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="30" cy="15" r="6" fill="#E0505A" /><path d="M10 5 L20 11 M50 5 L40 11 M10 25 L20 19 M50 25 L40 19" /><path d="M16 11 L20 11 L19 7 M44 11 L40 11 L41 7 M16 19 L20 19 L19 23 M44 19 L40 19 L41 23" /></g>}
       {id === "do" && <g><circle cx="30" cy="15" r="12" fill={RP.ok} stroke={INK} strokeWidth="2.5" /><path d="M23 15 L28 20 L37 10" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></g>}
       {id === "dont" && <g><rect x="18" y="3" width="24" height="24" rx="5" fill={RP.no} stroke={INK} strokeWidth="2.5" /><path d="M24 9 L36 21 M36 9 L24 21" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" /></g>}
     </svg>
@@ -540,6 +595,9 @@ export function ActArt({ art }: { art: string | undefined }) {
     bucket: <><Ground /><Bucket x={44} y={56} /><Mini id="crab" x={34} y={26} s={0.2} /><Go d="M62 54 H86 M80 48 L88 54 L80 60" /><House x={102} y={52} /></>,
     litter: <><Ground wet={false} /><path d="M70 30 L96 30 L92 72 L74 72 Z" fill="#fff" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" /><rect x="34" y="34" width="12" height="24" rx="4" fill="#9FD6C2" stroke={INK} strokeWidth="2.5" /><Hand x={30} y={52} r={-10} /><Go d="M50 30 Q62 18 74 26" /></>,
     pull: <><Ground /><Rock x={58} y={70} /><Mini id="anemone" x={44} y={30} s={0.3} /><Hand x={86} y={34} r={160} /><Go d="M80 20 L96 8" /></>,
+    jellylook: <><Ground wet={false} /><Mini id="jelly" x={60} y={44} s={0.3} /><Explorer x={28} y={40} /><g transform="translate(46 36)"><circle r="7" fill="#DFF4FF" fillOpacity="0.6" stroke={INK} strokeWidth="2.5" /></g><path d="M40 60 L52 62" stroke={INK} strokeWidth="2.5" strokeLinecap="round" strokeDasharray="3 3" /></>,
+    jellypoke: <><Ground wet={false} /><Mini id="jelly" x={22} y={44} s={0.3} /><Hand x={78} y={54} r={180} /><path d="M58 40 L62 34 M64 46 L70 42" stroke="#E8A800" strokeWidth="3" strokeLinecap="round" /></>,
+    limpet: <><Ground /><Rock x={58} y={74} /><Mini id="limpet" x={44} y={36} s={0.3} /><Hand x={88} y={44} r={160} /><Go d="M76 24 L94 10" /></>,
   };
   return <svg viewBox="0 0 120 90" className="rp-art" aria-hidden="true">{scene[id] ?? scene.grownup}</svg>;
 }
@@ -561,17 +619,30 @@ export function GuideBook({ open = false }: { open?: boolean }) {
     </svg>
   );
 }
+/**
+ * The prompt pill's icon. Neutral for the questions, so it never shows an answer: the field guide for the sorts,
+ * Dabble's magnifier for Is It a Fish?, a pool for Pool Count, a chain of arrows for the food chain. ("What does the
+ * periwinkle eat?" shows the periwinkle: it is the question, not an answer.)
+ */
 export function RpIcon({ kind }: { kind: string }) {
   if (kind === "guide") return <GuideBook />;
+  if (kind === "fish") return <svg viewBox="0 0 100 100" aria-hidden="true"><Magnifier /></svg>;
+  if (kind === "pool") return <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M6 60 C6 30 30 22 50 22 C70 22 94 30 94 60 C94 82 70 88 50 88 C30 88 6 82 6 60 Z" fill={RP.rock} stroke={INK} strokeWidth={SW} /><ellipse cx="50" cy="60" rx="34" ry="18" fill={RP.pool} stroke={INK} strokeWidth="3" /><path d="M30 54 Q40 48 50 52" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" /></svg>;
+  if (kind === "chain") return <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#fff" stroke={INK} strokeWidth="3.5"><circle cx="16" cy="50" r="11" /><circle cx="50" cy="50" r="11" /><circle cx="84" cy="50" r="11" /></g><path d="M29 50 H36 M33 45 L38 50 L33 55 M63 50 H70 M67 45 L72 50 L67 55" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg>;
   const id = kind.startsWith("animal-") ? kind.slice(7)
-    : kind === "fish" ? "blenny"
     : kind === "tide" ? "tide"
-    : kind === "pool" ? "anemone"
-    : kind === "chain" ? "seaweed"
     : kind === "promise" ? "hermit"
     : "periwinkle";
   return <svg viewBox="0 0 100 100" aria-hidden="true"><Creature id={id} /></svg>;
 }
+const Magnifier = () => (
+  <g>
+    <circle cx="42" cy="42" r="26" fill="#DFF4FF" fillOpacity="0.8" stroke={INK} strokeWidth="7" />
+    <path d="M30 34 Q36 26 46 26" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+    <path d="M62 62 L86 86" stroke={INK} strokeWidth="13" strokeLinecap="round" />
+    <path d="M62 62 L86 86" stroke="#FF9F43" strokeWidth="6" strokeLinecap="round" />
+  </g>
+);
 
 /** A page of the field guide: the drawing, the name and one fact (the board shows it when an item is solved). */
 export function GuidePage({ id, fact, name }: { id: string; fact: string; name: string }) {
