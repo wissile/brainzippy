@@ -68,7 +68,7 @@
 .rv-scene { position: relative; flex: 1 1 0; min-height: 90px; align-items: center; justify-content: center; container: rv-scene / size; overflow: hidden; border-radius: 16px; border: 3px solid var(--ink); background: var(--paper); }
 .rv-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .rv-scene > :not(.rv-backdrop) { position: relative; }
-.rv-panel { flex: none; justify-content: flex-start; padding: 8px; border-radius: 16px; background: rgba(255, 255, 255, 0.94); box-shadow: 0 0 0 2px rgba(43, 33, 64, 0.12); }
+.rv-panel { flex: none; justify-content: flex-start; padding: 8px 8px 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.94); box-shadow: 0 0 0 2px rgba(43, 33, 64, 0.12); }
 
 @container rv-stage (aspect-ratio > 1.1) {
   .rv-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr); grid-template-rows: minmax(0, 1fr); }
@@ -162,7 +162,10 @@
 .rv-bin-swatch { width: 14px; height: 14px; border-radius: 4px; background: var(--bin); border: 2px solid var(--ink); flex: none; }
 .rv-bin-list { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; min-height: 0; }
 .rv-tag { padding: 1px 6px; border-radius: 8px; background: #fff; border: 1.5px solid var(--ink); font-size: 13px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
-.rv-tag.is-ok { box-shadow: inset 0 0 0 2px var(--ok); }
+.rv-tag.is-checked { box-shadow: inset 0 0 0 2px var(--ok); }
+/* bins list each card's text; on small screens only its number (each card carries its number and names its bin) */
+.rv-tag-n { display: none; font-family: var(--mono); }
+.rv-mcard-n { flex: none; align-self: flex-start; margin-top: 2px; min-width: 22px; height: 22px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: #e9e4d4; border: 2px solid var(--ink); font-family: var(--mono); font-size: 13px; font-weight: 900; line-height: 1; }
 .rv-tag.is-model { background: #fff3c9; box-shadow: inset 0 0 0 2px var(--amber); }
 /* narrow bins: no swatch (the top border keeps the colour); short bins: the name beside its tags */
 @container rv-bin (max-width: 170px) {
@@ -194,9 +197,19 @@
 .rv-tick.is-on .rv-tick-box { background: var(--slate); color: #fff; }
 .rv-tick.is-ok { box-shadow: 0 0 0 3px var(--ok); }
 .rv-tick.is-out { background: #e9e6ef; border-color: #8a8496; color: #57516a !important; box-shadow: none; text-decoration: line-through 2px; }
+/* after a miss: a still-ticked wrong pick shows ✗ and is struck through; a right pick says "✓ right" (QA 3) */
+.rv-tick.is-bad { border-color: var(--bad); border-style: dashed; }
+.rv-tick.is-bad .rv-tick-text { text-decoration: line-through 2px var(--bad); }
+.rv-tick.is-on.is-bad .rv-tick-box { background: #fff; color: var(--bad); border-color: var(--bad); }
+.rv-tick-ok { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 6px; background: var(--ok); color: #fff; font-size: 12.5px; font-weight: 900; white-space: nowrap; }
 .rv-tick.is-model { animation: rv-model 1.4s ease-in-out infinite; }
 .rv-tick.is-right { background: var(--gold); }
 .rv-panel:has(.rv-model) .rv-tick.is-out, .rv-panel:has(.rv-model) .rv-opt.is-out { display: none; }
+/* the worked model replaces the method card; in sorts the filled bins and the cards' badges are the model (QA 1, 2) */
+.rv-panel:has(.rv-model) .rv-method { display: none; }
+.mode-roles .rv-model, .mode-feeds .rv-model, .mode-sortcf .rv-model, .mode-wvc .rv-model { display: none; }
+/* the planner's checklist on the map is its method; the long card would push Run check down */
+.mode-plan .rv-method { display: none; }
 .rv-stage .is-model:focus-visible { outline-color: var(--ink); }
 
 /* the planner: budget, map, checklist */
@@ -204,7 +217,7 @@
 .rv-budget b { font-family: var(--mono); }
 .rv-budget.is-over { background: #fbe6e2; border-color: var(--bad); }
 .rv-scene > .rv-planmap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--paper); }
-.rv-checklist { position: absolute; left: 6px; top: 6px; margin: 0; padding: 5px 9px; list-style: none; border-radius: 10px; background: rgba(255, 255, 255, 0.95); border: 2px solid var(--ink); font-weight: 800; font-size: 13.5px; line-height: 1.3; max-width: calc(100% - 12px); }
+.rv-checklist { position: absolute; left: 6px; bottom: 6px; margin: 0; padding: 5px 9px; list-style: none; border-radius: 10px; background: rgba(255, 255, 255, 0.95); border: 2px solid var(--ink); font-weight: 800; font-size: 13.5px; line-height: 1.3; max-width: calc(100% - 12px); }
 .rv-checklist .is-ok span[aria-hidden] { color: var(--ok); }
 .rv-checklist .is-bad { color: var(--bad); }
 
@@ -219,6 +232,29 @@
 .rv-tray-row, .rv-nobasket { display: none; }
 .rv-icon { width: 100%; height: 100%; }
 .rv-sticker { width: 100%; height: auto; }
+
+/* Ripple Effects: the path's slots and the ↑ ↓ = badges (tap, drag or keyboard) */
+.rv-badgepath { display: flex; flex-direction: column; gap: 8px; }
+.rv-slots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.rv-slots.n-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rv-slot { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px 4px 10px; border-radius: 12px; border: 3px dashed var(--ink); background: #f6f2e4; text-align: left; font-weight: 800; font-size: 15px; line-height: 1.15; }
+.rv-slot small { font-weight: 700; font-size: 13px; color: #3c4a52; }
+.rv-slot[aria-disabled="true"] { cursor: default; }
+.rv-slot.is-target { background: #e3f4ff; }
+.rv-slot.is-selected { border-style: solid; box-shadow: 0 0 0 4px var(--amber); }
+.rv-slot.is-filled { border-style: solid; }
+.rv-slot-badge { flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font-weight: 900; font-size: 20px; }
+.rv-slot.is-filled .rv-slot-badge { background: #ffd3ae; }
+.rv-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.rv-chip { touch-action: none; padding: 4px 8px; gap: 6px; }
+.rv-chip-badge { flex: none; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--ink); background: #ffd3ae; font-weight: 900; font-size: 17px; }
+.rv-chip.is-out .rv-chip-badge { background: #e9e6ef; }
+
+/* Climate Station: the chart, its level line and the touch/keyboard surface over the plot */
+.rv-chartwrap { position: relative; aspect-ratio: 400 / 236; width: min(calc(100cqw - 12px), calc((100cqh - 12px) * 400 / 236)); max-width: 100%; max-height: 100%; }
+.rv-chartwrap > .rv-diagram { width: 100%; height: 100%; }
+.rv-levelline { position: absolute; cursor: ns-resize; touch-action: none; border-radius: 6px; }
+.rv-levelline:focus-visible { outline: 4px solid #ffd43b; outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
 
 /* ---------- narrow portrait phones ---------- */
 @container rv-stage (max-width: 560px) {
@@ -249,9 +285,17 @@
   .rv-budget { font-size: 13.5px; padding: 2px 8px; }
   .rv-panel:has(.rv-model) .rv-opt.is-out, .rv-panel:has(.rv-model) .rv-method, .rv-panel:has(.rv-model) .rv-card, .rv-panel:has(.rv-method) .rv-card-note { display: none; }
   .rv-tag { font-size: 12.5px; padding: 1px 5px; }
+  .rv-tag-n { display: inline; } .rv-tag-t { display: none; }
   .rv-bins { gap: 5px; }
   .rv-bin-head { font-size: 13.5px; }
   .rv-checklist { font-size: 12.5px; padding: 3px 7px; }
+  .mode-tenth .rv-panel:has(.rv-method) .rv-card { display: none; } /* the pyramid already shows the givens */
+  .rv-slot { font-size: 13.5px; min-height: 44px; padding: 2px 4px 2px 8px; }
+  .rv-slot small { font-size: 12px; }
+  .rv-slot-badge { width: 30px; height: 30px; font-size: 17px; }
+  .rv-chips { gap: 4px; }
+  .rv-chip { padding: 2px 5px; gap: 4px; font-size: 13.5px; }
+  .rv-chip-badge { width: 24px; height: 24px; font-size: 15px; }
   /* sorted bins are the worked model here; the step list would only repeat them */
   .mode-roles .rv-model, .mode-feeds .rv-model, .mode-sortcf .rv-model, .mode-wvc .rv-model, .rv-tray-empty { display: none; }
   /* in the model the cards' badges and the bins show the answer; the method card would only squeeze the bins */
@@ -264,7 +308,6 @@
   .rv-tabrow { display: none; }
   .rv-layout { gap: 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .rv-diagram { width: min(calc(100cqw - 4px), calc((100cqh - 4px) * 400 / 236)); }
-  .mode-cold .rv-card { display: none; }
   .rv-panel { padding: 5px; gap: 4px; }
   .rv-card { padding: 2px 8px; }
   .rv-card-title, .rv-card-note { display: none; }
@@ -304,8 +347,16 @@
   .rv-panel:has(.rv-model) .rv-card, .rv-panel:has(.rv-model) .rv-budget { display: none; }
   .rv-bins { gap: 5px; }
   .rv-tag { font-size: 12.5px; padding: 1px 5px; }
+  .rv-tag-n { display: inline; } .rv-tag-t { display: none; }
   .rv-bin-head { font-size: 13.5px; }
   .rv-checklist { font-size: 12px; padding: 2px 6px; line-height: 1.2; }
+  .rv-chartwrap { width: min(calc(100cqw - 4px), calc((100cqh - 4px) * 400 / 236)); }
+  .rv-badgepath { gap: 4px; }
+  .rv-slot { min-height: 44px; font-size: 13px; padding: 2px 4px 2px 8px; }
+  .rv-slot small { font-size: 12px; }
+  .rv-slot-badge { width: 28px; height: 28px; font-size: 16px; }
+  .rv-chip { padding: 2px 5px; gap: 4px; }
+  .rv-chip-badge { width: 22px; height: 22px; font-size: 14px; }
   .mode-roles .rv-model, .mode-feeds .rv-model, .mode-sortcf .rv-model, .mode-wvc .rv-model, .rv-tray-empty { display: none; }
   .rv-mcard { flex-direction: column; align-items: stretch; gap: 2px; }
   .rv-mcard-where { align-self: flex-start; max-width: 100%; font-size: 12px; }

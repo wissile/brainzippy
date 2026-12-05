@@ -92,10 +92,10 @@ function LoopScene({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
   const boxes: (readonly string[])[] = [...lp.boxes, reveal ? ["Decomposers", "break down"] : ["?"]];
   // ring order: path[0] top, then clockwise; the gap (index 4) sits between the last path box and the first
   return (
-    <svg className="rv-diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${lp.element} loop: ${lp.path.join(", then ")}, then ${reveal ? "decomposers break them down" : "a missing step"}, then back to ${lp.path[0]!.toLowerCase()}.`} data-testid="rv-diagram">
+    <svg className="rv-diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${lp.element} loop${lp.id === "carbon" ? " (one route; animals breathe out carbon dioxide too)" : ""}: ${lp.path.join(", then ")}, then ${reveal ? "decomposers break them down" : "a missing step"}, then back to ${lp.path[0]!.toLowerCase()}.`} data-testid="rv-diagram">
       <rect width={W} height={H} rx="14" fill={RV.paper} opacity="0.94" />
       <defs><marker id="rv-loop-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill={RV.meadowDeep} /></marker></defs>
-      <text x="12" y="22" className="rv-svg-small rv-halo">{lp.element} loop</text>
+      <text x="12" y="22" className="rv-svg-small rv-halo">{lp.element} loop{lp.id === "carbon" ? " · one route" : ""}</text>
       {POS.map(([x, y], i) => {
         const [x2, y2] = POS[(i + 1) % POS.length]!;
         const dx = x2 - x, dy = y2 - y, len = Math.hypot(dx, dy);
@@ -126,19 +126,20 @@ function Pyramid({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
     { name: cap(ch.level1), value: steps === 1 ? (reveal ? `${fmtNum(passOn(e, 1))} kJ` : "? kJ") : reveal ? `${fmtNum(passOn(e, 1))} kJ` : "…", w: 220 },
     ...(steps === 2 ? [{ name: cap(ch.level2), value: reveal ? `${fmtNum(passOn(e, 2))} kJ` : "? kJ", w: 150 }] : []),
   ];
-  const y0 = 188;
+  // rows 68 apart with 46-high boxes: a 22-unit gap between rows holds the "passes on" label, clear of every outline (M3)
+  const y0 = 200, step = 68, bh = 46;
   return (
     <svg className="rv-diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Energy pyramid (example numbers): ${rows.map((r) => `${r.name}, ${r.value.replace("?", "unknown").replace("…", "not shown")}`).join("; ")}. About one tenth passes up each step; most leaves as heat.`} data-testid="rv-diagram">
       <rect width={W} height={H} rx="14" fill={RV.paper} opacity="0.94" />
       <text x="12" y="22" className="rv-svg-small rv-halo">Energy pyramid · example numbers</text>
       {rows.map((r, i) => {
-        const y = y0 - i * 58;
+        const y = y0 - i * step;
         return (
           <g key={r.name}>
-            <rect x={200 - r.w / 2} y={y - 25} width={r.w} height="50" rx="6" fill={i === 0 ? RV.meadow : i === 1 ? "#F2D2A8" : "#F0B9A0"} stroke={INK} strokeWidth="2" />
-            <text x="200" y={y - 6} textAnchor="middle" className="rv-svg-box">{r.name}</text>
-            <text x="200" y={y + 17} textAnchor="middle" className="rv-svg-strong">{r.value}</text>
-            {i > 0 && <text x={200 + r.w / 2 + 8} y={y + 36} className="rv-svg-small rv-halo">≈ 1/10</text>}
+            <rect x={200 - r.w / 2} y={y - bh / 2} width={r.w} height={bh} rx="6" fill={i === 0 ? RV.meadow : i === 1 ? "#F2D2A8" : "#F0B9A0"} stroke={INK} strokeWidth="2" />
+            <text x="200" y={y - 5} textAnchor="middle" className="rv-svg-box">{r.name}</text>
+            <text x="200" y={y + 16} textAnchor="middle" className="rv-svg-strong">{r.value}</text>
+            {i > 0 && <text x="200" y={y + step / 2 + 5} textAnchor="middle" className="rv-svg-small rv-halo" data-testid="rv-pass">×1/10 ↑ passes on</text>}
           </g>
         );
       })}

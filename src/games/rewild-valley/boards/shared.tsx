@@ -356,7 +356,8 @@ export function useDrag(onDrop: (cardId: string, target: string) => void, enable
 
 /**
  * Tick boxes for set answers (Ripple Effects "direct", the Valley Planner). First miss: the first wrong pick is greyed
- * out (engine) and the right picks are marked; second miss: the model's ticks show and only Check stays.
+ * out (engine), the right picks show "✓ right" and any other wrong pick still ticked shows ✗ and is struck through (state
+ * is never shown by colour alone, QA 3); second miss: the model's ticks show and only Check stays.
  */
 export function Ticks({ st, options, ticked, setTicked, label, outLabel, extra }: {
   st: ExerciseState; options: readonly AnswerOption[]; ticked: string[]; setTicked: (f: (t: string[]) => string[]) => void; label: string; outLabel: string;
@@ -372,7 +373,8 @@ export function Ticks({ st, options, ticked, setTicked, label, outLabel, extra }
         const on = shown.includes(o.id);
         const out = st.eliminated.includes(o.id);
         const ok = parts[o.id] === true && on;
-        const cls = ["rv-tick", on ? "is-on" : "", out ? "is-out" : "", ok ? "is-ok" : "", model && f.canAct && on ? "is-model" : "", f.solved && on ? "is-right" : ""].join(" ");
+        const bad = parts[o.id] === false && on && !out;
+        const cls = ["rv-tick", on ? "is-on" : "", out ? "is-out" : "", ok ? "is-ok" : "", bad ? "is-bad" : "", model && f.canAct && on ? "is-model" : "", f.solved && on ? "is-right" : ""].join(" ");
         return (
           <button
             key={o.id}
@@ -381,7 +383,7 @@ export function Ticks({ st, options, ticked, setTicked, label, outLabel, extra }
             data-testid="choice"
             data-value={o.id}
             aria-pressed={on}
-            aria-label={`${o.text}${extra ? `, ${extra(o).replace(/ cr$/, " credits")}` : ""}${out ? ` (checked: ${outLabel})` : ok ? " (checked: right)" : ""}`}
+            aria-label={`${o.text}${extra ? `, ${extra(o).replace(/^1 cr$/, "1 credit").replace(/ cr$/, " credits")}` : ""}${out ? ` (checked: ${outLabel})` : ok ? " (checked: right)" : bad ? ` (checked: ${outLabel})` : ""}`}
             aria-disabled={!f.canAct || out || !!model} tabIndex={!f.canAct || out || !!model ? -1 : undefined}
             onClick={() => {
               if (!f.canAct || model || out) return;
@@ -389,8 +391,8 @@ export function Ticks({ st, options, ticked, setTicked, label, outLabel, extra }
               setTicked((t) => (t.includes(o.id) ? t.filter((x) => x !== o.id) : [...t, o.id]));
             }}
           >
-            <span className="rv-tick-box" aria-hidden="true">{on ? "✓" : ""}</span>
-            <span className="rv-tick-text">{o.text}</span>
+            <span className="rv-tick-box" aria-hidden="true">{bad ? "✗" : on ? "✓" : ""}</span>
+            <span className="rv-tick-text">{o.text}{ok && <span className="rv-tick-ok" aria-hidden="true"> ✓ right</span>}</span>
             {extra && <span className="rv-tick-extra" aria-hidden="true">{extra(o)}</span>}
           </button>
         );

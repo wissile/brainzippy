@@ -44,10 +44,14 @@ export function PlannerBoard({ st, act, alongIndex, busy, progress }: BoardProps
             <ValleyMap stage={v.stage} returned={v.returned} plan={shown} idPrefix="plan" />
           </svg>
           {rules && (
+            // compact (QA 9): the rules that failed, then one line for the rest, so the drawn plan stays visible
             <ul className="rv-checklist" data-testid="rv-checklist" aria-label={model ? "Biodiversity check for the worked plan" : "Biodiversity check for your last plan"}>
-              {rules.map((r) => (
-                <li key={r.rule} className={r.ok ? "is-ok" : "is-bad"}><span aria-hidden="true">{r.ok ? "✓" : "✗"}</span> {RULE_TEXT[r.rule]}<span className="sr-only">{r.ok ? ": passes" : ": fails"}</span></li>
+              {rules.filter((r) => !r.ok).map((r) => (
+                <li key={r.rule} className="is-bad"><span aria-hidden="true">✗</span> {RULE_TEXT[r.rule]}<span className="sr-only">: fails</span></li>
               ))}
+              {rules.some((r) => r.ok) && (
+                <li className="is-ok"><span aria-hidden="true">✓</span> {rules.every((r) => r.ok) ? `All ${rules.length} rules pass` : rules.filter((r) => r.ok).length === 1 ? "1 other rule passes" : `${rules.filter((r) => r.ok).length} other rules pass`}<span className="sr-only">: {rules.filter((r) => r.ok).map((r) => RULE_TEXT[r.rule]).join("; ")}</span></li>
+              )}
             </ul>
           )}
         </div>

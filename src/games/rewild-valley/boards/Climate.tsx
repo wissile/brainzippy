@@ -1,9 +1,10 @@
+import { useEffect, useRef, useState } from "react";
 import { INK } from "../../../characters/palette";
 import type { BoardProps } from "../../../game/boards";
 import type { ExerciseState } from "../../../engine/session";
 import { CHART, RV, chartX, chartY, trend } from "../art";
 import { NORMAL_MONTHS, YEARS, decadeMean, modeOf, p, tenths, yearSeries } from "../logic";
-import { DataCard, Direction, Keypad, Method, ModelSteps, Options, Stage, flags } from "./shared";
+import { Direction, Keypad, Method, ModelSteps, Options, Stage, flags } from "./shared";
 import { SortBoard } from "./Sort";
 
 /**
@@ -14,6 +15,10 @@ import { SortBoard } from "./Sort";
  *   mean    the 30-year average from three decade averages (keypad, °C)
  *   cold    one extreme day against the 30-year trend (choice; the trend line on the chart)
  *   rise    how much warmer the last decade's average was than the first's (keypad, °C)
+ * mean and rise have a level line (M7): drag it on the chart, tap the chart, or use the arrow keys, and it reads off
+ * the temperature at that level, so the child can check an average by eye (an optional tool; the answer is typed).
+ * The record's 30 yearly values are also in a visually hidden table (QA 8). The one-day note sits on the chart itself,
+ * so it shows on every screen (QA 12).
  */
 const W = 400, H = 236;
 
@@ -25,7 +30,6 @@ export function ClimateBoard(props: BoardProps) {
   const a = ex.answer;
   const f = flags(st);
   const reveal = f.solved || f.modelOn;
-  const hot = p(ex, "hot") === 1;
   return (
     <Stage
       ex={ex}
@@ -33,7 +37,6 @@ export function ClimateBoard(props: BoardProps) {
       sub={mode === "normal" ? "Climate normal" : mode === "cold" ? "One day or the trend?" : mode === "mean" ? "30-year average" : "Decade averages"}
       scene={mode === "normal" ? <Timeline st={st} reveal={reveal} /> : <Record st={st} reveal={reveal} />}
       panel={<>
-        {mode === "cold" && <DataCard title="Station note" rows={[[hot ? "Hottest day in 10 years" : "Coldest day in 10 years", hot ? "33 °C" : "−9 °C"]]} note="Example data" />}
         <Method ex={ex} st={st} />
         {a.kind === "choice" ? (
           <Options st={st} act={act} busy={busy} options={a.options} label={mode === "normal" ? "Measurement" : "Answer"} />
@@ -52,6 +55,69 @@ function Record({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
   const mode = modeOf(ex);
   const d = [p(ex, "d1"), p(ex, "d2"), p(ex, "d3")];
   const xs = yearSeries(d[0]!, d[1]!, d[2]!, p(ex, "ns"));
+  const tool = (mode === "mean" || mode === "rise") && !reveal;
+  const [level, setLevel] = useState(d[0]!);
+  useEffect(() => setLevel(d[0]!), [ex.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="rv-chartwrap">
+      <RecordSvg st={st} reveal={reveal} xs={xs} level={tool ? level : null} />
+      {tool && <LevelLine level={level} setLevel={setLevel} />}
+      <table className="sr-only" data-testid="rv-data-table">
+        <caption>Example data: the valley's yearly average temperature, 1991 to 2020</caption>
+        <thead><tr><th scope="col">Year</th><th scope="col">Average °C</th></tr></thead>
+        <tbody>{xs.map((v, i) => <tr key={i}><th scope="row">{YEARS[i]}</th><td>{tenths(v)}</td></tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
+
+/** The level line's touch, drag and keyboard surface over the chart's plot area (tenths of °C, 7.5–11.5). */
+function LevelLine({ level, setLevel }: { level: number; setLevel: (f: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const down = useRef(false);
+  const clamp = (t: number) => Math.max(CHART.lo, Math.min(CHART.hi, Math.round(t)));
+  const fromY = (clientY: number) => {
+    const r = ref.current!.getBoundingClientRect();
+    return clamp(CHART.lo + ((r.bottom - clientY) / r.height) * (CHART.hi - CHART.lo));
+  };
+  return (
+    <div
+      ref={ref}
+      className="rv-levelline"
+      role="slider"
+      tabIndex={0}
+      data-testid="rv-level"
+      aria-label="Level line: drag it, tap the chart or use the arrow keys to read a temperature off the chart"
+      aria-valuemin={CHART.lo / 10}
+      aria-valuemax={CHART.hi / 10}
+      aria-valuenow={level / 10}
+      aria-valuetext={`${tenths(level)} °C`}
+      aria-orientation="vertical"
+      style={{ left: `${(CHART.x0 / 400) * 100}%`, right: `${((400 - CHART.x1) / 400) * 100}%`, top: `${(CHART.y0 / 236) * 100}%`, bottom: `${((236 - CHART.y1) / 236) * 100}%` }}
+      onPointerDown={(e) => {
+        down.current = true;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        setLevel(fromY(e.clientY));
+      }}
+      onPointerMove={(e) => down.current && setLevel(fromY(e.clientY))}
+      onPointerUp={() => (down.current = false)}
+      onPointerCancel={() => (down.current = false)}
+      onKeyDown={(e) => {
+        const k = e.key;
+        const by = k === "ArrowUp" || k === "ArrowRight" ? 1 : k === "ArrowDown" || k === "ArrowLeft" ? -1 : k === "PageUp" ? 10 : k === "PageDown" ? -10 : 0;
+        if (!by) return;
+        e.preventDefault();
+        setLevel(clamp(level + by));
+      }}
+    />
+  );
+}
+
+function RecordSvg({ st, reveal, xs, level }: { st: ExerciseState; reveal: boolean; xs: number[]; level: number | null }) {
+  const ex = st.exercise;
+  const mode = modeOf(ex);
+  const d = [p(ex, "d1"), p(ex, "d2"), p(ex, "d3")];
+  const hot = p(ex, "hot") === 1;
   const [a0, b] = trend(xs);
   const showDecades = mode === "mean" || mode === "rise" || (mode === "cold" && reveal);
   const showTrend = mode === "cold";
@@ -84,6 +150,21 @@ function Record({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
           </g>
         );
       })}
+      {mode === "cold" && (
+        // the station note on the chart (a paper box, so no grid line runs through its text)
+        <g data-testid="rv-station-note">
+          <rect x="60" y="26" width="276" height="40" rx="7" fill={RV.paper} stroke={INK} strokeWidth="1.4" />
+          <text x="70" y="42" className="rv-svg-small">Station note · example data</text>
+          <text x="70" y="60" className="rv-svg-strong">{hot ? "Hottest day in 10 years: 33 °C" : "Coldest day in 10 years: −9 °C"}</text>
+        </g>
+      )}
+      {level !== null && (
+        <g className="rv-level" aria-hidden="true">
+          <path d={`M${CHART.x0} ${chartY(level)} H${CHART.x1}`} stroke={RV.deep} strokeWidth="2.5" strokeDasharray="10 5" />
+          <circle cx={CHART.x1 - 6} cy={chartY(level)} r="6" fill={RV.seafoam} stroke={INK} strokeWidth="1.6" />
+          <text x={CHART.x1} y="17" textAnchor="end" className="rv-svg-strong rv-halo">Level {tenths(level)} °C</text>
+        </g>
+      )}
       {mode === "mean" && reveal && (
         <g>
           <path d={`M${CHART.x0} ${chartY(mean30)} H${CHART.x1}`} stroke={RV.deep} strokeWidth="2.5" strokeDasharray="10 5" />
