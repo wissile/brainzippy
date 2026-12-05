@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
 import { audio } from "../../audio/AudioEngine";
 import type { BoardProps } from "../../game/boards";
-import { FoodArt, NeedArt } from "./art";
+import { NeedArt, PlantArt } from "./art";
 import { NEED_NAME, PLANT_NEEDS, needOf } from "./generator";
 import { cap } from "./parts";
 import { focusSoon, gridFor, useAfterMiss, useCommon, usePublish, useReadyCue, useSize } from "./shared";
 
 /**
- * Snack Time, plant: a droopy flower on the bank. Tap every thing it needs to grow (sunshine and water; a cookie and,
+ * Snack Time, plant: a droopy flower planted in the bank (its stem in a mound of soil on the grass). Tap every thing it needs to grow (sunshine and water; a cookie and,
  * at level 7, a ball are there too), then Ready. A right answer makes the flower stand up and bloom. After a miss the
  * right picks stay (✓) and the wrong one is greyed out.
  */
@@ -43,7 +43,7 @@ export function PlantBoard({ st, alongIndex, busy }: BoardProps) {
     <div ref={rootRef} className={`rh-board mode-pick mode-plant ${celebrate ? "is-celebrating" : ""} ${wrong ? "is-wrong" : ""} ${reducedMotion ? "still" : ""}`} data-testid="rh-board" data-mode="plant">
       <div className="rh-scene" role="img" aria-label={celebrate ? "The flower stands up tall and blooms." : "A little flower droops on the riverbank."} data-rh-idle="">
         <span className={`rh-subject rh-flower ${celebrate ? "is-bloom" : "is-droop"}`} data-testid="flower" data-state={celebrate ? "bloom" : "droop"}>
-          <FoodArt food="flower" />
+          <PlantArt bloom={celebrate} />
         </span>
       </div>
       <div className="rh-bench" ref={benchRef}>

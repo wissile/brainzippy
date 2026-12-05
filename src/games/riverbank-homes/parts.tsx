@@ -17,14 +17,16 @@ export interface PickProps {
   testid?: string;
   attrs?: Record<string, string>;
   style?: React.CSSProperties;
+  /** May the modelled answer glow now? (The roll call waits until the worked count has finished.) Default true. */
+  modelOn?: boolean;
 }
 
-export function Pick({ st, act, id, label, className = "", children, testid = "choice", attrs = {}, style }: PickProps) {
+export function Pick({ st, act, id, label, className = "", children, testid = "choice", attrs = {}, style, modelOn = true }: PickProps) {
   const { canAct, celebrate } = useCommon(st);
   const out = st.eliminated.includes(id);
   const isRight = celebrate && st.lastAnswer === id;
   const isWrong = st.phase === "feedback" && st.feedback?.correct === false && st.lastAnswer === id;
-  const isModel = st.model === id;
+  const isModel = modelOn && st.model === id;
   const state = isModel ? ". This one glows: press it" : out ? ". Tried already" : isRight ? ". Yes!" : "";
   return (
     <button
