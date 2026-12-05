@@ -8,9 +8,10 @@ import { focusSoon, gridFor, useAfterMiss, useCommon, usePublish, useReadyCue, u
 /**
  * Gentle Explorer: what Ripple found (eggs in a nest, a lifted log, tadpoles, a bee, a wrapper) and three picture ideas.
  * Pre-readers can't read the ideas, so tapping a picture picks it AND says it aloud ("Take an egg home."), with its
- * words under the picture for grown-ups; Ready checks the picked idea. After a miss the tried idea is greyed out.
+ * words under the picture for grown-ups; Ready checks the picked idea. After a miss the tried idea is greyed out (with a
+ * small cross). The idea is spoken through the runner's `say`, so the runner's prompt never talks over it.
  */
-export function KindBoard({ st, busy }: BoardProps) {
+export function KindBoard({ st, busy, say }: BoardProps) {
   const ex = st.exercise;
   if (ex.answer.kind !== "choice") throw new Error("kind needs a choice answer");
   const { options, correct } = ex.answer;
@@ -28,12 +29,13 @@ export function KindBoard({ st, busy }: BoardProps) {
   });
   usePublish(ex.id, model ?? sel);
   useReadyCue(sel !== null && !model && canAct, speaking);
-  const pick = (id: string, say?: string) => {
+  const pick = (id: string, line?: string) => {
     if (!act2 || st.eliminated.includes(id)) return;
     busy?.();
     setSel(id);
     audio.play("pickup", { gain: 0.5 });
-    if (say) void audio.speak(say, {}, { interrupt: true });
+    // the runner's say(): captioned, and its prompt / first-time explanation wait instead of cutting the idea off
+    if (line) void (say ? say(line) : audio.speak(line));
   };
   const label = (id: string) => KIND_LABEL[scene][id] ?? id;
   return (

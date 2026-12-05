@@ -195,6 +195,19 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
 
   const sleep = (ms: number, t: number) =>
     new Promise<boolean>((res) => window.setTimeout(() => res(t === token.current), ms));
+  /** A line the board said for the child's own tap (BoardProps.say): the prompt and explanation wait for it to end. */
+  const childLine = useRef<Promise<void> | null>(null);
+  const sayForChild = useCallback((line: string, vars: Record<string, string | number> = {}) => {
+    const p = audio.speak(line, vars);
+    childLine.current = p;
+    void p.then(() => {
+      if (childLine.current === p) childLine.current = null;
+    });
+    return p;
+  }, []);
+  const afterChildLine = async () => {
+    for (let p = childLine.current; p; p = childLine.current) await p;
+  };
 
   // ---------- exercise lifecycle ----------
   const loadExercise = useCallback(
@@ -269,7 +282,11 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
     setMascot("encouraging");
     void (async () => {
       if (!(await sleep(450, t))) return;
+      await afterChildLine(); // never talk over a line the child's own tap started
+      if (t !== token.current) return;
       await audio.speak(ex.prompt?.line ?? PROMPT_LINE[ex.interaction], promptVars(ex));
+      if (t !== token.current) return;
+      await afterChildLine();
       if (t !== token.current) return;
       // a helper character explains the concept at the start of each round
       if (skin.helper && (stRef.current === s || stRef.current?.exercise.id === ex.id) && shouldExplain(ex, prog.played, round.exercises, prog.results.length, skin.helper.explainKey) && stRef.current?.attempts === 0) {
@@ -644,6 +661,7 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
       lastInteraction.current = Date.now();
       setPointer(null);
     },
+    say: sayForChild,
   };
   const AnswerBoard = ex.answer.kind === "number" ? null : defaultAnswerBoard(ex.answer.kind);
   const helperEl = helper && skin.helper ? (

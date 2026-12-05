@@ -1,16 +1,19 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { audio } from "../../audio/AudioEngine";
 import type { BoardProps } from "../../game/boards";
 import { AnimalArt, FamilyHomeArt } from "./art";
 import { ANIMAL_NAME, BABIES_WORD, BABY_OF, FAMILY_HOME, familyOf } from "./generator";
+import { numberLine } from "./logic";
 import { Pick, useMissFocus } from "./parts";
-import { gridFor, useAfterMiss, useCommon, useSize } from "./shared";
+import { focusSel, gridFor, useAfterMiss, useCommon, useSize } from "./shared";
 
 /**
- * Family Roll Call (finale): the family is home. Tap each baby to count it (it shows its number and the number is said),
- * then tap how many in the tray (RollTray): three numbers in counting order, each with its dots (the tray row keeps the
- * whole board for the babies, so seven 64 px babies fit even on a phone on its side). After a miss the counting starts
- * again; the worked model counts the babies one by one and the right number glows.
+ * Family Roll Call (finale): the family is home. Tap each baby to count it (it hops, shows its number, and the number
+ * is said and captioned), then tap how many in the tray (RollTray): three numbers in counting order, each with its dots
+ * (the tray row keeps the whole board for the babies, so seven 64 px babies fit even on a phone on its side). A counted
+ * baby is no longer a Tab stop: keyboard focus moves on to the next baby, then to the numbers. After a miss the
+ * counting starts again; the worked model counts the babies one by one (each number said and captioned), and only then
+ * does the right number glow.
  */
 const DOTS: Record<number, [number, number][]> = {
   1: [[50, 50]],
@@ -29,7 +32,7 @@ export const Dots = ({ n }: { n: number }) => (
   </svg>
 );
 
-export function RollBoard({ st, alongIndex, busy }: BoardProps) {
+export function RollBoard({ st, alongIndex, busy, say }: BoardProps) {
   const ex = st.exercise;
   if (ex.answer.kind !== "number") throw new Error("roll needs a number answer");
   const n = ex.answer.value;
@@ -48,13 +51,26 @@ export function RollBoard({ st, alongIndex, busy }: BoardProps) {
     const k = counted.indexOf(i);
     return k >= 0 ? k + 1 : null;
   };
-  const tap = (i: number) => {
+  const speakNumber = (k: number) => void (say ? say(numberLine(k)) : audio.speak(numberLine(k)));
+  // the worked model: say (and caption) each number as the runner walks through the babies
+  const saidAlong = useRef(-1);
+  useEffect(() => {
+    if (st.phase !== "feedback" || alongIndex < 0 || alongIndex === saidAlong.current) return;
+    saidAlong.current = alongIndex;
+    speakNumber(alongIndex + 1);
+  }, [alongIndex, st.phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (alongIndex < 0) saidAlong.current = -1;
+  }, [alongIndex]);
+  const tap = (i: number, keyboard: boolean) => {
     if (!canAct || st.model !== null || counted.includes(i)) return;
     busy?.();
     const next = [...counted, i];
     setCounted(next);
     audio.play("count", { gain: 0.6 });
-    audio.sayNumber(next.length);
+    speakNumber(next.length);
+    // keyboard: the counted baby stops being a Tab stop, so focus moves on (next baby, then the numbers)
+    if (keyboard) window.setTimeout(() => focusSel(root.current, '[data-testid="baby"][data-counted="false"]', '.rh-numbers [data-testid="choice"]'), 0);
   };
   const babyName = ANIMAL_NAME[baby];
   return (
@@ -75,8 +91,9 @@ export function RollBoard({ st, alongIndex, busy }: BoardProps) {
                   data-testid="baby"
                   data-counted={num !== null}
                   aria-disabled={!canAct || st.model !== null || num !== null}
+                  tabIndex={!canAct || st.model !== null || num !== null ? -1 : 0}
                   aria-label={num !== null ? `${babyName[0]!.toUpperCase()}${babyName.slice(1)}, counted: ${num}` : `${babyName[0]!.toUpperCase()}${babyName.slice(1)}. Press to count it`}
-                  onClick={() => tap(i)}
+                  onClick={(e) => tap(i, e.detail === 0)}
                 >
                   <AnimalArt animal={baby} />
                   {num !== null && <span className="rh-count" aria-hidden="true">{num}</span>}
@@ -92,7 +109,10 @@ export function RollBoard({ st, alongIndex, busy }: BoardProps) {
   );
 }
 
-/** The roll call's answer row, in the tray under the board: three numbers in counting order, each with its dots. */
+/**
+ * The roll call's answer row, in the tray under the board: three numbers in counting order, each with its dots. The
+ * modelled number glows only once the worked count has finished (not while the babies are still being counted).
+ */
 export function RollTray({ st, act }: BoardProps) {
   const ex = st.exercise;
   if (ex.answer.kind !== "number") return <div className="choice-tray placeholder" aria-hidden="true" />;
@@ -100,7 +120,7 @@ export function RollTray({ st, act }: BoardProps) {
   return (
     <div className="choice-tray rh-numbers" role="group" aria-label={`How many ${BABIES_WORD[familyOf(ex)]}?`}>
       {choices.map((c) => (
-        <Pick key={c} st={st} act={act} id={c} className="rh-num" label={`${c} ${c === 1 ? "baby" : "babies"}`}>
+        <Pick key={c} st={st} act={act} id={c} className="rh-num" label={`${c} ${c === 1 ? "baby" : "babies"}`} modelOn={st.phase === "answering"}>
           <span className="rh-num-digit" aria-hidden="true">{c}</span>
           <Dots n={c} />
         </Pick>
