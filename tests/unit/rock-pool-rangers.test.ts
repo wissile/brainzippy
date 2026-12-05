@@ -14,20 +14,22 @@ import { lintExercise, validateAnswer } from "../../src/engine/validation";
 import { shouldExplain } from "../../src/game/explainRule";
 import { rangersTutorial, rockPoolRangers } from "../../src/games/rock-pool-rangers/definition";
 import {
-  ACTIONS, ACTION_PAIRS, BAND, CHAINS, CREATURES, EATS, FISH, GAME_OF, GUIDE_FACTS, HIDERS, POOL_KINDS, RP_LEVELS, RP_MAX_LEVEL, SAME, SAFETY_PAIRS, SKILL, TIDE_OPTIONS,
-  animalOf, chainOf, eaterOf, formOf, generateRockPoolRangers, hiderOf, kindsArt, nameOf, pageOf, parseHide, parsePool, tideQOf,
+  ACTIONS, ACTION_PAIRS, ACT_PAGE, BAND, CHAINS, CREATURES, EATS, FISH, GAME_OF, GUIDE_FACTS, GUIDE_IDS, HIDERS, INTRO, LOOKALIKE, NEW_VARIETY, POOL_KINDS, RP_LEVELS, RP_MAX_LEVEL, SAME, SAFETY_PAIRS, SKILL, TIDE_OPTIONS,
+  WAY_ANIMAL, WAY_OF, WET_TRIPLES, animalOf, chainOf, eaterOf, formOf, generateRockPoolRangers, hideWord, hiderOf, kindsArt, nameOf, pageOf, parseHide, parsePool, tideQOf, varietyOf,
   type Form, type Game,
 } from "../../src/games/rock-pool-rangers/generator";
 import {
-  EXPLAIN, alongSayFor, alongStepsFor, diagnoseChain, diagnoseCompare, diagnoseFish, diagnoseHide, diagnoseKinds, diagnoseLegs, diagnosePromise, diagnoseShell,
-  explainFor, hintFor, idleFor, innerGameKey, modelTapFor, praiseFor,
+  EXPLAIN, alongSayFor, alongStepsFor, diagnoseChain, diagnoseCompare, diagnoseFish, diagnoseHide, diagnoseKinds, diagnoseLegs, diagnosePromise, diagnoseShell, diagnoseWet,
+  explainFor, firstWrongLink, hintFor, idleFor, innerGameKey, modelTapFor, praiseFor,
 } from "../../src/games/rock-pool-rangers/logic";
-import { fitGrid } from "../../src/games/rock-pool-rangers/shared";
+import { STORY_BETWEEN, factAfter, fitGrid, type GuideState } from "../../src/games/rock-pool-rangers/shared";
+import { chipSize } from "../../src/games/rock-pool-rangers/Sort";
 import voice from "../../src/games/rock-pool-rangers/voice.json";
 
 const SEEDS = Array.from({ length: 50 }, (_, i) => i * 7919 + 13);
 const all: Exercise[] = [];
 for (const seed of SEEDS) for (let level = 0; level <= RP_MAX_LEVEL; level++) all.push(...generateBand(rockPoolRangers, level, seed, BAND));
+const findForm = (f: Form, pick: (e: Exercise) => boolean = () => true) => byForm(f).find(pick)!;
 const levelOf = (ex: Exercise) => Number(/-l(\d+)n\d+$/.exec(ex.id)![1]);
 const indexOf = (ex: Exercise) => Number(/n(\d+)$/.exec(ex.id)![1]);
 const byForm = (f: Form) => all.filter((e) => formOf(e) === f);
@@ -79,9 +81,15 @@ describe("Rock Pool Rangers: registry, skills and day one", () => {
     }
   });
 
-  it("9 nature skills: the world reuses habitat.needs and web.chain and declares four of its own", async () => {
+  it("the world reuses habitat.needs and declares five skills of its own, incl. the 5–8 intro nature.web.food-eater (not web.chain)", async () => {
     const pack = (await import("../../src/content/packs/rock-pool-rangers/index")).default;
-    expect(pack.skills!.map((s) => s.id).sort()).toEqual(["nature.conserve.care", "nature.diversity.habitats", "nature.ocean.pool", "nature.ocean.tides"]);
+    expect(pack.skills!.map((s) => s.id).sort()).toEqual(["nature.conserve.care", "nature.diversity.habitats", "nature.ocean.pool", "nature.ocean.tides", "nature.web.food-eater"]);
+    const fe = pack.skills!.find((s) => s.id === "nature.web.food-eater")!;
+    expect([...fe.ages]).toEqual([5, 8]);
+    expect(fe.topic).toBe("nature.web");
+    expect(fe.prerequisites).toEqual([]);
+    expect(rockPoolRangers.skillIds).not.toContain("nature.web.chain");
+    for (const ex of all) if (formOf(ex) === "eats" || formOf(ex) === "chain") expect(ex.skillId, ex.id).toBe(SKILL.foodEater);
     expect(pack.topics!.map((t) => t.id).sort()).toEqual(["nature.conserve", "nature.diversity", "nature.ocean"]);
     expect(pack.skills!.find((s) => s.id === "nature.ocean.tides")!.objective).toMatch(/simplified/);
   });
@@ -100,15 +108,16 @@ describe("Rock Pool Rangers: levels, generator and determinism", () => {
 
   it("the level table is the one the world doc describes (docs = code)", () => {
     expect(RP_LEVELS.map((l) => l.forms.join(" "))).toEqual([
-      "shell1 shell",
-      "fish1 shell1 shell",
-      "hide fish1 shell hide shell1",
-      "kinds legs hide fish1 shell",
-      "eats fishes kinds legs hide shell",
-      "chain tide eats fishes kinds legs hide",
+      "shell1 shell shell1 shell shell1 shell shell1",
+      "fish1 shell1 shell fish1 shell shell1 shell",
+      "hide fish1 shell hide shell1 fish1 shell",
+      "kinds legs hide fish1 shell kinds legs",
+      "eats fishes kinds legs hide shell fish1",
+      "chain tide wet eats fishes kinds legs",
       "compare chain tide legs fishes eats kinds",
-      "chain compare fishes tide legs kinds hide",
+      "chain compare fishes tide legs kinds wet",
     ]);
+    for (const l of RP_LEVELS) expect(l.forms).toHaveLength(BAND - 1);
     expect(RP_LEVELS.map((l) => l.shell)).toEqual([3, 3, 3, 4, 4, 4, 4, 4]);
     expect(RP_LEVELS.map((l) => l.legs)).toEqual([3, 3, 3, 3, 3, 4, 4, 4]);
     expect(RP_LEVELS.map((l) => l.fishes)).toEqual([5, 5, 5, 5, 5, 5, 6, 6]);
@@ -124,14 +133,16 @@ describe("Rock Pool Rangers: levels, generator and determinism", () => {
       const added = [...gamesAt(l)].filter((g) => !gamesAt(l - 1).has(g));
       expect(added.length, `level ${l}`).toBeLessThanOrEqual(1);
       if (added.length) expect(GAME_OF[RP_LEVELS[l]!.forms[0]!], `level ${l} starts with its new game`).toBe(added[0]);
-      const newForms = RP_LEVELS[l]!.forms.filter((f) => !RP_LEVELS.slice(0, l).some((p) => p.forms.includes(f)));
-      expect(newForms.length, `level ${l}`).toBeLessThanOrEqual(2);
+      const newForms = new Set(RP_LEVELS[l]!.forms.filter((f) => !RP_LEVELS.slice(0, l).some((p) => p.forms.includes(f))));
+      // ≤ 2 new forms, except level 5 (chains, the tide, and the stay-wet match, a harder form of a level-2 idea)
+      expect(newForms.size, `level ${l}`).toBeLessThanOrEqual(l === 5 ? 3 : 2);
+      for (const f of newForms) expect(INTRO[f]).toBe(l);
     }
     const seen = new Set<Game>();
     for (let l = 0; l <= 4; l++) for (const g of gamesAt(l)) seen.add(g);
     expect(seen.size).toBe(5);
     const used = new Set(RP_LEVELS.flatMap((l) => l.forms));
-    for (const f of ["shell1", "shell", "legs", "fish1", "fishes", "hide", "tide", "kinds", "compare", "eats", "chain"] as Form[]) expect(used.has(f), f).toBe(true);
+    for (const f of ["shell1", "shell", "legs", "fish1", "fishes", "hide", "tide", "wet", "kinds", "compare", "eats", "chain"] as Form[]) expect(used.has(f), f).toBe(true);
   });
 
   it(`every generated exercise (8 levels × 50 seeds × ${BAND}) lints, has a declared skill, ages 5–8, difficulty = level + 1, an unlocked form, a variety key`, () => {
@@ -144,7 +155,7 @@ describe("Rock Pool Rangers: levels, generator and determinism", () => {
       const f = formOf(ex);
       if (f !== "promise" && !RP_LEVELS[levelOf(ex)]!.forms.includes(f)) problems.push(`${ex.id}: form not unlocked at its level`);
       if ((indexOf(ex) === BAND - 1) !== (f === "promise") || !!ex.closer !== (f === "promise")) problems.push(`${ex.id}: closer placement`);
-      if (ex.variety !== f) problems.push(`${ex.id}: variety`);
+      if (ex.variety !== varietyOf(f, levelOf(ex)) || ex.variety !== (f !== "promise" && INTRO[f] === levelOf(ex) ? NEW_VARIETY : f)) problems.push(`${ex.id}: variety`);
       if (!GUIDE_FACTS[pageOf(ex)]) problems.push(`${ex.id}: no field-guide page`);
     }
     for (const seed of SEEDS.slice(0, 10)) for (let level = 0; level <= RP_MAX_LEVEL; level++) for (const ex of buildRound(rockPoolRangers, { level, seed }).exercises) problems.push(...lintExercise(ex));
@@ -213,7 +224,16 @@ describe("Rock Pool Rangers: content is right and unambiguous at every level", (
     expect(GUIDE_FACTS.anemone).toMatch(/is an animal/);
     expect(everything).not.toMatch(/how many legs|count the legs|\b(8|10|eight|ten) legs/i);
     expect(text("rp.say.tide.twice")).toBe("About twice a day.");
-    expect(GUIDE_FACTS.tide).toMatch(/about twice a day/);
+    // the tide page's fact is read aloud, so it must not give the "how often" answer away
+    expect(GUIDE_FACTS.tide).not.toMatch(/twice|a day/);
+    // jellyfish safety (M2): never touch one; a promise pair says so, with a hint
+    expect(GUIDE_FACTS.jelly).toBe("A jellyfish is not a fish. Never touch one: it can sting!");
+    expect(ACTIONS.jellylook!.ok && !ACTIONS.jellypoke!.ok && ACTIONS.jellylook!.safety && ACTIONS.jellypoke!.safety).toBe(true);
+    expect(ACTION_PAIRS).toContainEqual(["jellylook", "jellypoke"]);
+    expect(text("rp.hint.act.jellypoke")).toMatch(/never touch a jellyfish/i);
+    expect(ACTIONS.limpet!.ok).toBe(false);
+    // the limpet lifts its shell (it does not open "wide")
+    expect(hideWord("limpet", "sun")).toBe("Lifts its shell in the sun");
     // safety and care: grown-up, slippery rocks, rocks back, empty shells are hermit crab homes, food → eater arrows
     expect(ACTIONS.grownup!.ok && ACTIONS.walk!.ok && ACTIONS.rockback!.ok && ACTIONS.shellsleave!.ok).toBe(true);
     expect(ACTIONS.alone!.ok || ACTIONS.run!.ok || ACTIONS.flip!.ok || ACTIONS.shellstake!.ok || ACTIONS.bucket!.ok || ACTIONS.pull!.ok).toBe(false);
@@ -365,7 +385,7 @@ describe("Rock Pool Rangers: content is right and unambiguous at every level", (
 });
 
 describe("Rock Pool Rangers: hints, praise and words", () => {
-  const find = (f: Form, pick: (e: Exercise) => boolean = () => true) => byForm(f).find(pick)!;
+  const find = findForm;
 
   it("diagnosis: each typical wrong answer gets its own misconception and the hint text names it", () => {
     // shell: a sea star (hard, no shell), an anemone (soft), a fish, and a shelled animal called "no shell"
@@ -397,10 +417,20 @@ describe("Rock Pool Rangers: hints, praise and words", () => {
     const hc = find("hide", (e) => HIDERS[hiderOf(e)] === "weed");
     const sunId = choiceOf(hc).options.find((o) => parseHide(o.art).place === "sun")!.id;
     expect(diagnoseHide(hc, sunId)).toBe("sun");
-    const ho = find("hide", (e) => HIDERS[hiderOf(e)] === "close");
+    const ho = find("hide", (e) => HIDERS[hiderOf(e)] === "close" && hiderOf(e) !== "limpet");
     const openId = choiceOf(ho).options.find((o) => parseHide(o.art).place === "sun")!.id;
     expect(diagnoseHide(ho, openId)).toBe("open");
     expect(text("rp.hint.hide.open")).toMatch(/keep water in/);
+    const hl = find("hide", (e) => hiderOf(e) === "limpet");
+    expect(diagnoseHide(hl, choiceOf(hl).options.find((o) => parseHide(o.art).place === "sun")!.id)).toBe("lift");
+    expect(text("rp.hint.hide.lift")).toMatch(/shell lifted/);
+    // wet (match): the first animal on the wrong way names its own body clue
+    const wt = find("wet");
+    const wm = matchOf(wt);
+    const rotated = Object.fromEntries(wm.items.map((it, i) => [it.id, wm.pairs[wm.items[(i + 1) % wm.items.length]!.id]!]));
+    const wd = diagnoseWet(wt, rotated);
+    expect(wd).toBe(animalOf(wm.items[0]!.art));
+    expect(hintFor({ ...initExercise(wt), lastAnswer: rotated })).toBe(`rp.hint.wet.${wd}`);
     // kinds: counted every animal
     const kd = find("kinds");
     expect(diagnoseKinds(kd, kd.params!.n!)).toBe("animals");
@@ -418,6 +448,14 @@ describe("Rock Pool Rangers: hints, praise and words", () => {
     expect(diagnoseChain(["a", "b", "c"], ["a", "c", "b"])).toBe("middle");
     expect(diagnoseChain(["a", "b", "c"], ["b", "a", "c"])).toBe("start");
     expect(text("rp.hint.chain.reverse")).toMatch(/arrow points to the eater/i);
+    // L1: the "good start" hint names the card before the FIRST wrong link, not always the first card
+    expect(firstWrongLink(["a", "b", "c", "d"], ["a", "b", "d", "c"])).toBe(2);
+    const c4 = find("chain", (e) => chainOf(e).length === 4);
+    if (c4.answer.kind !== "sequence") throw new Error("sequence");
+    const o4 = c4.answer.order;
+    expect(hintFor({ ...initExercise(c4), lastAnswer: [o4[0]!, o4[1]!, o4[3]!, o4[2]!] })).toBe(`rp.hint.chain.next.${chainOf(c4)[1]}`);
+    expect(hintFor({ ...initExercise(c4), lastAnswer: [o4[0]!, o4[2]!, o4[1]!, o4[3]!] })).toBe(`rp.hint.chain.next.${chainOf(c4)[0]}`);
+    expect(text(`rp.hint.chain.next.${chainOf(c4)[1]}`)).toContain(nameOf(chainOf(c4)[1]!));
     // eats: the reversed arrow
     const pe = find("eats", (e) => eaterOf(e) === "periwinkle");
     const crab = choiceOf(pe).options.find((o) => animalOf(o.art) === "crab")!.id;
@@ -437,7 +475,7 @@ describe("Rock Pool Rangers: hints, praise and words", () => {
       const wrongs: AnswerValue[] =
         a.kind === "choice" ? a.options.filter((o) => o.id !== a.correct).map((o) => o.id)
         : a.kind === "number" ? (a.choices ?? []).filter((c) => c !== a.value)
-        : a.kind === "sequence" ? [[...a.order].reverse(), [a.order[1]!, a.order[0]!, ...a.order.slice(2)], [a.order[0]!, ...a.order.slice(1).reverse()]]
+        : a.kind === "sequence" ? [[...a.order].reverse(), [a.order[1]!, a.order[0]!, ...a.order.slice(2)], [a.order[0]!, ...a.order.slice(1).reverse()], [...a.order.slice(0, -2), ...a.order.slice(-2).reverse()]]
         : a.kind === "match" ? a.items.map((it) => ({ ...a.pairs, [it.id]: a.targets.find((t) => t.id !== a.pairs[it.id])!.id }))
         : a.kind === "set" ? [...a.options.filter((o) => !a.correct.includes(o.id)).map((o) => [o.id]), a.correct.slice(0, 1)]
         : [];
@@ -448,7 +486,7 @@ describe("Rock Pool Rangers: hints, praise and words", () => {
         expect(VOICE_LINES[id], `${ex.id}: ${id}`).toBeDefined();
         const prefix: Record<Form, RegExp> = {
           shell1: /^rp\.hint\.shell\./, shell: /^rp\.hint\.shell\./, legs: /^rp\.hint\.legs\./, fish1: /^rp\.hint\.fish\./, fishes: /^rp\.hint\.fish\./,
-          hide: /^rp\.hint\.hide\./, tide: /^rp\.hint\.tide\./, kinds: /^rp\.hint\.kinds\./, compare: /^rp\.hint\.compare\./, eats: /^rp\.hint\.eats\./, chain: /^rp\.hint\.chain\./, promise: /^rp\.hint\.act\./,
+          hide: /^rp\.hint\.hide\./, wet: /^rp\.hint\.wet\./, tide: /^rp\.hint\.tide\./, kinds: /^rp\.hint\.kinds\./, compare: /^rp\.hint\.compare\./, eats: /^rp\.hint\.eats\./, chain: /^rp\.hint\.chain\./, promise: /^rp\.hint\.act\./,
         };
         expect(id, ex.id).toMatch(prefix[formOf(ex)]);
         // "press Ready" only where Ready exists (fishes)
@@ -469,7 +507,7 @@ describe("Rock Pool Rangers: hints, praise and words", () => {
   });
 
   it("first miss → hintStage 1 with a diagnosed line; second miss → modelled answer; the model is submittable (every form)", () => {
-    for (const f of ["shell1", "shell", "legs", "fish1", "fishes", "hide", "tide", "kinds", "compare", "eats", "chain", "promise"] as Form[]) {
+    for (const f of ["shell1", "shell", "legs", "fish1", "fishes", "hide", "tide", "wet", "kinds", "compare", "eats", "chain", "promise"] as Form[]) {
       const ex = find(f);
       let s = initExercise(ex);
       const a = ex.answer;
@@ -539,7 +577,7 @@ describe("Rock Pool Rangers: hints, praise and words", () => {
     }
     for (const id of ids) expect(VOICE_LINES[id], id).toBeDefined();
     const mine = Object.entries(lines);
-    for (const [id] of mine) expect(ids.has(id) || id.startsWith("rp.hint.") || id.startsWith("rp.story.") || id.startsWith("rp.name."), `${id} is never said`).toBe(true);
+    for (const [id] of mine) expect(ids.has(id) || id.startsWith("rp.hint.") || id.startsWith("rp.story.") || id.startsWith("rp.name.") || id.startsWith("rp.fact."), `${id} is never said`).toBe(true);
     for (const [id, l] of mine) {
       expect(id.startsWith("rp."), id).toBe(true);
       expect(l.text.split(/\s+/).length, id).toBeLessThanOrEqual(14);
@@ -555,5 +593,121 @@ describe("Rock Pool Rangers: hints, praise and words", () => {
       const g = fitGrid(n, w, h, asp);
       expect(Math.min(g.cw, g.ch), `${n} ${w}×${h}`).toBeGreaterThanOrEqual(64);
     }
+  });
+});
+
+describe("Rock Pool Rangers: review fixes (pacing, repeats, facts, matching)", () => {
+  /** Play a round the way the runner does (R2/R3 step-ups and step-downs, R5 picker, R5a closer). */
+  const playRound = (level: number, seed: number, attempts: number) => {
+    const round = buildRound(rockPoolRangers, { level, seed });
+    let p = initialProgression(rockPoolRangers.progression, level + 1);
+    const items: Exercise[] = [];
+    for (let k = 0; k < BAND; k++) {
+      const ex = selectNextExercise(round, p, rockPoolRangers.progression)!;
+      items.push(ex);
+      p = applyResult({ ...p, played: [...p.played, ex.id] }, { exerciseId: ex.id, skillId: ex.skillId, difficulty: ex.difficulty, attempts, firstTry: attempts === 1, hintsShown: 0 }, rockPoolRangers.progression);
+    }
+    return items;
+  };
+  const SIM_SEEDS = Array.from({ length: 120 }, (_, i) => i * 31 + 1);
+
+  it("M5: a first-try round meets at most three forms new at its level or above, and at most one from a level above (the step-ups serve forms the child knows)", () => {
+    for (let level = 0; level <= RP_MAX_LEVEL; level++) for (const seed of SIM_SEEDS) {
+      const forms = new Set(playRound(level, seed, 1).map(formOf).filter((f) => f !== "promise"));
+      const fresh = [...forms].filter((f) => INTRO[f] >= level);
+      const above = [...forms].filter((f) => INTRO[f] > level);
+      expect(fresh.length, `L${level} s${seed}: ${[...forms]}`).toBeLessThanOrEqual(3);
+      expect(above.length, `L${level} s${seed}: ${[...forms]}`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("L5: no item twice in a round, and no stay-wet or hungry animal asked about twice (every level, first-try, second-try and struggling rounds)", () => {
+    for (let level = 0; level <= RP_MAX_LEVEL; level++) for (const seed of SIM_SEEDS) for (const attempts of [1, 2, 3]) {
+      const items = playRound(level, seed, attempts);
+      const tag = `L${level} s${seed} a${attempts}`;
+      // the item as the child sees it: the answer and its picture (a pool lives in params)
+      const keys = items.map((e) => JSON.stringify([e.answer, e.params]));
+      expect(new Set(keys).size, `${tag}: identical items`).toBe(keys.length);
+      const hides = items.filter((e) => formOf(e) === "hide").map(hiderOf);
+      expect(new Set(hides).size, `${tag}: ${hides}`).toBe(hides.length);
+      const eats = items.filter((e) => formOf(e) === "eats").map(eaterOf);
+      expect(new Set(eats).size, `${tag}: ${eats}`).toBe(eats.length);
+      const tides = items.filter((e) => formOf(e) === "tide").map(tideQOf);
+      expect(new Set(tides).size, `${tag}: ${tides}`).toBe(tides.length);
+    }
+  });
+
+  it("L8: a periwinkle and a dog whelk (two spiral sea snails) are never in the same pool", () => {
+    const pools = [...byForm("kinds").map((e) => kindsArt(e)), ...byForm("compare").flatMap((e) => choiceOf(e).options.flatMap((o) => (o.art ? [o.art] : [])))];
+    expect(pools.length).toBeGreaterThan(100);
+    for (const art of pools) {
+      const kinds = parsePool(art).map((p) => p.kind);
+      expect(kinds.includes("periwinkle") && kinds.includes("whelk"), art).toBe(false);
+    }
+    expect(LOOKALIKE.periwinkle).toBe("whelk");
+  });
+
+  it("M6: from level 5 the stay-wet game is a match of three animals to three ways, each way right for one animal only", () => {
+    expect(RP_LEVELS.slice(5).some((l) => l.forms.includes("wet"))).toBe(true);
+    expect(RP_LEVELS.slice(0, 5).some((l) => l.forms.includes("wet"))).toBe(false);
+    const forbidden = [["crab", "blenny"], ["mussel", "periwinkle"], ["mussel", "limpet"]];
+    for (const t of [...WET_TRIPLES[5], ...WET_TRIPLES[7]]) for (const [a, b] of forbidden) expect(t.includes(a as never) && t.includes(b as never), `${t}`).toBe(false);
+    expect(WET_TRIPLES[5].map(String).some((t) => WET_TRIPLES[7].map(String).includes(t))).toBe(false);
+    for (const ex of byForm("wet")) {
+      const m = matchOf(ex);
+      expect(m.items).toHaveLength(3);
+      expect(m.targets).toHaveLength(3);
+      for (const it of m.items) expect(m.pairs[it.id]).toBe(WAY_OF[animalOf(it.art)]);
+      expect(new Set(Object.values(m.pairs)).size).toBe(3);
+      for (const t of m.targets) expect(m.items.filter((it) => WAY_OF[animalOf(it.art)] === t.id)).toHaveLength(1);
+      for (const t of m.targets) expect(t.text).toBe(hideWord(WAY_ANIMAL[t.id as keyof typeof WAY_ANIMAL], HIDERS[WAY_ANIMAL[t.id as keyof typeof WAY_ANIMAL]]!));
+      expect(ex.skillId).toBe(SKILL.needs);
+      expect(levelOf(ex)).toBeGreaterThanOrEqual(5);
+    }
+    // the right page lands in every position
+    expect(new Set(byForm("wet").flatMap((e) => matchOf(e).targets.map((t, i) => (t.id === matchOf(e).pairs[matchOf(e).items[0]!.id] ? i : -1)).filter((i) => i >= 0)))).toEqual(new Set([0, 1, 2]));
+  });
+
+  it("M3: every field-guide fact has its own voice line with the same words; Ripple reads a new page's fact after the praise, not over a story line", () => {
+    for (const id of GUIDE_IDS) {
+      expect(lines[`rp.fact.${id}`]?.text, id).toBe(GUIDE_FACTS[id]);
+      expect(lines[`rp.fact.${id}`]?.speaker).toBe("ripple");
+    }
+    expect(GUIDE_IDS).toHaveLength(17);
+    const g = (over: Partial<GuideState>): GuideState => ({ pages: ["limpet"], last: "limpet", lastEx: "x", lastNew: true, all: ["limpet"], ...over });
+    expect(factAfter(1, g({}))).toBe("rp.fact.limpet");
+    expect(factAfter(3, g({}))).toBe("rp.fact.limpet");
+    for (const n of [2, 4, 6]) expect(factAfter(n, g({})), `${n}: the story line`).toBeNull();
+    expect(factAfter(1, g({ lastNew: false })), "a page drawn twice is read once").toBeNull();
+    expect(factAfter(BAND, g({})), "the last page is read in the outro").toBeNull();
+    expect(STORY_BETWEEN).toEqual({ 2: "rp.story.mid1", 4: "rp.yonder.home", 6: "rp.story.mid3" });
+    // L4: the story line no longer claims "two new pages" (a page can repeat)
+    expect(text("rp.story.mid1")).not.toMatch(/two new pages/i);
+    // the promise draws the page of an animal one of its cards is about
+    for (const ex of byForm("promise")) {
+      const acts = matchOf(ex).items.map((it) => it.art!.split("~")[1]!);
+      expect(GUIDE_FACTS[pageOf(ex)], ex.id).toBeDefined();
+      if (acts.some((a) => a.startsWith("jelly"))) expect(pageOf(ex)).toBe("jelly");
+      else if (acts.some((a) => ACT_PAGE[a])) expect(acts.map((a) => ACT_PAGE[a])).toContain(pageOf(ex));
+    }
+  });
+
+  it("L6/L2/L3/L7 wording: praise names the step, the Neither hint covers shellfish, the compare prompt says 'the same', Pool Count has its own idle line", () => {
+    expect(text("rp.praise.promise")).toBe("You thought about keeping animals and people safe!");
+    expect(text("rp.praise.chain")).toBe("You put the food first!");
+    expect(text("rp.hint.act.walk")).toMatch(/helps you not slip/);
+    expect(text("rp.hint.legs.none")).toBe("Shellfish like mussels and limpets, and fish, have no legs or arms. Neither!");
+    expect(text("rp.prompt.compare")).toBe("Which pool has more kinds of animals, or are they the same?");
+    expect(idleFor(findForm("kinds"))).toBe("rp.idle.kinds");
+    expect(text("rp.idle.kinds")).not.toMatch(/picture/);
+    expect(idleFor(findForm("compare"))).toBe("rp.idle.compare");
+  });
+
+  it("placed cards inside a page wrap into rows and use its height (≥ 40 px where the page allows)", () => {
+    expect(chipSize(4, 200, 110)).toEqual({ w: 53, h: 53 }); // two rows of two, not one row of 47 px
+    expect(chipSize(1, 200, 110).h).toBe(72);
+    expect(chipSize(3, 110, 120).h).toBeGreaterThanOrEqual(40);
+    expect(chipSize(5, 140, 90, 1.33).h).toBeGreaterThanOrEqual(26);
+    expect(chipSize(0, 100, 100)).toEqual({ w: 0, h: 0 });
   });
 });

@@ -5,10 +5,12 @@ import type { ContentPack } from "../../types";
  * cameo Yonder the hermit crab). The library and the topics `nature.habitat` and `nature.web` live in
  * packs/library-nature; this pack adds the topics `nature.ocean`, `nature.diversity` and `nature.conserve`, the spec
  * skills `nature.ocean.pool` (widened to 5–9) and `nature.diversity.habitats` (widened to 5–8), and the new skills
- * `nature.ocean.tides` and `nature.conserve.care`. It reuses `nature.habitat.needs` and `nature.web.chain` (library-nature).
+ * `nature.ocean.tides`, `nature.web.food-eater` (topic `nature.web`, library-nature) and `nature.conserve.care`. It
+ * reuses `nature.habitat.needs` (library-nature). Who Eats Whom credits `nature.web.food-eater`, the ages 5–8 intro
+ * ("tell the food from the eater; a 3–4 link chain"), not `nature.web.chain` (7–10, sun to top predator): at
+ * integration the main agent makes food-eater a prerequisite of nature.web.chain (library-nature is not edited here).
  * Prerequisites only inside this world: `nature.ocean.pool` and `nature.diversity.habitats` need `nature.habitat.needs`,
- * which this world itself teaches (Tide Clock), as does `nature.web.chain`'s own prerequisite; so a new 5- to 8-year-old
- * can play it on day one (unit-tested).
+ * which this world itself teaches (Tide Clock); so a new 5- to 8-year-old can play it on day one (unit-tested).
  * Shared ids (JOURNEYS_PLAN §9.6): `nature.conserve.care` and the `nature.conserve` topic are also planned for
  * riverbank-homes (3–5), and `nature.conserve` for rewild-valley (11–14). Keep exactly one declaration at integration
  * (the lower-age pack: riverbank-homes, with ages 3–8) and drop them here.
@@ -48,12 +50,22 @@ const pack: ContentPack = {
       objective: "Count how many different kinds of living things share a place (not how many living things), and compare two places.",
     },
     {
+      id: "nature.web.food-eater",
+      title: "Food and eater",
+      topic: "nature.web",
+      ages: [5, 8],
+      prerequisites: [],
+      objective: "Tell the food from the eater, and order a simple 3- or 4-link food chain from the food to the eater.",
+    },
+    {
+      // same id, title, topic, ages and prerequisites as riverbank-homes' declaration; the objective is its wording
+      // extended with the sea and staying safe (the merged declaration can take this one)
       id: "nature.conserve.care",
-      title: "Look, don't take",
+      title: "Gentle explorer",
       topic: "nature.conserve",
       ages: [3, 8],
       prerequisites: [],
-      objective: "Choose kind and safe ways to explore nature: look and put back, leave homes and empty shells, and explore with a grown-up.",
+      objective: "Choose the gentle way to explore nature: look, don't take; put things back the way you found them; keep litter out of rivers and the sea; explore with a grown-up and stay safe.",
     },
   ],
   worlds: [
@@ -61,14 +73,14 @@ const pack: ContentPack = {
       id: "rock-pool-rangers",
       subject: "nature",
       topic: "nature.ocean",
-      skills: ["nature.ocean.pool", "nature.habitat.needs", "nature.ocean.tides", "nature.diversity.habitats", "nature.web.chain", "nature.conserve.care"],
+      skills: ["nature.ocean.pool", "nature.habitat.needs", "nature.ocean.tides", "nature.diversity.habitats", "nature.web.food-eater", "nature.conserve.care"],
       ages: [5, 8],
       maxLevel: 7,
       title: "Ripple's Rock Pool Rangers",
       gameType: "rock pool nature game",
       blurb: "Help Ripple fill her field guide at the rock pools before the tide comes back!",
       parentDescription:
-        "Five games at a rocky shore for 5- to 8-year-olds. Children sort rock-pool animals by their features (shell or no shell; legs, arms or neither), pick out the real fish (sea stars and jellyfish are not fish), choose how animals such as crabs, anemones and limpets stay wet when the tide goes out and what the tide does next, count how many kinds of animals live in a pool rather than how many animals, and build simple food chains with arrows from food to eater. Each round ends with the Ranger's Promise: sorting shore actions into dos and don'ts, such as putting rocks back the way you found them, leaving empty shells for hermit crabs and only exploring with a grown-up. Answers are never timed, and hints explain the idea before showing the answer. Real rock pools are slippery and tides come in: always go with a grown-up and check the tide times.",
+        "Five games at a rocky shore for 5- to 8-year-olds. Children sort rock-pool animals by their features (shell or no shell; legs, arms or neither), pick out the real fish (sea stars and jellyfish are not fish), choose how animals such as crabs, anemones and limpets stay wet when the tide goes out (and later match each animal to its own way) and what the tide does next, count how many kinds of animals live in a pool rather than how many animals, and build simple food chains with arrows from food to eater. Each round ends with the Ranger's Promise: sorting shore actions into dos and don'ts, such as putting rocks back the way you found them, leaving empty shells for hermit crabs, never touching jellyfish and only exploring with a grown-up. Every drawing goes into a field guide kept on this device (no personal data), and each page's fact can be heard again. Answers are never timed, and hints explain the idea before showing the answer. Real rock pools are slippery and tides come in: always go with a grown-up and check the tide times.",
       characters: ["ripple", "dabble", "yonder"],
       load: () => import("../../../games/rock-pool-rangers/RockPoolRangers"),
       loadDefinition: () => import("../../../games/rock-pool-rangers/definition").then((m) => m.rockPoolRangers),

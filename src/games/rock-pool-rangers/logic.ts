@@ -2,7 +2,7 @@ import type { ExerciseState } from "../../engine/session";
 import type { AnswerValue, Exercise } from "../../engine/types";
 import {
   ACTIONS, CREATURES, EATS, HIDERS, SAME, animalOf, chainOf, eaterOf, formOf, hiderOf, parseHide, tideQOf,
-  type CreatureId, type Form,
+  type CreatureId, type Form, type Living,
 } from "./generator";
 
 /**
@@ -71,12 +71,24 @@ export function diagnoseFish(ex: Exercise, value: AnswerValue | null): FishMiss 
   return "missed";
 }
 
-/** Tide Clock "stay wet": the hot rock ("sun"), wide open in the sun ("open", for animals that close up), or the dry sand. */
-export type HideMiss = "sun" | "open" | "sand";
+/**
+ * Tide Clock "stay wet": the hot rock ("sun"), wide open in the sun ("open", for animals that close up; "lift" for the
+ * limpet, which lifts its shell), or the dry sand.
+ */
+export type HideMiss = "sun" | "open" | "lift" | "sand";
 export function diagnoseHide(ex: Exercise, picked: string): HideMiss {
   const { place } = parseHide(optionArt(ex, picked));
   if (place === "sand") return "sand";
+  if (hiderOf(ex) === "limpet") return "lift";
   return HIDERS[hiderOf(ex)] === "close" ? "open" : "sun";
+}
+
+/** Tide Clock match (wet): the first animal on a way that is not its own decides the hint (its own body clue). */
+export function diagnoseWet(ex: Exercise, value: AnswerValue | null): CreatureId {
+  const a = ex.answer;
+  if (a.kind !== "match") return "crab";
+  const id = firstWrongItem(ex, value) ?? a.items[0]!.id;
+  return animalOf(a.items.find((it) => it.id === id)?.art) as CreatureId;
 }
 
 /** Tide: the wrong picture picked names the misconception (the sea stays away / dries up; once a year / never; pools stay dry / wash away). */
@@ -111,7 +123,7 @@ export function diagnoseEats(ex: Exercise, picked: string): { eater: CreatureId;
 /**
  * Food chain (food → eater):
  *  reverse — eater first (the arrows read as "eats", pointing from the eater to its food)
- *  middle  — the food is first, but what eats it is not next (checked link by link from the food)
+ *  middle  — the food is first, but a later link is wrong: the hint names the last right card ("who eats the …?")
  *  start   — anything else: start with the food at the bottom of the chain
  */
 export type ChainMiss = "reverse" | "middle" | "start";
@@ -120,6 +132,10 @@ export function diagnoseChain(order: readonly string[], submitted: readonly stri
   if (submitted.length === order.length && submitted.every((id, i) => id === rev[i])) return "reverse";
   if (submitted[0] === order[0]) return "middle";
   return "start";
+}
+/** The first space (0-based) holding the wrong card, or -1 when every space is right. */
+export function firstWrongLink(order: readonly string[], submitted: readonly string[]): number {
+  return order.findIndex((id, i) => submitted[i] !== id);
 }
 
 /** Ranger's Promise: the first card in the wrong box (its action has its own reason). */
@@ -139,7 +155,7 @@ export const innerGameKey = (ex: Exercise): string => formOf(ex);
 export const EXPLAIN: Record<Form, string> = {
   shell1: "rp.help.shell1", shell: "rp.help.shell", legs: "rp.help.legs",
   fish1: "rp.help.fish1", fishes: "rp.help.fishes",
-  hide: "rp.help.hide", tide: "rp.help.tide",
+  hide: "rp.help.hide", tide: "rp.help.tide", wet: "rp.help.wet",
   kinds: "rp.help.kinds", compare: "rp.help.compare",
   eats: "rp.help.eats", chain: "rp.help.chain",
   promise: "rp.help.promise",
@@ -160,6 +176,8 @@ export function hintFor(s: ExerciseState): string {
       return `rp.hint.fish.${diagnoseFish(ex, v)}`;
     case "hide":
       return `rp.hint.hide.${diagnoseHide(ex, asString(v))}`;
+    case "wet":
+      return `rp.hint.wet.${diagnoseWet(ex, v)}`;
     case "tide":
       return `rp.hint.tide.${diagnoseTide(asString(v))}`;
     case "kinds":
@@ -172,8 +190,13 @@ export function hintFor(s: ExerciseState): string {
     }
     case "chain": {
       const a = ex.answer;
-      const miss = diagnoseChain(a.kind === "sequence" ? a.order : [], asList(v));
-      return miss === "start" ? `rp.hint.chain.start.${chainOf(ex)[0]}` : `rp.hint.chain.${miss}`;
+      const order = a.kind === "sequence" ? a.order : [];
+      const miss = diagnoseChain(order, asList(v));
+      if (miss === "start") return `rp.hint.chain.start.${chainOf(ex)[0]}`;
+      if (miss === "reverse") return "rp.hint.chain.reverse";
+      // the first wrong link: name the card before it ("Good start! Now, who eats the periwinkle?")
+      const i = Math.max(1, firstWrongLink(order, asList(v)));
+      return `rp.hint.chain.next.${chainOf(ex)[i - 1] as Living}`;
     }
     case "promise":
       return `rp.hint.act.${diagnosePromise(ex, v)}`;
@@ -192,11 +215,17 @@ export function idleFor(ex: Exercise): string | undefined {
     case "shell":
     case "legs":
     case "promise":
+    case "wet":
       return "rp.idle.sort";
     case "chain":
       return "rp.idle.chain";
     case "fishes":
       return "rp.idle.fishes";
+    // Pool Count answers with number buttons (not pictures), and two pools with a pool or "The same"
+    case "kinds":
+      return "rp.idle.kinds";
+    case "compare":
+      return "rp.idle.compare";
     default:
       return undefined;
   }
