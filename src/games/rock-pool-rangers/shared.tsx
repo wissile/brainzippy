@@ -4,6 +4,8 @@ import { useApp } from "../../app/AppContext";
 import { audio } from "../../audio/AudioEngine";
 import type { AnswerValue } from "../../engine/types";
 import type { BoardProps } from "../../game/boards";
+import { loadState } from "../../services/storage";
+import { BAND, GUIDE_FACTS } from "./generator";
 
 /**
  * Shared pieces for the rock-pool boards (adapted from Dabble's Wonder Fair, same project): a tiny external store (what the tray's Ready / Fish button submits), pointer
@@ -37,19 +39,66 @@ export const undoStore = store<UndoState>({ exId: "", can: false, run: () => und
 /**
  * The field guide: pages drawn this round (one per solved item, in order; a page already drawn is not drawn twice).
  * The board adds a page when an item is solved; the strip shows how many; the outro shows the drawings.
+ * `lastNew`: the last solved item drew a page not yet in this round's guide (then Ripple reads its fact after the
+ * praise, see factAfter). `all`: every page ever drawn on this device (kept in localStorage, see below).
  */
-export interface GuideState { pages: readonly string[]; last: string | null; lastEx: string }
-export const guideStore = store<GuideState>({ pages: [], last: null, lastEx: "" });
+export interface GuideState { pages: readonly string[]; last: string | null; lastEx: string; lastNew: boolean; all: readonly string[] }
+const emptyGuide = (all: readonly string[] = []): GuideState => ({ pages: [], last: null, lastEx: "", lastNew: false, all });
+export const guideStore = store<GuideState>(emptyGuide());
 export function addPage(exId: string, page: string) {
   const g = guideStore.get();
   if (g.lastEx === exId) return;
-  guideStore.set({ pages: g.pages.includes(page) ? g.pages : [...g.pages, page], last: page, lastEx: exId });
+  const isNew = !g.pages.includes(page);
+  const all = g.all.includes(page) ? g.all : [...g.all, page];
+  guideStore.set({ pages: isNew ? [...g.pages, page] : g.pages, last: page, lastEx: exId, lastNew: isNew, all });
+  if (all !== g.all) saveCollection(all);
 }
+/** A new round starts with an empty page list; the device's collection stays. */
+export const newRoundGuide = () => guideStore.set(emptyGuide(guideStore.get().all));
+
+/**
+ * The device's field-guide collection: the ids of the pages drawn so far (e.g. ["limpet", "tide"]), nothing else, in
+ * localStorage only (no personal data, never sent anywhere). It is trusted only once this world has a stored level
+ * (set when a round completes), so a parent's "delete everything on this device" (which clears the app state) also
+ * empties the guide: the stale key is ignored and then overwritten.
+ */
+export const GUIDE_KEY = "bz.rp.guide";
+const WORLD_ID = "rock-pool-rangers";
+export function loadCollection(): string[] {
+  try {
+    if (loadState().progress.levels?.[WORLD_ID] === undefined) return [];
+    const raw = JSON.parse(localStorage.getItem(GUIDE_KEY) ?? "null") as { pages?: unknown } | null;
+    const pages = Array.isArray(raw?.pages) ? raw.pages : [];
+    return [...new Set(pages.filter((p): p is string => typeof p === "string" && p in GUIDE_FACTS))];
+  } catch {
+    return [];
+  }
+}
+function saveCollection(all: readonly string[]) {
+  try {
+    localStorage.setItem(GUIDE_KEY, JSON.stringify({ v: 1, pages: all }));
+  } catch {
+    /* storage full or blocked: the guide still works for this visit */
+  }
+}
+
+/** Story lines between items (after 2, 4 and 6 solved): the runner speaks them after the praise. */
+export const STORY_BETWEEN: Readonly<Record<number, string>> = { 2: "rp.story.mid1", 4: "rp.yonder.home", 6: "rp.story.mid3" };
+/**
+ * After the praise for item `n` (results so far), Ripple reads the fact of the page just drawn when it is new to this
+ * round, unless a story line is due (2, 4, 6) or the round is over (its last page is read in the outro). Never during
+ * the praise: the runner speaks this line only after the praise has finished (story.between).
+ */
+export function factAfter(n: number, g: GuideState = guideStore.get()): string | null {
+  if (n <= 0 || n >= BAND || STORY_BETWEEN[n] || !g.lastNew || !g.last) return null;
+  return `rp.fact.${g.last}`;
+}
+
 /** Fresh stores for a fresh world mount (the tray is not remounted per exercise; the boards are). */
 export const resetStores = () => {
   readyStore.set({ exId: "", value: null });
   undoStore.set({ exId: "", can: false, run: () => undefined });
-  guideStore.set({ pages: [], last: null, lastEx: "" });
+  guideStore.set(emptyGuide(loadCollection()));
 };
 
 /**
