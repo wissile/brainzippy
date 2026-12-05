@@ -45,6 +45,12 @@ export const rvOutro: StoryBeat[] = [
       <Actor x={76} y={90} w={20}><Brix state="encouraging" size="100%" /></Actor>
     </>),
   },
+  {
+    // climate action (M5): what the rewilded valley does for the climate, in plain, hopeful words
+    line: "rv.story.outroClimate",
+    camera: "pan-right",
+    scene: ({ speaking }) => valley(1, <Actor x={64} y={90} w={22}><Dabble state="encouraging" talking={speaking} size="100%" /></Actor>),
+  },
   { line: "rv.story.outro3", camera: "zoom-in", scene: () => valley(1, <Actor x={50} y={78} w={32} enter="drop"><RewilderSticker /></Actor>) },
 ];
 

@@ -195,7 +195,7 @@ function PlanFeatures({ has }: { has: (id: string) => boolean }) {
 
 // ------------------------------------------------------------------------------------------------ species glyphs (40 × 40)
 /** Simple, original silhouettes in a 40 × 40 box for organisms and the returning species. */
-export function SpeciesGlyph({ id }: { id: FoodId | "bee" | "dragonfly" | "otter" }) {
+export function SpeciesGlyph({ id }: { id: FoodId | "bee" | "dragonfly" | "otter" | "earthworm" }) {
   const sw = 2.2;
   switch (id) {
     case "oak": return <g><rect x="17" y="22" width="6" height="14" fill="#7A5A36" {...S} strokeWidth={sw} /><circle cx="20" cy="16" r="13" fill={RV.wood} {...S} strokeWidth={sw} /></g>;
@@ -229,9 +229,9 @@ export const WEB_POS: Readonly<Record<OrgId, readonly [number, number]>> = {
   grass: [158, 206], vole: [158, 146], kestrel: [158, 86],
   grasshopper: [258, 146], frog: [258, 86], heron: [300, 28],
   algae: [350, 206], mayfly: [350, 146], trout: [350, 86],
-  bramble: [0, 0], fungus: [0, 0], bacteria: [0, 0], earthworm: [0, 0],
+  bramble: [0, 0], fungus: [0, 0], bacteria: [0, 0],
 };
-const SHORT: Partial<Record<OrgId, string>> = { oak: "Oak", grass: "Grass", algae: "Algae", vole: "Vole", grasshopper: "Grasshopper", caterpillar: "Caterpillar", bluetit: "Blue tit", kestrel: "Kestrel", mayfly: "Mayfly", trout: "Trout", frog: "Frog", heron: "Heron" };
+const SHORT: Partial<Record<OrgId, string>> = { oak: "Oak leaves", grass: "Grass", algae: "Algae", vole: "Vole", grasshopper: "Grasshopper", caterpillar: "Caterpillar", bluetit: "Blue tit", kestrel: "Kestrel", mayfly: "Mayfly", trout: "Trout", frog: "Frog", heron: "Heron" };
 export const WEB_NODES: readonly OrgId[] = ["oak", "caterpillar", "bluetit", "grass", "vole", "kestrel", "grasshopper", "frog", "heron", "algae", "mayfly", "trout"];
 const PILL_H = 24;
 /** The model web as text for screen readers (the diagram's givens). */
@@ -270,7 +270,8 @@ export function WebDiagram({ marks = {}, linksOn = [], tags = {} }: {
             <text y="5" textAnchor="middle" className="rv-svg-pill">{SHORT[id]}</text>
             {tags[id] && (
               <g transform={`translate(${w / 2 - 2} ${-PILL_H / 2 - 2})`}>
-                <circle r="10" fill={mk === "changed" ? RV.gold : mk === "ask" ? RV.cool : RV.warm} stroke={INK} strokeWidth="1.6" />
+                {/* light fills under ink text: ≥ 4.5:1 for the 12–13 px badge glyphs (QA 5) */}
+                <circle r="10" fill={mk === "changed" ? RV.gold : mk === "ask" ? "#CFE6FF" : "#FFD3AE"} stroke={INK} strokeWidth="1.6" />
                 <text y="5" textAnchor="middle" className="rv-svg-badge">{tags[id]}</text>
               </g>
             )}

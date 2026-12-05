@@ -14,8 +14,8 @@ import { rewildValley, rvTutorial } from "../../src/games/rewild-valley/definiti
 import { BAND, IDEAS, LEVELS, MODE_SKILL, OBJECTIVE, RV_MAX_LEVEL, generateRewildValley, ideaOf } from "../../src/games/rewild-valley/generator";
 import { HINT_KEYS, diagnose, explainFor, explainKey, hintFor, ideasOfItem, methodFor, modelSteps, planWhy, praiseFor, rippleOf } from "../../src/games/rewild-valley/hints";
 import {
-  ALWAYS_BAD, DIRECT_SPECIES, GAME_OF, type Mode, ORGS, ORG_IDS, type OrgId, RIPPLE_CASES, decadeMean, directOf, eatersOf, fmtNum, foodsOf, gameOf, meanMistakes, modeOf, org,
-  passOn, passingPlans, pathsBetween, planCost, planRules, planSpec, predict, riseMistakes, tenthMistakes, webDistance, yearSeries,
+  ALWAYS_BAD, DIRECT_SPECIES, FLOW_CARDS, GAME_OF, HEAT_CASES, type Mode, ORGS, ORG_IDS, type OrgId, RIPPLE_CASES, decadeMean, decayText, directOf, eatersOf, flowCard, fmtNum, foodsOf, gameOf,
+  heatText, isDead, isHardBad, meanMistakes, modeOf, normalText, org, passOn, passingPlans, pathsBetween, planCost, planRules, planSpec, predict, riseMistakes, tenthMistakes, webDistance, yearSeries,
 } from "../../src/games/rewild-valley/logic";
 import { rvBetween, rvIntro, rvOutro } from "../../src/games/rewild-valley/story";
 import { type PlanInput, dayWorlds, planDay } from "../../src/daily/planner";
@@ -271,23 +271,45 @@ describe("generator: determinism and lint over every level × 50 seeds", () => {
 });
 
 describe("ecology: every answer comes from the authored fact table", () => {
-  it("roles: fungi, soil bacteria and earthworms are decomposers; plants producers; animals consumers", () => {
+  it("roles: fungi and soil bacteria are decomposers (earthworms, detritivores, are never sorted or given arrows); plants producers; animals consumers", () => {
+    expect(ORGS.map((o) => o.id)).not.toContain("earthworm");
+    expect(ORGS.filter((o) => o.role === "decomposer").map((o) => o.id).sort()).toEqual(["bacteria", "fungus"]);
     for (const o of ORGS) {
-      if (["fungus", "bacteria", "earthworm"].includes(o.id)) expect(o.role).toBe("decomposer");
+      if (["fungus", "bacteria"].includes(o.id)) expect(o.role).toBe("decomposer");
       if (["oak", "grass", "algae", "bramble"].includes(o.id)) expect(o.role).toBe("producer");
     }
+    for (const ex of [...ofMode("roles"), ...ofMode("feeds")]) {
+      if (ex.answer.kind !== "match") throw new Error("match");
+      expect(ex.answer.items.map((i) => i.id), ex.id).not.toContain("earthworm");
+    }
+    // the decay answer credits fungi and bacteria and says worms (detritivores) help; the grammar fits each scene
+    for (const sc of [0, 1, 2]) expect(decayText(sc).decompose).toMatch(/^Fungi and bacteria break down .+, worms \(detritivores\) help/);
+    expect(decayText(1).vanish).toBe("Over time the branch just disappears");
+    expect(decayText(1).sun).toMatch(/^The branch turns into/);
+    expect(decayText(0).vanish).toBe("Over time the leaves just disappear");
     for (const ex of ofMode("roles")) {
       if (ex.answer.kind !== "match") throw new Error("match");
       for (const [i, t] of Object.entries(ex.answer.pairs)) expect(org(i)!.role).toBe(t);
       expect(new Set(Object.values(ex.answer.pairs)).size, ex.id).toBe(3);
     }
   });
-  it("energy arrows: each eater's accepted sources are exactly the foods it eats among the sources; the reversal trap is there", () => {
+  it("energy arrows: each eater's accepted sources are exactly its foods among the sources (any dead matter for a decomposer); the reversal trap is there", () => {
+    let both = 0;
     for (const ex of ofMode("feeds")) {
       const a = ex.answer;
       if (a.kind !== "match") throw new Error("match");
       for (const it of a.items) {
-        const valid = a.targets.filter((t) => org(it.id)!.eats.includes(t.id.slice(2) as OrgId)).map((t) => t.id).sort();
+        const dec = org(it.id)!.role === "decomposer";
+        const valid = a.targets.filter((t) => org(it.id)!.eats.includes(t.id.slice(2) as OrgId) || (dec && isDead(t.id.slice(2)))).map((t) => t.id).sort();
+        if (dec && P(ex, "n") === 3) {
+          // H1: both dead-matter sources are on the board and both are right; every living source is a diagnosed trap
+          expect(valid, ex.id).toEqual(["f-leaves", "f-log"]);
+          both++;
+          for (const t of a.targets.filter((t) => !isDead(t.id.slice(2)))) {
+            expect(diagnose(ex, { ...a.pairs, [it.id]: t.id }), `${ex.id} ${t.id}`).toBe("feeds.decomposer");
+            expect(lines["rv.hint.feeds.decomposer"]!.text).toMatch(/dead matter/);
+          }
+        }
         expect([a.pairs[it.id], ...(a.accept?.[it.id] ?? [])].sort(), `${ex.id} ${it.id}`).toEqual(valid);
         expect(valid.length).toBeGreaterThanOrEqual(1);
       }
@@ -295,6 +317,25 @@ describe("ecology: every answer comes from the authored fact table", () => {
       expect(a.targets.some((t) => a.items.some((it) => org(t.id.slice(2))?.eats.includes(it.id as OrgId))), ex.id).toBe(true);
       if (P(ex, "n") >= 3) expect(a.items.some((it) => org(it.id)!.role === "decomposer"), ex.id).toBe(true);
     }
+    expect(both).toBeGreaterThan(100);
+  });
+  it("heat: only animals that keep warm (endotherms); no trout (an ectotherm) is told it keeps warm", () => {
+    expect(HEAT_CASES.map((c) => c.eater)).toEqual(["vole", "bluetit", "kestrel"]);
+    for (const ex of ofMode("heat")) {
+      const right = ex.answer.kind === "choice" ? ex.answer.options.find((o) => o.id === "heat")!.text! : "";
+      expect(right).toMatch(/keeps warm/);
+      expect(ex.prompt!.text).not.toMatch(/trout/i);
+    }
+    expect(heatText(2).stored).toMatch(/kestrel/);
+  });
+  it("oak: Ripple Effects asks about the oak leaves (leaf damage), never the number of oak trees", () => {
+    const oakItems = [...ofMode("first"), ...ofMode("second")].filter((e) => rippleOf(e).t === "oak");
+    expect(oakItems.length).toBeGreaterThan(5);
+    for (const ex of oakItems) {
+      expect(ex.prompt!.text, ex.id).toMatch(/oak leaves/);
+      for (const s of modelSteps(ex)) expect(s, ex.id).not.toMatch(/oak trees/i);
+    }
+    expect(org("oak")!.plural).toBe("oak leaves");
   });
   it("arrows point from food to eater in the fact table", () => {
     for (const ex of ofMode("arrow")) {
@@ -398,10 +439,31 @@ describe("Valley Planner: exactly one plan passes", () => {
       for (const o of a.correct) expect(o.endsWith("-good")).toBe(true);
     }
   });
-  it("needs grow with the level: 3 → 4 (corridor) → 5 (shelter) → 6 (stream); extras from level 4", () => {
+  it("needs grow with the level: 3 → 4 (corridor) → 5 (shelter) → 6 (stream); options that need reasoning from level 4; extras at level 7", () => {
     const needs = (lv: number) => new Set(ofMode("plan").filter((e) => P(e, "lv") === lv).map((e) => planSpec(e).needs.length));
     expect([0, 1, 2, 3, 4, 5, 6, 7].map((lv) => [...needs(lv)][0])).toEqual([3, 3, 3, 4, 4, 5, 5, 6]);
-    for (const ex of ofMode("plan")) expect(planSpec(ex).options.some((o) => o.startsWith("extra-")), ex.id).toBe(P(ex, "lv") >= 4);
+    const hardSeen = new Set<string>();
+    for (const ex of ofMode("plan")) {
+      const opts = planSpec(ex).options;
+      expect(opts.some((o) => o.startsWith("extra-")), ex.id).toBe(P(ex, "lv") >= 7);
+      expect(opts.some(isHardBad), ex.id).toBe(P(ex, "lv") >= 4);
+      for (const o of opts.filter(isHardBad)) hardSeen.add(o);
+      // the meadow pair differs only in how it is mown
+      if (opts.includes("native-mow")) expect(ex.answer.kind === "set" && ex.answer.options.find((o) => o.id === "native-good")!.text).toMatch(/mown once in late summer/);
+    }
+    expect([...hardSeen].sort()).toEqual(["corridor-fence", "native-mow", "water-drain"]);
+  });
+  it("options that need reasoning are diagnosed: road-drain pond, weekly mowing, a fence for a corridor", () => {
+    const seen = new Set<string>();
+    for (const ex of ofMode("plan").filter((e) => P(e, "lv") >= 4)) {
+      const a = ex.answer;
+      if (a.kind !== "set") throw new Error("set");
+      const spec = planSpec(ex);
+      if (spec.options.includes("water-drain")) { seen.add("drain"); expect(planWhy(ex, [...a.correct.filter((o) => o !== "water-good"), "water-drain"])).toBe("plan.drain"); expect(planRules(spec, [...a.correct, "water-drain"]).find((r) => r.rule === "water")!.ok).toBe(false); }
+      if (spec.options.includes("native-mow")) { seen.add("mow"); expect(planWhy(ex, [...a.correct, "native-mow"])).toBe("plan.mowing"); expect(planRules(spec, [...a.correct, "native-mow"]).find((r) => r.rule === "native")!.ok).toBe(false); }
+      if (spec.options.includes("corridor-fence")) { seen.add("fence"); expect(planWhy(ex, [...a.correct.filter((o) => o !== "corridor-good"), "corridor-fence"])).toBe("plan.fence"); }
+    }
+    expect([...seen].sort()).toEqual(["drain", "fence", "mow"]);
   });
   it("the checklist marks the broken rule for typical mistakes", () => {
     for (const ex of ofMode("plan").slice(0, 60)) {
@@ -523,7 +585,20 @@ describe("diagnosed first-miss hints", () => {
     expect(t("hot.cooling")).toContain("isn't proof");
     expect(t("plan.invasive")).toContain("invasive");
     expect(t("plan.invasive")).toContain("native");
-    expect(t("plan.splitPath")).toContain("splits");
+    expect(t("plan.splitPath")).toContain("quiet middle");
+    expect(t("plan.roadHedge")).toContain("doesn't join the wood to the meadow");
+    expect(t("plan.roadHedge")).not.toContain("links nothing");
+    expect(t("roles.producer")).not.toContain("green leaves"); // fits stream algae too, and asks rather than tells
+    expect(t("roles.producer")).toContain("which group");
+    expect(t("first.sameFood")).toContain("if the number of eaters changes");
+    expect(t("tenth.lostTwice")).toContain("took away a tenth");
+    expect(t("tenth.twoTenths")).toContain("isn't two tenths");
+    expect(t("mean.div30")).toContain("divide their total by three");
+    expect(t("sortcf.both")).toContain("eats another");
+    expect(t("decay.vanish")).not.toMatch(/fungi, bacteria and worms/);
+    // weather/climate cards aren't marked after a miss, so its hints never point at "that" card
+    expect(t("wvc.weather")).not.toMatch(/^that/);
+    expect(t("wvc.climate")).not.toMatch(/^that/);
     expect(t("plan.hilltop")).toContain("drains away");
     expect(t("plan.roadHedge")).toContain("join two habitats");
     expect(t("plan.tidy")).toContain("dead wood");
@@ -574,9 +649,12 @@ describe("explanations, praise and worked models", () => {
 });
 
 describe("story, voice and labelling", () => {
-  it("4 intro beats, 3 outro beats, between lines at 2, 4, 6 — all voiced", () => {
+  it("4 intro beats, 4 outro beats (one on climate action), between lines at 2, 4, 6 — all voiced", () => {
     expect(rvIntro).toHaveLength(4);
-    expect(rvOutro).toHaveLength(3);
+    expect(rvOutro).toHaveLength(4);
+    expect(rvOutro.map((b) => b.line)).toContain("rv.story.outroClimate");
+    expect(lines["rv.story.outroClimate"]!.text).toMatch(/store carbon/);
+    expect(lines["rv.story.between4"]!.text).not.toEqual(lines["rv.story.outro1"]!.text);
     expect(Object.keys(rvBetween)).toEqual(["2", "4", "6"]);
     for (const b of [...rvIntro, ...rvOutro, ...Object.values(rvBetween)]) expect(lines[b.line], b.line).toBeDefined();
   });
@@ -609,5 +687,77 @@ describe("story, voice and labelling", () => {
     expect(doc).toMatch(/## Review flags/);
     expect(doc).toMatch(/example data/i);
     expect(doc).toMatch(/WMO/);
+  });
+});
+
+describe("review fixes (science and content review, QA review)", () => {
+  it("M2: two-step tenth mistakes and the mean ÷ 30 mistake have their own lines", () => {
+    for (const ex of ofMode("tenth").filter((e) => P(e, "steps") === 2)) {
+      const e = P(ex, "e");
+      expect(diagnose(ex, Math.round(e * 0.81 * 100) / 100), ex.id).toBe("tenth.lostTwice");
+      expect(diagnose(ex, e * 0.2), ex.id).toBe("tenth.twoTenths");
+      expect(diagnose(ex, e * 0.9), ex.id).toBe("tenth.lost");
+    }
+    for (const ex of ofMode("mean")) {
+      const sum = P(ex, "d1") + P(ex, "d2") + P(ex, "d3");
+      expect(diagnose(ex, Math.round(sum / 3) / 100), ex.id).toBe("mean.div30");
+      expect(diagnose(ex, Math.round(sum / 30) / 10), ex.id).toBe("mean.div30");
+    }
+  });
+  it("M2: a producer sorted wrongly gets a question that fits any producer (stream algae included)", () => {
+    const algae = ofMode("roles").find((e) => e.answer.kind === "match" && "algae" in e.answer.pairs)!;
+    if (algae.answer.kind !== "match") throw new Error("match");
+    expect(hintFor({ exercise: algae, lastAnswer: { ...algae.answer.pairs, algae: "consumer" } })).toBe("rv.hint.roles.producer");
+    expect(lines["rv.hint.roles.producer"]!.text).toBe("Does it make its own food from sunlight? Which group does that?");
+  });
+  it("M2: praise fits each item (decay, direct links, heat, missing, weather/climate and the normal have their own)", () => {
+    const want: Partial<Record<Mode, string>> = { decay: "rv.praise.decay", direct: "rv.praise.direct", heat: "rv.praise.heat", missing: "rv.praise.missing", wvc: "rv.praise.wvc", normal: "rv.praise.normal", cold: "rv.praise.climate", roles: "rv.praise.roles" };
+    for (const [mode, line] of Object.entries(want)) for (const ex of ofMode(mode as Mode).slice(0, 5)) expect(praiseFor(ex), ex.id).toEqual([line]);
+    // the "long record" praise only where a record is on screen
+    expect(lines["rv.praise.climate"]!.text).toMatch(/long record/);
+    for (const m of ["wvc", "normal"] as Mode[]) for (const ex of ofMode(m).slice(0, 3)) expect(praiseFor(ex)).not.toContain("rv.praise.climate");
+  });
+  it("M4: matter/energy has a third bin, both, with one feeding card per item; every misplacement has a fitting line", () => {
+    for (const ex of ofMode("sortcf")) {
+      const a = ex.answer;
+      if (a.kind !== "match") throw new Error("match");
+      expect(a.targets.map((t) => t.id).sort(), ex.id).toEqual(["both", "energy", "matter"]);
+      expect(Object.values(a.pairs).filter((f) => f === "both"), ex.id).toHaveLength(1);
+      expect(new Set(Object.values(a.pairs)).size, ex.id).toBe(3);
+      for (const it of a.items) {
+        const flow = flowCard(it.id)!.flow;
+        for (const t of a.targets.filter((t) => t.id !== flow)) {
+          const d = diagnose(ex, { ...a.pairs, [it.id]: t.id });
+          expect(d, `${ex.id} ${it.id}→${t.id}`).toBe(flow === "both" ? "sortcf.both" : t.id === "both" ? (flow === "energy" ? "sortcf.energyBoth" : "sortcf.matterBoth") : flow === "energy" ? "sortcf.energyCycles" : "sortcf.matterFlows");
+        }
+      }
+    }
+    // matter cards only follow atoms (no feeding), so none reads as "both"; feeding cards say who eats whom
+    for (const c of FLOW_CARDS.filter((c) => c.flow === "matter")) expect(c.text, c.id).not.toMatch(/\b(eats?|catches)\b/);
+    for (const c of FLOW_CARDS.filter((c) => c.flow === "both")) expect(c.text, c.id).toMatch(/\b(eats|catches)\b/);
+    expect(FLOW_CARDS.find((c) => c.id === "e-vole")!.text).toContain("uses energy from its food");
+  });
+  it("Low: the decomposer's arrow first appears at the level where energy arrows are new (counted as part of that idea)", () => {
+    const firstDecomposer = LEVELS.findIndex((l) => l.slots.some((s) => s.mode === "feeds" && s.n >= 3));
+    const feedsNew = IDEAS.findIndex((i) => i.includes("feeds"));
+    expect(firstDecomposer).toBe(feedsNew);
+    expect(lines["rv.help.feeds"]!.text).toMatch(/decomposer's arrow starts at dead matter/);
+    for (const i of IDEAS) expect(i.length).toBeLessThanOrEqual(3);
+  });
+  it("Low: timeline wording, the climate simplification, the carbon loop and credits", () => {
+    expect(normalText(2).short).toContain("2018–2020");
+    expect(normalText(2).normal).toContain("1991–2020");
+    expect(normalText(0).short).toContain("2018–2020");
+    for (const ex of ofMode("wvc").slice(0, 5)) expect(ex.answer.kind === "match" && ex.answer.targets.find((t) => t.id === "climate")!.text).toMatch(/averages and usual range/);
+    for (const ex of ofMode("plan")) {
+      expect(ex.a11yDescription, ex.id).not.toMatch(/\b1 credits\b/);
+      if (ex.answer.kind === "set") for (const o of ex.answer.options) if (P(ex, `c:${o.id}`) === 1) expect(ex.a11yDescription).toContain(`${o.text}, 1 credit;`.replace(/;$/, ""));
+    }
+  });
+  it("QA 8: no yearly value of a mean item's record equals its 30-year average (the data table can't leak the answer)", () => {
+    for (const ex of ofMode("mean")) {
+      const xs = yearSeries(P(ex, "d1"), P(ex, "d2"), P(ex, "d3"), P(ex, "ns"));
+      expect(xs.includes((P(ex, "d1") + P(ex, "d2") + P(ex, "d3")) / 3), ex.id).toBe(false);
+    }
   });
 });

@@ -2,8 +2,8 @@ import type { Exercise } from "../../engine/types";
 import type { ExerciseState } from "../../engine/session";
 import { IDEAS } from "./generator";
 import {
-  ALWAYS_BAD, ARROW_LINKS, type Effect, FLOW_SHORT, FOOD_NAME, type Flow, LOOPS, type Mode, ORG_IDS, type OrgId, RIPPLE_SECOND, ROLE_SHORT,
-  type Role, TENTH_CHAINS, WC_SHORT, type Wc, cap, changeText, eatersOf, flowCard, fmtNum, foodsOf, gameOf, meanMistakes, modeOf, org, p, passOn, planCost, planRules,
+  ALWAYS_BAD, ARROW_LINKS, type Effect, FLOWS, FLOW_SHORT, FOOD_NAME, type Flow, LOOPS, type Mode, ORG_IDS, type OrgId, RIPPLE_SECOND, ROLE_SHORT,
+  type Role, TENTH_CHAINS, WC_SHORT, type Wc, cap, changeText, eatersOf, flowCard, fmtNum, foodsOf, gameOf, isHardBad, meanMistakes, modeOf, org, p, passOn, planCost, planRules,
   planSpec, predict, riseMistakes, round2, tenthMistakes, tenths, wcCard,
 } from "./logic";
 
@@ -23,7 +23,7 @@ export function ideasOfItem(ex: Ex): string[] {
   if (mode === "tenth") return p(ex, "steps") === 2 ? ["tenth", "tenth2"] : ["tenth"];
   if (mode === "plan") {
     const spec = planSpec(ex);
-    return ["plan", ...spec.needs.filter((n) => n === "corridor" || n === "shelter" || n === "stream"), ...(spec.options.some((o) => o.startsWith("extra-")) ? ["extras"] : [])];
+    return ["plan", ...spec.needs.filter((n) => n === "corridor" || n === "shelter" || n === "stream"), ...(spec.options.some(isHardBad) ? ["decoys"] : []), ...(spec.options.some((o) => o.startsWith("extra-")) ? ["extras"] : [])];
   }
   return [mode];
 }
@@ -112,7 +112,10 @@ export function diagnose(ex: Ex, value: unknown): string | null {
     case "sortcf": {
       const w = firstWrong(ex, value);
       if (!w) return null;
-      return flowCard(w.item)?.flow === "energy" ? "sortcf.energyCycles" : "sortcf.matterFlows";
+      const flow = flowCard(w.item)?.flow;
+      if (flow === "both") return "sortcf.both"; // a feeding card under matter or energy alone
+      if (w.chose === "both") return flow === "energy" ? "sortcf.energyBoth" : "sortcf.matterBoth";
+      return flow === "energy" ? "sortcf.energyCycles" : "sortcf.matterFlows";
     }
     case "heat": return typeof value === "string" && ["recycled", "stored", "passed"].includes(value) ? `heat.${value}` : null;
     case "missing": return typeof value === "string" && ["vanish", "energy", "sunlight"].includes(value) ? `missing.${value}` : null;
@@ -141,11 +144,13 @@ export function planWhy(ex: Ex, sel: readonly string[]): string | null {
   const spec = planSpec(ex);
   const has = (id: string) => sel.includes(id);
   if (has("native-bad")) return "plan.invasive";
+  if (has("native-mow")) return "plan.mowing";
+  if (has("water-drain")) return "plan.drain";
   if (has("path-bad")) return "plan.splitPath";
   if (has("shelter-bad")) return "plan.tidy";
   if (has("stream-bad")) return "plan.concrete";
   if (spec.needs.includes("water") && !has("water-good")) return has("water-bad") ? "plan.hilltop" : "plan.noWater";
-  if (spec.needs.includes("corridor") && !has("corridor-good")) return has("corridor-bad") ? "plan.roadHedge" : "plan.noCorridor";
+  if (spec.needs.includes("corridor") && !has("corridor-good")) return has("corridor-bad") ? "plan.roadHedge" : has("corridor-fence") ? "plan.fence" : "plan.noCorridor";
   for (const nd of ["native", "path", "shelter", "stream"] as const) if (spec.needs.includes(nd) && !has(`${nd}-good`)) return `plan.no${cap(nd)}`;
   if (planCost(spec, sel) > spec.budget) {
     if (has("extra-parking")) return "plan.parking";
@@ -164,12 +169,18 @@ export function hintFor(st: Pick<ExerciseState, "exercise" | "lastAnswer">): str
 /** Praise the process the item needed (never speed or ability). */
 export function praiseFor(ex: Pick<Exercise, "params">): string[] {
   switch (modeOf(ex)) {
-    case "roles": case "decay": return ["rv.praise.roles"];
+    case "roles": return ["rv.praise.roles"];
+    case "decay": return ["rv.praise.decay"];
     case "feeds": case "arrow": return ["rv.praise.arrows"];
-    case "first": case "second": case "direct": return ["rv.praise.ripple", "rv.praise.ripple2"];
-    case "sortcf": case "heat": case "missing": return ["rv.praise.loops"];
+    case "first": case "second": return ["rv.praise.ripple", "rv.praise.ripple2"];
+    case "direct": return ["rv.praise.direct"];
+    case "sortcf": return ["rv.praise.loops"];
+    case "heat": return ["rv.praise.heat"];
+    case "missing": return ["rv.praise.missing"];
     case "tenth": case "mean": case "rise": return ["rv.praise.calc"];
-    case "wvc": case "normal": case "cold": return ["rv.praise.climate"];
+    case "wvc": return ["rv.praise.wvc"];
+    case "normal": return ["rv.praise.normal"];
+    case "cold": return ["rv.praise.climate"];
     case "plan": return ["rv.praise.plan"];
   }
 }
@@ -184,11 +195,11 @@ export function methodFor(ex: Ex): string {
     case "first": return "One arrow away: a species' food changes the opposite way; its predators change the same way.";
     case "direct": return "One arrow away means its food and the animals that eat it, in either direction.";
     case "second": return "Go one arrow at a time: first the species next to the change, then the one after it.";
-    case "sortcf": return "Matter (carbon, nitrogen, atoms) is used again. Energy flows through and leaves as heat.";
+    case "sortcf": return "Matter (carbon, nitrogen, atoms) is used again. Energy flows through and leaves as heat. Eating passes on both.";
     case "heat": return "Animals use most of their food's energy to live, move and keep warm: it leaves as heat.";
     case "missing": return "Matter goes round: decomposers return carbon to the air and nutrients to the soil.";
     case "tenth": return "About a tenth passes on at each step: divide by 10 once per arrow.";
-    case "wvc": return "Weather: what happens over hours or days. Climate: the average over about 30 years.";
+    case "wvc": return "Weather: what happens over hours or days. Climate: the usual pattern (averages and range) over about 30 years.";
     case "normal": return "A climate normal is an average over 30 years, such as 1991–2020.";
     case "mean": return "Three decades of ten years each: add the three averages and divide by 3.";
     case "cold": return "One day is weather. A trend shows up in averages over many years.";
@@ -219,7 +230,7 @@ export function modelSteps(ex: Ex): string[] {
       return [`${org(eater)!.name} gets its energy from ${FOOD_NAME[food].toLowerCase()}.`, `So the arrow runs ${FOOD_NAME[food]} → ${org(eater)!.name}.`];
     }
     case "decay":
-      return ["Fungi, bacteria and worms feed on the dead matter.", "As they break it down, carbon goes to the air and nutrients go into the soil, ready for new plants."];
+      return ["Fungi and bacteria (decomposers) feed on the dead matter; worms (detritivores) help break it up.", "As it is broken down, carbon goes to the air and nutrients go into the soil, ready for new plants."];
     case "first": {
       const r = rippleOf(ex);
       const e = predict(r.changed, r.dir, r.t);
@@ -249,7 +260,7 @@ export function modelSteps(ex: Ex): string[] {
     case "sortcf": {
       if (a.kind !== "match") return [];
       const by = (f: Flow) => a.items.filter((it) => a.pairs[it.id] === f).map((it) => flowCard(it.id)?.short ?? it.text).join("; ");
-      return [`${FLOW_SHORT.matter}: ${by("matter")}.`, `${FLOW_SHORT.energy}: ${by("energy")}.`];
+      return FLOWS.filter((f) => by(f)).map((f) => `${FLOW_SHORT[f]}: ${by(f)}.`);
     }
     case "heat":
       return ["Food gives an animal energy to live, move and keep warm.", "Most of that energy leaves its body as heat; only a small part is built into its body and can pass on."];
@@ -268,9 +279,9 @@ export function modelSteps(ex: Ex): string[] {
     case "wvc": {
       if (a.kind !== "match") return [];
       const by = (w: Wc) => a.items.filter((it) => a.pairs[it.id] === w).length;
-      return [`${WC_SHORT.weather}: the ${by("weather")} notes about one day or a few days.`, `${WC_SHORT.climate}: the ${by("climate")} notes about averages over many years.`];
+      return [`${WC_SHORT.weather}: the ${by("weather")} notes about one day or a few days.`, `${WC_SHORT.climate}: the ${by("climate")} notes about what is usual over many years.`];
     }
-    case "normal": return ["Climate is the average over a long period: 30 years by convention.", "So it's the 30-year average, 1991–2020."];
+    case "normal": return ["Climate is the usual weather over a long period, described with 30-year averages by convention.", "So it's the 30-year average, 1991–2020."];
     case "mean": {
       const d1 = p(ex, "d1"), d2 = p(ex, "d2"), d3 = p(ex, "d3");
       return [`${tenths(d1)} + ${tenths(d2)} + ${tenths(d3)} = ${tenths(d1 + d2 + d3)}`, `${tenths(d1 + d2 + d3)} ÷ 3 = ${fmtNum((d1 + d2 + d3) / 30)} °C`];
@@ -298,16 +309,16 @@ export const HINT_KEYS: readonly string[] = [
   "first.sameFood", "first.samePred", "first.flipFood", "first.flipPred",
   "second.same", "second.flip",
   "direct.far", "direct.predator", "direct.food",
-  "sortcf.energyCycles", "sortcf.matterFlows",
+  "sortcf.energyCycles", "sortcf.matterFlows", "sortcf.both", "sortcf.energyBoth", "sortcf.matterBoth",
   "heat.recycled", "heat.stored", "heat.passed",
   "missing.vanish", "missing.energy", "missing.sunlight",
-  "tenth.allPassed", "tenth.lost", "tenth.oneStep", "tenth.times", "tenth.minusTen",
+  "tenth.allPassed", "tenth.lost", "tenth.lostTwice", "tenth.twoTenths", "tenth.oneStep", "tenth.times", "tenth.minusTen",
   "wvc.weather", "wvc.climate",
   "normal.hotDay", "normal.thisYear", "normal.short",
-  "mean.lastDecade", "mean.firstDecade", "mean.middleDecade", "mean.sum", "mean.ends",
+  "mean.lastDecade", "mean.firstDecade", "mean.middleDecade", "mean.sum", "mean.ends", "mean.div30",
   "rise.picked", "rise.added", "rise.firstStep", "rise.lastStep",
   "cold.cooling", "cold.wrongData", "cold.noCold", "hot.cooling", "hot.wrongData", "hot.noCold",
-  "plan.invasive", "plan.splitPath", "plan.tidy", "plan.concrete", "plan.hilltop", "plan.noWater", "plan.roadHedge", "plan.noCorridor",
+  "plan.invasive", "plan.mowing", "plan.drain", "plan.splitPath", "plan.tidy", "plan.concrete", "plan.hilltop", "plan.noWater", "plan.roadHedge", "plan.fence", "plan.noCorridor",
   "plan.noNative", "plan.noPath", "plan.noShelter", "plan.noStream", "plan.parking", "plan.extra", "plan.budget",
 ];
 

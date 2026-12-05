@@ -75,7 +75,7 @@ function DecayScene({ st, reveal }: { st: ExerciseState; reveal: boolean }) {
   const sc = p(st.exercise, "sc");
   const what = DECAY_SCENES[sc]?.id === "log" ? "log" : "leaves";
   return (
-    <svg className="rv-diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Before and after. ${DECAY_SCENES[sc]?.text ?? ""}. ${reveal ? "Months later: fungi, bacteria and worms have broken it down, and a new shoot grows from the richer soil." : "Months later: unknown."}`} data-testid="rv-diagram">
+    <svg className="rv-diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Before and after. ${DECAY_SCENES[sc]?.text ?? ""}. ${reveal ? "Months later: fungi and bacteria, helped by worms, have broken it down, and a new shoot grows from the richer soil." : "Months later: unknown."}`} data-testid="rv-diagram">
       <rect width={W} height={H} rx="14" fill={RV.paper} opacity="0.94" />
       <path d="M200 16 V220" stroke={RV.contour} strokeWidth="2" strokeDasharray="5 4" />
       <text x="100" y="30" textAnchor="middle" className="rv-svg-strong rv-halo">Autumn</text>

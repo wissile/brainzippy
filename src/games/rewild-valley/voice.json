@@ -28,7 +28,7 @@
       "speaker": "ripple"
     },
     "rv.story.between4": {
-      "text": "The last of the concrete is gone. The stream can find its own way now.",
+      "text": "My crew spotted frogspawn in the new pond this spring.",
       "speaker": "brix"
     },
     "rv.story.between6": {
@@ -41,6 +41,10 @@
     "rv.story.outro2": {
       "text": "Every choice you checked made room for life to return. Thank you, ranger.",
       "speaker": "ripple"
+    },
+    "rv.story.outroClimate": {
+      "text": "The new wetland and woods store carbon, and the corridors give wildlife room to shift as the climate warms.",
+      "speaker": "dabble"
     },
     "rv.story.outro3": {
       "text": "Here's your Valley Rewilder badge.",
@@ -79,7 +83,7 @@
       "speaker": "ripple"
     },
     "rv.prompt.sortcf": {
-      "text": "Matter that cycles, or energy that flows through? Sort the cards.",
+      "text": "Matter, energy, or both? Sort the cards.",
       "speaker": "ripple"
     },
     "rv.prompt.heat": {
@@ -131,7 +135,7 @@
       "speaker": "dabble"
     },
     "rv.help.feeds": {
-      "text": "An energy arrow starts at the food and points to the eater. Read each field note, then draw its arrow.",
+      "text": "An energy arrow starts at the food and points to the eater. A decomposer's arrow starts at dead matter. Read each field note.",
       "speaker": "dabble"
     },
     "rv.help.arrow": {
@@ -155,7 +159,7 @@
       "speaker": "dabble"
     },
     "rv.help.sortcf": {
-      "text": "Matter, like carbon and nitrogen, goes round and is used again. Energy flows through and leaves as heat.",
+      "text": "Matter, like carbon and nitrogen, goes round and is used again. Energy flows through and leaves as heat. Eating passes on both.",
       "speaker": "dabble"
     },
     "rv.help.heat": {
@@ -175,7 +179,7 @@
       "speaker": "dabble"
     },
     "rv.help.wvc": {
-      "text": "Weather is the next few hours or days. Climate is the average over about thirty years.",
+      "text": "Weather is the next few hours or days. Climate is the usual pattern over about thirty years: the averages and the range.",
       "speaker": "dabble"
     },
     "rv.help.normal": {
@@ -203,7 +207,7 @@
       "speaker": "dabble"
     },
     "rv.hint.roles.producer": {
-      "text": "This one has green leaves. It makes its own food from sunlight, so it's a producer.",
+      "text": "Does it make its own food from sunlight? Which group does that?",
       "speaker": "dabble"
     },
     "rv.hint.roles.consumer": {
@@ -239,7 +243,7 @@
       "speaker": "dabble"
     },
     "rv.hint.decay.vanish": {
-      "text": "Dead things don't just disappear. Fungi, bacteria and worms feed on them.",
+      "text": "Dead things don't just disappear. Fungi and bacteria feed on them, and worms help break them down.",
       "speaker": "dabble"
     },
     "rv.hint.decay.roots": {
@@ -251,7 +255,7 @@
       "speaker": "dabble"
     },
     "rv.hint.first.sameFood": {
-      "text": "Its food is one arrow away, so it's affected too. More eaters means more of it gets eaten.",
+      "text": "Its food is one arrow away, so it's affected too. If the number of eaters changes, how much of it gets eaten?",
       "speaker": "dabble"
     },
     "rv.hint.first.samePred": {
@@ -294,6 +298,18 @@
       "text": "That card is about atoms, like carbon or nitrogen. Matter is used again and again.",
       "speaker": "dabble"
     },
+    "rv.hint.sortcf.both": {
+      "text": "When one living thing eats another, its atoms and some of its energy pass on together. Which group is that?",
+      "speaker": "dabble"
+    },
+    "rv.hint.sortcf.energyBoth": {
+      "text": "No atoms move on that card. It's only about light, heat or using energy.",
+      "speaker": "dabble"
+    },
+    "rv.hint.sortcf.matterBoth": {
+      "text": "That card only follows atoms, like carbon or nitrogen. Nothing is eaten, so it isn't both.",
+      "speaker": "dabble"
+    },
     "rv.hint.heat.recycled": {
       "text": "Matter is recycled, but energy isn't. Plants get their energy from sunlight, not the soil.",
       "speaker": "dabble"
@@ -326,6 +342,14 @@
       "text": "That's the part that leaves as heat. The part that passes on is about a tenth.",
       "speaker": "dabble"
     },
+    "rv.hint.tenth.lostTwice": {
+      "text": "You took away a tenth at each step. It's the other way round: only about a tenth passes on.",
+      "speaker": "dabble"
+    },
+    "rv.hint.tenth.twoTenths": {
+      "text": "Two steps isn't two tenths. Take a tenth, then a tenth of that.",
+      "speaker": "dabble"
+    },
     "rv.hint.tenth.oneStep": {
       "text": "That's one step up. The energy has to pass on twice to reach the top.",
       "speaker": "dabble"
@@ -339,11 +363,11 @@
       "speaker": "dabble"
     },
     "rv.hint.wvc.weather": {
-      "text": "That's about one day or a few days. That's weather, not climate.",
+      "text": "One note about a single day or week is in the climate group. Days and weeks are weather.",
       "speaker": "dabble"
     },
     "rv.hint.wvc.climate": {
-      "text": "That's an average over many years. That's climate.",
+      "text": "One note about what's usual over many years is in the weather group. That's climate.",
       "speaker": "dabble"
     },
     "rv.hint.normal.hotDay": {
@@ -376,6 +400,10 @@
     },
     "rv.hint.mean.ends": {
       "text": "The middle decade counts too. Use all three decade averages.",
+      "speaker": "dabble"
+    },
+    "rv.hint.mean.div30": {
+      "text": "You divided by thirty, but you're averaging three decade averages. Divide their total by three.",
       "speaker": "dabble"
     },
     "rv.hint.rise.picked": {
@@ -422,8 +450,16 @@
       "text": "That shrub is invasive here. It spreads rapidly and crowds out native plants that local wildlife needs.",
       "speaker": "dabble"
     },
+    "rv.hint.plan.mowing": {
+      "text": "Mowing every week stops the wildflowers flowering and setting seed. One cut in late summer lets them finish.",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.drain": {
+      "text": "Road drains carry oil and salt off the tarmac. A pond needs clean water, like the low, wet corner.",
+      "speaker": "dabble"
+    },
     "rv.hint.plan.splitPath": {
-      "text": "A path through the middle splits the wood in two and disturbs it. Paths work better around the edge.",
+      "text": "A path through the middle brings people and dogs into the wood's quiet middle. A path around the edge disturbs it less.",
       "speaker": "dabble"
     },
     "rv.hint.plan.tidy": {
@@ -443,7 +479,11 @@
       "speaker": "dabble"
     },
     "rv.hint.plan.roadHedge": {
-      "text": "A hedgerow by the road links nothing. A corridor should join two habitats.",
+      "text": "A hedgerow by the road doesn't join the wood to the meadow. A corridor should join two habitats.",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.fence": {
+      "text": "A fence joins them on the map, but it gives wildlife no food or cover. A living hedgerow does.",
       "speaker": "dabble"
     },
     "rv.hint.plan.noCorridor": {
@@ -482,6 +522,10 @@
       "text": "You checked how each one gets its food.",
       "speaker": "ripple"
     },
+    "rv.praise.decay": {
+      "text": "You followed the dead matter back into the soil.",
+      "speaker": "ripple"
+    },
     "rv.praise.arrows": {
       "text": "Your arrows follow the energy, from food to eater.",
       "speaker": "ripple"
@@ -494,8 +538,20 @@
       "text": "You traced the web carefully, link by link.",
       "speaker": "ripple"
     },
+    "rv.praise.direct": {
+      "text": "You checked both directions: what it eats and what eats it.",
+      "speaker": "ripple"
+    },
     "rv.praise.loops": {
       "text": "You kept matter and energy apart. That's the key idea.",
+      "speaker": "ripple"
+    },
+    "rv.praise.heat": {
+      "text": "You followed the energy all the way to heat.",
+      "speaker": "ripple"
+    },
+    "rv.praise.missing": {
+      "text": "You followed the atoms all the way round the loop.",
       "speaker": "ripple"
     },
     "rv.praise.calc": {
@@ -504,6 +560,14 @@
     },
     "rv.praise.climate": {
       "text": "You looked at the long record, not just one day.",
+      "speaker": "ripple"
+    },
+    "rv.praise.wvc": {
+      "text": "You sorted each note by its time span: days, or many years.",
+      "speaker": "ripple"
+    },
+    "rv.praise.normal": {
+      "text": "You chose the long average, not one day or a few years.",
       "speaker": "ripple"
     },
     "rv.praise.plan": {

@@ -92,8 +92,11 @@ export const ROLE_SHORT: Record<Role, string> = { producer: "Producers", consume
 export type OrgId =
   | "oak" | "grass" | "algae" | "bramble"
   | "vole" | "grasshopper" | "caterpillar" | "bluetit" | "kestrel" | "mayfly" | "trout" | "frog" | "heron"
-  | "fungus" | "bacteria" | "earthworm";
+  | "fungus" | "bacteria";
 export type FoodId = OrgId | "leaves" | "log";
+/** Dead-matter sources: a decomposer's arrow may start at either (H1: both are dead matter, so both are accepted). */
+export const DEAD: readonly FoodId[] = ["leaves", "log"];
+export const isDead = (f: string) => (DEAD as readonly string[]).includes(f);
 export interface Org {
   id: OrgId;
   name: string;
@@ -107,7 +110,8 @@ export interface Org {
 }
 /** The authored fact table (reviewed list: docs/worlds/rewild-valley.md). */
 export const ORGS: readonly Org[] = [
-  { id: "oak", name: "Oak tree", plural: "oak trees", role: "producer", eats: [], note: "Oak leaves make food from sunlight." },
+  // plural "oak leaves": Ripple Effects asks about the leaves (birds reduce leaf damage), not the number of trees (M1)
+  { id: "oak", name: "Oak tree", plural: "oak leaves", role: "producer", eats: [], note: "Oak leaves make food from sunlight." },
   { id: "grass", name: "Meadow grass", plural: "meadow grasses", role: "producer", eats: [], note: "Grass makes food from sunlight." },
   { id: "algae", name: "Stream algae", plural: "stream algae", role: "producer", eats: [], note: "Algae on the stones make food from sunlight." },
   { id: "bramble", name: "Bramble", plural: "brambles", role: "producer", eats: [], note: "Bramble leaves make food from sunlight." },
@@ -122,7 +126,8 @@ export const ORGS: readonly Org[] = [
   { id: "heron", name: "Grey heron", plural: "herons", role: "consumer", eats: ["trout", "frog"], note: "Herons stalk the shallows for fish and frogs." },
   { id: "fungus", name: "Bracket fungus", plural: "bracket fungi", role: "decomposer", eats: ["log"], note: "Bracket fungi feed on dead wood." },
   { id: "bacteria", name: "Soil bacteria", plural: "soil bacteria", role: "decomposer", eats: ["leaves"], note: "Soil bacteria break down dead leaves." },
-  { id: "earthworm", name: "Earthworm", plural: "earthworms", role: "decomposer", eats: ["leaves"], note: "Earthworms pull dead leaves into the soil and eat them." },
+  // Earthworms are detritivores (they eat dead matter; fungi and bacteria do the decomposing), so they are not sorted
+  // or given arrows here (H2); the decay text says "worms (detritivores) help".
 ];
 export const FOOD_NAME: Record<FoodId, string> = {
   ...(Object.fromEntries(ORGS.map((o) => [o.id, o.name])) as Record<OrgId, string>),
@@ -132,7 +137,7 @@ export const FOOD_NAME: Record<FoodId, string> = {
 /** Short labels for bins and diagram pills. */
 export const FOOD_SHORT: Record<FoodId, string> = {
   oak: "Oak", grass: "Grass", algae: "Algae", bramble: "Bramble", vole: "Vole", grasshopper: "Grasshopper", caterpillar: "Caterpillar", bluetit: "Blue tit",
-  kestrel: "Kestrel", mayfly: "Mayfly", trout: "Trout", frog: "Frog", heron: "Heron", fungus: "Fungus", bacteria: "Bacteria", earthworm: "Earthworm",
+  kestrel: "Kestrel", mayfly: "Mayfly", trout: "Trout", frog: "Frog", heron: "Heron", fungus: "Fungus", bacteria: "Bacteria",
   leaves: "Dead leaves", log: "Fallen log",
 };
 export const org = (id: string): Org | undefined => ORGS.find((o) => o.id === id);
@@ -174,17 +179,19 @@ export type ArrowPick = "right" | "reversed" | "both";
 export type DecayPick = "decompose" | "vanish" | "roots" | "sun";
 export const DECAY_PICKS: readonly DecayPick[] = ["decompose", "vanish", "roots", "sun"];
 export const DECAY_SCENES = [
-  { id: "leaves", text: "The oak's leaves fall in autumn", what: "the leaves" },
-  { id: "log", text: "A dead branch falls into the wood", what: "the branch" },
-  { id: "stems", text: "Last year's meadow grass dies back", what: "the old stems" },
+  { id: "leaves", text: "The oak's leaves fall in autumn", what: "the leaves", one: false },
+  { id: "log", text: "A dead branch falls into the wood", what: "the branch", one: true },
+  { id: "stems", text: "Last year's meadow grass dies back", what: "the old stems", one: false },
 ] as const;
 export function decayText(sc: number): Record<DecayPick, string> {
-  const what = DECAY_SCENES[sc]?.what ?? "the leaves";
+  const s = DECAY_SCENES[sc] ?? DECAY_SCENES[0];
+  const what = s.what;
+  const verb = (plural: string, single: string) => (s.one ? single : plural);
   return {
-    decompose: `Fungi, bacteria and worms break down ${what}; nutrients return to the soil`,
-    vanish: `Over time ${what} just disappear`,
+    decompose: `Fungi and bacteria break down ${what}, worms (detritivores) help, and nutrients return to the soil`,
+    vanish: `Over time ${what} just ${verb("disappear", "disappears")}`,
     roots: `Plants take ${what} back up through their roots as food`,
-    sun: `${cap(what)} turn into energy that goes back to the sun`,
+    sun: `${cap(what)} ${verb("turn", "turns")} into energy that goes back to the sun`,
   };
 }
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -250,35 +257,42 @@ export const directOf = (x: OrgId): OrgId[] => [...foodsOf(x), ...eatersOf(x)];
 export const changeText = (c: Pick<RippleCase, "changed" | "dir">) => `${cap(org(c.changed)!.plural)} ${c.dir > 0 ? "return to" : "leave"} the valley`;
 
 // ------------------------------------------------------------------------------------------------ Loops & Flows
-export type Flow = "matter" | "energy";
-export const FLOWS: readonly Flow[] = ["matter", "energy"];
-export const FLOW_TEXT: Record<Flow, string> = { matter: "Matter: cycles round and is used again", energy: "Energy: flows through and leaves as heat" };
-export const FLOW_SHORT: Record<Flow, string> = { matter: "Matter cycles", energy: "Energy flows" };
+export type Flow = "matter" | "energy" | "both";
+/** Three bins (M4): when one living thing eats another, its matter AND some of its energy pass on (NGSS LS2.B). */
+export const FLOWS: readonly Flow[] = ["matter", "energy", "both"];
+export const FLOW_TEXT: Record<Flow, string> = { matter: "Matter: cycles round and is used again", energy: "Energy: flows through and leaves as heat", both: "Both: matter and energy pass on" };
+export const FLOW_SHORT: Record<Flow, string> = { matter: "Matter cycles", energy: "Energy flows", both: "Both pass on" };
 export interface FlowCard { id: string; flow: Flow; text: string; short: string }
-/** Authored statements (reviewed). Each is plainly about matter (atoms reused) or energy (light → food → heat). */
+/**
+ * Authored statements (reviewed). Energy cards are only about light, heat or energy use; matter cards only follow atoms
+ * (no feeding event, so neither reads as "both"); "both" cards are one living thing eating another.
+ */
 export const FLOW_CARDS: readonly FlowCard[] = [
   { id: "e-sun", flow: "energy", text: "Sunlight is captured by meadow grass leaves", short: "Sunlight captured by grass" },
   { id: "e-kestrel", flow: "energy", text: "A hovering kestrel's muscles warm the air around it", short: "Kestrel's muscles warm the air" },
   { id: "e-compost", flow: "energy", text: "A heap of rotting leaves feels warm inside", short: "Rotting heap feels warm" },
-  { id: "e-vole", flow: "energy", text: "A vole uses some of its food to keep its body warm", short: "Vole keeps its body warm" },
-  { id: "e-tenth", flow: "energy", text: "Only about a tenth of the grass's energy reaches the voles", short: "A tenth reaches the voles" },
+  { id: "e-vole", flow: "energy", text: "A vole uses energy from its food to keep its body warm", short: "Vole keeps its body warm" },
   { id: "e-trout", flow: "energy", text: "A swimming trout gives off heat to the water", short: "Trout gives off heat" },
   { id: "m-leaves", flow: "matter", text: "Carbon in fallen leaves goes back to the air as carbon dioxide", short: "Leaf carbon back to the air" },
   { id: "m-nitrogen", flow: "matter", text: "Nitrogen from droppings is taken up again by grass roots", short: "Nitrogen back to grass roots" },
   { id: "m-oak", flow: "matter", text: "An oak takes in carbon dioxide that animals breathed out", short: "Oak takes in breathed-out CO₂" },
-  { id: "m-log", flow: "matter", text: "Fungi turn a fallen log into nutrients in the soil", short: "Log turned into soil nutrients" },
-  { id: "m-atoms", flow: "matter", text: "Atoms from a vole become part of the kestrel that eats it", short: "Vole's atoms become kestrel" },
-  { id: "m-worms", flow: "matter", text: "Worms mix rotting leaves into the soil for new roots", short: "Worms mix leaves into soil" },
+  { id: "m-log", flow: "matter", text: "Nitrogen from a rotted log returns to the soil", short: "Log's nitrogen back to soil" },
+  { id: "m-atoms", flow: "matter", text: "The same carbon atoms pass from the air to grass and back again", short: "Carbon: air to grass and back" },
+  { id: "m-roots", flow: "matter", text: "Nutrients from rotting leaves are taken up by new roots", short: "Leaf nutrients to new roots" },
+  { id: "b-kestrel", flow: "both", text: "A kestrel eats a vole", short: "Kestrel eats a vole" },
+  { id: "b-bluetit", flow: "both", text: "A blue tit eats a caterpillar", short: "Blue tit eats a caterpillar" },
+  { id: "b-frog", flow: "both", text: "A frog catches a grasshopper", short: "Frog eats a grasshopper" },
+  { id: "b-vole", flow: "both", text: "A vole eats meadow grass", short: "Vole eats grass" },
 ];
 export const flowCard = (id: string) => FLOW_CARDS.find((c) => c.id === id);
 
 /** "Where does most of the energy end up?" */
 export type HeatPick = "heat" | "recycled" | "stored" | "passed";
 export const HEAT_PICKS: readonly HeatPick[] = ["heat", "recycled", "stored", "passed"];
+/** Endotherms only (H3): "keeps warm" is true for a vole, a blue tit and a kestrel, not for a trout (an ectotherm). */
 export const HEAT_CASES = [
   { eater: "vole", food: "grass" },
   { eater: "bluetit", food: "caterpillar" },
-  { eater: "trout", food: "mayfly" },
   { eater: "kestrel", food: "vole" },
 ] as const;
 export function heatText(c: number): Record<HeatPick, string> {
@@ -318,12 +332,13 @@ export function missingText(l: number): Record<MissingPick, string> {
 /** About 10% of the energy passes from one level to the next (rule of thumb). */
 export const TENTH = 0.1;
 export const passOn = (e: number, steps: number) => round2(e * TENTH ** steps);
-export type TenthWhy = "allPassed" | "lost" | "oneStep" | "times" | "minusTen";
+export type TenthWhy = "allPassed" | "lost" | "lostTwice" | "twoTenths" | "oneStep" | "times" | "minusTen";
 export function tenthMistakes(e: number, steps: number): Mistake<TenthWhy>[] {
   return uniq(passOn(e, steps), [
     { value: e, why: "allPassed" },
     { value: e * 0.9, why: "lost" },
-    { value: steps === 2 ? e * 0.81 : e * 0.9, why: "lost" },
+    { value: steps === 2 ? e * 0.81 : NaN, why: "lostTwice" }, // took a tenth away at each step
+    { value: steps === 2 ? e * 0.2 : NaN, why: "twoTenths" }, // two steps read as two tenths
     { value: steps === 2 ? e * 0.1 : NaN, why: "oneStep" },
     { value: e * 10, why: "times" },
     { value: e - 10, why: "minusTen" },
@@ -339,7 +354,7 @@ export const TENTH_CHAINS = [
 // ------------------------------------------------------------------------------------------------ Climate Station
 export type Wc = "weather" | "climate";
 export const WCS: readonly Wc[] = ["weather", "climate"];
-export const WC_TEXT: Record<Wc, string> = { weather: "Weather: one day or a few days", climate: "Climate: the average over 30 years" };
+export const WC_TEXT: Record<Wc, string> = { weather: "Weather: one day or a few days", climate: "Climate: the averages and usual range over 30 years" };
 export const WC_SHORT: Record<Wc, string> = { weather: "Weather", climate: "Climate" };
 export interface WcCard { id: string; wc: Wc; text: string; short: string }
 /** Authored statements about Hollow Brook (fictional; any numbers are example data). */
@@ -370,13 +385,13 @@ export function normalText(mo: number): Record<NormalPick, string> {
       normal: "The average temperature over 30 years (1991–2020)",
       hotDay: "The hottest day of last year",
       thisYear: "This year's average temperature",
-      short: "The average temperature over the last 3 years",
+      short: "The average temperature for 2018–2020",
     };
   return {
     normal: `The average ${m} temperature over 30 years (1991–2020)`,
     hotDay: m === "July" ? "The hottest July day last year" : "The coldest January day last year",
     thisYear: `This year's ${m} average`,
-    short: `The average ${m} temperature over the last 3 years`,
+    short: `The average ${m} temperature for 2018–2020`,
   };
 }
 
@@ -406,7 +421,7 @@ export function yearSeries(d1: number, d2: number, d3: number, ns: number): numb
   return out;
 }
 export const decadeMean = (xs: readonly number[], k: number) => xs.slice(k * 10, k * 10 + 10).reduce((a, b) => a + b, 0) / 10;
-export type MeanWhy = "lastDecade" | "firstDecade" | "middleDecade" | "sum" | "ends";
+export type MeanWhy = "lastDecade" | "firstDecade" | "middleDecade" | "sum" | "ends" | "div30";
 export function meanMistakes(d1: number, d2: number, d3: number): Mistake<MeanWhy>[] {
   return uniq((d1 + d2 + d3) / 30, [
     { value: d3 / 10, why: "lastDecade" },
@@ -414,6 +429,9 @@ export function meanMistakes(d1: number, d2: number, d3: number): Mistake<MeanWh
     { value: d2 / 10, why: "middleDecade" },
     { value: (d1 + d2 + d3) / 10, why: "sum" },
     { value: (d1 + d3) / 20, why: "ends" },
+    // the total ÷ 30 ("30 years"), to 2 and to 1 decimal place
+    { value: (d1 + d2 + d3) / 300, why: "div30" },
+    { value: Math.round((d1 + d2 + d3) / 30) / 10, why: "div30" },
   ]);
 }
 export type RiseWhy = "picked" | "added" | "firstStep" | "lastStep";
@@ -449,10 +467,16 @@ export type Need = "water" | "native" | "path" | "corridor" | "shelter" | "strea
 export const NEEDS: readonly Need[] = ["water", "native", "path", "corridor", "shelter", "stream"];
 export type Extra = "feeders" | "cafe" | "parking";
 export const EXTRAS: readonly Extra[] = ["feeders", "cafe", "parking"];
-/** Each need has a good option and a tempting bad one (cheaper). */
+/**
+ * Each need has a good option and a tempting bad one (cheaper). From level 4 some needs use a harder bad option that
+ * needs reasoning (`HARD_BAD`, M6): a pond fed by the road drain, weekly mowing, a fence instead of a hedgerow.
+ */
 export const PLAN_TEXT: Record<string, string> = {
   "water-good": "Pond in the low, wet corner",
   "water-bad": "Pond on the dry hilltop",
+  "water-drain": "Pond fed by the road drain",
+  "native-mow": "Native meadow, mown every week",
+  "corridor-fence": "Fence linking wood and meadow",
   "native-good": "Native wildflower meadow",
   "native-bad": "Fast-spreading non-native shrub",
   "path-good": "Path around the wood's edge",
@@ -467,17 +491,22 @@ export const PLAN_TEXT: Record<string, string> = {
   "extra-cafe": "Visitor café by the gate",
   "extra-parking": "Ten more car-park spaces",
 };
+/** The good option's text when its need's bad option is the weekly mowing (the pair differs only in how it's mown). */
+export const NATIVE_GOOD_MOW = "Native meadow, mown once in late summer";
+/** Harder bad options (level 4 on): they look like the good option but break the same rule. */
+export const HARD_BAD: Partial<Record<Need, string>> = { water: "water-drain", native: "native-mow", corridor: "corridor-fence" };
+export const isHardBad = (id: string) => Object.values(HARD_BAD).includes(id);
 export const RULE_TEXT: Record<Need | "budget", string> = {
-  water: "Water where it collects",
-  native: "Native plants only",
-  path: "A path that keeps habitats whole",
-  corridor: "Habitats linked by a corridor",
+  water: "Clean water where it collects",
+  native: "Native plants, left to flower",
+  path: "A path that leaves the wood's middle quiet",
+  corridor: "Habitats linked by a living corridor",
   shelter: "Shelter for wildlife",
   stream: "A stream free to wind",
   budget: "Within the budget",
 };
 /** Bad options that break their rule even when the good option is also chosen. */
-export const ALWAYS_BAD = new Set(["native-bad", "path-bad", "shelter-bad", "stream-bad"]);
+export const ALWAYS_BAD = new Set(["native-bad", "native-mow", "path-bad", "shelter-bad", "stream-bad", "water-drain"]);
 export const needOf = (id: string): Need | null => (NEEDS as readonly string[]).includes(id.split("-")[0]!) ? (id.split("-")[0] as Need) : null;
 
 export interface PlanSpec { needs: readonly Need[]; costs: Readonly<Record<string, number>>; budget: number; options: readonly string[] }
@@ -492,7 +521,8 @@ export const planCost = (spec: Pick<PlanSpec, "costs">, sel: readonly string[]) 
 /** The biodiversity check: each rule passes or fails for the selected options. */
 export function planRules(spec: PlanSpec, sel: readonly string[]): { rule: Need | "budget"; ok: boolean }[] {
   const has = (id: string) => sel.includes(id);
-  const rules: { rule: Need | "budget"; ok: boolean }[] = spec.needs.map((n) => ({ rule: n, ok: has(`${n}-good`) && !(ALWAYS_BAD.has(`${n}-bad`) && has(`${n}-bad`)) }));
+  const breaks = (n: Need) => sel.some((id) => ALWAYS_BAD.has(id) && needOf(id) === n);
+  const rules: { rule: Need | "budget"; ok: boolean }[] = spec.needs.map((n) => ({ rule: n, ok: has(`${n}-good`) && !breaks(n) }));
   rules.push({ rule: "budget", ok: planCost(spec, sel) <= spec.budget });
   return rules;
 }

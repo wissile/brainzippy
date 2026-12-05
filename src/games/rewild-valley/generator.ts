@@ -1,10 +1,10 @@
 import type { AnswerOption, Exercise, ExerciseGenerator } from "../../engine/types";
 import type { Rng } from "../../engine/rng";
 import {
-  ARROW_LINKS, COLD_PICKS, DECAY_PICKS, DECAY_SCENES, DIRECT_SPECIES, EFFECTS, EFFECT_TEXT, EXTRAS, FLOWS, FLOW_CARDS, FLOW_TEXT, FOOD_NAME, type FoodId, HEAT_CASES,
-  HEAT_PICKS, LOOPS, MISSING_PICKS, MODES, type Mode, NORMAL_MONTHS, NORMAL_PICKS, type Need, ORGS, ORG_IDS, type OrgId, PLAN_TEXT, RIPPLE_FIRST, RIPPLE_SECOND,
-  ROLES, ROLE_TEXT, TENTH_CHAINS, WCS, WC_CARDS, WC_TEXT, changeText, coldText, decayText, directOf, fmtNum, heatText, missingText, normalText, org, passOn,
-  passingPlans, planSpec, predict, webDistance,
+  ARROW_LINKS, COLD_PICKS, DECAY_PICKS, DECAY_SCENES, DIRECT_SPECIES, EFFECTS, EFFECT_TEXT, EXTRAS, FLOWS, FLOW_CARDS, FLOW_TEXT, FOOD_NAME, type FoodId, HARD_BAD, HEAT_CASES,
+  HEAT_PICKS, LOOPS, MISSING_PICKS, MODES, type Mode, NATIVE_GOOD_MOW, NORMAL_MONTHS, NORMAL_PICKS, type Need, ORGS, ORG_IDS, type OrgId, PLAN_TEXT, RIPPLE_FIRST, RIPPLE_SECOND,
+  ROLES, ROLE_TEXT, TENTH_CHAINS, WCS, WC_CARDS, WC_TEXT, changeText, coldText, decayText, directOf, fmtNum, heatText, isDead, missingText, needOf, normalText, org,
+  passOn, passingPlans, planSpec, predict, webDistance, yearSeries,
 } from "./logic";
 
 /**
@@ -16,15 +16,15 @@ import {
  * at most three new ideas (unit-tested against IDEAS) and at most one new inner game (levels 1–3); no mode fills more
  * than 4 of the 7 slots at level 0, 3 after.
  *
- *   Lv  new ideas                                                       Valley Planner
+ *   Lv  new ideas                                                              Valley Planner
  *   0   Web Weaver: producer/consumer/decomposer · what happens to dead leaves · the planner   3 needs
- *   1   Ripple Effects: one arrow away · drawing energy arrows · which way the arrow points    3 needs
- *   2   Loops & Flows: matter cycles vs energy flows · where energy ends up · direct links     3 needs
+ *   1   Ripple Effects: one arrow away · energy arrows (incl. a decomposer's) · arrow direction 3 needs
+ *   2   Loops & Flows: matter, energy or both · where energy ends up · direct links             3 needs
  *   3   Climate Station: weather or climate · the 30-year normal · a wildlife corridor         4 needs
- *   4   the 30-year average · two arrows away · tempting extras over budget                   4 needs + extra
- *   5   about 10% passes on · one extreme day vs the trend · shelter                          5 needs
- *   6   how much warmer · closing the matter loop · 10% twice                                 5 needs
- *   7   a four-arrow web · a stream free to wind                                              6 needs
+ *   4   the 30-year average · two arrows away · plan options that need reasoning              4 needs, 4 bad (≥ 1 hard)
+ *   5   about 10% passes on · one extreme day vs the trend · shelter                          5 needs, 3 bad
+ *   6   how much warmer · closing the matter loop · 10% twice                                 5 needs, 3 bad
+ *   7   a four-arrow web · a stream free to wind · tempting extras over budget                 6 needs, 1 bad + 1 extra
  */
 export const RV_AGES = [11, 14] as const;
 export const SKILL = {
@@ -79,18 +79,22 @@ export type Slot =
   | { mode: "mean" }
   | { mode: "cold" }
   | { mode: "rise" }
-  | { mode: "plan"; needs: readonly Need[]; extras: boolean };
+  | { mode: "plan"; needs: readonly Need[]; extras: boolean; hard: boolean };
 
-/** New ideas per level (unit-tested: ≤ 3 per level; every slot practises an idea already introduced). */
+/**
+ * New ideas per level (unit-tested: ≤ 3 per level; every slot practises an idea already introduced). "feeds" is energy
+ * arrows including a decomposer's arrow from dead matter: both appear at level 1, where Dabble explains them together.
+ * "decoys" are the planner's harder bad options (level 4 on); "extras" are tempting extras over budget (level 7).
+ */
 export const IDEAS: readonly (readonly string[])[] = [
   ["roles", "decay", "plan"],
   ["feeds", "first", "arrow"],
   ["sortcf", "heat", "direct"],
   ["wvc", "normal", "corridor"],
-  ["mean", "second", "extras"],
+  ["mean", "second", "decoys"],
   ["tenth", "cold", "shelter"],
   ["rise", "missing", "tenth2"],
-  ["feeds4", "stream"],
+  ["feeds4", "stream", "extras"],
 ];
 export function ideaOf(s: Slot): string[] {
   switch (s.mode) {
@@ -99,7 +103,7 @@ export function ideaOf(s: Slot): string[] {
     case "tenth":
       return s.steps === 2 ? ["tenth", "tenth2"] : ["tenth"];
     case "plan":
-      return ["plan", ...s.needs.filter((n) => n === "corridor" || n === "shelter" || n === "stream"), ...(s.extras ? ["extras"] : [])];
+      return ["plan", ...s.needs.filter((n) => n === "corridor" || n === "shelter" || n === "stream"), ...(s.hard ? ["decoys"] : []), ...(s.extras ? ["extras"] : [])];
     default:
       return [s.mode];
   }
@@ -110,15 +114,16 @@ const N4: readonly Need[] = [...N3, "corridor"];
 const N5: readonly Need[] = [...N4, "shelter"];
 const N6: readonly Need[] = [...N5, "stream"];
 export interface LevelSpec { label: string; slots: readonly Slot[] }
+const plan = (needs: readonly Need[], hard: boolean, extras: boolean): Slot => ({ mode: "plan", needs, hard, extras });
 export const LEVELS: readonly LevelSpec[] = [
-  { label: "Web Weaver: producers, consumers and decomposers; what happens to dead leaves", slots: [{ mode: "roles", n: 3 }, { mode: "decay" }, { mode: "roles", n: 4 }, { mode: "decay" }, { mode: "roles", n: 3 }, { mode: "decay" }, { mode: "roles", n: 4 }, { mode: "plan", needs: N3, extras: false }] },
-  { label: "Ripple Effects opens: one arrow away; drawing energy arrows; which way the arrow points", slots: [{ mode: "first" }, { mode: "feeds", n: 2 }, { mode: "arrow" }, { mode: "first" }, { mode: "decay" }, { mode: "first" }, { mode: "feeds", n: 2 }, { mode: "plan", needs: N3, extras: false }] },
-  { label: "Loops & Flows opens: matter cycles, energy flows; where the energy ends up; direct links", slots: [{ mode: "sortcf", n: 4 }, { mode: "heat" }, { mode: "direct" }, { mode: "feeds", n: 3 }, { mode: "first" }, { mode: "arrow" }, { mode: "sortcf", n: 4 }, { mode: "plan", needs: N3, extras: false }] },
-  { label: "Climate Station opens: weather or climate; the 30-year normal; a wildlife corridor", slots: [{ mode: "wvc", n: 4 }, { mode: "normal" }, { mode: "sortcf", n: 4 }, { mode: "direct" }, { mode: "heat" }, { mode: "wvc", n: 4 }, { mode: "feeds", n: 3 }, { mode: "plan", needs: N4, extras: false }] },
-  { label: "The 30-year average; two arrows away; tempting extras over budget", slots: [{ mode: "mean" }, { mode: "second" }, { mode: "wvc", n: 5 }, { mode: "sortcf", n: 5 }, { mode: "direct" }, { mode: "normal" }, { mode: "arrow" }, { mode: "plan", needs: N4, extras: true }] },
-  { label: "About a tenth passes on; one extreme day against the trend; shelter for wildlife", slots: [{ mode: "tenth", steps: 1 }, { mode: "cold" }, { mode: "second" }, { mode: "mean" }, { mode: "heat" }, { mode: "wvc", n: 5 }, { mode: "roles", n: 5 }, { mode: "plan", needs: N5, extras: true }] },
-  { label: "How much warmer; closing the matter loop; a tenth of a tenth", slots: [{ mode: "rise" }, { mode: "missing" }, { mode: "tenth", steps: 2 }, { mode: "cold" }, { mode: "direct" }, { mode: "sortcf", n: 5 }, { mode: "feeds", n: 3 }, { mode: "plan", needs: N5, extras: true }] },
-  { label: "A four-arrow web; a stream free to wind; everything mixed", slots: [{ mode: "feeds", n: 4 }, { mode: "rise" }, { mode: "second" }, { mode: "tenth", steps: 2 }, { mode: "cold" }, { mode: "missing" }, { mode: "normal" }, { mode: "plan", needs: N6, extras: true }] },
+  { label: "Web Weaver: producers, consumers and decomposers; what happens to dead leaves", slots: [{ mode: "roles", n: 3 }, { mode: "decay" }, { mode: "roles", n: 4 }, { mode: "decay" }, { mode: "roles", n: 3 }, { mode: "decay" }, { mode: "roles", n: 4 }, plan(N3, false, false)] },
+  { label: "Ripple Effects opens: one arrow away; drawing energy arrows, a decomposer's too; which way the arrow points", slots: [{ mode: "first" }, { mode: "feeds", n: 2 }, { mode: "arrow" }, { mode: "first" }, { mode: "decay" }, { mode: "first" }, { mode: "feeds", n: 3 }, plan(N3, false, false)] },
+  { label: "Loops & Flows opens: matter, energy or both; where the energy ends up; direct links", slots: [{ mode: "sortcf", n: 4 }, { mode: "heat" }, { mode: "direct" }, { mode: "feeds", n: 3 }, { mode: "first" }, { mode: "arrow" }, { mode: "sortcf", n: 4 }, plan(N3, false, false)] },
+  { label: "Climate Station opens: weather or climate; the 30-year normal; a wildlife corridor", slots: [{ mode: "wvc", n: 4 }, { mode: "normal" }, { mode: "sortcf", n: 4 }, { mode: "direct" }, { mode: "heat" }, { mode: "wvc", n: 4 }, { mode: "feeds", n: 3 }, plan(N4, false, false)] },
+  { label: "The 30-year average; two arrows away; plan options that need reasoning", slots: [{ mode: "mean" }, { mode: "second" }, { mode: "wvc", n: 5 }, { mode: "sortcf", n: 5 }, { mode: "direct" }, { mode: "normal" }, { mode: "arrow" }, plan(N4, true, false)] },
+  { label: "About a tenth passes on; one extreme day against the trend; shelter for wildlife", slots: [{ mode: "tenth", steps: 1 }, { mode: "cold" }, { mode: "second" }, { mode: "mean" }, { mode: "heat" }, { mode: "wvc", n: 5 }, { mode: "roles", n: 5 }, plan(N5, true, false)] },
+  { label: "How much warmer; closing the matter loop; a tenth of a tenth", slots: [{ mode: "rise" }, { mode: "missing" }, { mode: "tenth", steps: 2 }, { mode: "cold" }, { mode: "direct" }, { mode: "sortcf", n: 5 }, { mode: "feeds", n: 3 }, plan(N5, true, false)] },
+  { label: "A four-arrow web; a stream free to wind; tempting extras over budget", slots: [{ mode: "feeds", n: 4 }, { mode: "rise" }, { mode: "second" }, { mode: "tenth", steps: 2 }, { mode: "cold" }, { mode: "missing" }, { mode: "normal" }, plan(N6, true, true)] },
 ];
 export const RV_MAX_LEVEL = LEVELS.length - 1;
 export const BAND = 8;
@@ -172,18 +177,22 @@ function feedsItem(rng: Rng, n: 2 | 3 | 4, id: string, seed: number): Item {
   const nCons = n === 4 ? 3 : 2;
   const start = rng.int(0, consumers.length - nCons);
   const eaters: OrgId[] = consumers.slice(start, start + nCons);
-  const decomposer: OrgId | null = n >= 3 ? rng.pick(["fungus", "bacteria", "earthworm"] as const) : null;
+  const decomposer: OrgId | null = n >= 3 ? rng.pick(["fungus", "bacteria"] as const) : null;
   if (decomposer) eaters.push(decomposer);
   const foodOf = (e: OrgId): FoodId => (chain.indexOf(e) > 0 ? chain[chain.indexOf(e) - 1]! : org(e)!.eats[0]!);
   const targets = new Set<FoodId>(eaters.map(foodOf));
   // the reversal trap: the top eater of the shown links is also a source (only reachable by drawing an arrow backwards)
   targets.add(eaters[nCons - 1]!);
   if (n === 4) targets.add(chain[2] === "trout" ? "frog" : "trout"); // the heron's other food: accepted too
+  // H1: both dead-matter sources are right for a decomposer (accepted); its traps are the living sources on the board
+  // (plants and animals), diagnosed as "decomposers get their energy from dead matter". Without a decomposer, one dead
+  // source is a distractor for the consumers.
   if (decomposer) {
-    if (n === 3) targets.add(decomposer === "fungus" ? "leaves" : "log"); // a dead-matter source it doesn't use
+    if (n === 3) targets.add(decomposer === "fungus" ? "leaves" : "log");
   } else targets.add(rng.pick(["leaves", "log"] as const));
   const tlist = rng.shuffle([...targets]);
-  const valid = (e: OrgId) => tlist.filter((t) => org(e)!.eats.includes(t));
+  /** Right sources: what it eats in the model; for a decomposer, any dead-matter source on the board. */
+  const valid = (e: OrgId) => tlist.filter((t) => org(e)!.eats.includes(t) || (org(e)!.role === "decomposer" && isDead(t)));
   const pairs: Record<string, string> = {};
   const accept: Record<string, string[]> = {};
   for (const e of eaters) {
@@ -266,15 +275,17 @@ function directItem(rng: Rng, id: string, seed: number): Item {
 function sortcfItem(rng: Rng, n: 4 | 5, id: string, seed: number): Item {
   const en = rng.shuffle(FLOW_CARDS.filter((c) => c.flow === "energy"));
   const ma = rng.shuffle(FLOW_CARDS.filter((c) => c.flow === "matter"));
-  const nE = n === 5 ? rng.int(2, 3) : 2;
-  const picked = rng.shuffle([...en.slice(0, nE), ...ma.slice(0, n - nE)]);
+  const bo = rng.shuffle(FLOW_CARDS.filter((c) => c.flow === "both"));
+  // one feeding card ("both") and the rest split between energy and matter (at least one of each)
+  const nE = n === 5 ? rng.int(1, 3) : rng.int(1, 2);
+  const picked = rng.shuffle([bo[0]!, ...en.slice(0, nE), ...ma.slice(0, n - 1 - nE)]);
   const targets = rng.shuffle(FLOWS.map((f) => opt(f, FLOW_TEXT[f])));
   return {
     ...base(seed, "sortcf", id),
     answer: { kind: "match", pairs: Object.fromEntries(picked.map((c) => [c.id, c.flow])), items: picked.map((c) => opt(c.id, c.text)), targets },
     params: { m: m("sortcf"), n },
-    prompt: { line: "rv.prompt.sortcf", text: "Is each card about matter that cycles, or energy that flows through? Sort them, then press Check." },
-    a11yDescription: `Sort ${picked.length} cards about the valley into two groups: ${targets.map((t) => t.text).join("; ")}. Pick a card, then pick its group. Press Check when every card is sorted.`,
+    prompt: { line: "rv.prompt.sortcf", text: "Is each card about matter that cycles, energy that flows through, or both? Sort them, then press Check." },
+    a11yDescription: `Sort ${picked.length} cards about the valley into three groups: ${targets.map((t) => t.text).join("; ")}. Pick a card, then pick its group. Press Check when every card is sorted.`,
   };
 }
 function heatItem(rng: Rng, id: string, seed: number): Item {
@@ -357,7 +368,9 @@ const climateParams = (mode: Mode, d: readonly number[], ns: number) => ({ m: m(
 const decadeAria = (d: readonly number[]) => `Decade averages: 1991 to 2000, ${(d[0]! / 10).toFixed(1)} degrees; 2001 to 2010, ${(d[1]! / 10).toFixed(1)} degrees; 2011 to 2020, ${(d[2]! / 10).toFixed(1)} degrees.`;
 function meanItem(rng: Rng, id: string, seed: number): Item {
   const d = decades(rng, true);
-  const ns = rng.int(1, 999_999);
+  // the chart's data table lists every yearly value, so keep a record in which no year equals the 30-year average
+  let ns = rng.int(1, 999_999);
+  for (let i = 0; i < 200 && yearSeries(d[0], d[1], d[2], ns).includes((d[0] + d[1] + d[2]) / 3); i++) ns = rng.int(1, 999_999);
   return {
     ...base(seed, "mean", id),
     answer: keyed((d[0] + d[1] + d[2]) / 30, "°C"),
@@ -399,17 +412,22 @@ function riseItem(rng: Rng, id: string, seed: number): Item {
  * option is required, every bad or extra option breaks a rule or the budget (the budget leaves less spare than the
  * cheapest option not in the plan). At most 8 options, so the tick list fits every screen.
  */
-export function planItem(rng: Rng, needs: readonly Need[], extras: boolean, id: string, seed: number): Item {
+export function planItem(rng: Rng, needs: readonly Need[], extras: boolean, id: string, seed: number, hard = false): Item {
   for (;;) {
     const roomForDecoys = 8 - needs.length;
     const nExtra = extras ? 1 : 0;
     const nBad = Math.min(needs.length, roomForDecoys - nExtra);
-    const bads = rng.shuffle([...needs]).slice(0, nBad).map((n) => `${n}-bad`);
+    const pool = rng.shuffle([...needs]);
+    let chosen = pool.slice(0, nBad);
+    // from level 4 at least one bad option is a harder one that needs reasoning (M6)
+    const forced = hard ? (chosen.find((n) => HARD_BAD[n]) ?? pool.find((n) => HARD_BAD[n])) : undefined;
+    if (forced && !chosen.includes(forced)) chosen = [forced, ...chosen.slice(0, nBad - 1)];
+    const bads = chosen.map((n) => (hard && HARD_BAD[n] && (n === forced || rng.chance(0.5)) ? HARD_BAD[n]! : `${n}-bad`));
     const xs = rng.shuffle([...EXTRAS]).slice(0, nExtra).map((x) => `extra-${x}`);
     const goods = needs.map((n) => `${n}-good`);
     const costs: Record<string, number> = {};
     for (const g of goods) costs[g] = rng.int(2, 4);
-    for (const b of bads) costs[b] = rng.int(1, Math.max(1, costs[b.replace("-bad", "-good")]! - 1));
+    for (const b of bads) costs[b] = rng.int(1, Math.max(1, costs[`${needOf(b)}-good`]! - 1));
     for (const x of xs) costs[x] = rng.int(2, 4);
     const minOther = Math.min(...[...bads, ...xs].map((o) => costs[o]!));
     const slack = minOther >= 2 && rng.chance(0.5) ? 1 : 0;
@@ -417,7 +435,8 @@ export function planItem(rng: Rng, needs: readonly Need[], extras: boolean, id: 
     const ids = rng.shuffle([...goods, ...bads, ...xs]);
     const params: Record<string, number> = { m: m("plan"), budget };
     for (const o of ids) params[`c:${o}`] = costs[o]!;
-    const options = ids.map((o) => opt(o, PLAN_TEXT[o]!));
+    const text = (o: string) => (o === "native-good" && bads.includes("native-mow") ? NATIVE_GOOD_MOW : PLAN_TEXT[o]!);
+    const options = ids.map((o) => opt(o, text(o)));
     const ex = { params, answer: { kind: "set" as const, correct: goods, options } };
     if (passingPlans(planSpec(ex)).length !== 1) continue;
     return {
@@ -426,15 +445,16 @@ export function planItem(rng: Rng, needs: readonly Need[], extras: boolean, id: 
       answer: ex.answer,
       params,
       prompt: { line: "rv.prompt.plan", text: `Tick the work the valley needs within ${budget} credits (fictional), then run the check.` },
-      a11yDescription: `Valley Planner on the survey map. Budget: ${budget} credits (fictional numbers). Options and costs: ${ids.map((o) => `${PLAN_TEXT[o]}, ${costs[o]} credits`).join("; ")}. The biodiversity check needs: ${needs.map((n) => NEED_ARIA[n]).join("; ")}; and the plan must stay within the budget. Tick your plan, then run the check.`,
+      a11yDescription: `Valley Planner on the survey map. Budget: ${budget} credits (fictional numbers). Options and costs: ${ids.map((o) => `${text(o)}, ${credits(costs[o]!)}`).join("; ")}. The biodiversity check needs: ${needs.map((n) => NEED_ARIA[n]).join("; ")}; and the plan must stay within the budget. Tick your plan, then run the check.`,
     };
   }
 }
+export const credits = (n: number) => `${n} ${n === 1 ? "credit" : "credits"}`;
 const NEED_ARIA: Record<Need, string> = {
-  water: "a pond where water collects",
-  native: "native plants only",
-  path: "a path for visitors that doesn't split a habitat",
-  corridor: "a corridor linking habitats",
+  water: "a pond with clean water where water collects",
+  native: "native plants, left to flower",
+  path: "a path for visitors that keeps the middle of the wood quiet",
+  corridor: "a living corridor linking habitats",
   shelter: "shelter for wildlife",
   stream: "a stream free to wind",
 };
@@ -458,7 +478,7 @@ function itemFor(rng: Rng, s: Slot, id: string, seed: number): Item {
     case "mean": return meanItem(rng, id, seed);
     case "cold": return coldItem(rng, id, seed);
     case "rise": return riseItem(rng, id, seed);
-    case "plan": return planItem(rng, s.needs, s.extras, id, seed);
+    case "plan": return planItem(rng, s.needs, s.extras, id, seed, s.hard);
   }
 }
 
