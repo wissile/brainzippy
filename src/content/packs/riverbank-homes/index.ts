@@ -21,7 +21,7 @@ const pack: ContentPack = {
   title: "Nature: Ripple's Riverbank Homes (ages 3–5)",
   topics: [
     { id: "nature.life", subject: "nature", title: "Life cycles and young", description: "Baby animals and their grown-ups, and animals that change as they grow, like tadpoles and caterpillars." },
-    { id: "nature.diversity", subject: "nature", title: "Many kinds of life", description: "The many kinds of living things in one place, and how they differ: what they eat, where they live, when they are awake." },
+    { id: "nature.diversity", subject: "nature", title: "Many kinds of life", description: "The many kinds of living things that share one place, how they differ (what they eat, where they live, when they are awake) and comparing habitats." },
     { id: "nature.conserve", subject: "nature", title: "Caring for nature: impact and solutions", description: "From gentle, safe ways to explore (look, don't take; put things back; explore with a grown-up) to the solutions people use to reduce their impact: rewilding, native planting, corridors and protected spaces." },
   ],
   skills: [
@@ -55,7 +55,7 @@ const pack: ContentPack = {
       topic: "nature.conserve",
       ages: [3, 8],
       prerequisites: [],
-      objective: "Choose the gentle way to explore nature: look, don't take; put things back the way you found them; keep litter out of rivers.",
+      objective: "Choose the gentle way to explore nature: look, don't take; put things back the way you found them; keep litter out of rivers and the sea; explore with a grown-up and stay safe.",
     },
   ],
   worlds: [

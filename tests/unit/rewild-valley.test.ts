@@ -78,8 +78,8 @@ describe("registry and definition", () => {
     const def = toPathDef(nat);
     for (const age of [13, 14]) expect(def.worlds[startWorldIndex(def, age)]!.id).toBe("rewild-valley");
   });
-  it("leaves the Nature path not live (the main agent decides)", () => {
-    expect(getLibrary("nature")!.path?.live).toBe(false);
+  it("the Nature path is live once every age band has a world (integration, D-055)", () => {
+    expect(getLibrary("nature")!.path?.live).toBe(true);
   });
   it("has 6–10 levels and exactly one tutorial (difficulty 1: oak, vole, fungus)", () => {
     expect(RV_MAX_LEVEL + 1).toBeGreaterThanOrEqual(6);

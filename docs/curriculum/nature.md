@@ -11,13 +11,13 @@ Ages 5–14. **Host:** Ripple (new; a round seafoam-green sea-otter-monster with
 |---|---|---|
 | 5–7 | `nature.habitat` | Animals and their homes; what living things need |
 | 5–8 | `nature.diversity` | Many kinds of life in one place |
-| 6–9 | `nature.ocean` (intro) | Tide pools, ocean animals, salt vs fresh water |
+| 5–9 | `nature.ocean` (intro) | Rock (tide) pools, ocean animals, the tides, salt vs fresh water |
 | 7–10 | `nature.water` | The water cycle |
-| 7–11 | `nature.web` | Food chains and food webs; producers, consumers, decomposers |
+| 5–11 | `nature.web` | Food and eater (5–8); food chains and food webs; producers, consumers, decomposers |
 | 8–12 | `nature.adapt` | Adaptations; survive well, less well, not at all |
 | 8–12 | `nature.reef` | Coral reefs: corals, partners, bleaching, restoration |
 | 8–12 | `nature.ocean` | Ocean zones, currents (simple) |
-| 9–14 | `nature.conserve` | Human impact and solutions; biodiversity |
+| 3–14 | `nature.conserve` | Caring for nature: kind, safe exploring (3–8); human impact and solutions; biodiversity |
 | 10–14 | `nature.climate` | Weather vs climate; reading temperature data; causes of warming |
 | 11–14 | `nature.ecosystem` | Cycling of matter and flow of energy; population changes |
 
@@ -26,8 +26,11 @@ Ages 5–14. **Host:** Ripple (new; a round seafoam-green sea-otter-monster with
 | skill_id | Objective (child can…) | Ages | Prereqs | Misconceptions targeted | Lowest-level example | Highest-level example | Aligned with |
 |---|---|---|---|---|---|---|---|
 | `nature.habitat.needs` | match animals to habitats that meet their needs | 5–7 | sci.life.needs (soft) | animals choose homes for fun; all fish live in the sea | fish → pond | why a polar bear can't live in a desert | K-ESS3-1 |
-| `nature.diversity.habitats` | compare how many kinds of living things live in different habitats | 6–8 | habitat.needs | deserts have no life | count creatures in a pond vs a parking lot | compare 3 habitats | 2-LS4-1 |
-| `nature.ocean.pool` | observe and sort tide-pool creatures by features | 6–9 | habitat.needs | starfish are fish; jellyfish are fish | shell vs no shell | sort by how they move and eat | 2-LS4-1 (context), 4-LS1-1 |
+| `nature.diversity.habitats` | count how many kinds of living things share a place (not how many living things), and compare two places | 5–8 (widened from 6–8 by Rock Pool Rangers) | habitat.needs | more animals means more kinds; deserts have no life | how many kinds in one rock pool (2–3 kinds) | two pools: the one with more animals has fewer kinds, or the same number | 2-LS4-1 |
+| `nature.ocean.pool` | observe and sort rock-pool creatures by features (shell or no shell; legs, arms or neither; fish or not) | 5–9 (widened from 6–9 by Rock Pool Rangers) | habitat.needs | sea stars ("starfish") are fish; jellyfish are fish; hard means shelled; arms are legs | which one has a shell? | find every fish among 6 animals; legs / arms / neither | 2-LS4-1 (context), 4-LS1-1 |
+| `nature.ocean.tides` | describe the tides: the sea goes out and comes back in, about twice a day (simplified), covering the rock pools again | 6–9 (Rock Pool Rangers) | — | the sea goes away for good; the tide comes once a year | what will the sea do next? | how often does the tide come in? | 1-ESS1-1 (context: predictable patterns) |
+| `nature.web.food-eater` | tell the food from the eater, and order a simple 3- or 4-link chain from food to eater (no sun link yet) | 5–8 (Rock Pool Rangers; at integration a prerequisite of `nature.web.chain`) | — | the arrow points from the eater to its food (reversed); hunters eat seaweed | what does the periwinkle eat? | seaweed → periwinkle → shore crab → gull | 5-LS2-1 (context; an intro) |
+| `nature.conserve.care` ("Gentle explorer") | choose the gentle way to explore nature: look, don't take; put things back the way you found them; keep litter out of rivers and the sea; explore with a grown-up and stay safe (e.g. never touch a jellyfish) | 3–8 (declared by Riverbank Homes 3–5 and Rock Pool Rangers 5–8; one declaration kept at integration) | — | empty shells are rubbish; taking an animal home helps it; exploring alone is fine | Do or Don't: put rocks back the way you found them | five shore actions, one safety card every time | K-ESS3-3 (context) |
 | `nature.water.cycle` | order evaporation, condensation, precipitation, collection | 7–10 | sci.matter.reversible | clouds are smoke/cotton; water is "used up" | puddle → cloud | follow one droplet through 5 stages with gravity and sun | MS-ESS2-4 (simplified), 5-ESS2-1 (context) |
 | `nature.web.chain` | build a food chain from sun to top predator | 7–10 | habitat.needs | arrows point to the eater's food (reversed); plants eat soil | sun → grass → rabbit | 5-link ocean chain | 5-LS2-1 |
 | `nature.web.decomposers` | explain decomposers return matter to the soil/sea floor | 8–11 | web.chain | dead things just disappear | fallen leaf → ? | close the loop in a web | 5-LS2-1 |

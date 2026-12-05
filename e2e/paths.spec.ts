@@ -77,7 +77,8 @@ test("without the dev override only live journeys are sailable; the others are f
   await expect(page.getByTestId("path-card-math")).toHaveAttribute("aria-label", /^Number Hill: Count and build with Bobbo/); // live since D-044
   await expect(page.getByTestId("path-card-sci")).toHaveAttribute("aria-label", /^Fizz Lab: Experiment like a scientist with Dabble/); // live since D-046
   await expect(page.getByTestId("path-card-cs")).toHaveAttribute("aria-label", /^Code Garden: Learn to code with Toggle/); // live since D-048
-  for (const [id, name] of [["nature", "Wild Shore"], ["money", "Market Square"], ["geo", "Postcard Port"]]) await expect(page.getByTestId(`path-card-${id}`)).toHaveAttribute("aria-label", `${name}: still being built`);
+  await expect(page.getByTestId("path-card-nature")).toHaveAttribute("aria-label", /^Wild Shore: Discover nature with Ripple/); // live since D-055
+  for (const [id, name] of [["money", "Market Square"], ["geo", "Postcard Port"]]) await expect(page.getByTestId(`path-card-${id}`)).toHaveAttribute("aria-label", `${name}: still being built`);
 });
 
 test("pick a path, hear it, sail there, play from it, come back to the island", async ({ page }, info) => {

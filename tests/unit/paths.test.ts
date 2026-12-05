@@ -65,6 +65,7 @@ describe("path data in the packs", () => {
       cs: ["toybox-robots", "garden-path", "firefly-festival", "arcade-workshop"], // 9–11 → Firefly Festival (10–12), not Garden Path's top edge (D-047)
       sci: ["splash-lab", "wonder-fair", "rocket-lab", "coaster-park"],
       pilot: ["busy-airport", "sky-hoops", "compass-runways", "flight-plan"],
+      nature: ["riverbank-homes", "rock-pool-rangers", "reef-rescue", "rewild-valley"],
     });
   });
   it("coverage today (informational): which ages each path still needs", () => {
@@ -330,7 +331,7 @@ describe("app glue: storage, rounds, plan", () => {
     expect(ensurePlan("2026-11-23")).toBe(withPath); // stable until something changes
   });
   it("without a visible path the plan is exactly the planner's", () => {
-    pickPath(visiblePaths().find((p) => p.id === "nature")!); // a path that is not live, chosen while the dev override showed it…
+    pickPath(visiblePaths().find((p) => p.id === "geo")!); // a path that is not live, chosen while the dev override showed it…
     withOverride(false); // …but no path is visible now
     expect(pathFocus()).toBeNull();
     const plan = ensurePlan("2026-11-23");

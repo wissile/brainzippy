@@ -11,8 +11,8 @@ import { ONBOARDED, press, reviewDir, seed } from "./helpers";
 const SHOTS = reviewDir("islands-v5");
 const DAY = "2026-11-25";
 const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("bz.v1")!));
-const LIVE = ["english", "pilot", "math", "sci", "cs"];
-const FOG = ["nature", "geo", "money", "sel", "engr", "cyber"];
+const LIVE = ["english", "pilot", "math", "sci", "cs", "nature"];
+const FOG = ["geo", "money", "sel", "engr", "cyber"];
 const VIEWPORTS: [number, number][] = [[390, 844], [915, 412], [863, 360], [1024, 1366], [1280, 800]];
 
 async function start(page: Page, extra: Record<string, unknown> = {}) {
