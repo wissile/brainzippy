@@ -345,6 +345,8 @@
   .rv-tickwrap.is-plan { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rv-tickwrap.is-plan .rv-tick { font-size: 12px; gap: 4px; padding: 1px 4px; line-height: 1.08; }
   .rv-tickwrap.is-plan .rv-tick-extra { font-size: 0.7rem; padding: 0 3px; }
+  .rv-tickwrap.is-plan .rv-ok-word { display: none; } /* "✓" beside the cost; the box and ring keep the state */
+  .rv-tickwrap.is-plan .rv-tick-ok { padding: 0 4px; font-size: 12px; }
   .rv-tickwrap.is-plan .rv-check { font-size: 0.95rem; }
   .rv-budget { font-size: 12.5px; padding: 1px 8px; }
   .rv-note { font-size: 13px; padding: 2px 8px; line-height: 1.2; }
@@ -368,7 +370,7 @@
   .mode-roles .rv-model, .mode-feeds .rv-model, .mode-sortcf .rv-model, .mode-wvc .rv-model, .rv-tray-empty { display: none; }
   .rv-mcard { flex-direction: column; align-items: stretch; gap: 2px; }
   .rv-mcard-where { align-self: flex-start; max-width: 100%; font-size: 12px; }
-  .mode-plan .rv-layout { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); }
+  .mode-plan .rv-layout { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); }
 }
 
 /* ---------- story ---------- */

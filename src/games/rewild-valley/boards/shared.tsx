@@ -396,7 +396,7 @@ export function Ticks({ st, options, ticked, setTicked, label, outLabel, extra }
             {extra && (
               <span className="rv-tick-side" aria-hidden="true">
                 <span className="rv-tick-extra">{extra(o)}</span>
-                {ok && <span className="rv-tick-ok">✓ right</span>}
+                {ok && <span className="rv-tick-ok">✓<span className="rv-ok-word"> right</span></span>}
               </span>
             )}
           </button>

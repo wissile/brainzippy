@@ -127,7 +127,10 @@ async function solve(page: Page, way: Way, ex?: Exercise) {
   const a = e.answer;
   const flat: Way = way === "drag" ? "tap" : way;
   if (a.kind === "numeric") return typeValue(page, a.value, flat);
-  if (a.kind === "choice") return activate(page, sel("choice", a.correct), flat);
+  if (a.kind === "choice") {
+    if (way === "drag" && (modeOf(e) === "first" || modeOf(e) === "second")) return dragTo(page, sel("choice", a.correct), sel("rv-slot", "target"));
+    return activate(page, sel("choice", a.correct), flat);
+  }
   if (a.kind === "match") {
     await sortCards(page, a.pairs, way);
     return activate(page, '[data-testid="done"]', flat);
@@ -159,8 +162,12 @@ async function missOnce(page: Page, ex: Exercise, n: 1 | 2) {
   throw new Error(`unexpected answer kind ${a.kind}`);
 }
 
-const CONTROLS = ['[data-testid="choice"]', '[data-testid="done"]', '[data-testid="key"]', '[data-testid="rv-card"]', '[data-testid="rv-bin"]', '[data-testid="nav-back"]', '[data-testid="music-toggle"]', '[data-testid="sound-toggle"]', '[data-testid="replay"]'];
-/** Every rendered control is fully on screen (x and y), ≥ 44 px, not clipped, and is what elementFromPoint finds at its centre. */
+const CONTROLS = ['[data-testid="choice"]', '[data-testid="done"]', '[data-testid="key"]', '[data-testid="rv-card"]', '[data-testid="rv-bin"]', '[data-testid="rv-slot"]', '[data-testid="nav-back"]', '[data-testid="music-toggle"]', '[data-testid="sound-toggle"]', '[data-testid="replay"]'];
+/**
+ * Every rendered control is fully on screen (x and y), ≥ 44 px, not clipped, and is what elementFromPoint finds at its
+ * centre and at four inner points (15 %/85 % across, 20 %/80 % down), so a partly covered control is caught too. Bin
+ * labels must sit inside their bin, and no card, tick, option or bin may hold more text than its box shows.
+ */
 async function unreachableControls(page: Page): Promise<string[]> {
   return page.evaluate((sels) => {
     const bad: string[] = [];
@@ -179,9 +186,18 @@ async function unreachableControls(page: Page): Promise<string[]> {
           if (r.top < ar.top - 1 || r.bottom > ar.bottom + 1 || r.left < ar.left - 1 || r.right > ar.right + 1) { clip = `${a.tagName.toLowerCase()}.${String(a.className).split(" ")[0]}`; break; }
         }
         if (clip) { bad.push(`${name}: clipped by ${clip}`); continue; }
-        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-        if (!hit || !(hit === e || e.contains(hit))) bad.push(`${name}: covered by ${hit ? `${hit.tagName.toLowerCase()}.${String(hit.getAttribute("class") ?? "").split(" ")[0]}` : "nothing"}`);
+        for (const [fx, fy] of [[0.5, 0.5], [0.15, 0.2], [0.85, 0.2], [0.15, 0.8], [0.85, 0.8]] as const) {
+          const hit = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+          if (!hit || !(hit === e || e.contains(hit))) { bad.push(`${name}: covered at (${fx}, ${fy}) by ${hit ? `${hit.tagName.toLowerCase()}.${String(hit.getAttribute("class") ?? "").split(" ")[0]}` : "nothing"}`); break; }
+        }
       }
+    for (const tag of Array.from(document.querySelectorAll<HTMLElement>('[data-testid="rv-tag"]'))) {
+      const box = tag.closest(".rv-bin-btn")!.getBoundingClientRect(), r = tag.getBoundingClientRect();
+      if (r.width && (r.bottom > box.bottom - 2.5 || r.right > box.right - 2.5)) bad.push(`bin label "${tag.textContent}" cut off by its bin`);
+    }
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>(".rv-mcard, .rv-tick, .rv-opt, .rv-slot, .rv-check, .rv-bin-btn, .rv-checklist, .rv-model"))) {
+      if (el.getBoundingClientRect().width && el.scrollHeight > el.clientHeight + 2 && getComputedStyle(el).overflowY !== "visible") bad.push(`"${el.textContent?.trim().slice(0, 30)}": content taller than its box`);
+    }
     return bad;
   }, CONTROLS);
 }
@@ -348,11 +364,12 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   await hintShown(page, /invasive/i);
   await answering(page);
   await expect(page.locator(sel("choice", "native-bad"))).toHaveClass(/is-out/);
-  await expect(page.getByTestId("rv-checklist")).toContainText("Native plants only");
+  await expect(page.getByTestId("rv-checklist")).toContainText("Native plants, left to flower");
   await missOnce(page, plan, 2);
   await expect(page.getByTestId("model-steps")).toBeVisible({ timeout: 20_000 });
   await answering(page);
   await expect(page.locator('[data-testid="rv-checklist"] .is-bad')).toHaveCount(0);
+  await expect(page.getByTestId("rv-checklist")).toContainText(/All \d rules pass/);
   await shot("11-model-plan");
   await press(page, '[data-testid="done"]');
   await nextExercise(page, plan.id);
@@ -364,7 +381,7 @@ const CASES: { level: number; mode: Mode; want?: (e: Exercise) => boolean }[] = 
   { level: 1, mode: "first" }, { level: 6, mode: "direct" }, { level: 7, mode: "second" },
   { level: 6, mode: "sortcf", want: (e) => P(e, "n") === 5 }, { level: 5, mode: "heat" }, { level: 6, mode: "missing" }, { level: 7, mode: "tenth", want: (e) => P(e, "steps") === 2 },
   { level: 5, mode: "wvc", want: (e) => P(e, "n") === 5 }, { level: 7, mode: "normal" }, { level: 5, mode: "mean" }, { level: 6, mode: "cold" }, { level: 7, mode: "rise" },
-  { level: 7, mode: "plan" },
+  { level: 7, mode: "plan" }, { level: 4, mode: "plan", want: (e) => e.answer.kind === "set" && e.answer.options.some((o) => o.id === "native-mow") },
 ];
 
 test("every inner game plays by tap and keyboard (and drag on desktop)", async ({ page }, info) => {
@@ -372,7 +389,7 @@ test("every inner game plays by tap and keyboard (and drag on desktop)", async (
   const errors = collectErrors(page);
   const desktop = info.project.name === "desktop";
   for (const [i, c] of CASES.entries()) {
-    const way: Way = MATCHES.includes(c.mode) && desktop && i % 2 === 0 ? "drag" : i % 2 ? "keyboard" : "tap";
+    const way: Way = DRAGGABLE.includes(c.mode) && desktop && i % 2 === 0 ? "drag" : i % 2 ? "keyboard" : "tap";
     const ex = await startAt(page, c.level, c.mode, c.want);
     await expect(board(page)).toHaveAttribute("data-mode", c.mode);
     await page.waitForTimeout(300);
@@ -383,7 +400,7 @@ test("every inner game plays by tap and keyboard (and drag on desktop)", async (
   }
   expect(errors).toEqual([]);
 });
-const MATCHES: Mode[] = ["roles", "feeds", "sortcf", "wvc"];
+const DRAGGABLE: Mode[] = ["roles", "feeds", "sortcf", "wvc", "first", "second"];
 
 // Every board at every viewport: on screen and pressable at the start (with the round-start helper), while the helper
 // explains a first miss, and with the worked model after a second miss. Top-bar Back, Music, Sound and replay included.
@@ -491,3 +508,82 @@ test("QA reduced motion: no infinite animation on the board or the model pulse",
   }
   expect(found.filter((s) => /rv-|board|stage/.test(s))).toEqual([]);
 });
+
+test("review fixes: badges on the path, re-judged weather/climate, ticks by shape, pyramid label, level line, chart table and note", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one project");
+  test.setTimeout(400_000);
+  const errors = collectErrors(page);
+
+  // two arrows away: the middle species takes a working badge by keyboard, then the asked species takes the answer
+  const second = await startAt(page, 7, "second");
+  if (second.answer.kind !== "choice") throw new Error("choice");
+  await expect(page.getByTestId("rv-slot")).toHaveCount(2);
+  await page.locator(sel("rv-slot", "mid")).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(sel("rv-slot", "mid"))).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".rv-chip:focus")).toHaveCount(1);
+  await page.locator(sel("choice", "same")).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(sel("rv-slot", "mid"))).toHaveAttribute("aria-label", /stay the same/);
+  await expect(screen(page)).toHaveAttribute("data-phase", "answering"); // a working badge is not an answer
+  await page.locator(sel("choice", second.answer.correct)).focus();
+  await page.keyboard.press("Enter");
+  await nextExercise(page, second.id);
+
+  // weather or climate: after a miss nothing is locked, the board counts the wrong cards, and Check judges them all
+  const wvc = await startAt(page, 5, "wvc", (e) => P(e, "n") === 5);
+  if (wvc.answer.kind !== "match") throw new Error("match");
+  const [c0, b0] = Object.entries(wvc.answer.pairs)[0]!;
+  await sortCards(page, { ...wvc.answer.pairs, [c0]: b0 === "weather" ? "climate" : "weather" }, "tap");
+  await press(page, '[data-testid="done"]');
+  await answering(page);
+  await expect(page.getByTestId("rv-wrongcount")).toContainText("1 card is in the wrong group");
+  await expect(page.locator(".rv-mcard.is-ok, .rv-tag.is-checked")).toHaveCount(0);
+  await expect(page.locator('[data-testid="rv-card"][data-placed]')).toHaveCount(5);
+  await sortCards(page, wvc.answer.pairs, "tap");
+  await press(page, '[data-testid="done"]');
+  await nextExercise(page, wvc.id);
+
+  // matter, energy or both: three bins
+  await startAt(page, 2, "sortcf");
+  await expect(page.getByTestId("rv-bin")).toHaveCount(3);
+  await expect(page.locator(sel("rv-bin", "both"))).toContainText("Both pass on");
+
+  // direct links with two wrong ticks: right ticks say "✓ right", the wrong one left ticked shows ✗
+  const direct = await startAt(page, 6, "direct", (e) => e.answer.kind === "set" && e.answer.options.length - e.answer.correct.length >= 2);
+  if (direct.answer.kind !== "set") throw new Error("set");
+  const da = direct.answer;
+  const wrong = da.options.filter((o) => !da.correct.includes(o.id)).slice(0, 2).map((o) => o.id);
+  await setTicks(page, [...da.correct, ...wrong], "tap");
+  await press(page, '[data-testid="done"]');
+  await answering(page);
+  for (const id of da.correct) await expect(page.locator(sel("choice", id))).toContainText("✓ right");
+  await expect(page.locator(`${sel("choice", wrong[0]!)}`)).toHaveClass(/is-out/);
+  await expect(page.locator(`${sel("choice", wrong[1]!)} .rv-tick-box`)).toHaveText("✗");
+
+  // the pyramid's "passes on" label sits in the gap between levels, clear of every box outline
+  await startAt(page, 6, "tenth", (e) => P(e, "steps") === 2);
+  await expect(page.getByTestId("rv-pass")).toHaveCount(2);
+  const gaps = await page.evaluate(() => {
+    const boxes = Array.from(document.querySelectorAll('[data-testid="rv-diagram"] rect')).slice(1).map((r) => r.getBoundingClientRect());
+    return Array.from(document.querySelectorAll('[data-testid="rv-pass"]')).map((t) => { const r = t.getBoundingClientRect(); return boxes.some((b) => r.bottom > b.top && r.top < b.bottom && r.right > b.left && r.left < b.right); });
+  });
+  expect(gaps).toEqual([false, false]);
+
+  // the level line reads the chart by keyboard; the 30 yearly values are in a hidden table
+  const mean = await startAt(page, 4, "mean");
+  await expect(page.locator('[data-testid="rv-data-table"] tbody tr')).toHaveCount(30);
+  await page.getByTestId("rv-level").focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowUp");
+  await expect(page.getByTestId("rv-level")).toHaveAttribute("aria-valuetext", `${((P(mean, "d1") + 3) / 10).toFixed(1)} °C`);
+  await expect(page.locator('[data-testid="rv-diagram"]')).toContainText(`Level ${((P(mean, "d1") + 3) / 10).toFixed(1)} °C`);
+  const box = (await page.getByTestId("rv-level").boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + 2);
+  await expect(page.getByTestId("rv-level")).toHaveAttribute("aria-valuetext", /^11\.[45] °C$/);
+
+  // one day against the trend: the station note is on the chart itself (it shows on every screen)
+  await startAt(page, 5, "cold", (e) => P(e, "hot") === 0);
+  await expect(page.getByTestId("rv-station-note")).toContainText("Coldest day in 10 years: −9 °C");
+  expect(errors).toEqual([]);
+});
+
