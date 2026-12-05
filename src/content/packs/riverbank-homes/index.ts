@@ -22,7 +22,7 @@ const pack: ContentPack = {
   topics: [
     { id: "nature.life", subject: "nature", title: "Life cycles and young", description: "Baby animals and their grown-ups, and animals that change as they grow, like tadpoles and caterpillars." },
     { id: "nature.diversity", subject: "nature", title: "Many kinds of life", description: "The many kinds of living things in one place, and how they differ: what they eat, where they live, when they are awake." },
-    { id: "nature.conserve", subject: "nature", title: "Caring for nature", description: "Gentle ways to explore and protect nature, from looking without taking to the solutions people use to reduce their impact." },
+    { id: "nature.conserve", subject: "nature", title: "Caring for nature: impact and solutions", description: "From gentle, safe ways to explore (look, don't take; put things back; explore with a grown-up) to the solutions people use to reduce their impact: rewilding, native planting, corridors and protected spaces." },
   ],
   skills: [
     {

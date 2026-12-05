@@ -23,7 +23,6 @@ const pack: ContentPack = {
   topics: [
     { id: "nature.ecosystem", subject: "nature", title: "Ecosystems: matter and energy", description: "How matter cycles and energy flows through an ecosystem, and how populations change." },
     { id: "nature.climate", subject: "nature", title: "Weather and climate", description: "Weather from day to day, climate as a 30-year average, and reading long temperature records." },
-    { id: "nature.conserve", subject: "nature", title: "Conservation and solutions", description: "Human impact on habitats and the solutions people use: rewilding, native planting, corridors and protected spaces." },
   ],
   skills: [
     {
