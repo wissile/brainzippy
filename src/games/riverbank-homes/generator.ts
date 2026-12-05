@@ -16,14 +16,16 @@ import { createRng, type Rng } from "../../engine/rng";
  *   3   Day or Night (who's awake at night?);      home 3 · homes 3       + tadpole,          snack 3           awake (night) 3       —                 roll 3–5
  *       babies that change (tadpole, caterpillar)                         caterpillar
  *   4   Gentle Explorer; what plants need          homes 3                grown 3             snack · plant 3   awake (night) 3       kind 3            roll 3–5
- *   5   sort by sun / moon; babies → grown-ups     homes 3                families 2          snack · plant 3   awake · sort 3        kind 3            roll 3–6
- *   6   homes with 4; sort 4; who's awake by day   homes 4                grown · families 2  snack             awake (both) · sort 4 kind 3            roll 4–6
- *   7   families 3; plant with 4 things; roll to 7 homes 4                families 3          snack · plant 4   awake · sort 4        kind 3            roll 4–7
+ *   5   sort by sun / moon; babies → grown-ups     homes 3                families 2 + 1      snack · plant 3   awake · sort 3        kind 3            roll 3–6
+ *   6   a spare home; sort 4; who's awake by day   homes 3 + 1 spare      grown · families    snack             awake (both) · sort 4 kind 3            roll 4–6
+ *   7   families 3; plant with 4 things; roll to 7 homes 3 + 1 spare      families 3 + 1      snack · plant 4   awake · sort 4        kind 3            roll 4–7
+ *   (families n + 1: one spare grown-up with no baby, the changer's look-alike trap; "+ 1 spare": a fourth home nobody
+ *   in the item lives in. Both stop the last match being solved by elimination.)
  *
  * Nothing is timed. Accuracy (docs/worlds/riverbank-homes.md): one temperate riverbank; "this owl" (some owls hunt by
  * day); the fox is an omnivore shown with berries and beetles, and no prey is ever shown; no hurt or dead animals;
  * look, don't take (eggs stay in the nest). Animals whose other homes are also plausible never meet those homes in one
- * item (a duck also lives on a pond, a frog also hides under a log, bees also live in hollow trees).
+ * item (a duck also lives on a pond, a frog also hides under a log, honeybees also live in hollow trees; see ALSO_HOME).
  */
 export const RH_AGES = [3, 5] as const;
 export const SKILL = {
@@ -55,27 +57,34 @@ export const GAME_OF: Record<Mode, InnerGame> = {
 
 export type Animal =
   | "duck" | "duckling" | "frog" | "tadpole" | "rabbit" | "bunny" | "bee" | "owl" | "owlet" | "bat" | "fox" | "cub"
-  | "beetle" | "butterfly" | "caterpillar" | "dragonfly" | "trout";
-export const ANIMAL_IDS: readonly Animal[] = ["duck", "duckling", "frog", "tadpole", "rabbit", "bunny", "bee", "owl", "owlet", "bat", "fox", "cub", "beetle", "butterfly", "caterpillar", "dragonfly", "trout"];
-/** Spoken / accessible names. The grown owl is a barn owl; behaviour lines always say "this owl" (some owls hunt by day). */
+  | "beetle" | "butterfly" | "caterpillar" | "dragonfly" | "trout" | "hedgehog" | "kingfisher";
+export const ANIMAL_IDS: readonly Animal[] = ["duck", "duckling", "frog", "tadpole", "rabbit", "bunny", "bee", "owl", "owlet", "bat", "fox", "cub", "beetle", "butterfly", "caterpillar", "dragonfly", "trout", "hedgehog", "kingfisher"];
+/**
+ * Spoken / accessible names. The grown owl is a barn owl; behaviour lines always say "this owl" (some owls hunt by day).
+ * The bee is always a honeybee: honeybees live in a hive, but many wild bees nest in the ground or in old wood.
+ */
 export const ANIMAL_NAME: Record<Animal, string> = {
-  duck: "duck", duckling: "duckling", frog: "frog", tadpole: "tadpole", rabbit: "rabbit", bunny: "baby rabbit", bee: "bee",
+  duck: "duck", duckling: "duckling", frog: "frog", tadpole: "tadpole", rabbit: "rabbit", bunny: "baby rabbit", bee: "honeybee",
   owl: "barn owl", owlet: "owlet", bat: "bat", fox: "fox", cub: "fox cub", beetle: "beetle", butterfly: "butterfly",
-  caterpillar: "caterpillar", dragonfly: "dragonfly", trout: "trout",
+  caterpillar: "caterpillar", dragonfly: "dragonfly", trout: "trout", hedgehog: "hedgehog", kingfisher: "kingfisher",
 };
 
 export type Home = "nest" | "burrow" | "pond" | "hive" | "treehole" | "log";
 export const HOME_IDS: readonly Home[] = ["nest", "burrow", "pond", "hive", "treehole", "log"];
-export const HOME_NAME: Record<Home, string> = { nest: "nest in the reeds", burrow: "burrow under the ground", pond: "pond", hive: "honeycomb hive", treehole: "hole high in a tree", log: "old log" };
+export const HOME_NAME: Record<Home, string> = { nest: "nest on the ground by the water", burrow: "burrow under the ground", pond: "pond", hive: "wooden hive box", treehole: "hole high in a tree", log: "old log" };
 export type HomeAnimal = "duck" | "rabbit" | "frog" | "bee" | "owl" | "beetle";
 export const HOME_ANIMALS: readonly HomeAnimal[] = ["duck", "rabbit", "frog", "bee", "owl", "beetle"];
-/** Where each animal lives (the answer) — a duck's nest by the water, a rabbit's burrow, a frog's pond, a bees' hive, this owl's tree hole, a beetle's log. */
+/** Where each animal lives (the answer) — a duck's nest on the ground by the water, a rabbit's burrow, a frog's pond, a honeybee hive, this owl's tree hole, a beetle's log. */
 export const HOME_OF: Record<HomeAnimal, Home> = { duck: "nest", rabbit: "burrow", frog: "pond", bee: "hive", owl: "treehole", beetle: "log" };
 /**
- * Other homes that are also true for an animal, so they are never offered beside it: ducks swim and rest on ponds, frogs
- * shelter under logs, and wild honeybees also live in hollow trees. Unit-tested: no item offers one.
+ * Homes never shown beside an animal, because a grown-up could fairly argue for them: ducks swim and rest on ponds, and
+ * wood ducks nest in tree holes; frogs shelter under logs; wild honeybee colonies also live in hollow trees, and the
+ * picture of a bee could be one of the many wild bees that nest in the ground or in old wood; a hive is never shown
+ * beside this owl (both are "homes made for living together high and dry" to a 4-year-old). Unit-tested: no item
+ * offers one. The beetle's clue says "under a log or a stone" rather than "something to hide under", so a burrow
+ * shown beside it doesn't fit the clue.
  */
-export const ALSO_HOME: Record<HomeAnimal, readonly Home[]> = { duck: ["pond"], rabbit: [], frog: ["log"], bee: ["treehole"], owl: [], beetle: [] };
+export const ALSO_HOME: Record<HomeAnimal, readonly Home[]> = { duck: ["pond", "treehole"], rabbit: [], frog: ["log"], bee: ["treehole", "burrow", "log"], owl: ["hive"], beetle: [] };
 /** Familiar animals for level 0 (the bee's hive and this owl's tree hole come at level 1). */
 const HOME_EASY: readonly HomeAnimal[] = ["duck", "rabbit", "frog", "bee"];
 /** The tutorial's animal: kept out of level 0's band so the first round never asks about it twice. */
@@ -88,7 +97,7 @@ export const GROWN_OF: Record<Baby, Animal> = { duckling: "duck", owlet: "owl", 
 export const CHANGERS: readonly Baby[] = ["tadpole", "caterpillar"];
 const LOOKALIKES: readonly Baby[] = ["duckling", "owlet", "cub", "bunny"];
 /** Grown-ups a baby could be mistaken for: a tadpole looks like a little fish; a caterpillar is a crawly bug like a beetle. */
-const LOOKS_LIKE: Partial<Record<Baby, Animal>> = { tadpole: "trout", caterpillar: "beetle" };
+export const LOOKS_LIKE: Partial<Record<Baby, Animal>> = { tadpole: "trout", caterpillar: "beetle" };
 const GROWNUPS: readonly Animal[] = ["duck", "owl", "fox", "rabbit", "frog", "butterfly"];
 
 export type Food = "grass" | "flower" | "fly" | "moth" | "beetle" | "berries" | "leaf";
@@ -120,10 +129,13 @@ export const NEED_NAME: Record<Need, string> = { sun: "sunshine", water: "water"
 export const PLANT_NEEDS: readonly Need[] = ["sun", "water"];
 
 export type Time = "day" | "night";
-export type Waker = "bee" | "butterfly" | "dragonfly" | "owl" | "bat";
-export const WAKERS: readonly Waker[] = ["bee", "butterfly", "dragonfly", "owl", "bat"];
-/** Awake in the sunshine or at night. Only clear-cut animals: no ducks, foxes, frogs or moths (many are active day and night). */
-export const AWAKE: Record<Waker, Time> = { bee: "day", butterfly: "day", dragonfly: "day", owl: "night", bat: "night" };
+export type Waker = "bee" | "butterfly" | "dragonfly" | "kingfisher" | "owl" | "bat" | "hedgehog";
+export const WAKERS: readonly Waker[] = ["bee", "butterfly", "dragonfly", "kingfisher", "owl", "bat", "hedgehog"];
+/**
+ * Awake in the sunshine or at night. Only clear-cut animals: no ducks, foxes, frogs or moths (many are active day and
+ * night). The kingfisher hunts by sight in daylight; the (European) hedgehog sleeps by day and forages at night.
+ */
+export const AWAKE: Record<Waker, Time> = { bee: "day", butterfly: "day", dragonfly: "day", kingfisher: "day", owl: "night", bat: "night", hedgehog: "night" };
 export const TIME_TARGETS: readonly AnswerOption[] = [
   { id: "day", text: "Awake in the day", art: "t~day" },
   { id: "night", text: "Awake at night", art: "t~night" },
@@ -141,7 +153,7 @@ export const KIND_OPTIONS: Record<Scene, { right: string; wrong: readonly [strin
 };
 export const KIND_LABEL: Record<Scene, Record<string, string>> = {
   eggs: { look: "Look from far away", take: "Take an egg home", touch: "Touch the eggs" },
-  log: { back: "Put the log back gently", leave: "Leave the log rolled over", take: "Take the beetles home" },
+  log: { back: "Put the log back gently", leave: "Leave the beetles' home open", take: "Take the beetles home" },
   tadpoles: { watch: "Watch them swim", jar: "Take them home in a jar", splash: "Throw stones in the pond" },
   bee: { watch: "Watch from a step away", catch: "Try to catch the bee", pick: "Pick all the flowers" },
   litter: { bin: "Put it in the bin", river: "Throw it in the river", grass: "Leave it on the grass" },
@@ -152,14 +164,15 @@ export const FAMILIES: readonly Family[] = ["duck", "rabbit", "fox", "owl"];
 export const BABY_OF: Record<Family, Baby> = { duck: "duckling", rabbit: "bunny", fox: "cub", owl: "owlet" };
 export const BABIES_WORD: Record<Family, string> = { duck: "ducklings", rabbit: "baby rabbits", fox: "fox cubs", owl: "owlets" };
 /** Where each family is called home to: the nest, the burrow, the fox's den in the bank, this owl's tree hole. */
-export const FAMILY_HOME: Record<Family, string> = { duck: "nest in the reeds", rabbit: "burrow", fox: "den in the riverbank", owl: "hole high in a tree" };
+export const FAMILY_HOME: Record<Family, string> = { duck: "nest by the water", rabbit: "burrow", fox: "den in the riverbank", owl: "hole high in a tree" };
 
 // ---------------------------------------------------------------- level table
 
 interface Level {
   kinds: readonly Mode[];
   home: { n: 2 | 3; pool: readonly HomeAnimal[] };
-  homes: { n: 2 | 3 | 4 };
+  /** n animals; `spare`: one more home than animals (a home nobody here lives in), so the last animal can't be placed by elimination. */
+  homes: { n: 2 | 3; spare: boolean };
   grown: { changers: boolean };
   families: { n: 2 | 3 };
   plant: { n: 3 | 4 };
@@ -168,16 +181,18 @@ interface Level {
   roll: { min: number; max: number };
 }
 const HOME3 = { n: 3, pool: HOME_ANIMALS } as const;
-const BASE = { home: HOME3, homes: { n: 3 }, grown: { changers: true }, families: { n: 2 }, plant: { n: 3 }, awake: { day: false }, sort: { n: 3 } } as const;
+const BASE = { home: HOME3, homes: { n: 3, spare: false }, grown: { changers: true }, families: { n: 2 }, plant: { n: 3 }, awake: { day: false }, sort: { n: 3 } } as const;
 export const RH_LEVELS: readonly Level[] = [
-  { ...BASE, kinds: ["homes", "home"], home: { n: 2, pool: HOME_EASY }, homes: { n: 2 }, grown: { changers: false }, roll: { min: 2, max: 3 } },
-  { ...BASE, kinds: ["grown", "home", "homes"], homes: { n: 2 }, grown: { changers: false }, roll: { min: 2, max: 4 } },
+  // level 0: after the tutorial (one animal, two homes), one more single animal before the first match; the doubled
+  // "homes" keeps each home animal once per band (three level-0 animals once the tutorial's frog is left out)
+  { ...BASE, kinds: ["home", "homes", "homes"], home: { n: 2, pool: HOME_EASY }, homes: { n: 2, spare: false }, grown: { changers: false }, roll: { min: 2, max: 3 } },
+  { ...BASE, kinds: ["grown", "home", "homes"], homes: { n: 2, spare: false }, grown: { changers: false }, roll: { min: 2, max: 4 } },
   { ...BASE, kinds: ["snack", "grown", "homes", "home"], grown: { changers: false }, roll: { min: 2, max: 4 } },
   { ...BASE, kinds: ["awake", "snack", "grown", "homes", "home"], roll: { min: 3, max: 5 } },
   { ...BASE, kinds: ["kind", "plant", "awake", "snack", "grown", "homes"], roll: { min: 3, max: 5 } },
   { ...BASE, kinds: ["sort", "families", "kind", "snack", "plant", "awake", "homes"], roll: { min: 3, max: 6 } },
-  { ...BASE, kinds: ["homes", "sort", "awake", "kind", "grown", "snack", "families"], homes: { n: 4 }, sort: { n: 4 }, awake: { day: true }, roll: { min: 4, max: 6 } },
-  { ...BASE, kinds: ["families", "plant", "kind", "sort", "homes", "snack", "awake"], homes: { n: 4 }, sort: { n: 4 }, awake: { day: true }, families: { n: 3 }, plant: { n: 4 }, roll: { min: 4, max: 7 } },
+  { ...BASE, kinds: ["homes", "sort", "awake", "kind", "grown", "snack", "families"], homes: { n: 3, spare: true }, sort: { n: 4 }, awake: { day: true }, roll: { min: 4, max: 6 } },
+  { ...BASE, kinds: ["families", "plant", "kind", "sort", "homes", "snack", "awake"], homes: { n: 3, spare: true }, sort: { n: 4 }, awake: { day: true }, families: { n: 3 }, plant: { n: 4 }, roll: { min: 4, max: 7 } },
 ];
 export const RH_MAX_LEVEL = RH_LEVELS.length - 1;
 /** Items per round (roundLength); the last index of every band is the Family Roll Call. */
@@ -263,31 +278,42 @@ export function homeExercise(level: number, rng: Rng, index: number, spec: Level
 
 // ---------------------------------------------------------------- Home Sweet Home: homes (2–4 animals into their homes)
 
-/** Pick n home animals so that no animal's other plausible home is among the homes shown. */
-export function homeSet(rng: Rng, n: number, pool: readonly HomeAnimal[] = HOME_ANIMALS): HomeAnimal[] {
-  for (let tries = 0; tries < 60; tries++) {
+/** Homes that may be shown beside these animals: not one of their other plausible homes. */
+const fairHomes = (animals: readonly HomeAnimal[]) => HOME_IDS.filter((h) => animals.every((a) => !ALSO_HOME[a].includes(h)));
+/**
+ * Pick n home animals so that no animal's other plausible home is among the homes shown (and, with `spare`, there is
+ * one more fair home to add). The pairs that can never meet (duck–frog, duck–owl, frog–beetle, honeybee with the rabbit,
+ * owl or beetle) leave no fair set of four, so the hardest level shows three animals and four homes instead.
+ */
+export function homeSet(rng: Rng, n: number, pool: readonly HomeAnimal[] = HOME_ANIMALS, spare = false): HomeAnimal[] {
+  for (let tries = 0; tries < 80; tries++) {
     const pick = rng.shuffle([...pool]).slice(0, n);
     const homes = pick.map((a) => HOME_OF[a]);
-    if (pick.every((a) => !ALSO_HOME[a].some((h) => homes.includes(h)))) return pick;
+    const fair = fairHomes(pick);
+    if (homes.every((h) => fair.includes(h)) && (!spare || fair.length > homes.length)) return pick;
   }
-  return (["duck", "rabbit", "owl", "beetle"] as HomeAnimal[]).slice(0, n);
+  return (["rabbit", "owl", "beetle"] as HomeAnimal[]).slice(0, n);
 }
 export function homesExercise(level: number, rng: Rng, index: number, spec: Level["homes"]): Gen {
-  const animals = homeSet(rng, spec.n, level === 0 ? HOME_EASY : HOME_ANIMALS);
-  const homes = rng.shuffle(animals.map((a) => HOME_OF[a]));
+  // level 0 leaves out the tutorial's frog, so the first round never asks about it twice
+  const pool = level === 0 ? HOME_EASY.filter((a) => a !== TUTORIAL_ANIMAL) : HOME_ANIMALS;
+  const animals = homeSet(rng, spec.n, pool, spec.spare);
+  const used = animals.map((a) => HOME_OF[a]);
+  const extra = spec.spare ? [rng.pick(fairHomes(animals).filter((h) => !used.includes(h)))] : [];
+  const homes = rng.shuffle([...used, ...extra]);
   const items: AnswerOption[] = animals.map((a, i) => ({ id: `a${i + 1}`, art: animalArt(a) }));
   const targets: AnswerOption[] = homes.map((h) => ({ id: h, art: homeArt(h) }));
   const pairs = Object.fromEntries(animals.map((a, i) => [`a${i + 1}`, HOME_OF[a]]));
   return {
     ...base(rng, "homes"),
-    id: `rh-homes-${spec.n}-l${level}n${index}`,
+    id: `rh-homes-${spec.n}${spec.spare ? "s" : ""}-l${level}n${index}`,
     skillId: SKILL.homes,
     objective: "Bring each animal to the home that meets its needs",
     answer: { kind: "match", pairs, items, targets },
     objectKind: "homes",
-    params: { mode: MODES.indexOf("homes"), n: spec.n },
+    params: { mode: MODES.indexOf("homes"), n: spec.n, spare: spec.spare ? 1 : 0 },
     prompt: { line: "rh.prompt.homes", text: "Help each animal get home!" },
-    a11yDescription: `${spec.n} lost animals: ${animals.map((a) => `the ${ANIMAL_NAME[a]}`).join(", ")}. ${spec.n} homes: ${homes.map((h) => `the ${HOME_NAME[h]}`).join(", ")}. Put each animal in its home, then press Ready.`,
+    a11yDescription: `${spec.n} lost animals: ${animals.map((a) => `the ${ANIMAL_NAME[a]}`).join(", ")}. ${homes.length} homes: ${homes.map((h) => `the ${HOME_NAME[h]}`).join(", ")}. Put each animal in its home, then press Ready.`,
   };
 }
 
@@ -320,8 +346,11 @@ export function grownExercise(level: number, rng: Rng, index: number, spec: Leve
 
 export function familiesExercise(level: number, rng: Rng, index: number, spec: Level["families"]): Gen {
   // at least one baby that changes as it grows; the others are look-alikes (each grown-up once)
-  const babies = rng.shuffle([rng.pick(CHANGERS), ...rng.shuffle([...LOOKALIKES]).slice(0, spec.n - 1)]);
-  const grownups = rng.shuffle(babies.map((b) => GROWN_OF[b]));
+  // plus one spare grown-up with no baby: the changer's look-alike trap (trout for a tadpole, beetle for a caterpillar),
+  // so the last baby can't be placed by elimination and the "it looks like a fish" idea can still be chosen
+  const changer = rng.pick(CHANGERS);
+  const babies = rng.shuffle([changer, ...rng.shuffle([...LOOKALIKES]).slice(0, spec.n - 1)]);
+  const grownups = rng.shuffle([...babies.map((b) => GROWN_OF[b]), LOOKS_LIKE[changer]!]);
   const items: AnswerOption[] = babies.map((b, i) => ({ id: `b${i + 1}`, art: animalArt(b) }));
   const targets: AnswerOption[] = grownups.map((g) => ({ id: g, art: animalArt(g) }));
   const pairs = Object.fromEntries(babies.map((b, i) => [`b${i + 1}`, GROWN_OF[b]]));
@@ -334,7 +363,7 @@ export function familiesExercise(level: number, rng: Rng, index: number, spec: L
     objectKind: "families",
     params: { mode: MODES.indexOf("families"), n: spec.n },
     prompt: { line: "rh.prompt.families", text: "Help each baby find its grown-up!" },
-    a11yDescription: `${spec.n} babies: ${babies.map((b) => `${an(ANIMAL_NAME[b])} ${ANIMAL_NAME[b]}`).join(", ")}. ${spec.n} grown-ups waiting: ${grownups.map((g) => `${an(ANIMAL_NAME[g])} ${ANIMAL_NAME[g]}`).join(", ")}. Bring each baby to its grown-up, then press Ready.`,
+    a11yDescription: `${spec.n} babies: ${babies.map((b) => `${an(ANIMAL_NAME[b])} ${ANIMAL_NAME[b]}`).join(", ")}. ${grownups.length} grown-ups waiting: ${grownups.map((g) => `${an(ANIMAL_NAME[g])} ${ANIMAL_NAME[g]}`).join(", ")}. Bring each baby to its grown-up, then press Ready.`,
   };
 }
 
@@ -450,7 +479,7 @@ export const KIND_PROMPT: Record<Scene, string> = {
   eggs: "We found eggs in a nest! What's the kind thing to do?",
   log: "We lifted a log to peek at the beetles. What now?",
   tadpoles: "Look, tadpoles in the pond! What's the kind thing to do?",
-  bee: "A bee is visiting the flowers. What's the kind thing to do?",
+  bee: "A honeybee is visiting the flowers. What's the kind thing to do?",
   litter: "Ripple has a snack wrapper. Where should it go?",
 };
 

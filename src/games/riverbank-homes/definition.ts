@@ -16,7 +16,9 @@ import { BAND, RH_AGES, RH_LEVELS, RH_MAX_LEVEL, SKILL, TUTORIAL_ANIMAL, generat
  *   math.count.cardinality    count the family home: the last number tells how many            (existing, core-math)
  */
 const tutorialItem = homeExercise(0, createRng(20261203), 0, RH_LEVELS[0]!.home, undefined, TUTORIAL_ANIMAL);
-export const riverTutorial: Exercise = { ...tutorialItem, tutorial: true, difficulty: 1, seed: 11 };
+// its own variety key, so the round selector serves a single `home` item next (one more animal, one at a time) before
+// the first match, instead of alternating straight to `homes`
+export const riverTutorial: Exercise = { ...tutorialItem, tutorial: true, difficulty: 1, seed: 11, variety: "tutorial" };
 
 export const riverbankHomes: GameDefinition = {
   id: "riverbank-homes",

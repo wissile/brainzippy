@@ -156,7 +156,13 @@ export function hintFor(s: ExerciseState): string {
   }
 }
 
-export function praiseFor(ex: Exercise): string[] {
+/**
+ * Praise only for what the child really did: after the worked model (second miss) the child followed it, so the line
+ * says so; Gentle Explorer praises the choice (not "listening to each idea", which a child may have skipped); the roll
+ * call praises finding how many (a child may pick the number without tapping every baby).
+ */
+export function praiseFor(ex: Exercise, st?: Pick<ExerciseState, "hintStage">): string[] {
+  if (st?.hintStage === 2) return ["rh.praise.model"];
   switch (modeOf(ex)) {
     case "home":
       return ["rh.praise.home.1", "rh.praise.home.2"];
@@ -177,7 +183,7 @@ export function praiseFor(ex: Exercise): string[] {
     case "kind":
       return ["rh.praise.kind"];
     case "roll":
-      return ["rh.praise.roll.1", "rh.praise.roll.2"];
+      return ["rh.praise.roll"];
   }
 }
 
@@ -215,6 +221,11 @@ export function alongStepsFor(ex: Exercise): number {
       return 0;
   }
 }
-/** Count-along numbers are spoken only for the roll call. */
-export const alongSayFor = (ex: Exercise, i: number): number | null => (modeOf(ex) === "roll" ? i + 1 : null);
+/**
+ * The runner says no count-along numbers itself: the roll call's board says each number as a captioned line (the
+ * runner's quick number words are not captioned), for the child's own taps and for the worked model alike.
+ */
+export const alongSayFor = (_ex: Exercise, _i: number): number | null => null;
+/** The captioned line for a number said while counting (core catalogue: "One.", "Two." ...). */
+export const numberLine = (n: number): string => `number.${n}`;
 

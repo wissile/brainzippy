@@ -3,8 +3,8 @@ import { animalOf, foodOf, homeOf, kindOf, needOf, type Animal, type Family, typ
 
 /**
  * Original art for Ripple's Riverbank Homes. Critter Crew style: ink outlines, flat bright fills, soft white highlights.
- * One temperate riverbank: a duck, frog, rabbit, honeybee, barn owl, bat, red fox, beetle, butterfly, dragonfly and
- * trout, and their young. No prey is ever drawn (the fox's snacks are berries and a beetle), no hurt animals, and no
+ * One temperate riverbank: a duck, frog, rabbit, honeybee, barn owl, bat, red fox, beetle, butterfly, dragonfly,
+ * trout, hedgehog and kingfisher, and their young. No prey is ever drawn (the fox's snacks are berries and a beetle), no hurt animals, and no
  * text in the art except the sticker rim. Pictures never carry a label that gives an answer away.
  */
 export const RH = {
@@ -47,14 +47,22 @@ function AnimalShape({ animal }: { animal: Animal }) {
         </g>
       );
     case "duckling":
+      // a mallard duckling: dark brown above, yellow patches on the back, yellow face and belly, dark eye stripe
       return (
         <g>
           <path d="M36 84 L34 92 M56 84 L58 92" stroke="#F08A24" strokeWidth="5" strokeLinecap="round" />
-          <path d="M20 66 C20 52 34 48 50 52 C62 56 66 70 60 80 C54 88 30 88 24 80 C20 76 20 70 20 66 Z" fill="#FFD43B" {...S} />
-          <path d="M28 64 C36 60 46 62 50 70" fill="none" stroke="#E0A800" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="62" cy="44" r="14" fill="#FFD43B" {...S} />
-          <path d="M72 44 L84 47 L72 52 Z" fill="#F08A24" {...S} strokeWidth={3} />
-          <Eye x={64} y={41} r={3.2} />
+          <path d="M20 66 C20 52 34 48 50 52 C62 56 66 70 60 80 C54 88 30 88 24 80 C20 76 20 70 20 66 Z" fill="#7A5634" {...S} />
+          <path d="M28 80 C34 88 52 88 58 80 C54 72 34 72 28 80 Z" fill="#FFD43B" />
+          <ellipse cx="31" cy="62" rx="5" ry="3.6" fill="#FFD43B" />
+          <ellipse cx="45" cy="58" rx="5" ry="3.6" fill="#FFD43B" />
+          <path d="M28 70 C36 66 46 68 50 74" fill="none" stroke="#5A3E25" strokeWidth="3" strokeLinecap="round" />
+          <path d="M20 66 C20 52 34 48 50 52 C62 56 66 70 60 80 C54 88 30 88 24 80 C20 76 20 70 20 66 Z" fill="none" {...S} />
+          <circle cx="62" cy="44" r="14" fill="#7A5634" {...S} />
+          <path d="M49 47 C52 58 70 60 76 49 C70 46 58 45 49 47 Z" fill="#FFD43B" />
+          <path d="M55 40 L75 39" stroke="#3E2A18" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="62" cy="44" r="14" fill="none" {...S} />
+          <path d="M72 44 L84 47 L72 52 Z" fill="#8A6E52" {...S} strokeWidth={3} />
+          <Eye x={64} y={40} r={3.2} />
           <path d="M56 30 Q58 24 62 28 Q64 22 66 30" fill="none" stroke={INK} strokeWidth="2.5" />
         </g>
       );
@@ -151,14 +159,15 @@ function AnimalShape({ animal }: { animal: Animal }) {
         </g>
       );
     case "bat":
+      // light grey-brown fur: the wings stay >= 3:1 against the moonlit night panel (#2c3e7a), the ink outline does the rest
       return (
         <g>
-          <path d="M50 46 C40 36 22 32 6 40 C12 46 12 52 10 58 C18 54 24 56 28 62 C32 56 40 56 44 62 Z" fill="#4A3A33" {...S} />
-          <path d="M50 46 C60 36 78 32 94 40 C88 46 88 52 90 58 C82 54 76 56 72 62 C68 56 60 56 56 62 Z" fill="#4A3A33" {...S} />
-          <path d="M12 44 L28 58 M24 38 L38 58 M88 44 L72 58 M76 38 L62 58" stroke="#7A655A" strokeWidth="2" />
-          <ellipse cx="50" cy="58" rx="11" ry="15" fill="#6B4E3D" {...S} />
-          <path d="M42 40 L40 28 L47 36 Z M58 40 L60 28 L53 36 Z" fill="#6B4E3D" {...S} strokeWidth={3} />
-          <circle cx="50" cy="44" r="9" fill="#6B4E3D" {...S} strokeWidth={3.5} />
+          <path d="M50 46 C40 36 22 32 6 40 C12 46 12 52 10 58 C18 54 24 56 28 62 C32 56 40 56 44 62 Z" fill="#A89384" {...S} />
+          <path d="M50 46 C60 36 78 32 94 40 C88 46 88 52 90 58 C82 54 76 56 72 62 C68 56 60 56 56 62 Z" fill="#A89384" {...S} />
+          <path d="M12 44 L28 58 M24 38 L38 58 M88 44 L72 58 M76 38 L62 58" stroke="#6E5A4E" strokeWidth="2" />
+          <ellipse cx="50" cy="58" rx="11" ry="15" fill="#C2AE9E" {...S} />
+          <path d="M42 40 L40 28 L47 36 Z M58 40 L60 28 L53 36 Z" fill="#C2AE9E" {...S} strokeWidth={3} />
+          <circle cx="50" cy="44" r="9" fill="#C2AE9E" {...S} strokeWidth={3.5} />
           <Eye x={46} y={43} r={2.2} /><Eye x={54} y={43} r={2.2} />
           <path d="M47 49 Q50 51 53 49" fill="none" stroke={INK} strokeWidth="1.8" />
         </g>
@@ -259,6 +268,38 @@ function AnimalShape({ animal }: { animal: Animal }) {
           <Eye x={20} y={56} r={3} />
         </g>
       );
+    case "hedgehog":
+      // a European hedgehog: a dome of brown spines, a pale pointed face, a shiny black nose
+      return (
+        <g>
+          <path d="M30 84 V92 M42 86 V93 M60 86 V93 M70 84 V92" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+          <path d="M12 80 L8 68 L18 66 L14 54 L26 56 L24 44 L36 47 L38 35 L48 42 L54 31 L60 42 L70 36 L70 48 L80 46 L76 58 L84 61 L78 70 L72 84 C52 90 30 90 12 80 Z" fill="#8C6A4A" {...S} />
+          <path d="M24 60 L30 52 M36 56 L42 46 M50 54 L54 44 M62 56 L66 47 M30 72 L36 64 M46 70 L50 61 M60 70 L64 61" stroke="#5E4530" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M66 60 C80 56 94 68 94 76 C92 84 78 88 66 82 C60 76 60 66 66 60 Z" fill="#E8D2B0" {...S} />
+          <circle cx="94" cy="76" r="3.4" fill={INK} />
+          <Eye x={80} y={68} r={2.8} />
+          <path d="M74 60 Q78 54 82 58" fill="#D9BE98" stroke={INK} strokeWidth="2.5" />
+        </g>
+      );
+    case "kingfisher":
+      // a kingfisher on a branch: bright blue back, orange chest, long dark bill
+      return (
+        <g>
+          <path d="M8 84 Q50 78 92 84" fill="none" stroke={RH.barkDeep} strokeWidth="7" strokeLinecap="round" />
+          <path d="M8 84 Q50 78 92 84" fill="none" stroke={RH.bark} strokeWidth="3" strokeLinecap="round" />
+          <path d="M22 62 L6 76 L14 79 L30 68 Z" fill="#1E7FC2" {...S} strokeWidth={3} />
+          <path d="M22 62 C24 46 44 38 58 42 C68 46 72 56 66 68 C58 80 32 80 22 62 Z" fill="#2B9BE0" {...S} />
+          <path d="M40 74 C50 78 62 74 66 66 C64 58 58 56 52 58 C46 62 42 68 40 74 Z" fill="#F28A2E" />
+          <path d="M28 58 C34 52 42 50 48 52" fill="none" stroke="#8FD3FF" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M22 62 C24 46 44 38 58 42 C68 46 72 56 66 68 C58 80 32 80 22 62 Z" fill="none" {...S} />
+          <circle cx="62" cy="38" r="13" fill="#2B9BE0" {...S} />
+          <ellipse cx="64" cy="44" rx="6" ry="4" fill="#F28A2E" />
+          <ellipse cx="68" cy="48" rx="3.5" ry="2.4" fill="#fff" />
+          <path d="M72 36 L97 41 L72 45 Z" fill="#2B2140" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+          <Eye x={64} y={35} r={3} />
+          <path d="M46 78 L44 84 M54 78 L54 84" stroke="#F08A24" strokeWidth="3.5" strokeLinecap="round" />
+        </g>
+      );
   }
 }
 export const AnimalArt = ({ animal }: { animal: Animal }) => (
@@ -272,14 +313,17 @@ export const AnimalArt = ({ animal }: { animal: Animal }) => (
 function HomeShape({ home }: { home: Home }) {
   switch (home) {
     case "nest":
+      // a mallard's nest: a bowl of grass and soft down on the ground, tucked in the grass near the water
       return (
         <g>
-          <path d="M4 88 Q50 80 96 88 V96 H4 Z" fill={RH.water} {...S} strokeWidth={3} />
-          {[14, 22, 78, 86].map((x, i) => <path key={i} d={`M${x} 88 Q${x + (i % 2 ? 4 : -4)} 50 ${x} 20`} fill="none" stroke={RH.reed} strokeWidth="4" strokeLinecap="round" />)}
-          <ellipse cx="14" cy="24" rx="3.5" ry="9" fill="#8C5E36" /><ellipse cx="86" cy="22" rx="3.5" ry="9" fill="#8C5E36" />
-          <path d="M18 62 C20 82 80 82 82 62 Z" fill="#C49A62" {...S} />
-          <path d="M14 62 Q50 54 86 62" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-          <path d="M24 66 L40 74 M36 64 L54 76 M52 64 L68 74 M64 64 L76 70 M26 74 L46 68 M50 76 L70 66" stroke="#8C6A3E" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M0 66 Q18 62 34 68 C30 78 30 88 34 96 H0 Z" fill={RH.water} {...S} strokeWidth={3} />
+          <path d="M6 76 Q14 73 22 76 M6 86 Q14 83 22 86" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.8" />
+          <path d="M26 96 C30 74 60 64 100 68 V96 Z" fill={RH.grass} {...S} strokeWidth={3} />
+          {[44, 52, 78, 86, 92].map((x, i) => <path key={i} d={`M${x} 76 l-3 -14 M${x} 76 l2 -16 M${x} 76 l6 -12`} fill="none" stroke={RH.grassDeep} strokeWidth="2.5" strokeLinecap="round" />)}
+          <path d="M38 78 C40 94 88 94 90 78 Z" fill="#C49A62" {...S} />
+          <path d="M34 78 Q64 70 94 78" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+          <path d="M42 82 L56 88 M52 80 L68 89 M66 80 L80 88 M46 89 L62 84 M66 90 L84 82" stroke="#8C6A3E" strokeWidth="2.5" strokeLinecap="round" />
+          {([[52, 77], [62, 75], [74, 76], [82, 78]] as [number, number][]).map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3.2" fill="#FFF8EE" stroke={INK} strokeWidth="1.6" />)}
         </g>
       );
     case "burrow":
@@ -303,17 +347,22 @@ function HomeShape({ home }: { home: Home }) {
         </g>
       );
     case "hive":
-      // a wild honeycomb nest hanging from a branch: wax combs, hexagon cells, a dark entrance
+      // a beekeeper's hive: two stacked wooden boxes on a stand, a roof, an entrance slot, honeycomb painted on the front
       return (
         <g>
-          <path d="M4 14 Q50 4 96 14" fill="none" stroke={RH.barkDeep} strokeWidth="9" strokeLinecap="round" />
-          <path d="M4 14 Q50 4 96 14" fill="none" stroke={RH.bark} strokeWidth="4" strokeLinecap="round" />
-          <path d="M30 14 C16 30 14 62 30 80 C40 92 60 92 70 80 C86 62 84 30 70 14 Z" fill="#F5B83D" {...S} />
-          {([[40, 34], [52, 34], [64, 34], [34, 46], [46, 46], [58, 46], [70, 46], [40, 58], [64, 58], [46, 70], [58, 70]] as [number, number][]).map(([x, y], i) => (
-            <path key={i} d={`M${x - 5} ${y} l2.5 -4.4 h5 l2.5 4.4 l-2.5 4.4 h-5 Z`} fill="#FFD66B" stroke="#C98A12" strokeWidth="1.8" />
+          <path d="M6 94 H94" stroke={RH.grassDeep} strokeWidth="5" strokeLinecap="round" />
+          <path d="M28 84 V94 M72 84 V94" stroke={RH.barkDeep} strokeWidth="6" strokeLinecap="round" />
+          <rect x="18" y="78" width="64" height="7" rx="2" fill={RH.bark} {...S} strokeWidth={3} />
+          <rect x="22" y="54" width="56" height="24" rx="3" fill="#F2C14E" {...S} />
+          <rect x="22" y="32" width="56" height="22" rx="3" fill="#F7D06B" {...S} />
+          <path d="M14 33 L50 14 L86 33 Z" fill="#C9733A" {...S} />
+          <path d="M24 30 L50 17" stroke="#fff" strokeOpacity="0.45" strokeWidth="3" strokeLinecap="round" />
+          <path d="M28 62 H38 M62 62 H72 M28 40 H38 M62 40 H72" stroke="#B8862A" strokeWidth="3" strokeLinecap="round" />
+          {([[44, 43], [56, 43], [50, 50]] as [number, number][]).map(([x, y], i) => (
+            <path key={i} d={`M${x - 6} ${y} l3 -5.2 h6 l3 5.2 l-3 5.2 h-6 Z`} fill="#FFE29A" stroke="#C98A12" strokeWidth="2" />
           ))}
-          <ellipse cx="52" cy="60" rx="6" ry="5" fill="#3A2A24" stroke={INK} strokeWidth="2.5" />
-          <path d="M36 24 C30 34 28 46 30 56" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="4" strokeLinecap="round" />
+          <rect x="38" y="70" width="24" height="5" rx="2.5" fill="#3A2A24" />
+          <path d="M34 77 H66" stroke={RH.barkDeep} strokeWidth="3" strokeLinecap="round" />
         </g>
       );
     case "treehole":
@@ -639,10 +688,50 @@ export function KindSceneArt({ scene }: { scene: Scene }) {
   return (
     <svg viewBox="0 0 100 100" className="rh-kind-scene" aria-hidden="true">
       {scene === "eggs" && <Eggs x={50} y={70} s={1.4} />}
-      {scene === "log" && <><rect x="16" y="56" width="68" height="28" rx="14" fill="#A9692F" {...S} /><ellipse cx="20" cy="70" rx="8" ry="14" fill="#E2B27A" {...S} strokeWidth={3} /><Mini animal="beetle" x={60} y={46} s={0.24} /></>}
+      {scene === "log" && (
+        <>
+          <path d="M4 88 H96" stroke={RH.grassDeep} strokeWidth="5" strokeLinecap="round" />
+          <ellipse cx="38" cy="84" rx="30" ry="8" fill="#6E4A2C" stroke={INK} strokeWidth="3" />
+          <g transform="rotate(-32 74 86)">
+            <rect x="40" y="64" width="54" height="22" rx="11" fill="#A9692F" {...S} />
+            <ellipse cx="44" cy="75" rx="7" ry="11" fill="#E2B27A" {...S} strokeWidth={3} />
+          </g>
+          <Mini animal="beetle" x={28} y={80} s={0.2} /><Mini animal="beetle" x={48} y={82} s={0.18} />
+        </>
+      )}
       {scene === "tadpoles" && <Pond />}
       {scene === "bee" && <><SmallFlower x={36} y={64} s={1.2} /><SmallFlower x={66} y={60} s={1.2} /><Mini animal="bee" x={52} y={30} s={0.34} /></>}
       {scene === "litter" && <><Wrapper x={50} y={56} rot={-8} /></>}
+    </svg>
+  );
+}
+
+/**
+ * Snack Time, plant: a flower planted in a mound of soil on the bank. Drooping, its stem bends over and its head hangs
+ * pale; with sunshine and water it stands up tall and bright. The stem always reaches the ground.
+ */
+export function PlantArt({ bloom }: { bloom: boolean }) {
+  return (
+    <svg viewBox="0 0 100 100" className={`rh-plant ${bloom ? "is-bloom" : "is-droop"}`} aria-hidden="true">
+      {bloom ? (
+        <g className="rh-plant-up">
+          <path d="M50 86 Q47 66 50 44" fill="none" stroke={RH.reed} strokeWidth="5" strokeLinecap="round" />
+          <path d="M50 70 C40 62 30 64 26 72 C36 76 44 74 50 70 Z" fill="#6BCB77" {...S} strokeWidth={3} />
+          <path d="M50 62 C60 54 70 56 74 64 C64 68 56 66 50 62 Z" fill="#6BCB77" {...S} strokeWidth={3} />
+          {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="50" cy="14" rx="10" ry="13" fill="#FF8FB1" {...S} strokeWidth={3.5} transform={`rotate(${a} 50 30)`} />)}
+          <circle cx="50" cy="30" r="8.5" fill="#FFD43B" {...S} strokeWidth={3.5} />
+        </g>
+      ) : (
+        <g className="rh-plant-down">
+          <path d="M50 86 Q50 62 58 50 Q66 40 72 54" fill="none" stroke="#8FA86A" strokeWidth="5" strokeLinecap="round" />
+          <path d="M50 74 C42 72 34 76 32 84 C40 84 46 80 50 74 Z" fill="#A9C48A" {...S} strokeWidth={3} />
+          {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="72" cy="56" rx="7" ry="9" fill="#D9A7B6" {...S} strokeWidth={3} transform={`rotate(${a + 180} 72 66)`} />)}
+          <circle cx="72" cy="66" r="6" fill="#E3CF8C" {...S} strokeWidth={3} />
+        </g>
+      )}
+      <path d="M14 94 C22 80 78 80 86 94 Z" fill="#9C6B43" {...S} />
+      <path d="M30 86 Q40 83 48 85 M58 85 Q66 83 72 86" fill="none" stroke="#6E4A2C" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M8 94 H92" stroke={RH.grassDeep} strokeWidth="5" strokeLinecap="round" />
     </svg>
   );
 }

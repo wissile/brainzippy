@@ -14,12 +14,12 @@ import { shouldExplain } from "../../src/game/explainRule";
 import { EXERCISE_PREFIX } from "../../src/analytics/schema";
 import { riverTutorial, riverbankHomes } from "../../src/games/riverbank-homes/definition";
 import {
-  ALSO_HOME, ANIMAL_NAME, AWAKE, BABIES_WORD, BAND, CHANGERS, EATS, GAME_OF, GROWN_OF, HOME_OF, KIND_LABEL, KIND_OPTIONS, KIND_PROMPT, PLANT_NEEDS, RH_LEVELS, RH_MAX_LEVEL, SCENES, TUTORIAL_ANIMAL,
+  ALSO_HOME, ANIMAL_NAME, AWAKE, BABIES_WORD, BAND, CHANGERS, EATS, GAME_OF, GROWN_OF, HOME_OF, KIND_LABEL, KIND_OPTIONS, KIND_PROMPT, LOOKS_LIKE, PLANT_NEEDS, RH_LEVELS, RH_MAX_LEVEL, SCENES, TUTORIAL_ANIMAL,
   animalOf, awakeQ, babyOf, familyOf, foodOf, generateRiverbankHomes, homeOf, isChanger, modeOf, needOf, sceneOf, subjectAnimal,
   type Animal, type Eater, type HomeAnimal, type InnerGame, type Mode, type Waker,
 } from "../../src/games/riverbank-homes/generator";
 import {
-  alongSayFor, alongStepsFor, diagnoseGrown, diagnosePlant, diagnoseRoll, explainFor, hintFor, idleFor, innerGameKey, missedHomeAnimal, missedWaker, praiseFor,
+  alongSayFor, alongStepsFor, diagnoseGrown, diagnosePlant, diagnoseRoll, explainFor, hintFor, idleFor, innerGameKey, missedHomeAnimal, missedWaker, numberLine, praiseFor,
 } from "../../src/games/riverbank-homes/logic";
 import pack from "../../src/content/packs/riverbank-homes";
 
@@ -145,6 +145,22 @@ describe("Riverbank Homes: levels, generator and determinism", () => {
     }
   });
 
+  it("level 0 plays the tutorial, then one more single animal, then the first match; level-0 matches never bring back the tutorial's frog", () => {
+    for (const seed of SEEDS) {
+      const round = buildRound(riverbankHomes, { level: 0, seed });
+      let p = initialProgression(riverbankHomes.progression, 1);
+      const played: Exercise[] = [];
+      for (let k = 0; k < 3; k++) {
+        const ex = selectNextExercise(round, p, riverbankHomes.progression)!;
+        played.push(ex);
+        p = { ...p, played: [...p.played, ex.id] };
+        p = applyResult(p, { exerciseId: ex.id, skillId: ex.skillId, difficulty: ex.difficulty, attempts: 1, firstTry: true, hintsShown: 0 }, riverbankHomes.progression);
+      }
+      expect(played.map((e) => (e.tutorial ? "TUT" : modeOf(e))), `seed ${seed}`).toEqual(["TUT", "home", "homes"]);
+      for (const ex of generateBand(riverbankHomes, 0, seed, BAND).filter((e) => modeOf(e) === "homes")) expect(matchOf(ex).items.map((it) => animalOf(it.art)), ex.id).not.toContain(TUTORIAL_ANIMAL);
+    }
+  });
+
   it("a played round mixes kinds (≤ 4 of one kind), ends with the roll call, and step-ups bring at most two new inner games, each explained", () => {
     for (const seed of SEEDS.slice(0, 20)) for (let level = 0; level <= RH_MAX_LEVEL; level++) {
       for (const firstTry of [true, false]) {
@@ -174,8 +190,12 @@ describe("Riverbank Homes: levels, generator and determinism", () => {
 });
 
 describe("Riverbank Homes: facts are right and every item has exactly one right answer", () => {
-  it("homes: the right home is the animal's; no other plausible home is ever offered beside it (duck/pond, frog/log, bee/tree hole)", () => {
+  it("homes: the right home is the animal's; no other plausible home is ever offered beside it (duck/pond+tree hole, frog/log, honeybee/tree hole+burrow+log, owl/hive)", () => {
     expect(HOME_OF).toEqual({ duck: "nest", rabbit: "burrow", frog: "pond", bee: "hive", owl: "treehole", beetle: "log" });
+    expect(ANIMAL_NAME.bee).toBe("honeybee");
+    expect([...ALSO_HOME.bee].sort()).toEqual(["burrow", "log", "treehole"]);
+    expect([...ALSO_HOME.duck].sort()).toEqual(["pond", "treehole"]);
+    expect(ALSO_HOME.owl).toContain("hive");
     for (const ex of byMode("home")) {
       const a = subjectAnimal(ex) as HomeAnimal;
       const homes = choiceOf(ex).options.map((o) => homeOf(o.art));
@@ -193,8 +213,14 @@ describe("Riverbank Homes: facts are right and every item has exactly one right 
       for (const it of m.items) expect(m.pairs[it.id]).toBe(HOME_OF[animalOf(it.art) as HomeAnimal]);
       for (const a of animals) for (const h of ALSO_HOME[a]) expect(targets, ex.id).not.toContain(h);
       expect(new Set(animals).size).toBe(animals.length);
+      expect(new Set(targets).size).toBe(targets.length);
       expect(m.items).toHaveLength(RH_LEVELS[levelOf(ex)]!.homes.n);
+      // levels 6–7: one spare home nobody in the item lives in, so the last animal can't be placed by elimination
+      expect(m.targets, ex.id).toHaveLength(levelOf(ex) >= 6 ? 4 : m.items.length);
     }
+    // the owl item never shows the hive; the honeybee never sees a burrow or a log
+    for (const ex of byMode("home").filter((e) => subjectAnimal(e) === "owl")) expect(choiceOf(ex).options.map((o) => homeOf(o.art)), ex.id).not.toContain("hive");
+    for (const ex of byMode("home").filter((e) => subjectAnimal(e) === "bee")) for (const h of ["burrow", "log", "treehole"]) expect(choiceOf(ex).options.map((o) => homeOf(o.art)), ex.id).not.toContain(h);
   });
 
   it("grown-ups: the right grown-up is the baby's; tadpoles meet the trout and caterpillars the beetle (the look-alike trap); changers only from level 3", () => {
@@ -216,6 +242,12 @@ describe("Riverbank Homes: facts are right and every item has exactly one right 
       expect(m.items.some((it) => CHANGERS.includes(animalOf(it.art) as (typeof CHANGERS)[number]))).toBe(true);
       expect(new Set(Object.values(m.pairs)).size).toBe(m.items.length);
       expect(m.items).toHaveLength(levelOf(ex) === 7 ? 3 : 2);
+      // one spare grown-up with no baby: the changer's look-alike trap (not solvable by elimination)
+      expect(m.targets, ex.id).toHaveLength(m.items.length + 1);
+      const spare = m.targets.filter((t) => !Object.values(m.pairs).includes(t.id));
+      expect(spare, ex.id).toHaveLength(1);
+      const changers = m.items.map((it) => animalOf(it.art) as (typeof CHANGERS)[number]).filter((b) => CHANGERS.includes(b));
+      expect(changers.map((b) => LOOKS_LIKE[b])).toContain(animalOf(spare[0]!.art));
     }
   });
 
@@ -246,7 +278,7 @@ describe("Riverbank Homes: facts are right and every item has exactly one right 
   });
 
   it("day or night: exactly one option matches the question; only clear-cut animals; the day question only from level 6", () => {
-    expect(AWAKE).toEqual({ bee: "day", butterfly: "day", dragonfly: "day", owl: "night", bat: "night" });
+    expect(AWAKE).toEqual({ bee: "day", butterfly: "day", dragonfly: "day", kingfisher: "day", owl: "night", bat: "night", hedgehog: "night" });
     for (const ex of byMode("awake")) {
       const q = awakeQ(ex);
       const match = choiceOf(ex).options.filter((o) => AWAKE[animalOf(o.art) as Waker] === q);
@@ -260,6 +292,11 @@ describe("Riverbank Homes: facts are right and every item has exactly one right 
       expect(new Set(Object.values(m.pairs)).size).toBe(2);
       expect(m.items).toHaveLength(levelOf(ex) >= 6 ? 4 : 3);
     }
+    // three night animals: a sort of four no longer always shows both this owl and the bat; the new animals turn up
+    const sort4 = byMode("sort").filter((e) => matchOf(e).items.length === 4).map((e) => matchOf(e).items.map((it) => animalOf(it.art)));
+    expect(sort4.some((xs) => !(xs.includes("owl") && xs.includes("bat")))).toBe(true);
+    const seen = new Set([...byMode("sort"), ...byMode("awake")].flatMap((e) => (e.answer.kind === "match" ? e.answer.items : choiceOf(e).options).map((o) => animalOf(o.art))));
+    for (const w of ["hedgehog", "kingfisher"]) expect(seen, w).toContain(w);
   });
 
   it("gentle explorer: one kind idea and two others per scene, each with its own spoken label; eggs stay in the nest", () => {
@@ -371,9 +408,9 @@ describe("Riverbank Homes: diagnosed hints, explanations and praise (text checke
       for (const j of junk) {
         const kind = needOf(j.art) as "cookie" | "ball";
         expect(diagnosePlant(ex, [...s.correct, j.id])).toBe(`ready-${kind}`);
-        expect(text(hintFor(missWith(ex, [...s.correct, j.id])))).toMatch(/Now press Ready!$/);
+        expect(text(hintFor(missWith(ex, [...s.correct, j.id])))).toMatch(/Now press the green button!$/);
         expect(diagnosePlant(ex, [j.id])).toBe(kind);
-        expect(text(hintFor(missWith(ex, [s.correct[0]!, j.id])))).not.toMatch(/press Ready/);
+        expect(text(hintFor(missWith(ex, [s.correct[0]!, j.id])))).not.toMatch(/press the green button/);
       }
       expect(diagnosePlant(ex, [s.correct[0]!])).toBe("more");
       expect(text(hintFor(missWith(ex, [s.correct[0]!])))).toMatch(/^One more!/);
@@ -401,13 +438,15 @@ describe("Riverbank Homes: diagnosed hints, explanations and praise (text checke
     expect(text("rh.hint.kind.tadpoles.jar")).toMatch(/we don't take/);
   });
 
-  it("roll call: too many → 'just once'; too few → 'missed one'", () => {
+  it("roll call: too many → count again (each tapped baby hops and shows its number); too few → tap every baby until each shows a number", () => {
     const ex = byMode("roll").find((e) => e.answer.kind === "number" && e.answer.choices![0]! < e.answer.value && e.answer.choices![2]! > e.answer.value)!;
     if (ex.answer.kind !== "number") throw new Error("number");
     expect(diagnoseRoll(ex, ex.answer.value + 1)).toBe("tooMany");
     expect(diagnoseRoll(ex, ex.answer.value - 1)).toBe("tooFew");
-    expect(text(hintFor(missWith(ex, ex.answer.value + 1)))).toMatch(/just once/);
-    expect(text(hintFor(missWith(ex, ex.answer.value - 1)))).toMatch(/missed one/);
+    // the board never lets a baby be counted twice, so the hints describe what it does show (a hop and a number)
+    expect(text(hintFor(missWith(ex, ex.answer.value + 1)))).toMatch(/too many.*hops and shows its number/);
+    expect(text(hintFor(missWith(ex, ex.answer.value - 1)))).toMatch(/more babies.*each one shows a number/);
+    for (const k of ["tooMany", "tooFew"]) expect(text(`rh.hint.roll.${k}`)).not.toMatch(/twice|just once|missed one/);
   });
 
   it("every hint line belongs to one inner game only (no hint written for one game is reused by another)", () => {
@@ -449,12 +488,47 @@ describe("Riverbank Homes: diagnosed hints, explanations and praise (text checke
       const m = modeOf(ex);
       if (a.kind === "match") expect(n).toBe(a.items.length);
       else if (m === "plant") expect(n).toBe(2);
-      else if (m === "roll" && a.kind === "number") {
-        expect(n).toBe(a.value);
-        expect(alongSayFor(ex, 0)).toBe(1);
-      } else expect(n).toBe(0);
-      if (m !== "roll") expect(alongSayFor(ex, 0)).toBeNull();
+      else if (m === "roll" && a.kind === "number") expect(n).toBe(a.value);
+      else expect(n).toBe(0);
+      // the runner says no numbers itself: the roll board says each one as a captioned catalogue line
+      expect(alongSayFor(ex, 0)).toBeNull();
     }
+  });
+});
+
+describe("Riverbank Homes: words match the screen and praise only what the child did", () => {
+  it("praise: after the worked model it praises following the model; kind and roll praise only what every child did", () => {
+    for (const ex of all.slice(0, 1500)) {
+      expect(praiseFor(ex, { hintStage: 2 })).toEqual(["rh.praise.model"]);
+      expect(praiseFor(ex, { hintStage: 0 })).not.toContain("rh.praise.model");
+    }
+    expect(text("rh.praise.kind")).toBe("You chose the gentle way!");
+    expect(text("rh.praise.roll")).toBe("You found how many!");
+    expect(praiseFor(byMode("roll")[0]!)).toEqual(["rh.praise.roll"]);
+    expect(text("rh.praise.model")).not.toMatch(/smart|clever|fast|quick/i);
+  });
+
+  it("hints name only what is drawn, and every 'press' names the green button (the Ready label isn't read by pre-readers)", () => {
+    for (const [id, line] of Object.entries(VOICE_LINES)) {
+      if (!id.startsWith("rh.")) continue;
+      expect(line.text, id).not.toMatch(/press Ready/i);
+    }
+    expect(text("rh.hint.kind.eggs.touch")).not.toMatch(/duck/); // no duck is drawn in the eggs scene
+    expect(text("rh.kind.log.leave")).toBe("Leave the beetles' home open.");
+    expect(KIND_LABEL.log.leave).toBe("Leave the beetles' home open");
+    // the day question explains the rule even when it comes first in a round
+    expect(text("rh.help.awake.day")).toMatch(/sun means day/i);
+  });
+
+  it("grown-up hints fit only the right grown-up: the tadpole croaks by the pond; the owlet has soft feathers", () => {
+    for (const k of ["tadpole", "tadpole-fish"]) expect(text(`rh.hint.grown.${k}`), k).toMatch(/hops and croaks by the pond/);
+    expect(text("rh.hint.grown.owlet")).toMatch(/round face, big eyes and soft feathers/);
+    expect(text("rh.hint.home.beetle")).toMatch(/under a log or a stone/);
+    expect(text("rh.hint.home.bee")).toMatch(/^Honeybees/);
+  });
+
+  it("roll call numbers are catalogue lines (so they are captioned)", () => {
+    for (let n = 1; n <= 7; n++) expect(VOICE_LINES[numberLine(n)], numberLine(n)).toBeDefined();
   });
 });
 
