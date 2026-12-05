@@ -19,7 +19,7 @@ them recover."
 
 Codes come from the spec (MS-LS2-* and MS-ESS3-* were checked on nextgenscience.org by the spec author on 2026-11-17). Revised 2026-11-22 after an independent content review: the sun-energy chain aligns with 5-PS3-1 (5-LS2-1 is about matter), and the kindergarten K-ESS3-1 was replaced by 3-LS4-3 for ages 8+. The others
 still need to be re-checked during validation. Prerequisites are registered only inside this world's chain (needs → chain →
-coral → bleaching → restore; chain → change). The spec's `sci.life.needs` and `nature.web.decomposers` have no world yet.
+coral → bleaching → restore; chain → change). The spec's `sci.life.needs` has no world yet; `nature.web.decomposers` is taught by Rewild Valley (D-055).
 
 ## Story ("Bring the Reef Back", spec §4.2)
 Lines are verbatim except `between6` (see Deviations). After a hot summer part of Ripple's reef has turned white. "The coral

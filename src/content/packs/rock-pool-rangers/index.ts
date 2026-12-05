@@ -3,17 +3,15 @@ import type { ContentPack } from "../../types";
 /**
  * Ripple's Rock Pool Rangers (ages 5–8): the second stop of the Nature journey (Wild Shore, host Ripple; helper Dabble,
  * cameo Yonder the hermit crab). The library and the topics `nature.habitat` and `nature.web` live in
- * packs/library-nature; this pack adds the topics `nature.ocean`, `nature.diversity` and `nature.conserve`, the spec
+ * packs/library-nature; this pack adds the topic `nature.ocean` (`nature.diversity`, `nature.conserve` and `nature.conserve.care` are declared once, in riverbank-homes, D-055), the spec
  * skills `nature.ocean.pool` (widened to 5–9) and `nature.diversity.habitats` (widened to 5–8), and the new skills
  * `nature.ocean.tides`, `nature.web.food-eater` (topic `nature.web`, library-nature) and `nature.conserve.care`. It
  * reuses `nature.habitat.needs` (library-nature). Who Eats Whom credits `nature.web.food-eater`, the ages 5–8 intro
  * ("tell the food from the eater; a 3–4 link chain"), not `nature.web.chain` (7–10, sun to top predator): at
- * integration the main agent makes food-eater a prerequisite of nature.web.chain (library-nature is not edited here).
+ * integration food-eater became a prerequisite of nature.web.chain (D-055).
  * Prerequisites only inside this world: `nature.ocean.pool` and `nature.diversity.habitats` need `nature.habitat.needs`,
  * which this world itself teaches (Tide Clock); so a new 5- to 8-year-old can play it on day one (unit-tested).
- * Shared ids (JOURNEYS_PLAN §9.6): `nature.conserve.care` and the `nature.conserve` topic are also planned for
- * riverbank-homes (3–5), and `nature.conserve` for rewild-valley (11–14). Keep exactly one declaration at integration
- * (the lower-age pack: riverbank-homes, with ages 3–8) and drop them here.
+ * Shared ids: resolved at integration (D-055); food-eater is now a prerequisite of nature.web.chain.
  * Metadata only — game code and data load lazily. Pedagogy: docs/worlds/rock-pool-rangers.md.
  */
 const pack: ContentPack = {

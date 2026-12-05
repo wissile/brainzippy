@@ -6,14 +6,14 @@ import type { Exercise } from "../src/engine/types";
 import { rewildValley } from "../src/games/rewild-valley/definition";
 import { BAND } from "../src/games/rewild-valley/generator";
 import { type Mode, modeOf } from "../src/games/rewild-valley/logic";
-import { collectErrors, press, screen } from "./helpers";
+import { collectErrors, press, reviewDir, screen } from "./helpers";
 
 /**
  * Independent QA / accessibility probe for Ripple's Rewild Valley (ages 11–14). Desktop project only (viewports set
  * explicitly). Synthetic profile only. Findings are collected per test into JSON under QA (and soft-asserted), so a run
  * reports every defect rather than stopping at the first.
  */
-const QA = process.env.RV_QA_DIR ?? "/home/claude/review/rewild-valley-qa";
+const QA = process.env.RV_QA_DIR ?? reviewDir("rewild-valley-qa");
 mkdirSync(QA, { recursive: true });
 const VIEWPORTS = [
   { name: "390x844", width: 390, height: 844 },

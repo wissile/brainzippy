@@ -4,7 +4,7 @@ import { buildRound } from "../src/engine/round";
 import type { Exercise } from "../src/engine/types";
 import { riverbankHomes } from "../src/games/riverbank-homes/definition";
 import { BAND, isChanger, modeOf, type Mode } from "../src/games/riverbank-homes/generator";
-import { collectErrors, press, screen } from "./helpers";
+import { collectErrors, press, screen, reviewDir } from "./helpers";
 
 /**
  * Independent QA probe of Ripple's Riverbank Homes (ages 3–5). Unlike riverbank-homes.spec.ts it plays by REAL Tab /
@@ -12,7 +12,7 @@ import { collectErrors, press, screen } from "./helpers";
  * motion via getAnimations(), checks the raft after misses, and sweeps every inner game and hint state (including the
  * worked model while it is still walking, and the reward screen) at five viewports. Synthetic data only.
  */
-const OUT = "/home/claude/review/riverbank-homes-qa";
+const OUT = reviewDir("riverbank-homes-qa");
 const VIEWPORTS = [
   { name: "390x844", width: 390, height: 844 },
   { name: "915x412", width: 915, height: 412 },

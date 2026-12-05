@@ -5,7 +5,7 @@ import type { ContentPack } from "../../types";
  * Ripple's Reef Rescue (docs/worlds/reef-rescue.md). Host declared in packs/library-hosts (art:
  * src/characters/library); referenced here by id only.
  * Prerequisites are registered only inside skills a world teaches (the spec's sci.life.needs and
- * nature.web.decomposers have no world yet; registering them would lock this world in the daily planner).
+ * (nature.web.decomposers is taught by Rewild Valley since D-055); registering an untaught one would lock a world in the daily planner).
  */
 const pack: ContentPack = {
   id: "library-nature",
