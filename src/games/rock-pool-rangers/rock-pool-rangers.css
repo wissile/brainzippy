@@ -235,8 +235,9 @@
 /* phones: four 64 px numbers (never squeezed) with a margin to the screen edge (4 × 66 + 3 × 4 + 8 = 284 px fits the
    ~292 px beside the mascot at 390 px) */
 @media (max-width: 520px) { .rp-numbers { gap: 4px; padding-inline: 2px 6px; } .rp-numbers .rp-num { flex: none; width: 66px; min-width: 66px; } }
-/* a greyed-out number keeps its full size (the shared .choice.is-out shrinks to 90 %, under the 64 px target) */
-.rp-numbers .rp-num.is-out { transform: none; }
+/* a greyed-out number keeps its full size: the shared .choice.is-out shrinks to 90 %, and when .is-wrong comes off
+   the shared "rise" entrance (from 90 %) would replay; both would put it under the 64 px target */
+.rp-numbers .rp-num.is-out, .rp-chip-btn.is-out { transform: none; animation: none; }
 .rp-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 64px; }
 .rp-dots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.55; }
 @media (max-height: 520px) and (orientation: landscape) {
