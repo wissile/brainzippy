@@ -3,13 +3,13 @@ import { type Page, expect, test } from "@playwright/test";
 import { buildRound } from "../src/engine/round";
 import type { Exercise } from "../src/engine/types";
 import { rockPoolRangers } from "../src/games/rock-pool-rangers/definition";
-import { BAND, GAME_OF, SAME, formOf, type Form } from "../src/games/rock-pool-rangers/generator";
+import { BAND, GAME_OF, GUIDE_FACTS, SAME, formOf, pageOf, type Form } from "../src/games/rock-pool-rangers/generator";
 import { collectErrors, press, reviewDir, screen } from "./helpers";
 
 /**
  * Ripple's Rock Pool Rangers: five inner games and the Ranger's Promise — Field Guide Sort (shell1, shell, legs), Is It
  * a Fish? (fish1, fishes), Tide Clock (hide, tide), Pool Count (kinds, compare), Who Eats Whom (eats, chain) and the
- * Ranger's Promise finale. Whole rounds by tap and keyboard (drag where something is carried); first miss → Dabble's
+ * Ranger's Promise finale (and from level 5 the Tide Clock match, wet). Whole rounds by tap and keyboard (drag where something is carried); first miss → Dabble's
  * diagnosed hint, second miss → the worked model; reward and level-up; the field guide fills and the tide line moves;
  * every control (and the top bar's Music and Sound buttons) on screen and uncovered at five viewports in every inner
  * game and state. Synthetic state only.
@@ -276,12 +276,26 @@ test("a whole round from the tutorial (tap + keyboard): pointing hand, field gui
   expect(forms.at(-1)).toBe("promise");
   expect(forms.slice(0, -1)).not.toContain("promise");
   await expect(page.getByTestId("outro")).toBeVisible({ timeout: 30_000 });
+  // the outro's field guide: this round's pages are buttons; a tap reads that page's fact (captioned) and never moves the story on
+  await page.locator('[data-testid="outro"][data-beat="1"]').waitFor({ timeout: 30_000 });
+  const pages = page.getByTestId("outro-page");
+  expect(await pages.count()).toBeGreaterThanOrEqual(3);
+  const firstPage = (await pages.first().getAttribute("data-value"))!;
+  await pages.first().click();
+  await expect(page.getByTestId("live-caption")).toHaveText(GUIDE_FACTS[firstPage]!);
+  await expect(page.locator(".rp-outro-fact")).toContainText(GUIDE_FACTS[firstPage]!);
+  await expect(page.getByTestId("outro")).toHaveAttribute("data-beat", "1");
+  if (desk) await page.screenshot({ path: `${REVIEW}/outro-1.png` });
+  // Ripple reads the newest page's fact (beat 2), then the badge (beat 3)
+  await page.locator('[data-testid="outro"][data-beat="2"]').waitFor({ timeout: 30_000 });
+  const newest = (await page.getByTestId("outro-newest").getAttribute("data-value"))!;
+  await expect(page.getByTestId("live-caption")).toHaveText(GUIDE_FACTS[newest]!);
   if (desk) {
-    for (let b = 0; b < 3; b++) {
-      await page.locator(`[data-testid="outro"][data-beat="${b}"]`).waitFor({ timeout: 30_000 }).catch(() => undefined);
-      await page.waitForTimeout(900);
-      await page.screenshot({ path: `${REVIEW}/outro-${b}.png` });
-    }
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${REVIEW}/outro-2.png` });
+    await page.locator('[data-testid="outro"][data-beat="3"]').waitFor({ timeout: 30_000 }).catch(() => undefined);
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: `${REVIEW}/outro-3.png` });
   }
   await page.getByTestId("outro-skip").click({ force: true, timeout: 3000 }).catch(() => undefined);
   await expect(page.getByTestId("achievement")).toBeVisible({ timeout: 40_000 });
@@ -290,6 +304,12 @@ test("a whole round from the tutorial (tap + keyboard): pointing hand, field gui
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("bz.v1")!));
   expect(stored.progress.stickers).toContain("rock-pool-ranger");
   expect(stored.progress.levels[ID]).toBe(1);
+  // the field guide is kept on the device: page ids only (no personal data), and the next visit starts from it
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("bz.rp.guide") ?? "null") as { v: number; pages: string[] } | null);
+  expect(kept?.v).toBe(1);
+  expect(kept!.pages.length).toBeGreaterThanOrEqual(3);
+  for (const p of kept!.pages) expect(Object.keys(GUIDE_FACTS)).toContain(p);
+  expect(Object.keys(kept!).sort()).toEqual(["pages", "v"]);
   if (desk) {
     for (const vp of VIEWPORTS) {
       await page.setViewportSize(vp);
@@ -343,7 +363,39 @@ test("drag: the food chain into its spaces, animals onto field-guide pages, prom
   expect(errors).toEqual([]);
 });
 
-const ALL_FORMS: [number, Form][] = [[0, "shell1"], [0, "shell"], [3, "legs"], [1, "fish1"], [4, "fishes"], [2, "hide"], [5, "tide"], [3, "kinds"], [6, "compare"], [4, "eats"], [7, "chain"], [6, "promise"]];
+const ALL_FORMS: [number, Form][] = [[0, "shell1"], [0, "shell"], [3, "legs"], [1, "fish1"], [4, "fishes"], [2, "hide"], [5, "wet"], [5, "tide"], [3, "kinds"], [6, "compare"], [4, "eats"], [7, "chain"], [6, "promise"]];
+
+test("field guide: after the praise Ripple reads the new page's fact, the pop-up's speaker reads it again, and the guide is kept for the next visit", async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors = collectErrors(page);
+  const ex = await startAt(page, 1, "fish1");
+  const fact = GUIDE_FACTS[pageOf(ex)]!;
+  await solve(page, "tap", ex);
+  await expect(page.getByTestId("guide-page")).toBeVisible();
+  // never during the praise: the speaker waits, and the fact is not the caption yet
+  await expect(page.getByTestId("page-say")).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByTestId("live-caption")).not.toHaveText(fact);
+  // then the fact (the first item of a round: no story line is due)
+  await expect(page.getByTestId("live-caption")).toHaveText(fact, { timeout: 10_000 });
+  await expect(page.getByTestId("page-say")).toHaveAttribute("aria-disabled", "false");
+  await press(page, '[data-testid="page-say"]');
+  await expect(page.getByTestId("live-caption")).toHaveText(fact);
+  await expect(page.getByTestId("field-guide")).toHaveAttribute("data-collected", "1");
+  await nextExercise(page, ex.id);
+  // the collection is trusted once the world has a level (it has: setState stores one), so a reload keeps it
+  await page.goto(`/play/${ID}`);
+  await press(page, '[data-testid="start-game"]');
+  await ready(page);
+  await expect(page.getByTestId("field-guide")).toHaveAttribute("data-collected", "1");
+  await expect(page.getByTestId("field-guide")).toHaveAttribute("data-pages", "0");
+  // a wiped device (no stored level) ignores the old key
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem("bz.v1")!); s.progress.levels = {}; s.round = null; localStorage.setItem("bz.v1", JSON.stringify(s)); });
+  await page.goto(`/play/${ID}`);
+  await enter(page);
+  await ready(page);
+  await expect(page.getByTestId("field-guide")).toHaveAttribute("data-collected", "0");
+  expect(errors).toEqual([]);
+});
 
 test("first miss brings Dabble's diagnosed hint, second miss shows the worked model, in every inner game", async ({ page }, info) => {
   test.setTimeout(600_000);
