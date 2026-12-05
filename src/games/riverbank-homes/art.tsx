@@ -269,12 +269,12 @@ function AnimalShape({ animal }: { animal: Animal }) {
         </g>
       );
     case "hedgehog":
-      // a European hedgehog: a dome of brown spines, a pale pointed face, a shiny black nose
+      // a European hedgehog: a dome of light brown spines (>= 3:1 on the moonlit night panel), a pale pointed face, a black nose
       return (
         <g>
           <path d="M30 84 V92 M42 86 V93 M60 86 V93 M70 84 V92" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-          <path d="M12 80 L8 68 L18 66 L14 54 L26 56 L24 44 L36 47 L38 35 L48 42 L54 31 L60 42 L70 36 L70 48 L80 46 L76 58 L84 61 L78 70 L72 84 C52 90 30 90 12 80 Z" fill="#8C6A4A" {...S} />
-          <path d="M24 60 L30 52 M36 56 L42 46 M50 54 L54 44 M62 56 L66 47 M30 72 L36 64 M46 70 L50 61 M60 70 L64 61" stroke="#5E4530" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M12 80 L8 68 L18 66 L14 54 L26 56 L24 44 L36 47 L38 35 L48 42 L54 31 L60 42 L70 36 L70 48 L80 46 L76 58 L84 61 L78 70 L72 84 C52 90 30 90 12 80 Z" fill="#B08E6A" {...S} />
+          <path d="M24 60 L30 52 M36 56 L42 46 M50 54 L54 44 M62 56 L66 47 M30 72 L36 64 M46 70 L50 61 M60 70 L64 61" stroke="#6E5238" strokeWidth="2.5" strokeLinecap="round" />
           <path d="M66 60 C80 56 94 68 94 76 C92 84 78 88 66 82 C60 76 60 66 66 60 Z" fill="#E8D2B0" {...S} />
           <circle cx="94" cy="76" r="3.4" fill={INK} />
           <Eye x={80} y={68} r={2.8} />
@@ -691,12 +691,13 @@ export function KindSceneArt({ scene }: { scene: Scene }) {
       {scene === "log" && (
         <>
           <path d="M4 88 H96" stroke={RH.grassDeep} strokeWidth="5" strokeLinecap="round" />
-          <ellipse cx="38" cy="84" rx="30" ry="8" fill="#6E4A2C" stroke={INK} strokeWidth="3" />
-          <g transform="rotate(-32 74 86)">
-            <rect x="40" y="64" width="54" height="22" rx="11" fill="#A9692F" {...S} />
-            <ellipse cx="44" cy="75" rx="7" ry="11" fill="#E2B27A" {...S} strokeWidth={3} />
+          <ellipse cx="42" cy="84" rx="30" ry="7" fill="#6E4A2C" stroke={INK} strokeWidth="3" />
+          <Mini animal="beetle" x={30} y={81} s={0.2} /><Mini animal="beetle" x={50} y={83} s={0.18} />
+          {/* lifted at its left end (it pivots on its right end), so the beetles' damp patch shows underneath */}
+          <g transform="rotate(24 84 86)">
+            <rect x="26" y="66" width="60" height="22" rx="11" fill="#A9692F" {...S} />
+            <ellipse cx="30" cy="77" rx="7" ry="11" fill="#E2B27A" {...S} strokeWidth={3} />
           </g>
-          <Mini animal="beetle" x={28} y={80} s={0.2} /><Mini animal="beetle" x={48} y={82} s={0.18} />
         </>
       )}
       {scene === "tadpoles" && <Pond />}
