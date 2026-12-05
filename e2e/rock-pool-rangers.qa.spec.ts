@@ -445,6 +445,7 @@ test("QA level-1 round muted: every caption from the catalogue and in the live r
   await settled(page);
   const notes: string[] = [];
   const seaLog: string[] = [];
+  const outroFacts: string[] = [];
   let solved = 0;
   for (let i = 0; i < 8; i++) {
     if ((await screen(page).count()) === 0) break;
@@ -478,8 +479,13 @@ test("QA level-1 round muted: every caption from the catalogue and in the live r
     // the field-guide fact is announced (live region text) and printed
     await expect(page.getByTestId("guide-page")).toBeVisible({ timeout: 10_000 }).catch(() => notes.push(`PROBLEM item ${i}: no guide page`));
     const fact = GUIDE_FACTS[pageOf(ex)] ?? "";
-    const liveTexts = await page.locator(".rp-stage-area > p[aria-live]").allTextContents();
-    if (!liveTexts.some((t) => t.includes(fact))) notes.push(`PROBLEM item ${i}: fact "${fact}" not in the guide live region (${JSON.stringify(liveTexts)})`);
+    // (builder, review fix QA-L5) the fact comes after the praise, not with it: in the board's live region or as the
+    // caption of Ripple reading it; the round's last page is read in the outro (checked with the captions below)
+    const factSeen = async () => `${(await page.locator(".rp-stage-area > p[aria-live]").allTextContents().catch(() => [])).join(" ")} ${await page.getByTestId("live-caption").textContent().catch(() => "")}`;
+    const seen = ex.closer ? true : await expect.poll(factSeen, { timeout: 15_000 }).toContain(fact).then(() => true, () => false);
+    if (ex.closer) outroFacts.push(fact);
+    const liveTexts = [await factSeen()];
+    if (!seen) notes.push(`PROBLEM item ${i}: fact "${fact}" not in the guide live region (${JSON.stringify(liveTexts)})`);
     solved++;
     await waitNext(page, ex.id);
     if ((await screen(page).count()) > 0) {
@@ -506,6 +512,7 @@ test("QA level-1 round muted: every caption from the catalogue and in the live r
   const mustSee = ["rp.story.1", "rp.story.2", "rp.story.3", "rp.story.4", "rp.story.end1", "rp.story.end2", "rp.story.end3", "rp.story.mid1", "rp.story.mid3"];
   const missing = mustSee.filter((k) => !caps.includes(rpLines[k]!.text));
   const subOnly = subs.filter((s) => !caps.includes(s));
+  for (const f of outroFacts) if (!caps.includes(f)) notes.push(`PROBLEM last page's fact "${f}" not read in the outro`);
   log("captions-tide", ["captions (live region, in order):", ...caps.map((c) => `  ${c}`), "", "not in any voice catalogue:", ...unknown, "", "story/between lines missing from the live region:", ...missing, "", "visible caption text never in the live region:", ...uniq(subOnly), "", "tide/stars:", ...seaLog, "", "notes:", ...notes]);
   expect.soft(missing, "story and between lines captioned in the live region").toEqual([]);
   expect.soft(unknown, "captions match the catalogue").toEqual([]);
