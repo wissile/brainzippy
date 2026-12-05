@@ -174,6 +174,7 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
   const [pointer, setPointer] = useState<Pointer | null>(null);
   const [burst, setBurst] = useState(0);
   const [newSticker, setNewSticker] = useState(false);
+  const newStickerRef = useRef(false);
   const token = useRef(0); // invalidates async presentation sequences
   const lastInteraction = useRef(Date.now());
   // anonymous play statistics (D-033): when the exercise / round started, and whether the round is still open
@@ -195,6 +196,19 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
 
   const sleep = (ms: number, t: number) =>
     new Promise<boolean>((res) => window.setTimeout(() => res(t === token.current), ms));
+  /** A line the board said for the child's own tap (BoardProps.say): the prompt and explanation wait for it to end. */
+  const childLine = useRef<Promise<void> | null>(null);
+  const sayForChild = useCallback((line: string, vars: Record<string, string | number> = {}) => {
+    const p = audio.speak(line, vars);
+    childLine.current = p;
+    void p.then(() => {
+      if (childLine.current === p) childLine.current = null;
+    });
+    return p;
+  }, []);
+  const afterChildLine = async () => {
+    for (let p = childLine.current; p; p = childLine.current) await p;
+  };
 
   // ---------- exercise lifecycle ----------
   const loadExercise = useCallback(
@@ -269,7 +283,11 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
     setMascot("encouraging");
     void (async () => {
       if (!(await sleep(450, t))) return;
+      await afterChildLine(); // never talk over a line the child's own tap started
+      if (t !== token.current) return;
       await audio.speak(ex.prompt?.line ?? PROMPT_LINE[ex.interaction], promptVars(ex));
+      if (t !== token.current) return;
+      await afterChildLine();
       if (t !== token.current) return;
       // a helper character explains the concept at the start of each round
       if (skin.helper && (stRef.current === s || stRef.current?.exercise.id === ex.id) && shouldExplain(ex, prog.played, round.exercises, prog.results.length, skin.helper.explainKey) && stRef.current?.attempts === 0) {
@@ -443,6 +461,7 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
     saveState({ progress, round: null });
     hooks.onRoundComplete?.({ gameId: game.id, level, maxLevel: game.progression.maxLevel, results: prog.results });
     setNewSticker(!had);
+    newStickerRef.current = !had;
     // Server backup (services/sync.ts) is intentionally OFF until a parent-controlled restore path exists:
     // storing data that can never be restored to the child would breach data minimisation (DECISIONS D-011).
     void (async () => {
@@ -457,7 +476,8 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
     const t = ++token.current;
     audio.play("achievement");
     void (async () => {
-      await audio.speak("achievement.earned");
+      // world-neutral: the sticker's own name is on screen (reward-title); say "new" only when it really is new
+      await audio.speak(newStickerRef.current ? "achievement.earned" : "achievement.again");
       if (!(await sleep(300, t))) return;
       if (loadState().profile.monster) await audio.speak("monster.cheer");
       if (!(await sleep(300, t))) return;
@@ -644,6 +664,7 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
       lastInteraction.current = Date.now();
       setPointer(null);
     },
+    say: sayForChild,
   };
   const AnswerBoard = ex.answer.kind === "number" ? null : defaultAnswerBoard(ex.answer.kind);
   const helperEl = helper && skin.helper ? (

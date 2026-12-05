@@ -110,9 +110,15 @@ const ISLE_DETAIL: Record<IsleArt, ReactNode> = {
       <path d="M150 88 Q146 64 156 46" fill="none" stroke="#8A5A3B" strokeWidth="5" strokeLinecap="round" />
       <path d="M156 46 Q140 38 130 46 M156 46 Q170 34 182 42 M156 46 Q150 30 160 24 M156 46 Q172 50 176 60" fill="none" stroke="#4FB25A" strokeWidth="6" strokeLinecap="round" />
       <ellipse cx="62" cy="84" rx="14" ry="8" fill="#B9A58F" /><ellipse cx="80" cy="90" rx="8" ry="5" fill="#CDBBA5" />
-      <g className="isle-fog" fill="#fff">
-        <ellipse cx="70" cy="62" rx="40" ry="20" opacity=".92" /><ellipse cx="120" cy="58" rx="46" ry="24" opacity=".9" /><ellipse cx="100" cy="80" rx="64" ry="18" opacity=".85" />
+      {/* live since D-055: a rock pool, a sea turtle and a shell instead of the fog */}
+      <ellipse cx="96" cy="78" rx="26" ry="10" fill="#5FB8E6" stroke="#2B2140" strokeWidth="3" />
+      <ellipse cx="90" cy="76" rx="7" ry="2.5" fill="#BFE8FA" />
+      <g stroke="#2B2140" strokeWidth="3" strokeLinejoin="round">
+        <ellipse cx="122" cy="70" rx="7" ry="4" fill="#7CC36A" />
+        <ellipse cx="108" cy="64" rx="15" ry="11" fill="#3E9A5A" />
+        <path d="M100 60 L108 56 L116 60 M100 68 L108 72 L116 68" fill="none" strokeWidth="2.5" />
       </g>
+      <path d="M50 70 q8 -12 16 0 z" fill="#F7A9A0" stroke="#2B2140" strokeWidth="3" strokeLinejoin="round" />
     </>
   ),
   generic: (

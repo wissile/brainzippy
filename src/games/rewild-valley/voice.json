@@ -1,0 +1,590 @@
+{
+  "lines": {
+    "rv.intro": {
+      "text": "Welcome to Hollow Brook. The village wants this valley wild again, and I'd love your help.",
+      "speaker": "ripple"
+    },
+    "rv.back": {
+      "text": "Welcome back, ranger. The valley is waiting for its next season.",
+      "speaker": "ripple"
+    },
+    "rv.story.intro1": {
+      "text": "Hollow Brook valley: an old car park, and a stream squeezed into a straight concrete channel."
+    },
+    "rv.story.intro2": {
+      "text": "The village voted to give the valley back to nature. I'm leading the five-year plan.",
+      "speaker": "ripple"
+    },
+    "rv.story.intro3": {
+      "text": "I'm Brix. My crew will lift the tarmac. You tell us what the valley needs.",
+      "speaker": "brix"
+    },
+    "rv.story.intro4": {
+      "text": "And I'm Dabble. I'll bring the survey data and explain the science. Let's start the survey.",
+      "speaker": "dabble"
+    },
+    "rv.story.between2": {
+      "text": "Survey note: the first meadow flowers are back where the tarmac was.",
+      "speaker": "ripple"
+    },
+    "rv.story.between4": {
+      "text": "My crew spotted frogspawn in the new pond this spring.",
+      "speaker": "brix"
+    },
+    "rv.story.between6": {
+      "text": "Field data: more kinds of insects in every survey so far.",
+      "speaker": "dabble"
+    },
+    "rv.story.outro1": {
+      "text": "Five years on, Hollow Brook is meadow, wood and winding water."
+    },
+    "rv.story.outro2": {
+      "text": "Every choice you checked made room for life to return. Thank you, ranger.",
+      "speaker": "ripple"
+    },
+    "rv.story.outroClimate": {
+      "text": "The new wetland and woods store carbon, and the corridors give wildlife room to shift as the climate warms.",
+      "speaker": "dabble"
+    },
+    "rv.story.outro3": {
+      "text": "Here's your Valley Rewilder badge.",
+      "speaker": "ripple"
+    },
+    "rv.prompt.tutorial": {
+      "text": "Sort each living thing by how it gets its food. Tap a card, then its group.",
+      "speaker": "ripple"
+    },
+    "rv.prompt.roles": {
+      "text": "Producer, consumer or decomposer? Sort the survey cards.",
+      "speaker": "ripple"
+    },
+    "rv.prompt.feeds": {
+      "text": "Draw the energy arrows. For each eater, choose where its energy comes from.",
+      "speaker": "ripple"
+    },
+    "rv.prompt.arrow": {
+      "text": "Which arrow shows the energy in this link?",
+      "speaker": "ripple"
+    },
+    "rv.prompt.decay": {
+      "text": "What happens to the matter in dead plants?",
+      "speaker": "ripple"
+    },
+    "rv.prompt.first": {
+      "text": "A species changes. What happens one arrow away?",
+      "speaker": "ripple"
+    },
+    "rv.prompt.second": {
+      "text": "A species changes. What happens two arrows away?",
+      "speaker": "ripple"
+    },
+    "rv.prompt.direct": {
+      "text": "Which populations change directly? Tick every one, one arrow away.",
+      "speaker": "ripple"
+    },
+    "rv.prompt.sortcf": {
+      "text": "Matter, energy, or both? Sort the cards.",
+      "speaker": "ripple"
+    },
+    "rv.prompt.heat": {
+      "text": "Where does most of the energy in an animal's food end up?",
+      "speaker": "ripple"
+    },
+    "rv.prompt.missing": {
+      "text": "Which step closes the loop?",
+      "speaker": "ripple"
+    },
+    "rv.prompt.tenth": {
+      "text": "About a tenth of the energy passes on. How much reaches the next level?",
+      "speaker": "ripple"
+    },
+    "rv.prompt.tenth2": {
+      "text": "About a tenth passes on at each step. How much reaches the top?",
+      "speaker": "ripple"
+    },
+    "rv.prompt.wvc": {
+      "text": "Weather or climate? Sort the station's notes.",
+      "speaker": "ripple"
+    },
+    "rv.prompt.normal": {
+      "text": "Which one describes the valley's climate?",
+      "speaker": "ripple"
+    },
+    "rv.prompt.mean": {
+      "text": "Work out the thirty-year average from the three decade averages.",
+      "speaker": "ripple"
+    },
+    "rv.prompt.cold": {
+      "text": "One very cold day. Does it show the climate is cooling?",
+      "speaker": "ripple"
+    },
+    "rv.prompt.hot": {
+      "text": "One record-hot day. Does that day prove the climate is warming?",
+      "speaker": "ripple"
+    },
+    "rv.prompt.rise": {
+      "text": "How much warmer was the last decade than the first?",
+      "speaker": "ripple"
+    },
+    "rv.prompt.plan": {
+      "text": "Plan this season's work within the budget, then run the biodiversity check.",
+      "speaker": "ripple"
+    },
+    "rv.help.roles": {
+      "text": "Ask how it gets its food. Producers make it from sunlight, consumers eat living things, decomposers feed on dead matter.",
+      "speaker": "dabble"
+    },
+    "rv.help.feeds": {
+      "text": "An energy arrow starts at the food and points to the eater. A decomposer's arrow starts at dead matter. Read each field note.",
+      "speaker": "dabble"
+    },
+    "rv.help.arrow": {
+      "text": "Energy moves from the food to the eater, so the arrow points to whoever does the eating.",
+      "speaker": "dabble"
+    },
+    "rv.help.decay": {
+      "text": "Nothing just vanishes in a valley. Think about who feeds on dead leaves and wood.",
+      "speaker": "dabble"
+    },
+    "rv.help.first": {
+      "text": "Follow one arrow. If there are more eaters, their food goes down. If there's more food, the eaters go up.",
+      "speaker": "dabble"
+    },
+    "rv.help.direct": {
+      "text": "One arrow away means two kinds of neighbour: what it eats, and what eats it.",
+      "speaker": "dabble"
+    },
+    "rv.help.second": {
+      "text": "Take it one arrow at a time. Work out the first neighbour, then what that change does next.",
+      "speaker": "dabble"
+    },
+    "rv.help.sortcf": {
+      "text": "Matter, like carbon and nitrogen, goes round and is used again. Energy flows through and leaves as heat. Eating passes on both.",
+      "speaker": "dabble"
+    },
+    "rv.help.heat": {
+      "text": "Living, moving and keeping warm all use energy. Think about where that energy goes.",
+      "speaker": "dabble"
+    },
+    "rv.help.missing": {
+      "text": "Matter goes round in a loop. Who turns droppings and remains back into air and soil?",
+      "speaker": "dabble"
+    },
+    "rv.help.tenth": {
+      "text": "A rule of thumb: about a tenth of the energy passes up each step. Divide by ten.",
+      "speaker": "dabble"
+    },
+    "rv.help.tenth2": {
+      "text": "Two steps up means passing on a tenth, and then a tenth of that.",
+      "speaker": "dabble"
+    },
+    "rv.help.wvc": {
+      "text": "Weather is the next few hours or days. Climate is the usual pattern over about thirty years: the averages and the range.",
+      "speaker": "dabble"
+    },
+    "rv.help.normal": {
+      "text": "Scientists describe climate with thirty-year averages, called climate normals.",
+      "speaker": "dabble"
+    },
+    "rv.help.mean": {
+      "text": "Each decade has ten years, so the three averages count equally. Add them and divide by three.",
+      "speaker": "dabble"
+    },
+    "rv.help.cold": {
+      "text": "One day is weather. To see the climate, look at the long record and its trend.",
+      "speaker": "dabble"
+    },
+    "rv.help.hot": {
+      "text": "One day is weather, even a record one. Evidence for climate change comes from long records.",
+      "speaker": "dabble"
+    },
+    "rv.help.rise": {
+      "text": "Find the first decade's average and the last decade's, then take the difference.",
+      "speaker": "dabble"
+    },
+    "rv.help.plan": {
+      "text": "Check each need on the list, leave out anything that harms wildlife, and keep within the budget.",
+      "speaker": "dabble"
+    },
+    "rv.hint.roles.producer": {
+      "text": "Does it make its own food from sunlight? Which group does that?",
+      "speaker": "dabble"
+    },
+    "rv.hint.roles.consumer": {
+      "text": "Animals can't make food from sunlight. This one eats other living things.",
+      "speaker": "dabble"
+    },
+    "rv.hint.roles.decomposer": {
+      "text": "This one feeds on dead leaves or wood and breaks them down. Which group does that?",
+      "speaker": "dabble"
+    },
+    "rv.hint.roles.fungusPlant": {
+      "text": "Fungi aren't plants. They can't use sunlight; they feed on dead wood and break it down.",
+      "speaker": "dabble"
+    },
+    "rv.hint.feeds.reversed": {
+      "text": "That arrow points from the eater to its food. Energy goes the other way: from the food to the eater.",
+      "speaker": "dabble"
+    },
+    "rv.hint.feeds.decomposer": {
+      "text": "Decomposers get their energy from dead matter. Check its field note.",
+      "speaker": "dabble"
+    },
+    "rv.hint.feeds.notes": {
+      "text": "Read that field note again. The arrow starts at what it eats.",
+      "speaker": "dabble"
+    },
+    "rv.hint.arrow.reversed": {
+      "text": "Careful: the arrow shows where the energy goes, so it points to the eater, not to the food.",
+      "speaker": "dabble"
+    },
+    "rv.hint.arrow.both": {
+      "text": "Energy doesn't go round. It moves one way, from the food to the eater, and leaves as heat.",
+      "speaker": "dabble"
+    },
+    "rv.hint.decay.vanish": {
+      "text": "Dead things don't just disappear. Fungi and bacteria feed on them, and worms help break them down.",
+      "speaker": "dabble"
+    },
+    "rv.hint.decay.roots": {
+      "text": "Plants make their food from sunlight. Roots take up water and nutrients, not food.",
+      "speaker": "dabble"
+    },
+    "rv.hint.decay.sun": {
+      "text": "Energy never goes back to the sun. Think about what happens to the matter, the stuff itself.",
+      "speaker": "dabble"
+    },
+    "rv.hint.first.sameFood": {
+      "text": "Its food is one arrow away, so it's affected too. If the number of eaters changes, how much of it gets eaten?",
+      "speaker": "dabble"
+    },
+    "rv.hint.first.samePred": {
+      "text": "It isn't only the eaten animal that changes. Predators depend on their food too.",
+      "speaker": "dabble"
+    },
+    "rv.hint.first.flipFood": {
+      "text": "Follow the arrow: if the eaters change, how much of their food gets eaten?",
+      "speaker": "dabble"
+    },
+    "rv.hint.first.flipPred": {
+      "text": "Think about the predators' food supply. More food usually means more of them can survive.",
+      "speaker": "dabble"
+    },
+    "rv.hint.second.same": {
+      "text": "The change doesn't stop after one arrow. It passes along the chain to the next species.",
+      "speaker": "dabble"
+    },
+    "rv.hint.second.flip": {
+      "text": "Go one step at a time. What happens to the species in the middle first?",
+      "speaker": "dabble"
+    },
+    "rv.hint.direct.far": {
+      "text": "Is that one joined to the species by a single arrow? Check the web.",
+      "speaker": "dabble"
+    },
+    "rv.hint.direct.predator": {
+      "text": "Don't forget what eats it. Its predators are one arrow away too.",
+      "speaker": "dabble"
+    },
+    "rv.hint.direct.food": {
+      "text": "Don't forget what it eats. Its food is one arrow away too.",
+      "speaker": "dabble"
+    },
+    "rv.hint.sortcf.energyCycles": {
+      "text": "Energy isn't recycled. It flows through the valley and leaves as heat.",
+      "speaker": "dabble"
+    },
+    "rv.hint.sortcf.matterFlows": {
+      "text": "That card is about atoms, like carbon or nitrogen. Matter is used again and again.",
+      "speaker": "dabble"
+    },
+    "rv.hint.sortcf.both": {
+      "text": "When one living thing eats another, its atoms and some of its energy pass on together. Which group is that?",
+      "speaker": "dabble"
+    },
+    "rv.hint.sortcf.energyBoth": {
+      "text": "No atoms move on that card. It's only about light, heat or using energy.",
+      "speaker": "dabble"
+    },
+    "rv.hint.sortcf.matterBoth": {
+      "text": "That card only follows atoms, like carbon or nitrogen. Nothing is eaten, so it isn't both.",
+      "speaker": "dabble"
+    },
+    "rv.hint.heat.recycled": {
+      "text": "Matter is recycled, but energy isn't. Plants get their energy from sunlight, not the soil.",
+      "speaker": "dabble"
+    },
+    "rv.hint.heat.stored": {
+      "text": "Only a small part is built into the body. Living and moving use most of it.",
+      "speaker": "dabble"
+    },
+    "rv.hint.heat.passed": {
+      "text": "Only a small part passes on to whatever eats it. Most is used up living, and leaves as heat.",
+      "speaker": "dabble"
+    },
+    "rv.hint.missing.vanish": {
+      "text": "Atoms aren't made or destroyed. The same carbon and nitrogen go round again.",
+      "speaker": "dabble"
+    },
+    "rv.hint.missing.energy": {
+      "text": "Energy can't turn into matter here. Think about who breaks down the remains.",
+      "speaker": "dabble"
+    },
+    "rv.hint.missing.sunlight": {
+      "text": "Sunlight brings energy, not atoms. Who returns the matter?",
+      "speaker": "dabble"
+    },
+    "rv.hint.tenth.allPassed": {
+      "text": "Not all the energy passes on. Most leaves as heat; only about a tenth goes up a level.",
+      "speaker": "dabble"
+    },
+    "rv.hint.tenth.lost": {
+      "text": "That's the part that leaves as heat. The part that passes on is about a tenth.",
+      "speaker": "dabble"
+    },
+    "rv.hint.tenth.lostTwice": {
+      "text": "You took away a tenth at each step. It's the other way round: only about a tenth passes on.",
+      "speaker": "dabble"
+    },
+    "rv.hint.tenth.twoTenths": {
+      "text": "Two steps isn't two tenths. Take a tenth, then a tenth of that.",
+      "speaker": "dabble"
+    },
+    "rv.hint.tenth.oneStep": {
+      "text": "That's one step up. The energy has to pass on twice to reach the top.",
+      "speaker": "dabble"
+    },
+    "rv.hint.tenth.times": {
+      "text": "Less energy reaches each level, not more. Divide by ten.",
+      "speaker": "dabble"
+    },
+    "rv.hint.tenth.minusTen": {
+      "text": "A tenth means divide by ten, not take away ten.",
+      "speaker": "dabble"
+    },
+    "rv.hint.wvc.weather": {
+      "text": "One note about a single day or week is in the climate group. Days and weeks are weather.",
+      "speaker": "dabble"
+    },
+    "rv.hint.wvc.climate": {
+      "text": "One note about what's usual over many years is in the weather group. That's climate.",
+      "speaker": "dabble"
+    },
+    "rv.hint.normal.hotDay": {
+      "text": "One extreme day is weather. Climate is an average over many years.",
+      "speaker": "dabble"
+    },
+    "rv.hint.normal.thisYear": {
+      "text": "One year can be unusual. Climate uses an average over thirty years.",
+      "speaker": "dabble"
+    },
+    "rv.hint.normal.short": {
+      "text": "Three years is too short. Climate normals average thirty years.",
+      "speaker": "dabble"
+    },
+    "rv.hint.mean.lastDecade": {
+      "text": "That's only the last decade. The thirty-year average uses all three.",
+      "speaker": "dabble"
+    },
+    "rv.hint.mean.firstDecade": {
+      "text": "That's only the first decade. The thirty-year average uses all three.",
+      "speaker": "dabble"
+    },
+    "rv.hint.mean.middleDecade": {
+      "text": "The middle decade isn't always the average. Add all three and divide by three.",
+      "speaker": "dabble"
+    },
+    "rv.hint.mean.sum": {
+      "text": "That's the total of the three. Now share it between the three decades.",
+      "speaker": "dabble"
+    },
+    "rv.hint.mean.ends": {
+      "text": "The middle decade counts too. Use all three decade averages.",
+      "speaker": "dabble"
+    },
+    "rv.hint.mean.div30": {
+      "text": "You divided by thirty, but you're averaging three decade averages. Divide their total by three.",
+      "speaker": "dabble"
+    },
+    "rv.hint.rise.picked": {
+      "text": "That's the last decade's average itself. How much higher is it than the first?",
+      "speaker": "dabble"
+    },
+    "rv.hint.rise.added": {
+      "text": "Adding gives a total. To find how much warmer, subtract.",
+      "speaker": "dabble"
+    },
+    "rv.hint.rise.firstStep": {
+      "text": "That's the change to the middle decade. Compare the first and the last.",
+      "speaker": "dabble"
+    },
+    "rv.hint.rise.lastStep": {
+      "text": "That's only the last step. Compare the first decade with the last.",
+      "speaker": "dabble"
+    },
+    "rv.hint.cold.cooling": {
+      "text": "One cold day is weather. The decade averages still show the long-term trend.",
+      "speaker": "dabble"
+    },
+    "rv.hint.cold.wrongData": {
+      "text": "The averages include cold days already. One day can't overturn thirty years of records.",
+      "speaker": "dabble"
+    },
+    "rv.hint.cold.noCold": {
+      "text": "Cold days still happen as the climate warms. It's the average that shifts.",
+      "speaker": "dabble"
+    },
+    "rv.hint.hot.cooling": {
+      "text": "One hot day isn't proof on its own. The evidence is the long record.",
+      "speaker": "dabble"
+    },
+    "rv.hint.hot.wrongData": {
+      "text": "The averages include hot days already. One day doesn't change thirty years of records.",
+      "speaker": "dabble"
+    },
+    "rv.hint.hot.noCold": {
+      "text": "Look at the decade averages. The long record does show a change.",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.invasive": {
+      "text": "That shrub is invasive here. It spreads rapidly and crowds out native plants that local wildlife needs.",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.mowing": {
+      "text": "Mowing every week stops the wildflowers flowering and setting seed. One cut in late summer lets them finish.",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.drain": {
+      "text": "Road drains carry oil and salt off the tarmac. A pond needs clean water, like the low, wet corner.",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.splitPath": {
+      "text": "A path through the middle brings people and dogs into the wood's quiet middle. A path around the edge disturbs it less.",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.tidy": {
+      "text": "Dead wood is food and shelter for fungi, beetles and birds. Clearing it removes a habitat.",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.concrete": {
+      "text": "More concrete keeps the stream straight and bare. A winding stream makes pools and banks for wildlife.",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.hilltop": {
+      "text": "Water drains away from a hilltop. A pond holds water where the ground is low and wet.",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.noWater": {
+      "text": "The checklist needs water. Where would a pond hold water?",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.roadHedge": {
+      "text": "A hedgerow by the road doesn't join the wood to the meadow. A corridor should join two habitats.",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.fence": {
+      "text": "A fence joins them on the map, but it gives wildlife no food or cover. A living hedgerow does.",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.noCorridor": {
+      "text": "Wildlife needs a safe way between the wood and the meadow. What would join them?",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.noNative": {
+      "text": "The checklist needs native plants. Which planting uses local species?",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.noPath": {
+      "text": "Visitors need a way through. Which path keeps the wood whole?",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.noShelter": {
+      "text": "Wildlife needs places to shelter and nest. What would give them that?",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.noStream": {
+      "text": "The stream is still stuck in its channel. What would let it wind again?",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.parking": {
+      "text": "More car park means more tarmac, and it's over the budget. The valley needs that space.",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.extra": {
+      "text": "That's nice to have, but it takes the plan over budget. Habitat comes first.",
+      "speaker": "dabble"
+    },
+    "rv.hint.plan.budget": {
+      "text": "The plan costs more than the budget. Is anything on it not needed?",
+      "speaker": "dabble"
+    },
+    "rv.praise.roles": {
+      "text": "You checked how each one gets its food.",
+      "speaker": "ripple"
+    },
+    "rv.praise.decay": {
+      "text": "You followed the dead matter back into the soil.",
+      "speaker": "ripple"
+    },
+    "rv.praise.arrows": {
+      "text": "Your arrows follow the energy, from food to eater.",
+      "speaker": "ripple"
+    },
+    "rv.praise.ripple": {
+      "text": "You followed the change one arrow at a time.",
+      "speaker": "ripple"
+    },
+    "rv.praise.ripple2": {
+      "text": "You traced the web carefully, link by link.",
+      "speaker": "ripple"
+    },
+    "rv.praise.direct": {
+      "text": "You checked both directions: what it eats and what eats it.",
+      "speaker": "ripple"
+    },
+    "rv.praise.loops": {
+      "text": "You kept matter and energy apart. That's the key idea.",
+      "speaker": "ripple"
+    },
+    "rv.praise.heat": {
+      "text": "You followed the energy all the way to heat.",
+      "speaker": "ripple"
+    },
+    "rv.praise.missing": {
+      "text": "You followed the atoms all the way round the loop.",
+      "speaker": "ripple"
+    },
+    "rv.praise.calc": {
+      "text": "You worked it through step by step.",
+      "speaker": "ripple"
+    },
+    "rv.praise.climate": {
+      "text": "You looked at the long record, not just one day.",
+      "speaker": "ripple"
+    },
+    "rv.praise.wvc": {
+      "text": "You sorted each note by its time span: days, or many years.",
+      "speaker": "ripple"
+    },
+    "rv.praise.normal": {
+      "text": "You chose the long average, not one day or a few years.",
+      "speaker": "ripple"
+    },
+    "rv.praise.plan": {
+      "text": "You checked every rule and the budget. The valley plan works.",
+      "speaker": "ripple"
+    },
+    "rv.retry": {
+      "text": "Let's look at the data again.",
+      "speaker": "ripple"
+    },
+    "rv.model": {
+      "text": "Here's how Dabble works it out. Check each step, then confirm.",
+      "speaker": "dabble"
+    },
+    "rv.idle": {
+      "text": "Take your time. Read the survey notes, then choose.",
+      "speaker": "ripple"
+    }
+  }
+}

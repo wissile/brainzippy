@@ -20,6 +20,11 @@ export interface BoardProps {
   progress?: { done: number; total: number };
   /** Tell the runner the child is busy (dragging, sharing) so idle help doesn't interrupt. */
   busy?: () => void;
+  /**
+   * Optional: speak a line in answer to the child's own tap (e.g. an idea read aloud). It is captioned like any line,
+   * and the runner never talks over it: the prompt and the first-time explanation wait until it has ended.
+   */
+  say?: (line: string, vars?: Record<string, string | number>) => Promise<void>;
 }
 
 const nameOf = (kind: string, n = 1) => (n === 1 ? OBJECT_NAMES[kind]?.one : OBJECT_NAMES[kind]?.many) ?? "snack";

@@ -400,7 +400,10 @@
    "text": "You did it! You helped me count all my snacks!"
   },
   "achievement.earned": {
-   "text": "You earned the Counting Champ sticker!"
+   "text": "You earned a new sticker!"
+  },
+  "achievement.again": {
+   "text": "Another great round for your sticker book!"
   },
   "end.choose": {
    "text": "Play again, or try another game?"

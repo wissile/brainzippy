@@ -5,7 +5,7 @@ import type { ContentPack } from "../../types";
  * Ripple's Reef Rescue (docs/worlds/reef-rescue.md). Host declared in packs/library-hosts (art:
  * src/characters/library); referenced here by id only.
  * Prerequisites are registered only inside skills a world teaches (the spec's sci.life.needs and
- * nature.web.decomposers have no world yet; registering them would lock this world in the daily planner).
+ * (nature.web.decomposers is taught by Rewild Valley since D-055); registering an untaught one would lock a world in the daily planner).
  */
 const pack: ContentPack = {
   id: "library-nature",
@@ -17,13 +17,13 @@ const pack: ContentPack = {
       kidTitle: "Wild Shore",
       host: "ripple",
       theme: { main: "#8EE3C8", soft: "#E6F9F2", deep: "#1C6B53" },
-      ages: [5, 14],
+      ages: [3, 14],
       pitch: "Meet animals and their homes with Ripple.",
       description: "Habitats, food webs, oceans and caring for the environment, aligned with NGSS life and earth science. Facts first, always with what people are doing to help.",
       status: "live",
       order: 5,
       // D-034: the library as a path for every age; live once ages 3–14 all have a world (docs/PATHS.md)
-      path: { title: "Discover nature with {host}", line: "path.nature.title", live: false, soon: true },
+      path: { title: "Discover nature with {host}", line: "path.nature.title", live: true },
     },
   ],
   topics: [
@@ -36,7 +36,7 @@ const pack: ContentPack = {
       id: "nature.habitat.needs",
       title: "What living things need",
       topic: "nature.habitat",
-      ages: [5, 8],
+      ages: [3, 8],
       prerequisites: [],
       objective: "Match animals and plants to the food and habitat that meet their needs (food, light, the right ground, shelter).",
     },
@@ -45,7 +45,7 @@ const pack: ContentPack = {
       title: "Food chains",
       topic: "nature.web",
       ages: [7, 10],
-      prerequisites: ["nature.habitat.needs"],
+      prerequisites: ["nature.habitat.needs", "nature.web.food-eater"],
       objective: "Build a food chain from the sun to a top predator, with arrows showing energy moving from food to eater.",
     },
     {
