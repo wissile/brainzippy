@@ -603,7 +603,7 @@ test("QA screen-reader names (no answer leaks before solving), field-guide fact 
         for (const l of layers.reverse()) { const a = l[3] ?? 1; out = out.map((v, i) => v * (1 - a) + l[i]! * a); }
         return { c: out, note };
       };
-      const res: { sel: string; text: string; fg: number[]; bg: number[]; size: string; weight: string; note: string; opacity: string }[] = [];
+      const res: { sel: string; text: string; fg: number[]; bg: number[]; size: string; weight: string; note: string; opacity: string; stroke: number; strokeFg: number[]; inactive: boolean }[] = [];
       for (const s of [".rp-card-text", ".rp-bin-word", ".rp-slot-tag", ".rp-sign", ".rp-guide-n", ".rp-chip-word", ".rp-ready-word", ".rp-num .numeral", ".rp-eater-q", ".rp-deck-n", ".prompt-pill", ".level-chip"]) {
         const e = document.querySelector<HTMLElement>(s);
         if (!e || e.getBoundingClientRect().width < 1) continue;
@@ -611,12 +611,15 @@ test("QA screen-reader names (no answer leaks before solving), field-guide fact 
         let op = 1;
         for (let p: HTMLElement | null = e; p; p = p.parentElement) op *= Number(getComputedStyle(p).opacity);
         const b = bgOf(e);
-        res.push({ sel: s, text: (e.textContent ?? "").trim().slice(0, 30), fg: parse(cs.color), bg: b.c, size: cs.fontSize, weight: cs.fontWeight, note: b.note, opacity: String(op) });
+        res.push({ sel: s, text: (e.textContent ?? "").trim().slice(0, 30), fg: parse(cs.color), bg: b.c, size: cs.fontSize, weight: cs.fontWeight, note: b.note, opacity: String(op), stroke: parseFloat(cs.getPropertyValue("-webkit-text-stroke-width")) || 0, strokeFg: parse(cs.getPropertyValue("-webkit-text-stroke-color")), inactive: !!e.closest("[aria-disabled='true'], :disabled") });
       }
       return res;
     });
     for (const s of samples) {
-      const r = ratio(s.fg, s.bg);
+      // (integration, D-055) WCAG 1.4.3 exempts inactive controls; and the shared white numerals and "Ready!" carry a
+      // dark outline (-webkit-text-stroke ≥ 1.5 px), so for those the outline is what must contrast with the background.
+      if (s.inactive) continue;
+      const r = s.stroke >= 1.5 ? Math.max(ratio(s.fg, s.bg), ratio(s.strokeFg, s.bg)) : ratio(s.fg, s.bg);
       const large = parseFloat(s.size) >= 24 || (parseFloat(s.size) >= 18.66 && Number(s.weight) >= 700);
       const need = large ? 3 : 4.5;
       contrast.push(`${form} ${s.sel} "${s.text}" ${s.size}/${s.weight} fg rgb(${s.fg.slice(0, 3).join(",")}) on rgb(${s.bg.map(Math.round).join(",")}) = ${r.toFixed(2)}:1 (need ${need})${s.note ? ` [${s.note}]` : ""}${s.opacity !== "1" ? ` opacity ${s.opacity}` : ""}${r < need ? "  <-- LOW" : ""}`);
