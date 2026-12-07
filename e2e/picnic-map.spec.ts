@@ -426,6 +426,30 @@ test("keyboard after a miss: focus leaves the greyed-out answer and lands on one
   await nextExercise(page, ex.id);
 });
 
+test("reduced motion: nothing loops on the board, the landmark flip is instant, and the model is a dashed outline", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one project is enough for a CSS media path");
+  test.setTimeout(180_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const ex = await startAt(page, 1, "view");
+  if (ex.answer.kind !== "choice") throw new Error("choice");
+  const [w1, w2] = ex.answer.options.filter((o) => o.id !== (ex.answer as { correct: string }).correct);
+  await press(page, sel("choice", w1!.id));
+  await ready(page);
+  await press(page, sel("choice", w2!.id));
+  await answering(page);
+  await page.waitForTimeout(600);
+  const glow = page.locator('[data-testid="choice"].is-model');
+  const st = await glow.evaluate((e) => { const c = getComputedStyle(e); return { outline: c.outlineStyle, anim: c.animationName }; });
+  expect(st.outline).toBe("dashed");
+  expect(st.anim).toBe("none");
+  expect(await page.locator(".pm-flip").evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
+  const loops = await page.evaluate(() => document.getAnimations().filter((a) => {
+    const t = (a.effect as KeyframeEffect | null)?.target as Element | null;
+    return a.playState === "running" && a.effect?.getComputedTiming().iterations === Infinity && !!t?.closest(".pm-wrap, .pm-tray");
+  }).length);
+  expect(loops).toBe(0);
+});
+
 // Every inner game at every viewport: on screen and pressable at the start, while Zephy explains a first miss, after
 // it, and with the worked model after a second miss.
 for (const vp of VIEWPORTS) {
