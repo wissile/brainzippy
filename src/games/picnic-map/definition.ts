@@ -4,7 +4,7 @@ import { BAND, PM_AGES, PM_MAX_LEVEL, SKILL, generatePicnicMap, tutorialPut } fr
 
 /**
  * Yonder's Picnic Map — DATA only. Items are generated per round (./generator.ts); the guided tutorial is authored
- * (put the basket on the picnic table: two spots, on top or underneath). First stop of the Geography journey (ages
+ * (put the basket on the table: two spots, on top or underneath). First stop of the Geography journey (ages
  * 3–5). Five inner games in one fictional park (Where's the Basket?, Bird's-Eye Match, Picture Path, Land Water Sky,
  * Weather Wardrobe) and the Picnic Map finale. Pedagogy and level table: docs/worlds/picnic-map.md. Skills (all new,
  * registered in packs/picnic-map):

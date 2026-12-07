@@ -6,7 +6,7 @@ import { Pick, cap, useMissFocus } from "./parts";
 import { useCommon, useSize } from "./shared";
 
 /**
- * Where's the Basket? · put: Bobbo holds the thing he found; the spot (a picnic table or a bench, drawn from the side)
+ * Where's the Basket? · put: Bobbo holds the thing he found; the spot (a table or a bench, drawn from the side)
  * has two or three dashed places to put it: on top, underneath and, from level 1, beside it. Tap the place the
  * position word says. The places sit where they are drawn (never a left / right word); a right pick puts the thing
  * there. Every place is ≥ 64 px and kept inside the picture.

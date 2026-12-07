@@ -26,7 +26,7 @@
   background: repeating-conic-gradient(#f28b8e 0 25%, #fff4f0 0 50%) 0 0 / 22px 22px; }
 .pm-blanket-row { position: absolute; inset: 0; display: flex; justify-content: space-around; align-items: center; padding: 0 6px; }
 .pm-blanket-slot { position: relative; height: 84%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, 0.85); border: 2px dashed rgba(43, 33, 64, 0.55); display: grid; place-items: center; }
-.pm-blanket-slot svg { width: 78%; height: 78%; opacity: 0.25; filter: grayscale(1); transition: opacity 300ms, filter 300ms; }
+.pm-blanket-slot svg { width: 78%; height: 78%; opacity: 0.4; filter: grayscale(1); transition: opacity 300ms, filter 300ms; }
 .pm-blanket-slot.is-found { border-style: solid; border-color: var(--ink); background: #fff; }
 .pm-blanket-slot.is-found svg { opacity: 1; filter: none; animation: pm-pop-in 500ms var(--ease-bounce) both; }
 .pm-blanket-tick { position: absolute; right: -3px; bottom: -3px; width: 40%; height: 40%; min-width: 11px; min-height: 11px; border-radius: 50%; background: var(--go-top, #8be08b); border: 2px solid var(--ink); }
@@ -45,7 +45,7 @@
 .pm-subject svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .pm-subject.pm-place-bg { width: min(86cqw, 90cqh); opacity: 0.9; }
 .pm-subject.is-placed { width: min(50cqw, 56cqh); animation: pm-pop-in 500ms var(--ease-bounce) both; }
-.pm-lookfor { position: absolute; right: 4%; top: 4%; width: min(26cqw, 30cqh); aspect-ratio: 1; border-radius: 50%; background: #fff; border: 3px solid var(--ink); padding: 4%; box-shadow: 0 4px 0 rgba(43, 33, 64, 0.2); }
+.pm-lookfor { position: absolute; right: 4%; top: 4%; width: min(26cqw, 30cqh); aspect-ratio: 1; border-radius: 50%; background: #fff; border: 3px solid var(--ink); padding: 6px; box-shadow: 0 4px 0 rgba(43, 33, 64, 0.2); }
 .pm-lookfor svg { width: 100%; height: 100%; display: block; }
 .pm-flip { transition: transform 500ms var(--ease-bounce); }
 .pm-flip.is-sky { animation: pm-flip 600ms var(--ease-bounce) both; }
@@ -59,7 +59,7 @@
 .pm-weather-bg svg { width: 100%; height: 100%; display: block; }
 .pm-weather-bobbo { position: absolute; left: 30%; bottom: 2%; width: min(46cqw, 60cqh); translate: -50% 0; }
 .pm-weather-bobbo > * { width: 100%; height: auto; display: block; }
-.pm-weather-item { position: absolute; left: 72%; bottom: 10%; width: min(34cqw, 44cqh); aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: rgba(255, 255, 255, 0.92); border: 3px solid var(--ink); padding: 3%; animation: pm-pop-in 500ms var(--ease-bounce) both; }
+.pm-weather-item { position: absolute; left: 72%; bottom: 10%; width: min(34cqw, 44cqh); aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: rgba(255, 255, 255, 0.92); border: 3px solid var(--ink); padding: 6px; animation: pm-pop-in 500ms var(--ease-bounce) both; }
 .pm-weather-item svg { width: 100%; height: 100%; display: block; }
 .pm-weather .pm-drop { animation: pm-rain 900ms ease-in infinite; }
 .pm-weather .pm-flake { animation: pm-snow 2.4s ease-in-out infinite alternate; }
@@ -133,7 +133,7 @@
 .pm-holding { background: linear-gradient(#eaf8ff 0 66%, #bfe6a8 66%); }
 .pm-holding-bobbo { position: absolute; left: 50%; bottom: 3%; width: min(70cqw, 66cqh); translate: -50% 0; }
 .pm-holding-bobbo > * { width: 100%; height: auto; display: block; }
-.pm-holding-thing { position: absolute; left: 50%; top: 4%; width: min(46cqw, 40cqh); aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: #fff; border: 3px solid var(--ink); padding: 4%; animation: pm-bob 2.4s ease-in-out infinite; }
+.pm-holding-thing { position: absolute; left: 50%; top: 4%; width: min(46cqw, 40cqh); aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: #fff; border: 3px solid var(--ink); padding: 6px; animation: pm-bob 2.4s ease-in-out infinite; }
 .pm-holding-thing svg { width: 100%; height: 100%; display: block; }
 @container (aspect-ratio > 1.3) {
   .pm-holding-bobbo { left: 30%; width: min(48cqw, 90cqh); }
@@ -157,6 +157,8 @@
   box-shadow: 0 6px 0 rgba(43, 33, 64, 0.2); transition: transform var(--t-med) var(--ease-bounce), box-shadow var(--t-med);
 }
 .pm-place.is-views { background: linear-gradient(#a9dc8c, #8fcb6a); }
+/* four tall, thin columns in a portrait box: two rows of two instead */
+@container pmp (aspect-ratio < 1.2) { .mode-match.n-4 .pm-places { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 .pm-place.hot { box-shadow: 0 0 0 5px #fff, 0 0 22px 8px rgba(255, 226, 122, 0.85); }
 .pm-place-art { position: absolute; left: 50%; top: 3%; width: min(86cqw, 52cqh); aspect-ratio: 1; translate: -50% 0; }
 .pm-place-art svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -175,7 +177,7 @@
 .pm-map-lm svg, .pm-map-thing svg { width: 100%; height: 100%; display: block; }
 .pm-map-bobbo { width: min(14cqw, 18cqh); aspect-ratio: auto; }
 .pm-map-bobbo > * { width: 100%; height: auto; display: block; }
-.pm-map-thing { width: min(13cqw, 16cqh); border-radius: 50%; background: #fff; border: 3px solid var(--ink); padding: 1.5%; }
+.pm-map-thing { width: min(13cqw, 16cqh); border-radius: 50%; background: #fff; border: 3px solid var(--ink); padding: 2px; }
 .pm-map-thing.is-found { animation: pm-pop-in 500ms var(--ease-bounce) both; box-shadow: 0 0 0 4px #fff, 0 0 18px 6px rgba(255, 212, 59, 0.9); }
 .mode-path { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 @container pmp (aspect-ratio < 1.2) { .mode-path { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.05fr) minmax(0, 0.95fr); } }
@@ -225,7 +227,7 @@
 .pm-story.is-windy::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 45%, transparent 60%); pointer-events: none; }
 .pm-story-blanket { display: block; aspect-ratio: 10 / 2; border-radius: 10px; overflow: hidden; border: 3px solid var(--ink, #2b2140); }
 .pm-story-blanket svg { width: 100%; height: 100%; display: block; }
-.pm-story-pair { display: block; aspect-ratio: 1; border-radius: 18px; background: rgba(255, 255, 255, 0.85); border: 3px solid #2b2140; padding: 6%; }
+.pm-story-pair { display: block; aspect-ratio: 1; border-radius: 18px; background: rgba(255, 255, 255, 0.85); border: 3px solid #2b2140; padding: 6px; }
 .pm-story-pair.is-sky { background: #9cd47e; }
 .pm-story-pair svg { width: 100%; height: 100%; display: block; }
 .pm-story-map { display: block; }

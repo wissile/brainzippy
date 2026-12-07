@@ -266,10 +266,10 @@ export const ThingArt = ({ thing, label }: { thing: PicnicThing; label?: string 
 
 /** Where a thing sits in a 100 × 100 position scene: centre and size. Also the put board's spot centres (in %). */
 export const POS_XY: Record<Spot, Partial<Record<Pos, { x: number; y: number; s: number }>>> = {
-  table: { on: { x: 36, y: 26, s: 30 }, under: { x: 36, y: 76, s: 28 }, next: { x: 84, y: 76, s: 28 } },
-  bench: { on: { x: 36, y: 46, s: 26 }, under: { x: 36, y: 80, s: 24 }, next: { x: 84, y: 76, s: 28 } },
-  tree: { behind: { x: 52, y: 76, s: 26 }, front: { x: 48, y: 82, s: 30 }, next: { x: 84, y: 80, s: 28 } },
-  bush: { behind: { x: 40, y: 46, s: 26 }, front: { x: 40, y: 80, s: 30 }, next: { x: 86, y: 80, s: 26 } },
+  table: { on: { x: 36, y: 22, s: 38 }, under: { x: 36, y: 74, s: 34 }, next: { x: 84, y: 74, s: 32 } },
+  bench: { on: { x: 36, y: 41, s: 32 }, under: { x: 36, y: 80, s: 26 }, next: { x: 84, y: 74, s: 32 } },
+  tree: { behind: { x: 54, y: 76, s: 32 }, front: { x: 46, y: 80, s: 36 }, next: { x: 84, y: 78, s: 32 } },
+  bush: { behind: { x: 40, y: 44, s: 32 }, front: { x: 40, y: 78, s: 36 }, next: { x: 87, y: 78, s: 26 } },
 };
 /** The spot (landmark) drawn from the side, room left on one side for "next to". */
 export function SpotShape({ spot }: { spot: Spot }) {
@@ -304,7 +304,7 @@ export function SpotShape({ spot }: { spot: Spot }) {
       );
     case "bush":
       return (
-        <g>
+        <g transform="translate(-2 4) scale(0.92)">
           <path d="M8 92 C2 74 12 60 24 62 C26 48 42 44 50 54 C58 46 74 52 72 66 C80 70 78 88 70 92 Z" fill={PM.leaf} {...S} />
           <circle cx="26" cy="72" r="5" fill={PM.leafLight} /><circle cx="52" cy="64" r="4" fill={PM.leafLight} />
           <circle cx="40" cy="80" r="3" fill="#FF8FB1" stroke={INK} strokeWidth="1.5" /><circle cx="62" cy="76" r="3" fill="#FF8FB1" stroke={INK} strokeWidth="1.5" />

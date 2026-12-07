@@ -69,7 +69,7 @@ export const POS_WORD: Record<Pos, string> = { on: "on", under: "under", next: "
 /** Things you can stand something on or put something under (side view, flat top) and things you can hide behind. */
 export type Spot = "table" | "bench" | "tree" | "bush";
 export const SPOT_IDS: readonly Spot[] = ["table", "bench", "tree", "bush"];
-export const SPOT_NAME: Record<Spot, string> = { table: "picnic table", bench: "bench", tree: "tree", bush: "bush" };
+export const SPOT_NAME: Record<Spot, string> = { table: "table", bench: "bench", tree: "tree", bush: "bush" };
 /**
  * Which position words each spot is asked with. "Under the tree" is never asked (under the branches is also next to the
  * trunk), nor "on the bush"; behind and in front of only with the tree and the bush, where one thing can hide another.
@@ -623,7 +623,7 @@ export const generatePicnicMap: ExerciseGenerator = (rawLevel, rng, index, band)
   }
 };
 
-/** The authored tutorial: put the basket on the picnic table (two spots: on top, underneath). */
+/** The authored tutorial: put the basket on the table (two spots: on top, underneath). */
 export const tutorialPut = (rng: Rng) => putExercise(0, rng, 0, { n: 2 }, undefined, TUTORIAL_Q);
 
 // ---------------------------------------------------------------- helpers shared by boards, skin and tests

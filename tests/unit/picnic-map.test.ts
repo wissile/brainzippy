@@ -69,7 +69,7 @@ function wrongsFor(ex: Exercise): AnswerValue[] {
 }
 
 describe("Picnic Map: levels, generator and determinism", () => {
-  it("8 levels (maxLevel 7), one authored tutorial at difficulty 1 (put the basket on the picnic table) that lints", () => {
+  it("8 levels (maxLevel 7), one authored tutorial at difficulty 1 (put the basket on the table) that lints", () => {
     expect(PM_LEVELS).toHaveLength(8);
     expect(picnicMap.progression).toMatchObject({ roundLength: BAND, maxLevel: 7, stepUpAfter: 3 });
     expect(picnicMap.exercises.filter((e) => e.tutorial)).toEqual([picnicTutorial]);
@@ -79,7 +79,7 @@ describe("Picnic Map: levels, generator and determinism", () => {
     expect(choiceOf(picnicTutorial).options.map((o) => o.id).sort()).toEqual(["on", "under"]);
     expect(choiceOf(picnicTutorial).correct).toBe("on");
     expect([spotOf(picnicTutorial), posThingOf(picnicTutorial)]).toEqual(["table", "basket"]);
-    expect(picnicTutorial.prompt!.text).toBe("Put the basket on the picnic table!");
+    expect(picnicTutorial.prompt!.text).toBe("Put the basket on the table!");
     expect(pack.worlds![0]!.maxLevel).toBe(PM_MAX_LEVEL);
   });
 
