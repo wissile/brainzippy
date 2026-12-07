@@ -154,15 +154,18 @@ export function Peel({ t, w = 400, h = 236 }: { t: number; w?: number; h?: numbe
     const d = `M${x},${cy - half} C${x + width * 1.3},${cy - half * 0.45} ${x + width * 1.3},${cy + half * 0.45} ${x},${cy + half} C${x - width * 1.3},${cy + half * 0.45} ${x - width * 1.3},${cy - half * 0.45} ${x},${cy - half}Z`;
     return { i, d, x, vis, front };
   }).sort((a, b) => a.front - b.front);
+  const gOp = Math.min(1, t * 3);
   return (
     <g className="gw-peel" aria-hidden="true">
-      <circle cx={w / 2} cy={cy} r={r} fill={GW.sea} opacity={Math.max(0, 1 - t * 2.2)} stroke={INK} strokeWidth="2.5" />
+      {t < 0.34 && <g transform={`translate(${w / 2} ${cy})`} opacity={1 - t * 3}><Globe lon0={10} lat0={10} r={r} /></g>}
+      <g opacity={gOp}>
       {gores.filter((g) => g.vis).map((g) => (
         <g key={g.i}>
           <path d={g.d} fill={g.i % 3 === 1 ? GW.land : GW.sea} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
           <line x1={g.x} x2={g.x} y1={cy - half + 6} y2={cy + half - 6} stroke={GW.gridBold} strokeWidth="0.7" strokeDasharray="2 2" />
         </g>
       ))}
+      </g>
       {t > 0.6 && <line x1="16" x2={w - 16} y1={cy} y2={cy} stroke={GW.red} strokeWidth="1.8" />}
     </g>
   );
@@ -185,7 +188,7 @@ export const MercatorMap = memo(function MercatorMap({ circles = false }: { circ
       <path d={mercPath(GREENLAND)} fill="#F2C6A0" stroke={INK} strokeWidth="1.5" />
       <path d={mercPath(AFRICA)} fill="#F2C6A0" stroke={INK} strokeWidth="1.5" />
       {[60, 30, 0, -30].map((la) => <line key={la} x1="0" x2={MAP.w} y1={mercY(la)} y2={mercY(la)} stroke={la === 0 ? GW.red : GW.gridBold} strokeWidth={la === 0 ? 1.6 : 0.7} strokeDasharray={la === 0 ? undefined : "3 3"} />)}
-      {circles && [0, 40, 70].map((la, i) => <TissotCircle key={la} lat={la} lon={-150 + i * 50} />)}
+      {circles && [0, 40, 70].map((la) => <TissotCircle key={la} lat={la} lon={-145} />)}
       <rect width={MAP.w} height={MERC_H} fill="none" stroke={INK} strokeWidth="2" />
     </g>
   );
@@ -197,7 +200,7 @@ function TissotCircle({ lat, lon }: { lat: number; lon: number }) {
     const la = lat + rr * Math.sin(a);
     return [lon + (rr * Math.cos(a)) / Math.cos((la * Math.PI) / 180), la];
   });
-  return <path d={mercPath(ring)} fill={GW.orange} fillOpacity="0.55" stroke={INK} strokeWidth="1.3" />;
+  return <path d={mercPath(ring)} fill={GW.brass} fillOpacity="0.7" stroke={INK} strokeWidth="1.4" />;
 }
 /** Equal Earth (Postcard Trip's equal-area projection), for the "which map" thumbnails. */
 const EE_LAND = CONTINENTS.flatMap((c) => LAND[c].map(eePath)).join("");
@@ -267,8 +270,8 @@ export function StripMap({ cities, reveal }: { cities: readonly StripCity[]; rev
           <text x={(x(lo) + x(lo + 15)) / 2} y="56" textAnchor="middle" className="gw-svg-small">+{4 + i}</text>
         </g>
       ))}
-      {[60, 90, 120].map((lo) => <text key={lo} x={x(lo)} y="90" textAnchor="middle" className="gw-svg-tick gw-halo">{lo}°E</text>)}
-      <text x="10" y="104" className="gw-svg-small gw-halo">Real clocks (standard time)</text>
+      {[60, 90, 120].map((lo) => <text key={lo} x={x(lo)} y="88" textAnchor="middle" className="gw-svg-tick gw-halo">{lo}°E</text>)}
+      <text x="10" y="108" className="gw-svg-small gw-halo">Real clocks (standard time)</text>
       <line x1="10" x2="390" y1="150" y2="150" stroke={INK} strokeWidth="2" />
       {china.length > 1 && (
         <g>
@@ -296,7 +299,7 @@ export function StripMap({ cities, reveal }: { cities: readonly StripCity[]; rev
 const ROUTE_Y: Record<Route, number> = { atlantic: 62, pacific: 150, rail: 150 };
 /** Parts on the left, the route boxes in the middle, the factory on the right. Late parts and the closed route are marked. */
 export function TradeWeb({ parts, regions, closed, late }: { parts: readonly Part[]; regions: Partial<Record<Part, Region>>; closed: Route | null; late: readonly Part[] }) {
-  const rowY = (i: number) => 34 + i * (190 / Math.max(1, parts.length));
+  const rowY = (i: number) => 40 + i * (186 / Math.max(1, parts.length));
   const box = (r: Route, x: number, w: number, label: string) => (
     <g>
       <rect x={x} y={ROUTE_Y[r] - 20} width={w} height="40" rx="8" fill={closed === r ? "#FBE6E2" : "#EEF3F9"} stroke={closed === r ? GW.red : INK} strokeWidth="2" strokeDasharray={closed === r ? "5 3" : undefined} />
@@ -304,34 +307,41 @@ export function TradeWeb({ parts, regions, closed, late }: { parts: readonly Par
       <text x={x + w / 2} y={ROUTE_Y[r] + 13} textAnchor="middle" className="gw-svg-tick">{closed === r ? "✗ closed" : "open"}</text>
     </g>
   );
+  const wheelsY = parts.includes("wheels") ? rowY(parts.indexOf("wheels")) : null;
   return (
     <g aria-hidden="true">
       <rect width="400" height="236" rx="14" fill={GW.paper} />
-      <text x="10" y="16" className="gw-svg-tick gw-halo">Zip-9 bike (made up) · suppliers are made up</text>
+      <text x="10" y="18" className="gw-svg-tick gw-halo">Zip-9 bike (made up) · suppliers are made up</text>
+      {parts.map((pt, i) => {
+        const y = rowY(i);
+        const reg = regions[pt];
+        const r: Route = pt === "wheels" || !(reg === "asia" || reg === "australia") ? "atlantic" : "pacific";
+        return <path key={pt} d={`M118,${y} C140,${y} 140,${ROUTE_Y[r]} 162,${ROUTE_Y[r]}`} fill="none" stroke={r === "atlantic" ? GW.blue : GW.orange} strokeWidth="2.2" />;
+      })}
+      {wheelsY !== null && <>
+        <path d={`M162,${ROUTE_Y.pacific + 8} C140,${ROUTE_Y.pacific + 8} 140,${wheelsY + 8} 118,${wheelsY + 8}`} fill="none" stroke={GW.orange} strokeWidth="2" strokeDasharray="5 3" />
+      </>}
       {parts.map((pt, i) => {
         const y = rowY(i);
         const isLate = late.includes(pt);
-        const reg = regions[pt];
-        const via = pt === "wheels" ? ["atlantic"] : reg === "asia" || reg === "australia" ? ["pacific"] : ["atlantic"];
         return (
           <g key={pt}>
-            {via.map((r) => <path key={r} d={`M128,${y} C150,${y} 148,${ROUTE_Y[r as Route]} ${r === "pacific" ? 152 : 160},${ROUTE_Y[r as Route]}`} fill="none" stroke={r === "atlantic" ? GW.blue : GW.orange} strokeWidth="2" />)}
-            {pt === "wheels" && <path d={`M190,${ROUTE_Y.pacific - 20} C186,${y + 20} 160,${y + 8} 128,${y + 6}`} fill="none" stroke={GW.orange} strokeWidth="1.6" strokeDasharray="4 3" />}
-            <rect x="6" y={y - 15} width="122" height="30" rx="7" fill={isLate ? "#FFF3C9" : "#fff"} stroke={INK} strokeWidth="1.6" />
-            <text x="12" y={y - 1} className="gw-svg-pill">{isLate ? "⏱ " : ""}{PART_NAME[pt]}</text>
-            <text x="12" y={y + 12} className="gw-svg-tick">{pt === "wheels" ? "S. America, Asian spokes" : REGION_NAME[reg!]}</text>
+            <rect x="6" y={y - 16} width="112" height="32" rx="7" fill={isLate ? "#FFF3C9" : "#fff"} stroke={INK} strokeWidth="1.6" />
+            <text x="12" y={y - 2} className="gw-svg-pill">{isLate ? "⏱ " : ""}{PART_NAME[pt]}</text>
+            <text x="12" y={y + 12} className="gw-svg-tick">{pt === "wheels" ? "S. America" : REGION_NAME[regions[pt]!]}</text>
           </g>
         );
       })}
-      {box("atlantic", 160, 120, "Atlantic sea")}
-      {box("pacific", 152, 70, "Pacific sea")}
-      {box("rail", 230, 66, "Rail line")}
-      <path d={`M222,${ROUTE_Y.pacific} H230`} stroke={INK} strokeWidth="2" />
-      <path d={`M280,${ROUTE_Y.atlantic} C300,${ROUTE_Y.atlantic} 300,110 312,110 M296,${ROUTE_Y.rail} C304,${ROUTE_Y.rail} 304,118 312,118`} fill="none" stroke={INK} strokeWidth="2" />
-      <rect x="312" y="88" width="82" height="52" rx="8" fill={GW.brassLight} stroke={INK} strokeWidth="2" />
-      <text x="353" y="110" textAnchor="middle" className="gw-svg-pill">Factory</text>
-      <text x="353" y="126" textAnchor="middle" className="gw-svg-tick">Canada</text>
-      <text x="353" y="160" textAnchor="middle" className="gw-svg-tick gw-halo">→ shop</text>
+      {box("atlantic", 162, 120, "Atlantic sea")}
+      {box("pacific", 162, 80, "Pacific sea")}
+      {box("rail", 246, 64, "Rail line")}
+      {wheelsY !== null && <text x="164" y={ROUTE_Y.pacific + 38} className="gw-svg-tick gw-halo">- - spokes from Asia</text>}
+      <path d={`M242,${ROUTE_Y.pacific} H246`} stroke={INK} strokeWidth="2" />
+      <path d={`M282,${ROUTE_Y.atlantic} C302,${ROUTE_Y.atlantic} 302,110 318,110 M310,${ROUTE_Y.rail} C314,${ROUTE_Y.rail} 312,118 318,118`} fill="none" stroke={INK} strokeWidth="2" />
+      <rect x="318" y="88" width="76" height="52" rx="8" fill={GW.brassLight} stroke={INK} strokeWidth="2" />
+      <text x="356" y="110" textAnchor="middle" className="gw-svg-pill">Factory</text>
+      <text x="356" y="126" textAnchor="middle" className="gw-svg-tick">Canada</text>
+      <text x="356" y="160" textAnchor="middle" className="gw-svg-tick gw-halo">→ shop</text>
     </g>
   );
 }
@@ -393,11 +403,10 @@ export function GlobeMakerSticker() {
     <svg className="gw-sticker" viewBox="0 0 200 200" role="img" aria-label="Globe Maker badge: a globe opening into a flat map, with a brass compass rose">
       <circle cx="100" cy="100" r="92" fill="#fff" stroke={INK} strokeWidth="6" />
       <circle cx="100" cy="100" r="78" fill={GW.navy} stroke={INK} strokeWidth="4" />
-      <g transform="translate(100 92)"><Globe lon0={20} lat0={20} r={48} /></g>
-      <g transform="translate(26 132)">
-        {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${12 + i * 24} 0 C${24 + i * 24} 12 ${24 + i * 24} 24 ${12 + i * 24} 36 C${i * 24} 24 ${i * 24} 12 ${12 + i * 24} 0 Z`} fill={i % 2 ? GW.land : GW.sea} stroke={INK} strokeWidth="3" />)}
+      <g transform="translate(100 86)"><Globe lon0={20} lat0={20} r={46} /></g>
+      <g transform="translate(46 140)">
+        {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${9 + i * 18} 0 C${18 + i * 18} 9 ${18 + i * 18} 18 ${9 + i * 18} 27 C${i * 18} 18 ${i * 18} 9 ${9 + i * 18} 0 Z`} fill={i % 2 ? GW.land : GW.sea} stroke={INK} strokeWidth="2.5" />)}
       </g>
-      <path d="M44 34 L58 50 M156 34 L142 50" stroke={GW.brassLight} strokeWidth="6" strokeLinecap="round" />
     </svg>
   );
 }

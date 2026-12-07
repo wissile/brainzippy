@@ -66,12 +66,12 @@ function PeelOrMercator({ st, act, alongIndex, busy, progress }: BoardProps) {
       progress={progress}
       sub={mercator ? "Where it stretches" : "The orange-peel map"}
       scene={mercator
-        ? <MapFrame w={W} h={H} label="A Mercator world map with three orange circles of the same real size: at the equator, at 40 degrees north and at 70 degrees north. On the map the circles look bigger the farther north they are." svg={<>
+        ? <MapFrame w={W} h={H} label="A Mercator world map with three brass circles of the same real size: at the equator, at 40 degrees north and at 70 degrees north. On the map the circles look bigger the farther north they are." svg={<>
             <MercatorMap circles />
-            <text x="58" y={mercY(0) - 14} className="gw-svg-tick gw-halo">0°</text>
-            <text x="108" y={mercY(40) - 18} className="gw-svg-tick gw-halo">40°N</text>
-            <text x="160" y={mercY(70) - 40} className="gw-svg-tick gw-halo">70°N</text>
-            <text x="8" y={H - 8} className="gw-svg-small gw-halo">Each orange circle is the same real size</text>
+            <text x={mercX(-145) + 16} y={mercY(0) + 5} className="gw-svg-tick gw-halo">0°</text>
+            <text x={mercX(-145) + 20} y={mercY(40) + 5} className="gw-svg-tick gw-halo">40°N</text>
+            <text x={mercX(-145) + 40} y={mercY(70) + 5} className="gw-svg-tick gw-halo">70°N</text>
+            <text x="8" y={H - 8} className="gw-svg-small gw-halo">Each brass circle is the same real size</text>
           </>} />
         : <div className="gw-peelwrap">
             <MapFrame w={400} h={236} label={`The globe's map cut into twelve strips, ${t < 0.15 ? "still wrapped round the globe" : t > 0.85 ? "pressed flat on the table: the strips touch only along the equator, with gaps opening towards the poles" : "part-way flattened"}.`} svg={<>
