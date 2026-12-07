@@ -15,6 +15,8 @@ import { CheckButton, Method, ModelSteps, Stage, flags, focusSoon, useDrag, useK
  *   level 5+    + the map for the job (a fair poster of sizes, or a sea chart)
  * A first miss keeps the rows that were right (✓, locked) and clears the rest; the model fills every row.
  */
+/** Short labels for the map row on the card (the accessible name keeps the full one). */
+const SHORT: Record<string, string> = { "m-globe": "Globe", "m-mercator": "Mercator", "m-equal": "Equal-area", "r-same": "Same" };
 type Row = { id: string; kind: "pin" | "opts"; label: string; opts: { id: string; text: string }[] };
 
 export function DeskBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
@@ -91,7 +93,7 @@ export function DeskBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
             pins={pins}
             disabled={pinOff}
             onPin={onPin}
-            home={two ? null : { cityId: A.id, text: `Yonder · ${A.name}` }}
+            home={two ? null : { cityId: A.id, text: "Yonder" }}
             label={`World map with a 10-degree grid.${two ? "" : ` Yonder is in ${A.name}.`} Pins: ${pins.map((pn) => `${pn.letter}, ${cellText(city(pn.id.slice(4)).lat, city(pn.id.slice(4)).lon)}`).join("; ")}.`}
           />
           {info && items.some((it) => it.id === "time" || it.id === "route") && <p className="gw-deskinfo" data-testid="gw-deskinfo">{info} · standard time</p>}
@@ -150,7 +152,7 @@ export function DeskBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
                         aria-disabled={off} tabIndex={off ? -1 : undefined}
                         onClick={() => !off && set(r.id, o.id)}
                       >
-                        {on && <span className="gw-deskopt-mark" aria-hidden="true">{lock ? "✓" : "●"}</span>}{o.text}
+                        {on && <span className="gw-deskopt-mark" aria-hidden="true">{lock ? "✓" : "●"}</span>}{SHORT[o.id] ?? o.text}
                       </button>
                     );
                   })}

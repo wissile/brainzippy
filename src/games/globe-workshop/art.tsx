@@ -73,7 +73,10 @@ export function CityPin({ c, label, tone = "navy", big = false }: { c: City; lab
   return (
     <g className="gw-citypin" aria-hidden="true">
       <circle cx={x} cy={y} r={big ? 5 : 4} fill={fill} stroke="#fff" strokeWidth="1.6" />
-      {label && <text x={x + (x > MAP.w - 90 ? -7 : 7)} y={y + (y < 20 ? 14 : -6)} textAnchor={x > MAP.w - 90 ? "end" : "start"} className="gw-svg-pill gw-halo">{label}</text>}
+      {label && (() => {
+        const end = x + 8 + label.length * 8.2 > MAP.w; // ~8.2 units per character at 14.5px: flip to the left near the edge
+        return <text x={x + (end ? -7 : 7)} y={y + (y < 20 ? 14 : -6)} textAnchor={end ? "end" : "start"} className="gw-svg-pill gw-halo">{label}</text>;
+      })()}
     </g>
   );
 }
@@ -413,12 +416,23 @@ export function GlobeMakerSticker() {
 export function NoBasket() {
   return <span className="gw-nobasket" aria-hidden="true" />;
 }
-/** Prompt icons per inner game (objectKind). */
+/** Prompt icons per inner game (objectKind), drawn for a small square. */
 export function GwObject({ kind }: { kind: string }) {
   switch (kind) {
     case "zone": return <svg viewBox="-80 -80 160 160" className="gw-icon" aria-hidden="true"><Dial24 value={14.5} r={74} /></svg>;
-    case "peel": return <svg viewBox="0 0 400 236" className="gw-icon" aria-hidden="true"><Peel t={0.8} /></svg>;
-    case "move": return <svg viewBox="0 0 400 60" className="gw-icon" aria-hidden="true"><JourneyStrip /></svg>;
+    case "peel": return (
+      <svg viewBox="0 0 64 64" className="gw-icon" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => <path key={i} d={`M${11 + i * 14} 6 C${19 + i * 14} 22 ${19 + i * 14} 42 ${11 + i * 14} 58 C${3 + i * 14} 42 ${3 + i * 14} 22 ${11 + i * 14} 6 Z`} fill={i % 2 ? GW.land : GW.sea} stroke={INK} strokeWidth="3" />)}
+        <path d="M2 32 H62" stroke={GW.red} strokeWidth="3" />
+      </svg>
+    );
+    case "move": return (
+      <svg viewBox="0 0 64 64" className="gw-icon" aria-hidden="true">
+        <rect x="4" y="30" width="16" height="16" fill={GW.land} stroke={INK} strokeWidth="3" /><path d="M2 32 L12 22 L22 32" fill={GW.red} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <rect x="44" y="30" width="16" height="16" fill={GW.land} stroke={INK} strokeWidth="3" /><path d="M42 32 L52 22 L62 32" fill={GW.blue} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M18 54 C28 60 38 60 46 54" fill="none" stroke={GW.woodDeep} strokeWidth="3" strokeDasharray="4 3" /><path d="M42 50 L47 54 L42 58" fill="none" stroke={GW.woodDeep} strokeWidth="3" />
+      </svg>
+    );
     case "trade": return <svg viewBox="0 0 64 64" className="gw-icon" aria-hidden="true"><circle cx="18" cy="44" r="12" fill="none" stroke={INK} strokeWidth="4" /><circle cx="46" cy="44" r="12" fill="none" stroke={INK} strokeWidth="4" /><path d="M18 44 L28 24 H42 L46 44 M28 24 L24 16" fill="none" stroke={GW.red} strokeWidth="4" strokeLinejoin="round" /></svg>;
     case "desk": case "dive":
     default: return <svg viewBox="-60 -60 120 120" className="gw-icon" aria-hidden="true"><Globe lon0={0} lat0={20} r={54} /></svg>;

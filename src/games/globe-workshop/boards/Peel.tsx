@@ -56,7 +56,7 @@ function PeelOrMercator({ st, act, alongIndex, busy, progress }: BoardProps) {
   const track = useRef<HTMLDivElement | null>(null);
   const fromPointer = (e: React.PointerEvent) => {
     const r = track.current?.getBoundingClientRect();
-    if (r) setGoal(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)));
+    if (r) setGoal(Math.max(0, Math.min(1, (e.clientX - r.left - 15) / Math.max(1, r.width - 30))));
   };
   const dragging = useRef(false);
   const mercator = v === 1;
@@ -101,8 +101,8 @@ function PeelOrMercator({ st, act, alongIndex, busy, progress }: BoardProps) {
                   if (d !== undefined) { e.preventDefault(); busy?.(); setGoal((g) => Math.max(0, Math.min(1, g + d))); }
                 }}
               >
-                <span className="gw-slider-fill" style={{ width: `${goal * 100}%` }} aria-hidden="true" />
-                <span className="gw-slider-thumb" style={{ left: `${goal * 100}%` }} aria-hidden="true" />
+                <span className="gw-slider-fill" style={{ width: `calc(15px + ${goal} * (100% - 30px))` }} aria-hidden="true" />
+                <span className="gw-slider-thumb" style={{ left: `calc(15px + ${goal} * (100% - 30px))` }} aria-hidden="true" />
               </div>
             </div>
           </div>}
@@ -139,9 +139,9 @@ function TrueSizeBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       scene={
         <MapFrame w={W} h={H} label={`A Mercator world map. Greenland and Africa are shaded and look about the same size. Greenland's true-size outline is ${near ? "on Africa, where it looks much smaller" : pos[1] > 55 ? "on Greenland" : `at ${Math.round(Math.abs(pos[1]))} degrees ${pos[1] >= 0 ? "north" : "south"}`}.`} svg={<>
           <MercatorMap />
-          <text x={mercX(-60)} y={mercY(80)} className="gw-svg-pill gw-halo">Greenland</text>
-          <text x={mercX(28)} y={mercY(-22)} className="gw-svg-pill gw-halo">Africa</text>
           <path d={mercRingPath(ring)} fill={GW.brassLight} fillOpacity="0.75" stroke={GW.navy} strokeWidth="2" strokeDasharray="4 2" className="gw-trueoutline" />
+          <text x={mercX(-20)} y={mercY(66)} className="gw-svg-pill gw-halo">Greenland</text>
+          <text x={mercX(36)} y={mercY(-22)} className="gw-svg-pill gw-halo">Africa</text>
           <text x="8" y={H - 8} className="gw-svg-small gw-halo">Mercator map · dashed: Greenland's true size</text>
         </>}>
           <button

@@ -76,7 +76,12 @@
 }
 
 /* the desk card and the sort cards need the wider half */
-@container gw-stage (aspect-ratio > 1.1) { .mode-desk .gw-layout, .mode-pushpull .gw-layout, .mode-source .gw-layout { grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr); } }
+@container gw-stage (aspect-ratio > 1.1) { .mode-pushpull .gw-layout { grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr); } }
+/* the wide world map gets the larger share (pair, plot, span, crates, the desk) */
+@container gw-stage (aspect-ratio > 1.1) {
+  .mode-pair .gw-layout, .mode-plot .gw-layout, .mode-span .gw-layout { grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr); }
+  .mode-source .gw-layout, .mode-desk .gw-layout { grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr); }
+}
 
 .gw-diagram { display: block; width: 100%; height: 100%; border-radius: 10px; }
 /* a diagram with HTML controls laid over it keeps its aspect ratio inside the scene */
@@ -288,7 +293,7 @@
 /* true size */
 .gw-handle { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid var(--ink); background: rgba(255, 255, 255, 0.88); font-size: 20px; font-weight: 900; touch-action: none; cursor: grab !important; }
 .gw-sizerow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: center; }
-.gw-sizerow .gw-card { flex: 1 1 200px; }
+.gw-sizerow .gw-card { flex: 1 1 100%; }
 /* map pins (crates, letters) */
 .gw-pinbtn { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid var(--ink); background: rgba(255, 255, 255, 0.92); display: flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 2px 0 rgba(43, 33, 64, 0.25); }
 .gw-pin-letter { font-family: var(--font-display); font-weight: 900; font-size: 1.1rem; }
@@ -308,7 +313,7 @@
 /* letter and history card */
 .gw-letter, .gw-histcard { margin: 8px; padding: 12px 16px; max-width: 560px; max-height: calc(100% - 16px); overflow: hidden; border-radius: 10px; background: #fffdf7; border: 2px solid #c9b98f; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12); }
 .gw-letter-head, .gw-hist-place { margin: 0 0 6px; font-weight: 900; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; color: #7e512f; }
-.gw-letter-body, .gw-hist-text { margin: 0; font-size: clamp(15px, 1.05rem, 19px); line-height: 1.4; font-weight: 600; }
+.gw-letter-body, .gw-hist-text { margin: 0; font-size: clamp(15px, 3.4cqw, 22px); line-height: 1.4; font-weight: 600; }
 .gw-hist-src { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: #3c4a52; }
 /* the World Desk card */
 .gw-desk { display: flex; flex-direction: column; gap: 6px; }
@@ -440,6 +445,20 @@
   .gw-mcard { flex-direction: column; align-items: stretch; gap: 2px; }
   .gw-mcard-where { align-self: flex-start; max-width: 100%; font-size: 12px; }
   .mode-plan .gw-layout { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); }
+}
+
+/* the desk card on short screens: label beside its options, one row each */
+@container gw-stage (max-height: 420px) {
+  .gw-desk { gap: 4px; }
+  .gw-deskrow.is-opts { flex-direction: row; align-items: center; gap: 6px; }
+  .gw-deskrow-label { flex: 0 0 32%; font-size: 12.5px; line-height: 1.1; }
+  .gw-deskopts { flex: 1; gap: 4px; }
+  .gw-deskopt { font-size: 12.5px; padding: 1px 3px; }
+  .gw-deskinfo { font-size: 12.5px; padding: 1px 6px; }
+  .gw-letter, .gw-histcard { padding: 6px 10px; margin: 4px; }
+  .gw-letter-body, .gw-hist-text { font-size: 14px; line-height: 1.3; }
+  .gw-compass { grid-template-rows: repeat(3, 44px); grid-template-columns: repeat(3, 48px); gap: 2px; }
+  .gw-readout { display: none; }
 }
 
 /* ---------- story ---------- */
