@@ -176,12 +176,12 @@
 /* ======================================================================= maps (Picture Path, Picnic Map) */
 .pm-map { background: #9cd47e; }
 .pm-mapground, .pm-route { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.pm-map-lm, .pm-map-bobbo, .pm-map-thing { position: absolute; width: min(20cqw, 24cqh); aspect-ratio: 1; translate: -50% -50%; }
+.pm-map-lm, .pm-map-bobbo, .pm-map-thing { position: absolute; width: min(20cqw, 30cqh); aspect-ratio: 1; translate: -50% -50%; }
 .pm-map-lm { border-radius: 16px; }
 .pm-map-lm svg, .pm-map-thing svg { width: 100%; height: 100%; display: block; }
-.pm-map-bobbo { width: min(14cqw, 18cqh); aspect-ratio: auto; }
+.pm-map-bobbo { width: min(14cqw, 24cqh); aspect-ratio: auto; }
 .pm-map-bobbo > * { width: 100%; height: auto; display: block; }
-.pm-map-thing { width: min(13cqw, 16cqh); border-radius: 50%; background: #fff; border: 3px solid var(--ink); padding: 2px; }
+.pm-map-thing { width: min(13cqw, 20cqh); border-radius: 50%; background: #fff; border: 3px solid var(--ink); padding: 2px; }
 .pm-map-thing.is-found { animation: pm-pop-in 500ms var(--ease-bounce) both; box-shadow: 0 0 0 4px #fff, 0 0 18px 6px rgba(255, 212, 59, 0.9); }
 .mode-path { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 @container pmp (aspect-ratio < 1.2) { .mode-path { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.05fr) minmax(0, 0.95fr); } }
