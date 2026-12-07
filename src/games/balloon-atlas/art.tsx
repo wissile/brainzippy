@@ -43,7 +43,7 @@ export const atlasStore = {
 export const useAtlasPages = () => useSyncExternalStore(atlasStore.subscribe, atlasStore.get, atlasStore.get);
 
 // ------------------------------------------------------------------------------------------------ background
-export function SkyBackground() {
+export function SkyBackground({ balloon = true }: { balloon?: boolean }) {
   return (
     <svg className="scene-bg ya-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
@@ -64,7 +64,7 @@ export function SkyBackground() {
       <path d="M380 900 C420 830 520 800 640 790 C760 780 860 760 960 740" fill="none" stroke={SEA} strokeWidth="10" opacity="0.7" />
       <g opacity="0.55" fill="none" stroke="#7FB463" strokeWidth="3"><path d="M100 820 L300 808 M120 860 L340 846 M640 840 L860 826" /></g>
       {/* Zephy's balloon, far off */}
-      <g transform="translate(1380 230) scale(0.8)" opacity="0.9"><BalloonShape /></g>
+      {balloon && <g transform="translate(1380 230) scale(0.8)" opacity="0.9"><BalloonShape /></g>}
     </svg>
   );
 }
@@ -241,7 +241,7 @@ export const LandformPanorama = memo(function LandformPanorama() {
 
 // ------------------------------------------------------------------------------------------------ River Run
 /** Where the four steps sit on the river scene (viewBox 400 × 236), source to mouth. */
-export const RIVER_SLOT_AT: readonly (readonly [number, number])[] = [[62, 40], [128, 100], [232, 150], [338, 192]];
+export const RIVER_SLOT_AT: readonly (readonly [number, number])[] = [[64, 36], [150, 120], [250, 144], [326, 186]];
 export const RiverScene = memo(function RiverScene() {
   return (
     <svg className="ya-scene-svg" viewBox="0 0 400 236" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -252,8 +252,8 @@ export const RiverScene = memo(function RiverScene() {
       <path d="M300 236 L340 164 C360 158 380 160 400 156 V236 Z" fill={SEA} stroke={INK} strokeWidth="2" />
       <path d="M66 30 C70 54 90 70 110 88 C132 108 150 122 180 134 C214 148 250 140 282 160 C306 174 320 182 338 194" fill="none" stroke={SEA_DK} strokeWidth="6" strokeLinecap="round" />
       <path d="M326 186 C338 182 352 190 360 204 C350 214 334 214 324 206 Z" fill={SAND} stroke={INK} strokeWidth="1.4" />
-      <text x="300" y="228" className="ya-svg-label ya-halo">Sea</text>
-      <text x="8" y="16" className="ya-svg-small ya-halo">A typical river (simplified)</text>
+      <text x="392" y="226" textAnchor="end" className="ya-svg-label ya-halo">Sea</text>
+      <text x="8" y="228" className="ya-svg-small ya-halo">A typical river (simplified)</text>
     </svg>
   );
 });
@@ -263,8 +263,10 @@ export function RiverMap({ flows, high, sea, name, arrows = false }: { flows: Co
   const vertical = flows === "n" || flows === "s";
   // draw the "flows north" or "flows east" layout, mirrored for south / west (a mirror keeps the 400 × 236 frame)
   const mirror = flows === "s" ? "matrix(1 0 0 -1 0 236)" : flows === "w" ? "matrix(-1 0 0 1 400 0)" : undefined;
-  const seaLabel = ({ n: [200, 26], s: [200, 226], e: [362, 92], w: [38, 92] } as const)[flows];
-  const highLabel = ({ n: [200, 228], s: [200, 22], e: [62, 36], w: [338, 36] } as const)[flows];
+  const seaLabel = ({ n: [200, 26], s: [200, 226], e: [394, 22], w: [6, 22] } as const)[flows];
+  const highLabel = ({ n: [200, 228], s: [200, 22], e: [8, 226], w: [392, 226] } as const)[flows];
+  const seaAnchor = flows === "e" ? "end" : flows === "w" ? "start" : "middle";
+  const highAnchor = flows === "e" ? "start" : flows === "w" ? "end" : "middle";
   return (
     <svg className="ya-scene-svg ya-diagram" viewBox="0 0 400 236" preserveAspectRatio="xMidYMid meet" aria-hidden="true" data-testid="ya-rivermap">
       <rect width="400" height="236" fill="#E9F1DC" />
@@ -285,14 +287,14 @@ export function RiverMap({ flows, high, sea, name, arrows = false }: { flows: Co
           </>
         )}
       </g>
-      <text x={seaLabel[0]} y={seaLabel[1]} textAnchor="middle" className="ya-svg-label ya-halo">{sea}</text>
-      <text x={highLabel[0]} y={highLabel[1]} textAnchor="middle" className="ya-svg-label ya-halo">{high}</text>
+      <text x={seaLabel[0]} y={seaLabel[1]} textAnchor={seaAnchor} className="ya-svg-label ya-halo">{sea}</text>
+      <text x={highLabel[0]} y={highLabel[1]} textAnchor={highAnchor} className="ya-svg-label ya-halo">{high}</text>
       <g transform={`translate(${flows === "e" ? 300 : flows === "w" ? 100 : 362} ${flows === "s" ? 70 : flows === "n" ? 160 : 196})`}>
         <circle r="17" fill="#fff" stroke={INK} strokeWidth="1.8" />
         <path d="M0 -13 L6 5 L0 1 L-6 5 Z" fill="#E5484D" stroke={INK} strokeWidth="1.2" />
         <text y="-21" textAnchor="middle" className="ya-svg-small ya-halo">N</text>
       </g>
-      <text x={flows === "w" ? 392 : 8} y={flows === "s" ? 120 : 230} textAnchor={flows === "w" ? "end" : "start"} className="ya-svg-small ya-halo">{`${name.replace(/^the /, "The ")} · simplified map`}</text>
+      <text x={flows === "e" ? 200 : flows === "w" ? 200 : 8} y={flows === "s" ? 120 : flows === "n" ? 196 : 200} textAnchor={flows === "e" || flows === "w" ? "middle" : "start"} className="ya-svg-small ya-halo">{`${name.replace(/^the /, "The ")} · simplified map`}</text>
     </svg>
   );
 }
@@ -317,7 +319,7 @@ export function WorldMap({ pin, tropics = false, labels = false, glow = [], dim 
         {tropics && [23.44, -23.44].map((lat) => <path key={lat} d={parallel(lat)} stroke={INK} strokeWidth="1.4" strokeDasharray="5 4" fill="none" />)}
         <path d={parallel(0)} stroke="#C2272D" strokeWidth="2.6" fill="none" />
       </g>
-      <text x={MAP_W - 6} y={project([0, 0])[1] - 5} textAnchor="end" className="ya-svg-map ya-halo">Equator</text>
+      <text x={MAP_W - 6} y={project([0, 0])[1] - 5} textAnchor="end" className="ya-svg-map is-big ya-halo">Equator</text>
       {tropics && <text x="8" y={tN - 5} className="ya-svg-map ya-halo">Tropics</text>}
       {labels && CONTINENTS.map((c) => {
         const [x, y] = project(LABEL_AT[c]);
@@ -579,6 +581,16 @@ export function PageThumb({ k }: { k: string }) {
       <rect x="5" y="5" width="20" height="16" rx="2" fill={fill} stroke={INK} strokeWidth="1.2" />
       <path d="M6 26 h18 M6 31 h12" stroke={INK} strokeWidth="1.6" />
     </svg>
+  );
+}
+
+/** Four landing postcards (the story's opening: pen pals in every kind of place). */
+export function PostcardFan() {
+  const kinds: Biome[] = ["hotdesert", "rainforest", "mountaintop", "tundrawinter"];
+  return (
+    <div className="ya-fan" aria-hidden="true">
+      {kinds.map((k, i) => <span key={k} className={`ya-fan-card c${i}`}><BiomeScene biome={k} /></span>)}
+    </div>
   );
 }
 

@@ -3,20 +3,20 @@ import { Ripple, Yonder, Zephy } from "../../characters/library";
 import type { MascotState } from "../../engine/types";
 import { Actor } from "../../game/scenes";
 import type { StoryBeat } from "../../game/story";
-import { AtlasSpread, AtlasSticker, BalloonShape, SkyBackground } from "./art";
+import { AtlasSpread, AtlasSticker, BalloonShape, PostcardFan, SkyBackground } from "./art";
 
 /**
  * "Yonder's pen pals live in every kind of place": Hoot brought their letters, Zephy pilots the balloon, Ripple explains
  * the land, rivers and weather, and every landing fills a page of Yonder's atlas. Calm states for ages 9–12.
  */
 const calm = (s: MascotState): MascotState => (s === "celebrating" ? "encouraging" : s);
-const sky = (children: React.ReactNode) => <div className="scene ya-scene-story"><SkyBackground />{children}</div>;
+const sky = (children: React.ReactNode) => <div className="scene ya-scene-story"><SkyBackground balloon={false} />{children}</div>;
 const Balloon = ({ x, y, w }: { x: number; y: number; w: number }) => (
   <Actor x={x} y={y} w={w} float><svg viewBox="-110 -130 220 270" className="ya-story-balloon" aria-hidden="true"><BalloonShape /></svg></Actor>
 );
 
 export const yaIntro: StoryBeat[] = [
-  { line: "ya.story.intro1", camera: "wide", holdMs: 2600, scene: () => sky(<Balloon x={50} y={70} w={26} />) },
+  { line: "ya.story.intro1", camera: "wide", holdMs: 2600, scene: () => sky(<><Balloon x={22} y={58} w={18} /><Actor x={60} y={84} w={66}><PostcardFan /></Actor></>) },
   {
     line: "ya.story.intro2",
     camera: "pan-right",
@@ -44,7 +44,7 @@ export const yaIntro: StoryBeat[] = [
 ];
 
 export const yaOutro: StoryBeat[] = [
-  { line: "ya.story.outro1", camera: "rise", holdMs: 2400, scene: () => sky(<><Balloon x={50} y={44} w={18} /><Actor x={50} y={96} w={78}><AtlasSpread /></Actor></>) },
+  { line: "ya.story.outro1", camera: "rise", holdMs: 2400, scene: () => sky(<><Balloon x={50} y={44} w={18} /><Actor x={50} y={84} w={84}><AtlasSpread /></Actor></>) },
   {
     line: "ya.story.outro2",
     camera: "close",

@@ -64,6 +64,10 @@ export function useFocusAfterMiss(st: ExerciseState, selectors: readonly string[
   }, [st.phase]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+const TRIP_LABEL: Record<string, string> = {
+  sahara: "Sahara Desert", amazon: "Amazon rainforest", congo: "Congo rainforest", borneo: "Borneo rainforest", queensland: "Queensland rainforest",
+  arcticwinter: "Arctic tundra in January", gobi: "Gobi Desert", kilimanjaro: "Top of Kilimanjaro", arcticsummer: "Arctic tundra in July",
+};
 const PENPAL_LABEL: Record<string, string> = {
   tonlesap: "Stilt houses, Cambodia", morocco: "Earth walls, Morocco", shirakawa: "Steep roofs, Japan", cyclades: "White houses, Greece", yazd: "Wind towers, Iran",
   lapland: "Warm homes, Finland", mekong: "Rice, Vietnam", oman: "Dates, Oman", norway: "Fish, Norway", andes: "Quinoa, Bolivia", quebec: "Maple syrup, Canada",
@@ -72,12 +76,12 @@ const PENPAL_LABEL: Record<string, string> = {
 export function pageOf(ex: Exercise): { key: string; label: string } {
   const a = ex.answer;
   switch (modeOf(ex)) {
-    case "pack": case "leave": return { key: `biome:${tripOf(ex).biome}`, label: cap(tripOf(ex).place.replace(/^the /, "")) };
+    case "pack": case "leave": return { key: `biome:${tripOf(ex).biome}`, label: TRIP_LABEL[tripOf(ex).id] ?? cap(tripOf(ex).place.replace(/^the /, "")) };
     case "rainforest": return { key: "biome:rainforest", label: "Rainforests of the world" };
     case "landform": return { key: "landform", label: "Landforms from the basket" };
     case "riverseq": return { key: "river", label: "A river, source to mouth" };
     case "riverdir": return { key: `river:${riverOf(ex).id}`, label: `${cap(riverOf(ex).name.replace(/^the /, ""))} River` };
-    case "continent": case "country": return { key: `lm:${a.kind === "match" ? a.items[0]?.id : ""}`, label: a.kind === "match" ? a.items.map((it) => landmarkById(it.id).name.replace(/^The /, "")).join(", ") : "Landmarks" };
+    case "continent": case "country": return { key: `lm:${a.kind === "match" ? a.items[0]?.id : ""}`, label: a.kind === "match" ? `${landmarkById(a.items[0]!.id).name.replace(/^The /, "")} and more` : "Landmarks" };
     case "home": case "food": return { key: `home:${penpalOf(ex).scene}`, label: PENPAL_LABEL[penpalOf(ex).id] ?? "A pen pal's letter" };
     case "fit": return { key: `home:${clueOf(ex).home}`, label: "A home that fits its place" };
     case "atlas": return { key: `atlas:${atlasPlaceOf(ex).id}`, label: `${atlasPlaceOf(ex).name.split(",")[0]} in ${MONTH_TEXT[monthOf(ex)]}` };

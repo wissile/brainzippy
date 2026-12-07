@@ -159,10 +159,16 @@ export const LANDFORM_DEF: Record<LandformId, string> = {
 };
 export const COAST: readonly LandformId[] = ["island", "peninsula", "bay", "delta"];
 export const INLAND: readonly LandformId[] = ["valley", "plateau", "mountain", "plain"];
-/** Where each landform's spot sits on the panorama (viewBox 400 × 236). Spots are ≥ 58 units apart. */
+/**
+ * Where each landform's spot button sits on the panorama (viewBox 400 × 236; buttons ≥ 58 units apart), and the point on
+ * the feature its stalk points to (buttons sit beside small features so they never hide what they name).
+ */
 export const SPOT_AT: Record<LandformId, readonly [number, number]> = {
-  mountain: [52, 40], plateau: [150, 56], valley: [74, 132], plain: [176, 170],
-  delta: [288, 210], bay: [300, 92], peninsula: [352, 168], island: [366, 42],
+  mountain: [46, 66], plateau: [152, 100], valley: [86, 140], plain: [182, 176],
+  delta: [244, 214], bay: [300, 92], peninsula: [352, 206], island: [366, 86],
+};
+export const SPOT_DOT: Partial<Record<LandformId, readonly [number, number]>> = {
+  mountain: [52, 24], plateau: [152, 50], delta: [290, 210], peninsula: [356, 166], island: [366, 42],
 };
 /** Two landforms that a careful child could argue are one another on this drawing never meet in one item. */
 export const LANDFORM_CLASH: readonly (readonly [LandformId, LandformId])[] = [["plain", "delta"], ["plain", "valley"]];

@@ -19,7 +19,7 @@ const skin: GameSkin = {
     backLine: "ya.back",
     backText: "Welcome back, navigator. The balloon is ready for the next landing.",
   },
-  Background: SkyBackground,
+  Background: () => <SkyBackground />,
   ObjectArt: YaObject,
   Basket: NoBasket,
   Sticker: AtlasSticker,

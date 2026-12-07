@@ -3,7 +3,7 @@ import { type Rng, createRng, hashSeed } from "../../engine/rng";
 import { CONTINENTS, type ContinentId } from "../postcard-trip/geo";
 import {
   ATLAS_PLACES, COAST, COMPASS_WORD, FIT_CLUES, HEMI_TEXT, HOME_FAMILY, HOME_NAME, INLAND, LANDFORM_LOOK, LANDFORM_NAME, LANDMARKS, type LandformId, MONTH_TEXT, type Month,
-  OPPOSITE, PACK_TEXT, PENPALS, RAINFOREST_NO, RAINFOREST_YES, RIVERS, RIVER_STAGES, SEASON_TEXT, SPARE_COUNTRY, STAGE_TEXT, TRIPS, UPHILL_TEXT, clashes,
+  OPPOSITE, PACK_TEXT, SPOT_AT, PENPALS, RAINFOREST_NO, RAINFOREST_YES, RIVERS, RIVER_STAGES, SEASON_TEXT, SPARE_COUNTRY, STAGE_TEXT, TRIPS, UPHILL_TEXT, clashes,
   countryContinent, hemiOf, packOf, seasonOf, GEAR,
 } from "./data";
 import {
@@ -223,7 +223,7 @@ export function landformItem(rng: Rng, set: LandformSet, n: number, id: string, 
     };
   }
 }
-const SPOT_X: Record<LandformId, number> = { mountain: 52, valley: 74, plateau: 150, plain: 176, delta: 288, bay: 300, peninsula: 352, island: 366 };
+const SPOT_X = Object.fromEntries(Object.entries(SPOT_AT).map(([k, v]) => [k, v[0]])) as Record<LandformId, number>;
 
 // ------------------------------------------------------------------------------------------------ River Run
 function riverseqItem(rng: Rng, uphill: boolean, id: string, seed: number): Item {

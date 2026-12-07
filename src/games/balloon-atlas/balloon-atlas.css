@@ -71,7 +71,7 @@
 .ya-panel { flex: none; container: ya-panel / inline-size; justify-content: flex-start; padding: 8px 8px 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 2px rgba(43, 33, 64, 0.12); }
 
 @container ya-stage (aspect-ratio > 1.1) {
-  .ya-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr); grid-template-rows: minmax(0, 1fr); }
+  .ya-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.9fr); grid-template-rows: minmax(0, 1fr); }
   .ya-scene { height: 100%; }
   .ya-panel { align-self: center; justify-content: safe center; max-height: 100%; overflow: hidden; }
 }
@@ -81,7 +81,7 @@
 .ya-postcard { position: absolute; inset: 0; }
 .ya-postcard > .ya-scene-svg { position: absolute; inset: 0; }
 .ya-place-tag { position: absolute; left: 8px; top: 8px; margin: 0; padding: 3px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.94); border: 2px solid var(--ink); font-weight: 800; font-size: 14px; max-width: calc(100% - 70px); }
-.ya-mapwrap { position: relative; aspect-ratio: 400 / 236; width: min(calc(100cqw - 8px), calc((100cqh - 8px) * 400 / 236)); max-width: 100%; max-height: 100%; }
+.ya-mapwrap { container: ya-map / inline-size; position: relative; aspect-ratio: 400 / 236; width: min(calc(100cqw - 8px), calc((100cqh - 8px) * 400 / 236)); max-width: 100%; max-height: 100%; }
 .ya-mapwrap > .ya-scene-svg { position: absolute; inset: 0; }
 .ya-mapbox { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 4px; box-sizing: border-box; }
 .ya-mapbox > svg { max-width: 100%; max-height: 100%; width: auto; height: 100%; }
@@ -91,7 +91,8 @@
 /* svg text (viewBox units) */
 .ya-svg-label { font: 800 15px var(--font-body); fill: var(--ink); }
 .ya-svg-small { font: 800 13px var(--font-body); fill: #33496b; }
-.ya-svg-map { font: 800 15px var(--font-body); fill: var(--ink); }
+.ya-svg-map { font: 800 21px var(--font-body); fill: var(--ink); }
+.ya-svg-map.is-big { font-size: 24px; }
 .ya-svg-stamp { font: 900 8px var(--font-body); fill: var(--ink); letter-spacing: 0.06em; }
 .ya-halo { paint-order: stroke; stroke: #fbf6ec; stroke-width: 4.5px; stroke-linejoin: round; }
 .ya-world .is-model { animation: ya-glow 1.4s ease-in-out infinite; stroke: #b07a00; stroke-width: 3; }
@@ -114,6 +115,15 @@
 .ya-spot.is-model { animation: ya-model 1.4s ease-in-out infinite; background: #fff3c9; }
 .ya-step { border-style: dashed; }
 .ya-step.is-filled { border-style: solid; }
+
+/* on a small map the spots show their letter only (a named spot turns solid, and its card says where it is) */
+.ya-stalks { pointer-events: none; }
+@container ya-map (max-width: 560px) {
+  .ya-spot .ya-spot-name { display: none; }
+  .ya-spot.is-filled { background: var(--brown-dk); color: #fff; }
+  .ya-spot.is-filled.is-ok { background: var(--ok); }
+  .ya-spot.is-filled.is-model { background: #7a5a00; color: #fff; }
+}
 
 /* panel: letter, method, model, options, ticks, cards, check */
 .ya-letter { margin: 0; padding: 6px 10px; border-radius: 12px; background: #fff8e8; border: 2px solid #d9b88e; font-weight: 700; font-size: 15px; line-height: 1.3; }
@@ -219,7 +229,7 @@
 .ya-calendar { flex: none; display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; padding: 4px 12px; border-radius: 10px; background: #fff; border: 3px solid var(--ink); }
 .ya-cal-ring { width: 10px; height: 10px; border-radius: 50%; background: #e5484d; border: 2px solid var(--ink); align-self: center; }
 .ya-cal-month { font-family: var(--font-display); font-weight: 800; font-size: 20px; }
-.ya-cal-place { font-weight: 800; font-size: 14px; }
+.ya-cal-place { font-weight: 800; font-size: 14px; line-height: 1.15; }
 .ya-page-done { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 8px; background: var(--gold); border: 2px solid var(--ink); font-weight: 900; font-size: 13px; }
 .ya-rows { display: flex; flex-direction: column; gap: 6px; }
 .ya-row { display: flex; flex-direction: column; gap: 3px; }
@@ -284,6 +294,17 @@
   .ya-calendar { padding: 2px 8px; margin-bottom: 4px; }
   .ya-cal-month { font-size: 17px; }
   .ya-cal-place { font-size: 12.5px; }
+  .ya-scene { min-height: 180px; }
+  /* boards whose scene shows the model (spots, steps, pages) skip the step list on phones */
+  .mode-landform .ya-model, .mode-riverseq .ya-model, .mode-continent .ya-model, .mode-country .ya-model, .mode-atlas .ya-model { display: none; }
+  .ya-panel:has(.ya-model) .ya-card.is-out, .mode-riverseq .ya-panel:has(.ya-method) .ya-card.is-out { display: none; }
+  .ya-book { gap: 5px; padding: 4px; }
+  .ya-book.n-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ya-page-btn { padding: 3px 6px; gap: 2px; }
+  .ya-page-title { font-size: 13.5px; }
+  .ya-page-stk-art { display: none; }
+  .ya-page-stk { font-size: 12px; padding: 0 4px; }
+  .ya-card-where { font-size: 12px; }
 }
 
 /* ---------- short landscape (phones on their side) ---------- */
@@ -302,7 +323,17 @@
   .ya-tick-icon { width: 24px; height: 24px; }
   .ya-tick-box { width: 18px; height: 18px; border-width: 2px; font-size: 12px; }
   .ya-ticks { gap: 4px; }
-  .ya-ticks.n-6, .ya-ticks.n-7 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ya-tick { position: relative; }
+  .ya-tick .ya-mark, .ya-opt .ya-mark { position: absolute; right: 3px; top: -7px; font-size: 10.5px; padding: 0 4px; line-height: 1.25; }
+  .ya-opt { position: relative; }
+  .mode-riverseq .ya-cards { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .mode-riverseq .ya-card { position: relative; font-size: 12px; line-height: 1.1; padding: 2px 6px; }
+  .mode-riverseq .ya-card-where { position: absolute; right: 3px; top: -7px; font-size: 10.5px; padding: 0 4px; }
+  .mode-riverseq .ya-layout { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  .ya-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 4px; }
+  .ya-row-title { font-size: 11.5px; line-height: 1.1; }
+  .ya-rowopt { position: relative; }
+  .ya-rowopt .ya-mark { position: absolute; right: 2px; top: 2px; font-size: 10.5px; padding: 0 3px; line-height: 1.2; }
   .ya-cards { gap: 4px; }
   .ya-cards.n-4, .ya-cards.n-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ya-card { min-height: 44px; font-size: 12.5px; padding: 2px 6px; line-height: 1.1; }
@@ -325,6 +356,13 @@
   .ya-cal-month { font-size: 15px; }
   .ya-cal-place { font-size: 12px; }
   .ya-place-tag { font-size: 12.5px; padding: 1px 6px; }
+  .mode-landform .ya-model, .mode-riverseq .ya-model, .mode-continent .ya-model, .mode-country .ya-model { display: none; }
+  .ya-panel:has(.ya-model) .ya-card.is-out, .ya-card.is-out { display: none; }
+  .ya-book { gap: 4px; padding: 4px; }
+  .ya-page-btn { padding: 2px 5px; gap: 2px; }
+  .ya-page-title { font-size: 13px; }
+  .ya-page-stk-art { display: none; }
+  .ya-page-stk { font-size: 11.5px; padding: 0 4px; }
 }
 
 /* ---------- story ---------- */
@@ -335,7 +373,11 @@
 .ya-spread-book { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px 10px; border-radius: 10px; background: #fffaf0; border: 3px solid #2b2140; box-shadow: 0 6px 0 rgba(43, 33, 64, 0.2); }
 .ya-spread-page { display: inline-flex; flex-direction: column; align-items: center; width: 64px; gap: 2px; }
 .ya-spread-page .ya-pagethumb { width: 30px; height: 38px; }
-.ya-spread-label { font-size: 10.5px; font-weight: 800; line-height: 1.1; text-align: center; color: #2b2140; }
+.ya-fan { position: relative; display: flex; justify-content: center; gap: 3%; }
+.ya-fan-card { width: 23%; aspect-ratio: 400 / 236; border: 4px solid #fff; border-radius: 6px; box-shadow: 0 0 0 2px #2b2140, 0 8px 14px rgba(43, 33, 64, 0.2); overflow: hidden; background: #fff; }
+.ya-fan-card .ya-scene-svg { width: 100%; height: 100%; }
+.ya-fan-card.c0 { transform: rotate(-6deg); } .ya-fan-card.c1 { transform: rotate(3deg) translateY(-8%); } .ya-fan-card.c2 { transform: rotate(-2deg); } .ya-fan-card.c3 { transform: rotate(5deg) translateY(-6%); }
+.ya-spread-label { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 10.5px; font-weight: 800; line-height: 1.1; text-align: center; color: #2b2140; }
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {

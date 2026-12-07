@@ -1,5 +1,5 @@
 import type { BoardProps } from "../../../game/boards";
-import { LANDFORM_LOOK, LANDFORM_NAME, SPOT_AT } from "../data";
+import { LANDFORM_LOOK, LANDFORM_NAME, SPOT_AT, SPOT_DOT } from "../data";
 import { LandformPanorama } from "../art";
 import { spotLandform } from "../logic";
 import { MatchCards } from "./Cards";
@@ -27,6 +27,15 @@ export function LandformBoard({ st, act, alongIndex, busy, progress }: BoardProp
       scene={
         <div className="ya-mapwrap" data-testid="ya-diagram">
           <LandformPanorama />
+          <svg className="ya-scene-svg ya-stalks" viewBox="0 0 400 236" aria-hidden="true">
+            {targets.map((t) => {
+              const lf = spotLandform(ex, t.id);
+              const dot = SPOT_DOT[lf];
+              if (!dot) return null;
+              const [x, y] = SPOT_AT[lf];
+              return <g key={t.id}><path d={`M${x} ${y} L${dot[0]} ${dot[1]}`} stroke="#2B2140" strokeWidth="2.4" strokeDasharray="4 3" /><circle cx={dot[0]} cy={dot[1]} r="4.5" fill="#fff" stroke="#2B2140" strokeWidth="2" /></g>;
+            })}
+          </svg>
           {targets.map((t) => {
             const [x, y] = SPOT_AT[spotLandform(ex, t.id)];
             const on = nameOn(t.id);
