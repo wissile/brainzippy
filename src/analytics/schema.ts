@@ -64,6 +64,7 @@ export const EXERCISE_PREFIX: Record<string, string> = {
   "riverbank-homes": "rh",
   "rewild-valley": "rv",
   "rock-pool-rangers": "rp",
+  "globe-workshop": "gw",
 };
 
 /**
