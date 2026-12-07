@@ -1,0 +1,462 @@
+{
+  "lines": {
+    "ya.intro": {
+      "text": "Hop in! Zephy's balloon is ready, and my atlas has an empty page for every pen pal.",
+      "speaker": "yonder"
+    },
+    "ya.back": {
+      "text": "Welcome back, navigator. The balloon is ready for the next landing.",
+      "speaker": "yonder"
+    },
+    "ya.story.intro1": {
+      "text": "Yonder has pen pals in deserts, rainforests, mountains and icy tundra, all around the world."
+    },
+    "ya.story.intro2": {
+      "text": "Hoot brought their letters, and my atlas is empty. Let's visit every place and fill a page for each!",
+      "speaker": "yonder"
+    },
+    "ya.story.intro3": {
+      "text": "Hop in the basket! I'll fly the balloon. You read the land below.",
+      "speaker": "zephy"
+    },
+    "ya.story.intro4": {
+      "text": "And I'll explain the land, the rivers and the weather at every landing.",
+      "speaker": "ripple"
+    },
+    "ya.story.between2": {
+      "text": "Hold on to the basket! We're dropping down for the next landing.",
+      "speaker": "zephy"
+    },
+    "ya.story.between4": {
+      "text": "Hoot! Another pen-pal letter, delivered right to the basket.",
+      "speaker": "hoot"
+    },
+    "ya.story.between6": {
+      "text": "Look how full the atlas is getting! One more landing, then today's atlas page.",
+      "speaker": "yonder"
+    },
+    "ya.story.outro1": {
+      "text": "The balloon floats home over the sea, with the atlas full of new pages."
+    },
+    "ya.story.outro2": {
+      "text": "You read every landing: the land, the rivers, the landmarks and the seasons.",
+      "speaker": "yonder"
+    },
+    "ya.story.outro3": {
+      "text": "And you saw how weather and land shape the homes and foods in many places.",
+      "speaker": "ripple"
+    },
+    "ya.story.outro4": {
+      "text": "Here's your Atlas Maker badge, for a page well made!",
+      "speaker": "yonder"
+    },
+    "ya.prompt.tutorial": {
+      "text": "Read the letter. Tick each thing that will help on this trip, then press Check.",
+      "speaker": "yonder"
+    },
+    "ya.prompt.pack": {
+      "text": "Read the letter. Pack what helps, and leave out what's useless.",
+      "speaker": "yonder"
+    },
+    "ya.prompt.leave": {
+      "text": "Read the letter. Which one should stay at home?",
+      "speaker": "yonder"
+    },
+    "ya.prompt.rainforest": {
+      "text": "Tick every continent where a tropical rainforest grows.",
+      "speaker": "yonder"
+    },
+    "ya.prompt.landform": {
+      "text": "Put each landform name on its spot. One spot is left over.",
+      "speaker": "yonder"
+    },
+    "ya.prompt.riverseq": {
+      "text": "Follow a typical river from its source to its mouth.",
+      "speaker": "yonder"
+    },
+    "ya.prompt.riverseqUp": {
+      "text": "Follow the river from source to mouth. One card can't happen.",
+      "speaker": "yonder"
+    },
+    "ya.prompt.riverdir": {
+      "text": "Which way does this river flow? Look for the high ground and the sea.",
+      "speaker": "yonder"
+    },
+    "ya.prompt.continent": {
+      "text": "Stick each landmark on its continent's page. One page stays empty.",
+      "speaker": "yonder"
+    },
+    "ya.prompt.country": {
+      "text": "Stick each landmark on its country's page. Use the continent on the sticker.",
+      "speaker": "yonder"
+    },
+    "ya.prompt.home": {
+      "text": "Hoot brought a letter. Why does this kind of home fit the place?",
+      "speaker": "yonder"
+    },
+    "ya.prompt.food": {
+      "text": "Hoot brought a letter. Why does this food fit the place?",
+      "speaker": "yonder"
+    },
+    "ya.prompt.fit": {
+      "text": "Read the pen pal's clue. Which kind of home fits that place?",
+      "speaker": "yonder"
+    },
+    "ya.prompt.atlas": {
+      "text": "Fill in the atlas page: the hemisphere, the season and the backpack.",
+      "speaker": "yonder"
+    },
+    "ya.retry": {
+      "text": "Let's look at that again together.",
+      "speaker": "ripple"
+    },
+    "ya.model": {
+      "text": "Here's how it works. Follow the steps, then put it in place.",
+      "speaker": "ripple"
+    },
+    "ya.idle": {
+      "text": "Take your time. Read the letter or the map, then choose.",
+      "speaker": "yonder"
+    },
+    "ya.help.pack": {
+      "text": "Read the letter: the place and the season tell you the weather. Pack only what helps in that weather.",
+      "speaker": "ripple"
+    },
+    "ya.help.leave": {
+      "text": "Picture the weather in the letter. Which item would be no use there?",
+      "speaker": "ripple"
+    },
+    "ya.help.colddesert": {
+      "text": "A desert is a place with very little rain. Not every desert is hot: the Gobi is freezing in winter.",
+      "speaker": "ripple"
+    },
+    "ya.help.mountain": {
+      "text": "The higher you climb, the colder it gets, even near the equator.",
+      "speaker": "ripple"
+    },
+    "ya.help.rainforest": {
+      "text": "Tropical rainforests grow where it's hot and wet all year, in the tropics on several continents.",
+      "speaker": "ripple"
+    },
+    "ya.help.tundrasummer": {
+      "text": "The tundra isn't always snowy. In summer the snow melts, the ground turns boggy and insects swarm.",
+      "speaker": "ripple"
+    },
+    "ya.help.coast": {
+      "text": "On the coast, ask: land or water? An island has water all round. A bay is water with land on three sides.",
+      "speaker": "ripple"
+    },
+    "ya.help.inland": {
+      "text": "From above: a mountain has a peak, a plateau is high and flat, a valley lies low between mountains, a plain is low and flat.",
+      "speaker": "ripple"
+    },
+    "ya.help.landform": {
+      "text": "For each spot, ask: land or water? High or low? Flat or steep? Then find the name that fits.",
+      "speaker": "ripple"
+    },
+    "ya.help.riverseq": {
+      "text": "Every river runs downhill. It starts at its source on high ground and ends at its mouth, at the sea.",
+      "speaker": "ripple"
+    },
+    "ya.help.uphill": {
+      "text": "Water always flows downhill. A card that sends a river uphill can't happen.",
+      "speaker": "ripple"
+    },
+    "ya.help.riverdir": {
+      "text": "Rivers flow downhill, from high ground to the sea, whichever way that is on the map.",
+      "speaker": "ripple"
+    },
+    "ya.help.continent": {
+      "text": "Famous landmarks are on every continent. Read the country on each sticker, then find its continent.",
+      "speaker": "ripple"
+    },
+    "ya.help.country": {
+      "text": "Each sticker names its continent. Find the country page that's on that continent.",
+      "speaker": "ripple"
+    },
+    "ya.help.home": {
+      "text": "Many homes are built to suit the weather and land around them. What is this place like?",
+      "speaker": "ripple"
+    },
+    "ya.help.food": {
+      "text": "Crops grow where the weather and land suit them, so many people eat what grows nearby.",
+      "speaker": "ripple"
+    },
+    "ya.help.fit": {
+      "text": "Read the clue about the place, then pick the home that's built for that weather or land.",
+      "speaker": "ripple"
+    },
+    "ya.help.atlas": {
+      "text": "Find the pin above or below the equator. Then work out the season in that month, and pack for it.",
+      "speaker": "ripple"
+    },
+    "ya.help.polar": {
+      "text": "Near the poles, winter is far below freezing, with ice and snow. Polar places need polar gear.",
+      "speaker": "ripple"
+    },
+    "ya.hint.pack.hotdesert": {
+      "text": "The Sahara in summer is blazing hot, with no rain. Pack for sun and heat, not for cold, snow or rain.",
+      "speaker": "ripple"
+    },
+    "ya.hint.pack.rainforest": {
+      "text": "A rainforest is hot and wet all year, so warm winter clothes and snow gear won't help there.",
+      "speaker": "ripple"
+    },
+    "ya.hint.pack.tundrawinter": {
+      "text": "In January the Arctic tundra is dark and freezing, with no insects about. Summer gear won't help.",
+      "speaker": "ripple"
+    },
+    "ya.hint.pack.colddesert": {
+      "text": "Not every desert is hot. A desert is a place with very little rain, and the Gobi is freezing in January.",
+      "speaker": "ripple"
+    },
+    "ya.hint.pack.mountain": {
+      "text": "Near the equator it's warm low down, but the higher you climb, the colder it gets. Kilimanjaro's top is icy.",
+      "speaker": "ripple"
+    },
+    "ya.hint.pack.tundrasummer": {
+      "text": "In July the tundra's snow has melted. The ground is boggy and the mosquitoes are out: pack for that.",
+      "speaker": "ripple"
+    },
+    "ya.hint.pack.missing": {
+      "text": "Something that would help is still at home. Read the letter again: what weather is each item for?",
+      "speaker": "ripple"
+    },
+    "ya.hint.leave.colddesert": {
+      "text": "Not every desert is hot: the Gobi in January is freezing, so warm clothes help. Which item is no use in dry, freezing weather?",
+      "speaker": "ripple"
+    },
+    "ya.hint.leave.mountain": {
+      "text": "The top of a high mountain is icy, even near the equator, so that one helps. Which item is no use up there?",
+      "speaker": "ripple"
+    },
+    "ya.hint.leave.tundrasummer": {
+      "text": "In summer the tundra is boggy and full of mosquitoes, so that one helps. Which item is no use there in July?",
+      "speaker": "ripple"
+    },
+    "ya.hint.leave.needed": {
+      "text": "That one would help on this trip. Read the letter again: which item would be no use in that weather?",
+      "speaker": "ripple"
+    },
+    "ya.hint.rainforest.cold": {
+      "text": "Tropical rainforests need heat and rain all year, so they grow in the tropics. Europe and Antarctica don't reach the tropics.",
+      "speaker": "ripple"
+    },
+    "ya.hint.rainforest.one": {
+      "text": "Rainforests aren't only on one continent. Look at the tropics on the map: which continents reach that band?",
+      "speaker": "ripple"
+    },
+    "ya.hint.rainforest.more": {
+      "text": "There are more. Tropical rainforests grow in the tropics on several continents: check every continent that reaches the band.",
+      "speaker": "ripple"
+    },
+    "ya.hint.landform.islandOnPeninsula": {
+      "text": "An island has water all the way round. Look closely at that spot: is it joined to the land anywhere?",
+      "speaker": "ripple"
+    },
+    "ya.hint.landform.peninsulaOnIsland": {
+      "text": "A peninsula is joined to the land on one side. Does the spot you chose touch the land anywhere?",
+      "speaker": "ripple"
+    },
+    "ya.hint.landform.plateauPlain": {
+      "text": "Both are flat, but a plateau is high, with steep cliff sides, and a plain is low.",
+      "speaker": "ripple"
+    },
+    "ya.hint.landform.plateauMountain": {
+      "text": "A mountain rises to a pointed peak. A plateau is high too, but flat on top.",
+      "speaker": "ripple"
+    },
+    "ya.hint.landform.def.island": {
+      "text": "An island is land with water all the way round it. Which spot is that?",
+      "speaker": "ripple"
+    },
+    "ya.hint.landform.def.peninsula": {
+      "text": "A peninsula is land with water on three sides, still joined to the land. Which spot sticks out into the sea?",
+      "speaker": "ripple"
+    },
+    "ya.hint.landform.def.bay": {
+      "text": "A bay is water, not land: sea that curves into the land, with land on three sides.",
+      "speaker": "ripple"
+    },
+    "ya.hint.landform.def.delta": {
+      "text": "A delta is where a river reaches the sea and drops mud in a fan. Follow the river to its end.",
+      "speaker": "ripple"
+    },
+    "ya.hint.landform.def.valley": {
+      "text": "A valley is the low land between mountainsides, often with a river running along it.",
+      "speaker": "ripple"
+    },
+    "ya.hint.landform.def.plateau": {
+      "text": "A plateau is high land with a flat top and steep sides, like a giant table.",
+      "speaker": "ripple"
+    },
+    "ya.hint.landform.def.mountain": {
+      "text": "A mountain is high land with steep sides that rises to a peak.",
+      "speaker": "ripple"
+    },
+    "ya.hint.landform.def.plain": {
+      "text": "A plain is wide, flat, low land. Look for the flattest low ground.",
+      "speaker": "ripple"
+    },
+    "ya.hint.riverseq.uphill": {
+      "text": "Water can't flow uphill. One of those cards can't happen: leave it out.",
+      "speaker": "ripple"
+    },
+    "ya.hint.riverseq.reversed": {
+      "text": "That's back to front. A river starts high up at its source and ends at its mouth, at the sea.",
+      "speaker": "ripple"
+    },
+    "ya.hint.riverseq.source": {
+      "text": "A river starts at its source, high up, where the water first appears.",
+      "speaker": "ripple"
+    },
+    "ya.hint.riverseq.mouth": {
+      "text": "A river ends at its mouth, where it reaches the sea.",
+      "speaker": "ripple"
+    },
+    "ya.hint.riverseq.middle": {
+      "text": "Near its source a river is narrow and rushing, in a steep valley. Lower down it's wide and slow on flat land.",
+      "speaker": "ripple"
+    },
+    "ya.hint.riverdir.downMap": {
+      "text": "Rivers don't flow down the map. They flow downhill, from high ground to the sea. Where are the high ground and the sea?",
+      "speaker": "ripple"
+    },
+    "ya.hint.riverdir.uphill": {
+      "text": "Water can't flow uphill. The river starts on the high ground and runs down to the sea.",
+      "speaker": "ripple"
+    },
+    "ya.hint.riverdir.side": {
+      "text": "Follow the whole river, from the high ground where it starts to the sea where it ends. Which way is that, overall?",
+      "speaker": "ripple"
+    },
+    "ya.hint.continent.antarctica": {
+      "text": "An icy place with no country is on Antarctica, the continent around the South Pole.",
+      "speaker": "ripple"
+    },
+    "ya.hint.continent.westBias": {
+      "text": "Famous landmarks are on every continent, not mostly in Europe and North America. Which continent is the sticker's country in?",
+      "speaker": "ripple"
+    },
+    "ya.hint.continent.antarcticaPicked": {
+      "text": "Antarctica has no countries. This sticker names a country: which continent is that country in?",
+      "speaker": "ripple"
+    },
+    "ya.hint.continent.country": {
+      "text": "Read the country on the sticker. Which continent is that country in?",
+      "speaker": "ripple"
+    },
+    "ya.hint.country.westBias": {
+      "text": "Famous landmarks are on every continent, not mostly in Europe and North America. Read the continent on the sticker.",
+      "speaker": "ripple"
+    },
+    "ya.hint.country.continent": {
+      "text": "Read the continent on the sticker, then find the country page that's on that continent.",
+      "speaker": "ripple"
+    },
+    "ya.hint.penpal.climate": {
+      "text": "That reason fits a very different climate. Read the letter again: what is this place like?",
+      "speaker": "ripple"
+    },
+    "ya.hint.penpal.everyone": {
+      "text": "Not everyone in a country lives or eats the same way. The question asks why it suits the place.",
+      "speaker": "ripple"
+    },
+    "ya.hint.fit.water": {
+      "text": "Stilts lift a house above floodwater. Does this place flood?",
+      "speaker": "ripple"
+    },
+    "ya.hint.fit.hot": {
+      "text": "That home is built to stay cool in the heat. Is this place hot?",
+      "speaker": "ripple"
+    },
+    "ya.hint.fit.cold": {
+      "text": "That home is built for snow and freezing cold. Is this place snowy or freezing?",
+      "speaker": "ripple"
+    },
+    "ya.hint.atlas.equator": {
+      "text": "The equator is the line around the middle. The pin is far from it: is it above the line or below it?",
+      "speaker": "ripple"
+    },
+    "ya.hint.atlas.hemi": {
+      "text": "Check the pin against the equator line: above it is the northern hemisphere, below it the southern.",
+      "speaker": "ripple"
+    },
+    "ya.hint.atlas.opposite": {
+      "text": "Seasons are opposite on each side of the equator. When it's summer in the north, it's winter in the south.",
+      "speaker": "ripple"
+    },
+    "ya.hint.atlas.midSeason": {
+      "text": "July and January are the middle of summer or winter, not spring or autumn. Which one is it on this side of the equator?",
+      "speaker": "ripple"
+    },
+    "ya.hint.atlas.polar": {
+      "text": "Near the poles, winter is far below freezing, with ice everywhere. A mild-winter jacket isn't enough there.",
+      "speaker": "ripple"
+    },
+    "ya.hint.atlas.notPolar": {
+      "text": "This city's winters are mild: no polar ice or deep snow. Polar gear is for places near the poles.",
+      "speaker": "ripple"
+    },
+    "ya.hint.atlas.packSummer": {
+      "text": "It's summer there, so pack for warm weather.",
+      "speaker": "ripple"
+    },
+    "ya.hint.atlas.packWinter": {
+      "text": "It's winter there, so a summer pack won't keep anyone warm.",
+      "speaker": "ripple"
+    },
+    "ya.praise.pack": {
+      "text": "You checked each item against the weather in the letter.",
+      "speaker": "yonder"
+    },
+    "ya.praise.leave": {
+      "text": "You pictured the weather and found the item that wouldn't help.",
+      "speaker": "yonder"
+    },
+    "ya.praise.rainforest": {
+      "text": "You looked for the hot, wet tropics on every continent.",
+      "speaker": "yonder"
+    },
+    "ya.praise.landform": {
+      "text": "You checked each spot: land or water, high or low, flat or steep.",
+      "speaker": "yonder"
+    },
+    "ya.praise.riverseq": {
+      "text": "You followed the water downhill, from source to mouth.",
+      "speaker": "yonder"
+    },
+    "ya.praise.riverdir": {
+      "text": "You found the high ground and followed the river down to the sea.",
+      "speaker": "yonder"
+    },
+    "ya.praise.continent": {
+      "text": "You used each sticker's country to find its continent.",
+      "speaker": "yonder"
+    },
+    "ya.praise.country": {
+      "text": "You used each sticker's continent to find its country.",
+      "speaker": "yonder"
+    },
+    "ya.praise.penpal": {
+      "text": "You matched the reason to the place's weather and land.",
+      "speaker": "yonder"
+    },
+    "ya.praise.fit": {
+      "text": "You matched the home to the place's weather.",
+      "speaker": "yonder"
+    },
+    "ya.praise.atlas": {
+      "text": "You read the pin, worked out the season, then packed for it.",
+      "speaker": "yonder"
+    },
+    "ya.praise.retry": {
+      "text": "You used the hint and checked again.",
+      "speaker": "yonder"
+    },
+    "ya.praise.model": {
+      "text": "You followed the worked answer and put it in place yourself.",
+      "speaker": "yonder"
+    }
+  }
+}
