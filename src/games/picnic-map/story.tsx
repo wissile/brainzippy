@@ -50,7 +50,7 @@ export const picnicIntro: StoryBeat[] = [
     camera: "pan-right",
     scene: ({ speaking }) =>
       scene(<>
-        <Actor x={72} y={30} w={22} float><Zephy state="greeting" talking={speaking} size="100%" /></Actor>
+        <Actor x={72} y={50} w={18} float><Zephy state="greeting" talking={speaking} size="100%" /></Actor>
         <Actor x={20} y={80} w={14}><span className="pm-story-pair"><LandmarkArt lm="tree" view="ground" /></span></Actor>
         <Actor x={36} y={80} w={14}><span className="pm-story-pair"><LandmarkArt lm="slide" view="ground" /></span></Actor>
         <Actor x={64} y={80} w={14} enter="drop"><span className="pm-story-pair is-sky"><LandmarkArt lm="tree" view="sky" /></span></Actor>
@@ -65,7 +65,7 @@ export const picnicIntro: StoryBeat[] = [
       scene(<>
         <Actor x={34} y={90} w={26}><Yonder state="greeting" talking={speaking} size="100%" /></Actor>
         <Actor x={62} y={88} w={20}><Bobbo state="encouraging" size="100%" /></Actor>
-        <Actor x={80} y={28} w={18} float><Zephy state="idle" size="100%" /></Actor>
+        <Actor x={80} y={44} w={16} float><Zephy state="idle" size="100%" /></Actor>
       </>),
   },
 ];

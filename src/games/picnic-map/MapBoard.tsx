@@ -90,7 +90,10 @@ export function MapBoard({ st, alongIndex, busy, say }: BoardProps) {
         <div className="pm-map-spots" ref={mapRef} role="group" aria-label={view === "sky" ? "The park map, from up high" : "The park, from the ground"}>
           {targets.map((t) => {
             const lm = lmOf(t.art);
-            const [x, y] = MAP_SPOTS[mapQuad(ex, lm)]!;
+            // one per quarter; in a short, wide map (a phone on its side) the quarters become one row, in the same order
+            const q = mapQuad(ex, lm);
+            const row = map.h < spot * 2 + 16 && map.w >= spot * 4 + 40;
+            const [x, y] = row ? [12.5 + q * 25, 50] : MAP_SPOTS[q]!;
             const left = Math.max(spot / 2, Math.min(map.w - spot / 2, (x / 100) * map.w));
             const top = Math.max(spot / 2, Math.min(map.h - spot / 2, (y / 100) * map.h));
             const inside = items.filter((it) => shown[it.id] === t.id);

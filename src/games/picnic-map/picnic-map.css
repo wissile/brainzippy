@@ -8,6 +8,10 @@
 @keyframes pm-drift { to { transform: translateX(60px); } }
 
 /* ---------- shell ---------- */
+/* one-pick kinds answer on the board: the empty tray row gives its height to the board (as balance-island and
+   garden-path do), so a short phone on its side still fits "on top" and "underneath" places of 64 px one above the other */
+.game.play-screen:has(.pm-wrap) .tray:has(> .choice-tray.placeholder) { min-height: 0; padding: 0; }
+.game.play-screen:has(.pm-wrap) .choice-tray.placeholder { min-height: 0; height: 0; }
 .pm-wrap { position: relative; flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; max-width: 1240px; width: 100%; margin: 0 auto; container: pm / size; }
 .pm-play { position: relative; flex: 1; display: flex; min-width: 0; min-height: 0; container: pmp / size; }
 .pm-board {
@@ -199,7 +203,7 @@
 .pm-mapspot { position: absolute; border-radius: 22px; background: rgba(255, 255, 255, 0.28); border: 4px solid var(--ink); overflow: visible; box-shadow: 0 4px 0 rgba(43, 33, 64, 0.2); }
 .pm-mapspot-art { position: absolute; inset: 6%; }
 .pm-mapspot-art svg { width: 100%; height: 100%; display: block; }
-.pm-mapspot-in { position: absolute; right: -6%; bottom: -6%; width: 50%; height: 50%; display: flex; gap: 2px; justify-content: flex-end; align-items: flex-end; }
+.pm-mapspot-in { position: absolute; right: 2%; bottom: 2%; width: 46%; height: 46%; display: flex; gap: 2px; justify-content: flex-end; align-items: flex-end; }
 .pm-mapspot-in .pm-chip { width: 100%; }
 .pm-ear { position: absolute; right: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2.5px solid var(--ink); }
 .pm-ear::before { content: ""; position: absolute; left: 4px; top: 6px; width: 5px; height: 6px; background: var(--ink); clip-path: polygon(0 20%, 60% 20%, 100% 0, 100% 100%, 60% 80%, 0 80%); }
