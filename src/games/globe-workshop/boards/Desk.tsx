@@ -101,7 +101,7 @@ export function DeskBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       }
       panel={<>
         <Method ex={ex} st={st} />
-        <div className="gw-desk" role="group" aria-label="Exchange card" data-gw-idle="true">
+        <div className={`gw-desk n-pins-${rows.filter((r) => r.kind === "pin").length}`} role="group" aria-label="Exchange card" data-gw-idle="true">
           {rows.map((r) => {
             const lock = locked(r.id);
             const val = shown[r.id];
@@ -160,8 +160,8 @@ export function DeskBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
               </div>
             );
           })}
+          <CheckButton st={st} ready={full} label={full ? "Send the exchange card" : "Send: fill in every line first"} text="Send" onPress={() => submit(shown)} />
         </div>
-        <CheckButton st={st} ready={full} label={full ? "Send the exchange card" : "Send: fill in every line first"} text="Send" onPress={() => submit(shown)} />
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}
     />

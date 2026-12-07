@@ -85,10 +85,10 @@ function SourceBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
           if (kb.current) focusNext(id);
         }}
         label={`World map with a 10-degree grid. Made-up supplier pins: ${pins.map((pn) => `${pn.letter}, ${cellText(city(pn.id.slice(4)).lat, city(pn.id.slice(4)).lon)}`).join("; ")}.`}
-        extra={<text x="6" y="18" className="gw-svg-tick gw-halo">Zip-9 suppliers (made up)</text>}
       />}
       panel={<>
         <Method ex={ex} st={st} />
+        <p className="gw-target">Zip-9 crates · the suppliers are made up</p>
         <div className={`gw-tray is-cards is-crates n-${items.length}`} role="group" aria-label="Crates" data-gw-idle="true">
           {items.map((it, i) => {
             const pin = shown[it.id];

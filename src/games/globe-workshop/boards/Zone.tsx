@@ -185,6 +185,7 @@ function ExceptionBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       scene={<MapFrame w={DW} h={DH} label={`Strip map. Ideal 15-degree strips from 52.5 to 142.5 degrees east, labelled UTC+4 to UTC+9. Real clocks, standard time: ${cities.map((c) => `${c.name}${c.china ? " (China)" : ""}, ${c.lon.toFixed(0)} degrees east, ${c.utc}`).join("; ")}. Daylight saving is left out.`} svg={<StripMap cities={cities} reveal={f.solved || f.modelOn} />} />}
       panel={<>
         <Method ex={ex} st={st} />
+        {(v === 1 || v === 2) && <p className="gw-target" data-testid="gw-target">London (UTC+0): <b>12:00</b> → {v === 1 ? "New Delhi (UTC+5:30)" : "Kathmandu (UTC+5:45)"}?</p>}
         {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Answer" />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}

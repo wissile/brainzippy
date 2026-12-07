@@ -77,8 +77,8 @@
 
 /* the desk card and the sort cards need the wider half */
 @container gw-stage (aspect-ratio > 1.1) { .mode-pushpull .gw-layout { grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr); } }
-/* the wide world map gets the larger share (pair, plot, span, crates, the desk) */
-@container gw-stage (aspect-ratio > 1.1) {
+/* the wide world map gets the larger share (pair, plot, span, crates, the desk); short landscape keeps two halves */
+@container gw-stage (aspect-ratio > 1.1) and (min-height: 421px) {
   .mode-pair .gw-layout, .mode-plot .gw-layout, .mode-span .gw-layout { grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr); }
   .mode-source .gw-layout, .mode-desk .gw-layout { grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr); }
 }
@@ -269,6 +269,8 @@
 .gw-dir { position: relative; min-width: 44px; min-height: 44px; border-radius: 12px; border: 3px solid var(--ink); background: #fff; font-family: var(--font-display) !important; font-weight: 900 !important; font-size: 1.15rem !important; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.2); }
 .gw-dir[aria-disabled="true"] { background: #e9e6ef; color: #57516a !important; box-shadow: none; }
 .gw-dir-lock { position: absolute; top: 1px; right: 3px; font-size: 12px; color: var(--ok); }
+.gw-target { margin: 0; text-align: center; font-weight: 800; font-size: 15px; line-height: 1.2; }
+.gw-target b { font-family: var(--mono); font-size: 1.1em; }
 .gw-readout { margin: 0; text-align: center; font-weight: 800; font-size: 14px; color: #3c4a52; }
 /* globe spin */
 .gw-globe-svg { height: min(calc(100cqh - 60px), calc(100cqw - 8px)); width: auto; aspect-ratio: 1; flex: none; touch-action: none; cursor: grab; }
@@ -459,6 +461,24 @@
   .gw-letter-body, .gw-hist-text { font-size: 14px; line-height: 1.3; }
   .gw-compass { grid-template-rows: repeat(3, 44px); grid-template-columns: repeat(3, 48px); gap: 2px; }
   .gw-readout { display: none; }
+}
+
+
+/* sorting bins: the subtitle and the journey strip give way when the scene is short */
+@container gw-bin (max-height: 96px) { .gw-bin-sub { display: none; } }
+@container gw-scene (max-height: 190px) { .gw-journey { display: none; } }
+/* where the board itself shows the answer (bins, crates on pins, the filled card), the step list would only squeeze it */
+@container gw-stage (max-width: 560px) { .mode-pushpull .gw-model, .mode-source .gw-model, .mode-desk .gw-model { display: none; } }
+@container gw-stage (max-height: 420px) {
+  .mode-pushpull .gw-model, .mode-source .gw-model, .mode-desk .gw-model { display: none; }
+  .gw-sizerow .gw-card, .gw-panel .gw-note[data-testid="gw-direction"] { display: none; }
+  .gw-movebtn { min-height: 44px; }
+  /* the card's first letter row and Send share a line */
+  .gw-desk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 6px; align-items: center; }
+  .gw-desk > .gw-deskrow { grid-column: 1 / -1; }
+  .gw-desk > .gw-deskrow.is-pin:first-child { grid-column: 1; grid-row: 1; }
+  .gw-desk > .gw-check { grid-column: 2; grid-row: 1; min-width: 0; padding: 0 14px; }
+  .gw-desk.n-pins-2 > .gw-check { grid-column: 1 / -1; grid-row: auto; }
 }
 
 /* ---------- story ---------- */

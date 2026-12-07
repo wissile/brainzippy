@@ -67,7 +67,7 @@ export function GridLabels({ lats = [60, 30, 0, -30], lons = [-120, -60, 0, 60, 
   );
 }
 /** A city pin (not a control: the interactive pin buttons are HTML laid over the map). */
-export function CityPin({ c, label, tone = "navy", big = false }: { c: City; label?: string; tone?: "navy" | "brass" | "green" | "red"; big?: boolean }) {
+export function CityPin({ c, label, tone = "navy", big = false, below = false }: { c: City; label?: string; tone?: "navy" | "brass" | "green" | "red"; big?: boolean; below?: boolean }) {
   const x = mx(c.lon), y = my(c.lat);
   const fill = { navy: GW.navy, brass: GW.brass, green: GW.green, red: GW.red }[tone];
   return (
@@ -75,7 +75,7 @@ export function CityPin({ c, label, tone = "navy", big = false }: { c: City; lab
       <circle cx={x} cy={y} r={big ? 5 : 4} fill={fill} stroke="#fff" strokeWidth="1.6" />
       {label && (() => {
         const end = x + 8 + label.length * 8.2 > MAP.w; // ~8.2 units per character at 14.5px: flip to the left near the edge
-        return <text x={x + (end ? -7 : 7)} y={y + (y < 20 ? 14 : -6)} textAnchor={end ? "end" : "start"} className="gw-svg-pill gw-halo">{label}</text>;
+        return <text x={x + (end ? -7 : 7)} y={y + (below || y < 20 ? 16 : -6)} textAnchor={end ? "end" : "start"} className="gw-svg-pill gw-halo">{label}</text>;
       })()}
     </g>
   );
@@ -273,13 +273,12 @@ export function StripMap({ cities, reveal }: { cities: readonly StripCity[]; rev
           <text x={(x(lo) + x(lo + 15)) / 2} y="56" textAnchor="middle" className="gw-svg-small">+{4 + i}</text>
         </g>
       ))}
-      {[60, 90, 120].map((lo) => <text key={lo} x={x(lo)} y="88" textAnchor="middle" className="gw-svg-tick gw-halo">{lo}°E</text>)}
-      <text x="10" y="108" className="gw-svg-small gw-halo">Real clocks (standard time)</text>
+      <text x="10" y="96" className="gw-svg-small gw-halo">Real clocks (standard time)</text>
       <line x1="10" x2="390" y1="150" y2="150" stroke={INK} strokeWidth="2" />
       {china.length > 1 && (
         <g>
-          <path d={`M${x(china[0]!.lon) - 6},196 V204 H${x(china.at(-1)!.lon) + 6} V196`} fill="none" stroke={GW.red} strokeWidth="2" />
-          <text x={(x(china[0]!.lon) + x(china.at(-1)!.lon)) / 2} y="222" textAnchor="middle" className="gw-svg-small gw-halo">China</text>
+          <path d={`M${x(china[0]!.lon) - 6},200 V208 H${x(china.at(-1)!.lon) + 6} V200`} fill="none" stroke={GW.red} strokeWidth="2" />
+          <text x={(x(china[0]!.lon) + x(china.at(-1)!.lon)) / 2} y="226" textAnchor="middle" className="gw-svg-small gw-halo">China</text>
         </g>
       )}
       {cities.map((c, i) => {
@@ -288,8 +287,8 @@ export function StripMap({ cities, reveal }: { cities: readonly StripCity[]; rev
           <g key={c.name}>
             <line x1={cx} x2={cx} y1="72" y2="150" stroke={GW.grid} strokeWidth="1" strokeDasharray="3 3" />
             <circle cx={cx} cy="150" r="5" fill={c.mark && reveal ? GW.brass : GW.navy} stroke="#fff" strokeWidth="1.5" />
-            <text x={cx} y={up ? 140 : 170} textAnchor="middle" className="gw-svg-pill gw-halo">{c.name}</text>
-            <text x={cx} y={up ? 126 : 186} textAnchor="middle" className="gw-svg-strong gw-halo">{c.utc}</text>
+            <text x={cx} y={up ? 137 : 170} textAnchor="middle" className="gw-svg-pill gw-halo">{c.name}</text>
+            <text x={cx} y={up ? 117 : 190} textAnchor="middle" className="gw-svg-strong gw-halo">{c.utc}</text>
           </g>
         );
       })}
@@ -302,7 +301,7 @@ export function StripMap({ cities, reveal }: { cities: readonly StripCity[]; rev
 const ROUTE_Y: Record<Route, number> = { atlantic: 62, pacific: 150, rail: 150 };
 /** Parts on the left, the route boxes in the middle, the factory on the right. Late parts and the closed route are marked. */
 export function TradeWeb({ parts, regions, closed, late }: { parts: readonly Part[]; regions: Partial<Record<Part, Region>>; closed: Route | null; late: readonly Part[] }) {
-  const rowY = (i: number) => 40 + i * (186 / Math.max(1, parts.length));
+  const rowY = (i: number) => 44 + i * (184 / Math.max(1, parts.length));
   const box = (r: Route, x: number, w: number, label: string) => (
     <g>
       <rect x={x} y={ROUTE_Y[r] - 20} width={w} height="40" rx="8" fill={closed === r ? "#FBE6E2" : "#EEF3F9"} stroke={closed === r ? GW.red : INK} strokeWidth="2" strokeDasharray={closed === r ? "5 3" : undefined} />
@@ -329,9 +328,9 @@ export function TradeWeb({ parts, regions, closed, late }: { parts: readonly Par
         const isLate = late.includes(pt);
         return (
           <g key={pt}>
-            <rect x="6" y={y - 16} width="112" height="32" rx="7" fill={isLate ? "#FFF3C9" : "#fff"} stroke={INK} strokeWidth="1.6" />
-            <text x="12" y={y - 2} className="gw-svg-pill">{isLate ? "⏱ " : ""}{PART_NAME[pt]}</text>
-            <text x="12" y={y + 12} className="gw-svg-tick">{pt === "wheels" ? "S. America" : REGION_NAME[regions[pt]!]}</text>
+            <rect x="6" y={y - 17} width="112" height="35" rx="7" fill={isLate ? "#FFF3C9" : "#fff"} stroke={INK} strokeWidth="1.6" />
+            <text x="12" y={y - 3} className="gw-svg-pill">{isLate ? "⏱ " : ""}{PART_NAME[pt]}</text>
+            <text x="12" y={y + 14} className="gw-svg-tick">{pt === "wheels" ? "S. America" : REGION_NAME[regions[pt]!]}</text>
           </g>
         );
       })}

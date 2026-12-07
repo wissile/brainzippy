@@ -147,6 +147,7 @@ function PlotBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       }
       panel={<>
         <Method ex={ex} st={st} />
+        <p className="gw-target" data-testid="gw-target">Target: <b>{fmtCoord(tla, tlo)}</b></p>
         <div className="gw-compass" role="group" aria-label="Compass buttons">
           {dirBtn("n")}{dirBtn("w")}
           <span className="gw-compass-rose" aria-hidden="true"><CompassRose /></span>
@@ -186,8 +187,9 @@ function SpanBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         <GridMap id="span" />
         <line x1={mx(a.lon)} x2={mx(a.lon)} y1={my(a.lat)} y2={my(0)} stroke="#C9952B" strokeWidth="1.6" strokeDasharray="3 2" />
         <line x1={mx(b.lon)} x2={mx(b.lon)} y1={my(b.lat)} y2={my(0)} stroke="#C9952B" strokeWidth="1.6" strokeDasharray="3 2" />
-        <CityPin c={a} label={`${a.name} ${fmtLat(shownLat(a))}`} tone="brass" big />
-        <CityPin c={b} label={`${b.name} ${fmtLat(shownLat(b))}`} tone="navy" big />
+        {/* the lower pin's label goes below it, so the two labels never meet */}
+        <CityPin c={a} label={`${a.name} ${fmtLat(shownLat(a))}`} tone="brass" big below={a.lat < b.lat} />
+        <CityPin c={b} label={`${b.name} ${fmtLat(shownLat(b))}`} tone="navy" big below={b.lat <= a.lat} />
         <GridLabels lons={[]} />
       </>} />}
       panel={<>

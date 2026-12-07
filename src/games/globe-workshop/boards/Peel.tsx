@@ -68,9 +68,9 @@ function PeelOrMercator({ st, act, alongIndex, busy, progress }: BoardProps) {
       scene={mercator
         ? <MapFrame w={W} h={H} label="A Mercator world map with three brass circles of the same real size: at the equator, at 40 degrees north and at 70 degrees north. On the map the circles look bigger the farther north they are." svg={<>
             <MercatorMap circles />
-            <text x={mercX(-145) + 16} y={mercY(0) + 5} className="gw-svg-tick gw-halo">0°</text>
-            <text x={mercX(-145) + 20} y={mercY(40) + 5} className="gw-svg-tick gw-halo">40°N</text>
-            <text x={mercX(-145) + 40} y={mercY(70) + 5} className="gw-svg-tick gw-halo">70°N</text>
+            <text x={mercX(-145) + 16} y={mercY(0) + 5} className="gw-svg-small gw-halo">0°</text>
+            <text x={mercX(-145) + 20} y={mercY(40) + 5} className="gw-svg-small gw-halo">40°N</text>
+            <text x={mercX(-145) + 40} y={mercY(70) + 5} className="gw-svg-small gw-halo">70°N</text>
             <text x="8" y={H - 8} className="gw-svg-small gw-halo">Each brass circle is the same real size</text>
           </>} />
         : <div className="gw-peelwrap">
@@ -140,8 +140,8 @@ function TrueSizeBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         <MapFrame w={W} h={H} label={`A Mercator world map. Greenland and Africa are shaded and look about the same size. Greenland's true-size outline is ${near ? "on Africa, where it looks much smaller" : pos[1] > 55 ? "on Greenland" : `at ${Math.round(Math.abs(pos[1]))} degrees ${pos[1] >= 0 ? "north" : "south"}`}.`} svg={<>
           <MercatorMap />
           <path d={mercRingPath(ring)} fill={GW.brassLight} fillOpacity="0.75" stroke={GW.navy} strokeWidth="2" strokeDasharray="4 2" className="gw-trueoutline" />
-          <text x={mercX(-20)} y={mercY(66)} className="gw-svg-pill gw-halo">Greenland</text>
-          <text x={mercX(36)} y={mercY(-22)} className="gw-svg-pill gw-halo">Africa</text>
+          <text x={mercX(-20)} y={mercY(66)} className="gw-svg-small gw-halo">Greenland ≈ {millions(AREA.greenland)} M km²</text>
+          <text x={mercX(26)} y={mercY(-24)} className="gw-svg-small gw-halo">Africa ≈ {millions(AREA.africa)} M km²</text>
           <text x="8" y={H - 8} className="gw-svg-small gw-halo">Mercator map · dashed: Greenland's true size</text>
         </>}>
           <button
