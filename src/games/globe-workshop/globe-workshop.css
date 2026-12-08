@@ -483,6 +483,12 @@
   .gw-desk > .gw-deskrow.is-pin:first-child { grid-column: 1; grid-row: 1; }
   .gw-desk > .gw-check { grid-column: 2; grid-row: 1; min-width: 0; padding: 0 14px; }
   .gw-desk.n-pins-2 > .gw-check { grid-column: 1 / -1; grid-row: auto; }
+  /* push/pull: long cards get the wider half and keep their bin badge on the same line */
+  .mode-pushpull .gw-layout { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); }
+  .mode-pushpull .gw-mcard { flex-direction: row; align-items: center; gap: 4px; }
+  .mode-pushpull .gw-mcard-where { align-self: center; }
+  .mode-pushpull .gw-tray.is-cards { gap: 3px; }
+  .mode-pushpull .gw-check { min-height: 44px; }
 }
 
 /* ---------- story ---------- */

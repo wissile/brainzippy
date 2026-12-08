@@ -379,7 +379,7 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   await expect(page.getByTestId("gw-method")).toContainText("Start at 0°, 0°");
   await expect(page.locator(sel("gw-dir", "e"))).toHaveAttribute("aria-disabled", "true"); // longitude was right: locked
   await press(page, '[data-testid="done"]');
-  await expect(page.getByTestId("model-steps")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-testid="model-steps"]:visible, .is-model:visible').first()).toBeVisible({ timeout: 20_000 });
   await answering(page);
   await shot("07-model-plot");
   await press(page, '[data-testid="done"]');
@@ -395,7 +395,7 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   await answering(page);
   await press(page, sel("gw-step", "+1 h"));
   await press(page, '[data-testid="done"]');
-  await expect(page.getByTestId("model-steps")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-testid="model-steps"]:visible, .is-model:visible').first()).toBeVisible({ timeout: 20_000 });
   await answering(page);
   await expect(page.getByTestId("gw-dial")).toHaveAttribute("aria-valuenow", String(clock.answer.value));
   await shot("08-model-clock");
@@ -422,7 +422,7 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   await hintShown(page, /they need spokes/i);
   await answering(page);
   await missOnce(page, cl, 2);
-  await expect(page.getByTestId("model-steps")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-testid="model-steps"]:visible, .is-model:visible').first()).toBeVisible({ timeout: 20_000 });
   await answering(page);
   await shot("09-model-closure");
   await press(page, '[data-testid="done"]');
@@ -453,7 +453,9 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   await answering(page);
   await fillDesk(page, { ...desk.answer.pairs, time: "t-same" }, "tap");
   await press(page, '[data-testid="done"]');
-  await expect(page.getByTestId("model-steps")).toBeVisible({ timeout: 20_000 });
+  // on phones the filled card is the model (the step list is hidden there); elsewhere the steps show too
+  await expect(page.locator('[data-testid="model-steps"]:visible, .gw-deskopt.is-model:visible').first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(sel("gw-deskopt", "t-right"))).toHaveAttribute("aria-pressed", "true");
   await answering(page);
   await shot("10-model-desk");
   await press(page, '[data-testid="done"]');
