@@ -376,14 +376,29 @@ test("the view switch flips the map (and the path cards) between the ground and 
   const sw = page.getByTestId("view-switch");
   await expect(sw).toHaveAttribute("data-view", "ground");
   await expect(page.getByTestId("picnic-map")).toHaveAttribute("data-view", "ground");
-  const boxes = async () => Promise.all(ex.answer.kind === "match" ? ex.answer.targets.map(async (t) => page.locator(sel("place", t.id)).boundingBox()) : []);
+  // where each place sits inside the map, as a fraction of the map (the caption above the board may change the board's
+  // height by a few pixels when the switch's line is shown; the places must keep their spot on the map)
+  const boxes = async () => {
+    const m = (await page.getByTestId("picnic-map").boundingBox())!;
+    const out: number[][] = [];
+    if (ex.answer.kind === "match") for (const t of ex.answer.targets) {
+      const b = (await page.locator(sel("place", t.id)).boundingBox())!;
+      out.push([(b.x + b.width / 2 - m.x) / m.width, (b.y + b.height / 2 - m.y) / m.height, b.width]);
+    }
+    return out;
+  };
   const before = await boxes();
   await press(page, '[data-testid="view-switch"]');
   await expect(sw).toHaveAttribute("data-view", "sky");
   await expect(sw).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("picnic-map")).toHaveAttribute("data-view", "sky");
   await expect(page.getByTestId("live-caption")).toHaveText(LINES["pm.view.sky"]!.text, { timeout: 5_000 });
-  expect(await boxes()).toEqual(before);
+  const after = await boxes();
+  for (const [i, b] of before.entries()) {
+    expect(Math.abs(after[i]![0]! - b[0]!), `place ${i} across`).toBeLessThan(0.02);
+    expect(Math.abs(after[i]![1]! - b[1]!), `place ${i} down`).toBeLessThan(0.02);
+    expect(Math.abs(after[i]![2]! - b[2]!), `place ${i} size`).toBeLessThan(3);
+  }
   await press(page, '[data-testid="view-switch"]');
   await expect(sw).toHaveAttribute("data-view", "ground");
   await expect(page.getByTestId("live-caption")).toHaveText(LINES["pm.view.ground"]!.text, { timeout: 5_000 });
