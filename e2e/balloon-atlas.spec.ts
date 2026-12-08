@@ -344,7 +344,7 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   await answering(page);
   await expect(page.locator('[data-testid="ya-card"].is-ok')).toHaveCount(lf.answer.kind === "match" ? lf.answer.items.length - 1 : 0);
   await missOnce(page, lf, 2);
-  await expect(page.getByTestId("model-steps")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-testid="model-steps"]:visible, .is-model:visible').first()).toBeVisible({ timeout: 20_000 }); // phones show the model on the board itself
   await answering(page);
   await shot("09-model-landform");
   await press(page, '[data-testid="done"]');
@@ -357,7 +357,7 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   await answering(page);
   await expect(page.locator(sel("ya-card", "uphill"))).toHaveClass(/is-out/);
   await missOnce(page, up, 2);
-  await expect(page.getByTestId("model-steps")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-testid="model-steps"]:visible, .is-model:visible').first()).toBeVisible({ timeout: 20_000 }); // phones show the model on the board itself
   await answering(page);
   await press(page, '[data-testid="done"]');
   await nextExercise(page, up.id);
@@ -387,7 +387,7 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   await press(page, sel("choice", "s-spring"));
   await press(page, sel("choice", "p-polar"));
   await press(page, '[data-testid="done"]');
-  await expect(page.getByTestId("model-steps")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-testid="model-steps"]:visible, .is-model:visible').first()).toBeVisible({ timeout: 20_000 }); // phones show the model on the board itself
   await answering(page);
   await expect(page.locator(sel("choice", "s-winter"))).toHaveClass(/is-model/);
   await shot("10-model-atlas");
