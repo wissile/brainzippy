@@ -243,6 +243,22 @@
   .lp-chain li { font-size: 0.94em; line-height: 1.16; }
   .lp-stage { padding-block: 0; }
   .lp-stage, .lp-lower { gap: 4px; }
+  /* the tallest phone boards are whole-sentence slips and type blocks after a miss (the strategy card or the worked
+     step joins the proof). The D-054 top bar left less room, and the longest combine item ("cans") put its last slip
+     56 px below 390x844. Tighter slips, cards and miss-state proof keep every control on screen; text stays 18 px+. */
+  .lp-slip { min-height: 48px; padding: 5px 10px 5px 18px; box-shadow: 3px 3px 0 #b9ab8a; }
+  .lp-slip::before { left: 7px; top: 7px; bottom: 7px; }
+  .lp-options { gap: 6px; }
+  .lp-options.is-long .lp-slip-text { line-height: 1.2; }
+  .lp-rule { padding: 0.15em 0.5em; border-width: 2px; line-height: 1.2; }
+  .lp-stage:has(.lp-rule, .lp-chain) .lp-proof { padding-block: 2px 6px; gap: 2px; }
+  .lp-stage:has(.lp-rule, .lp-chain) .lp-proof-body { gap: 0.3em; }
+  .lp-stage:has(.lp-rule, .lp-chain) .lp-notes { line-height: 1.22; gap: 0; }
+  .lp-stage:has(.lp-rule, .lp-chain) .lp-chain { margin-top: 2px; }
+  .lp-tiles { gap: 6px 5px; }
+  .lp-tile { padding: 3px 10px; box-shadow: 3px 3px 0 #47506a; }
+  .lp-slot-btn { padding: 2px 8px; }
+  .lp-slot-text, .lp-ghost, .lp-tile { line-height: 1.18; }
 }
 
 /* ---------- big portrait boards (tablets): roomier, larger reading text ---------- */
@@ -350,6 +366,15 @@
   .game.play-screen:has(.lp-stage) .lp-lower { padding-left: min(19vw, calc(9vh * 200 / 230)); }
   /* labelling and card boards need the full width; their Check stays centred at the bottom, clear of Sarah */
   .game.play-screen:has(.lp-stage.kind-match) .lp-lower, .game.play-screen:has(.lp-stage.kind-sequence) .lp-lower { padding-left: 0; }
+  /* phones: whole-sentence slips use the full width (the indent made every long option wrap one more line); only the
+     last slip steps in beside Sarah, and is at least as tall as she is, so the slip above clears her head */
+  @container (max-width: 520px) {
+    .game.play-screen .lp-stage:has(.lp-options.is-long) .lp-lower { padding-left: 0; }
+    .lp-options.is-long > .lp-slip:last-child {
+      margin-left: min(19vw, calc(9vh * 200 / 230));
+      min-height: calc(min(18vw, calc(9vh * 200 / 230)) * 230 / 200 + 0.5vh);
+    }
+  }
 }
 @media (max-width: 440px) {
   .game.play-screen:has(.lp-stage) .stars { gap: 1px; padding: 6px 8px; }
