@@ -748,7 +748,7 @@ async function tightProblems(page: Page, label: string) {
       return p;
     }, { w: vp.width, h: vp.height });
     for (const f of found) out.push(`${label} ${vp.name}: ${f}`);
-    if (vp.name === "390x844" || vp.name === "360x780") await page.screenshot({ path: `${REVIEW}/pinned-${label}-${vp.name}.png` });
+    if (vp.name !== "1024x1366" && vp.name !== "1280x800") await page.screenshot({ path: `${REVIEW}/pinned-${label}-${vp.name}.png` });
   }
   await page.setViewportSize({ width: 1280, height: 800 });
   return out;

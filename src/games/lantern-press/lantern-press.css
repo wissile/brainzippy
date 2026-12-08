@@ -144,7 +144,7 @@
 .lp-slot.is-hot .lp-slot-btn { box-shadow: 0 0 0 4px #ffd43b; }
 .lp-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2cqh 1.4cqw; max-width: 100%; }
 .lp-tile {
-  min-height: 52px; padding: 6px 14px; background: #fffdf7; border: 3px solid var(--ink); border-radius: 4px; box-shadow: 4px 4px 0 #47506a;
+  min-height: 52px; min-width: 52px; padding: 6px 14px; background: #fffdf7; border: 3px solid var(--ink); border-radius: 4px; box-shadow: 4px 4px 0 #47506a;
   font-family: var(--serif); font-size: clamp(18px, min(3.2cqh, 2.6cqw), 26px); line-height: 1.25; touch-action: none;
   transition: transform var(--t-fast), opacity var(--t-med), filter var(--t-med);
 }
@@ -259,6 +259,24 @@
   .lp-tile { padding: 3px 10px; box-shadow: 3px 3px 0 #47506a; }
   .lp-slot-btn { padding: 2px 8px; }
   .lp-slot-text, .lp-ghost, .lp-tile { line-height: 1.18; }
+  /* whole-sentence slips and type blocks a size smaller on phones (17 px; 16 px under 380 px): ~100-character options
+     wrapped to 4–5 lines each at 18 px on a 360 px phone */
+  .lp-options.is-long .lp-slip-text { font-size: 17px; }
+  .lp-slot-text, .lp-ghost, .lp-tile { font-size: 17px; }
+  .lp-tile, .lp-slot-btn { min-height: 44px; }
+  .lp-stage.kind-sequence .lp-check { min-height: 46px; }
+  .lp-stage:has(.lp-rule, .lp-chain) .lp-notes { font-size: 18px; }
+  /* order: the stick's places and the tray's cards in two even columns (one long card per row left the longest item,
+     "ferry", 46 px below 360x780 after the second miss) */
+  .lp-stage.kind-sequence .lp-stick, .lp-stage.kind-sequence .lp-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-stage.kind-sequence .lp-tiles { width: 100%; }
+}
+@container (max-width: 380px) {
+  .lp-options.is-long .lp-slip-text, .lp-slot-text, .lp-ghost, .lp-tile { font-size: 16px; }
+  .lp-rule, .lp-chain li { font-size: 16px; }
+  .lp-stage:has(.lp-rule, .lp-chain) .lp-notes { font-size: 17px; }
+  .lp-proof-head { min-height: 44px; }
+  .lp-hear { width: 44px; height: 44px; }
 }
 
 /* ---------- big portrait boards (tablets): roomier, larger reading text ---------- */
@@ -335,6 +353,27 @@
   .lp-bin { flex-direction: row; flex-wrap: wrap; justify-content: center; column-gap: 6px; min-height: 44px; padding: 2px 8px; }
   .lp-bin-hint::before { content: "· "; }
   .lp-ask { font-size: 18px; }
+  /* landscape phones (863x360): the longest combine options and order boards after a miss went 10–41 px below the
+     screen; long slips get two thirds of the width, a size smaller text, and the proof tightens */
+  .lp-stage:has(.lp-options.is-long) .lp-top { flex-basis: 36%; }
+  .lp-stage:has(.lp-options.is-long) .lp-lower { flex-basis: 64%; }
+  .lp-options.is-long .lp-slip-text { font-size: 16px; line-height: 1.15; }
+  .lp-slip { padding-block: 2px; }
+  .lp-options { gap: 4px; }
+  .lp-sentence, .lp-notes, .lp-quote { line-height: 1.2; }
+  .lp-stage:has(.lp-rule, .lp-chain) .lp-notes, .lp-rule, .lp-chain li { font-size: 16px; line-height: 1.15; }
+  .lp-proof-body { gap: 2px; }
+  .lp-chain { gap: 2px; margin-top: 2px; }
+  .lp-stick { gap: 3px; margin-top: 2px; }
+  .lp-slot-btn { padding: 1px 6px; }
+  .lp-slot-text, .lp-ghost, .lp-tile { font-size: 16px; line-height: 1.15; }
+  .lp-tile { padding: 2px 10px; }
+  .lp-tiles { gap: 5px; }
+  .lp-stage.kind-sequence .lp-lower { gap: 6px; }
+  .lp-stage.kind-sequence .lp-top { flex-basis: 54%; }
+  .lp-stage.kind-sequence .lp-lower { flex-basis: 46%; }
+  .lp-stage.kind-sequence .lp-stick, .lp-stage.kind-sequence .lp-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-stage.kind-sequence .lp-tiles { width: 100%; }
 }
 
 /* ---------- the helper (Hoot) on large landscape screens ----------
@@ -374,6 +413,8 @@
       margin-left: min(19vw, calc(9vh * 200 / 230));
       min-height: calc(min(18vw, calc(9vh * 200 / 230)) * 230 / 200 + 0.5vh);
     }
+    /* order: the cards above Check clear Sarah's head (Check plus this margin is at least her height) */
+    .lp-stage.kind-sequence .lp-check { margin-top: max(0px, calc(min(18vw, calc(9vh * 200 / 230)) * 230 / 200 + 0.5vh - 50px)); }
   }
 }
 @media (max-width: 440px) {
