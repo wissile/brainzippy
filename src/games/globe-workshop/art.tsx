@@ -301,12 +301,12 @@ export function StripMap({ cities, reveal }: { cities: readonly StripCity[]; rev
 const ROUTE_Y: Record<Route, number> = { atlantic: 62, pacific: 150, rail: 150 };
 /** Parts on the left, the route boxes in the middle, the factory on the right. Late parts and the closed route are marked. */
 export function TradeWeb({ parts, regions, closed, late }: { parts: readonly Part[]; regions: Partial<Record<Part, Region>>; closed: Route | null; late: readonly Part[] }) {
-  const rowY = (i: number) => 44 + i * (184 / Math.max(1, parts.length));
+  const rowY = (i: number) => 40 + i * Math.min(38, 184 / Math.max(1, parts.length - 1));
   const box = (r: Route, x: number, w: number, label: string) => (
     <g>
-      <rect x={x} y={ROUTE_Y[r] - 20} width={w} height="40" rx="8" fill={closed === r ? "#FBE6E2" : "#EEF3F9"} stroke={closed === r ? GW.red : INK} strokeWidth="2" strokeDasharray={closed === r ? "5 3" : undefined} />
-      <text x={x + w / 2} y={ROUTE_Y[r] - 3} textAnchor="middle" className="gw-svg-pill">{label}</text>
-      <text x={x + w / 2} y={ROUTE_Y[r] + 13} textAnchor="middle" className="gw-svg-tick">{closed === r ? "✗ closed" : "open"}</text>
+      <rect x={x} y={ROUTE_Y[r] - 22} width={w} height="44" rx="8" fill={closed === r ? "#FBE6E2" : "#EEF3F9"} stroke={closed === r ? GW.red : INK} strokeWidth="2" strokeDasharray={closed === r ? "5 3" : undefined} />
+      <text x={x + w / 2} y={ROUTE_Y[r] - 5} textAnchor="middle" className="gw-svg-pill">{label}</text>
+      <text x={x + w / 2} y={ROUTE_Y[r] + 15} textAnchor="middle" className="gw-svg-tick">{closed === r ? "✗ closed" : "open"}</text>
     </g>
   );
   const wheelsY = parts.includes("wheels") ? rowY(parts.indexOf("wheels")) : null;
@@ -328,21 +328,21 @@ export function TradeWeb({ parts, regions, closed, late }: { parts: readonly Par
         const isLate = late.includes(pt);
         return (
           <g key={pt}>
-            <rect x="6" y={y - 17} width="112" height="35" rx="7" fill={isLate ? "#FFF3C9" : "#fff"} stroke={INK} strokeWidth="1.6" />
-            <text x="12" y={y - 3} className="gw-svg-pill">{isLate ? "⏱ " : ""}{PART_NAME[pt]}</text>
-            <text x="12" y={y + 14} className="gw-svg-tick">{pt === "wheels" ? "S. America" : REGION_NAME[regions[pt]!]}</text>
+            <rect x="6" y={y - 19} width="112" height="38" rx="7" fill={isLate ? "#FFF3C9" : "#fff"} stroke={INK} strokeWidth="1.6" />
+            <text x="12" y={y - 5} className="gw-svg-pill">{isLate ? "⏱ " : ""}{PART_NAME[pt]}</text>
+            <text x="12" y={y + 15} className="gw-svg-tick">{pt === "wheels" ? "S. America" : REGION_NAME[regions[pt]!]}</text>
           </g>
         );
       })}
       {box("atlantic", 162, 120, "Atlantic sea")}
       {box("pacific", 162, 80, "Pacific sea")}
       {box("rail", 246, 64, "Rail line")}
-      {wheelsY !== null && <text x="164" y={ROUTE_Y.pacific + 38} className="gw-svg-tick gw-halo">- - spokes from Asia</text>}
+      {wheelsY !== null && <text x="164" y={ROUTE_Y.pacific + 42} className="gw-svg-tick gw-halo">- - spokes from Asia</text>}
       <path d={`M242,${ROUTE_Y.pacific} H246`} stroke={INK} strokeWidth="2" />
       <path d={`M282,${ROUTE_Y.atlantic} C302,${ROUTE_Y.atlantic} 302,110 318,110 M310,${ROUTE_Y.rail} C314,${ROUTE_Y.rail} 312,118 318,118`} fill="none" stroke={INK} strokeWidth="2" />
-      <rect x="318" y="88" width="76" height="52" rx="8" fill={GW.brassLight} stroke={INK} strokeWidth="2" />
-      <text x="356" y="110" textAnchor="middle" className="gw-svg-pill">Factory</text>
-      <text x="356" y="126" textAnchor="middle" className="gw-svg-tick">Canada</text>
+      <rect x="318" y="84" width="76" height="60" rx="8" fill={GW.brassLight} stroke={INK} strokeWidth="2" />
+      <text x="356" y="106" textAnchor="middle" className="gw-svg-pill">Factory</text>
+      <text x="356" y="127" textAnchor="middle" className="gw-svg-tick">Canada</text>
       <text x="356" y="160" textAnchor="middle" className="gw-svg-tick gw-halo">→ shop</text>
     </g>
   );

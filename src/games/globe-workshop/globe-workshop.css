@@ -488,6 +488,9 @@
   .mode-pushpull .gw-mcard { flex-direction: row; align-items: center; gap: 4px; }
   .mode-pushpull .gw-mcard-where { align-self: center; }
   .mode-pushpull .gw-tray.is-cards { gap: 3px; }
+  .mode-pushpull .gw-mcard { font-size: 12px; line-height: 1.08; padding: 1px 6px; min-height: 44px; }
+  .mode-pushpull .gw-mcard-n { min-width: 18px; height: 18px; font-size: 11.5px; margin-top: 0; }
+  .mode-pushpull .gw-panel { padding: 3px 5px; gap: 3px; }
   .mode-pushpull .gw-check { min-height: 44px; }
 }
 
