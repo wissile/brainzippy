@@ -21,7 +21,7 @@ import {
   BAND, EXCEPTION_TEXT, GW_MAX_LEVEL, IDEAS, LEVELS, MAPJOB_TEXT, MERIDIAN_TEXT, MODE_SKILL, OBJECTIVE, PEEL_TEXT, TRUESIZE_TEXT, MADEWHERE_TEXT, awake, callTimes, generateGlobeWorkshop, ideaOf,
 } from "../../src/games/globe-workshop/generator";
 import {
-  HINT_KEYS, RATIO_MISTAKES, clockMistakes, diagnose, explainFor, explainKey, hintFor, ideasOfItem, lateParts, methodFor, modelSteps, praiseFor, spanMistakes,
+  HINT_KEYS, RATIO_MISTAKES, clockMistakes, diagnose, explainFor, explainKey, hintFor, ideasOfItem, lateParts, methodFor, modelLineFor, modelSteps, praiseFor, spanMistakes,
 } from "../../src/games/globe-workshop/hints";
 import {
   GAME_OF, type Mode, convert, eastDeg, fmtTime, gameOf, mercArea, modeOf, moveOnSphere, routesOf, spanDeg, trueArea, wrap24,
@@ -511,6 +511,11 @@ describe("explanations, praise and worked models", () => {
     for (const g of ["dive", "zone", "peel", "move", "trade", "desk"]) expect(lines[`gw.praise.fixed.${g}`]).toBeDefined();
     const half = ofMode("clock").find((e) => P(e, "half"))!;
     expect(praiseFor(half, { hintStage: 0, attempts: 1 })).toEqual(["gw.praise.half"]);
+  });
+  it("the model's spoken line points at the board where the board shows the answer", () => {
+    expect(modelLineFor(ofMode("desk")[0]!)).toBe("gw.model.board");
+    expect(modelLineFor(ofMode("clock")[0]!)).toBe("gw.model");
+    for (const id of ["gw.model", "gw.model.board"]) expect(lines[id]).toBeDefined();
   });
   it("the worked model ends at the answer for numeric items", () => {
     for (const ex of [...ofMode("span"), ...ofMode("clock"), ...ofMode("ratio")]) {

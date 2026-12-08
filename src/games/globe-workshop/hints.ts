@@ -346,6 +346,14 @@ export function modelSteps(ex: Ex): string[] {
   }
 }
 
+/**
+ * The spoken line for the worked model. Where the board itself shows the filled-in answer (sorted bins, crates on their
+ * pins, the filled desk card), small screens hide the step list, so the line points at the board, not at the steps.
+ */
+export function modelLineFor(ex: Pick<Exercise, "params">): string {
+  return ["pushpull", "source", "desk"].includes(modeOf(ex)) ? "gw.model.board" : "gw.model";
+}
+
 /** Every hint key `diagnose` can return (for tests and voice coverage). */
 export const HINT_KEYS: readonly string[] = [
   "pair.swap", "pair.ns", "pair.ew",

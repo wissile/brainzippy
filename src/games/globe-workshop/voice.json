@@ -792,6 +792,10 @@
     "gw.idle": {
       "text": "Take your time. Look at the map, then answer.",
       "speaker": "yonder"
+    },
+    "gw.model.board": {
+      "text": "Here's the answer, filled in on the board. Check it, then confirm.",
+      "speaker": "gloop"
     }
   }
 }

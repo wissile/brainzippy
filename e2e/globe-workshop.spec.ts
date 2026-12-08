@@ -283,8 +283,9 @@ async function unreachableControls(page: Page): Promise<string[]> {
           if (!hit || !(hit === e || e.contains(hit))) { bad.push(`${name}: covered at (${fx}, ${fy}) by ${hit ? `${hit.tagName.toLowerCase()}.${String(hit.getAttribute("class") ?? "").split(" ")[0]}` : "nothing"}`); break; }
         }
       }
+    // text must fit its box, whether the box clips it (overflow hidden) or lets it spill over its neighbours (visible)
     for (const el of Array.from(document.querySelectorAll<HTMLElement>(".gw-mcard, .gw-tick, .gw-opt, .gw-check, .gw-bin-btn, .gw-model, .gw-deskopt, .gw-letter, .gw-histcard"))) {
-      if (el.getBoundingClientRect().width && el.scrollHeight > el.clientHeight + 2 && getComputedStyle(el).overflowY !== "visible") bad.push(`"${el.textContent?.trim().slice(0, 30)}": content taller than its box`);
+      if (el.getBoundingClientRect().width && el.scrollHeight > el.clientHeight + 2) bad.push(`"${el.textContent?.trim().slice(0, 30)}": content taller than its box`);
     }
     return bad;
   }, CONTROLS);

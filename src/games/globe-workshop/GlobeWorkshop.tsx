@@ -5,7 +5,7 @@ import { GameRunner, type GameSkin } from "../../game/GameRunner";
 import { GlobeMakerSticker, GwObject, NoBasket, WorkshopBackground } from "./art";
 import { GlobeWorkshopBoard, GlobeWorkshopTray } from "./Board";
 import { globeWorkshop } from "./definition";
-import { explainFor, explainKey, hintFor, modelSteps, praiseFor } from "./hints";
+import { explainFor, explainKey, hintFor, modelLineFor, modelSteps, praiseFor } from "./hints";
 import { gwStory } from "./story";
 
 /** Restrained motion for ages 12–14: calm nods instead of bouncing celebrations. */
@@ -35,6 +35,7 @@ const skin: GameSkin = {
   // praise depends on the state: the worked model, a fix after a hint, or the method on a first try
   praiseFor: (ex, st) => praiseFor(ex, st),
   hintVoice: { "retry.1": "gw.retry", "hint.countAlong": "gw.retry", "hint.model": "gw.model", "hint.show": "gw.model", "hint.modelTap": "gw.model" },
+  hintVoiceFor: (ex, id) => (id === "hint.show" || id === "hint.model" || id === "hint.modelTap" ? modelLineFor(ex) : undefined),
   alongSteps: (ex) => modelSteps(ex).length,
   alongSay: () => null,
   numberKeys: false,

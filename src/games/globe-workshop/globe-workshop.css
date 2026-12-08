@@ -464,6 +464,10 @@
 }
 
 
+/* cards never shrink below their text (the panel's flex column would otherwise squeeze the grid) */
+.gw-tray.is-cards { flex: none; }
+.gw-mcard > * { flex: none; }
+.gw-mcard .gw-mcard-text { flex: 1 1 auto; }
 /* sorting bins: the subtitle and the journey strip give way when the scene is short */
 @container gw-bin (max-height: 96px) { .gw-bin-sub { display: none; } }
 @container gw-scene (max-height: 190px) { .gw-journey { display: none; } }
