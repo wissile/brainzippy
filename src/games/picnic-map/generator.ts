@@ -12,8 +12,8 @@ import { createRng, type Rng } from "../../engine/rng";
  *   Lv  new ideas                                   Where's the Basket?       Bird's-Eye     Picture Path   Land/Water/Sky     Weather       Finale (map)
  *   0   tutorial; put 2 (on, under); which 2         put 2 · which 2          —              —              —                  —             2 things + 1 spare, ground view first
  *   1   Bird's-Eye (one thing); next to (3 spots)    put 3 · which 3          view 3         —              —                  —             2 + 1, ground view first
- *   2   Land, Water, Sky (one thing)                 put 3 · which 3          view 3         —              go 3               —             2 + 1, sky view first
- *   3   Picture Path (2 stops); behind / in front    put 3 · which (+ depth)  view 3         path 2         go 3               —             3 + 1
+ *   2   Land, Water, Sky (one thing)                 put 3 · which 3          view 3         —              go 3               —             2 + 1, ground view first
+ *   3   Picture Path (2 stops); behind / in front    put 3 · which (+ depth)  view 3         path 2         go 3               —             3 + 1, sky view first
  *   4   Weather Wardrobe (one); Bird's-Eye match     which                    views 2 + 1    path 2         go 3               dress 3       3 + 1
  *   5   wardrobe (tap all); sort 4; path 3 stops     which                    view 3         path 3         go · sort 4        dress · ward  3 + 1
  *   6   every place (duck, penguin, frog); a stop    which                    views 2 + 1    path 3 + 1     sort · places      + wind        3 + 1
@@ -22,6 +22,7 @@ import { createRng, type Rng } from "../../engine/rng";
  *   ("+ 1": one spare target nobody in the item belongs to, so the last match is never solved by elimination;
  *   path "+ 1": one landmark on the map that the footprints don't pass.)
  *
+ * A round never asks the same question twice: each level draws from its own third of each question bank (bandPlan).
  * Nothing is timed. Positions never use left or right: landmarks and position words only (on, under, next to, behind,
  * in front of). Accuracy notes (docs/worlds/picnic-map.md): "where it goes" means where it travels (a simplification:
  * planes also roll along runways); multi-place animals (duck, penguin, frog) are asked as "tap every place", never as a
@@ -85,7 +86,7 @@ export const POS_THINGS: readonly PosThing[] = ["basket", "ball", "teddy"];
 /** Park landmarks drawn twice: from the ground (side view, Yonder's view) and from up high (top view, Zephy's view). */
 export type Landmark = "tree" | "pond" | "slide" | "table" | "sandpit" | "bridge";
 export const LANDMARKS: readonly Landmark[] = ["tree", "pond", "slide", "table", "sandpit", "bridge"];
-export const LM_NAME: Record<Landmark, string> = { tree: "tree", pond: "pond", slide: "slide", table: "picnic table", sandpit: "sandpit", bridge: "bridge" };
+export const LM_NAME: Record<Landmark, string> = { tree: "tree", pond: "pond", slide: "slide", table: "picnic table", sandpit: "sandbox", bridge: "bridge" };
 /**
  * Pairs never shown together: from up high the picnic table and the bridge are both brown planks, so a parent could
  * argue either way at a glance. Unit-tested on every Bird's-Eye item and every map.
@@ -156,7 +157,7 @@ export const WEATHER_NAME: Record<Weather, string> = { sun: "hot and sunny", rai
 export type Clothes = "sunhat" | "sunglasses" | "raincoat" | "umbrella" | "wellies" | "woollyhat" | "mittens" | "scarf" | "snowboots" | "jacket" | "sandals" | "shorts";
 export const CLOTHES: readonly Clothes[] = ["sunhat", "sunglasses", "raincoat", "umbrella", "wellies", "woollyhat", "mittens", "scarf", "snowboots", "jacket", "sandals", "shorts"];
 export const CLOTHES_NAME: Record<Clothes, string> = {
-  sunhat: "a sun hat", sunglasses: "sunglasses", raincoat: "a raincoat", umbrella: "an umbrella", wellies: "rain boots", woollyhat: "a woolly hat",
+  sunhat: "a sun hat", sunglasses: "sunglasses", raincoat: "a raincoat", umbrella: "an umbrella", wellies: "rain boots", woollyhat: "a winter hat",
   mittens: "mittens", scarf: "a scarf", snowboots: "snow boots", jacket: "a zip-up jacket", sandals: "sandals", shorts: "shorts",
 };
 /**
@@ -165,8 +166,8 @@ export const CLOTHES_NAME: Record<Clothes, string> = {
  * item is both right and wrong for one weather.
  */
 export const WEAR: Record<Weather, { right: readonly Clothes[]; wrong: readonly Clothes[] }> = {
-  sun: { right: ["sunhat", "sunglasses"], wrong: ["mittens", "woollyhat", "scarf", "snowboots", "raincoat"] },
-  rain: { right: ["raincoat", "umbrella", "wellies"], wrong: ["sunglasses", "sandals"] },
+  sun: { right: ["sunhat", "sunglasses"], wrong: ["mittens", "woollyhat", "scarf", "snowboots"] },
+  rain: { right: ["raincoat", "umbrella", "wellies"], wrong: ["sunglasses", "sandals", "shorts"] },
   snow: { right: ["woollyhat", "mittens", "scarf", "snowboots"], wrong: ["sandals", "sunhat", "shorts"] },
   wind: { right: ["jacket", "scarf"], wrong: ["sandals", "shorts", "sunhat"] },
 };
@@ -192,9 +193,10 @@ const W3: readonly Weather[] = ["sun", "rain", "snow"];
 const BASE = { put: { n: 3 }, which: { n: 3, depth: true }, views: { n: 2 }, path: { stops: 3, off: false }, weathers: W3, map: { n: 3, start: "sky" } } as const;
 export const PM_LEVELS: readonly Level[] = [
   // level 0: the tutorial (put the basket on the table: two spots), then one more put before the first picture pick
-  { ...BASE, kinds: ["put", "which"], put: { n: 2 }, which: { n: 2, depth: false }, map: { n: 2, start: "ground" } },
-  { ...BASE, kinds: ["view", "put", "which"], which: { n: 3, depth: false }, map: { n: 2, start: "ground" } },
-  { ...BASE, kinds: ["go", "view", "which", "put"], which: { n: 3, depth: false }, map: { n: 2, start: "sky" } },
+  { ...BASE, kinds: ["put", "which", "which"], put: { n: 2 }, which: { n: 2, depth: false }, map: { n: 2, start: "ground" } },
+  { ...BASE, kinds: ["view", "put", "which", "put"], which: { n: 3, depth: false }, map: { n: 2, start: "ground" } },
+  // the map still starts from the ground at level 2, where a fast level-0 round can end (two step-ups)
+  { ...BASE, kinds: ["go", "view", "which", "put"], which: { n: 3, depth: false }, map: { n: 2, start: "ground" } },
   { ...BASE, kinds: ["path", "which", "go", "view", "put"], path: { stops: 2, off: false } },
   { ...BASE, kinds: ["dress", "views", "path", "go", "which"], path: { stops: 2, off: false } },
   { ...BASE, kinds: ["wardrobe", "sort", "path", "dress", "view", "which", "go"] },
@@ -274,10 +276,14 @@ export function bandPlan(level: number, bandSeed: number): BandPlan {
     }
     return out;
   };
-  const put = byPos(qs(FLAT_SPOTS, () => putPos).filter((q) => level !== 0 || !sameQ(q, TUTORIAL_Q)), rng.shuffle([...putPos]));
+  // A round mixes items from up to three neighbouring levels (step-ups, step-downs). Each level takes its questions
+  // from its own third of the question bank (classOf), so two neighbouring levels never ask the same question: no
+  // round shows the same item twice. put and which use different thirds at one level too.
+  const putQs = qs(FLAT_SPOTS, () => putPos).filter((q) => posClass(q) === level % 3 && (level !== 0 || !sameQ(q, TUTORIAL_Q)));
+  const put = byPos(putQs, rng.shuffle([...putPos]));
   // from level 3 the first which-item of a round is a behind / in front of one (the new idea is met in the round)
-  const flatWhich = qs(FLAT_SPOTS, () => whichPos);
-  const depthWhich = qs(DEPTH_SPOTS, (s) => SPOT_POS[s]);
+  const flatWhich = qs(FLAT_SPOTS, () => whichPos).filter((q) => posClass(q) === (level + 1) % 3);
+  const depthWhich = qs(DEPTH_SPOTS, (s) => SPOT_POS[s]).filter((q) => posClass(q) === (level + 1) % 3);
   const depthOrdered = byPos(depthWhich, rng.shuffle(["behind", "front", "next"] as Pos[]));
   // the first flat item asks a different word from the first depth item (a round with two which-items asks two words)
   const flatOrder = rng.shuffle([...whichPos]);
@@ -286,10 +292,11 @@ export function bandPlan(level: number, bandSeed: number): BandPlan {
   const plan: BandPlan = {
     put,
     which,
-    view: rng.shuffle([...LANDMARKS]),
-    go: rng.shuffle([...ONE_PLACE]),
-    // the first "every place" item is always a winged animal (the misconception the inner game is about)
-    places: [rng.pick(WINGED), ...rng.shuffle(PLACES_GOERS.filter((g) => !WINGED.includes(g))), ...WINGED],
+    view: rng.shuffle(LANDMARKS.filter((_, i) => i % 3 === level % 3)),
+    go: rng.shuffle(ONE_PLACE.filter((_, i) => i % 3 === level % 3)),
+    // the first "every place" item is always a winged animal (the misconception the inner game is about); levels 6 and
+    // 7 start with different ones
+    places: [WINGED[level % 2]!, ...rng.shuffle(PLACES_GOERS.filter((g) => !WINGED.includes(g))), WINGED[(level + 1) % 2]!],
     dress: level >= 6 ? ["wind" as Weather, ...rng.shuffle([...W3])] : rng.shuffle([...p.weathers]),
     wardrobe: rng.shuffle([...p.weathers]),
     path: rng.shuffle([...PATH_THINGS]),
@@ -298,6 +305,8 @@ export function bandPlan(level: number, bandSeed: number): BandPlan {
   planCache.set(key, plan);
   return plan;
 }
+/** Which third of the position-question bank a question belongs to (see bandPlan). */
+export const posClass = (q: { thing: PosThing; spot: Spot; pos: Pos }) => (POS_THINGS.indexOf(q.thing) + SPOT_IDS.indexOf(q.spot) + POS_IDS.indexOf(q.pos)) % 3;
 function interleave<T>(a: readonly T[], b: readonly T[]): T[] {
   const out: T[] = [];
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
@@ -307,7 +316,14 @@ function interleave<T>(a: readonly T[], b: readonly T[]): T[] {
   return out;
 }
 /** How many items of this index's kind came before it in the band (the rotation is index-based). */
-const occurrence = (level: number, index: number) => Math.floor((index % BAND) / PM_LEVELS[level]!.kinds.length);
+const occurrence = (level: number, index: number) => {
+  const kinds = PM_LEVELS[level]!.kinds;
+  const i = index % BAND;
+  const mode = kinds[i % kinds.length];
+  let k = 0;
+  for (let j = 0; j < i; j++) if (kinds[j % kinds.length] === mode) k++;
+  return k;
+};
 const nth = <T,>(list: readonly T[], k: number, rng: Rng): T => list[k % list.length] ?? rng.pick(list);
 
 // ---------------------------------------------------------------- Where's the Basket? · put (tap the spot)
@@ -532,13 +548,13 @@ export const DRESS_PROMPT: Record<Weather, string> = {
   sun: "It's hot and sunny! What helps Bobbo in the sun?",
   rain: "It's raining! What keeps Bobbo dry?",
   snow: "It's snowing! What keeps Bobbo warm?",
-  wind: "It's cold and windy! What keeps Bobbo cosy?",
+  wind: "It's cold and windy! What keeps Bobbo cozy?",
 };
 export const WARDROBE_PROMPT: Record<Weather, string> = {
   sun: "Tap everything that helps Bobbo in the hot sun!",
   rain: "Tap everything that keeps Bobbo dry!",
   snow: "Tap everything that keeps Bobbo warm!",
-  wind: "Tap everything that keeps Bobbo cosy in the cold wind!",
+  wind: "Tap everything that keeps Bobbo cozy in the cold wind!",
 };
 export function wardrobeExercise(level: number, rng: Rng, index: number, band?: GeneratorBand): Gen {
   const w = band ? nth(bandPlan(level, band.seed).wardrobe, occurrence(level, index), rng) : rng.pick(PM_LEVELS[level]!.weathers);

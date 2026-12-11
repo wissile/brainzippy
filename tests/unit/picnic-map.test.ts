@@ -176,6 +176,30 @@ describe("Picnic Map: levels, generator and determinism", () => {
     }
   });
 
+  it("a played round never asks the same question twice, even across the levels a round steps through", () => {
+    const keyOf = (e: Exercise): string | null => {
+      const m = modeOf(e);
+      if (m === "put" || m === "which") return `${m}:${posThingOf(e)}:${spotOf(e)}:${targetPos(e)}`;
+      if (m === "view") return `view:${subjectLandmark(e)}`;
+      if (m === "go" || m === "places") return `${m}:${goerOf(e)}`;
+      return null;
+    };
+    for (const seed of SEEDS) for (let level = 0; level <= PM_MAX_LEVEL; level++) for (const pattern of ["first", "miss", "mixed"]) {
+      const round = buildRound(picnicMap, { level, seed });
+      let p = initialProgression(picnicMap.progression, level + 1);
+      const keys: string[] = [];
+      for (let k = 0; k < BAND; k++) {
+        const ex = selectNextExercise(round, p, picnicMap.progression)!;
+        const key = ex.tutorial ? "put:basket:table:on" : keyOf(ex);
+        if (key) keys.push(key);
+        const firstTry = pattern === "first" || (pattern === "mixed" && k % 3 !== 2);
+        p = { ...p, played: [...p.played, ex.id] };
+        p = applyResult(p, { exerciseId: ex.id, skillId: ex.skillId, difficulty: ex.difficulty, attempts: firstTry ? 1 : 3, firstTry, hintsShown: firstTry ? 0 : 2 }, picnicMap.progression);
+      }
+      expect(new Set(keys).size, `L${level} s${seed} ${pattern}: ${keys.join(" | ")}`).toBe(keys.length);
+    }
+  });
+
   it("level 0 plays the tutorial, then one more put, then the first picture pick", () => {
     for (const seed of SEEDS) {
       const round = buildRound(picnicMap, { level: 0, seed });
@@ -380,7 +404,7 @@ describe("Picnic Map: facts are right and every item has exactly one right answe
       const quads = lms.map((lm) => mapQuad(ex, lm));
       expect(new Set(quads).size).toBe(quads.length);
       for (const q of quads) expect(MAP_SPOTS[q]).toBeDefined();
-      expect(startViewOf(ex)).toBe(l <= 1 ? "ground" : "sky");
+      expect(startViewOf(ex)).toBe(l <= 2 ? "ground" : "sky");
       for (const it of m.items) {
         const v = clueVars(ex, it.id)!;
         expect(renderLine("pm.clue", v)).toBe(`The ${v.thing} goes next to the ${v.lm}.`);
@@ -430,7 +454,8 @@ describe("Picnic Map: diagnosed hints, explanations and praise (text checked)", 
         const picked = modeOf(ex) === "put" ? (w as Pos) : posOf(choiceOf(ex).options.find((o) => o.id === w)!.art).pos;
         expect(line).toBe(`pm.hint.${modeOf(ex)}.${target}.${picked}`);
         const t = text(line);
-        expect(t, line).toMatch(new RegExp(`${POS_WORD[target]} means`, "i"));
+        expect(t, line).toMatch(new RegExp(`${POS_WORD[target]} (means|depends on where you stand)`, "i"));
+        expect(t.split(/\s+/).length, `${line} is short for a 3-year-old`).toBeLessThanOrEqual(18);
       }
     }
     expect(text("pm.hint.which.behind.front")).toMatch(/depends on where you stand/);
@@ -499,7 +524,17 @@ describe("Picnic Map: diagnosed hints, explanations and praise (text checked)", 
       }
     }
     expect(text("pm.hint.places.penguin.wrong")).toMatch(/has wings, but it can't fly/);
-    expect(text("pm.hint.places.duck.more")).toMatch(/swim/);
+    // a duck's line names what is still missing, never what was already picked
+    const duck = byMode("places").find((e) => goerOf(e) === "duck")!;
+    const ds = setOf(duck);
+    const idOf = (pl: string) => ds.options.find((o) => placeOf(o.art) === pl)!.id;
+    const ask: Record<string, RegExp> = { land: /waddle/, water: /swim/, sky: /fly/ };
+    for (const picked of [["sky"], ["water"], ["land"], ["sky", "water"], ["sky", "land"], ["water", "land"]]) {
+      const line = hintFor(missWith(duck, picked.map(idOf)));
+      const missing = ["land", "water", "sky"].filter((x) => !picked.includes(x));
+      expect(line).toBe(`pm.hint.places.duck.more.${missing.join("-")}`);
+      for (const m of missing) expect(text(line).split(".").slice(1).join("."), `${line} asks about ${m}`).toMatch(ask[m]!);
+    }
     for (const k of ["penguin.ready", "frog.ready", "fish.ready", "car.ready"]) expect(text(`pm.hint.places.${k}`)).toMatch(/Now press the green button!$/);
   });
 
@@ -560,6 +595,12 @@ describe("Picnic Map: diagnosed hints, explanations and praise (text checked)", 
     }
     for (const [id, line] of Object.entries(VOICE_LINES)) if (id.startsWith("pm.praise.")) expect(line.text.toLowerCase(), id).not.toMatch(/smart|clever|genius|brilliant|fast|quick|speedy/);
     expect(innerGameKey(byMode("which").find(isDepth)!)).toBe("which-depth");
+    // level 0 (two pictures: on and under) is explained without "next to"; three flat pictures get their own explanation
+    const w2 = byMode("which").find((e) => choiceOf(e).options.length === 2)!;
+    expect(explainFor(w2)).toBe("pm.help.which.onunder");
+    expect(text(explainFor(w2))).not.toMatch(/next to/);
+    expect(innerGameKey(byMode("which").find((e) => !isDepth(e) && choiceOf(e).options.length === 3)!)).toBe("which-next");
+    expect(text("pm.help.which")).toMatch(/next to/);
     expect(explainFor(byMode("which").find(isDepth)!)).toBe("pm.help.which-depth");
     for (const id of ["pm.view.sky", "pm.view.ground", "pm.check", "pm.hint.show", "pm.hint.yourTurn", "pm.hint.readyTap", "pm.retry"]) expect(VOICE_LINES[id], id).toBeDefined();
   });
@@ -598,6 +639,11 @@ describe("Picnic Map: words match the screen and praise only what the child did"
       expect(praiseFor(ex, { hintStage: 1 })).not.toContain("pm.praise.model");
     }
     expect(text("pm.praise.model")).toBe("You watched Zephy show you, then you did it yourself!");
+    // map hints name only what both views draw (no "shiny"; the pond has lily pads in both views)
+    expect(text("pm.hint.map.slide")).not.toMatch(/shiny/);
+    expect(text("pm.hint.map.pond")).toMatch(/lily pads/);
+    // US English throughout
+    for (const [id, line] of Object.entries(VOICE_LINES)) if (id.startsWith("pm.")) expect(line.text, id).not.toMatch(/sandpit|cosy|woolly|colour|favourite/i);
     expect(praiseFor(byMode("map")[0]!)).toEqual(["pm.praise.map"]);
   });
 

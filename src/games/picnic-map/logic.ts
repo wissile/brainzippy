@@ -1,7 +1,7 @@
 import type { ExerciseState } from "../../engine/session";
 import type { AnswerValue, Exercise } from "../../engine/types";
 import {
-  GOES, LANDMARKS, clothesOf, goOf, goerOf, isDepth, lmOf, modeOf, pathPlan, placeOf, posOf, subjectLandmark, targetPos, viewOfArt, weatherOf,
+  GOES, LANDMARKS, LM_NAME, clothesOf, goOf, goerOf, isDepth, lmOf, modeOf, pathPlan, placeOf, posOf, subjectLandmark, targetPos, viewOfArt, weatherOf,
   type Clothes, type Goer, type Landmark, type Pos, type Weather,
 } from "./generator";
 
@@ -91,6 +91,15 @@ export function placesMiss(ex: Exercise, value: AnswerValue | null): PlacesMiss 
   return wrong ? (all ? "ready" : "wrong") : "more";
 }
 
+/** Places a "tap every place" answer left out (in the order land, water, sky), e.g. "land-water" for a duck picked in the sky only. */
+export function missingPlaces(ex: Exercise, value: AnswerValue | null): string {
+  const a = ex.answer;
+  if (a.kind !== "set") return "";
+  const picked = asList(value);
+  return a.options.filter((o) => a.correct.includes(o.id) && !picked.includes(o.id)).map((o) => placeOf(o.art)).sort((x, y) => PLACE_ORDER.indexOf(x) - PLACE_ORDER.indexOf(y)).join("-");
+}
+const PLACE_ORDER = ["land", "water", "sky"];
+
 /** Weather Wardrobe: the first thing picked that doesn't fit the weather; for the tap-every-one form, ready / more as above. */
 export function dressMiss(ex: Exercise, value: AnswerValue | null): { w: Weather; kind: "item"; item: Clothes } | { w: Weather; kind: "ready" | "more" } {
   const a = ex.answer;
@@ -123,12 +132,14 @@ export function missedMapLandmark(ex: Exercise, value: AnswerValue | null): Land
 export function innerGameKey(ex: Exercise): string {
   const m = modeOf(ex);
   if (m === "which" && isDepth(ex)) return "which-depth";
+  // "next to" arrives with three pictures: its own first-time explanation (level 0 asks only on and under)
+  if (m === "which" && ex.answer.kind === "choice" && ex.answer.options.length === 3) return "which-next";
   return m;
 }
 
 export function explainFor(ex: Exercise): string {
   const k = innerGameKey(ex);
-  return `pm.help.${k}`;
+  return k === "which-next" ? "pm.help.which" : k === "which" ? "pm.help.which.onunder" : `pm.help.${k}`;
 }
 
 export function hintFor(s: ExerciseState): string {
@@ -151,8 +162,12 @@ export function hintFor(s: ExerciseState): string {
     case "go":
     case "sort":
       return `pm.hint.go.${missedGoer(ex, v)}`;
-    case "places":
-      return `pm.hint.places.${goerOf(ex)}.${placesMiss(ex, v)}`;
+    case "places": {
+      const m = placesMiss(ex, v);
+      // a duck goes everywhere: the line names what is still missing (it can fly; can it swim, too? can it waddle?)
+      if (goerOf(ex) === "duck" && m === "more") return `pm.hint.places.duck.more.${missingPlaces(ex, v)}`;
+      return `pm.hint.places.${goerOf(ex)}.${m}`;
+    }
     case "dress":
     case "wardrobe": {
       const m = dressMiss(ex, v);
@@ -220,9 +235,8 @@ export function clueVars(ex: Exercise, itemId: string): { thing: string; lm: str
   const it = a.items.find((x) => x.id === itemId);
   const lm = a.pairs[itemId] as Landmark | undefined;
   if (!it || !lm) return null;
-  return { thing: (it.art ?? "").split("~")[1] ?? "ball", lm: LM_NAME_FOR_CLUE[lm] };
+  return { thing: (it.art ?? "").split("~")[1] ?? "ball", lm: LM_NAME[lm] };
 }
-const LM_NAME_FOR_CLUE: Record<Landmark, string> = { tree: "tree", pond: "pond", slide: "slide", table: "picnic table", sandpit: "sandpit", bridge: "bridge" };
 
 /** The places a Land/Water/Sky thing can go (for boards' accessible names after a right answer). */
 export const placesOfGoer = (g: Goer) => GOES[g];
