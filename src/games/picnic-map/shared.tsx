@@ -4,7 +4,7 @@ import { useApp } from "../../app/AppContext";
 import { audio } from "../../audio/AudioEngine";
 import type { AnswerValue } from "../../engine/types";
 import type { BoardProps } from "../../game/boards";
-import type { View } from "./generator";
+import type { PicnicThing, View } from "./generator";
 
 /**
  * Shared pieces for the inner-game boards (adapted from Riverbank Homes): a tiny external store (what the tray's
@@ -38,10 +38,13 @@ export interface ViewState {
   view: View;
 }
 export const viewStore = store<ViewState>({ exId: "", view: "sky" });
+/** The picnic things found so far this round, in order (one per solved item; Board.tsx decides which thing). */
+export const foundStore = store<{ exId: string; thing: PicnicThing }[]>([]);
 /** Fresh stores for a fresh world mount (the tray is not remounted per exercise; the boards are). */
 export const resetStores = () => {
   readyStore.set({ exId: "", value: null });
   viewStore.set({ exId: "", view: "sky" });
+  foundStore.set([]);
 };
 /** The current view for this exercise (its starting view until the switch is pressed). */
 export function useView(exId: string, start: View): View {
@@ -230,12 +233,42 @@ export function useCommon(st: BoardProps["st"]) {
   return { reducedMotion, speaking, canAct, celebrate, wrong, locked };
 }
 
-/** Say "All done? Press the green button" once, the first time everything is placed (pre-readers need the cue). */
-export function useReadyCue(ready: boolean, speaking: boolean, say?: BoardProps["say"]) {
+/**
+ * The pre-reader cue to press the green button, said once per item the first time it applies. It is never dropped: if
+ * something is speaking (a clue the child just asked for, a hint), it waits until the speech has ended. With `delayMs`
+ * it waits for a pause with no new picks (`key` changes on every pick), so tap-every-one items don't nudge a child to
+ * check after the first pick.
+ */
+export function useReadyCue(ready: boolean, speaking: boolean, say?: BoardProps["say"], opts: { line?: string; delayMs?: number; key?: string } = {}) {
   const said = useRef(false);
+  const line = opts.line ?? "pm.check";
   useEffect(() => {
-    if (!ready || said.current) return;
-    said.current = true;
-    if (!speaking) void (say ? say("pm.check") : audio.speak("pm.check"));
-  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!ready || said.current || speaking) return;
+    const go = () => {
+      if (said.current) return;
+      said.current = true;
+      void (say ? say(line) : audio.speak(line));
+    };
+    if (!opts.delayMs) {
+      go();
+      return;
+    }
+    const t = window.setTimeout(go, opts.delayMs);
+    return () => window.clearTimeout(t);
+  }, [ready, speaking, opts.key]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/**
+ * Keyboard flow when an item loads: the runner focuses a `choice` button, but built-up items (match, path, map) have
+ * none, so after Ready the focus would stay on the now-disabled Ready (or be lost). Once the board answers, move focus
+ * to its first control. Only when focus was inside the board / tray or lost (focusSoon), so mouse and touch users are
+ * unaffected.
+ */
+export function useFocusOnLoad(st: BoardProps["st"], root: () => HTMLElement | null, ...sels: string[]) {
+  const done = useRef("");
+  useEffect(() => {
+    if (st.phase !== "answering" || done.current === st.exercise.id) return;
+    done.current = st.exercise.id;
+    focusSoon(root, ...sels);
+  }, [st.phase, st.exercise.id]); // eslint-disable-line react-hooks/exhaustive-deps
 }

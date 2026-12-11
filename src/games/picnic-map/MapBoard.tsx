@@ -4,7 +4,7 @@ import type { BoardProps } from "../../game/boards";
 import { LandmarkArt, MapGround, ThingArt } from "./art";
 import { LM_NAME, MAP_SPOTS, lmOf, mapQuad, startViewOf, thingOf } from "./generator";
 import { clueVars } from "./logic";
-import { Ghost, focusSel, focusSoon, gridFor, modelSlice, useAfterMiss, useCommon, useDrag, usePublish, useReadyCue, useSize, useView, viewStore } from "./shared";
+import { Ghost, focusSel, focusSoon, gridFor, modelSlice, useAfterMiss, useCommon, useDrag, useFocusOnLoad, usePublish, useReadyCue, useSize, useView, viewStore } from "./shared";
 
 /**
  * Picnic Map (finale): the child makes the park map. The map shows three or four park places (tree, pond, slide,
@@ -78,6 +78,7 @@ export function MapBoard({ st, alongIndex, busy, say }: BoardProps) {
     setAssign((a) => Object.fromEntries(Object.entries(a).filter(([k]) => parts[k])));
     focusSoon(() => rootRef.current, '[data-testid="toy"]', '[data-testid="done"]');
   });
+  useFocusOnLoad(st, () => rootRef.current, '[data-testid="toy"]');
   const complete = items.every((it) => shown[it.id] !== undefined);
   usePublish(ex.id, model ? model : complete ? assign : null);
   useReadyCue(complete && !model && canAct, speaking, say);

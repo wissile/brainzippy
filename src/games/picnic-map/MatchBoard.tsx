@@ -4,7 +4,7 @@ import type { BoardProps } from "../../game/boards";
 import { OptionArt } from "./art";
 import { GOER_NAME, LM_NAME, PLACE_NAME, goOf, lmOf, modeOf, placeOf } from "./generator";
 import { cap } from "./parts";
-import { Ghost, focusSel, focusSoon, gridFor, modelSlice, useAfterMiss, useCommon, useDrag, usePublish, useReadyCue, useSize } from "./shared";
+import { Ghost, focusSel, focusSoon, gridFor, modelSlice, useAfterMiss, useCommon, useDrag, useFocusOnLoad, usePublish, useReadyCue, useSize } from "./shared";
 
 /**
  * Match inner games: carry each picture to where it belongs, by drag, by tap-tap (tap the picture, then the place) or
@@ -65,6 +65,7 @@ export function MatchBoard({ st, alongIndex, busy, say }: BoardProps) {
     setAssign((a) => Object.fromEntries(Object.entries(a).filter(([k]) => parts[k])));
     focusSoon(() => rootRef.current, '[data-testid="toy"]', '[data-testid="done"]');
   });
+  useFocusOnLoad(st, () => rootRef.current, '[data-testid="toy"]');
   const complete = items.every((it) => shown[it.id] !== undefined);
   usePublish(ex.id, model ? model : complete ? assign : null);
   useReadyCue(complete && !model && canAct, speaking, say);

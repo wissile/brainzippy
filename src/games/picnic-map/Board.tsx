@@ -1,44 +1,58 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import type { BoardProps } from "../../game/boards";
 import { IconCheck } from "../../ui/icons";
 import { ThingShape, ViewIcon } from "./art";
-import { BLANKET_THINGS, PICNIC_NAME, modeOf, startViewOf, type View } from "./generator";
+import { PICNIC_NAME, modeOf, pathThingOf, posThingOf, startViewOf, thingOf, type PicnicThing, type View } from "./generator";
 import { usesReady } from "./logic";
+import { GoBoard } from "./GoBoard";
 import { MapBoard } from "./MapBoard";
 import { MatchBoard } from "./MatchBoard";
 import { PathBoard } from "./PathBoard";
 import { PickBoard } from "./PickBoard";
 import { PutBoard } from "./PutBoard";
 import { SetBoard } from "./SetBoard";
-import { readyStore, useView, viewStore } from "./shared";
+import { foundStore, readyStore, useView, viewStore } from "./shared";
 import "./picnic-map.css";
 
 /**
- * Bobbo's picnic blanket (round progress): one place per item of the round, each with the outline of a picnic thing;
- * every solved item brings one thing back to its place. Decorative (aria-hidden) with a short sr-only line; never a
- * control, so it can never cover one. Found things are drawn in full and get a small tick, never colour alone.
+ * Bobbo's picnic blanket (round progress): one place per item of the round. Every solved item brings the picnic thing
+ * the child actually found back to its place (the basket, ball or teddy of a Where's-the-Basket item, the thing at the
+ * end of a Picture Path, a thing placed on the map); items without a thing of their own bring back the next of
+ * Bobbo's other picnic things (apple, sandwich, cake...). Found things are drawn in full with a small tick; places
+ * still empty are dashed rings (never colour alone). Decorative (aria-hidden) with a short sr-only line; never a control.
  */
-export function Blanket({ done, total }: { done: number; total: number }) {
+export function Blanket({ things, total }: { things: readonly PicnicThing[]; total: number }) {
   const n = Math.max(1, total);
-  const at = Math.min(done, n);
+  const at = Math.min(things.length, n);
   return (
-    <div className="pm-blanket" data-testid="blanket" data-done={at} data-total={n}>
+    <div className="pm-blanket" data-testid="blanket" data-done={at} data-total={n} data-things={things.slice(0, at).join(" ")}>
       <div className="pm-blanket-row" aria-hidden="true">
         {Array.from({ length: n }, (_, i) => {
-          const thing = BLANKET_THINGS[i % BLANKET_THINGS.length]!;
-          const found = i < at;
+          const thing = i < at ? things[i]! : null;
           return (
-            <span key={i} className={`pm-blanket-slot ${found ? "is-found" : ""}`} data-thing={thing}>
-              <svg viewBox="0 0 100 100"><ThingShape thing={thing} /></svg>
-              {found && <span className="pm-blanket-tick" />}
+            <span key={i} className={`pm-blanket-slot ${thing ? "is-found" : ""}`} data-thing={thing ?? ""}>
+              {thing && <svg viewBox="0 0 100 100"><ThingShape thing={thing} /></svg>}
+              {thing && <span className="pm-blanket-tick" />}
             </span>
           );
         })}
       </div>
-      <span className="sr-only">{`Bobbo's picnic blanket: ${at} of ${n} picnic things back${at ? `, last the ${PICNIC_NAME[BLANKET_THINGS[(at - 1) % BLANKET_THINGS.length]!]}` : ""}.`}</span>
+      <span className="sr-only">{`Bobbo's picnic blanket: ${at} of ${n} picnic things back${at ? `, last the ${PICNIC_NAME[things[at - 1]!]}` : ""}.`}</span>
     </div>
   );
 }
+
+/** Which picnic thing a solved item brings back: its own thing if it has one not on the blanket yet, else the next one missing. */
+export function thingFound(ex: BoardProps["st"]["exercise"], already: readonly PicnicThing[]): PicnicThing {
+  const m = modeOf(ex);
+  const own: PicnicThing[] =
+    m === "put" || m === "which" ? [posThingOf(ex)]
+    : m === "path" ? [pathThingOf(ex)]
+    : m === "map" && ex.answer.kind === "match" ? ex.answer.items.map((it) => thingOf(it.art))
+    : [];
+  return own.find((t) => !already.includes(t)) ?? FALLBACK.find((t) => !already.includes(t)) ?? "basket";
+}
+const FALLBACK: readonly PicnicThing[] = ["apple", "sandwich", "cake", "cup", "kite", "ball", "teddy", "basket"];
 
 /** Yonder's Picnic Map play board: the picnic blanket, then the inner game named by `params.mode`. */
 export function PicnicBoard(props: BoardProps) {
@@ -46,12 +60,30 @@ export function PicnicBoard(props: BoardProps) {
   const total = props.progress?.total ?? 8;
   // the item being celebrated counts as found already; once "solved" the runner has recorded it (progress.done includes it)
   const solved = (props.progress?.done ?? 0) + (props.st.phase === "feedback" && props.st.feedback?.correct ? 1 : 0);
+  const found = useSyncExternalStore(foundStore.subscribe, foundStore.get, foundStore.get);
+  const ex = props.st.exercise;
+  const celebrating = props.st.phase === "solved" || (props.st.phase === "feedback" && !!props.st.feedback?.correct);
+  useEffect(() => {
+    const list = foundStore.get();
+    // a new round (or a resumed one) starts the blanket again from what the runner says is done
+    const done = props.progress?.done ?? 0;
+    const base = list.length > done + (celebrating ? 1 : 0) || list.some((f) => f.exId === ex.id && !celebrating) ? list.slice(0, done) : list;
+    if (celebrating && !base.some((f) => f.exId === ex.id)) foundStore.set([...base, { exId: ex.id, thing: thingFound(ex, base.map((f) => f.thing)) }]);
+    else if (base !== list) foundStore.set(base);
+  }, [ex.id, celebrating, props.progress?.done]); // eslint-disable-line react-hooks/exhaustive-deps
+  // places solved before this visit (a resumed round) show the next missing things
+  const things: PicnicThing[] = [];
+  for (let i = 0; i < Math.min(solved, total); i++) {
+    const f = found[i]?.thing;
+    things.push(f ?? FALLBACK.find((t) => !things.includes(t)) ?? "basket");
+  }
   return (
     <div className="pm-wrap" data-mode={mode}>
-      <Blanket done={Math.min(solved, total)} total={total} />
+      <Blanket things={things} total={total} />
       <div className="pm-play">
         {mode === "put" ? <PutBoard {...props} />
-          : mode === "which" || mode === "view" || mode === "go" || mode === "dress" ? <PickBoard {...props} />
+          : mode === "go" ? <GoBoard {...props} />
+          : mode === "which" || mode === "view" || mode === "dress" ? <PickBoard {...props} />
           : mode === "views" || mode === "sort" ? <MatchBoard {...props} />
           : mode === "places" || mode === "wardrobe" ? <SetBoard {...props} />
           : mode === "path" ? <PathBoard {...props} />

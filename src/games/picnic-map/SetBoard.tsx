@@ -1,11 +1,10 @@
 import { useRef, useState } from "react";
-import { Bobbo } from "../../characters/Bobbo";
 import { audio } from "../../audio/AudioEngine";
 import type { BoardProps } from "../../game/boards";
 import { GoerArt, OptionArt, WeatherScene } from "./art";
 import { CLOTHES_NAME, GOER_NAME, PLACE_NAME, WEATHER_NAME, clothesOf, goerOf, modeOf, placeOf, weatherOf } from "./generator";
-import { cap } from "./parts";
-import { focusSoon, gridFor, useAfterMiss, useCommon, usePublish, useReadyCue, useSize } from "./shared";
+import { DressedBobbo, cap } from "./parts";
+import { focusSoon, gridFor, useAfterMiss, useCommon, useFocusOnLoad, usePublish, useReadyCue, useSize } from "./shared";
 
 /**
  * Tap-every-one inner games, then Ready (like a checklist):
@@ -38,7 +37,9 @@ export function SetBoard({ st, alongIndex, busy, say }: BoardProps) {
     focusSoon(() => rootRef.current, '[data-testid="choice"]:not(.is-ok):not(.is-out)', '[data-testid="done"]');
   });
   usePublish(ex.id, model ? model : sel.length ? sel : null);
-  useReadyCue(sel.length > 0 && !model && canAct, speaking, say);
+  useFocusOnLoad(st, () => rootRef.current, '[data-testid="choice"]');
+  // "tap every one": after a pause with no new picks, a cue that doesn't imply "done" (one pick may not be all of them)
+  useReadyCue(sel.length > 0 && !model && canAct, speaking, say, { line: "pm.check.set", delayMs: 3500, key: sel.join() });
   const toggle = (id: string) => {
     if (!act2 || okLocked.includes(id) || st.eliminated.includes(id)) return;
     busy?.();
@@ -47,7 +48,8 @@ export function SetBoard({ st, alongIndex, busy, say }: BoardProps) {
   };
   const g = mode === "places" ? goerOf(ex) : null;
   const w = mode === "wardrobe" ? weatherOf(ex) : null;
-  const sceneLabel = g ? `${cap(/^[aeiou]/.test(GOER_NAME[g]) ? "an" : "a")} ${GOER_NAME[g]}.` : `The weather in the park is ${WEATHER_NAME[w!]}.`;
+  const wearing = options.filter((o) => shown.includes(o.id) && !st.eliminated.includes(o.id)).map((o) => CLOTHES_NAME[clothesOf(o.art)]);
+  const sceneLabel = g ? `${cap(/^[aeiou]/.test(GOER_NAME[g]) ? "an" : "a")} ${GOER_NAME[g]}.` : `The weather in the park is ${WEATHER_NAME[w!]}. ${wearing.length ? `Bobbo has ${wearing.join(" and ")} on.` : "Bobbo has nothing extra on yet."}`;
   return (
     <div ref={rootRef} className={`pm-board mode-pick mode-${mode} ${celebrate ? "is-celebrating" : ""} ${wrong ? "is-wrong" : ""} ${reducedMotion ? "still" : ""}`} data-testid="pm-board" data-mode={mode}>
       <div className={`pm-scene ${w ? "pm-weatherbox" : ""}`} role="img" aria-label={sceneLabel} data-pm-idle="">
@@ -56,7 +58,7 @@ export function SetBoard({ st, alongIndex, busy, say }: BoardProps) {
         ) : (
           <>
             <span className="pm-weather-bg" aria-hidden="true"><WeatherScene weather={w!} /></span>
-            <span className="pm-weather-bobbo" aria-hidden="true"><Bobbo state={celebrate ? "celebrating" : "thinking"} size="100%" /></span>
+            <span className="pm-weather-bobbo"><DressedBobbo wearing={options.filter((o) => shown.includes(o.id) && !st.eliminated.includes(o.id)).map((o) => clothesOf(o.art))} state={celebrate ? "celebrating" : wrong ? "retry" : "thinking"} /></span>
           </>
         )}
       </div>

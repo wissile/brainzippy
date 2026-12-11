@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { Bobbo } from "../../characters/Bobbo";
+import type { MascotState } from "../../engine/types";
 import type { BoardProps } from "../../game/boards";
+import { WornClothes } from "./art";
+import type { Clothes } from "./generator";
 import { focusSoon, useAfterMiss, useCommon } from "./shared";
 
 /**
@@ -68,3 +72,17 @@ export function useTestedPicks(st: BoardProps["st"]): (string | number)[] {
 }
 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * Bobbo in the weather, wearing what has been chosen. The clothes are drawn in Bobbo's own box (art.tsx WornClothes);
+ * Bobbo's own idle bob is switched off here (CSS) so the clothes never slide off him; the whole of him hops instead
+ * when he is happy, and shivers or droops (by state) while he still needs something.
+ */
+export function DressedBobbo({ wearing, state }: { wearing: readonly Clothes[]; state: MascotState }) {
+  return (
+    <span className={`pm-dressed is-${state}`} aria-hidden="true" data-testid="dressed-bobbo" data-wearing={wearing.join(" ")}>
+      <Bobbo state={state} size="100%" />
+      <WornClothes items={wearing} />
+    </span>
+  );
+}

@@ -60,6 +60,8 @@ export function LandmarkSide({ lm }: { lm: Landmark }) {
         <g>
           <path d="M6 76 C20 66 80 66 94 76 C86 86 14 86 6 76 Z" fill={PM.water} {...S} />
           <path d="M22 76 h14 M54 78 h18" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+          <ellipse cx="44" cy="73" rx="8" ry="2.6" fill={PM.leafLight} stroke={INK} strokeWidth="2" />
+          <ellipse cx="68" cy="74" rx="7" ry="2.4" fill={PM.leafLight} stroke={INK} strokeWidth="2" />
           {[14, 20, 82, 88].map((x, i) => <path key={i} d={`M${x} 74 Q${x - 2} 52 ${x + 3} 40`} fill="none" stroke={PM.grassDeep} strokeWidth="3.5" strokeLinecap="round" />)}
           <ellipse cx="17" cy="44" rx="3" ry="8" fill="#8C5E36" stroke={INK} strokeWidth="2.5" />
           <ellipse cx="85" cy="44" rx="3" ry="8" fill="#8C5E36" stroke={INK} strokeWidth="2.5" />
@@ -268,8 +270,10 @@ export const ThingArt = ({ thing, label }: { thing: PicnicThing; label?: string 
 export const POS_XY: Record<Spot, Partial<Record<Pos, { x: number; y: number; s: number }>>> = {
   table: { on: { x: 36, y: 22, s: 38 }, under: { x: 36, y: 74, s: 34 }, next: { x: 84, y: 74, s: 32 } },
   bench: { on: { x: 36, y: 41, s: 32 }, under: { x: 36, y: 80, s: 26 }, next: { x: 84, y: 74, s: 32 } },
-  tree: { behind: { x: 54, y: 76, s: 32 }, front: { x: 46, y: 80, s: 36 }, next: { x: 84, y: 78, s: 32 } },
-  bush: { behind: { x: 40, y: 44, s: 32 }, front: { x: 40, y: 78, s: 36 }, next: { x: 87, y: 78, s: 26 } },
+  // behind the tree: centred on the trunk, so it peeks out on both sides; behind the bush: peeking out from the bush's
+  // side at ground level (never sitting on top of it, which would read as "on")
+  tree: { behind: { x: 48, y: 76, s: 40 }, front: { x: 46, y: 80, s: 36 }, next: { x: 84, y: 78, s: 32 } },
+  bush: { behind: { x: 62, y: 74, s: 34 }, front: { x: 34, y: 78, s: 36 }, next: { x: 85, y: 78, s: 32 } },
 };
 /** The spot (landmark) drawn from the side, room left on one side for "next to". */
 export function SpotShape({ spot }: { spot: Spot }) {
@@ -304,7 +308,7 @@ export function SpotShape({ spot }: { spot: Spot }) {
       );
     case "bush":
       return (
-        <g transform="translate(-2 4) scale(0.92)">
+        <g transform="translate(-3 11) scale(0.88)">
           <path d="M8 92 C2 74 12 60 24 62 C26 48 42 44 50 54 C58 46 74 52 72 66 C80 70 78 88 70 92 Z" fill={PM.leaf} {...S} />
           <circle cx="26" cy="72" r="5" fill={PM.leafLight} /><circle cx="52" cy="64" r="4" fill={PM.leafLight} />
           <circle cx="40" cy="80" r="3" fill="#FF8FB1" stroke={INK} strokeWidth="1.5" /><circle cx="62" cy="76" r="3" fill="#FF8FB1" stroke={INK} strokeWidth="1.5" />
@@ -315,6 +319,8 @@ export function SpotShape({ spot }: { spot: Spot }) {
 const ThingAt = ({ thing, x, y, s }: { thing: PicnicThing; x: number; y: number; s: number }) => (
   <g transform={`translate(${x - s / 2} ${y - s / 2}) scale(${s / 100})`}><ThingShape thing={thing} /></g>
 );
+/** A soft shadow on the ground under a thing (it stands on the grass, not floating). */
+const Shadow = ({ x, y, s }: { x: number; y: number; s: number }) => <ellipse cx={x} cy={Math.min(97, y + s * 0.44)} rx={s * 0.42} ry="2.6" fill="rgba(43,33,64,0.22)" />;
 /**
  * One position picture: the spot and Bobbo's thing. Behind: drawn first, so the trunk or the bush hides part of it
  * (it peeks out); in front: drawn last, a little bigger (closer to you) and covering part of the spot; next to:
@@ -326,9 +332,9 @@ export function PosScene({ spot, pos, thing }: { spot: Spot; pos: Pos | null; th
   return (
     <Box className="pm-pos">
       <path d="M0 94 H100 V100 H0 Z" fill={PM.grassDeep} opacity="0.35" />
-      {at && behind && <ThingAt thing={thing} {...at} />}
+      {at && behind && <><Shadow {...at} /><ThingAt thing={thing} {...at} /></>}
       <SpotShape spot={spot} />
-      {at && !behind && <ThingAt thing={thing} {...at} />}
+      {at && !behind && <>{pos !== "on" && <Shadow {...at} />}<ThingAt thing={thing} {...at} /></>}
     </Box>
   );
 }
@@ -522,10 +528,16 @@ export function ClothesShape({ c }: { c: Clothes }) {
     case "raincoat":
       return (
         <g>
-          <path d="M34 14 C40 8 60 8 66 14 L84 30 L76 44 L70 40 V90 H30 V40 L24 44 L16 30 Z" fill="#FFD43B" {...S} />
-          <path d="M50 18 V90" stroke={INK} strokeWidth="2.5" />
-          {[34, 50, 66].map((y) => <circle key={y} cx="56" cy={y} r="2.6" fill={INK} />)}
-          <path d="M38 14 C42 26 58 26 62 14" fill="none" stroke={INK} strokeWidth="3" />
+          {/* a long yellow raincoat: sleeves to the wrist, a hood, toggles, shiny streaks and raindrops running off */}
+          <path d="M36 26 L18 42 L10 76 L21 79 L27 50 L33 44 Z M64 26 L82 42 L90 76 L79 79 L73 50 L67 44 Z" fill="#FFD43B" {...S} />
+          <path d="M10 76 L21 79 M90 76 L79 79" stroke="#C99400" strokeWidth="4" strokeLinecap="round" />
+          <path d="M34 24 H66 L70 32 L72 94 H28 L30 32 Z" fill="#FFD43B" {...S} />
+          <path d="M37 26 C30 6 70 6 63 26 C58 18 42 18 37 26 Z" fill="#FFD43B" {...S} />
+          <ellipse cx="50" cy="20" rx="9" ry="5" fill="#C99400" />
+          <path d="M50 28 V94" stroke={INK} strokeWidth="2.5" />
+          {[42, 58, 74].map((y) => <rect key={y} x="53" y={y - 2} width="9" height="4" rx="2" fill={PM.woodDeep} stroke={INK} strokeWidth="1.5" />)}
+          <path d="M38 40 L36 64 M44 70 L43 84 M78 50 L82 66" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.85" />
+          {[[24, 52], [84, 82], [33, 92]].map(([x, y], i) => <path key={i} d={`M${x} ${y! - 6} C${x! + 3} ${y! - 1} ${x! + 3} ${y! + 2} ${x} ${y! + 2} C${x! - 3} ${y! + 2} ${x! - 3} ${y! - 1} ${x} ${y! - 6} Z`} fill="#4D96FF" stroke={INK} strokeWidth="1.5" />)}
         </g>
       );
     case "umbrella":
@@ -589,12 +601,16 @@ export function ClothesShape({ c }: { c: Clothes }) {
     case "jacket":
       return (
         <g>
-          <path d="M34 12 H66 L86 28 L78 46 L72 42 V90 H28 V42 L22 46 L14 28 Z" fill="#E5484D" {...S} />
-          <path d="M50 14 V90" stroke="#fff" strokeWidth="3" />
-          <path d="M50 14 V90" stroke={INK} strokeWidth="1.5" strokeDasharray="3 3" />
-          <rect x="46" y="20" width="8" height="10" rx="2" fill={PM.metal} stroke={INK} strokeWidth="2" />
-          <path d="M34 12 C40 22 60 22 66 12" fill="none" stroke={INK} strokeWidth="3" />
-          <path d="M32 62 H44 M56 62 H68" stroke={INK} strokeWidth="2.5" />
+          {/* a puffy, quilted winter jacket: long sleeves with cuffs, a stand-up collar and a zip */}
+          <path d="M35 22 L17 38 L9 74 L21 78 L27 48 L33 42 Z M65 22 L83 38 L91 74 L79 78 L73 48 L67 42 Z" fill="#E5484D" {...S} />
+          <path d="M14 56 L27 60 M86 56 L73 60" stroke={INK} strokeWidth="2" />
+          <path d="M9 74 L21 78 M91 74 L79 78" stroke="#8F1F24" strokeWidth="5" strokeLinecap="round" />
+          <path d="M32 20 H68 L71 30 L72 92 H28 L29 30 Z" fill="#E5484D" {...S} />
+          {[38, 52, 66, 80].map((y) => <path key={y} d={`M29 ${y} H71`} stroke={INK} strokeWidth="2" />)}
+          <path d="M36 20 V8 H64 V20" fill="#C93439" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
+          <path d="M50 10 V92" stroke="#fff" strokeWidth="3" />
+          <path d="M50 10 V92" stroke={INK} strokeWidth="1.5" strokeDasharray="3 3" />
+          <rect x="46" y="22" width="8" height="10" rx="2" fill={PM.metal} stroke={INK} strokeWidth="2" />
         </g>
       );
     case "sandals":
@@ -630,23 +646,24 @@ export function WeatherScene({ weather }: { weather: Weather }) {
       <path d="M0 112 C50 102 150 104 200 110 V150 H0 Z" fill={ground} stroke={INK} strokeWidth="2.5" strokeOpacity="0.4" />
       {weather === "sun" && (
         <g className="pm-sun">
-          {Array.from({ length: 8 }, (_, i) => <path key={i} d="M164 12 V2" transform={`rotate(${i * 45} 164 30)`} stroke="#F2A900" strokeWidth="5" strokeLinecap="round" />)}
-          <circle cx="164" cy="30" r="16" fill="#FFD43B" stroke={INK} strokeWidth="3" />
+          {Array.from({ length: 8 }, (_, i) => <path key={i} d="M164 26 V16" transform={`rotate(${i * 45} 164 44)`} stroke="#F2A900" strokeWidth="5" strokeLinecap="round" />)}
+          <circle cx="164" cy="44" r="16" fill="#FFD43B" stroke={INK} strokeWidth="3" />
         </g>
       )}
       {weather === "rain" && (
         <g>
-          <path d="M30 44 q-14 0 -12 -14 q4 -12 18 -9 q6 -16 26 -12 q14 -6 22 9 q16 0 14 14 q-2 12 -18 12 Z" fill="#E6EDF5" stroke={INK} strokeWidth="2.5" />
-          <path d="M126 36 q-12 0 -10 -12 q4 -10 16 -8 q6 -14 22 -10 q12 -4 18 8 q14 0 12 12 q-2 10 -16 10 Z" fill="#E6EDF5" stroke={INK} strokeWidth="2.5" />
-          {[[34, 58], [52, 70], [70, 56], [88, 72], [132, 50], [150, 64], [168, 52], [24, 80], [110, 84], [180, 80]].map(([x, y], i) => (
+          {/* clouds sit below the top fifth, so a wide panel (which crops top and bottom) never cuts them */}
+          <path d="M30 58 q-14 0 -12 -14 q4 -12 18 -9 q6 -16 26 -12 q14 -6 22 9 q16 0 14 14 q-2 12 -18 12 Z" fill="#E6EDF5" stroke={INK} strokeWidth="2.5" />
+          <path d="M126 52 q-12 0 -10 -12 q4 -10 16 -8 q6 -14 22 -10 q12 -4 18 8 q14 0 12 12 q-2 10 -16 10 Z" fill="#E6EDF5" stroke={INK} strokeWidth="2.5" />
+          {[[34, 72], [52, 84], [70, 70], [88, 86], [132, 66], [150, 78], [168, 68], [24, 94], [110, 96], [180, 92]].map(([x, y], i) => (
             <path key={i} className="pm-drop" style={{ animationDelay: `${i * 0.12}s` }} d={`M${x} ${y! - 7} C${x! + 4} ${y! - 1} ${x! + 4} ${y! + 3} ${x} ${y! + 3} C${x! - 4} ${y! + 3} ${x! - 4} ${y! - 1} ${x} ${y! - 7} Z`} fill="#2F86C8" stroke={INK} strokeWidth="1.5" />
           ))}
         </g>
       )}
       {weather === "snow" && (
         <g>
-          <path d="M60 34 q-14 0 -12 -12 q4 -12 18 -9 q6 -14 24 -10 q14 -4 20 8 q14 0 12 13 q-2 10 -16 10 Z" fill="#fff" stroke={INK} strokeWidth="2.5" />
-          {[[28, 50], [60, 62], [96, 50], [130, 66], [160, 46], [182, 74], [44, 86], [116, 92], [150, 96], [14, 100]].map(([x, y], i) => (
+          <path d="M60 56 q-14 0 -12 -12 q4 -12 18 -9 q6 -14 24 -10 q14 -4 20 8 q14 0 12 13 q-2 10 -16 10 Z" fill="#fff" stroke={INK} strokeWidth="2.5" />
+          {[[28, 64], [62, 72], [96, 66], [130, 74], [160, 54], [182, 80], [44, 90], [116, 96], [150, 100], [14, 102]].map(([x, y], i) => (
             <g key={i} className="pm-flake" style={{ animationDelay: `${i * 0.2}s` }} transform={`translate(${x} ${y})`}>
               <path d="M0 -6 V6 M-5.2 -3 L5.2 3 M-5.2 3 L5.2 -3" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
               <path d="M0 -6 V6 M-5.2 -3 L5.2 3 M-5.2 3 L5.2 -3" stroke="#5E7896" strokeWidth="1" strokeLinecap="round" />
@@ -662,8 +679,11 @@ export function WeatherScene({ weather }: { weather: Weather }) {
             {[30, 54, 78].map((y, i) => <path key={y} d={`M${20 + i * 12} ${y} H${120 + i * 10} c14 0 14 -16 2 -16 M${60 + i * 8} ${y + 10} H${150 + i * 6} c12 0 12 14 0 14`} fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />)}
           </g>
           {[[130, 40], [150, 70], [176, 54]].map(([x, y], i) => <path key={i} d={`M${x} ${y} c6 -6 14 -4 14 2 c-4 6 -12 6 -14 -2 Z`} fill="#F2A900" stroke={INK} strokeWidth="2" transform={`rotate(${i * 40} ${x} ${y})`} />)}
-          <path d="M172 112 V70" stroke={PM.woodDeep} strokeWidth="5" />
-          <path d="M172 70 C186 60 196 74 190 84 C180 90 168 86 172 70 Z" fill={PM.leaf} stroke={INK} strokeWidth="2.5" transform="rotate(20 172 70)" />
+          {/* cold cues: a bare winter tree bent by the wind, and frost on the grass */}
+          <path d="M172 112 C172 96 170 84 168 70 M170 90 C178 84 184 82 192 80 M169 80 C162 72 158 68 150 66 M168 70 C172 60 178 56 186 54" fill="none" stroke={PM.woodDeep} strokeWidth="4" strokeLinecap="round" />
+          {[[16, 118], [44, 116], [86, 117], [120, 118], [150, 116], [188, 118]].map(([x, y], i) => (
+            <path key={i} d={`M${x! - 5} ${y} l2 -5 l2 5 l2 -6 l2 6 l2 -5`} fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
+          ))}
         </g>
       )}
     </svg>
@@ -761,7 +781,7 @@ export function BlanketCloth() {
 /** "Picnic Map Maker" sticker: a folded park map with a picnic basket on it and Zephy's wing over the corner. */
 export function PicnicMapSticker() {
   return (
-    <svg viewBox="0 0 240 240" className="sticker-art" role="img" aria-label="Picnic Map Maker sticker: a folded park map with a pond, a tree and a picnic basket, and footprints across it">
+    <svg viewBox="0 0 240 240" className="sticker-art" role="img" aria-label="Picnic Map Maker sticker: a folded park map with a pond, a tree and a picnic basket, and a path across it">
       <circle cx="120" cy="120" r="114" fill="#A8714A" stroke={INK} strokeWidth="6" />
       <circle cx="120" cy="120" r="88" fill="#F5EAE2" stroke={INK} strokeWidth="4" />
       <path d="M58 70 L96 60 L140 72 L182 62 V166 L140 176 L96 164 L58 174 Z" fill="#9CD47E" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
@@ -802,10 +822,165 @@ export function ViewIcon({ view }: { view: View }) {
   );
 }
 
+/** A small weather sign for the prompt pill. */
+export function WeatherIcon({ weather }: { weather: Weather }) {
+  return (
+    <Box>
+      {weather === "sun" && <><circle cx="50" cy="50" r="22" fill="#FFD43B" stroke={INK} strokeWidth="4" />{Array.from({ length: 8 }, (_, i) => <path key={i} d="M50 6 V18" transform={`rotate(${i * 45} 50 50)`} stroke="#F2A900" strokeWidth="6" strokeLinecap="round" />)}</>}
+      {weather === "rain" && <><path d="M24 54 q-14 0 -12 -14 q4 -12 18 -9 q6 -16 26 -12 q14 -6 22 9 q16 0 14 14 q-2 12 -18 12 Z" fill="#E6EDF5" stroke={INK} strokeWidth="4" />{[30, 50, 70].map((x) => <path key={x} d={`M${x} 66 C${x + 5} 74 ${x + 5} 80 ${x} 80 C${x - 5} 80 ${x - 5} 74 ${x} 66 Z`} fill="#2F86C8" stroke={INK} strokeWidth="2.5" />)}</>}
+      {weather === "snow" && <path d="M50 10 V90 M15 30 L85 70 M15 70 L85 30 M42 14 L50 22 L58 14 M42 86 L50 78 L58 86" fill="none" stroke="#5E7896" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />}
+      {weather === "wind" && [30, 50, 70].map((y, i) => <path key={y} d={`M${10 + i * 6} ${y} H${70 - i * 6} c14 0 14 -16 2 -16`} fill="none" stroke="#5E7896" strokeWidth="7" strokeLinecap="round" />)}
+    </Box>
+  );
+}
+
+/** The prompt pill's little picture: what the item is about (the thing, the landmark, the traveller, the weather). */
 export function PicnicIcon({ kind }: { kind: string }) {
   if (kind === "basket" || kind === "ball" || kind === "teddy" || kind === "kite" || kind === "cup") return <ThingArt thing={kind as PicnicThing} />;
+  if ((LANDMARK_KINDS as readonly string[]).includes(kind)) return <LandmarkArt lm={kind as Landmark} view="ground" />;
+  if (kind === "views") return <LandmarkArt lm="tree" view="sky" />;
+  if ((GOER_KINDS as readonly string[]).includes(kind)) return <GoerArt g={kind as Goer} />;
+  if (kind === "sort") return <PlaceArt place="land" />;
+  if (kind === "sun" || kind === "rain" || kind === "snow" || kind === "wind") return <WeatherIcon weather={kind} />;
   return <ThingArt thing="basket" />;
 }
+const LANDMARK_KINDS = ["tree", "pond", "slide", "table", "sandpit", "bridge"] as const;
+const GOER_KINDS = ["car", "bus", "train", "bike", "boat", "sailboat", "plane", "balloon", "fish", "duck", "penguin", "frog"] as const;
+
+/**
+ * One part of the park picture in Land, Water, Sky: the sky (sun and clouds), the pond (water with waves) or the land
+ * (grass, a road and a tree). Shapes differ as well as colours. The three parts together make one park picture.
+ */
+export function RegionArt({ place }: { place: Place }) {
+  return (
+    <svg viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice" className={`pm-region-art is-${place}`} aria-hidden="true">
+      {place === "sky" && (
+        <g>
+          <rect width="200" height="100" fill="#CDEBFF" />
+          <circle cx="168" cy="34" r="14" fill="#FFD43B" stroke={INK} strokeWidth="3" />
+          <path d="M40 54 q-12 0 -11 -11 q2 -10 14 -8 q5 -13 22 -9 q11 -4 17 7 q13 0 12 11 q-1 10 -14 10 Z" fill="#fff" stroke={INK} strokeWidth="2.5" />
+          <path d="M112 70 q-7 0 -7 -7 q1 -7 9 -6 q3 -8 13 -6 q8 0 9 8 q7 1 6 7 q-1 5 -8 5 Z" fill="#fff" stroke={INK} strokeWidth="2" />
+        </g>
+      )}
+      {place === "water" && (
+        <g>
+          <rect width="200" height="100" fill="#2F86C8" />
+          {[22, 46, 70].map((y, i) => <path key={y} d={`M${i % 2 ? -6 : 4} ${y} q10 -8 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0`} fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />)}
+          <ellipse cx="150" cy="86" rx="12" ry="4" fill={PM.leafLight} stroke={INK} strokeWidth="2" />
+        </g>
+      )}
+      {place === "land" && (
+        <g>
+          <rect width="200" height="100" fill={PM.grass} />
+          <path d="M-10 100 C40 70 120 60 210 50" fill="none" stroke="#8C7A66" strokeWidth="18" />
+          <path d="M-10 100 C40 70 120 60 210 50" fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="8 8" />
+          <path d="M30 44 V26" stroke={PM.woodDeep} strokeWidth="5" strokeLinecap="round" />
+          <circle cx="30" cy="20" r="13" fill={PM.leaf} stroke={INK} strokeWidth="3" />
+          {[[90, 24], [150, 30], [176, 82]].map(([x, y], i) => <path key={i} d={`M${x! - 4} ${y} l2 -5 l2 5 l2 -6 l2 6`} fill="none" stroke={PM.grassDeep} strokeWidth="2" />)}
+        </g>
+      )}
+    </svg>
+  );
+}
+
+/**
+ * Clothes worn by Bobbo, drawn in Bobbo's own 200 × 230 box so they sit on him: hats on his head, sunglasses over his
+ * eyes, a coat or jacket round his body and arms (the face stays free), a scarf at his neck, mittens on his hands,
+ * boots or sandals on his feet, an umbrella held up. Order: what goes underneath first.
+ */
+const WEAR_ORDER: readonly Clothes[] = ["shorts", "sandals", "wellies", "snowboots", "raincoat", "jacket", "scarf", "mittens", "sunglasses", "sunhat", "woollyhat", "umbrella"];
+export function WornClothes({ items }: { items: readonly Clothes[] }) {
+  const on = WEAR_ORDER.filter((c) => items.includes(c));
+  return (
+    <svg viewBox="0 0 200 230" className="pm-worn" aria-hidden="true">
+      {on.map((c) => <g key={c} className={`pm-worn-${c}`}>{WORN[c]}</g>)}
+    </svg>
+  );
+}
+const W = { stroke: INK, strokeWidth: 5, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+const boot = (fill: string, cuff?: string) => (
+  <g>
+    {[56, 104].map((x) => (
+      <g key={x}>
+        <path d={`M${x} 178 H${x + 34} V204 C${x + 34} 210 ${x + 44} 210 ${x + 44} 214 V218 H${x - 4} V184 Z`} fill={fill} {...W} />
+        {cuff && <rect x={x - 4} y="172" width="42" height="12" rx="6" fill={cuff} {...W} strokeWidth={4} />}
+      </g>
+    ))}
+  </g>
+);
+const coat = (fill: string, lines: boolean) => (
+  <g>
+    <path d="M44 140 Q26 150 31 170" fill="none" stroke={fill} strokeWidth="16" strokeLinecap="round" />
+    <path d="M156 140 Q174 150 169 170" fill="none" stroke={fill} strokeWidth="16" strokeLinecap="round" />
+    <path d="M44 140 Q26 150 31 170 M156 140 Q174 150 169 170" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" opacity="0.6" />
+    <path d="M38 146 C40 136 56 134 66 140 Q100 158 134 140 C144 134 160 136 162 146 C166 176 146 204 100 204 C54 204 34 176 38 146 Z" fill={fill} {...W} />
+    <path d="M100 152 V204" stroke={INK} strokeWidth="3" />
+    {lines && [166, 182].map((y) => <path key={y} d={`M44 ${y} Q100 ${y + 10} 156 ${y}`} fill="none" stroke={INK} strokeWidth="2.5" />)}
+  </g>
+);
+const WORN: Record<Clothes, React.ReactNode> = {
+  sunhat: (
+    <g>
+      <ellipse cx="100" cy="62" rx="76" ry="13" fill="#F2D27A" {...W} />
+      <path d="M62 62 C62 20 138 20 138 62 Z" fill="#F2D27A" {...W} />
+      <path d="M63 54 C80 60 120 60 137 54" fill="none" stroke={PM.red} strokeWidth="7" />
+    </g>
+  ),
+  woollyhat: (
+    <g>
+      <circle cx="100" cy="28" r="11" fill="#fff" {...W} />
+      <path d="M54 84 C50 38 150 38 146 84 Z" fill="#8E6CEF" {...W} />
+      <rect x="50" y="74" width="100" height="18" rx="8" fill="#B79CFF" {...W} />
+    </g>
+  ),
+  sunglasses: (
+    <g>
+      <path d="M58 108 H142" stroke={INK} strokeWidth="5" />
+      <ellipse cx="80" cy="113" rx="20" ry="15" fill="#3A3550" {...W} />
+      <ellipse cx="120" cy="113" rx="20" ry="15" fill="#3A3550" {...W} />
+      <path d="M70 108 L80 106 M110 108 L120 106" stroke="#fff" strokeWidth="3" />
+    </g>
+  ),
+  raincoat: (
+    <g>
+      <path d="M44 110 C38 46 162 46 156 110 L146 112 C146 70 54 70 54 112 Z" fill="#FFD43B" {...W} />
+      {coat("#FFD43B", false)}
+      {[164, 184].map((y) => <rect key={y} x="104" y={y - 2} width="12" height="5" rx="2" fill={PM.woodDeep} stroke={INK} strokeWidth="1.5" />)}
+    </g>
+  ),
+  jacket: (
+    <g>
+      {coat("#E5484D", true)}
+      <path d="M62 142 Q100 160 138 142 L136 130 Q100 148 64 130 Z" fill="#C93439" {...W} strokeWidth={4} />
+    </g>
+  ),
+  scarf: (
+    <g>
+      <path d="M54 148 Q100 172 146 148 L144 162 Q100 186 56 162 Z" fill="#2EC4B6" {...W} />
+      <path d="M118 166 L124 204 H140 L132 164 Z" fill="#2EC4B6" {...W} />
+      <path d="M124 182 H136" stroke="#fff" strokeWidth="4" />
+    </g>
+  ),
+  mittens: (
+    <g>
+      {[33, 167].map((x) => <g key={x}><circle cx={x} cy="170" r="12" fill={PM.red} {...W} /><rect x={x - 10} y="156" width="20" height="7" rx="3" fill="#fff" {...W} strokeWidth={3} /></g>)}
+    </g>
+  ),
+  wellies: boot("#2EC4B6"),
+  snowboots: boot("#8C5E36", "#fff"),
+  sandals: (
+    <g>
+      {[76, 124].map((x) => <path key={x} d={`M${x - 16} 200 C${x - 6} 194 ${x + 6} 194 ${x + 16} 200 M${x - 18} 208 H${x + 18}`} fill="none" stroke="#8E6CEF" strokeWidth="5" strokeLinecap="round" />)}
+    </g>
+  ),
+  shorts: <path d="M44 170 Q100 196 156 170 L152 202 H110 L100 190 L90 202 H48 Z" fill="#4D96FF" {...W} />,
+  umbrella: (
+    <g>
+      <path d="M174 34 V164" stroke={INK} strokeWidth="5" />
+      <path d="M118 52 C120 6 228 6 230 52 C220 44 210 44 202 52 C194 44 184 44 174 52 C166 44 156 44 148 52 C140 44 128 44 118 52 Z" fill="#4D96FF" {...W} transform="translate(-28 0)" />
+    </g>
+  ),
+};
 export function NoBasket() {
   return <span className="pm-no-basket" aria-hidden="true" />;
 }

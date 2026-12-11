@@ -5,7 +5,7 @@ import type { BoardProps } from "../../game/boards";
 import { LandmarkArt, MapGround, Footprints, ThingArt } from "./art";
 import { LM_NAME, lmOf, pathPlan, pathThingOf, startViewOf } from "./generator";
 import { cap } from "./parts";
-import { focusSel, focusSoon, gridFor, modelSlice, useAfterMiss, useCommon, usePublish, useReadyCue, useSize, useView } from "./shared";
+import { focusSel, focusSoon, gridFor, modelSlice, useAfterMiss, useCommon, useFocusOnLoad, usePublish, useReadyCue, useSize, useView } from "./shared";
 
 /**
  * Picture Path: Zephy's map of a corner of the park. Footprints run from Bobbo past two or three landmarks to the lost
@@ -61,6 +61,7 @@ export function PathBoard({ st, alongIndex, busy, say }: BoardProps) {
     setSlots((s) => s.map((x, i) => (ok.includes(i) ? x : null)));
     focusSoon(() => rootRef.current, '[data-testid="card"]:not([aria-disabled="true"])', '[data-testid="done"]');
   });
+  useFocusOnLoad(st, () => rootRef.current, '[data-testid="card"]');
   const complete = slots.every((x) => x !== null);
   usePublish(ex.id, model ? model : complete ? (slots as string[]) : null);
   useReadyCue(complete && !model && canAct, speaking, say);

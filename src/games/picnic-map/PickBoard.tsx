@@ -1,18 +1,16 @@
-import { Bobbo } from "../../characters/Bobbo";
 import type { BoardProps } from "../../game/boards";
-import { ClothesArt, GoerArt, LandmarkArt, OptionArt, PlaceArt, PosScene, ThingArt, ViewIcon, WeatherScene } from "./art";
+import { LandmarkArt, OptionArt, PosScene, ThingArt, ViewIcon, WeatherScene } from "./art";
 import {
-  CLOTHES_NAME, GOER_NAME, GOES, LM_NAME, PLACE_NAME, POS_WORD, SPOT_NAME, WEATHER_NAME,
-  clothesOf, goerOf, lmOf, modeOf, placeOf, posOf, posThingOf, spotOf, subjectLandmark, targetPos, viewOfArt, weatherOf,
+  CLOTHES_NAME, LM_NAME, PLACE_NAME, POS_WORD, SPOT_NAME, WEATHER_NAME,
+  clothesOf, lmOf, modeOf, placeOf, posOf, posThingOf, spotOf, subjectLandmark, targetPos, viewOfArt, weatherOf,
 } from "./generator";
-import { Pick, cap, useMissFocus } from "./parts";
+import { DressedBobbo, Pick, cap, useMissFocus } from "./parts";
 import { gridFor, useCommon, useSize } from "./shared";
 
 /**
  * One-pick inner games: a scene on one side (on top in tall boxes) and 2–3 picture answers.
  *  which: the spot and the thing Bobbo is looking for → which picture shows it there? (Where's the Basket?)
  *  view:  a landmark from the ground (Yonder's view) → how does it look from up high? (Bird's-Eye Match)
- *  go:    a traveller → land, water or sky? (Land, Water, Sky)
  *  dress: Bobbo in the weather → what does he need? (Weather Wardrobe)
  * A right pick shows in the scene (the thing in its place, the landmark flipped to Zephy's view, the traveller in its
  * place, Bobbo with what he needs).
@@ -70,24 +68,12 @@ export function PickBoard({ st, act }: BoardProps) {
     );
     sceneLabel = flipped ? `The ${LM_NAME[lm]}, seen from up high, as Zephy sees it.` : `The ${LM_NAME[lm]}, seen from the ground, as Yonder sees it.`;
     groupLabel = `Pictures: how does the ${LM_NAME[lm]} look from up high?`;
-  } else if (mode === "go") {
-    const g = goerOf(ex);
-    scene = (
-      <>
-        {won && <span className="pm-subject pm-place-bg" aria-hidden="true"><PlaceArt place={GOES[g][0]!} /></span>}
-        <span className={`pm-subject ${won ? "is-placed" : ""}`} aria-hidden="true" data-testid="subject"><GoerArt g={g} /></span>
-      </>
-    );
-    const p = GOES[g][0]!;
-    sceneLabel = won ? `The ${GOER_NAME[g]} goes ${p === "sky" ? "in the sky" : `on ${p}`}.` : `A ${GOER_NAME[g]}.`;
-    groupLabel = `Places: where does the ${GOER_NAME[g]} go?`;
   } else {
     const w = weatherOf(ex);
     scene = (
       <>
         <span className="pm-weather-bg" aria-hidden="true"><WeatherScene weather={w} /></span>
-        <span className="pm-weather-bobbo" aria-hidden="true"><Bobbo state={won ? "celebrating" : "thinking"} size="100%" /></span>
-        {won && <span className="pm-weather-item" aria-hidden="true" data-testid="paired"><ClothesArt c={clothesOf(won.art)} /></span>}
+        <span className="pm-weather-bobbo"><DressedBobbo wearing={won ? [clothesOf(won.art)] : []} state={won ? "celebrating" : "thinking"} /></span>
       </>
     );
     sceneLabel = `The weather in the park is ${WEATHER_NAME[w]}.${won ? ` Bobbo has ${CLOTHES_NAME[clothesOf(won.art)]}.` : ""}`;
