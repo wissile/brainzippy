@@ -301,7 +301,7 @@ export function StripMap({ cities, reveal }: { cities: readonly StripCity[]; rev
 const ROUTE_Y: Record<Route, number> = { atlantic: 62, pacific: 150, rail: 150 };
 /** Parts on the left, the route boxes in the middle, the factory on the right. Late parts and the closed route are marked. */
 export function TradeWeb({ parts, regions, closed, late }: { parts: readonly Part[]; regions: Partial<Record<Part, Region>>; closed: Route | null; late: readonly Part[] }) {
-  const rowY = (i: number) => 40 + i * Math.min(38, 184 / Math.max(1, parts.length - 1));
+  const rowY = (i: number) => 47 + i * Math.min(38, 170 / Math.max(1, parts.length - 1));
   const box = (r: Route, x: number, w: number, label: string) => (
     <g>
       <rect x={x} y={ROUTE_Y[r] - 22} width={w} height="44" rx="8" fill={closed === r ? "#FBE6E2" : "#EEF3F9"} stroke={closed === r ? GW.red : INK} strokeWidth="2" strokeDasharray={closed === r ? "5 3" : undefined} />
@@ -313,7 +313,7 @@ export function TradeWeb({ parts, regions, closed, late }: { parts: readonly Par
   return (
     <g aria-hidden="true">
       <rect width="400" height="236" rx="14" fill={GW.paper} />
-      <text x="10" y="18" className="gw-svg-tick gw-halo">Zip-9 bike (made up) · suppliers are made up</text>
+      <text x="10" y="17" className="gw-svg-tick gw-halo">Zip-9 bike (made up) · suppliers are made up</text>
       {parts.map((pt, i) => {
         const y = rowY(i);
         const reg = regions[pt];
