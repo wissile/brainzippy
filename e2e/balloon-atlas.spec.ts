@@ -362,16 +362,34 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   await press(page, '[data-testid="done"]');
   await nextExercise(page, up.id);
 
-  // Pen-Pal Table: the overgeneralisation is diagnosed
+  // Pen-Pal Table: a true reason that doesn't explain why is diagnosed, then the plausible wrong one → the model
   const home = await startAt(page, 4, "home");
-  await press(page, sel("choice", "everyone"));
-  await hintShown(page, /Not everyone in a country/i);
+  await press(page, sel("choice", "notwhy"));
+  await hintShown(page, /doesn't explain why/i);
   await answering(page);
-  await press(page, sel("choice", "climate"));
+  await press(page, sel("choice", "wrong"));
   await expect(page.locator(sel("choice", "right"))).toHaveClass(/is-model/, { timeout: 20_000 });
   await answering(page);
   await press(page, sel("choice", "right"));
   await nextExercise(page, home.id);
+
+  // which sentence is fair: "Everyone in [country]…" is the named overgeneralisation
+  const fair = await startAt(page, 7, "fair");
+  await press(page, sel("choice", "everyone"));
+  await hintShown(page, /Not everyone in a country/i);
+  await answering(page);
+  await press(page, sel("choice", "fair"));
+  await nextExercise(page, fair.id);
+
+  // landmark to country (level 5 on): no continent clue on the first try; a first miss shows it on every sticker
+  const country = await startAt(page, 5, "country");
+  await expect(page.getByTestId("ya-clue")).toHaveCount(0);
+  await missOnce(page, country, 1);
+  await hintShown(page, /shows its continent/i);
+  await answering(page);
+  await expect(page.getByTestId("ya-clue").first()).toBeVisible();
+  await solve(page, "tap", country);
+  await nextExercise(page, country.id);
 
   // Atlas Page: July in Buenos Aires as summer → "seasons are opposite"; the hemisphere row stays right
   const atlas = await startAt(page, 0, "atlas", (e) => e.answer.kind === "match" && e.answer.pairs.hemi === "h-south" && e.answer.pairs.season === "s-winter");
@@ -403,6 +421,7 @@ const CASES: { level: number; mode: Mode; want?: (e: Exercise) => boolean }[] = 
   { level: 3, mode: "continent" }, { level: 7, mode: "country", want: (e) => P(e, "n") === 4 },
   { level: 4, mode: "home" }, { level: 5, mode: "food" }, { level: 5, mode: "fit" },
   { level: 0, mode: "atlas" }, { level: 4, mode: "atlas" },
+  { level: 7, mode: "fair" }, { level: 7, mode: "riverseq", want: (e) => P(e, "rc") >= 0 },
 ];
 const DRAGGABLE: Mode[] = ["landform", "riverseq", "continent", "country"];
 
