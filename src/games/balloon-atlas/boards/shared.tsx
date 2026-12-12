@@ -3,10 +3,13 @@ import { audio } from "../../../audio/AudioEngine";
 import type { AnswerOption, AnswerValue, Exercise } from "../../../engine/types";
 import type { ExerciseState } from "../../../engine/session";
 import type { BoardProps } from "../../../game/boards";
-import { MONTH_TEXT, landmarkById } from "../data";
+import { MONTH_TEXT, REAL_COURSES, RIVERS, landmarkById } from "../data";
 import { PageThumb, atlasStore, useAtlasPages } from "../art";
 import { methodFor, modelSteps } from "../hints";
-import { GAME_TITLE, type Game, atlasPlaceOf, cap, gameOf, modeOf, monthOf, penpalOf, riverOf, tripOf, clueOf } from "../logic";
+import { GAME_TITLE, type Game, atlasPlaceOf, cap, courseOf, gameOf, layoutOf, modeOf, monthOf, penpalOf, riverOf, tripOf, clueOf } from "../logic";
+import { loadState } from "../../../services/storage";
+import { buildRound } from "../../../engine/round";
+import { balloonAtlas } from "../definition";
 
 /** Board state flags shared by every inner game. */
 export function flags(st: ExerciseState) {
@@ -65,12 +68,14 @@ export function useFocusAfterMiss(st: ExerciseState, selectors: readonly string[
 }
 
 const TRIP_LABEL: Record<string, string> = {
-  sahara: "Sahara Desert", amazon: "Amazon rainforest", congo: "Congo rainforest", borneo: "Borneo rainforest", queensland: "Queensland rainforest",
-  arcticwinter: "Arctic tundra in January", gobi: "Gobi Desert", kilimanjaro: "Top of Kilimanjaro", arcticsummer: "Arctic tundra in July",
+  sahara: "Sahara Desert", arabian: "Arabian Desert", amazon: "Amazon rainforest", congo: "Congo rainforest", borneo: "Borneo rainforest", queensland: "Queensland rainforest",
+  arcticwinter: "Arctic tundra in January", antarctic: "Antarctica in July", gobi: "Gobi Desert", kilimanjaro: "Top of Kilimanjaro", arcticsummer: "Arctic tundra in July",
 };
 const PENPAL_LABEL: Record<string, string> = {
   tonlesap: "Stilt houses, Cambodia", morocco: "Earth walls, Morocco", shirakawa: "Steep roofs, Japan", cyclades: "White houses, Greece", yazd: "Wind towers, Iran",
-  lapland: "Warm homes, Finland", mekong: "Rice, Vietnam", oman: "Dates, Oman", norway: "Fish, Norway", andes: "Quinoa, Bolivia", quebec: "Maple syrup, Canada",
+  lapland: "Warm homes, Finland", amsterdam: "Homes on piles, Netherlands", bangladesh: "Homes on mounds, Bangladesh", florida: "Storm shutters, Florida",
+  utqiagvik: "Homes on posts, Alaska", mekong: "Rice, Vietnam", oman: "Dates, Oman", norway: "Fish, Norway", andes: "Quinoa, Bolivia", quebec: "Maple syrup, Canada",
+  kenya: "Tea, Kenya", ghana: "Cocoa, Ghana", andalusia: "Olives, Spain", pampas: "Cattle, Argentina", kerala: "Coconuts, India",
 };
 /** The atlas page an item fills once it's solved (thumbnail key + label). */
 export function pageOf(ex: Exercise): { key: string; label: string } {
@@ -78,13 +83,18 @@ export function pageOf(ex: Exercise): { key: string; label: string } {
   switch (modeOf(ex)) {
     case "pack": case "leave": return { key: `biome:${tripOf(ex).biome}`, label: TRIP_LABEL[tripOf(ex).id] ?? cap(tripOf(ex).place.replace(/^the /, "")) };
     case "rainforest": return { key: "biome:rainforest", label: "Rainforests of the world" };
-    case "landform": return { key: "landform", label: "Landforms from the basket" };
-    case "riverseq": return { key: "river", label: "A river, source to mouth" };
+    case "landform": return { key: `landform:${layoutOf(ex)}`, label: "Landforms from the basket" };
+    case "riverseq": {
+      const c = REAL_COURSES[courseOf(ex)];
+      const name = c ? RIVERS.find((r) => r.id === c.river)?.name.replace(/^the /, "") : null;
+      return { key: "river", label: name ? `The ${name}, start to sea` : "A river, start to sea" };
+    }
     case "riverdir": return { key: `river:${riverOf(ex).id}`, label: `${cap(riverOf(ex).name.replace(/^the /, ""))} River` };
     case "continent": case "country": return { key: `lm:${a.kind === "match" ? a.items[0]?.id : ""}`, label: a.kind === "match" ? `${landmarkById(a.items[0]!.id).name.replace(/^The /, "")} and more` : "Landmarks" };
     case "home": case "food": return { key: `home:${penpalOf(ex).scene}`, label: PENPAL_LABEL[penpalOf(ex).id] ?? "A pen pal's letter" };
     case "fit": return { key: `home:${clueOf(ex).home}`, label: "A home that fits its place" };
-    case "atlas": return { key: `atlas:${atlasPlaceOf(ex).id}`, label: `${atlasPlaceOf(ex).name.split(",")[0]} in ${MONTH_TEXT[monthOf(ex)]}` };
+    case "fair": return { key: `home:${penpalOf(ex).scene}`, label: "A fair sentence" };
+    case "atlas": return { key: `atlas:${atlasPlaceOf(ex).id}`, label: `${cap(atlasPlaceOf(ex).name.split(",")[0]!.replace(/^a /, ""))}, ${MONTH_TEXT[monthOf(ex)]}` };
   }
 }
 
@@ -108,7 +118,17 @@ export function Stage({ ex, st, progress, scene, panel, sub, extra }: { ex: Exer
   const mode = modeOf(ex);
   const f = flags(st);
   useEffect(() => {
-    if ((progress?.done ?? 0) === 0 && !f.solved) atlasStore.reset();
+    const done = progress?.done ?? 0;
+    if (done === 0 && !f.solved) return atlasStore.reset();
+    // a resumed round: rebuild the pages already filled from the saved round (QA 6); nothing personal is read
+    if (atlasStore.get().length >= done) return;
+    const r = loadState().round;
+    if (!r || r.gameId !== balloonAtlas.id || r.level === undefined || r.seed === undefined) return;
+    const all = buildRound(balloonAtlas, { level: r.level, seed: r.seed }).exercises;
+    for (const res of r.progression.results) {
+      const e = all.find((x) => x.id === res.exerciseId);
+      if (e && e.id !== ex.id) { const pg = pageOf(e); atlasStore.add(e.id, pg.key, pg.label); }
+    }
   }, [progress?.done]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!f.solved) return;
@@ -127,7 +147,10 @@ export function Stage({ ex, st, progress, scene, panel, sub, extra }: { ex: Exer
         <AtlasChip progress={progress} />
       </div>
       <div className="ya-layout">
-        <section className="ya-scene" aria-label="The view from the balloon">{scene}</section>
+        <section className="ya-scene" aria-label="The view from the balloon">
+          {scene}
+          <p className="sr-only" data-testid="ya-scene-text">{ex.a11yDescription}</p>
+        </section>
         <section className="ya-panel" aria-label="Your answer">{panel}</section>
       </div>
     </div>

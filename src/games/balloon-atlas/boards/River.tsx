@@ -3,7 +3,7 @@ import { audio } from "../../../audio/AudioEngine";
 import type { BoardProps } from "../../../game/boards";
 import { STAGE_SHORT, type RiverStage } from "../data";
 import { RIVER_SLOT_AT, RiverMap, RiverScene } from "../art";
-import { modeOf, riverOf } from "../logic";
+import { courseOf, modeOf, riverOf } from "../logic";
 import { CheckButton, Method, ModelSteps, Options, Stage, flags, focusFirstSoon, useDrag, useKeyboardFlag, useSubmit } from "./shared";
 
 /** River Run: the course of a typical river (sequence) or which way a real river flows (choice). */
@@ -55,13 +55,14 @@ function RiverSeq({ st, act, alongIndex, busy, progress }: BoardProps) {
   const drag = useDrag((id, target) => target.startsWith("step-") && place(id, Number(target.slice(5))), f.canAct && !model);
   const full = shown.every((x) => x);
   const textOf = (id: string) => pieces.find((p) => p.id === id)?.text ?? id;
-  const short = (id: string) => (id === "uphill" ? "Uphill" : STAGE_SHORT[id as RiverStage] ?? id);
+  const real = courseOf(ex) >= 0;
+  const short = (id: string) => (id === "uphill" ? "Uphill" : real ? (textOf(id).split(",")[0] ?? "").replace(/^The /, "").slice(0, 18) : STAGE_SHORT[id as RiverStage] ?? id);
   return (
     <Stage
       ex={ex}
       st={st}
       progress={progress}
-      sub="Source to mouth"
+      sub={real ? "A real river" : "Downhill to the sea"}
       scene={
         <div className="ya-mapwrap" data-testid="ya-diagram">
           <RiverScene />
@@ -77,13 +78,13 @@ function RiverSeq({ st, act, alongIndex, busy, progress }: BoardProps) {
                 data-testid="ya-step"
                 data-value={String(i)}
                 data-drop={`step-${i}`}
-                aria-label={`Step ${i + 1}${i === 0 ? " (source)" : i === n - 1 ? " (mouth)" : ""}: ${id ? `${textOf(id)}${ok ? " (checked: right)" : ". Press to take it back"}` : "empty"}`}
+                aria-label={`Step ${i + 1} of ${n}: ${id ? `${textOf(id)}${ok ? " (checked: right)" : ". Press to take it back"}` : "empty"}`}
                 aria-disabled={!f.canAct || !!model || !slots[i] || ok}
                 tabIndex={!f.canAct || !!model || !slots[i] || ok ? -1 : undefined}
                 onClick={() => takeBack(i)}
               >
-                <span className="ya-spot-letter">{i + 1}</span>
-                {id && <span className="ya-spot-name">{ok ? "✓ " : ""}{short(id)}</span>}
+                <span className="ya-spot-letter">{i + 1}{ok && <span className="ya-spot-mark" aria-hidden="true">✓</span>}</span>
+                {id && <span className="ya-spot-name">{short(id)}</span>}
               </button>
             );
           })}

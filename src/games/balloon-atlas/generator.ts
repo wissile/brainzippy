@@ -2,12 +2,12 @@ import type { AnswerOption, Exercise, ExerciseGenerator, GeneratorBand } from ".
 import { type Rng, createRng, hashSeed } from "../../engine/rng";
 import { CONTINENTS, type ContinentId } from "../postcard-trip/geo";
 import {
-  ATLAS_PLACES, COAST, COMPASS_WORD, FIT_CLUES, HEMI_TEXT, HOME_FAMILY, HOME_NAME, INLAND, LANDFORM_LOOK, LANDFORM_NAME, LANDMARKS, type LandformId, MONTH_TEXT, type Month,
-  OPPOSITE, PACK_TEXT, SPOT_AT, PENPALS, RAINFOREST_NO, RAINFOREST_YES, RIVERS, RIVER_STAGES, SEASON_TEXT, SPARE_COUNTRY, STAGE_TEXT, TRIPS, UPHILL_TEXT, clashes,
+  FIT_NEVER, LAYOUTS, MONTHS, REAL_COURSES, type RiverStage, spotAt, ATLAS_PLACES, COAST, COMPASS_WORD, FIT_CLUES, HEMI_TEXT, HOME_FAMILY, HOME_NAME, INLAND, LANDFORM_LOOK, LANDFORM_NAME, LANDMARKS, type LandformId, MONTH_TEXT, type Month,
+  OPPOSITE, PACK_TEXT, PENPALS, RAINFOREST_NO, RAINFOREST_YES, RIVERS, RIVER_STAGES, SEASON_TEXT, SPARE_COUNTRY, STAGE_TEXT, TRIPS, UPHILL_TEXT, clashes,
   countryContinent, hemiOf, packOf, seasonOf, GEAR,
 } from "./data";
 import {
-  GROUP_TRIPS, LANDFORM_IDS, LANDFORM_SETS, type LandformSet, MODES, type Mode, PLACE_SETS, type PlaceSet, TRIP_GROUPS, type TripGroup, GAME_OF, GROUP_IDEA, continentName,
+  cap, GROUP_TRIPS, LANDFORM_IDS, LANDFORM_SETS, type LandformSet, MODES, type Mode, PLACE_SETS, type PlaceSet, TRIP_GROUPS, type TripGroup, GAME_OF, GROUP_IDEA, continentName,
 } from "./logic";
 
 /**
@@ -22,14 +22,15 @@ import {
  *   0   pack for a trip · leave out the useless item · Atlas Page          Backpack Packer
  *   1   coast landforms · deserts can be cold                               + Landform Lookout
  *   2   river from source to mouth · which way a real river flows · inland landforms   + River Run
- *   3   landmark → continent · mountains are colder · rainforests on several continents  + Landmark Stickers
- *   4   why homes fit a place · why foods fit a place · polar places on the Atlas Page   + Pen-Pal Table
- *   5   landmark → country · tundra in summer · which home fits a place
- *   6   four landforms on one panorama · the impossible river card
- *   7   four landmark stickers and five country pages (with leave-one-out for the mountaintop)
+ *   3   landmark → continent (the sticker names its country) · mountaintops are cold · rainforest continents  + Landmark Stickers
+ *   4   why homes fit a place · polar places · April and October on the Atlas Page    + Pen-Pal Table
+ *   5   landmark → country from memory (clue only after a miss) · which home fits · why foods fit a place
+ *   6   four landforms on one panorama · the impossible river card · the tundra in summer
+ *   7   a fair sentence about a place · a real river's course
  */
 export const YA_AGES = [9, 12] as const;
 export const SKILL = {
+  continents: "geo.world.continents",
   biomes: "geo.physical.biomes",
   landforms: "geo.physical.landforms",
   landmarks: "geo.place.landmarks",
@@ -40,7 +41,7 @@ export const MODE_SKILL: Record<Mode, string> = {
   pack: SKILL.biomes, leave: SKILL.biomes, rainforest: SKILL.biomes,
   landform: SKILL.landforms, riverseq: SKILL.landforms, riverdir: SKILL.landforms,
   continent: SKILL.landmarks, country: SKILL.landmarks,
-  home: SKILL.daily, food: SKILL.daily, fit: SKILL.daily,
+  home: SKILL.daily, food: SKILL.daily, fit: SKILL.daily, fair: SKILL.daily,
   atlas: SKILL.equator,
 };
 /** Grown-up objective per mode: constant text, never the item's answer (unit-tested). */
@@ -57,21 +58,25 @@ export const OBJECTIVE: Record<Mode, string> = {
   food: "Explain how a food fits the climate and land where it is grown",
   fit: "Choose the kind of home that fits a described place",
   atlas: "Use hemisphere and season to choose what a place is like in a given month",
+  fair: "Tell a fair sentence about the people of a place from one that generalises to a whole country",
 };
+/** Landmark → continent items that show the country on the sticker practise country → continent (review H1). */
+export const CONTINENT_CLUE_OBJECTIVE = "Place countries on their continents, with famous landmarks as the pictures";
 
 export type Slot =
   | { mode: "pack"; g: TripGroup; n: 2 | 3; u: 2 | 3 }
   | { mode: "leave"; g: TripGroup }
   | { mode: "rainforest" }
   | { mode: "landform"; set: LandformSet; n: 3 | 4 }
-  | { mode: "riverseq"; uphill: boolean }
+  | { mode: "riverseq"; uphill: boolean; real: boolean }
   | { mode: "riverdir" }
   | { mode: "continent"; n: 3 | 4 }
   | { mode: "country"; n: 3 | 4 }
   | { mode: "home" }
   | { mode: "food" }
   | { mode: "fit" }
-  | { mode: "atlas"; places: PlaceSet };
+  | { mode: "fair" }
+  | { mode: "atlas"; places: PlaceSet; months: 2 | 4 };
 
 /** New ideas per level (unit-tested: ≤ 3 per level; every slot practises only ideas already introduced). */
 export const IDEAS: readonly (readonly string[])[] = [
@@ -79,10 +84,10 @@ export const IDEAS: readonly (readonly string[])[] = [
   ["coast", "colddesert"],
   ["riverseq", "riverdir", "inland"],
   ["continent", "mountain", "rainforest"],
-  ["home", "food", "polar"],
-  ["country", "tundrasummer", "fit"],
-  ["mixed4", "uphill"],
-  ["stickers4"],
+  ["home", "polar", "seasons4"],
+  ["country", "fit", "food"],
+  ["mixed4", "uphill", "tundrasummer"],
+  ["fair", "realriver"],
 ];
 export function ideaOf(s: Slot): string[] {
   switch (s.mode) {
@@ -93,13 +98,13 @@ export function ideaOf(s: Slot): string[] {
     case "landform":
       return s.set === "mixed" ? ["coast", "inland", ...(s.n === 4 ? ["mixed4"] : [])] : [s.set];
     case "riverseq":
-      return s.uphill ? ["riverseq", "uphill"] : ["riverseq"];
+      return ["riverseq", ...(s.uphill ? ["uphill"] : []), ...(s.real ? ["realriver"] : [])];
     case "continent":
-      return s.n === 4 ? ["continent", "stickers4"] : ["continent"];
+      return ["continent"];
     case "country":
-      return s.n === 4 ? ["country", "stickers4"] : ["country"];
+      return ["country"];
     case "atlas":
-      return s.places === "city" ? ["atlas"] : ["atlas", "polar"];
+      return ["atlas", ...(s.places === "city" ? [] : ["polar"]), ...(s.months === 4 ? ["seasons4"] : [])];
     default:
       return [s.mode];
   }
@@ -108,17 +113,18 @@ export function ideaOf(s: Slot): string[] {
 const pack = (g: TripGroup, n: 2 | 3 = 2, u: 2 | 3 = 3): Slot => ({ mode: "pack", g, n, u });
 const leave = (g: TripGroup): Slot => ({ mode: "leave", g });
 const lf = (set: LandformSet, n: 3 | 4 = 3): Slot => ({ mode: "landform", set, n });
-const atlas = (places: PlaceSet): Slot => ({ mode: "atlas", places });
+const atlas = (places: PlaceSet, months: 2 | 4 = 2): Slot => ({ mode: "atlas", places, months });
+const rseq = (uphill = false, real = false): Slot => ({ mode: "riverseq", uphill, real });
 export interface LevelSpec { label: string; slots: readonly Slot[] }
 export const LEVELS: readonly LevelSpec[] = [
-  { label: "Backpack Packer: pack for a hot desert, a rainforest or the winter tundra; leave out the useless item", slots: [pack("base"), leave("base"), pack("base"), leave("base"), pack("base"), leave("base"), pack("base"), atlas("city")] },
+  { label: "Backpack Packer: pack for a hot desert, a rainforest or the winter cold; leave out the useless item", slots: [pack("base"), leave("base"), pack("base"), leave("base"), pack("base"), leave("base"), pack("base"), atlas("city")] },
   { label: "Landform Lookout opens: island, peninsula, bay and delta; a desert can be freezing", slots: [lf("coast"), pack("colddesert"), leave("base"), lf("coast"), pack("base"), lf("coast"), leave("colddesert"), atlas("city")] },
-  { label: "River Run opens: source to mouth; which way a real river flows; valley, plateau, mountain and plain", slots: [{ mode: "riverdir" }, { mode: "riverseq", uphill: false }, lf("inland"), pack("base", 3, 3), { mode: "riverdir" }, lf("coast"), leave("colddesert"), atlas("city")] },
-  { label: "Landmark Stickers opens: landmark to continent; mountaintops are cold even near the equator; rainforests on several continents", slots: [{ mode: "continent", n: 3 }, pack("mountain", 3, 3), { mode: "rainforest" }, { mode: "riverdir" }, { mode: "continent", n: 3 }, lf("inland"), { mode: "riverseq", uphill: false }, atlas("city")] },
-  { label: "Pen-Pal Table opens: why homes and foods fit a place; polar places on the Atlas Page", slots: [{ mode: "home" }, { mode: "food" }, { mode: "continent", n: 3 }, pack("rainforest2", 3, 3), { mode: "riverdir" }, lf("mixed"), { mode: "home" }, atlas("polar")] },
-  { label: "Landmark to country through its continent; the tundra in summer; which home fits a place", slots: [{ mode: "country", n: 3 }, { mode: "fit" }, pack("tundrasummer", 3, 3), { mode: "food" }, { mode: "riverseq", uphill: false }, lf("inland"), { mode: "continent", n: 3 }, atlas("any")] },
-  { label: "Four landforms on one panorama; a river card that can't happen", slots: [lf("mixed", 4), { mode: "riverseq", uphill: true }, { mode: "country", n: 3 }, { mode: "home" }, pack("any", 3, 3), { mode: "riverdir" }, leave("tundrasummer"), atlas("any")] },
-  { label: "Mixed atlas: four landmark stickers on five country pages; what stays home from a mountaintop", slots: [{ mode: "country", n: 4 }, lf("mixed", 4), { mode: "fit" }, leave("mountain"), { mode: "riverdir" }, pack("any", 3, 3), { mode: "food" }, atlas("any")] },
+  { label: "River Run opens: source to mouth; which way a real river flows; valley, plateau, mountain and plain", slots: [{ mode: "riverdir" }, rseq(), lf("inland"), pack("base", 3, 3), { mode: "riverdir" }, lf("coast"), leave("colddesert"), atlas("city")] },
+  { label: "Landmark Stickers opens: landmark to continent, with the country on the sticker; mountaintops are cold even near the equator; rainforests on several continents", slots: [{ mode: "continent", n: 3 }, pack("mountain", 3, 3), { mode: "rainforest" }, { mode: "riverdir" }, { mode: "continent", n: 3 }, lf("inland"), rseq(), atlas("city")] },
+  { label: "Pen-Pal Table opens: why homes fit a place; polar places, April and October on the Atlas Page", slots: [{ mode: "home" }, { mode: "continent", n: 3 }, pack("rainforest2", 3, 3), { mode: "riverdir" }, lf("mixed"), { mode: "home" }, rseq(), atlas("any", 4)] },
+  { label: "Landmark to country from memory (the continent shows after a miss); which home fits a place; why foods fit a place", slots: [{ mode: "country", n: 3 }, { mode: "fit" }, pack("base", 3, 3), { mode: "food" }, rseq(), lf("inland"), { mode: "riverdir" }, atlas("any", 4)] },
+  { label: "Four landforms on one panorama; a river card that can't happen; the tundra in summer", slots: [lf("mixed", 4), rseq(true), { mode: "country", n: 3 }, pack("tundrasummer", 3, 3), { mode: "home" }, { mode: "riverdir" }, leave("tundrasummer"), atlas("any", 4)] },
+  { label: "Mixed atlas: a fair sentence about a place; a real river's course; four landmark stickers on five country pages", slots: [{ mode: "country", n: 4 }, lf("mixed", 4), { mode: "fit" }, leave("mountain"), rseq(false, true), pack("any", 3, 3), { mode: "fair" }, atlas("any", 4)] },
 ];
 export const YA_MAX_LEVEL = LEVELS.length - 1;
 export const BAND = 8;
@@ -187,15 +193,16 @@ function rainforestItem(rng: Rng, id: string, seed: number): Item {
     answer: { kind: "set", correct: [...RAINFOREST_YES], options },
     params: { m: mIx("rainforest") },
     prompt: { line: "ya.prompt.rainforest", text: "Ripple's rainforest letters: tick every continent where a tropical rainforest grows, then press Check." },
-    a11yDescription: `A world map with the equator marked. Continents: ${options.map((o) => o.text).join(", ")}. Tick every continent with tropical rainforest (hot, wet forest near the equator), then press Check. North America is not on the list.`,
+    a11yDescription: `Ripple's world map with the equator marked and the tropics, the band either side of the equator, shaded. Continents: ${options.map((o) => o.text).join(", ")}. Tick every continent with tropical rainforest (hot, wet forest in the tropics), then press Check.`,
   };
 }
 
 // ------------------------------------------------------------------------------------------------ Landform Lookout
 const SPOT_IDS = ["a", "b", "c", "d", "e"] as const;
 /** Pick n landforms + 1 spare from the set, never two that clash on the drawing; spots get shuffled letters. */
-export function landformItem(rng: Rng, set: LandformSet, n: number, id: string, seed: number): Item {
+export function landformItem(rng: Rng, set: LandformSet, n: number, id: string, seed: number, layoutIn?: number): Item {
   const family: readonly LandformId[] = set === "coast" ? COAST : set === "inland" ? INLAND : [...COAST, ...INLAND];
+  const layout = layoutIn ?? rng.int(0, LAYOUTS - 1);
   for (;;) {
     const chosen: LandformId[] = [];
     for (const x of rng.shuffle([...family])) if (chosen.length < n && chosen.every((c) => !clashes(c, x))) chosen.push(x);
@@ -204,13 +211,12 @@ export function landformItem(rng: Rng, set: LandformSet, n: number, id: string, 
     // the spare comes from the same family where it can (so the picture's other half doesn't give it away)
     const spare = spares.find((x) => family.includes(x)) ?? spares[0];
     if (!spare) continue;
-    const shown = rng.shuffle([...chosen, spare]);
+    const shown = [...chosen, spare];
     const letters = SPOT_IDS.slice(0, shown.length);
-    const spotOf = Object.fromEntries(shown.map((x, i) => [x, letters[i]!])) as Record<LandformId, string>;
     // letters run left to right across the panorama, so "Spot A" is always the leftmost
-    const byX = [...shown].sort((a, b) => SPOT_X[a] - SPOT_X[b]);
-    byX.forEach((x, i) => (spotOf[x] = letters[i]!));
-    const params: Record<string, number> = { m: mIx("landform"), ls: LANDFORM_SETS.indexOf(set), n };
+    const byX = [...shown].sort((a, b) => spotAt(layout, a)[0] - spotAt(layout, b)[0]);
+    const spotOf = Object.fromEntries(byX.map((x, i) => [x, letters[i]!])) as Record<LandformId, string>;
+    const params: Record<string, number> = { m: mIx("landform"), ls: LANDFORM_SETS.indexOf(set), n, lay: layout };
     for (const x of shown) params[`s:${spotOf[x]}`] = LANDFORM_IDS.indexOf(x);
     const items = rng.shuffle([...chosen]).map((x) => opt(x, LANDFORM_NAME[x]));
     const targets = letters.map((l) => opt(l, `Spot ${l.toUpperCase()}`));
@@ -223,20 +229,28 @@ export function landformItem(rng: Rng, set: LandformSet, n: number, id: string, 
     };
   }
 }
-const SPOT_X = Object.fromEntries(Object.entries(SPOT_AT).map(([k, v]) => [k, v[0]])) as Record<LandformId, number>;
 
 // ------------------------------------------------------------------------------------------------ River Run
-function riverseqItem(rng: Rng, uphill: boolean, id: string, seed: number): Item {
+function riverseqItem(rng: Rng, uphill: boolean, real: boolean, id: string, seed: number, courseIn?: number): Item {
   const variant = RIVER_STAGES.map(() => rng.int(0, 1));
-  const pieces = rng.shuffle([...RIVER_STAGES.map((s, i) => opt(s, STAGE_TEXT[s][variant[i] === 1 ? 1 : 0])), ...(uphill ? [opt("uphill", UPHILL_TEXT)] : [])]);
-  const params: Record<string, number> = { m: mIx("riverseq"), up: uphill ? 1 : 0 };
-  RIVER_STAGES.forEach((s, i) => (params[`v:${s}`] = variant[i]!));
+  const rc = real ? (courseIn ?? rng.int(0, REAL_COURSES.length - 1)) : -1;
+  const course = rc >= 0 ? REAL_COURSES[rc]! : null;
+  const river = course ? RIVERS.find((r) => r.id === course.river)! : null;
+  const textOf = (st: RiverStage, i: number) => (course ? course.stages[i]! : STAGE_TEXT[st][variant[i] === 1 ? 1 : 0]);
+  const pieces = rng.shuffle([...RIVER_STAGES.map((st, i) => opt(st, textOf(st, i))), ...(uphill ? [opt("uphill", UPHILL_TEXT)] : [])]);
+  const params: Record<string, number> = { m: mIx("riverseq"), up: uphill ? 1 : 0, rc };
+  RIVER_STAGES.forEach((st, i) => (params[`v:${st}`] = variant[i]!));
+  const name = river ? river.name.replace(/^the /, "the ") : "";
   return {
     ...base(seed, "riverseq", id),
     answer: { kind: "sequence", order: [...RIVER_STAGES], pieces },
     params,
-    prompt: { line: uphill ? "ya.prompt.riverseqUp" : "ya.prompt.riverseq", text: uphill ? "Follow a typical river from source to mouth. One card can't happen: leave it out. Then press Check." : "Follow a typical river from its source to its mouth: put the cards in order, then press Check." },
-    a11yDescription: `A typical river (simplified) from the mountains to the sea, with ${RIVER_STAGES.length} empty steps from source to mouth. Cards: ${pieces.map((x) => x.text).join("; ")}. Put the cards in order from source to mouth${uphill ? " and leave out the card that can't happen" : ""}, then press Check.`,
+    prompt: course
+      ? { line: "ya.prompt.riverReal", text: `Follow ${name} downhill: put the places in order, from where it starts to the sea. Then press Check.` }
+      : { line: uphill ? "ya.prompt.riverseqUp" : "ya.prompt.riverseq", text: uphill ? "Follow a typical river downhill to the sea. One card can't happen: leave it out. Then press Check." : "Follow a typical river downhill, from where it starts to the sea: put the cards in order, then press Check." },
+    a11yDescription: course
+      ? `${cap(name)} (simplified), with four empty steps from where it starts to the sea. Cards: ${pieces.map((x) => x.text).join("; ")}. Put the places in order along the river, then press Check.`
+      : `A typical river (simplified) from the mountains to the sea, with ${RIVER_STAGES.length} empty steps, from where it starts to the sea. Cards: ${pieces.map((x) => x.text).join("; ")}. Put the cards in order down the river${uphill ? " and leave out the card that can't happen" : ""}, then press Check.`,
   };
 }
 function riverdirItem(rng: Rng, riverId: string, id: string, seed: number): Item {
@@ -249,14 +263,14 @@ function riverdirItem(rng: Rng, riverId: string, id: string, seed: number): Item
     answer: { kind: "choice", correct: river.flows, options },
     params: { m: mIx("riverdir"), r },
     prompt: { line: "ya.prompt.riverdir", text: `Which way does ${river.name} flow, overall? Look for the high ground and the sea.` },
-    a11yDescription: `A simplified map of ${river.name} with north at the top. The ${river.high} are at the ${sideWord(OPPOSITE[river.flows])} end of the river and the ${river.sea} at the ${sideWord(river.flows)} end. Choose the overall direction the water flows: ${options.map((o) => o.text).join(", ")}.`,
+    a11yDescription: `A simplified map of ${river.name} with north at the top (a north arrow points up). The high ground, the ${river.high}, is at the ${sideWord(OPPOSITE[river.flows])} end of the river, and the ${river.sea} is at the ${sideWord(river.flows)} end. Choose the overall direction the water flows: ${options.map((o) => o.text).join(", ")}.`,
   };
 }
 const sideWord = (d: string) => ({ n: "northern", s: "southern", e: "eastern", w: "western" })[d] ?? d;
 
 // ------------------------------------------------------------------------------------------------ Landmark Stickers
 const INHABITED: readonly ContinentId[] = CONTINENTS.filter((c) => c !== "antarctica");
-function continentItem(rng: Rng, n: number, id: string, seed: number): Item {
+function continentItem(rng: Rng, n: number, id: string, seed: number, clue: boolean): Item {
   const conts = rng.shuffle([...CONTINENTS]).slice(0, n + 1);
   const used = conts.slice(0, n);
   const marks = used.map((c) => rng.pick(LANDMARKS.filter((l) => l.continent === c)));
@@ -264,10 +278,11 @@ function continentItem(rng: Rng, n: number, id: string, seed: number): Item {
   const targets = rng.shuffle([...conts]).map((c) => opt(c, continentName(c)));
   return {
     ...base(seed, "continent", id),
+    ...(clue ? { skillId: SKILL.continents, objective: CONTINENT_CLUE_OBJECTIVE } : {}),
     answer: { kind: "match", pairs: Object.fromEntries(marks.map((l) => [l.id, l.continent])), items, targets },
-    params: { m: mIx("continent"), n },
+    params: { m: mIx("continent"), n, clue: clue ? 1 : 0 },
     prompt: { line: "ya.prompt.continent", text: "Stick each landmark on its continent's atlas page. One page stays empty. Then press Check." },
-    a11yDescription: `Landmark stickers: ${marks.map((l) => `${l.name}, ${l.feature}${l.country ? `, in ${l.country}` : ", with no country"}`).join("; ")}. Atlas pages: ${targets.map((t) => t.text).join(", ")}. Put each sticker on its continent (one page stays empty), then press Check.`,
+    a11yDescription: `Landmark stickers: ${marks.map((l) => `${l.name}, ${l.feature}${clue ? (l.country ? `, in ${l.country}` : ", with no country") : ""}`).join("; ")}. Atlas pages: ${targets.map((t) => t.text).join(", ")}. Put each sticker on its continent (one page stays empty), then press Check.`,
   };
 }
 function countryItem(rng: Rng, n: number, id: string, seed: number): Item {
@@ -285,9 +300,9 @@ function countryItem(rng: Rng, n: number, id: string, seed: number): Item {
     return {
       ...base(seed, "country", id),
       answer: { kind: "match", pairs: Object.fromEntries(marks.map((l) => [l.id, cid(l.country!)])), items, targets },
-      params: { m: mIx("country"), n },
-      prompt: { line: "ya.prompt.country", text: "Each sticker says its continent. Stick it on the country page in that continent. One page stays empty. Then press Check." },
-      a11yDescription: `Landmark stickers: ${marks.map((l) => `${l.name}, ${l.feature}, in ${continentName(l.continent)}`).join("; ")}. Country pages: ${targets.map((t) => t.text).join(", ")}. Put each sticker on the country it is in (one page stays empty), then press Check.`,
+      params: { m: mIx("country"), n, clue: 0 },
+      prompt: { line: "ya.prompt.country", text: "Stick each landmark on the page of the country it's in. One page stays empty. Then press Check." },
+      a11yDescription: `Landmark stickers: ${marks.map((l) => `${l.name}, ${l.feature}`).join("; ")}. Country pages: ${targets.map((t) => t.text).join(", ")}. Put each sticker on the country it is in (one page stays empty), then press Check. After a first try, each sticker shows its continent as a clue.`,
     };
   }
 }
@@ -296,20 +311,34 @@ function countryItem(rng: Rng, n: number, id: string, seed: number): Item {
 function penpalItem(rng: Rng, kind: "home" | "food", ppId: string, id: string, seed: number): Item {
   const pp = PENPALS.findIndex((x) => x.id === ppId);
   const x = PENPALS[pp]!;
-  const options = rng.shuffle([opt("right", x.right), opt("climate", x.climate), opt("everyone", x.everyone)]);
+  const options = rng.shuffle([opt("right", x.right), opt("wrong", x.wrong), opt("notwhy", x.notWhy)]);
   return {
     ...base(seed, kind, id),
     answer: { kind: "choice", correct: "right", options },
     params: { m: mIx(kind), pp },
-    prompt: { line: kind === "home" ? "ya.prompt.home" : "ya.prompt.food", text: `${x.question} Choose the reason that fits the place.` },
+    prompt: { line: kind === "home" ? "ya.prompt.home" : "ya.prompt.food", text: `${x.question} Choose the reason that explains it.` },
     a11yDescription: `Hoot's pen-pal letter: ${x.letter} ${x.question} Answers: ${options.map((o) => o.text).join(" / ")}`,
+  };
+}
+function fairItem(rng: Rng, ppId: string, id: string, seed: number): Item {
+  const pp = PENPALS.findIndex((x) => x.id === ppId);
+  const x = PENPALS[pp]!;
+  const f = x.fair!;
+  const options = rng.shuffle([opt("fair", f.right), opt("most", f.most), opt("everyone", f.everyone)]);
+  return {
+    ...base(seed, "fair", id),
+    answer: { kind: "choice", correct: "fair", options },
+    params: { m: mIx("fair"), pp },
+    prompt: { line: "ya.prompt.fair", text: "Which sentence about this place is fair?" },
+    a11yDescription: `Hoot's pen-pal letter: ${x.letter} Which sentence is fair? Answers: ${options.map((o) => o.text).join(" / ")}`,
   };
 }
 function fitItem(rng: Rng, clueId: string, id: string, seed: number): Item {
   const fc = FIT_CLUES.findIndex((x) => x.id === clueId);
   const clue = FIT_CLUES[fc]!;
   const fam = HOME_FAMILY[clue.home];
-  const others = (["water", "hot", "cold"] as const).filter((f) => f !== fam).map((f) => rng.pick((Object.keys(HOME_FAMILY) as (keyof typeof HOME_FAMILY)[]).filter((h) => HOME_FAMILY[h] === f)));
+  const never = FIT_NEVER[fam];
+  const others = (["water", "hot", "cold"] as const).filter((f) => f !== fam).map((f) => rng.pick((Object.keys(HOME_FAMILY) as (keyof typeof HOME_FAMILY)[]).filter((h) => HOME_FAMILY[h] === f && !never.includes(h))));
   const options = rng.shuffle([clue.home, ...others]).map((h) => opt(h, HOME_NAME[h]));
   return {
     ...base(seed, "fit", id),
@@ -324,49 +353,57 @@ function fitItem(rng: Rng, clueId: string, id: string, seed: number): Item {
 export const ATLAS_SLOTS = ["hemi", "season", "pack"] as const;
 export const HEMI_IDS = ["north", "south", "equator"] as const;
 export const SEASON_IDS = ["spring", "summer", "autumn", "winter"] as const;
-export const PACK_IDS = ["mild", "summer", "polar"] as const;
-export function atlasItem(rng: Rng, places: PlaceSet, id: string, seed: number, placeId?: string, month?: Month): Item {
+export const PACK_IDS = ["coat", "summer", "between", "polar"] as const;
+export function atlasItem(rng: Rng, places: PlaceSet, id: string, seed: number, placeId?: string, month?: Month, months: 2 | 4 = 4): Item {
   const pool = ATLAS_PLACES.filter((x) => (places === "city" ? !x.polar : places === "polar" ? x.polar : true));
   const place = placeId ? ATLAS_PLACES.find((x) => x.id === placeId)! : rng.pick(pool);
+  const monthPool: readonly Month[] = months === 2 ? ["january", "july"] : MONTHS;
   // a polar place is only asked about in its winter (a polar summer isn't a "summer pack" summer)
-  const m: Month = month ?? (place.polar ? (hemiOf(place) === "north" ? "january" : "july") : rng.pick(["july", "january"] as const));
+  const m: Month = month ?? (place.polar ? (hemiOf(place) === "north" ? "january" : "july") : rng.pick(monthPool));
   const targets = [
     ...HEMI_IDS.map((h) => opt(`h-${h}`, HEMI_TEXT[h])),
-    ...SEASON_IDS.map((s) => opt(`s-${s}`, SEASON_TEXT[s])),
+    ...SEASON_IDS.map((x) => opt(`s-${x}`, SEASON_TEXT[x])),
     ...PACK_IDS.map((k) => opt(`p-${k}`, PACK_TEXT[k])),
   ];
   const items = [opt("hemi", "Hemisphere"), opt("season", `Season in ${MONTH_TEXT[m]}`), opt("pack", "Backpack")];
+  const lat = Math.abs(place.at[1]).toFixed(0);
   return {
     ...base(seed, "atlas", id),
     closer: true,
     answer: { kind: "match", pairs: { hemi: `h-${hemiOf(place)}`, season: `s-${seasonOf(place, m)}`, pack: `p-${packOf(place, m)}` }, items, targets },
-    params: { m: mIx("atlas"), pl: ATLAS_PLACES.indexOf(place), mo: m === "january" ? 1 : 0, ps: PLACE_SETS.indexOf(places) },
-    prompt: { line: "ya.prompt.atlas", text: `Atlas page: ${MONTH_TEXT[m]} in ${place.name}. Choose the hemisphere, the season and the backpack, then press Check.` },
-    a11yDescription: `Atlas page for ${place.name} in ${MONTH_TEXT[m]}. A world map shows the equator and a pin at ${place.name}, ${Math.abs(place.at[1]).toFixed(0)} degrees ${place.at[1] > 0 ? "north" : "south"} of the equator. Choose one sticker in each row: hemisphere (${HEMI_IDS.map((h) => HEMI_TEXT[h]).join(", ")}), season (${SEASON_IDS.map((s) => SEASON_TEXT[s]).join(", ")}) and backpack (${PACK_IDS.map((k) => PACK_TEXT[k]).join("; ")}), then press Check.`,
+    params: { m: mIx("atlas"), pl: ATLAS_PLACES.indexOf(place), mo: MONTHS.indexOf(m), ps: PLACE_SETS.indexOf(places), mn: months },
+    prompt: { line: "ya.prompt.atlas", text: `Atlas page: ${MONTH_TEXT[m]} ${place.prep} ${place.name}. Choose the hemisphere, the season and the backpack, then press Check.` },
+    a11yDescription: `Atlas page for ${place.name} in ${MONTH_TEXT[m]}. A world map shows the equator as a red line around the middle and a pin at ${place.name}, ${lat} degrees ${place.at[1] > 0 ? "north of (above)" : "south of (below)"} the equator. Choose one sticker in each row: hemisphere (${HEMI_IDS.map((h) => HEMI_TEXT[h]).join(", ")}), season (${SEASON_IDS.map((x) => SEASON_TEXT[x]).join(", ")}) and backpack (${PACK_IDS.map((k) => PACK_TEXT[k]).join("; ")}), then press Check.`,
   };
 }
 
 // ------------------------------------------------------------------------------------------------ entry
 function itemFor(rng: Rng, s: Slot, level: number, index: number, band: GeneratorBand | undefined, id: string, seed: number): Item {
   const k = (same: (x: Slot) => boolean) => occurrence(level, index, same);
+  // pack and leave share one no-repeat order per trip group, so a round never visits the same trip twice when it can be
+  // avoided; level 0 leaves out the Sahara, the tutorial's trip (seven other base trips for its seven slots)
+  const tripKey = (g: TripGroup) => `trip:${g}`;
+  const tripK = (g: TripGroup) => k((x) => (x.mode === "pack" || x.mode === "leave") && x.g === g);
+  const tripsOf = (g: TripGroup) => (level === 0 ? GROUP_TRIPS[g].filter((t) => t !== "sahara") : GROUP_TRIPS[g]);
   switch (s.mode) {
     case "pack":
-      return packItem(rng, bandPick(rng, band, `pack:${s.g}`, GROUP_TRIPS[s.g], k((x) => x.mode === "pack" && x.g === s.g)), s.g, s.n, s.u, id, seed);
+      return packItem(rng, bandPick(rng, band, tripKey(s.g), tripsOf(s.g), tripK(s.g)), s.g, s.n, s.u, id, seed);
     case "leave":
-      return leaveItem(rng, bandPick(rng, band, `leave:${s.g}`, GROUP_TRIPS[s.g], k((x) => x.mode === "leave" && x.g === s.g)), s.g, level === 0 ? 2 : 3, id, seed);
+      return leaveItem(rng, bandPick(rng, band, tripKey(s.g), tripsOf(s.g), tripK(s.g)), s.g, level === 0 ? 2 : 3, id, seed);
     case "rainforest": return rainforestItem(rng, id, seed);
     case "landform": return landformItem(rng, s.set, s.n, id, seed);
-    case "riverseq": return riverseqItem(rng, s.uphill, id, seed);
+    case "riverseq": return riverseqItem(rng, s.uphill, s.real, id, seed);
     case "riverdir": return riverdirItem(rng, bandPick(rng, band, "river", RIVERS.map((r) => r.id), k((x) => x.mode === "riverdir")), id, seed);
-    case "continent": return continentItem(rng, s.n, id, seed);
+    case "continent": return continentItem(rng, s.n, id, seed, level < 5);
     case "country": return countryItem(rng, s.n, id, seed);
     case "home":
     case "food": {
       const pool = PENPALS.filter((x) => x.kind === s.mode).map((x) => x.id);
       return penpalItem(rng, s.mode, bandPick(rng, band, s.mode, pool, k((x) => x.mode === s.mode)), id, seed);
     }
+    case "fair": return fairItem(rng, bandPick(rng, band, "fair", PENPALS.filter((x) => x.fair).map((x) => x.id), k((x) => x.mode === "fair")), id, seed);
     case "fit": return fitItem(rng, bandPick(rng, band, "fit", FIT_CLUES.map((c) => c.id), k((x) => x.mode === "fit")), id, seed);
-    case "atlas": return atlasItem(rng, s.places, id, seed);
+    case "atlas": return atlasItem(rng, s.places, id, seed, undefined, undefined, s.months);
   }
 }
 

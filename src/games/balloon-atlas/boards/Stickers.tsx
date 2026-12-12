@@ -2,7 +2,7 @@ import type { BoardProps } from "../../../game/boards";
 import type { AnswerOption } from "../../../engine/types";
 import { landmarkById } from "../data";
 import { LandmarkArt } from "../art";
-import { cap, continentName, modeOf } from "../logic";
+import { cap, clueShown, continentName, modeOf } from "../logic";
 import { MatchCards } from "./Cards";
 import { CheckButton, Method, ModelSteps, Stage, useDrag, useMatch, useSubmit } from "./shared";
 
@@ -20,15 +20,18 @@ export function StickerBoard({ st, act, alongIndex, busy, progress }: BoardProps
   const submit = useSubmit({ st, act, busy });
   const targets = a.kind === "match" ? a.targets : [];
   const drag = useDrag((id, target) => target.startsWith("page-") && m.assign(id, target.slice(5)), m.f.canAct && !m.model);
+  /** From level 5 the sticker shows only the landmark; its continent appears as a clue after a first miss (review H1). */
+  const showClue = clueShown(ex, st.hintStage);
   const clue = (id: string) => {
+    if (!showClue) return "";
     const lm = landmarkById(id);
-    return mode === "continent" ? (lm.country ? `in ${lm.country}` : "no country: an icy land") : `in ${continentName(lm.continent)}`;
+    return mode === "continent" ? (lm.country ? `in ${lm.country}` : "no country") : `in ${continentName(lm.continent)}`;
   };
   const pageName = (id: string) => targets.find((t) => t.id === id)?.text ?? id;
   const render = (o: AnswerOption) => (
     <span className="ya-stk">
       <span className="ya-stk-art"><LandmarkArt id={o.id} /></span>
-      <span className="ya-stk-text"><b>{o.text}</b><span className="ya-stk-feature">{landmarkById(o.id).feature}</span><span className="ya-stk-clue">{cap(clue(o.id))}</span></span>
+      <span className="ya-stk-text"><b>{o.text}</b><span className="ya-stk-feature">{landmarkById(o.id).feature}</span>{showClue && <span className="ya-stk-clue" data-testid="ya-clue">{cap(clue(o.id))}</span>}</span>
     </span>
   );
   return (
@@ -37,6 +40,7 @@ export function StickerBoard({ st, act, alongIndex, busy, progress }: BoardProps
       st={st}
       progress={progress}
       sub={mode === "continent" ? "Continent pages" : "Country pages"}
+      extra={{ clue: showClue ? 1 : 0 }}
       scene={
         <div className={`ya-book n-${targets.length}`} role="group" aria-label={mode === "continent" ? "Continent pages" : "Country pages"} data-testid="ya-diagram">
           {targets.map((t) => {
@@ -76,7 +80,7 @@ export function StickerBoard({ st, act, alongIndex, busy, progress }: BoardProps
       }
       panel={<>
         <Method ex={ex} st={st} />
-        <MatchCards m={m} drag={drag} label="Landmark stickers" where={pageName} render={render} cardLabel={(o) => `${o.text}, ${landmarkById(o.id).feature}, ${clue(o.id)}`} targetSel='[data-testid="ya-page"]' />
+        <MatchCards m={m} drag={drag} label="Landmark stickers" where={pageName} render={render} cardLabel={(o) => `${o.text}, ${landmarkById(o.id).feature}${showClue ? `, ${clue(o.id)}` : ""}`} targetSel='[data-testid="ya-page"]' />
         <CheckButton st={st} ready={m.full} label={m.full ? "Check the stickers" : "Check: put every sticker on a page first"} onPress={() => submit(m.shown)} />
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}

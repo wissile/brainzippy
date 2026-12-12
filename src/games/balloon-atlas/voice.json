@@ -71,11 +71,11 @@
       "speaker": "yonder"
     },
     "ya.prompt.riverseq": {
-      "text": "Follow a typical river from its source to its mouth.",
+      "text": "Follow a typical river downhill, from where it starts to the sea.",
       "speaker": "yonder"
     },
     "ya.prompt.riverseqUp": {
-      "text": "Follow the river from source to mouth. One card can't happen.",
+      "text": "Follow the river downhill to the sea. One card can't happen.",
       "speaker": "yonder"
     },
     "ya.prompt.riverdir": {
@@ -87,7 +87,7 @@
       "speaker": "yonder"
     },
     "ya.prompt.country": {
-      "text": "Stick each landmark on its country's page. Use the continent on the sticker.",
+      "text": "Stick each landmark on the page of the country it's in. One page stays empty.",
       "speaker": "yonder"
     },
     "ya.prompt.home": {
@@ -147,7 +147,7 @@
       "speaker": "ripple"
     },
     "ya.help.inland": {
-      "text": "From above: a mountain has a peak, a plateau is high and flat, a valley lies low between mountains, a plain is low and flat.",
+      "text": "From above: a mountain has a peak, a plateau is high and flat, a valley lies low between mountains, and a plain is wide and flat.",
       "speaker": "ripple"
     },
     "ya.help.landform": {
@@ -171,7 +171,7 @@
       "speaker": "ripple"
     },
     "ya.help.country": {
-      "text": "Each sticker names its continent. Find the country page that's on that continent.",
+      "text": "Which country is each landmark in? If you're not sure, try. Then each sticker shows its continent as a clue.",
       "speaker": "ripple"
     },
     "ya.help.home": {
@@ -195,7 +195,7 @@
       "speaker": "ripple"
     },
     "ya.hint.pack.hotdesert": {
-      "text": "The Sahara in summer is blazing hot, with no rain. Pack for sun and heat, not for cold, snow or rain.",
+      "text": "A hot desert in summer is blazing hot, with almost no rain. Pack for sun and heat, not for cold, snow or rain.",
       "speaker": "ripple"
     },
     "ya.hint.pack.rainforest": {
@@ -239,7 +239,7 @@
       "speaker": "ripple"
     },
     "ya.hint.rainforest.cold": {
-      "text": "Tropical rainforests need heat and rain all year, so they grow in the tropics. Europe and Antarctica don't reach the tropics.",
+      "text": "Tropical rainforests need heat and rain all year, so they grow only in the tropics. Does that continent reach the shaded band?",
       "speaker": "ripple"
     },
     "ya.hint.rainforest.one": {
@@ -259,7 +259,7 @@
       "speaker": "ripple"
     },
     "ya.hint.landform.plateauPlain": {
-      "text": "Both are flat, but a plateau is high, with steep cliff sides, and a plain is low.",
+      "text": "Both are flat, but a plateau rises high with steep cliff sides. A plain is wide and flat, with no cliffs.",
       "speaker": "ripple"
     },
     "ya.hint.landform.plateauMountain": {
@@ -295,7 +295,7 @@
       "speaker": "ripple"
     },
     "ya.hint.landform.def.plain": {
-      "text": "A plain is wide, flat, low land. Look for the flattest low ground.",
+      "text": "A plain is wide, flat land. Look for the widest flat ground.",
       "speaker": "ripple"
     },
     "ya.hint.riverseq.uphill": {
@@ -307,15 +307,15 @@
       "speaker": "ripple"
     },
     "ya.hint.riverseq.source": {
-      "text": "A river starts at its source, high up, where the water first appears.",
+      "text": "A river starts high up, where the water first appears.",
       "speaker": "ripple"
     },
     "ya.hint.riverseq.mouth": {
-      "text": "A river ends at its mouth, where it reaches the sea.",
+      "text": "A river ends where it reaches the sea.",
       "speaker": "ripple"
     },
     "ya.hint.riverseq.middle": {
-      "text": "Near its source a river is narrow and rushing, in a steep valley. Lower down it's wide and slow on flat land.",
+      "text": "Near where it starts, a river is narrow, rushing and tumbling. Lower down it's wide, deep and winding.",
       "speaker": "ripple"
     },
     "ya.hint.riverdir.downMap": {
@@ -346,20 +346,8 @@
       "text": "Read the country on the sticker. Which continent is that country in?",
       "speaker": "ripple"
     },
-    "ya.hint.country.westBias": {
-      "text": "Famous landmarks are on every continent, not mostly in Europe and North America. Read the continent on the sticker.",
-      "speaker": "ripple"
-    },
-    "ya.hint.country.continent": {
-      "text": "Read the continent on the sticker, then find the country page that's on that continent.",
-      "speaker": "ripple"
-    },
-    "ya.hint.penpal.climate": {
-      "text": "That reason fits a very different climate. Read the letter again: what is this place like?",
-      "speaker": "ripple"
-    },
     "ya.hint.penpal.everyone": {
-      "text": "Not everyone in a country lives or eats the same way. The question asks why it suits the place.",
+      "text": "Not everyone in a country lives the same way. Which sentence is only about the place in the letter?",
       "speaker": "ripple"
     },
     "ya.hint.fit.water": {
@@ -386,24 +374,12 @@
       "text": "Seasons are opposite on each side of the equator. When it's summer in the north, it's winter in the south.",
       "speaker": "ripple"
     },
-    "ya.hint.atlas.midSeason": {
-      "text": "July and January are the middle of summer or winter, not spring or autumn. Which one is it on this side of the equator?",
-      "speaker": "ripple"
-    },
     "ya.hint.atlas.polar": {
-      "text": "Near the poles, winter is far below freezing, with ice everywhere. A mild-winter jacket isn't enough there.",
+      "text": "Near the poles, winter is far below freezing, with ice everywhere. A winter coat isn't enough there.",
       "speaker": "ripple"
     },
     "ya.hint.atlas.notPolar": {
-      "text": "This city's winters are mild: no polar ice or deep snow. Polar gear is for places near the poles.",
-      "speaker": "ripple"
-    },
-    "ya.hint.atlas.packSummer": {
-      "text": "It's summer there, so pack for warm weather.",
-      "speaker": "ripple"
-    },
-    "ya.hint.atlas.packWinter": {
-      "text": "It's winter there, so a summer pack won't keep anyone warm.",
+      "text": "This city's winters are cold, but not polar. Polar gear is for places near the poles.",
       "speaker": "ripple"
     },
     "ya.praise.pack": {
@@ -423,7 +399,7 @@
       "speaker": "yonder"
     },
     "ya.praise.riverseq": {
-      "text": "You followed the water downhill, from source to mouth.",
+      "text": "You followed the water downhill, place by place, to the sea.",
       "speaker": "yonder"
     },
     "ya.praise.riverdir": {
@@ -456,6 +432,74 @@
     },
     "ya.praise.model": {
       "text": "You followed the worked answer and put it in place yourself.",
+      "speaker": "yonder"
+    },
+    "ya.prompt.riverReal": {
+      "text": "Follow this river downhill. Put the places in order, from where it starts to the sea.",
+      "speaker": "yonder"
+    },
+    "ya.prompt.fair": {
+      "text": "Hoot brought a letter. Which sentence about this place is fair?",
+      "speaker": "yonder"
+    },
+    "ya.help.realriver": {
+      "text": "A real river runs downhill too. Start where it begins and follow the water, place by place, to the sea.",
+      "speaker": "ripple"
+    },
+    "ya.help.fair": {
+      "text": "A fair sentence talks about one place, like many families there. It doesn't say everyone in a whole country lives the same way.",
+      "speaker": "ripple"
+    },
+    "ya.help.seasons4": {
+      "text": "Seasons are opposite across the equator: April is spring in the north and autumn in the south. October is the other way round.",
+      "speaker": "ripple"
+    },
+    "ya.hint.pack.polarwinter": {
+      "text": "Antarctica in winter is dark, freezing and windy, and no insects live out on the ice. Summer gear won't help.",
+      "speaker": "ripple"
+    },
+    "ya.hint.pack.sunglasses": {
+      "text": "Up high the sun is very strong, and snow and ice reflect it into your eyes. What protects them?",
+      "speaker": "ripple"
+    },
+    "ya.hint.leave.sunglasses": {
+      "text": "Up high the sun is very strong, and snow and ice reflect it into your eyes, so those help. Which item is no use up there?",
+      "speaker": "ripple"
+    },
+    "ya.hint.riverseq.realMiddle": {
+      "text": "Follow the river downhill from where it starts. Which place does the water reach first?",
+      "speaker": "ripple"
+    },
+    "ya.hint.country.clue": {
+      "text": "Here's a clue: each sticker now shows its continent. Only one country page is on that continent.",
+      "speaker": "ripple"
+    },
+    "ya.hint.country.westBiasClue": {
+      "text": "Famous landmarks are on every continent, not mostly in Europe and North America. Here's a clue: each sticker now shows its continent.",
+      "speaker": "ripple"
+    },
+    "ya.hint.penpal.wrong": {
+      "text": "That reason sounds possible, but it doesn't fit this place. Read the letter again: what are the weather and the land like?",
+      "speaker": "ripple"
+    },
+    "ya.hint.penpal.notWhy": {
+      "text": "That's true, but it doesn't explain why. Which reason is about the weather or the land?",
+      "speaker": "ripple"
+    },
+    "ya.hint.fair.most": {
+      "text": "That one talks about a whole country, but the letter is about one place. Many people in a country live in different ways.",
+      "speaker": "ripple"
+    },
+    "ya.hint.atlas.months": {
+      "text": "In the north, March to May is spring, June to August summer, September to November autumn, and December to February winter. The south is the other way round.",
+      "speaker": "ripple"
+    },
+    "ya.hint.atlas.packSeason": {
+      "text": "Each pack says which season it's for. Which season is it there in that month?",
+      "speaker": "ripple"
+    },
+    "ya.praise.fair": {
+      "text": "You chose the sentence about one place, not a whole country.",
       "speaker": "yonder"
     }
   }

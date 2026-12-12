@@ -2,12 +2,12 @@ import type { Exercise } from "../../engine/types";
 import type { ExerciseState } from "../../engine/session";
 import {
   COLD_GEAR, COMPASS_WORD, type Compass, FIT_CLUES, GEAR, GEAR_WHY, type GearId, HOME_NAME, type HomeId, LANDFORM_DEF, LANDFORM_NAME, type LandformId, MONTH_TEXT, OPPOSITE,
-  PACK_TEXT, RAINFOREST_NO, RAINFOREST_YES, RIVER_STAGES, SEASON_TEXT, STAGE_SHORT, countryContinent, hemiOf, landmarkById, packOf, seasonOf,
+  PACK_SHORT, RAINFOREST_NO, RAINFOREST_YES, REAL_COURSES, RIVER_STAGES, SEASON_TEXT, type Season, STAGE_SHORT, countryContinent, hemiOf, landmarkById, oppositeSeason, packOf, seasonOf,
 } from "./data";
 import { IDEAS } from "./generator";
 import {
-  GROUP_IDEA, type Mode, asMatch, atlasPlaceOf, cap, clueOf, continentName, gameOf, groupOf, homeFamily, landformSetOf, modeOf, monthOf, p, penpalOf, placeSetOf, riverOf,
-  spotLandform, tripOf,
+  GROUP_IDEA, type Mode, asMatch, atlasPlaceOf, cap, clueOf, continentName, courseOf, gameOf, groupOf, homeFamily, landformSetOf, modeOf, monthOf, p, penpalOf, placeSetOf,
+  riverOf, spotLandform, tripOf,
 } from "./logic";
 
 /**
@@ -30,10 +30,8 @@ export function ideasOfItem(ex: Pick<Exercise, "params">): string[] {
       const set = landformSetOf(ex);
       return set === "mixed" ? ["coast", "inland", ...(p(ex, "n") === 4 ? ["mixed4"] : [])] : [set];
     }
-    case "riverseq": return p(ex, "up") ? ["riverseq", "uphill"] : ["riverseq"];
-    case "continent": return p(ex, "n") === 4 ? ["continent", "stickers4"] : ["continent"];
-    case "country": return p(ex, "n") === 4 ? ["country", "stickers4"] : ["country"];
-    case "atlas": return placeSetOf(ex) === "city" ? ["atlas"] : ["atlas", "polar"];
+    case "riverseq": return ["riverseq", ...(p(ex, "up") ? ["uphill"] : []), ...(courseOf(ex) >= 0 ? ["realriver"] : [])];
+    case "atlas": return ["atlas", ...(placeSetOf(ex) === "city" ? [] : ["polar"]), ...(p(ex, "mn", 2) === 4 ? ["seasons4"] : [])];
     default: return [mode];
   }
 }
@@ -59,8 +57,12 @@ export function explainFor(ex: Pick<Exercise, "params">): string {
       const set = landformSetOf(ex);
       return set === "mixed" ? "ya.help.landform" : `ya.help.${set}`;
     }
-    case "riverseq": return p(ex, "up") ? "ya.help.uphill" : "ya.help.riverseq";
-    case "atlas": return atlasPlaceOf(ex).polar ? "ya.help.polar" : "ya.help.atlas";
+    case "riverseq": return courseOf(ex) >= 0 ? "ya.help.realriver" : p(ex, "up") ? "ya.help.uphill" : "ya.help.riverseq";
+    case "atlas": {
+      if (atlasPlaceOf(ex).polar) return "ya.help.polar";
+      const m = monthOf(ex);
+      return m === "april" || m === "october" ? "ya.help.seasons4" : "ya.help.atlas";
+    }
     default: return `ya.help.${mode}`;
   }
 }
@@ -93,8 +95,12 @@ export function diagnose(ex: Ex, value: unknown): string | null {
         case "hotdesert": if (wrong.length) return "pack.hotdesert"; break;
         case "rainforest": if (wrong.length) return "pack.rainforest"; break;
         case "tundrawinter": if (wrong.length) return "pack.tundrawinter"; break;
+        case "polarwinter": if (wrong.length) return "pack.polarwinter"; break;
         case "colddesert": if (wrong.length || missedWarm) return "pack.colddesert"; break;
-        case "mountaintop": if (wrong.length || missedWarm) return "pack.mountain"; break;
+        case "mountaintop":
+          if (wrong.length || missedWarm) return "pack.mountain";
+          if (missing.includes("sunglasses")) return "pack.sunglasses";
+          break;
         case "tundrasummer": if (wrong.length) return "pack.tundrasummer"; break;
       }
       return missing.length ? "pack.missing" : null;
@@ -103,6 +109,7 @@ export function diagnose(ex: Ex, value: unknown): string | null {
       if (typeof value !== "string" || ex.answer.kind !== "choice" || value === ex.answer.correct) return null;
       if (!ex.answer.options.some((o) => o.id === value)) return null;
       const b = tripOf(ex).biome;
+      if (b === "mountaintop" && value === "sunglasses") return "leave.sunglasses";
       return b === "colddesert" ? "leave.colddesert" : b === "mountaintop" ? "leave.mountain" : b === "tundrasummer" ? "leave.tundrasummer" : "leave.needed";
     }
     case "rainforest": {
@@ -131,7 +138,8 @@ export function diagnose(ex: Ex, value: unknown): string | null {
       if (v[0] === "mouth" || v[v.length - 1] === "source") return "riverseq.reversed";
       if (v[0] !== "source") return "riverseq.source";
       if (v[v.length - 1] !== "mouth") return "riverseq.mouth";
-      return v.join() === RIVER_STAGES.join() ? null : "riverseq.middle";
+      if (v.join() === RIVER_STAGES.join()) return null;
+      return courseOf(ex) >= 0 ? "riverseq.realMiddle" : "riverseq.middle";
     }
     case "riverdir": {
       const r = riverOf(ex);
@@ -143,7 +151,8 @@ export function diagnose(ex: Ex, value: unknown): string | null {
       if (!w) return null;
       const lm = landmarkById(w.item);
       if (lm.continent === "antarctica") return "continent.antarctica";
-      if (WEST.includes(w.chose)) return "continent.westBias";
+      // only a real bias: a landmark from elsewhere put on Europe or North America (review M1)
+      if (WEST.includes(w.chose) && !WEST.includes(lm.continent)) return "continent.westBias";
       if (w.chose === "antarctica") return "continent.antarcticaPicked";
       return "continent.country";
     }
@@ -152,11 +161,16 @@ export function diagnose(ex: Ex, value: unknown): string | null {
       if (!w || ex.answer.kind !== "match") return null;
       const page = ex.answer.targets.find((t) => t.id === w.chose)?.text ?? "";
       const pc = countryContinent(page.replace(/^The /, "the "));
-      return pc && WEST.includes(pc) ? "country.westBias" : "country.continent";
+      const lm = landmarkById(w.item);
+      const bias = !!pc && WEST.includes(pc) && !WEST.includes(lm.continent);
+      // the first miss (the only one diagnosed) reveals the continent on every sticker (review H1)
+      return bias ? "country.westBiasClue" : "country.clue";
     }
     case "home":
     case "food":
-      return value === "climate" ? "penpal.climate" : value === "everyone" ? "penpal.everyone" : null;
+      return value === "wrong" ? "penpal.wrong" : value === "notwhy" ? "penpal.notWhy" : null;
+    case "fair":
+      return value === "most" ? "fair.most" : value === "everyone" ? "penpal.everyone" : null;
     case "fit": {
       if (typeof value !== "string" || value === clueOf(ex).home) return null;
       const f = homeFamily(value);
@@ -167,11 +181,11 @@ export function diagnose(ex: Ex, value: unknown): string | null {
       if (!v || ex.answer.kind !== "match") return null;
       const pr = ex.answer.pairs;
       if (v.hemi && v.hemi !== pr.hemi) return v.hemi === "h-equator" ? "atlas.equator" : "atlas.hemi";
-      if (v.season && v.season !== pr.season) return v.season === "s-summer" || v.season === "s-winter" ? "atlas.opposite" : "atlas.midSeason";
+      if (v.season && v.season !== pr.season) return v.season === `s-${oppositeSeason(pr.season!.slice(2) as Season)}` ? "atlas.opposite" : "atlas.months";
       if (v.pack && v.pack !== pr.pack) {
-        if (pr.pack === "p-polar") return v.pack === "p-mild" ? "atlas.polar" : "atlas.packWinter";
-        if (pr.pack === "p-mild") return v.pack === "p-polar" ? "atlas.notPolar" : "atlas.packWinter";
-        return "atlas.packSummer";
+        if (pr.pack === "p-polar" && v.pack === "p-coat") return "atlas.polar";
+        if (pr.pack === "p-coat" && v.pack === "p-polar") return "atlas.notPolar";
+        return "atlas.packSeason";
       }
       return null;
     }
@@ -200,19 +214,20 @@ export function methodFor(ex: Ex): string {
   switch (modeOf(ex)) {
     case "pack": return "Match each item to the weather in the letter: keep what helps there, leave what's useless.";
     case "leave": return "Picture the weather in the letter. The item to leave at home is the one that wouldn't help in it.";
-    case "rainforest": return "Tropical rainforest needs heat and rain all year: it grows in the tropics, the band around the equator.";
+    case "rainforest": return "Tropical rainforest needs heat and rain all year: it grows in the tropics, the shaded band around the equator.";
     case "landform": {
       const a = ex.answer;
       if (a.kind !== "match") return "";
       return a.items.map((it) => `${LANDFORM_NAME[it.id as LandformId]}: ${LANDFORM_DEF[it.id as LandformId]}.`).join(" ");
     }
-    case "riverseq": return "High to low: source → steep, fast stream → wide, slow river → mouth at the sea.";
+    case "riverseq": return courseOf(ex) >= 0 ? "Follow the water downhill: from where the river starts, through each place in turn, to the sea." : "High to low: where it starts → narrow, rushing stream → wide, winding river → the sea.";
     case "riverdir": return "Rivers flow downhill: from the high ground where they start to the sea where they end.";
     case "continent": return "Read the country on each sticker, then find the continent that country is in.";
-    case "country": return "Read the continent on each sticker, then find the country page on that continent.";
-    case "home": case "food": return "Look for the reason that fits the place's weather and land, not one that's true of everybody.";
+    case "country": return "Read the continent each sticker now shows: only one country page is on that continent.";
+    case "home": case "food": return "Look for the reason about the place's weather and land that really explains it.";
+    case "fair": return "A fair sentence is about the people of one place (\"many families …\"), not a whole country.";
     case "fit": return "Floods → lift the floor. Heat → keep cool. Snow and freezing cold → shed snow and keep warm.";
-    case "atlas": return "Above the equator: north. Below it: south. Seasons are opposite: July is summer in the north and winter in the south.";
+    case "atlas": return "Above the equator: north. Below it: south. Seasons are opposite: when it's winter in the north it's summer in the south, and spring in one is autumn in the other.";
   }
 }
 
@@ -243,13 +258,16 @@ export function modelSteps(ex: Ex): string[] {
       return [`The letter: ${t.letter}`, `${GEAR[a.correct as GearId]}: no use in that weather.`, `The others all help, so keep them.`];
     }
     case "rainforest":
-      return ["Tropical rainforest needs heat and rain all year: the tropics.", `${RAINFOREST_YES.map(continentName).join(", ")} all reach the tropics and have rainforest.`, `${RAINFOREST_NO.map(continentName).join(" and ")} are far from the tropics.`];
+      return ["Tropical rainforest needs heat and rain all year: the tropics.", `${RAINFOREST_YES.map((c) => (c === "na" ? "North America (Central America)" : continentName(c))).join(", ")} all reach the tropics and have rainforest.`, `${RAINFOREST_NO.map(continentName).join(" and ")} are far from the tropics.`];
     case "landform": {
       if (a.kind !== "match") return [];
       return a.items.map((it) => `${LANDFORM_NAME[it.id as LandformId]} (${LANDFORM_DEF[it.id as LandformId]}) → Spot ${a.pairs[it.id]!.toUpperCase()}`);
     }
-    case "riverseq":
-      return [...RIVER_STAGES.map((s, i) => `${i + 1}. ${STAGE_SHORT[s]}${s === "source" ? ": high ground" : s === "mouth" ? ": the sea" : ""}`), ...(p(ex, "up") ? ["Water never flows uphill, so that card stays out."] : [])];
+    case "riverseq": {
+      const rc = courseOf(ex);
+      if (rc >= 0) return [...REAL_COURSES[rc]!.stages, "Each place is further downhill than the one before."];
+      return [...RIVER_STAGES.map((st) => `${STAGE_SHORT[st]}${st === "source" ? ": high ground" : st === "mouth" ? ": the sea" : ""}`), ...(p(ex, "up") ? ["Water never flows uphill, so that card stays out."] : [])];
+    }
     case "riverdir": {
       const r = riverOf(ex);
       return [`High ground: the ${r.high}, at the ${endWord(OPPOSITE[r.flows])} end.`, `The sea: the ${r.sea}, at the ${endWord(r.flows)} end.`, `Downhill to the sea, so ${r.name} flows ${dirWord(r.flows)}.`];
@@ -273,6 +291,10 @@ export function modelSteps(ex: Ex): string[] {
       const x = penpalOf(ex);
       return [x.letter, `Why: ${x.right}`];
     }
+    case "fair": {
+      const x = penpalOf(ex);
+      return [`Fair: ${x.fair?.right ?? ""}`, "It's about the families of one place, not everyone in a whole country."];
+    }
     case "fit": {
       const c = clueOf(ex);
       return [`The place: ${c.text}`, `${HOME_NAME[c.home]}: ${HOME_WHY[c.home]}.`];
@@ -282,8 +304,8 @@ export function modelSteps(ex: Ex): string[] {
       const h = hemiOf(pl), s = seasonOf(pl, m), k = packOf(pl, m);
       return [
         `The pin is ${Math.abs(pl.at[1]).toFixed(0)}° ${h} of the equator: the ${h === "north" ? "northern" : "southern"} hemisphere.`,
-        `${MONTH_TEXT[m]} is ${s === "summer" ? "summer" : "winter"} in the ${h}.`,
-        `So: ${SEASON_TEXT[s]}, and the ${PACK_TEXT[k].split(":")[0]!.toLowerCase()}.`,
+        `${MONTH_TEXT[m]} is ${SEASON_TEXT[s].toLowerCase()} in the ${h}.`,
+        `So: ${SEASON_TEXT[s]}, and the ${PACK_SHORT[k].toLowerCase()}.`,
       ];
     }
   }
@@ -291,22 +313,22 @@ export function modelSteps(ex: Ex): string[] {
 
 /** Every hint key `diagnose` can return (tests and voice coverage). */
 export const HINT_KEYS: readonly string[] = [
-  "pack.hotdesert", "pack.rainforest", "pack.tundrawinter", "pack.colddesert", "pack.mountain", "pack.tundrasummer", "pack.missing",
-  "leave.colddesert", "leave.mountain", "leave.tundrasummer", "leave.needed",
+  "pack.hotdesert", "pack.rainforest", "pack.tundrawinter", "pack.polarwinter", "pack.colddesert", "pack.mountain", "pack.sunglasses", "pack.tundrasummer", "pack.missing",
+  "leave.colddesert", "leave.mountain", "leave.sunglasses", "leave.tundrasummer", "leave.needed",
   "rainforest.cold", "rainforest.one", "rainforest.more",
   "landform.islandOnPeninsula", "landform.peninsulaOnIsland", "landform.plateauPlain", "landform.plateauMountain",
   ...(["island", "peninsula", "bay", "delta", "valley", "plateau", "mountain", "plain"] as const).map((l) => `landform.def.${l}`),
-  "riverseq.uphill", "riverseq.reversed", "riverseq.source", "riverseq.mouth", "riverseq.middle",
+  "riverseq.uphill", "riverseq.reversed", "riverseq.source", "riverseq.mouth", "riverseq.middle", "riverseq.realMiddle",
   "riverdir.downMap", "riverdir.uphill", "riverdir.side",
   "continent.antarctica", "continent.westBias", "continent.antarcticaPicked", "continent.country",
-  "country.westBias", "country.continent",
-  "penpal.climate", "penpal.everyone",
+  "country.clue", "country.westBiasClue",
+  "penpal.wrong", "penpal.notWhy", "penpal.everyone", "fair.most",
   "fit.water", "fit.hot", "fit.cold",
-  "atlas.equator", "atlas.hemi", "atlas.opposite", "atlas.midSeason", "atlas.polar", "atlas.notPolar", "atlas.packSummer", "atlas.packWinter",
+  "atlas.equator", "atlas.hemi", "atlas.opposite", "atlas.months", "atlas.polar", "atlas.notPolar", "atlas.packSeason",
 ];
 /** Every explanation line explainFor can return. */
 export const HELP_KEYS: readonly string[] = [
-  "pack", "leave", "colddesert", "mountain", "rainforest", "tundrasummer", "coast", "inland", "landform", "riverseq", "uphill", "riverdir", "continent", "country",
-  "home", "food", "fit", "atlas", "polar",
+  "pack", "leave", "colddesert", "mountain", "rainforest", "tundrasummer", "coast", "inland", "landform", "riverseq", "uphill", "realriver", "riverdir", "continent", "country",
+  "home", "food", "fit", "fair", "atlas", "polar", "seasons4",
 ].map((k) => `ya.help.${k}`);
 export const FIT_IDS = FIT_CLUES.map((c) => c.id);

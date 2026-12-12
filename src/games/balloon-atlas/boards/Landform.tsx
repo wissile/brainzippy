@@ -1,7 +1,7 @@
 import type { BoardProps } from "../../../game/boards";
-import { LANDFORM_LOOK, LANDFORM_NAME, SPOT_AT, SPOT_DOT } from "../data";
+import { LANDFORM_LOOK, LANDFORM_NAME, spotAt, spotDot } from "../data";
 import { LandformPanorama } from "../art";
-import { spotLandform } from "../logic";
+import { layoutOf, spotLandform } from "../logic";
 import { MatchCards } from "./Cards";
 import { CheckButton, Method, ModelSteps, Stage, useDrag, useMatch, useSubmit } from "./shared";
 
@@ -18,6 +18,7 @@ export function LandformBoard({ st, act, alongIndex, busy, progress }: BoardProp
   const drag = useDrag((id, target) => target.startsWith("spot-") && m.assign(id, target.slice(5)), m.f.canAct && !m.model);
   const nameOn = (spot: string) => m.items.find((it) => m.shown[it.id] === spot);
   const look = (spot: string) => LANDFORM_LOOK[spotLandform(ex, spot)];
+  const layout = layoutOf(ex);
   return (
     <Stage
       ex={ex}
@@ -26,18 +27,18 @@ export function LandformBoard({ st, act, alongIndex, busy, progress }: BoardProp
       sub="From the basket"
       scene={
         <div className="ya-mapwrap" data-testid="ya-diagram">
-          <LandformPanorama />
+          <LandformPanorama layout={layout} />
           <svg className="ya-scene-svg ya-stalks" viewBox="0 0 400 236" aria-hidden="true">
             {targets.map((t) => {
               const lf = spotLandform(ex, t.id);
-              const dot = SPOT_DOT[lf];
+              const dot = spotDot(layout, lf);
               if (!dot) return null;
-              const [x, y] = SPOT_AT[lf];
+              const [x, y] = spotAt(layout, lf);
               return <g key={t.id}><path d={`M${x} ${y} L${dot[0]} ${dot[1]}`} stroke="#2B2140" strokeWidth="2.4" strokeDasharray="4 3" /><circle cx={dot[0]} cy={dot[1]} r="4.5" fill="#fff" stroke="#2B2140" strokeWidth="2" /></g>;
             })}
           </svg>
           {targets.map((t) => {
-            const [x, y] = SPOT_AT[spotLandform(ex, t.id)];
+            const [x, y] = spotAt(layout, spotLandform(ex, t.id));
             const on = nameOn(t.id);
             const ok = on && m.ok[on.id] && m.placed[on.id];
             return (
@@ -59,8 +60,8 @@ export function LandformBoard({ st, act, alongIndex, busy, progress }: BoardProp
                   if (m.kb.current) m.focusNext(id);
                 }}
               >
-                <span className="ya-spot-letter">{t.id.toUpperCase()}</span>
-                {on && <span className="ya-spot-name">{ok ? "✓ " : ""}{LANDFORM_NAME[on.id as keyof typeof LANDFORM_NAME]}</span>}
+                <span className="ya-spot-letter">{t.id.toUpperCase()}{ok && <span className="ya-spot-mark" aria-hidden="true">✓</span>}</span>
+                {on && <span className="ya-spot-name">{LANDFORM_NAME[on.id as keyof typeof LANDFORM_NAME]}</span>}
               </button>
             );
           })}

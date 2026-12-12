@@ -11,6 +11,7 @@ import { BAND, SKILL, YA_AGES, YA_MAX_LEVEL, generateBalloonAtlas, packItem } fr
  *   geo.place.landmarks      Landmark Stickers (landmark → continent → country, three per continent)
  *   geo.culture.daily-life   Pen-Pal Table (why homes and foods fit a place)
  *   geo.world.equator        Atlas Page, the finale (hemisphere + season + backpack)
+ *   geo.world.continents     Landmark Stickers at levels 3–4, where the sticker names its country (country → continent)
  */
 const tut = packItem(createRng(7), "sahara", "base", 2, 3, "ya-tutorial-pack", 7, true);
 export const yaTutorial: Exercise = { ...tut, params: { ...tut.params, lv: 0 }, difficulty: 1 };
@@ -20,7 +21,7 @@ export const balloonAtlas: GameDefinition = {
   title: "Yonder's Balloon Atlas",
   mascot: "yonder",
   ages: YA_AGES,
-  skillIds: [SKILL.biomes, SKILL.landforms, SKILL.landmarks, SKILL.daily, SKILL.equator],
+  skillIds: [SKILL.biomes, SKILL.landforms, SKILL.landmarks, SKILL.daily, SKILL.equator, SKILL.continents],
   learningObjective:
     "Read the Earth from a balloon: pack for a biome and its season, name landforms from above, follow rivers downhill from source to mouth, place landmarks on their continents and countries, explain how homes and foods fit their places, and use hemisphere and season to fill an atlas page.",
   // stepUpAfter 3: an all-first-try round climbs two bands at most, so at most two new inner games arrive mid-round,

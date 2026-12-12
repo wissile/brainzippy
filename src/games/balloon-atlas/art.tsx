@@ -43,7 +43,7 @@ export const atlasStore = {
 export const useAtlasPages = () => useSyncExternalStore(atlasStore.subscribe, atlasStore.get, atlasStore.get);
 
 // ------------------------------------------------------------------------------------------------ background
-export function SkyBackground({ balloon = true }: { balloon?: boolean }) {
+export function SkyBackground({ balloon = false }: { balloon?: boolean }) {
   return (
     <svg className="scene-bg ya-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
@@ -94,7 +94,7 @@ export function BasketFrame({ stamp = true }: { stamp?: boolean }) {
           <rect width="38" height="44" rx="3" fill="#fff" stroke={INK} strokeWidth="1.6" strokeDasharray="3 2" />
           <circle cx="19" cy="20" r="11" fill={SEA} stroke={INK} strokeWidth="1.4" />
           <path d="M12 18 C15 13 21 13 24 17 C22 22 26 26 22 28 C17 27 14 24 12 18 Z" fill={GRASS} stroke={INK} strokeWidth="1" />
-          <text x="19" y="40" textAnchor="middle" className="ya-svg-stamp">ATLAS</text>
+          <path d="M8 38 H30" stroke={INK} strokeWidth="1.4" />
         </g>
       )}
     </g>
@@ -200,6 +200,7 @@ export function GearIcon({ id }: { id: GearId }) {
       {id === "boots" && <g {...s}><path d="M12 4 H24 V26 L35 30 V36 H12 Z" fill="#2E7A44" /><path d="M12 30 H35" fill="none" /></g>}
       {id === "net" && <g {...s}><ellipse cx="20" cy="12" rx="15" ry="4" fill="#C9B07A" /><path d="M14 11 C14 4 26 4 26 11" fill="#E3CC92" /><path d="M6 13 L9 34 H31 L34 13" fill="none" strokeDasharray="2 2" /><path d="M10 20 H30 M9 27 H31" fill="none" strokeWidth="1" /></g>}
       {id === "shorts" && <g {...s}><path d="M6 6 H26 L28 26 H18 L16 15 L14 26 H4 Z" fill="#FF8FB1" /><ellipse cx="31" cy="31" rx="6" ry="4" fill="#C98A5C" /><path d="M28 28 L31 33 L34 28" fill="none" strokeWidth="1.6" /></g>}
+      {id === "iceaxe" && <g {...s}><path d="M14 36 L26 8" fill="none" strokeWidth="3.4" stroke="#7E512F" /><path d="M14 10 C20 6 30 6 36 12 L26 12 Z" fill="#B9C3CC" /><path d="M26 8 L20 4" fill="none" /></g>}
       {id === "sunglasses" && <g {...s}><path d="M3 15 H37" fill="none" /><circle cx="12" cy="20" r="7" fill={INK} /><circle cx="28" cy="20" r="7" fill={INK} /><path d="M19 18 H21" fill="none" /></g>}
     </svg>
   );
@@ -207,37 +208,61 @@ export function GearIcon({ id }: { id: GearId }) {
 
 // ------------------------------------------------------------------------------------------------ Landform Lookout: the panorama
 const LAND_D = "M0 0 L322 0 C318 30 316 46 300 58 C282 70 262 78 262 100 C262 116 282 124 312 138 C336 146 366 150 382 160 C390 170 378 182 352 180 C326 178 306 176 296 184 L288 194 C280 214 268 224 248 236 L0 236 Z";
-export const LandformPanorama = memo(function LandformPanorama() {
+export const LandformPanorama = memo(function LandformPanorama({ layout = 0 }: { layout?: number }) {
+  const mirror = layout % 2 === 1 ? "matrix(-1 0 0 1 400 0)" : undefined;
   return (
-    <svg className="ya-scene-svg ya-panorama" viewBox="0 0 400 236" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <rect width="400" height="236" fill={SEA} />
-      <g stroke="#fff" strokeWidth="1.4" opacity="0.5" fill="none"><path d="M340 120 q8 -4 16 0 M350 210 q8 -4 16 0 M332 70 q8 -4 16 0 M380 100 q6 -3 12 0" /></g>
-      <path d={LAND_D} fill={GRASS} stroke={INK} strokeWidth="2.4" />
-      {/* plain: fields */}
-      <g fill="none" stroke="#6FAE4A" strokeWidth="1.6" opacity="0.9"><path d="M140 150 L200 146 M150 186 L230 180 M130 210 L210 204 M200 200 L250 196" /></g>
-      {/* lower hills, bottom left */}
-      <path d="M0 236 V176 L22 156 L44 180 L64 168 L92 200 L100 236 Z" fill="#7FA06A" stroke={INK} strokeWidth="2" />
-      {/* mountains, top left, with the tall peak */}
-      <path d="M0 110 L0 70 L22 50 L52 18 L80 54 L104 34 L126 70 L112 92 L98 104 L60 96 L36 110 Z" fill={ROCK} stroke={INK} strokeWidth="2.2" />
-      <path d="M42 30 L52 18 L64 34 L56 30 L50 36 Z M96 42 L104 34 L112 46 L104 44 Z" fill={SNOW} stroke={INK} strokeWidth="1.4" />
-      {/* plateau: flat top, cliff sides */}
-      <path d="M118 74 L128 44 H176 L188 76 Z" fill="#C59A6A" stroke={INK} strokeWidth="2.2" />
-      <path d="M128 44 H176 L172 52 H132 Z" fill="#D9B88E" stroke={INK} strokeWidth="1.4" />
-      <path d="M134 54 V72 M150 54 V74 M166 54 V72" stroke="#9C7448" strokeWidth="1.4" />
-      {/* the river: source in the mountains, down the valley, across the plain, out through the delta */}
-      <path d="M60 64 C64 84 70 104 76 124 C82 142 100 154 128 160 C156 166 160 176 190 178 C222 180 230 168 252 176 C268 182 276 190 282 198" fill="none" stroke={SEA} strokeWidth="5" strokeLinecap="round" />
-      {/* delta: a fan of mud and channels at the river's mouth */}
-      <path d="M276 190 C292 190 308 198 314 212 C312 224 300 230 286 230 C270 228 262 220 266 206 Z" fill={SAND} stroke={INK} strokeWidth="2" />
-      <path d="M282 198 L274 224 M282 198 L290 228 M282 198 L306 220 M282 198 L310 206" fill="none" stroke={SEA} strokeWidth="2.4" />
-      {/* island */}
-      <ellipse cx="366" cy="42" rx="26" ry="15" fill={GRASS} stroke={INK} strokeWidth="2.2" />
-      <path d="M356 40 L362 30 L368 40 Z" fill="#3E8E4E" stroke={INK} strokeWidth="1.2" />
-      {/* a few trees and a village on the plain */}
-      <g fill="#3E8E4E" stroke={INK} strokeWidth="1">{[[212, 128], [226, 136], [240, 122], [330, 166], [20, 140], [114, 130]].map(([x, y]) => <circle key={`${x}`} cx={x} cy={y} r="5" />)}</g>
-      <g stroke={INK} strokeWidth="1" fill="#F6F0E2"><rect x="196" y="156" width="8" height="7" /><rect x="207" y="158" width="7" height="6" /></g>
+    <svg className="ya-scene-svg ya-panorama" viewBox="0 0 400 236" preserveAspectRatio="xMidYMid meet" aria-hidden="true" data-layout={layout}>
+      <g transform={mirror}>{layout >= 2 ? <PanoramaB /> : <PanoramaA />}</g>
     </svg>
   );
 });
+function PanoramaA() {
+  return (
+    <>
+      <rect width="400" height="236" fill={SEA} />
+      <g stroke="#fff" strokeWidth="1.4" opacity="0.5" fill="none"><path d="M340 120 q8 -4 16 0 M350 210 q8 -4 16 0 M332 70 q8 -4 16 0 M380 100 q6 -3 12 0" /></g>
+      <path d={LAND_D} fill={GRASS} stroke={INK} strokeWidth="2.4" />
+      <g fill="none" stroke="#6FAE4A" strokeWidth="1.6" opacity="0.9"><path d="M140 150 L200 146 M150 186 L230 180 M130 210 L210 204 M200 200 L250 196" /></g>
+      <path d="M0 236 V176 L22 156 L44 180 L64 168 L92 200 L100 236 Z" fill="#7FA06A" stroke={INK} strokeWidth="2" />
+      <path d="M0 110 L0 70 L22 50 L52 18 L80 54 L104 34 L126 70 L112 92 L98 104 L60 96 L36 110 Z" fill={ROCK} stroke={INK} strokeWidth="2.2" />
+      <path d="M42 30 L52 18 L64 34 L56 30 L50 36 Z M96 42 L104 34 L112 46 L104 44 Z" fill={SNOW} stroke={INK} strokeWidth="1.4" />
+      <path d="M118 74 L128 44 H176 L188 76 Z" fill="#C59A6A" stroke={INK} strokeWidth="2.2" />
+      <path d="M128 44 H176 L172 52 H132 Z" fill="#D9B88E" stroke={INK} strokeWidth="1.4" />
+      <path d="M134 54 V72 M150 54 V74 M166 54 V72" stroke="#9C7448" strokeWidth="1.4" />
+      <path d="M60 64 C64 84 70 104 76 124 C82 142 100 154 128 160 C156 166 160 176 190 178 C222 180 230 168 252 176 C268 182 276 190 282 198" fill="none" stroke={SEA} strokeWidth="5" strokeLinecap="round" />
+      <path d="M276 190 C292 190 308 198 314 212 C312 224 300 230 286 230 C270 228 262 220 266 206 Z" fill={SAND} stroke={INK} strokeWidth="2" />
+      <path d="M282 198 L274 224 M282 198 L290 228 M282 198 L306 220 M282 198 L310 206" fill="none" stroke={SEA} strokeWidth="2.4" />
+      <ellipse cx="366" cy="42" rx="26" ry="15" fill={GRASS} stroke={INK} strokeWidth="2.2" />
+      <path d="M356 40 L362 30 L368 40 Z" fill="#3E8E4E" stroke={INK} strokeWidth="1.2" />
+      <g fill="#3E8E4E" stroke={INK} strokeWidth="1">{[[212, 128], [226, 136], [240, 122], [330, 166], [20, 140], [114, 130]].map(([x, y]) => <circle key={`${x}`} cx={x} cy={y} r="5" />)}</g>
+      <g stroke={INK} strokeWidth="1" fill="#F6F0E2"><rect x="196" y="156" width="8" height="7" /><rect x="207" y="158" width="7" height="6" /></g>
+    </>
+  );
+}
+/** Panorama B: the coast runs along the bottom (bay on one side, peninsula on the other), mountains and hills above. */
+function PanoramaB() {
+  return (
+    <>
+      <rect width="400" height="236" fill={SEA} />
+      <g stroke="#fff" strokeWidth="1.4" opacity="0.5" fill="none"><path d="M40 214 q8 -4 16 0 M220 222 q8 -4 16 0 M300 232 q8 -4 16 0 M380 226 q6 -3 12 0" /></g>
+      <path d="M0 0 H400 V176 C380 179 356 174 344 180 C338 196 340 214 330 224 C318 230 306 224 302 210 C298 196 300 186 290 180 C260 176 220 182 200 180 C170 178 140 182 112 178 C100 168 96 150 70 146 C46 142 30 154 24 172 C20 180 10 182 0 182 Z" fill={GRASS} stroke={INK} strokeWidth="2.4" />
+      <g fill="none" stroke="#6FAE4A" strokeWidth="1.6" opacity="0.9"><path d="M100 118 L170 114 M96 150 L176 146 M120 166 L190 162" /></g>
+      <path d="M196 100 L214 64 L236 46 L254 70 L262 100 L240 106 L210 106 Z" fill="#7FA06A" stroke={INK} strokeWidth="2" />
+      <path d="M262 100 L282 62 L300 36 L318 58 L332 18 L350 46 L372 28 L400 58 V112 L380 106 L340 98 L300 106 Z" fill={ROCK} stroke={INK} strokeWidth="2.2" />
+      <path d="M324 30 L332 18 L342 32 L334 28 Z M292 46 L300 36 L308 48 L300 44 Z M366 36 L372 28 L380 40 L372 36 Z" fill={SNOW} stroke={INK} strokeWidth="1.4" />
+      <path d="M40 76 L50 40 H104 L114 76 Z" fill="#C59A6A" stroke={INK} strokeWidth="2.2" />
+      <path d="M50 40 H104 L101 48 H53 Z" fill="#D9B88E" stroke={INK} strokeWidth="1.4" />
+      <path d="M60 50 V74 M77 50 V76 M94 50 V74" stroke="#9C7448" strokeWidth="1.4" />
+      <path d="M318 62 C300 80 276 92 264 108 C250 126 222 128 196 132 C168 136 150 150 160 168 C166 178 172 184 176 192" fill="none" stroke={SEA} strokeWidth="5" strokeLinecap="round" />
+      <path d="M160 184 C176 180 196 184 204 196 C206 212 192 222 176 222 C160 220 150 212 152 200 Z" fill={SAND} stroke={INK} strokeWidth="2" />
+      <path d="M176 192 L164 216 M176 192 L178 220 M176 192 L196 212 M176 192 L202 200" fill="none" stroke={SEA} strokeWidth="2.4" />
+      <ellipse cx="252" cy="214" rx="24" ry="12" fill={GRASS} stroke={INK} strokeWidth="2.2" />
+      <path d="M244 212 L250 202 L256 212 Z" fill="#3E8E4E" stroke={INK} strokeWidth="1.2" />
+      <g fill="#3E8E4E" stroke={INK} strokeWidth="1">{[[130, 96], [150, 102], [30, 110], [220, 150], [318, 160], [16, 128]].map(([x, y]) => <circle key={`${x}`} cx={x} cy={y} r="5" />)}</g>
+      <g stroke={INK} strokeWidth="1" fill="#F6F0E2"><rect x="100" y="128" width="8" height="7" /><rect x="111" y="130" width="7" height="6" /></g>
+    </>
+  );
+}
 
 // ------------------------------------------------------------------------------------------------ River Run
 /** Where the four steps sit on the river scene (viewBox 400 × 236), source to mouth. */
@@ -252,8 +277,8 @@ export const RiverScene = memo(function RiverScene() {
       <path d="M300 236 L340 164 C360 158 380 160 400 156 V236 Z" fill={SEA} stroke={INK} strokeWidth="2" />
       <path d="M66 30 C70 54 90 70 110 88 C132 108 150 122 180 134 C214 148 250 140 282 160 C306 174 320 182 338 194" fill="none" stroke={SEA_DK} strokeWidth="6" strokeLinecap="round" />
       <path d="M326 186 C338 182 352 190 360 204 C350 214 334 214 324 206 Z" fill={SAND} stroke={INK} strokeWidth="1.4" />
-      <text x="392" y="226" textAnchor="end" className="ya-svg-label ya-halo">Sea</text>
-      <text x="8" y="228" className="ya-svg-small ya-halo">A typical river (simplified)</text>
+      <text x="394" y="228" textAnchor="end" className="ya-svg-label is-big ya-halo">Sea</text>
+      <text x="6" y="228" className="ya-svg-label is-big ya-halo">A typical river (simplified)</text>
     </svg>
   );
 });
@@ -289,12 +314,19 @@ export function RiverMap({ flows, high, sea, name, arrows = false }: { flows: Co
       </g>
       <text x={seaLabel[0]} y={seaLabel[1]} textAnchor={seaAnchor} className="ya-svg-label ya-halo">{sea}</text>
       <text x={highLabel[0]} y={highLabel[1]} textAnchor={highAnchor} className="ya-svg-label ya-halo">{high}</text>
-      <g transform={`translate(${flows === "e" ? 300 : flows === "w" ? 100 : 362} ${flows === "s" ? 70 : flows === "n" ? 160 : 196})`}>
+      <g transform={`translate(${flows === "e" ? 300 : flows === "w" ? 100 : 362} ${flows === "s" ? 70 : flows === "n" ? 160 : 170})`}>
         <circle r="17" fill="#fff" stroke={INK} strokeWidth="1.8" />
         <path d="M0 -13 L6 5 L0 1 L-6 5 Z" fill="#E5484D" stroke={INK} strokeWidth="1.2" />
-        <text y="-21" textAnchor="middle" className="ya-svg-small ya-halo">N</text>
+        <text y="-21" textAnchor="middle" className="ya-svg-label is-big ya-halo">N</text>
       </g>
-      <text x={flows === "e" ? 200 : flows === "w" ? 200 : 8} y={flows === "s" ? 120 : flows === "n" ? 196 : 200} textAnchor={flows === "e" || flows === "w" ? "middle" : "start"} className="ya-svg-small ya-halo">{`${name.replace(/^the /, "The ")} · simplified map`}</text>
+      {(() => {
+        const nm = name.replace(/^the /, "The ");
+        const at = { n: [[8, 80, "start"], [392, 80, "end"]], s: [[8, 166, "start"], [392, 166, "end"]], e: [[8, 26, "start"], [392, 228, "end"]], w: [[392, 26, "end"], [8, 228, "start"]] }[flows] as [number, number, "start" | "end"][];
+        return <>
+          <text x={at[0]![0]} y={at[0]![1]} textAnchor={at[0]![2]} className="ya-svg-label is-big ya-halo">{nm}</text>
+          <text x={at[1]![0]} y={at[1]![1]} textAnchor={at[1]![2]} className="ya-svg-label ya-halo">simplified map</text>
+        </>;
+      })()}
     </svg>
   );
 }
@@ -310,7 +342,7 @@ export function WorldMap({ pin, tropics = false, labels = false, glow = [], dim 
   const [, tN] = project([0, 23.44]);
   const [, tS] = project([0, -23.44]);
   return (
-    <svg className="ya-world ya-diagram" viewBox={`-4 -4 ${MAP_W + 8} ${MAP_H + 8}`} aria-hidden="true" data-testid="ya-worldmap">
+    <svg className="ya-world ya-diagram" viewBox={`-4 -34 ${MAP_W + 8} ${MAP_H + 38}`} aria-hidden="true" data-testid="ya-worldmap">
       <defs><clipPath id="ya-world-clip"><path d={OUTLINE} /></clipPath></defs>
       <path d={OUTLINE} fill="#9FD3F5" stroke={INK} strokeWidth="2.4" />
       <g clipPath="url(#ya-world-clip)">
@@ -319,7 +351,7 @@ export function WorldMap({ pin, tropics = false, labels = false, glow = [], dim 
         {tropics && [23.44, -23.44].map((lat) => <path key={lat} d={parallel(lat)} stroke={INK} strokeWidth="1.4" strokeDasharray="5 4" fill="none" />)}
         <path d={parallel(0)} stroke="#C2272D" strokeWidth="2.6" fill="none" />
       </g>
-      <text x={MAP_W - 6} y={project([0, 0])[1] - 5} textAnchor="end" className="ya-svg-map is-big ya-halo">Equator</text>
+      <text x={MAP_W - 6} y={project([0, 0])[1] - 12} textAnchor="end" className="ya-svg-map is-big ya-halo">Equator</text>
       {tropics && <text x="8" y={tN - 5} className="ya-svg-map ya-halo">Tropics</text>}
       {labels && CONTINENTS.map((c) => {
         const [x, y] = project(LABEL_AT[c]);
@@ -368,14 +400,16 @@ export function LandmarkArt({ id }: { id: string }) {
 
 // ------------------------------------------------------------------------------------------------ Pen-Pal Table scenes (places and buildings only)
 const Roof = (d: string, fill = "#C98A5C") => <path d={d} fill={fill} stroke={INK} strokeWidth="2" strokeLinejoin="round" />;
-export const PenPalScene = memo(function PenPalScene({ scene }: { scene: string }) {
+export const PenPalScene = memo(function PenPalScene({ scene, flood = false }: { scene: string; flood?: boolean }) {
   return (
     <svg className="ya-scene-svg" viewBox="0 0 400 236" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       {scene === "stilts" && (
         <g>
           <rect width="400" height="236" fill="#CFEAFB" />
-          <rect y="140" width="400" height="96" fill={SEA} />
-          <path d="M0 150 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#fff" strokeWidth="2" opacity="0.6" />
+          <g className="ya-lake" style={{ transform: flood ? "translateY(-46px)" : undefined }}>
+            <rect y="140" width="400" height="160" fill={SEA} />
+            <path d="M0 150 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#fff" strokeWidth="2" opacity="0.6" />
+          </g>
           {[[60, 1], [190, 0.9], [310, 1.05]].map(([x, k]) => (
             <g key={x} transform={`translate(${x} 60) scale(${k})`}>
               <g stroke={INK} strokeWidth="2">{[6, 30, 54].map((dx) => <path key={dx} d={`M${dx} 50 V130`} />)}</g>
@@ -528,6 +562,122 @@ export const PenPalScene = memo(function PenPalScene({ scene }: { scene: string 
           <g transform="translate(330 150)" stroke={INK} strokeWidth="2"><rect width="50" height="30" fill="#B04A3A" /><path d="M-4 2 L25 -18 L54 2 Z" fill="#6E4A2C" /><path d="M30 -24 c-4 -8 4 -10 0 -18" fill="none" stroke="#fff" strokeWidth="3" /></g>
         </g>
       )}
+      {scene === "piles" && (
+        <g>
+          <rect width="400" height="236" fill="#CFE3EE" />
+          <rect y="150" width="400" height="86" fill="#4A86B8" />
+          <path d="M0 150 H400" stroke={INK} strokeWidth="2" />
+          {[40, 110, 180, 250, 320].map((x, i) => (
+            <g key={x} stroke={INK} strokeWidth="2">
+              <path d={`M${x} 150 V${60 - (i % 2) * 10} l25 -22 l25 22 V150 Z`} fill={["#B04A3A", "#6E4A2C", "#2F6F6A", "#C98A5C", "#4A4A5A"][i]} />
+              {[0, 1, 2].map((r) => <rect key={r} x={x + 14} y={72 + r * 24 - (i % 2) * 10} width="22" height="14" fill="#F6F0E2" />)}
+            </g>
+          ))}
+          <g stroke="#7E512F" strokeWidth="3" opacity="0.8">{[50, 70, 120, 140, 190, 210, 260, 280, 330, 350].map((x) => <path key={x} d={`M${x} 160 V230`} strokeDasharray="6 5" />)}</g>
+        </g>
+      )}
+      {scene === "mound" && (
+        <g>
+          <rect width="400" height="236" fill="#CFEAFB" />
+          <rect y="130" width="400" height="106" fill={SEA} />
+          <path d="M60 150 C100 104 300 104 340 150 Z" fill="#A8885A" stroke={INK} strokeWidth="2" />
+          {[130, 230].map((x) => (
+            <g key={x} stroke={INK} strokeWidth="2"><rect x={x} y="96" width="56" height="30" fill="#D7B98A" />{Roof(`M${x - 6} 98 L${x + 28} 70 L${x + 62} 98 Z`, "#9AA4AE")}</g>
+          ))}
+          <path d="M0 140 q20 -6 40 0 t40 0 M320 156 q20 -6 40 0 t40 0" fill="none" stroke="#fff" strokeWidth="2" opacity="0.6" />
+        </g>
+      )}
+      {scene === "shutters" && (
+        <g>
+          <rect width="400" height="236" fill="#9AD8FF" />
+          <rect y="176" width="400" height="60" fill={SEA} />
+          {[50, 220].map((x, i) => (
+            <g key={x} stroke={INK} strokeWidth="2">
+              <rect x={x} y="80" width="130" height="90" fill={i ? "#FFE08A" : "#9ED06E"} />
+              {Roof(`M${x - 8} 84 L${x + 65} 40 L${x + 138} 84 Z`, "#F6F0E2")}
+              {[0, 1].map((w) => <g key={w}><rect x={x + 16 + w * 62} y="100" width="36" height="40" fill="#7C8A96" /><path d={`M${x + 16 + w * 62} 108 h36 M${x + 16 + w * 62} 116 h36 M${x + 16 + w * 62} 124 h36 M${x + 16 + w * 62} 132 h36`} strokeWidth="1.2" /></g>)}
+            </g>
+          ))}
+          <g fill="none" stroke="#3E8E4E" strokeWidth="4"><path d="M200 176 C196 130 204 100 196 70 M196 70 c-20 -8 -30 4 -36 10 M196 70 c20 -8 30 4 36 10" /></g>
+        </g>
+      )}
+      {scene === "posts" && (
+        <g>
+          <rect width="400" height="236" fill="#BFD0E8" />
+          <path d="M0 160 C100 152 300 158 400 152 V236 H0 Z" fill={SNOW} stroke={INK} strokeWidth="2" />
+          {[50, 220].map((x) => (
+            <g key={x} stroke={INK} strokeWidth="2">
+              {[0, 1, 2, 3].map((k) => <path key={k} d={`M${x + 10 + k * 36} 156 V128`} strokeWidth="4" stroke="#6E4A2C" />)}
+              <rect x={x} y="80" width="130" height="48" fill="#5F8FB0" />
+              {Roof(`M${x - 6} 82 L${x + 65} 54 L${x + 136} 82 Z`, "#4A4A5A")}
+              <rect x={x + 54} y="96" width="22" height="18" fill="#FFE08A" />
+            </g>
+          ))}
+          <path d="M0 196 C100 190 300 196 400 190" stroke="#BFD0E8" strokeWidth="3" fill="none" />
+        </g>
+      )}
+      {scene === "tea" && (
+        <g>
+          <rect width="400" height="236" fill="#CFEAFB" />
+          <g fill="#fff" opacity="0.85"><ellipse cx="90" cy="40" rx="70" ry="14" /><ellipse cx="300" cy="56" rx="80" ry="14" /></g>
+          {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M0 ${100 + i * 28} C100 ${88 + i * 28} 300 ${112 + i * 28} 400 ${96 + i * 28} V236 H0 Z`} fill={i % 2 ? "#4FA65A" : "#3E8E4E"} stroke={INK} strokeWidth="1.6" />)}
+          <g fill="#2E7A44">{Array.from({ length: 24 }, (_, j) => <circle key={j} cx={10 + (j % 12) * 34} cy={112 + Math.floor(j / 12) * 56} r="7" />)}</g>
+        </g>
+      )}
+      {scene === "cocoa" && (
+        <g>
+          <rect width="400" height="236" fill="#BFE3C8" />
+          <path d="M0 200 H400 V236 H0 Z" fill="#7A5A3A" />
+          {[80, 220, 340].map((x) => (
+            <g key={x} stroke={INK} strokeWidth="2">
+              <path d={`M${x} 200 V90`} stroke="#6E4A2C" strokeWidth="9" />
+              <ellipse cx={x} cy="70" rx="64" ry="38" fill="#3E8E4E" />
+              {[-1, 1].map((d) => <ellipse key={d} cx={x + d * 10} cy="140" rx="7" ry="13" fill={d > 0 ? "#E8B04A" : "#C2552E"} />)}
+            </g>
+          ))}
+        </g>
+      )}
+      {scene === "olives" && (
+        <g>
+          <rect width="400" height="236" fill="#9AD8FF" />
+          <Sun x={340} y={40} r={16} />
+          <path d="M0 140 C100 130 300 136 400 128 V236 H0 Z" fill="#D9C08A" stroke={INK} strokeWidth="2" />
+          {[[60, 150], [160, 170], [260, 150], [350, 176], [110, 206], [220, 210]].map(([x, y]) => (
+            <g key={`${x}-${y}`} stroke={INK} strokeWidth="1.6">
+              <path d={`M${x} ${y} V${y! - 24}`} stroke="#6E4A2C" strokeWidth="5" />
+              <ellipse cx={x} cy={y! - 34} rx="28" ry="16" fill="#8FA36A" />
+            </g>
+          ))}
+        </g>
+      )}
+      {scene === "cattle" && (
+        <g>
+          <rect width="400" height="236" fill="#CFEAFB" />
+          <path d="M0 110 C100 104 300 108 400 104 V236 H0 Z" fill="#B7D47A" stroke={INK} strokeWidth="2" />
+          <g fill="none" stroke="#8FB45A" strokeWidth="1.6">{Array.from({ length: 12 }, (_, j) => <path key={j} d={`M${20 + j * 32} ${140 + (j % 3) * 30} l-3 -8 M${20 + j * 32} ${140 + (j % 3) * 30} l3 -8`} />)}</g>
+          {[[90, 160], [230, 190], [320, 150]].map(([x, y]) => (
+            <g key={x} stroke={INK} strokeWidth="1.8">
+              <rect x={x} y={y} width="46" height="22" rx="8" fill="#8B5A3A" />
+              <rect x={x! + 40} y={y! - 6} width="16" height="16" rx="5" fill="#8B5A3A" />
+              <path d={`M${x! + 6} ${y! + 22} v12 M${x! + 38} ${y! + 22} v12`} strokeWidth="3" />
+            </g>
+          ))}
+        </g>
+      )}
+      {scene === "coconut" && (
+        <g>
+          <rect width="400" height="236" fill="#9AD8FF" />
+          <rect y="170" width="400" height="66" fill={SEA} />
+          <path d="M0 176 C120 160 260 168 400 156 V190 C260 196 120 192 0 200 Z" fill={SAND} stroke={INK} strokeWidth="2" />
+          {[[90, 176], [190, 168], [300, 162]].map(([x, y]) => (
+            <g key={x} stroke={INK} strokeWidth="2">
+              <path d={`M${x} ${y} C${x! + 8} ${y! - 50} ${x! + 4} ${y! - 90} ${x! + 14} ${y! - 120}`} fill="none" stroke="#8B6A44" strokeWidth="7" />
+              <path d={`M${x! + 14} ${y! - 120} c-30 -6 -44 8 -50 18 M${x! + 14} ${y! - 120} c30 -6 44 8 50 18 M${x! + 14} ${y! - 120} c-10 -24 -30 -26 -38 -20 M${x! + 14} ${y! - 120} c10 -24 30 -26 38 -20`} fill="none" stroke="#3E8E4E" strokeWidth="5" />
+              <g fill="#7A5A30" strokeWidth="1"><circle cx={x! + 10} cy={y! - 112} r="5" /><circle cx={x! + 19} cy={y! - 110} r="5" /></g>
+            </g>
+          ))}
+        </g>
+      )}
       <BasketFrame />
     </svg>
   );
@@ -572,7 +722,7 @@ export function YaObject({ kind }: { kind: string }) {
   );
 }
 
-/** A page thumbnail for the atlas chip and the outro spread. */
+/** A page thumbnail for the atlas chip. */
 export function PageThumb({ k }: { k: string }) {
   const fill = k.startsWith("biome:") ? "#F2D27A" : k.startsWith("lm:") ? "#C6A8E8" : k.startsWith("river") ? "#9FD3F5" : k.startsWith("home") ? "#F2B07A" : k === "landform" ? "#9ED06E" : "#7FD1C4";
   return (
@@ -583,7 +733,16 @@ export function PageThumb({ k }: { k: string }) {
     </svg>
   );
 }
-
+/** The real picture of an atlas page (outro spread): the landing's postcard, sticker, river map or world map. */
+export function PageArt({ k }: { k: string }) {
+  const [kind, rest = ""] = k.split(":");
+  if (kind === "biome") return <BiomeScene biome={(rest === "rainforest" ? "rainforest" : rest) as Biome} />;
+  if (kind === "home") return <PenPalScene scene={rest} />;
+  if (kind === "lm") return <LandmarkArt id={rest} />;
+  if (kind === "landform") return <LandformPanorama layout={Number(rest) || 0} />;
+  if (kind === "atlas") return <WorldMap pin={null} />;
+  return <RiverScene />;
+}
 /** Four landing postcards (the story's opening: pen pals in every kind of place). */
 export function PostcardFan() {
   const kinds: Biome[] = ["hotdesert", "rainforest", "mountaintop", "tundrawinter"];
@@ -601,7 +760,7 @@ export function AtlasSpread() {
     <div className="ya-spread" data-testid="ya-spread" role="img" aria-label={`Yonder's atlas: ${list.length} new pages this trip${list.length ? `: ${list.map((x) => x.label).join(", ")}` : ""}`}>
       <div className="ya-spread-book">
         {list.map((x) => (
-          <span key={x.id} className="ya-spread-page"><PageThumb k={x.key} /><span className="ya-spread-label">{x.label}</span></span>
+          <span key={x.id} className="ya-spread-page"><span className="ya-spread-art"><PageArt k={x.key} /></span><span className="ya-spread-label">{x.label}</span></span>
         ))}
       </div>
     </div>
