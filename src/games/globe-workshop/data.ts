@@ -11,7 +11,8 @@
  *                 2,166,086 km² (britannica.com/facts/Greenland), looked up 2026-12-07. Brazil 8,510,417.822 km² (IBGE,
  *                 2023 territorial areas); Australia 7,688,287 km² (Geoscience Australia), looked up 2026-12-13.
  *   China         officially one time zone, Beijing Time (Britannica, "Which huge nation has only one time zone?",
- *                 2022); about 5,250 km from east to west (britannica.com/place/China).
+ *                 2022; timeanddate.com); "about 5,000 km" from east to west, which holds for every source the
+ *                 review reached (timeanddate 4,800; Library of Congress 4,845; China Daily 5,200 km).
  *   Migration     history: National Geographic Education, "Industrialization, Labor and Life"; National Diet Library
  *                 of Japan, "100 Years of Japanese Emigration to Brazil"; The National Archives (UK), "Postwar Caribbean
  *                 migration". Push/pull/obstacle follows the textbook model (E. S. Lee, "A Theory of Migration", 1966).
