@@ -108,9 +108,9 @@ Every control is a `<button>` with an action-describing label and a `data-testid
 3. **Definitions** (landforms, biomes, a river's course, "plain: wide and flat") — a geography educator to confirm.
 4. **Border and dispute check** for every place named (landmarks, rivers, real courses, cities, trips, pen-pal places), by someone with current knowledge; Lalibela, Djenné, the Galápagos and Rapa Nui were deliberately not used.
 5. **Facts used in answers** (items 1–6 above), especially the gear judgements, the river directions and courses, the Atlas Page packs, and Kilimanjaro's snow (re-check yearly).
-6. **Skill ages** were widened past the spec (review M11); the main agent decides at integration whether geography.md follows.
+6. **Skill ages** were widened past the spec (review M11); geography.md's built-worlds table records the widened ages (D-056).
 7. **Cultural review** of every Pen-Pal Table letter, reason and fair/most/everyone sentence, by reviewers from or expert in Cambodia, Morocco, Japan, Greece, Iran, Finland, the Netherlands, Bangladesh, Florida, Arctic Alaska (Iñupiat-informed), Vietnam, Oman, Norway, Bolivia, Quebec, Kenya, Ghana, Andalusia, Argentina and Kerala; the Uluṟu, Purnululu, Great Zimbabwe and Angel Falls wording by informed reviewers. Publishing waits for this review (JOURNEYS_PLAN risk 2).
-8. **Shared ids:** the topic `geo.place` is also planned by picnic-map; the main agent keeps one declaration at integration.
+8. **Shared ids:** resolved at integration (D-056): `geo.place` is declared once, in picnic-map; this pack no longer declares it.
 9. **Music:** the Geography journey has one theme (`postcard-port`); a `-b` variant would let neighbouring stops differ.
 10. **Voice:** every line in `voice.json` (speakers yonder, ripple, zephy, hoot, narrator). Spoken prompts stay generic per inner game while the prompt bar names the trip, river or place; place names on screen are not spoken.
 11. **Shared code (reduced motion):** the story's letterbox bars and subtitle pop-in animate under reduced motion; they belong to the shared story player and are left to the main agent (QA 8).

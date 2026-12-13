@@ -1,6 +1,6 @@
 # Geography and world cultures library (`geo`)
 
-Ages 5–adult. **Host:** Pico (new; a round hermit crab whose shell is a little globe and who swaps travel stickers onto it, see `CHARACTERS.md`). Cameos: Zephy (flies postcards), Hoot (languages and stories), Ripple (oceans).
+Ages 3–14. The library `geo` in `packs/library-geo` has `ages: [3, 14]`, and its path "Explore the world with Yonder" is live (D-056). The spec below runs to "adult", but registered skill ages stop at 14. **Host:** Yonder, a round hermit crab whose shell is a little globe and who swaps travel stickers onto it (see `CHARACTERS.md`). This spec calls the host Pico; D-028 renamed it Yonder. Cameos: Zephy (flies postcards), Hoot (languages and stories), Ripple (oceans).
 **Aligned with:** *Geography for Life: National Geography Standards*, 2nd edition (2012; NCGE, https://ncge.org/resources/national-geography-standards). 18 standards in 6 essential elements:
 - **The World in Spatial Terms:** 1 maps, geospatial tools and spatial thinking · 2 mental maps · 3 spatial organisation of people and places
 - **Places and Regions:** 4 physical and human characteristics of places · 5 creating regions · 6 culture and perception of places
@@ -29,6 +29,8 @@ Standards are cited below as "NGS 1", "NGS 10" and so on.
 
 ## 2. Skills
 
+This is the spec table. For registered skills the packs are the source of truth, and some of their ages and prerequisites differ from this table. "Built worlds" below gives the packs' values.
+
 | skill_id | Objective (learner can…) | Ages | Prereqs | Misconceptions targeted | Lowest-level example | Highest-level example | Aligned with |
 |---|---|---|---|---|---|---|---|
 | `geo.map.directions` | use north, south, east, west on a map with a compass rose | 5–8 | — | north = "up the page" even when the map is rotated; east/west swapped | move 1 step north | 3-step route using compass words on a rotated map | NGS 1 |
@@ -50,6 +52,97 @@ Standards are cited below as "NGS 1", "NGS 10" and so on.
 | `geo.human.migration` | explain push and pull factors of migration | 11–adult | culture.daily-life | migration is only modern; people move for one reason | push vs pull sort | trace a historical migration with reasons | NGS 9 |
 | `geo.human.trade` | describe how places depend on each other through trade | 11–adult | country.capitals | everything is made where it's sold | where a chocolate bar's ingredients come from | supply chain disruption scenario | NGS 11 |
 | `geo.env.impact` | evaluate how people change environments and plan responses | 13–adult | physical.biomes | all change is bad; nature can't recover | terraces on hills: why? | weigh options for a growing coastal town | NGS 14, 18 |
+
+## Built worlds (the Geography journey)
+
+The path "Explore the world with Yonder" (library `geo`, island Postcard Port, ages 3–14, live since D-056) runs through four built worlds. The §3 concepts and the journeys plan (G1–G3) are what they were built from. Concepts not listed here stay in the backlog.
+
+| Order | World (pack · doc) | Ages | Built from | Skills it teaches |
+|---|---|---|---|---|
+| 1 | Yonder's Picnic Map (`packs/picnic-map` · `docs/worlds/picnic-map.md`) | 3–5 | A new concept (journeys plan G1). No §3 concept is for children under 6. | `map.position`, `map.view`, `map.route`, `world.land-water`, `place.weather` |
+| 2 | Yonder's Postcard Trip (`packs/library-geo` · `docs/worlds/postcard-trip.md`) | 5–9 | Concept 1 and §4 | `map.directions`, `map.key`, `map.grid`, `world.continents`, `world.oceans`, `world.equator` |
+| 3 | Yonder's Balloon Atlas (`packs/balloon-atlas` · `docs/worlds/balloon-atlas.md`) | 9–12 | Journeys plan G2. Draws on concept 2 Landmark Lookout (Landmark Stickers: landmark → continent → country), concept 5 Biome Backpack (Backpack Packer, seasons by hemisphere, mountains are colder) and concept 7's "climate shapes food" level (Pen-Pal Table's foods). | `physical.biomes`, `physical.landforms`, `place.landmarks`, `culture.daily-life`, plus `world.equator` (Atlas Page finale) and `world.continents` (Landmark Stickers, levels 3–4, where the sticker names its country) |
+| 4 | Yonder's Globe Workshop (`packs/globe-workshop` · `docs/worlds/globe-workshop.md`) | 12–14 | Journeys plan G3. Draws on concept 6 Latitude Lagoon Treasure (Coordinate Dive, Time-Zone Call), concept 8 Map Peel (built as the inner game Map Peel) and concept 9 Journeys of People (Why People Move, Trade Web). | `coord.latlong`, `coord.timezones`, `projection.distortion`, `human.migration`, `human.trade` |
+
+**Topics.** Each topic is declared exactly once, in the pack named. Its ages are the span of its registered skills.
+
+| Topic | Ages | Declared in |
+|---|---|---|
+| `geo.map` | 3–9 | `packs/library-geo` |
+| `geo.world` | 3–10 | `packs/library-geo` |
+| `geo.place` ("Places and their features"; §1 has it as "Landmarks", 7–11) | 3–12 | `packs/picnic-map` (lowest age; Balloon Atlas references it) |
+| `geo.physical` | 7–13 | `packs/balloon-atlas` |
+| `geo.culture` | 7–13 | `packs/balloon-atlas` |
+| `geo.coord` | 10–14 | `packs/globe-workshop` |
+| `geo.projection` | 11–14 | `packs/globe-workshop` |
+| `geo.human` | 11–14 | `packs/globe-workshop` |
+
+`geo.lang`, `geo.country` and `geo.env` are not declared in any pack yet.
+
+**Registered skills.** These are the 20 registered `geo` skills. The Ages and Prereqs cells copy each pack's `ages` and `prerequisites` exactly, and Prereqs drop the `geo.` prefix. Levels are 0-based world levels. The "Aligned with" cells are the world docs' alignments, for parents and teachers. They are not efficacy claims (D-020). "Context" means the skill supports the standard but doesn't meet it. ELOF and K-ESS2-1 were not re-checked for this doc.
+
+| skill_id | Objective (child can…) | Ages | Prereqs | Declared in · taught by | Misconceptions targeted | Aligned with |
+|---|---|---|---|---|---|---|
+| `geo.map.position` | use position words to find and place things: on, under, next to, behind, in front of (landmarks, never left and right) | 3–5 | — | picnic-map · Picnic Map, Where's the Basket? (L0–7) | position words mixed up; "behind depends on where you stand" (behind vs in front of) | NGS 1 (context: spatial words before maps); Head Start ELOF "spatial relationships" (pre-K) |
+| `geo.map.view` | match things seen from the ground to how they look from up high, and find places on a simple map seen from above | 3–6 | — | picnic-map · Picnic Map, Bird's-Eye Match (L1–7) and the Picnic Map finale (L0–7) | a top view looks like a side view; not yet picturing a landmark's top | NGS 1 |
+| `geo.map.route` | follow a route on a picture map and put the landmarks it passes in order | 4–6 | — | picnic-map · Picnic Map, Picture Path (L3–7) | taking the nearest landmark, off the footprints; starting from the lost thing instead of the start | NGS 2 |
+| `geo.world.land-water` | tell whether things travel on land, on water or in the sky, and that some animals go to more than one place | 3–5 | — | picnic-map · Picnic Map, Land, Water, Sky (L2–7) | anything with wings goes in the sky only (penguin); an animal goes to one place only (duck) | NGS 4 (context) |
+| `geo.place.weather` | recognise sunny, rainy, snowy and windy weather and choose what to wear for it | 3–6 | — | picnic-map · Picnic Map, Weather Wardrobe (L4–7) | clothes don't depend on the weather | NGS 4, 15 (context); K-ESS2-1 (context) |
+| `geo.map.directions` | use north, south, east and west on a map with a compass rose, from one step to a route between continents | 5–8 | — | library-geo · Postcard Trip (L0–2, 7, 9) | north = "up the page"; east and west swapped; the opposite direction | NGS 1, 2 |
+| `geo.map.key` | read the symbols on a map with a map key | 5–8 | — | library-geo · Postcard Trip (L3) | symbols look like the real thing (look-alikes: cave / mountain, lake / beach, house / lighthouse) | NGS 1 |
+| `geo.map.grid` | find places with grid references: the column letter, then the row number | 6–9 | map.directions | library-geo · Postcard Trip (L4) | off by one column or row; row and column swapped | NGS 1 |
+| `geo.world.continents` | name and locate the seven continents, and know that a country sits inside a continent | 6–9 | map.key | library-geo · Postcard Trip (L5, 9); Balloon Atlas, Landmark Stickers (L3–4: country → continent) | neighbouring continents (Europe / Asia, the Americas); Africa is a country | NGS 1, 4 |
+| `geo.world.oceans` | name and locate the five oceans, including the Arctic and Southern oceans | 6–9 | world.continents | library-geo · Postcard Trip (L6, 7, 9) | Southern vs Indian, Arctic vs Atlantic; the ocean on the wrong side of a continent | NGS 1, 4 |
+| `geo.world.equator` | tell the northern from the southern hemisphere and know that their seasons are opposite | 7–10 | world.continents | library-geo · Postcard Trip (L8, 9); Balloon Atlas, Atlas Page finale (every level) | the equator crosses only Africa; seasons are the same everywhere | NGS 1, 7 |
+| `geo.physical.landforms` | identify islands, peninsulas, bays, deltas, valleys, plateaus, mountains and plains, and follow a river downhill from its source to its mouth | 7–12 (§2: 7–10) | map.key | balloon-atlas · Balloon Atlas, Landform Lookout (L1+) and River Run (L2+) | a peninsula is an island; plateau vs plain or mountain; rivers flow "down the map"; water can flow back uphill | NGS 7 |
+| `geo.physical.biomes` | match biomes and their seasons to the clothing and gear they call for, including cold deserts, high mountains and the tundra in summer | 8–13 (§2: 8–12) | world.equator | balloon-atlas · Balloon Atlas, Backpack Packer (L0+) | deserts are always hot; it's always hot at the equator; the tundra is always snowy; rainforests are only on one continent | NGS 8, 15 |
+| `geo.place.landmarks` | match famous natural and human-made landmarks to their continent and country, with landmarks on every continent | 7–12 (§2: 7–11) | world.continents | balloon-atlas (its topic `geo.place` is declared in picnic-map) · Balloon Atlas, Landmark Stickers from memory (L5–7) | landmarks are mostly in Europe and the USA | NGS 4, 6 |
+| `geo.culture.daily-life` | explain how homes and foods connect to the weather and land of a place, without assuming everyone in a country lives the same way | 7–13 (§2: 7–12) | world.continents | balloon-atlas · Balloon Atlas, Pen-Pal Table (L4+) | everyone in a country lives the same way; a true fact taken for the reason | NGS 6, 10 |
+| `geo.coord.latlong` | read and plot latitude and longitude, including south and west, and work out how far apart two places are in latitude | 10–13 | world.equator (§2 also lists `math.add.within-100`, which no pack registers) | globe-workshop · Globe Workshop, Coordinate Dive (L0+) and the World Desk finale | latitude and longitude swapped; north / south or east / west slip; subtracting across the equator; lines of longitude are parallel | NGS 1 |
+| `geo.coord.timezones` | work out the time in another time zone from UTC offsets, and know that real zones follow borders, with exceptions such as half-hour offsets and one national zone | 11–14 | coord.latlong | globe-workshop · Globe Workshop, Time-Zone Call (L1+) and the World Desk finale | time zones are straight 15° strips; turning the clock the wrong way; dropping the minutes | NGS 1 |
+| `geo.projection.distortion` | explain why a flat map must stretch size, shape or distance, compare true sizes with a Mercator map, and choose a map for a purpose | 11–14 | coord.latlong | globe-workshop · Globe Workshop, Map Peel (L2+) | a globe can be flattened; Greenland is as big as Africa; a careful map doesn't stretch; "how much more" for "how many times" | NGS 1 |
+| `geo.human.migration` | explain migration with push factors, pull factors and obstacles, and recognise that people usually move for several reasons | 11–14 (§2: 11–adult) | world.continents (§2: `culture.daily-life`, deliberately not linked) | globe-workshop · Globe Workshop, Why People Move (L3+) | people move for one reason; push, pull and obstacle mixed up | NGS 9 |
+| `geo.human.trade` | describe how places depend on each other through trade: where a product's parts come from, and what happens when a route closes | 11–14 (§2: 11–adult) | world.continents (§2: `country.capitals`, not registered) | globe-workshop · Globe Workshop, Trade Web (L4+) | things are made where they're sold; only parts on the closed route are late (the indirect effect is missed); distance stops the problem | NGS 11 |
+
+**Cross-world prerequisites (D-046 rule).** An outside prerequisite is linked only if it can never gate a child who starts the path at that world's ages. The daily planner (P2) counts a prerequisite as inside a world when that world also teaches it.
+- Picnic Map takes no prerequisites.
+- Postcard Trip's prerequisites all stay inside itself. `map.route` → `map.directions` is not linked, as the Picnic Map content review advised.
+- Balloon Atlas teaches `world.equator` and `world.continents` itself, so its one outside prerequisite is `map.key` (5–8). The planner assumes it by age for a 9–11 or 12–14 child. A unit test covers 12–14; for 9–11 this follows from the planner rule but isn't unit-tested. `docs/worlds/balloon-atlas.md` says a 9–11 child meets the world only after Postcard Trip's equator levels. That doesn't match the planner, because the world teaches `world.equator` itself.
+- Globe Workshop's outside prerequisites are `world.equator` (7–10) and `world.continents` (6–9). The planner assumes both by age for a 12–14 child. A unit test also checks that every outside prerequisite ends at age 12 or below, and that a 7–13 prerequisite on `human.migration` would lock the world.
+
+New children can play on day one. Unit tests confirm this for Picnic Map (bands 3–5 and 4–6), Balloon Atlas (12–14) and Globe Workshop (12–14, 12 and 14). Placement (D-047, unit-tested in `tests/unit/paths.test.ts`) starts 3–5 at Picnic Map, 6–8 at Postcard Trip, 9–11 at Balloon Atlas and 12–14 at Globe Workshop.
+
+**Changes from §1–§2:**
+- Five early-years skills are new (Picnic Map).
+- Balloon Atlas's own skill ages were widened so a 12-year-old meets the world as new learning (review M11).
+- `human.*` are capped at 14.
+- The spec prerequisites above were dropped or replaced so no stop is gated.
+- `geo.place` grew from "Landmarks" (7–11) to "Places and their features" (3–12).
+- §3's Flag Workshop names the CIA World Factbook as its example source. A CIA page fetched on 2026-12-07 says the Factbook was retired in February 2026 (`docs/worlds/balloon-atlas.md`), so Balloon Atlas uses the UNESCO World Heritage List for landmarks.
+- The world docs' integration notes predate D-056: library ages [5, 14], the path not live, and `geo.place` declared twice.
+
+**Standards and review.** Publication waits for these reviews, per the world docs (review flags):
+- **Balloon Atlas:**
+  - a cultural review of every Pen-Pal Table letter, reason and fair / "most" / "everyone" sentence;
+  - the wording about Indigenous names and land and landmark ownership: Uluṟu (Aṉangu), the Bungle Bungle Range (Gija, Jaru and Malngin), Great Zimbabwe (ancestors of the Shona), Angel Falls (Kerepakupai Merú);
+  - a source of its own for Antarctica's landmarks;
+  - every UNESCO reference, re-checked by hand;
+  - a border and dispute check;
+  - a geography educator for definitions and the facts used in answers.
+- **Globe Workshop:**
+  - a geography educator for coordinates, time zones, areas, the peel, the map-for-a-job answers and the World Desk's longitude-count simplification;
+  - a historian and cultural reviewers for every migration card and letter, the name pool and all seven history items. The Gold Rush item was removed.
+- **Postcard Trip:** its 20 postcard facts and its ocean and flight tables (§7 of its doc).
+- **Picnic Map:** its playtest questions are hypotheses.
+
+Globe Workshop's independent QA/accessibility review is still owed (D-056).
+
+**Backlog:**
+- Concept 3 Flag Workshop (`country.flags`, `country.capitals`).
+- Concept 4 Hello Around the World (`lang.greetings`; needs native-speaker recordings).
+- Concept 7 Festival Kitchens' festival and food-trade levels.
+- Concept 9's city-growth and population-density levels.
+- `env.impact`.
 
 ## 3. World concepts (prioritised)
 
