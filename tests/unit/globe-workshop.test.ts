@@ -1,0 +1,578 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { applyResult, initialProgression, isRoundComplete, markPlayed, selectNextExercise, startDifficultyFor } from "../../src/engine/progression";
+import { buildRound, generateBand } from "../../src/engine/round";
+import { createRng } from "../../src/engine/rng";
+import { exerciseReducer, initExercise } from "../../src/engine/session";
+import type { Exercise } from "../../src/engine/types";
+import { correctValue, lintExercise, validateAnswer } from "../../src/engine/validation";
+import { shouldExplain } from "../../src/game/explainRule";
+import { getLibrary, getSkill, getWorld } from "../../src/content";
+import { registry } from "../../src/content/registry";
+import { EXERCISE_PREFIX } from "../../src/analytics/schema";
+import cast from "../../src/audio/cast.json";
+import { type PlanInput, dayWorlds } from "../../src/daily/planner";
+import { emptyDailyLog } from "../../src/engine/progressSchema";
+import { globeWorkshop, gwTutorial } from "../../src/games/globe-workshop/definition";
+import {
+  AREA, CITIES, COORD_CITIES, GREENLANDS_IN_AFRICA, HISTORY, LETTERS, STORIES, WHOLE_HOUR, city, cityAt, moveCard, shownLat, shownLon,
+} from "../../src/games/globe-workshop/data";
+import {
+  BAND, EXCEPTION_TEXT, GW_MAX_LEVEL, IDEAS, LEVELS, MAPJOB_TEXT, MERIDIAN_TEXT, MODE_SKILL, OBJECTIVE, PEEL_TEXT, TRUESIZE_TEXT, MADEWHERE_TEXT, awake, callTimes, generateGlobeWorkshop, ideaOf,
+} from "../../src/games/globe-workshop/generator";
+import {
+  HINT_KEYS, RATIO_MISTAKES, clockMistakes, diagnose, explainFor, explainKey, hintFor, ideasOfItem, lateParts, methodFor, modelLineFor, modelSteps, praiseFor, spanMistakes,
+} from "../../src/games/globe-workshop/hints";
+import {
+  GAME_OF, type Mode, convert, eastDeg, fmtTime, gameOf, mercArea, modeOf, moveOnSphere, routesOf, spanDeg, trueArea, wrap24,
+} from "../../src/games/globe-workshop/logic";
+import { AFRICA, GREENLAND } from "../../src/games/globe-workshop/art";
+import { gwBetween, gwIntro, gwOutro } from "../../src/games/globe-workshop/story";
+import voice from "../../src/games/globe-workshop/voice.json";
+
+const lines = voice.lines as Record<string, { text: string; speaker?: string }>;
+const SEEDS = Array.from({ length: 50 }, (_, i) => i * 7919 + 13);
+const ALL: Exercise[] = [];
+for (const seed of SEEDS) for (let level = 0; level <= GW_MAX_LEVEL; level++) ALL.push(...generateBand(globeWorkshop, level, seed, BAND));
+const ofMode = (mode: Mode) => ALL.filter((e) => modeOf(e) === mode);
+const P = (ex: Exercise, k: string) => ex.params?.[k] ?? 0;
+const num = (ex: Exercise) => (ex.answer.kind === "numeric" ? ex.answer.value : NaN);
+const CHOICE: Mode[] = ["pair", "meridian", "call", "exception", "peel", "truesize", "mapjob", "history", "madewhere"];
+const result = (ex: Exercise, attempts = 1) => ({ exerciseId: ex.id, skillId: ex.skillId, difficulty: ex.difficulty, attempts, firstTry: attempts === 1, hintsShown: attempts - 1 });
+
+describe("registry and definition", () => {
+  it("is registered in the geo library, ages 12–14, host Yonder with Gloop, Zephy and Budge, its skills and the gw prefix", () => {
+    const w = getWorld("globe-workshop")!;
+    expect(w).toBeDefined();
+    expect(w.subject).toBe("geo");
+    expect([...w.ages]).toEqual([12, 14]);
+    expect(w.characters[0]).toBe("yonder");
+    expect(w.characters).toEqual(expect.arrayContaining(["gloop", "zephy", "budge"]));
+    expect(w.maxLevel).toBe(GW_MAX_LEVEL);
+    for (const s of globeWorkshop.skillIds) expect(getSkill(s), s).toBeDefined();
+    expect(EXERCISE_PREFIX["globe-workshop"]).toBe("gw");
+  });
+  it("the geo library stays as it was: this world doesn't mark the path live", () => {
+    expect(getLibrary("geo")!.path?.live).toBe(false);
+  });
+  it("prerequisites point only at taught skills: inside this world, or Postcard Trip's (assumed by age at 12)", () => {
+    const taught = new Set(registry.worlds.flatMap((w) => w.skills));
+    for (const s of globeWorkshop.skillIds)
+      for (const q of getSkill(s)!.prerequisites) {
+        expect(taught.has(q), `${q} is taught by some world`).toBe(true);
+        if (!globeWorkshop.skillIds.includes(q)) {
+          expect(["geo.world.equator", "geo.world.continents"]).toContain(q);
+          expect(getSkill(q)!.ages[1]).toBeLessThanOrEqual(12);
+        }
+      }
+    expect(getSkill("geo.coord.latlong")!.prerequisites).toEqual(["geo.world.equator"]);
+    expect(getSkill("geo.world.equator")!.title).toBe("The equator and hemispheres"); // reused, not redeclared
+  });
+  it("a new 12-, 13- or 14-year-old's daily plan can open the Globe Workshop on day one", () => {
+    for (const band of [[12, 14], [12, 12], [14, 14]] as const) {
+      const input: PlanInput = { day: "2026-12-07", limit: 6, band, worlds: registry.worlds, skills: registry.skills, levels: {}, log: emptyDailyLog() };
+      expect(dayWorlds(input).open, `band ${band}`).toContain("globe-workshop");
+    }
+  });
+  it("has 6–10 levels and exactly one tutorial (difficulty 1: plot 30°N, 60°E)", () => {
+    expect(GW_MAX_LEVEL + 1).toBeGreaterThanOrEqual(6);
+    expect(GW_MAX_LEVEL + 1).toBeLessThanOrEqual(10);
+    expect(globeWorkshop.exercises.filter((e) => e.tutorial)).toEqual([gwTutorial]);
+    expect(gwTutorial.answer).toMatchObject({ kind: "match", pairs: { lat: "la:30", lon: "lo:60" } });
+    expect(lintExercise(gwTutorial)).toEqual([]);
+  });
+});
+
+describe("level table: inner games, variety, new ideas and pacing", () => {
+  it("every level has 8 slots and closes with the World Desk", () => {
+    for (const l of LEVELS) {
+      expect(l.slots).toHaveLength(BAND);
+      expect(l.slots[BAND - 1]!.mode).toBe("desk");
+      expect(l.slots.slice(0, -1).some((s) => s.mode === "desk")).toBe(false);
+    }
+  });
+  it("level 0 is one inner game; ≤ 4 of a mode at level 0 and ≤ 3 after; ≥ 2 games from level 1 and ≥ 3 from level 3", () => {
+    expect(new Set(LEVELS[0]!.slots.slice(0, -1).map((s) => GAME_OF[s.mode]))).toEqual(new Set(["dive"]));
+    LEVELS.forEach((l, lv) => {
+      const counts = new Map<string, number>();
+      for (const s of l.slots.slice(0, -1)) counts.set(s.mode, (counts.get(s.mode) ?? 0) + 1);
+      for (const [mode, c] of counts) expect(c, `L${lv} ${mode}`).toBeLessThanOrEqual(lv === 0 ? 4 : 3);
+      const games = new Set(l.slots.slice(0, -1).map((s) => GAME_OF[s.mode]));
+      if (lv >= 1) expect(games.size, `L${lv}`).toBeGreaterThanOrEqual(2);
+      if (lv >= 3) expect(games.size, `L${lv}`).toBeGreaterThanOrEqual(3);
+    });
+  });
+  it("each level adds at most three new ideas, uses each of them, and only practises ideas already introduced", () => {
+    const seen = new Set<string>();
+    LEVELS.forEach((l, lv) => {
+      const fresh = IDEAS[lv]!;
+      expect(fresh.length, `L${lv}`).toBeLessThanOrEqual(3);
+      for (const i of fresh) seen.add(i);
+      const used = new Set(l.slots.flatMap(ideaOf));
+      for (const i of fresh) expect(used.has(i), `L${lv} uses ${i}`).toBe(true);
+      for (const i of used) expect(seen.has(i), `L${lv}: ${i} introduced`).toBe(true);
+    });
+  });
+  it("inner games unlock one per level: dive (+ desk) → zone → peel → move → trade", () => {
+    const first = (g: string) => LEVELS.findIndex((l) => l.slots.some((s) => GAME_OF[s.mode] === g));
+    expect([first("dive"), first("desk"), first("zone"), first("peel"), first("move"), first("trade")]).toEqual([0, 0, 1, 2, 3, 4]);
+  });
+  it("the desk's map row comes after a Map Peel 'pick a map' item in the same level table (no unexplained idea)", () => {
+    LEVELS.forEach((l, lv) => {
+      const d = l.slots[BAND - 1]!;
+      if (d.mode === "desk" && d.rows.includes("map")) expect(LEVELS.slice(0, lv + 1).some((x) => x.slots.some((s) => s.mode === "mapjob")), `L${lv}`).toBe(true);
+    });
+  });
+  it("the items' own idea tags match the level table (explainKey sees the same ideas)", () => {
+    for (const seed of SEEDS.slice(0, 5))
+      for (let level = 0; level <= GW_MAX_LEVEL; level++)
+        generateBand(globeWorkshop, level, seed, BAND).forEach((ex, i) => expect(ideasOfItem(ex).sort(), ex.id).toEqual(ideaOf(LEVELS[level]!.slots[i]!).sort()));
+  });
+  it("an all-first-try round meets at most two inner games beyond its level's games, and reaches level + 3 (or the top)", () => {
+    const cfg = globeWorkshop.progression;
+    expect(cfg.stepUpAfter).toBe(3);
+    for (const seed of SEEDS.slice(0, 8))
+      for (let level = 0; level <= GW_MAX_LEVEL; level++) {
+        const round = buildRound(globeWorkshop, { level, seed });
+        const own = new Set(LEVELS[level]!.slots.map((s) => GAME_OF[s.mode]));
+        let st = initialProgression(cfg, startDifficultyFor(level, cfg));
+        const extra = new Set<string>();
+        let top = 0;
+        while (!isRoundComplete(st, cfg)) {
+          const ex = selectNextExercise(round, st, cfg)!;
+          if (!own.has(gameOf(ex))) extra.add(gameOf(ex));
+          top = Math.max(top, ex.difficulty);
+          st = applyResult(markPlayed(st, ex.id), result(ex), cfg);
+        }
+        expect(extra.size, `seed ${seed} L${level}`).toBeLessThanOrEqual(2);
+        expect(top, `seed ${seed} L${level}`).toBe(Math.min(GW_MAX_LEVEL + 1, level + 3));
+      }
+  });
+  it("a round mixes item types: at most 4 of one kind, and from level 1 at least two inner games before the finale", () => {
+    const cfg = globeWorkshop.progression;
+    for (const seed of SEEDS.slice(0, 8))
+      for (let level = 0; level <= GW_MAX_LEVEL; level++)
+        for (const attempts of [1, 2, 3]) {
+          const round = buildRound(globeWorkshop, { level, seed });
+          let st = initialProgression(cfg, startDifficultyFor(level, cfg));
+          const kinds = new Map<string, number>();
+          const games = new Set<string>();
+          while (!isRoundComplete(st, cfg)) {
+            const ex = selectNextExercise(round, st, cfg)!;
+            kinds.set(modeOf(ex), (kinds.get(modeOf(ex)) ?? 0) + 1);
+            if (!ex.closer) games.add(gameOf(ex));
+            st = applyResult(markPlayed(st, ex.id), result(ex, attempts), cfg);
+          }
+          for (const [k, c] of kinds) expect(c, `seed ${seed} L${level} a${attempts} ${k}`).toBeLessThanOrEqual(4);
+          if (level >= 1 && attempts === 1) expect(games.size, `seed ${seed} L${level}`).toBeGreaterThanOrEqual(2);
+        }
+  });
+  it("Gloop explains every inner game the first time it appears in a round, and every new idea", () => {
+    const cfg = globeWorkshop.progression;
+    for (const seed of SEEDS.slice(0, 6))
+      for (let level = 0; level <= GW_MAX_LEVEL; level++)
+        for (const attempts of [1, 3]) {
+          const round = buildRound(globeWorkshop, { level, seed });
+          let st = initialProgression(cfg, startDifficultyFor(level, cfg));
+          const games = new Set<string>();
+          const fresh = new Set<string>();
+          while (!isRoundComplete(st, cfg)) {
+            const ex = selectNextExercise(round, st, cfg)!;
+            const explains = shouldExplain(ex, [...st.played, ex.id], round.exercises, st.results.length, explainKey);
+            const newIdeas = ideasOfItem(ex).filter((i) => (IDEAS[P(ex, "lv")] ?? []).includes(i)).join("+");
+            if (!games.has(gameOf(ex))) expect(explains, `${ex.id}: new game unexplained`).toBe(true);
+            if (newIdeas && !fresh.has(`${modeOf(ex)}:${newIdeas}`)) expect(explains, `${ex.id}: new idea unexplained`).toBe(true);
+            games.add(gameOf(ex));
+            if (newIdeas) fresh.add(`${modeOf(ex)}:${newIdeas}`);
+            st = applyResult(markPlayed(st, ex.id), result(ex, attempts), cfg);
+          }
+        }
+  });
+});
+
+describe("generator: determinism and lint over every level × 50 seeds", () => {
+  it("every item lints, has its mode's skill, the right difficulty, a gw- id, its constant objective and its game as the variety key", () => {
+    const problems: string[] = [];
+    for (const seed of SEEDS)
+      for (let level = 0; level <= GW_MAX_LEVEL; level++)
+        for (const ex of generateBand(globeWorkshop, level, seed, BAND)) {
+          problems.push(...lintExercise(ex));
+          if (ex.difficulty !== level + 1) problems.push(`${ex.id}: difficulty`);
+          if (ex.skillId !== MODE_SKILL[modeOf(ex)]) problems.push(`${ex.id}: skill`);
+          if (!/^gw-[a-z]+-l\d+n\d+$/.test(ex.id)) problems.push(`${ex.id}: id`);
+          if (ex.objective !== OBJECTIVE[modeOf(ex)]) problems.push(`${ex.id}: objective`);
+          if (ex.variety !== gameOf(ex)) problems.push(`${ex.id}: variety`);
+        }
+    expect(problems).toEqual([]);
+  });
+  it("same (level, seed) → same round; another seed → different content", () => {
+    for (let level = 0; level <= GW_MAX_LEVEL; level++) {
+      expect(buildRound(globeWorkshop, { level, seed: 5 })).toEqual(buildRound(globeWorkshop, { level, seed: 5 }));
+      expect(buildRound(globeWorkshop, { level, seed: 5 }).exercises).not.toEqual(buildRound(globeWorkshop, { level, seed: 6 }).exercises);
+    }
+    expect(generateGlobeWorkshop(4, createRng(9), 2)).toEqual(generateGlobeWorkshop(4, createRng(9), 2));
+  });
+  it("each item is solvable: its correct value validates and the reducer accepts it", () => {
+    for (const ex of ALL) {
+      const v = correctValue(ex.answer);
+      expect(validateAnswer(ex.answer, v).correct, ex.id).toBe(true);
+      expect(exerciseReducer(initExercise(ex), { type: "SUBMIT", value: v }).feedback?.correct, ex.id).toBe(true);
+    }
+  });
+  it("only the World Desk is a closer, once per band; at every level and pace it ends the round", () => {
+    for (const seed of SEEDS.slice(0, 10))
+      for (let level = 0; level <= GW_MAX_LEVEL; level++) expect(generateBand(globeWorkshop, level, seed, BAND).filter((e) => e.closer).map(modeOf)).toEqual(["desk"]);
+    const cfg = globeWorkshop.progression;
+    for (const seed of SEEDS.slice(0, 8))
+      for (let level = 0; level <= GW_MAX_LEVEL; level++)
+        for (const attempts of [1, 2, 3]) {
+          const round = buildRound(globeWorkshop, { level, seed });
+          let st = initialProgression(cfg, startDifficultyFor(level, cfg));
+          const seq: Exercise[] = [];
+          while (!isRoundComplete(st, cfg)) {
+            const ex = selectNextExercise(round, st, cfg)!;
+            seq.push(ex);
+            st = applyResult(markPlayed(st, ex.id), result(ex, attempts), cfg);
+          }
+          expect(modeOf(seq.at(-1)!), `seed ${seed} L${level} a${attempts}`).toBe("desk");
+        }
+  });
+  it("level 0 starts with the tutorial", () => {
+    expect(buildRound(globeWorkshop, { level: 0, seed: 3 }).exercises[0]!.id).toBe("gw-tutorial-plot");
+  });
+  it("answer position: the right option appears in every position of every choice mode", () => {
+    for (const mode of CHOICE) {
+      const pos = new Set<number>();
+      let n = 0;
+      for (const ex of ofMode(mode)) if (ex.answer.kind === "choice") { const a = ex.answer; n = a.options.length; pos.add(a.options.findIndex((o) => o.id === a.correct)); }
+      expect(pos.size, mode).toBe(n);
+    }
+  });
+});
+
+describe("accuracy: sourced data and the maths behind every answer", () => {
+  it("time zones: standard offsets from the IANA tz database, half- and quarter-hour exceptions, China one zone", () => {
+    expect(city("delhi").utc).toBe(5.5);
+    expect(city("kathmandu").utc).toBe(5.75);
+    expect(city("beijing").utc).toBe(8);
+    expect(city("chengdu").utc).toBe(8);
+    expect(city("chengdu").lon).toBeGreaterThan(97.5); // inside the ideal UTC+7 strip…
+    expect(city("chengdu").lon).toBeLessThan(112.5); // …yet on China's one official time
+    expect(city("mexico").utc).toBe(-6); // Mexico abolished DST in 2022 (tzdb)
+    expect(city("canberra").utc).toBe(10); // standard time; DST left out
+    for (const c of CITIES) expect([0, 0.25, 0.5, 0.75].some((f) => Math.abs(Math.abs(c.utc % 1) - f) < 1e-9)).toBe(true);
+  });
+  it("coordinates (GeoNames) are within the map and the shown whole degrees are their rounding", () => {
+    for (const c of CITIES) {
+      expect(Math.abs(c.lat)).toBeLessThanOrEqual(80);
+      expect(shownLat(c)).toBe(Math.round(c.lat));
+      expect(Math.abs(shownLon(c) - c.lon)).toBeLessThanOrEqual(0.5);
+    }
+    for (const id of COORD_CITIES) {
+      const c = city(id);
+      expect(Math.abs(shownLat(c)), id).toBeGreaterThanOrEqual(10);
+      expect(Math.abs(shownLon(c)), id).toBeGreaterThanOrEqual(10);
+      expect(Math.abs(Math.abs(shownLat(c)) - Math.abs(shownLon(c))), id).toBeGreaterThanOrEqual(5);
+    }
+  });
+  it("areas (Britannica): Africa ≈ 30.4 M km², Greenland ≈ 2.17 M km², about 14 Greenlands", () => {
+    expect(AREA.africa).toBe(30_365_000);
+    expect(AREA.greenland).toBe(2_166_086);
+    expect(GREENLANDS_IN_AFRICA).toBe(14);
+  });
+  it("our Mercator map really makes Greenland look about as big as Africa, while its true area is under a tenth", () => {
+    const merc = mercArea(GREENLAND) / mercArea(AFRICA);
+    expect(merc).toBeGreaterThan(0.8);
+    expect(merc).toBeLessThan(1.4);
+    expect(trueArea(GREENLAND) / trueArea(AFRICA)).toBeLessThan(0.1);
+  });
+  it("the true-size outline keeps its real area wherever it is moved (rigid rotation on the sphere)", () => {
+    const a0 = trueArea(GREENLAND);
+    for (const to of [[20, 4], [-60, -10], [100, 40]] as const) {
+      const moved = moveOnSphere(GREENLAND, [-41, 72], to);
+      expect(Math.abs(trueArea(moved) / a0 - 1), `${to}`).toBeLessThan(0.02);
+    }
+    expect(mercArea(moveOnSphere(GREENLAND, [-41, 72], [20, 4])) / mercArea(AFRICA)).toBeLessThan(0.15); // on Africa it looks small
+  });
+  it("pair: the distractors are the swap and the two hemisphere slips, each a different place", () => {
+    for (const ex of ofMode("pair")) {
+      if (ex.answer.kind !== "choice") continue;
+      const texts = ex.answer.options.map((o) => o.text);
+      expect(new Set(texts).size, ex.id).toBe(4);
+      expect(new Set(ex.answer.options.map((o) => o.id))).toEqual(new Set(["right", "swap", "ns", "ew"]));
+    }
+  });
+  it("plot: targets are 10° grid points off both zero lines, latitude and longitude ≥ 20° apart in size", () => {
+    for (const ex of ofMode("plot")) {
+      const la = P(ex, "la"), lo = P(ex, "lo");
+      expect(la % 10 === 0 && lo % 10 === 0 && la !== 0 && lo !== 0, ex.id).toBe(true);
+      expect(Math.abs(Math.abs(la) - Math.abs(lo))).toBeGreaterThanOrEqual(20);
+    }
+  });
+  it("span: degrees apart = add across the equator, subtract on one side; every typical slip is outside the ±2° tolerance", () => {
+    for (const ex of ofMode("span")) {
+      const a = cityAt(P(ex, "a")), b = cityAt(P(ex, "b"));
+      const deg = spanDeg(a, b);
+      expect(num(ex)).toBe(P(ex, "km") ? deg * 111 : deg);
+      expect(deg).toBeGreaterThanOrEqual(10);
+      if (ex.answer.kind !== "numeric") continue;
+      const tol = ex.answer.tolerance;
+      for (const m of spanMistakes(ex)) if (m.why !== "km.hundred") expect(Math.abs(m.value - num(ex)), `${ex.id} ${m.why}`).toBeGreaterThan(tol);
+    }
+    expect(ofMode("span").some((e) => Math.sign(shownLat(cityAt(P(e, "a")))) !== Math.sign(shownLat(cityAt(P(e, "b")))))).toBe(true);
+    expect(ofMode("span").some((e) => Math.sign(shownLat(cityAt(P(e, "a")))) === Math.sign(shownLat(cityAt(P(e, "b")))))).toBe(true);
+  });
+  it("clock: the answer is the time in the second zone; differences of 2–10 h, never 0 or 12 (so the wrong way is a different time)", () => {
+    for (const ex of ofMode("clock")) {
+      const f = cityAt(P(ex, "f")), t = cityAt(P(ex, "t"));
+      const d = Math.abs(t.utc - f.utc);
+      expect(d).toBeGreaterThanOrEqual(2);
+      expect(d).toBeLessThanOrEqual(10);
+      expect(num(ex)).toBeCloseTo(wrap24(P(ex, "h") + t.utc - f.utc), 6);
+      expect(num(ex)).toBeGreaterThanOrEqual(0);
+      expect(num(ex)).toBeLessThan(24);
+      if (P(ex, "half")) expect([f.id, t.id].some((id) => id === "delhi" || id === "kathmandu")).toBe(true);
+      else expect(WHOLE_HOUR.includes(f.id) && WHOLE_HOUR.includes(t.id)).toBe(true);
+    }
+  });
+  it("call: only the right option starts inside the converted window; Yonder is awake for it", () => {
+    for (const ex of ofMode("call")) {
+      if (ex.answer.kind !== "choice") continue;
+      const f = cityAt(P(ex, "f")), t = cityAt(P(ex, "t")), s = P(ex, "s");
+      const right = convert(s, t, f);
+      expect(callTimes(s, f, t).right).toBeCloseTo(right, 6);
+      expect(awake(right)).toBe(true);
+      const inWindow = (txt: string) => {
+        const [hh, mm] = txt.split(":").map(Number);
+        const dlt = wrap24(hh! + mm! / 60 - right);
+        return dlt <= 2 + 1e-9;
+      };
+      expect(ex.answer.options.filter((o) => inWindow(o.text!)).map((o) => o.id), ex.id).toEqual(["right"]);
+    }
+  });
+  it("trade web: a part is late exactly when its route (or its spokes' route) uses the closed one; never all, never none", () => {
+    for (const ex of ofMode("closure")) {
+      if (ex.answer.kind !== "set") continue;
+      expect([...ex.answer.correct].sort()).toEqual(lateParts(ex).sort());
+      expect(ex.answer.correct.length).toBeGreaterThan(0);
+      expect(ex.answer.correct.length).toBeLessThan(ex.answer.options.length);
+    }
+    expect(routesOf("wheels", undefined)).toEqual(["pacific", "atlantic"]);
+    expect(routesOf("gears", "asia")).toEqual(["pacific", "rail"]);
+    expect(ofMode("closure").some((e) => e.answer.kind === "set" && e.answer.correct.includes("wheels") && P(e, "r") === 1)).toBe(true);
+  });
+  it("source and desk: pins are at least 48° apart, so no two pin buttons overlap; each crate's coordinates are its pin's", () => {
+    const sep = (a: string, b: string) => Math.hypot(shownLon(city(a.slice(4))) - shownLon(city(b.slice(4))), shownLat(city(a.slice(4))) - shownLat(city(b.slice(4))));
+    for (const ex of [...ofMode("source"), ...ofMode("desk")]) {
+      if (ex.answer.kind !== "match") continue;
+      const pins = ex.answer.targets.filter((t) => t.id.startsWith("pin-")).map((t) => t.id);
+      expect(pins.length).toBeGreaterThan(Object.keys(ex.answer.pairs).filter((k) => k.startsWith("pin") || modeOf(ex) === "source").length); // a spare pin
+      for (let i = 0; i < pins.length; i++) for (let j = i + 1; j < pins.length; j++) expect(sep(pins[i]!, pins[j]!), ex.id).toBeGreaterThanOrEqual(48);
+    }
+    for (const ex of ofMode("source")) {
+      if (ex.answer.kind !== "match") continue;
+      for (const it of ex.answer.items) {
+        const c = city(ex.answer.pairs[it.id]!.slice(4));
+        expect(it.text).toContain(`${Math.abs(shownLat(c))}°${shownLat(c) > 0 ? "N" : "S"}, ${Math.abs(shownLon(c))}°${shownLon(c) > 0 ? "E" : "W"}`);
+      }
+    }
+  });
+  it("desk: the shorter way round is clear (never near 180°), the call time is unambiguous and awake", () => {
+    for (const ex of ofMode("desk")) {
+      if (ex.answer.kind !== "match") continue;
+      const a = cityAt(P(ex, "a")), b = cityAt(P(ex, "b"));
+      if (ex.answer.pairs.route) {
+        const e = eastDeg(a, b);
+        expect(e < 150 || e > 210, ex.id).toBe(true);
+        expect(ex.answer.pairs.route).toBe(e <= 180 ? "r-east" : "r-west");
+      }
+      if (ex.answer.pairs.time) {
+        expect(awake(callTimes(P(ex, "s"), a, b).right)).toBe(true);
+        const d = Math.abs(b.utc - a.utc);
+        expect(d >= 3 && d <= 10, ex.id).toBe(true);
+      }
+    }
+  });
+  it("migration: every card names its place or the move, so it fits one bin; letters say 'because' for each reason", () => {
+    for (const s of STORIES)
+      for (const c of s.cards) {
+        if (c.factor === "push") expect(c.text.startsWith(`In ${s.from.replace(/^the /, "the ")}`) || c.text.startsWith(`On ${s.from}`) || c.text.toLowerCase().includes(s.from.replace(/^the /, "")), c.id).toBe(true);
+        if (c.factor === "pull") expect(c.text.toLowerCase().includes(s.to.replace(/^the /, "")), c.id).toBe(true);
+      }
+    for (const L of LETTERS) expect(L.letter.match(/because/g)?.length).toBe(L.reasons.length);
+    expect(HISTORY.map((h) => h.factor)).toEqual(["push", "pull", "pull"]);
+  });
+});
+
+describe("diagnosed first-miss hints", () => {
+  it("every wrong option of every choice item gets its own diagnosed line", () => {
+    const missing: string[] = [];
+    for (const mode of CHOICE)
+      for (const ex of ofMode(mode).slice(0, 80)) {
+        if (ex.answer.kind !== "choice") continue;
+        const a = ex.answer;
+        for (const o of a.options) if (o.id !== a.correct && !diagnose(ex, o.id)) missing.push(`${ex.id} ${o.id}`);
+      }
+    expect(missing).toEqual([]);
+  });
+  it("typical keypad mistakes are wrong, typable and diagnosed (span, km, ratio)", () => {
+    for (const ex of [...ofMode("span"), ...ofMode("ratio")].slice(0, 300)) {
+      const ms = modeOf(ex) === "ratio" ? RATIO_MISTAKES.map((m) => ({ value: Math.round(m.value * 100) / 100, why: m.why })) : spanMistakes(ex);
+      for (const m of ms) {
+        if (m.why === "km.hundred" && Math.abs(m.value - num(ex)) <= (ex.answer.kind === "numeric" ? ex.answer.tolerance : 0)) continue; // within tolerance: accepted
+        expect(validateAnswer(ex.answer, m.value).correct, `${ex.id} ${m.why}`).toBe(false);
+        expect(diagnose(ex, m.value), `${ex.id} ${m.why}`).toBe(m.why);
+        expect(String(m.value).replace(".", "").length).toBeLessThanOrEqual(6);
+      }
+    }
+  });
+  it("clock: the wrong way, the untouched clock, one offset only, dropped minutes and off-by-one are each diagnosed", () => {
+    const seen = new Set<string>();
+    for (const ex of ofMode("clock"))
+      for (const m of clockMistakes(ex)) {
+        expect(validateAnswer(ex.answer, m.value).correct, ex.id).toBe(false);
+        expect(diagnose(ex, m.value)).toBe(`clock.${m.why}`);
+        seen.add(m.why);
+      }
+    expect(seen).toEqual(new Set(["same", "wrongway", "oneOffset", "dropMinutes", "count"]));
+  });
+  it("plot: swapped numbers, untouched axes, hemisphere slips and miscounts each get their line", () => {
+    const ex = ofMode("plot").find((e) => P(e, "la") === -30 && Math.abs(P(e, "lo")) <= 60) ?? ofMode("plot").find((e) => Math.abs(P(e, "lo")) <= 60)!;
+    const la = P(ex, "la"), lo = P(ex, "lo");
+    const at = (a: number, b: number) => ({ lat: `la:${a}`, lon: `lo:${b}` });
+    expect(diagnose(ex, at(Math.sign(la) * Math.abs(lo), Math.sign(lo) * Math.abs(la)))).toBe("plot.swap");
+    expect(diagnose(ex, at(0, lo))).toBe("plot.zeroLat");
+    expect(diagnose(ex, at(-la, lo))).toBe("plot.ns");
+    expect(diagnose(ex, at(la + (la > 0 ? 10 : -10), lo))).toBe("plot.countLat");
+    expect(diagnose(ex, at(la, 0))).toBe("plot.zeroLon");
+    expect(diagnose(ex, at(la, -lo))).toBe("plot.ew");
+    expect(diagnose(ex, at(la, lo + (lo > 0 ? 10 : -10)))).toBe("plot.countLon");
+  });
+  it("sorts, ticks, crates and the desk: each typical slip has a line for its own game", () => {
+    const pp = ofMode("pushpull")[0]!;
+    if (pp.answer.kind !== "match") throw new Error("match");
+    for (const it of pp.answer.items) {
+      const f = moveCard(it.id)!.factor;
+      for (const other of ["push", "pull", "obstacle"].filter((x) => x !== f)) expect(diagnose(pp, { ...pp.answer.pairs, [it.id]: other })).toMatch(/^pp\./);
+    }
+    const rs = ofMode("reasons")[0]!;
+    if (rs.answer.kind !== "set") throw new Error("set");
+    expect(diagnose(rs, [rs.answer.correct[0]!])).toBe("reasons.one");
+    expect(diagnose(rs, rs.answer.correct.slice(0, 2))).toBe("reasons.missed");
+    expect(diagnose(rs, [...rs.answer.correct, rs.answer.options.find((o) => !rs.answer.kind || !(rs.answer as { correct: readonly string[] }).correct.includes(o.id))!.id])).toBe("reasons.fact");
+    const cl = ofMode("closure").find((e) => e.answer.kind === "set" && e.answer.correct.includes("wheels") && e.answer.correct.length > 1)!;
+    if (cl.answer.kind !== "set") throw new Error("set");
+    expect(diagnose(cl, cl.answer.correct.filter((x) => x !== "wheels"))).toBe("closure.wheels");
+    const so = ofMode("source")[0]!;
+    if (so.answer.kind !== "match") throw new Error("match");
+    const spare = so.answer.targets.find((t) => !Object.values((so.answer as { pairs: Record<string, string> }).pairs).includes(t.id))!.id;
+    expect(diagnose(so, { ...so.answer.pairs, [so.answer.items[0]!.id]: spare })).toMatch(/^source\.(ns|ew|both|near)$/);
+    for (const ex of ofMode("desk").slice(0, 60)) {
+      if (ex.answer.kind !== "match") continue;
+      const a = ex.answer;
+      if (a.pairs.time) expect(diagnose(ex, { ...a.pairs, time: "t-wrongway" })).toBe("desk.time.wrongway");
+      if (a.pairs.route) expect(diagnose(ex, { ...a.pairs, route: a.pairs.route === "r-east" ? "r-west" : "r-east" })).toBe("desk.route.long");
+      if (a.pairs.map) expect(diagnose(ex, { ...a.pairs, map: "m-globe" })).toMatch(/^desk\.map\.(poster|sail)\.globe$/);
+    }
+  });
+  it("every hint key has a voice line; hint texts name the misconception and never state a clock answer", () => {
+    for (const k of HINT_KEYS) expect(lines[`gw.hint.${k}`], k).toBeDefined();
+    const t = (k: string) => lines[`gw.hint.${k}`]!.text;
+    expect(t("pair.swap")).toMatch(/never more than 90/);
+    expect(t("meridian.parallel")).toMatch(/parallel/);
+    expect(t("span.subtract")).toMatch(/opposite sides of the equator/);
+    expect(t("size.greenland")).toMatch(/look alike/);
+    expect(t("made.sold")).toMatch(/all in Canada/i);
+    expect(t("reasons.one")).toMatch(/more than one reason/);
+    expect(t("exc.chinaStrips")).toMatch(/choose/);
+    for (const k of HINT_KEYS) expect(t(k), k).not.toMatch(/\b\d{2}:\d{2}\b/);
+  });
+  it("hintFor falls back to the method line for an untypical miss", () => {
+    const ex = ofMode("span")[0]!;
+    expect(hintFor({ exercise: ex, lastAnswer: 999 })).toBe(explainFor(ex));
+    expect(hintFor({ exercise: ex, lastAnswer: spanMistakes(ex)[0]!.value })).toBe(`gw.hint.${spanMistakes(ex)[0]!.why}`);
+  });
+});
+
+describe("explanations, praise and worked models", () => {
+  it("every item explains, praises, shows a method card and models with lines that exist", () => {
+    for (const ex of ALL) {
+      expect(lines[explainFor(ex)], `${ex.id} ${explainFor(ex)}`).toBeDefined();
+      for (const pr of praiseFor(ex)) expect(lines[pr], pr).toBeDefined();
+      expect(methodFor(ex).length).toBeGreaterThan(20);
+      expect(modelSteps(ex).length, ex.id).toBeGreaterThan(0);
+    }
+  });
+  it("praise uses the state: the worked model, a fix after a hint, or the item's method on a first try", () => {
+    const ex = ofMode("span")[0]!;
+    expect(praiseFor(ex, { hintStage: 2, attempts: 3 })).toEqual(["gw.praise.model"]);
+    expect(praiseFor(ex, { hintStage: 1, attempts: 2 })).toEqual(["gw.praise.fixed.dive"]);
+    expect(praiseFor(ex, { hintStage: 0, attempts: 1 })[0]).toMatch(/^gw\.praise\.(spanAdd|spanSub|km)$/);
+    for (const g of ["dive", "zone", "peel", "move", "trade", "desk"]) expect(lines[`gw.praise.fixed.${g}`]).toBeDefined();
+    const half = ofMode("clock").find((e) => P(e, "half"))!;
+    expect(praiseFor(half, { hintStage: 0, attempts: 1 })).toEqual(["gw.praise.half"]);
+  });
+  it("the model's spoken line points at the board where the board shows the answer", () => {
+    expect(modelLineFor(ofMode("desk")[0]!)).toBe("gw.model.board");
+    expect(modelLineFor(ofMode("clock")[0]!)).toBe("gw.model");
+    for (const id of ["gw.model", "gw.model.board"]) expect(lines[id]).toBeDefined();
+  });
+  it("the worked model ends at the answer for numeric items", () => {
+    for (const ex of [...ofMode("span"), ...ofMode("clock"), ...ofMode("ratio")]) {
+      const last = modelSteps(ex).at(-1)!;
+      const ans = modeOf(ex) === "clock" ? fmtTime(num(ex)) : modeOf(ex) === "ratio" ? `${GREENLANDS_IN_AFRICA}` : `${num(ex)}`;
+      expect(last, ex.id).toContain(ans);
+    }
+  });
+  it("objectives (grown-up text) are constant per mode and carry no numbers", () => {
+    for (const o of Object.values(OBJECTIVE)) expect(o).not.toMatch(/\d/);
+  });
+  it("screen-reader text carries the givens but never the hidden answer", () => {
+    for (const ex of ALL) {
+      const d = ex.a11yDescription.replace(/every (10|30|15) degrees/g, "");
+      const a = ex.answer;
+      if (modeOf(ex) === "pair" && a.kind === "choice") expect(d, ex.id).not.toContain(a.options.find((o) => o.id === "right")!.text!);
+      if (modeOf(ex) === "clock") expect(d, ex.id).not.toContain(fmtTime(num(ex)));
+      if (modeOf(ex) === "call" && a.kind === "choice") expect(d, ex.id).not.toContain(a.options.find((o) => o.id === "right")!.text!);
+      if (modeOf(ex) === "span") expect(d, ex.id).not.toMatch(new RegExp(`\\b${num(ex)}\\b (degrees|km|kilometres)`));
+      if (modeOf(ex) === "ratio") expect(d).not.toMatch(/\b14\b/);
+      if (modeOf(ex) === "source" && a.kind === "match") for (const t of a.targets) expect(d).not.toMatch(new RegExp(`${t.text}[^;]*from`));
+    }
+  });
+});
+
+describe("story, voice and labelling", () => {
+  it("4 intro beats, 4 outro beats, between lines at 2, 4, 6 — all voiced", () => {
+    expect(gwIntro).toHaveLength(4);
+    expect(gwOutro).toHaveLength(4);
+    expect(Object.keys(gwBetween)).toEqual(["2", "4", "6"]);
+    for (const b of [...gwIntro, ...gwOutro, ...Object.values(gwBetween)]) expect(lines[b.line], b.line).toBeDefined();
+  });
+  it("every prompt line exists; lines are prefixed gw., short, never praise ability or speed; speakers are in the cast", () => {
+    for (const ex of ALL) expect(lines[ex.prompt!.line], ex.prompt!.line).toBeDefined();
+    const speakers = (cast as { speakers: Record<string, unknown> }).speakers;
+    for (const [id, l] of Object.entries(lines)) {
+      expect(id.startsWith("gw.")).toBe(true);
+      expect(l.text.length, id).toBeLessThanOrEqual(170);
+      expect(l.text.toLowerCase(), id).not.toMatch(/\b(smart|clever|genius|brilliant|fast|quick|speedy)\b/);
+      if (l.speaker) expect(speakers[l.speaker], `${id}: ${l.speaker}`).toBeDefined();
+    }
+  });
+  it("simplifications and fiction are labelled: standard time, made-up bike and stories, Mercator named", () => {
+    for (const ex of [...ofMode("clock"), ...ofMode("call"), ...ofMode("exception")]) expect(ex.a11yDescription, ex.id).toMatch(/daylight saving is left out/i);
+    for (const ex of ofMode("desk")) if (ex.answer.kind === "match" && ex.answer.pairs.time) expect(ex.a11yDescription).toMatch(/daylight saving is left out/i);
+    for (const ex of [...ofMode("source"), ...ofMode("closure"), ...ofMode("madewhere")]) expect(`${ex.prompt!.text} ${ex.a11yDescription}`, ex.id).toMatch(/made up|made-up/);
+    for (const ex of [...ofMode("pushpull"), ...ofMode("reasons")]) expect(ex.prompt!.text, ex.id).toMatch(/made-up/);
+    for (const ex of ofMode("truesize")) expect(ex.prompt!.text).toMatch(/Mercator/);
+    for (const t of [...MERIDIAN_TEXT, ...EXCEPTION_TEXT, ...PEEL_TEXT, ...TRUESIZE_TEXT, ...MADEWHERE_TEXT]) expect(Object.keys(t.opts)).toContain("right");
+    expect(MAPJOB_TEXT.map((m) => m.right)).toEqual(["equal", "mercator", "globe", "globe"]);
+  });
+  it("docs = code: the world doc lists every level's label, every inner game, every skill and a review-flag section with dated sources", () => {
+    const doc = readFileSync("docs/worlds/globe-workshop.md", "utf8");
+    for (const l of LEVELS) expect(doc, l.label).toContain(l.label);
+    for (const g of ["Coordinate Dive", "Time-Zone Call", "Map Peel", "Why People Move", "Trade Web", "World Desk"]) expect(doc).toContain(g);
+    for (const s of globeWorkshop.skillIds) expect(doc).toContain(s);
+    expect(doc).toMatch(/## Review flags/);
+    for (const src of ["GeoNames", "IANA", "Britannica", "2026-12-07"]) expect(doc).toContain(src);
+  });
+});
