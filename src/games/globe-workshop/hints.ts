@@ -162,7 +162,9 @@ export function diagnose(ex: Ex, value: unknown): string | null {
       if (!Array.isArray(value) || ex.answer.kind !== "set") return null;
       const sel = value as string[], right = ex.answer.correct;
       const closed = ROUTES[p(ex, "r")]!;
-      if (right.includes("wheels") && !sel.includes("wheels") && sel.every((s) => right.includes(s))) return "closure.wheels";
+      // missed only the wheels: with the Pacific closed their spokes are late (indirect); with the Atlantic closed the
+      // wheels' own last leg is (direct), so each case gets the hint that matches the worked model
+      if (right.includes("wheels") && !sel.includes("wheels") && sel.every((s) => right.includes(s))) return closed === "atlantic" ? "closure.wheelsDirect" : "closure.wheels";
       if (sel.includes("wheels") && !right.includes("wheels")) return "closure.wheelsRail";
       if (sel.some((s) => !right.includes(s))) return closed === "rail" ? "closure.otherRail" : "closure.other";
       return sel.length === 1 && right.length > 1 ? "closure.one" : closed === "rail" ? "closure.missedRail" : "closure.missed";
@@ -371,7 +373,7 @@ export const HINT_KEYS: readonly string[] = [
   "reasons.fact", "reasons.one", "reasons.missed",
   "hist.machines.pull", "hist.machines.obstacle", "hist.factories.push", "hist.factories.obstacle", "hist.gold.push", "hist.gold.obstacle",
   "source.ns", "source.ew", "source.both", "source.near",
-  "closure.wheels", "closure.wheelsRail", "closure.other", "closure.otherRail", "closure.one", "closure.missed", "closure.missedRail",
+  "closure.wheels", "closure.wheelsDirect", "closure.wheelsRail", "closure.other", "closure.otherRail", "closure.one", "closure.missed", "closure.missedRail",
   "made.sold", "made.shop", "made.far", "made.more",
   "desk.pin.ns", "desk.pin.ew", "desk.pin.both", "desk.pin.near", "desk.time.wrongway", "desk.time.same", "desk.route.long", "desk.route.same",
   "desk.map.poster.globe", "desk.map.poster.mercator", "desk.map.sail.globe", "desk.map.sail.equal",

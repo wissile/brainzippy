@@ -462,7 +462,7 @@ describe("diagnosed first-miss hints", () => {
     expect(diagnose(rs, [...rs.answer.correct, rs.answer.options.find((o) => !rs.answer.kind || !(rs.answer as { correct: readonly string[] }).correct.includes(o.id))!.id])).toBe("reasons.fact");
     const cl = ofMode("closure").find((e) => e.answer.kind === "set" && e.answer.correct.includes("wheels") && e.answer.correct.length > 1)!;
     if (cl.answer.kind !== "set") throw new Error("set");
-    expect(diagnose(cl, cl.answer.correct.filter((x) => x !== "wheels"))).toBe("closure.wheels");
+    expect(diagnose(cl, cl.answer.correct.filter((x) => x !== "wheels"))).toMatch(/^closure\.wheels(Direct)?$/);
     const so = ofMode("source")[0]!;
     if (so.answer.kind !== "match") throw new Error("match");
     const spare = so.answer.targets.find((t) => !Object.values((so.answer as { pairs: Record<string, string> }).pairs).includes(t.id))!.id;
@@ -486,6 +486,33 @@ describe("diagnosed first-miss hints", () => {
     expect(t("reasons.one")).toMatch(/more than one reason/);
     expect(t("exc.chinaStrips")).toMatch(/choose/);
     for (const k of HINT_KEYS) expect(t(k), k).not.toMatch(/\b\d{2}:\d{2}\b/);
+  });
+  it("closure: the 'missed the wheels' hint TEXT fits the closed route and agrees with the worked model", () => {
+    const seen = new Set<string>();
+    for (const ex of ofMode("closure")) {
+      if (ex.answer.kind !== "set" || !ex.answer.correct.includes("wheels")) continue;
+      const closed = ["atlantic", "pacific", "rail"][P(ex, "r")]!;
+      const sel = ex.answer.correct.filter((x) => x !== "wheels");
+      const key = hintFor({ exercise: ex, lastAnswer: sel });
+      const text = lines[key]!.text;
+      const model = modelSteps(ex).join(" ");
+      seen.add(closed);
+      expect(closed, ex.id).not.toBe("rail"); // the wheels never ride the rail line
+      if (closed === "atlantic") {
+        // the wheels themselves sail the Atlantic: the hint must not send the child to the (open) Pacific spokes
+        expect(text, ex.id).not.toMatch(/spokes/i);
+        expect(text, ex.id).toMatch(/wheels' own/);
+        expect(model, ex.id).toMatch(/Wheels come by the Atlantic/);
+      } else {
+        expect(text, ex.id).toMatch(/spokes/);
+        expect(model, ex.id).toMatch(/spokes that cross the Pacific/);
+      }
+    }
+    expect(seen).toEqual(new Set(["atlantic", "pacific"]));
+    // ticking the wheels when they aren't late (rail closed) gets its own line
+    const rail = ofMode("closure").find((e) => e.answer.kind === "set" && P(e, "r") === 2 && e.answer.options.some((o) => o.id === "wheels"))!;
+    if (rail.answer.kind !== "set") throw new Error("set");
+    expect(lines[hintFor({ exercise: rail, lastAnswer: [...rail.answer.correct, "wheels"] })]!.text).toMatch(/rail line/);
   });
   it("hintFor falls back to the method line for an untypical miss", () => {
     const ex = ofMode("span")[0]!;

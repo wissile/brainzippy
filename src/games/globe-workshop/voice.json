@@ -581,6 +581,10 @@
       "text": "Look at how the wheels are made: they need spokes. Where do the spokes travel?",
       "speaker": "gloop"
     },
+    "gw.hint.closure.wheelsDirect": {
+      "text": "The wheels make the last part of their trip by sea. Follow the wheels' own line to the factory.",
+      "speaker": "gloop"
+    },
     "gw.hint.closure.wheelsRail": {
       "text": "Follow the spokes and the wheels. Does either journey use the rail line?",
       "speaker": "gloop"
