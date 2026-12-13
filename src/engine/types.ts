@@ -121,7 +121,11 @@ export interface Exercise {
  * `band.seed` (passed by generateBand; absent when a test calls a generator directly) is the same for every index of one band (round seed + game + level), so items of a
  * band can coordinate deterministically: e.g. two questions on one passage, or a no-repeat shuffle of a bank.
  */
-export interface GeneratorBand { readonly seed: number }
+export interface GeneratorBand {
+  readonly seed: number;
+  /** The round seed itself, the same for every band of one round, so a world can keep items distinct across bands (optional). */
+  readonly round?: number;
+}
 export type ExerciseGenerator = (level: number, rng: Rng, index: number, band?: GeneratorBand) => Omit<Exercise, "difficulty">;
 
 export type ValidationReason =

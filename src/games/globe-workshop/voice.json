@@ -125,8 +125,16 @@
       "text": "Why does Greenland look so big on this map?",
       "speaker": "yonder"
     },
-    "gw.prompt.ratio": {
+    "gw.prompt.ratio0": {
       "text": "About how many Greenlands would cover Africa?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.ratio1": {
+      "text": "About how many Greenlands would cover Brazil?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.ratio2": {
+      "text": "About how many Greenlands would cover Australia?",
       "speaker": "yonder"
     },
     "gw.prompt.mapjob0": {
@@ -553,12 +561,44 @@
       "text": "Obstacles make the journey itself harder. New factories are about life in one of the places. Which one?",
       "speaker": "gloop"
     },
-    "gw.hint.hist.gold.push": {
-      "text": "Where was the gold found: in the place people left, or the place they went to?",
+    "gw.hint.hist.japanHome.pull": {
+      "text": "Was that about life in Japan, the place they left, or in Brazil, where they went?",
       "speaker": "gloop"
     },
-    "gw.hint.hist.gold.obstacle": {
-      "text": "Obstacles make the journey itself harder. The gold is about one of the places. Which one?",
+    "gw.hint.hist.japanHome.obstacle": {
+      "text": "Obstacles make the journey itself harder. Only just getting by is about life in one of the places. Which one?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.japanCoffee.push": {
+      "text": "Where were the coffee farms: in the place people left, or the place they went to?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.japanCoffee.obstacle": {
+      "text": "Obstacles make the journey itself harder. The farm work is about one of the places. Which one?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.japanVoyage.push": {
+      "text": "Is a fifty-day voyage about life in Japan, or about the journey itself?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.japanVoyage.pull": {
+      "text": "Is a fifty-day voyage about life in Brazil, or about the journey itself?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.caribbeanJobs.push": {
+      "text": "Where were the jobs: in the place people left, or the place they went to?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.caribbeanJobs.obstacle": {
+      "text": "Obstacles make the journey itself harder. The jobs are about one of the places. Which one?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.caribbeanWork.pull": {
+      "text": "Where were jobs too few: in the place people left, or the place they went to?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.caribbeanWork.obstacle": {
+      "text": "Obstacles make the journey itself harder. Too few jobs is about life in one of the places. Which one?",
       "speaker": "gloop"
     },
     "gw.hint.source.ns": {

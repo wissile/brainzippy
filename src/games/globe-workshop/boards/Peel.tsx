@@ -3,7 +3,7 @@ import { audio } from "../../../audio/AudioEngine";
 import type { BoardProps } from "../../../game/boards";
 import { CompassRose } from "../../postcard-trip/art";
 import { AFRICA, GREENLAND, GW, MERC_VIEW, MapThumb, MercatorMap, Peel, mercRingPath } from "../art";
-import { AREA, millions } from "../data";
+import { AREA, millions, ratioPair } from "../data";
 import { MAP, MERC_H, mercLat, mercX, mercY, modeOf, moveOnSphere, p } from "../logic";
 import { DataCard, Direction, Keypad, MapFrame, Method, ModelSteps, Options, Stage, at, flags } from "./shared";
 
@@ -14,12 +14,11 @@ import { DataCard, Direction, Keypad, MapFrame, Method, ModelSteps, Options, Sta
  *   truesize  hands-on: a Mercator map where Greenland looks about as big as Africa, with Greenland's true-size outline
  *             that keeps its real size wherever it goes (a rigid rotation on the sphere, drawn in Mercator): drag it, use
  *             the arrow keys or Move onto Africa; choice.
- *   ratio     the same table with the real areas: about how many Greenlands cover Africa (keypad, ±1).
+ *   ratio     the same table with the real areas: about how many Greenlands cover Africa, Brazil or Australia (keypad).
  *   mapjob    a job card; choose a globe, a Mercator map or an equal-area map (pictures on the options).
  */
 const W = MAP.w, H = MERC_H;
 const G0: readonly [number, number] = [-41, 72];
-const AFRICA_C: readonly [number, number] = [20, 4];
 
 export function PeelBoard(props: BoardProps) {
   switch (modeOf(props.st.exercise)) {
@@ -119,9 +118,12 @@ function TrueSizeBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const ex = st.exercise;
   const f = flags(st);
   const ratio = modeOf(ex) === "ratio";
+  // the comparison place: Africa for "true size"; the item's pair for "how many Greenlands"
+  const pair = ratioPair(ratio ? p(ex, "q") : 0);
+  const TARGET = pair.at;
   const [pos, setPos] = useState<readonly [number, number]>(G0);
   useEffect(() => setPos(G0), [ex.id]);
-  useEffect(() => { if (f.modelOn) setPos(AFRICA_C); }, [f.modelOn]);
+  useEffect(() => { if (f.modelOn) setPos(TARGET); }, [f.modelOn]); // eslint-disable-line react-hooks/exhaustive-deps
   const ring = moveOnSphere(GREENLAND, G0, pos);
   const dragging = useRef(false);
   const clamp = (lo: number, la: number): [number, number] => [Math.max(-170, Math.min(170, lo)), Math.max(-50, Math.min(78, la))];
@@ -130,18 +132,20 @@ function TrueSizeBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
     if (!r) return;
     setPos(clamp(((e.clientX - r.left) / r.width) * 360 - 180, mercLat(((e.clientY - r.top) / r.height) * H)));
   };
-  const near = Math.hypot(pos[0] - AFRICA_C[0], pos[1] - AFRICA_C[1]) < 12;
+  const near = Math.hypot(pos[0] - TARGET[0], pos[1] - TARGET[1]) < 12;
   return (
     <Stage
       ex={ex}
       progress={progress}
       sub={ratio ? "How many Greenlands?" : "True size"}
       scene={
-        <MapFrame w={W} h={H} label={`A Mercator world map. Greenland and Africa are shaded and look about the same size. Greenland's true-size outline is ${near ? "on Africa, where it looks much smaller" : pos[1] > 55 ? "on Greenland" : `at ${Math.round(Math.abs(pos[1]))} degrees ${pos[1] >= 0 ? "north" : "south"}`}.`} svg={<>
-          <MercatorMap />
+        <MapFrame w={W} h={H} label={`A Mercator world map. ${pair.id === "africa" ? "Greenland and Africa are shaded and look about the same size" : `Greenland${pair.shape ? ` and ${pair.name} are` : " is"} shaded; on this map Greenland looks bigger than ${pair.name}`}. Greenland's true-size outline is ${near ? `on ${pair.name}, where it looks much smaller` : pos[1] > 55 ? "on Greenland" : `at ${Math.round(Math.abs(pos[1]))} degrees ${pos[1] >= 0 ? "north" : "south"}`}.`} svg={<>
+          <MercatorMap pick={pair.shape} />
           <path d={mercRingPath(ring)} fill={GW.brassLight} fillOpacity="0.75" stroke={GW.navy} strokeWidth="2" strokeDasharray="4 2" className="gw-trueoutline" />
           <text x={mercX(-20)} y={mercY(66)} className="gw-svg-small gw-halo">Greenland ≈ {millions(AREA.greenland)} M km²</text>
-          <text x={mercX(26)} y={mercY(-24)} className="gw-svg-small gw-halo">Africa ≈ {millions(AREA.africa)} M km²</text>
+          {pair.id === "africa" && <text x={mercX(26)} y={mercY(-24)} className="gw-svg-small gw-halo">Africa ≈ {millions(AREA.africa)} M km²</text>}
+          {pair.id === "brazil" && <><circle cx={mercX(-52)} cy={mercY(-10)} r="2.6" fill={GW.navy} /><text x={mercX(-48)} y={mercY(-24)} className="gw-svg-small gw-halo">Brazil ≈ {millions(pair.area)} M km²</text></>}
+          {pair.id === "australia" && <text x={mercX(98)} y={mercY(-46)} className="gw-svg-small gw-halo">Australia ≈ {millions(pair.area)} M km²</text>}
           <text x="8" y={H - 8} className="gw-svg-small gw-halo">Mercator map · dashed: Greenland's true size</text>
         </>}>
           <button
@@ -166,9 +170,9 @@ function TrueSizeBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       panel={<>
         <Method ex={ex} st={st} />
         <div className="gw-sizerow">
-          <DataCard title="Real areas (Britannica)" rows={[["Africa", `≈ ${millions(AREA.africa)} million km²`], ["Greenland", `≈ ${millions(AREA.greenland)} million km²`]]} />
-          <button type="button" className="gw-movebtn" data-testid="gw-move" aria-label={near ? "Move Greenland's outline back home" : "Move Greenland's true-size outline onto Africa"} onClick={() => { busy?.(); audio.play("whoosh", { gain: 0.3 }); setPos(near ? G0 : AFRICA_C); }}>
-            {near ? "Move back" : "Move onto Africa"}
+          <DataCard title="Real areas" rows={[[pair.name, `≈ ${millions(pair.area)} million km²`], ["Greenland", `≈ ${millions(AREA.greenland)} million km²`]]} />
+          <button type="button" className="gw-movebtn" data-testid="gw-move" aria-label={near ? "Move Greenland's outline back home" : `Move Greenland's true-size outline onto ${pair.name}`} onClick={() => { busy?.(); audio.play("whoosh", { gain: 0.3 }); setPos(near ? G0 : TARGET); }}>
+            {near ? "Move back" : `Move onto ${pair.name}`}
           </button>
         </div>
         {ratio ? <>

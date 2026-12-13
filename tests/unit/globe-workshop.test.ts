@@ -15,18 +15,18 @@ import { type PlanInput, dayWorlds } from "../../src/daily/planner";
 import { emptyDailyLog } from "../../src/engine/progressSchema";
 import { globeWorkshop, gwTutorial } from "../../src/games/globe-workshop/definition";
 import {
-  AREA, CITIES, COORD_CITIES, GREENLANDS_IN_AFRICA, HISTORY, LETTERS, STORIES, WHOLE_HOUR, city, cityAt, moveCard, shownLat, shownLon,
+  AREA, CITIES, COORD_CITIES, GREENLANDS_IN_AFRICA, HISTORY, LETTERS, NAMES, RATIO_PAIRS, STORIES, WHOLE_HOUR, city, cityAt, millions, moveCard, shownLat, shownLon,
 } from "../../src/games/globe-workshop/data";
 import {
-  BAND, EXCEPTION_TEXT, GW_MAX_LEVEL, IDEAS, LEVELS, MAPJOB_TEXT, MERIDIAN_TEXT, MODE_SKILL, OBJECTIVE, PEEL_TEXT, TRUESIZE_TEXT, MADEWHERE_TEXT, awake, callTimes, generateGlobeWorkshop, ideaOf,
+  BAND, EXCEPTION_TEXT, GW_MAX_LEVEL, HISTORY_SLOTS, IDEAS, LEVELS, MOVE_SLOTS, RATIO_SLOTS, MAPJOB_TEXT, MERIDIAN_TEXT, MODE_SKILL, OBJECTIVE, PEEL_TEXT, TRUESIZE_TEXT, MADEWHERE_TEXT, awake, callTimes, generateGlobeWorkshop, ideaOf,
 } from "../../src/games/globe-workshop/generator";
 import {
-  HINT_KEYS, RATIO_MISTAKES, clockMistakes, diagnose, explainFor, explainKey, hintFor, ideasOfItem, lateParts, methodFor, modelLineFor, modelSteps, praiseFor, spanMistakes,
+  HINT_KEYS, clockMistakes, diagnose, explainFor, explainKey, hintFor, ideasOfItem, lateParts, methodFor, modelLineFor, modelSteps, praiseFor, ratioMistakes, spanMistakes,
 } from "../../src/games/globe-workshop/hints";
 import {
   GAME_OF, type Mode, convert, eastDeg, fmtTime, gameOf, mercArea, modeOf, moveOnSphere, routesOf, spanDeg, trueArea, wrap24,
 } from "../../src/games/globe-workshop/logic";
-import { AFRICA, GREENLAND } from "../../src/games/globe-workshop/art";
+import { AFRICA, AUSTRALIA, GREENLAND } from "../../src/games/globe-workshop/art";
 import { gwBetween, gwIntro, gwOutro } from "../../src/games/globe-workshop/story";
 import voice from "../../src/games/globe-workshop/voice.json";
 
@@ -275,10 +275,24 @@ describe("accuracy: sourced data and the maths behind every answer", () => {
       expect(Math.abs(Math.abs(shownLat(c)) - Math.abs(shownLon(c))), id).toBeGreaterThanOrEqual(5);
     }
   });
-  it("areas (Britannica): Africa ≈ 30.4 M km², Greenland ≈ 2.17 M km², about 14 Greenlands", () => {
+  it("areas (Britannica, IBGE, Geoscience Australia): about 14 Greenlands in Africa, 4 in Brazil, 3½ in Australia; each answer fits shown and exact areas", () => {
     expect(AREA.africa).toBe(30_365_000);
     expect(AREA.greenland).toBe(2_166_086);
+    expect(AREA.brazil).toBe(8_510_418);
+    expect(AREA.australia).toBe(7_688_287);
     expect(GREENLANDS_IN_AFRICA).toBe(14);
+    expect(RATIO_PAIRS.length).toBeGreaterThanOrEqual(3);
+    for (const r of RATIO_PAIRS) {
+      for (const x of [r.area / AREA.greenland, millions(r.area) / millions(AREA.greenland)]) expect(Math.abs(x - r.value), r.id).toBeLessThanOrEqual(r.tol);
+      // every typical slip is outside the accepted range, so it reaches the diagnosis
+      const ex = ofMode("ratio").find((e) => RATIO_PAIRS[P(e, "q")]!.id === r.id)!;
+      expect(ex, r.id).toBeDefined();
+      for (const m of ratioMistakes(ex)) expect(Math.abs(m.value - r.value), `${r.id} ${m.why}`).toBeGreaterThan(r.tol + m.tol);
+    }
+  });
+  it("our Mercator map makes Greenland look at least as big as each comparison continent drawn on it", () => {
+    expect(mercArea(GREENLAND) / mercArea(AUSTRALIA)).toBeGreaterThan(1);
+    expect(trueArea(GREENLAND) / trueArea(AUSTRALIA)).toBeLessThan(0.35);
   });
   it("our Mercator map really makes Greenland look about as big as Africa, while its true area is under a tenth", () => {
     const merc = mercArea(GREENLAND) / mercArea(AFRICA);
@@ -400,7 +414,55 @@ describe("accuracy: sourced data and the maths behind every answer", () => {
         if (c.factor === "pull") expect(c.text.toLowerCase().includes(s.to.replace(/^the /, "")), c.id).toBe(true);
       }
     for (const L of LETTERS) expect(L.letter.match(/because/g)?.length).toBe(L.reasons.length);
-    expect(HISTORY.map((h) => h.factor)).toEqual(["push", "pull", "pull"]);
+    for (const s of STORIES) for (const f of ["push", "pull", "obstacle"]) expect(s.cards.some((c) => c.factor === f), `${s.id} ${f}`).toBe(true);
+    expect(new Set(HISTORY.map((h) => h.factor))).toEqual(new Set(["push", "pull", "obstacle"]));
+  });
+  it("pools (review M8): at least 6 stories, 6 letters and 6 history facts; history reaches beyond the Global North; no Gold Rush", () => {
+    expect(STORIES.length).toBeGreaterThanOrEqual(6);
+    expect(LETTERS.length).toBeGreaterThanOrEqual(6);
+    expect(LETTERS.map((l) => l.id)).toEqual(STORIES.map((s) => s.id)); // one letter per story family
+    expect(HISTORY.length).toBeGreaterThanOrEqual(6);
+    expect(HISTORY.some((h) => /Brazil|Caribbean/.test(h.place))).toBe(true);
+    expect(JSON.stringify(HISTORY)).not.toMatch(/gold|Sutter/i);
+    // the banks a round deals from are big enough for every slot that can reach one round
+    expect(MOVE_SLOTS.length).toBeLessThanOrEqual(STORIES.length);
+    expect(MOVE_SLOTS.length).toBeLessThanOrEqual(NAMES.length);
+    expect(HISTORY_SLOTS.length).toBeLessThanOrEqual(HISTORY.length);
+  });
+  it("no repeated story, letter family, name, history fact or ratio pair within one round, in any band the round can reach", () => {
+    for (let seed = 1; seed <= 400; seed++)
+      for (const level of [3, 4, 5, 6, 7]) {
+        const pool = buildRound(globeWorkshop, { level, seed }).exercises;
+        const fam = pool.filter((e) => modeOf(e) === "pushpull" || modeOf(e) === "reasons").map((e) => (modeOf(e) === "pushpull" ? P(e, "s") : P(e, "l")));
+        expect(new Set(fam).size, `seed ${seed} L${level} families`).toBe(fam.length);
+        const nm = pool.filter((e) => modeOf(e) === "pushpull" || modeOf(e) === "reasons").map((e) => P(e, "nm"));
+        expect(new Set(nm).size, `seed ${seed} L${level} names`).toBe(nm.length);
+        const hist = pool.filter((e) => modeOf(e) === "history").map((e) => P(e, "h"));
+        expect(new Set(hist).size, `seed ${seed} L${level} history`).toBe(hist.length);
+        const ratio = pool.filter((e) => modeOf(e) === "ratio").map((e) => P(e, "q"));
+        expect(new Set(ratio).size, `seed ${seed} L${level} ratio`).toBe(ratio.length);
+      }
+    expect(RATIO_SLOTS.length).toBe(2);
+  });
+  it("names rotate across stories (review M6): every story is told with many names, and every name meets many stories, the cross-border one included", () => {
+    const byStory = new Map<number, Set<number>>();
+    const byName = new Map<number, Set<number>>();
+    for (let seed = 1; seed <= 600; seed++)
+      for (const ex of buildRound(globeWorkshop, { level: 4, seed }).exercises) {
+        if (modeOf(ex) !== "pushpull" && modeOf(ex) !== "reasons") continue;
+        const st = modeOf(ex) === "pushpull" ? P(ex, "s") : P(ex, "l");
+        byStory.set(st, (byStory.get(st) ?? new Set()).add(P(ex, "nm")));
+        byName.set(P(ex, "nm"), (byName.get(P(ex, "nm")) ?? new Set()).add(st));
+      }
+    const study = STORIES.findIndex((s) => s.id === "study");
+    for (const [st, names] of byStory) expect(names.size, STORIES[st]!.id).toBeGreaterThanOrEqual(NAMES.length - 1);
+    for (const [nm, stories] of byName) {
+      expect(stories.size, NAMES[nm]).toBeGreaterThanOrEqual(STORIES.length - 1);
+      expect(stories.has(study), `${NAMES[nm]} also gets the cross-border story`).toBe(true);
+    }
+    // the story text has no gendered pronouns, so any name fits
+    for (const s of STORIES) for (const c of s.cards) expect(c.text, c.id).not.toMatch(/\b(he|she|him|her|his|hers)\b/i);
+    for (const L of LETTERS) for (const r of [...L.reasons, ...L.facts]) expect(r.text).not.toMatch(/\b(he|she|him|her|his|hers)\b/i);
   });
 });
 
@@ -417,7 +479,7 @@ describe("diagnosed first-miss hints", () => {
   });
   it("typical keypad mistakes are wrong, typable and diagnosed (span, km, ratio)", () => {
     for (const ex of [...ofMode("span"), ...ofMode("ratio")].slice(0, 300)) {
-      const ms = modeOf(ex) === "ratio" ? RATIO_MISTAKES.map((m) => ({ value: Math.round(m.value * 100) / 100, why: m.why })) : spanMistakes(ex);
+      const ms = modeOf(ex) === "ratio" ? ratioMistakes(ex).map((m) => ({ value: Math.round(m.value * 100) / 100, why: m.why })) : spanMistakes(ex);
       for (const m of ms) {
         if (m.why === "km.hundred" && Math.abs(m.value - num(ex)) <= (ex.answer.kind === "numeric" ? ex.answer.tolerance : 0)) continue; // within tolerance: accepted
         expect(validateAnswer(ex.answer, m.value).correct, `${ex.id} ${m.why}`).toBe(false);
@@ -547,7 +609,7 @@ describe("explanations, praise and worked models", () => {
   it("the worked model ends at the answer for numeric items", () => {
     for (const ex of [...ofMode("span"), ...ofMode("clock"), ...ofMode("ratio")]) {
       const last = modelSteps(ex).at(-1)!;
-      const ans = modeOf(ex) === "clock" ? fmtTime(num(ex)) : modeOf(ex) === "ratio" ? `${GREENLANDS_IN_AFRICA}` : `${num(ex)}`;
+      const ans = modeOf(ex) === "clock" ? fmtTime(num(ex)) : `${num(ex)}`;
       expect(last, ex.id).toContain(ans);
     }
   });
@@ -562,7 +624,7 @@ describe("explanations, praise and worked models", () => {
       if (modeOf(ex) === "clock") expect(d, ex.id).not.toContain(fmtTime(num(ex)));
       if (modeOf(ex) === "call" && a.kind === "choice") expect(d, ex.id).not.toContain(a.options.find((o) => o.id === "right")!.text!);
       if (modeOf(ex) === "span") expect(d, ex.id).not.toMatch(new RegExp(`\\b${num(ex)}\\b (degrees|km|kilometres)`));
-      if (modeOf(ex) === "ratio") expect(d).not.toMatch(/\b14\b/);
+      if (modeOf(ex) === "ratio") expect(d).not.toMatch(new RegExp(`\\b${num(ex)}\\b`));
       if (modeOf(ex) === "source" && a.kind === "match") for (const t of a.targets) expect(d).not.toMatch(new RegExp(`${t.text}[^;]*from`));
     }
   });

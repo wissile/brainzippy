@@ -7,12 +7,14 @@
  *   Time zones    IANA tz database (data.iana.org/time-zones/tzdb), current STANDARD offsets (STDOFF), looked up
  *                 2026-12-07. Daylight saving time is left out everywhere (the boards say so on screen).
  *   Areas         Encyclopaedia Britannica: Africa ≈ 30,365,000 km² (britannica.com/place/Africa); Greenland
- *                 2,166,086 km² (britannica.com/facts/Greenland). Looked up 2026-12-07.
+ *                 2,166,086 km² (britannica.com/facts/Greenland), looked up 2026-12-07. Brazil 8,510,417.822 km² (IBGE,
+ *                 2023 territorial areas); Australia 7,688,287 km² (Geoscience Australia), looked up 2026-12-13.
  *   China         officially one time zone, Beijing Time (Britannica, "Which huge nation has only one time zone?",
  *                 2022); about 5,250 km from east to west (britannica.com/place/China).
- *   Migration     history: National Geographic Education, "Industrialization, Labor and Life" (updated 2023-10-19);
- *                 Britannica, "California Gold Rush"; UN DESA World Urbanization Prospects 2018 (55 % urban).
- *                 Push/pull/obstacle follows the textbook model (E. S. Lee, "A Theory of Migration", 1966).
+ *   Migration     history: National Geographic Education, "Industrialization, Labor and Life"; National Diet Library
+ *                 of Japan, "100 Years of Japanese Emigration to Brazil"; The National Archives (UK), "Postwar Caribbean
+ *                 migration". Push/pull/obstacle follows the textbook model (E. S. Lee, "A Theory of Migration", 1966).
+ *                 The stories and letters are made up (names drawn per item, see NAMES).
  *   Trade web     the Zip-9 bike, its factory and all suppliers are FICTIONAL (labelled on screen).
  */
 
@@ -83,16 +85,34 @@ export const WHOLE_HOUR: readonly CityId[] = CITIES.filter((c) => Number.isInteg
 /** Pen pals: the Critter Crew and friends, staying in real cities (fictional people, so no city is tied to a face). */
 export const PALS = ["Zuzu", "Hoot", "Rumble", "Puff", "Bobbo", "Snug", "Toggle", "Fenn"] as const;
 
-// ---------------------------------------------------------------- areas (Britannica)
+// ---------------------------------------------------------------- areas
 
+/** Real areas in km²: Africa and Greenland (Britannica), Brazil (IBGE, 2023), Australia (Geoscience Australia). */
 export const AREA = {
   africa: 30_365_000,
   greenland: 2_166_086,
+  brazil: 8_510_418,
+  australia: 7_688_287,
 } as const;
 /** Millions of km², one decimal, as shown on screen. */
 export const millions = (km2: number) => Math.round(km2 / 100_000) / 10;
 /** About how many Greenlands cover Africa's area: 30.365 / 2.166 ≈ 14.0 (whole number accepted ±1). */
 export const GREENLANDS_IN_AFRICA = Math.round(AREA.africa / AREA.greenland);
+/**
+ * "How many Greenlands?" pairs: places that a Mercator map draws smaller than (or about as big as) Greenland. The answer
+ * is the ratio of the real areas; the tolerance covers both the shown one-decimal areas and the exact ones:
+ *   Africa     30.4 ÷ 2.2 = 13.8; 30.365 ÷ 2.166 = 14.0 → 14, accepted 13–15
+ *   Brazil      8.5 ÷ 2.2 = 3.86;  8.510 ÷ 2.166 = 3.93 → 4, accepted 3.5–4.5
+ *   Australia   7.7 ÷ 2.2 = 3.5;   7.688 ÷ 2.166 = 3.55 → 3.5, accepted 3–4
+ * `at` is where Greenland's true-size outline goes (lon, lat); `shape` the continent outline shaded on the map, if any.
+ */
+export interface RatioPair { id: string; name: string; area: number; value: number; tol: number; at: readonly [number, number]; shape: "africa" | "australia" | null; source: string }
+export const RATIO_PAIRS: readonly RatioPair[] = [
+  { id: "africa", name: "Africa", area: AREA.africa, value: GREENLANDS_IN_AFRICA, tol: 1, at: [20, 4], shape: "africa", source: "Britannica" },
+  { id: "brazil", name: "Brazil", area: AREA.brazil, value: 4, tol: 0.5, at: [-52, -10], shape: null, source: "IBGE" },
+  { id: "australia", name: "Australia", area: AREA.australia, value: 3.5, tol: 0.5, at: [134, -25], shape: "australia", source: "Geoscience Australia" },
+];
+export const ratioPair = (i: number) => RATIO_PAIRS[i] ?? RATIO_PAIRS[0]!;
 
 // ---------------------------------------------------------------- migration (neutral; fictional or historical)
 
@@ -105,99 +125,155 @@ export const FACTOR_LONG: Record<Factor, string> = {
   obstacle: "Obstacle: makes the move harder",
 };
 
+/**
+ * Names for the made-up movers. A name is drawn per item, independent of the story, so no name (and no culture a name
+ * may suggest) is tied to one kind of move, a border crossing, a visa or a kind of work (review M6, unit-tested).
+ * Story text says `{name}`; no pronouns, so any name fits any story.
+ */
+export const NAMES = ["Rana", "Tomás", "Mei", "Amara", "Leo", "Priya", "Kofi", "Sofia", "Hana", "Noah", "Aisha", "Mateo"] as const;
+export const withName = (text: string, name: string) => text.replaceAll("{name}", name);
+
 export interface MoveCard { id: string; text: string; factor: Factor }
 export interface MoveStory {
   id: string;
-  /** Who moved, from where to where (fictional people; real-world kinds of places, no named country). */
+  /** Who moved, from where to where (fictional people; real-world kinds of places, no named country). `{name}` is filled per item. */
   title: string;
   from: string;
   to: string;
-  fictional: boolean;
   cards: readonly MoveCard[];
 }
 /**
- * Push/pull/obstacle cards. Each card names its place ("In the village…", "In the city…") or is plainly about the
- * journey, so it belongs to exactly one bin: push = about the place they leave, pull = about the place they go to,
- * obstacle = something that makes the move itself harder (cost, paperwork, journey, language). Moves go in every
- * direction (village to city, city to island, town to town abroad) so no one kind of move is "the" migration.
+ * Push/pull/obstacle cards (all made up). Each card names its place ("In the village…", "In the city…") or is plainly
+ * about the move itself, so it belongs to exactly one bin: push = about the place they leave, pull = about the place
+ * they go to, obstacle = something that makes the move itself harder (cost, paperwork, the journey, a new language).
+ * Moves go in every direction (village to city, city to island, city to a farm town, a town to a city in the same
+ * country, a home town to a university abroad) so no one kind of move is "the" migration. No conflict, disaster or
+ * hardship imagery. Every story has at least one card of each kind, so any 4 or 5 of them can make a sort.
  */
 export const STORIES: readonly MoveStory[] = [
   {
-    id: "rana", title: "Rana's family moves from a fishing village to a coastal city", from: "the village", to: "the city", fictional: true,
+    id: "village", title: "{name}'s family moves from a fishing village to a coastal city", from: "the village", to: "the city",
     cards: [
-      { id: "rana-fish", text: "In the village, fewer fish are caught, so there is less work.", factor: "push" },
-      { id: "rana-school", text: "In the village, the school has closed.", factor: "push" },
-      { id: "rana-job", text: "In the city, Rana's mum has been offered a job at the harbour office.", factor: "pull" },
-      { id: "rana-college", text: "In the city, there's a college course Rana wants to take.", factor: "pull" },
-      { id: "rana-cost", text: "The move itself costs a lot: a van and a deposit on a flat.", factor: "obstacle" },
+      { id: "village-fish", text: "In the village, fewer fish are caught, so there is less work.", factor: "push" },
+      { id: "village-school", text: "In the village, the school has closed.", factor: "push" },
+      { id: "village-job", text: "In the city, {name}'s mom has been offered a job at the harbor office.", factor: "pull" },
+      { id: "village-college", text: "In the city, there's a college course {name} wants to take.", factor: "pull" },
+      { id: "village-cost", text: "The move itself costs a lot: a van and a deposit on an apartment.", factor: "obstacle" },
     ],
   },
   {
-    id: "tomas", title: "Tomás moves from a mountain town to a farming valley in another country", from: "the mountain town", to: "the valley", fictional: true,
+    id: "valley", title: "{name} moves from a mountain town to a farming valley", from: "the mountain town", to: "the valley",
     cards: [
-      { id: "tomas-mine", text: "In the mountain town, the mine is closing down.", factor: "push" },
-      { id: "tomas-winter", text: "In the mountain town, the long winters leave little work.", factor: "push" },
-      { id: "tomas-harvest", text: "In the valley, farms need workers for the harvest.", factor: "pull" },
-      { id: "tomas-sister", text: "In the valley, his sister can help him settle in.", factor: "pull" },
-      { id: "tomas-visa", text: "He needs a work visa, and the paperwork takes months.", factor: "obstacle" },
-      { id: "tomas-language", text: "He'll need to learn a new language.", factor: "obstacle" },
+      { id: "valley-mine", text: "In the mountain town, the mine is closing down.", factor: "push" },
+      { id: "valley-winter", text: "In the mountain town, the long winters leave little work.", factor: "push" },
+      { id: "valley-harvest", text: "In the valley, farms need workers for the harvest.", factor: "pull" },
+      { id: "valley-sister", text: "In the valley, {name}'s sister can help with settling in.", factor: "pull" },
+      { id: "valley-road", text: "The mountain road is closed by snow until spring.", factor: "obstacle" },
     ],
   },
   {
-    id: "mei", title: "Mei's family moves from a big city to a small island town", from: "the city", to: "the island", fictional: true,
+    id: "island", title: "{name}'s family moves from a big city to a small island town", from: "the city", to: "the island",
     cards: [
-      { id: "mei-rent", text: "In the city, their flat has become too expensive.", factor: "push" },
-      { id: "mei-noise", text: "In the city, traffic noise keeps them awake at night.", factor: "push" },
-      { id: "mei-clinic", text: "On the island, the clinic needs a doctor, and Mei's dad is one.", factor: "pull" },
-      { id: "mei-beach", text: "On the island, there's a quiet beach and a small school.", factor: "pull" },
-      { id: "mei-ferry", text: "The ferry to the island runs only twice a week.", factor: "obstacle" },
+      { id: "island-rent", text: "In the city, their apartment has become too expensive.", factor: "push" },
+      { id: "island-noise", text: "In the city, traffic noise keeps them awake at night.", factor: "push" },
+      { id: "island-clinic", text: "On the island, the clinic needs a doctor, and {name}'s dad is one.", factor: "pull" },
+      { id: "island-beach", text: "On the island, there's a quiet beach and a small school.", factor: "pull" },
+      { id: "island-ferry", text: "The ferry to the island runs only twice a week.", factor: "obstacle" },
     ],
   },
   {
-    id: "britain", title: "Britain, 1800s: many people move from villages to factory towns", from: "the villages", to: "the towns", fictional: false,
+    id: "study", title: "{name} moves from a home town to a university city in another country", from: "the home town", to: "the university city",
     cards: [
-      { id: "britain-machines", text: "In the villages, machines on farms meant fewer farm workers were needed.", factor: "push" },
-      { id: "britain-factories", text: "In the towns, new factories needed workers.", factor: "pull" },
+      { id: "study-jobs", text: "In the home town, there are few jobs for young people.", factor: "push" },
+      { id: "study-course", text: "In the home town, no college teaches the course {name} wants.", factor: "push" },
+      { id: "study-place", text: "In the university city, a university has offered {name} a place.", factor: "pull" },
+      { id: "study-cousin", text: "In the university city, {name}'s cousin has a spare room.", factor: "pull" },
+      { id: "study-visa", text: "A student visa takes months of paperwork.", factor: "obstacle" },
+      { id: "study-language", text: "Classes will be in a new language.", factor: "obstacle" },
+    ],
+  },
+  {
+    id: "orchard", title: "{name}'s family moves from a city to a small farm town", from: "the city", to: "the farm town",
+    cards: [
+      { id: "orchard-factory", text: "In the city, the factory where {name}'s mom worked has closed.", factor: "push" },
+      { id: "orchard-small", text: "In the city, their apartment is too small for five people.", factor: "push" },
+      { id: "orchard-grandparents", text: "In the farm town, {name}'s grandparents need help running their orchard.", factor: "pull" },
+      { id: "orchard-houses", text: "In the farm town, houses cost less than in the city.", factor: "pull" },
+      { id: "orchard-sell", text: "Selling the old apartment takes months.", factor: "obstacle" },
+    ],
+  },
+  {
+    id: "river", title: "{name} moves from a small town to a river city in the same country", from: "the small town", to: "the river city",
+    cards: [
+      { id: "river-ward", text: "In the small town, the hospital has closed its children's ward.", factor: "push" },
+      { id: "river-quiet", text: "In the small town, there's little to do on weekends.", factor: "push" },
+      { id: "river-nurses", text: "In the river city, a children's hospital needs nurses, and {name} is one.", factor: "pull" },
+      { id: "river-friend", text: "In the river city, {name}'s best friend lives nearby.", factor: "pull" },
+      { id: "river-boxes", text: "Packing up and moving a whole home takes three weekends.", factor: "obstacle" },
     ],
   },
 ];
-export const storyById = (id: string) => STORIES.find((s) => s.id === id) ?? STORIES[0]!;
+export const storyAt = (i: number) => STORIES[i] ?? STORIES[0]!;
 export const moveCard = (id: string): MoveCard | undefined => STORIES.flatMap((s) => s.cards).find((c) => c.id === id);
-/** Stories for sorting (with at least one card of each of push and pull). */
-export const SORT_STORIES = STORIES.filter((s) => s.fictional).map((s) => s.id);
 
 /**
- * "Tick every reason" letters (fictional): three stated reasons and two facts from the same letter that are not
- * reasons for moving. The letter says "because" for each reason, so the right set is unambiguous.
+ * "Choose every reason" letters (fictional, one per story family): three stated reasons and two facts from the same
+ * letter that are not reasons for moving. The letter says "because" for each reason, so the right set is unambiguous.
  */
-export interface ReasonLetter { id: string; who: string; letter: string; reasons: readonly { id: string; text: string }[]; facts: readonly { id: string; text: string }[] }
+export interface ReasonLetter { id: string; letter: string; reasons: readonly { id: string; text: string }[]; facts: readonly { id: string; text: string }[] }
 export const LETTERS: readonly ReasonLetter[] = [
   {
-    id: "rana", who: "Rana",
-    letter: "We moved to the city in March. We took the train. We moved because Mum got a job at the harbour, because the village school closed, and because I want to study at the college here.",
-    reasons: [{ id: "r-job", text: "Mum got a job at the harbour" }, { id: "r-school", text: "The village school closed" }, { id: "r-college", text: "Rana wants to study at the college" }],
+    id: "village",
+    letter: "We moved to the city in March. We took the train. We moved because Mom got a job at the harbor, because the village school closed, and because I want to study at the college here.",
+    reasons: [{ id: "r-job", text: "Mom got a job at the harbor" }, { id: "r-school", text: "The village school closed" }, { id: "r-college", text: "{name} wants to study at the college" }],
     facts: [{ id: "f-march", text: "They moved in March" }, { id: "f-train", text: "They took the train" }],
   },
   {
-    id: "tomas", who: "Tomás",
+    id: "valley",
     letter: "I arrived in the valley on a Tuesday, by bus. I came because the mine at home closed, because the farms here need harvest workers, and because my sister lives here.",
-    reasons: [{ id: "r-mine", text: "The mine at home closed" }, { id: "r-harvest", text: "The farms need harvest workers" }, { id: "r-sister", text: "His sister lives there" }],
-    facts: [{ id: "f-tuesday", text: "He arrived on a Tuesday" }, { id: "f-bus", text: "He came by bus" }],
+    reasons: [{ id: "r-mine", text: "The mine at home closed" }, { id: "r-harvest", text: "The farms need harvest workers" }, { id: "r-sister", text: "{name}'s sister lives there" }],
+    facts: [{ id: "f-tuesday", text: "{name} arrived on a Tuesday" }, { id: "f-bus", text: "{name} came by bus" }],
   },
   {
-    id: "mei", who: "Mei",
-    letter: "We crossed to the island on the morning ferry with two cats. We moved because our city flat got too expensive, because Dad will work at the island clinic, and because the city noise kept us awake.",
-    reasons: [{ id: "r-rent", text: "The city flat got too expensive" }, { id: "r-clinic", text: "Dad will work at the island clinic" }, { id: "r-noise", text: "The city noise kept them awake" }],
+    id: "island",
+    letter: "We crossed to the island on the morning ferry with two cats. We moved because our city apartment got too expensive, because Dad will work at the island clinic, and because the city noise kept us awake.",
+    reasons: [{ id: "r-rent", text: "The city apartment got too expensive" }, { id: "r-clinic", text: "Dad will work at the island clinic" }, { id: "r-noise", text: "The city noise kept them awake" }],
     facts: [{ id: "f-ferry", text: "They took the morning ferry" }, { id: "f-cats", text: "They have two cats" }],
+  },
+  {
+    id: "study",
+    letter: "I flew here in September with one big suitcase. I came because the university offered me a place, because my home town has few jobs for young people, and because my cousin has a spare room here.",
+    reasons: [{ id: "r-place", text: "The university offered {name} a place" }, { id: "r-jobs", text: "The home town has few jobs for young people" }, { id: "r-cousin", text: "{name}'s cousin has a spare room there" }],
+    facts: [{ id: "f-september", text: "{name} flew in September" }, { id: "f-suitcase", text: "{name} brought one big suitcase" }],
+  },
+  {
+    id: "orchard",
+    letter: "We drove to the farm town in June, with our bikes on the roof. We moved because Mom's factory closed, because Grandma and Grandpa need help in their orchard, and because houses cost less here.",
+    reasons: [{ id: "r-factory", text: "Mom's factory closed" }, { id: "r-orchard", text: "The grandparents need help in their orchard" }, { id: "r-houses", text: "Houses cost less in the farm town" }],
+    facts: [{ id: "f-june", text: "They drove there in June" }, { id: "f-bikes", text: "Their bikes rode on the roof" }],
+  },
+  {
+    id: "river",
+    letter: "I moved to the river city in the fall, on a rainy Saturday. I came because the town hospital closed its children's ward, because the hospital here needs nurses like me, and because my best friend lives nearby.",
+    reasons: [{ id: "r-ward", text: "The town hospital closed its children's ward" }, { id: "r-nurses", text: "The river city's hospital needs nurses" }, { id: "r-friend", text: "{name}'s best friend lives nearby" }],
+    facts: [{ id: "f-fall", text: "{name} moved in the fall" }, { id: "f-saturday", text: "It was a rainy Saturday" }],
   },
 ];
 
-/** Historical factors (sourced; see the header): which kind of factor was it for the people who moved? */
+/**
+ * Historical factors (sourced; see the header and the world doc, all flagged for a historian): which kind of factor was
+ * it for the people who moved? Britain's own move to the towns, Japanese emigration to Brazil and Caribbean migration
+ * to Britain, so the set isn't only about the Global North, and no item is built on displacing Indigenous people.
+ */
 export interface HistoryFact { id: string; place: string; text: string; factor: Factor; source: string }
 export const HISTORY: readonly HistoryFact[] = [
   { id: "machines", place: "Britain, 1800s", text: "Machines on farms meant fewer farm workers were needed in the villages.", factor: "push", source: "National Geographic Education" },
   { id: "factories", place: "Britain, 1800s", text: "New factories in the towns needed workers.", factor: "pull", source: "National Geographic Education" },
-  { id: "gold", place: "California, 1848", text: "Gold was found at Sutter's Mill; more than 300,000 people came during the Gold Rush.", factor: "pull", source: "Britannica" },
+  { id: "japanHome", place: "Japan to Brazil, 1908", text: "Some emigrants said that at home in Japan, they could only just get by.", factor: "push", source: "National Diet Library of Japan" },
+  { id: "japanCoffee", place: "Japan to Brazil, 1908", text: "In Brazil, coffee farms in São Paulo took the emigrants on as contract farm workers.", factor: "pull", source: "National Diet Library of Japan" },
+  { id: "japanVoyage", place: "Japan to Brazil, 1908", text: "The first emigrant ship took about 50 days to sail from Japan to Brazil.", factor: "obstacle", source: "National Diet Library of Japan" },
+  { id: "caribbeanJobs", place: "Caribbean to Britain, 1948", text: "Britain was short of workers, and many new arrivals took jobs in public transportation.", factor: "pull", source: "The National Archives (UK)" },
+  { id: "caribbeanWork", place: "Caribbean to Britain, 1948", text: "In the Caribbean, British officials noted too few jobs for the number of people.", factor: "push", source: "The National Archives (UK)" },
 ];
 
 // ---------------------------------------------------------------- trade web (fictional)

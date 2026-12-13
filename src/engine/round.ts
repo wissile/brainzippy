@@ -37,6 +37,6 @@ export function buildRound(game: GameDefinition, opts: { level: number; seed: nu
 export function generateBand(game: GameDefinition, level: number, seed: number, count: number): Exercise[] {
   const gen = game.generate;
   if (!gen) return [];
-  const band = { seed: hashSeed(seed, game.id, level, "band") };
+  const band = { seed: hashSeed(seed, game.id, level, "band"), round: seed };
   return Array.from({ length: count }, (_, i) => ({ ...gen(level, createRng(hashSeed(seed, game.id, level, i)), i, band), difficulty: level + 1 }));
 }

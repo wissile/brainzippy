@@ -1,8 +1,8 @@
-import type { AnswerOption, Exercise, ExerciseGenerator } from "../../engine/types";
-import type { Rng } from "../../engine/rng";
+import type { AnswerOption, Exercise, ExerciseGenerator, GeneratorBand } from "../../engine/types";
+import { type Rng, createRng, hashSeed } from "../../engine/rng";
 import {
-  CITIES, type City, type CityId, COORD_CITIES, FACTORS, FACTOR_LONG, GREENLANDS_IN_AFRICA, HISTORY, LETTERS, PALS, PARTS, PART_NAME, type Part,
-  ROUTES, ROUTE_NAME, type Region, SORT_STORIES, WHOLE_HOUR, city, cityIx, shownLat, shownLon, storyById,
+  CITIES, type City, type CityId, COORD_CITIES, AREA, FACTORS, FACTOR_LONG, HISTORY, LETTERS, NAMES, PALS, PARTS, PART_NAME, type Part,
+  RATIO_PAIRS, ROUTES, ROUTE_NAME, type Region, STORIES, WHOLE_HOUR, city, cityIx, millions, shownLat, shownLon, storyAt, withName,
 } from "./data";
 import {
   KM_PER_DEG, MODES, type Mode, PLOT_LATS, PLOT_LONS, REGIONS, cityCoord, convert, eastDeg, fmtCoord, fmtLat, fmtTime, fmtUtc, isLate, latId, lonId,
@@ -114,6 +114,24 @@ export const LEVELS: readonly LevelSpec[] = [
 ];
 export const GW_MAX_LEVEL = LEVELS.length - 1;
 export const BAND = 8;
+
+/**
+ * Banks that a round deals out without repeats (review M8): the migration slots (sorts and letters) share the six story
+ * families, history and ratio slots their own banks. One shuffle per round (`band.round`, the same in every band), so no
+ * two slots of a round share a pick in any band the round can reach; the slot's ordinal in the level table picks from it.
+ */
+const slotsOf = (modes: readonly Slot["mode"][]) =>
+  LEVELS.flatMap((l, lv) => l.slots.flatMap((s, i) => (modes.includes(s.mode) ? [`${lv}:${i}`] : [])));
+export const MOVE_SLOTS = slotsOf(["pushpull", "reasons"]);
+export const HISTORY_SLOTS = slotsOf(["history"]);
+export const RATIO_SLOTS = slotsOf(["ratio"]);
+interface Ctx { lv: number; index: number; band?: GeneratorBand }
+function dealt(rng: Rng, ctx: Ctx, salt: string, slots: readonly string[], n: number): number {
+  const k = slots.indexOf(`${ctx.lv}:${ctx.index % BAND}`);
+  // without a round (a test calling the generator directly) the item's own rng picks
+  if (ctx.band?.round === undefined || k < 0) return rng.int(0, n - 1);
+  return createRng(hashSeed(ctx.band.round, "gw", salt)).shuffle(Array.from({ length: n }, (_, i) => i))[k % n]!;
+}
 
 type Item = Omit<Exercise, "difficulty">;
 const m = (mode: Mode) => MODES.indexOf(mode);
@@ -311,13 +329,15 @@ function truesizeItem(rng: Rng, id: string, seed: number): Item {
     a11yDescription: "A Mercator world map. Greenland and Africa are drawn at their Mercator sizes and look about the same. A movable outline of Greenland keeps its true size: move it south (drag, arrow keys, or the Move button) and it shrinks on the map. Real areas: Africa about 30.4 million square kilometres, Greenland about 2.2 million. Choose the best answer.",
   };
 }
-function ratioItem(_rng: Rng, id: string, seed: number): Item {
+function ratioItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
+  const q = dealt(rng, ctx, "ratio", RATIO_SLOTS, RATIO_PAIRS.length);
+  const r = RATIO_PAIRS[q]!;
   return {
     ...base(seed, "ratio", id),
-    answer: { kind: "numeric", value: GREENLANDS_IN_AFRICA, tolerance: 1, unit: "Greenlands" },
-    params: { m: m("ratio") },
-    prompt: { line: "gw.prompt.ratio", text: "Africa ≈ 30.4 million km². Greenland ≈ 2.2 million km². About how many Greenlands would cover Africa?" },
-    a11yDescription: "A Mercator world map on which Greenland looks about as big as Africa, and a true-size outline of Greenland that can be moved onto Africa. Real areas: Africa about 30.4 million square kilometres; Greenland about 2.2 million. Type a whole number, then press Done.",
+    answer: { kind: "numeric", value: r.value, tolerance: r.tol, unit: "Greenlands" },
+    params: { m: m("ratio"), q },
+    prompt: { line: `gw.prompt.ratio${q}`, text: `${r.name} ≈ ${millions(r.area)} million km². Greenland ≈ ${millions(AREA.greenland)} million km². About how many Greenlands would cover ${r.name}?` },
+    a11yDescription: `A Mercator world map on which Greenland looks bigger than it really is, and a true-size outline of Greenland that can be moved onto ${r.name}. Real areas: ${r.name} about ${millions(r.area)} million square kilometers; Greenland about ${millions(AREA.greenland)} million. Type a number, then press Done.`,
   };
 }
 export const MAPJOB_TEXT: readonly { q: string; right: "globe" | "mercator" | "equal" }[] = [
@@ -340,35 +360,40 @@ function mapjobItem(rng: Rng, id: string, seed: number): Item {
 }
 
 // ------------------------------------------------------------------------------------------------ Why People Move
-function pushpullItem(rng: Rng, n: 4 | 5, id: string, seed: number): Item {
-  const sIx = rng.int(0, SORT_STORIES.length - 1);
-  const story = storyById(SORT_STORIES[sIx]!);
+function pushpullItem(rng: Rng, n: 4 | 5, id: string, seed: number, ctx: Ctx): Item {
+  const sIx = dealt(rng, ctx, "story", MOVE_SLOTS, STORIES.length);
+  const nm = dealt(rng, ctx, "name", MOVE_SLOTS, NAMES.length);
+  const story = storyAt(sIx);
+  const name = NAMES[nm]!;
   for (;;) {
     const cards = rng.shuffle([...story.cards]).slice(0, Math.min(n, story.cards.length));
     const has = (f: string) => cards.some((c) => c.factor === f);
     if (!has("push") || !has("pull") || !has("obstacle")) continue;
+    const title = withName(story.title, name);
     return {
       ...base(seed, "pushpull", id),
-      answer: { kind: "match", pairs: Object.fromEntries(cards.map((c) => [c.id, c.factor])), items: cards.map((c) => opt(c.id, c.text)), targets: rng.shuffle(FACTORS.map((f) => opt(f, FACTOR_LONG[f]))) },
-      params: { m: m("pushpull"), s: sIx, n },
-      prompt: { line: "gw.prompt.pushpull", text: `${story.title} (a made-up story). Sort each card: push, pull or obstacle? Then press Check.` },
-      a11yDescription: `${story.title}; a made-up story. Sort ${cards.length} cards into three groups: push, a reason to leave ${story.from}; pull, a reason to go to ${story.to}; obstacle, something that makes the move harder. Pick a card, then its group. Press Check when every card has a group.`,
+      answer: { kind: "match", pairs: Object.fromEntries(cards.map((c) => [c.id, c.factor])), items: cards.map((c) => opt(c.id, withName(c.text, name))), targets: rng.shuffle(FACTORS.map((f) => opt(f, FACTOR_LONG[f]))) },
+      params: { m: m("pushpull"), s: sIx, n, nm },
+      prompt: { line: "gw.prompt.pushpull", text: `${title} (a made-up story). Sort each card: push, pull or obstacle? Then press Check.` },
+      a11yDescription: `${title}; a made-up story. Sort ${cards.length} cards into three groups: push, a reason to leave ${story.from}; pull, a reason to go to ${story.to}; obstacle, something that makes the move harder. Pick a card, then its group. Press Check when every card has a group.`,
     };
   }
 }
-function reasonsItem(rng: Rng, id: string, seed: number): Item {
-  const l = rng.int(0, LETTERS.length - 1);
+function reasonsItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
+  const l = dealt(rng, ctx, "story", MOVE_SLOTS, LETTERS.length);
+  const nm = dealt(rng, ctx, "name", MOVE_SLOTS, NAMES.length);
   const L = LETTERS[l]!;
+  const name = NAMES[nm]!;
   return {
     ...base(seed, "reasons", id),
-    answer: { kind: "set", correct: L.reasons.map((r) => r.id), options: rng.shuffle([...L.reasons, ...L.facts].map((r) => opt(r.id, r.text))) },
-    params: { m: m("reasons"), l },
-    prompt: { line: "gw.prompt.reasons", text: `Read ${L.who}'s letter (a made-up pen pal). Tick every reason for moving, then press Check.` },
-    a11yDescription: `${L.who}'s letter: "${L.letter}" Tick every reason ${L.who} gives for moving, and nothing else.`,
+    answer: { kind: "set", correct: L.reasons.map((r) => r.id), options: rng.shuffle([...L.reasons, ...L.facts].map((r) => opt(r.id, withName(r.text, name)))) },
+    params: { m: m("reasons"), l, nm },
+    prompt: { line: "gw.prompt.reasons", text: `Read ${name}'s letter (a made-up pen pal). Choose every reason for moving, then press Check.` },
+    a11yDescription: `${name}'s letter: "${L.letter}" Choose every reason ${name} gives for moving, and nothing else.`,
   };
 }
-function historyItem(rng: Rng, id: string, seed: number): Item {
-  const h = rng.int(0, HISTORY.length - 1);
+function historyItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
+  const h = dealt(rng, ctx, "history", HISTORY_SLOTS, HISTORY.length);
   const H = HISTORY[h]!;
   return {
     ...base(seed, "history", id),
@@ -523,7 +548,7 @@ export function deskItem(rng: Rng, s: Extract<Slot, { mode: "desk" }>, id: strin
 const fmtLon = (c: City) => `${Math.abs(shownLon(c))}°${shownLon(c) > 0 ? "E" : "W"}`;
 
 // ------------------------------------------------------------------------------------------------ entry
-function itemFor(rng: Rng, s: Slot, id: string, seed: number): Item {
+function itemFor(rng: Rng, s: Slot, id: string, seed: number, ctx: Ctx): Item {
   switch (s.mode) {
     case "pair": return pairItem(rng, id, seed);
     case "plot": return plotItem(rng, id, seed);
@@ -534,11 +559,11 @@ function itemFor(rng: Rng, s: Slot, id: string, seed: number): Item {
     case "exception": return exceptionItem(rng, id, seed);
     case "peel": return peelItem(rng, id, seed);
     case "truesize": return truesizeItem(rng, id, seed);
-    case "ratio": return ratioItem(rng, id, seed);
+    case "ratio": return ratioItem(rng, id, seed, ctx);
     case "mapjob": return mapjobItem(rng, id, seed);
-    case "pushpull": return pushpullItem(rng, s.n, id, seed);
-    case "reasons": return reasonsItem(rng, id, seed);
-    case "history": return historyItem(rng, id, seed);
+    case "pushpull": return pushpullItem(rng, s.n, id, seed, ctx);
+    case "reasons": return reasonsItem(rng, id, seed, ctx);
+    case "history": return historyItem(rng, id, seed, ctx);
     case "source": return sourceItem(rng, s.n, id, seed);
     case "closure": return closureItem(rng, id, seed);
     case "madewhere": return madewhereItem(rng, id, seed);
@@ -546,11 +571,11 @@ function itemFor(rng: Rng, s: Slot, id: string, seed: number): Item {
   }
 }
 
-export const generateGlobeWorkshop: ExerciseGenerator = (level, rng, index) => {
+export const generateGlobeWorkshop: ExerciseGenerator = (level, rng, index, band) => {
   const lv = Math.max(0, Math.min(GW_MAX_LEVEL, level));
   const slot = LEVELS[lv]!.slots[index % BAND]!;
   const seed = rng.int(1, 999_999);
-  const item = itemFor(rng, slot, `gw-${slot.mode}-l${lv}n${index}`, seed);
+  const item = itemFor(rng, slot, `gw-${slot.mode}-l${lv}n${index}`, seed, { lv, index, band });
   return { ...item, params: { ...item.params, lv } };
 };
 

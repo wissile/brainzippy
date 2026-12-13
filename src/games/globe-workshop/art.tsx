@@ -182,14 +182,15 @@ const MERC_LAND = CONTINENTS.flatMap((c) => LAND[c].map(mercPath)).join("");
 export const GREENLAND = LAND.na[1]!;
 export const AFRICA = LAND.africa[0]!;
 export const MERC_VIEW = `0 0 ${MAP.w} ${MERC_H.toFixed(1)}`;
-/** The Mercator map with Greenland and Africa picked out (both look about the same size here). */
-export const MercatorMap = memo(function MercatorMap({ circles = false }: { circles?: boolean }) {
+export const AUSTRALIA = LAND.australia[0]!;
+/** The Mercator map with Greenland and a comparison continent picked out (Africa by default: both look about the same size here). */
+export const MercatorMap = memo(function MercatorMap({ circles = false, pick = "africa" }: { circles?: boolean; pick?: "africa" | "australia" | null }) {
   return (
     <g aria-hidden="true">
       <rect width={MAP.w} height={MERC_H} fill={GW.sea} />
       <path d={MERC_LAND} fill={GW.land} stroke={GW.landEdge} strokeWidth="0.9" />
       <path d={mercPath(GREENLAND)} fill="#F2C6A0" stroke={INK} strokeWidth="1.5" />
-      <path d={mercPath(AFRICA)} fill="#F2C6A0" stroke={INK} strokeWidth="1.5" />
+      {pick && <path d={mercPath(pick === "africa" ? AFRICA : AUSTRALIA)} fill="#F2C6A0" stroke={INK} strokeWidth="1.5" />}
       {[60, 30, 0, -30].map((la) => <line key={la} x1="0" x2={MAP.w} y1={mercY(la)} y2={mercY(la)} stroke={la === 0 ? GW.red : GW.gridBold} strokeWidth={la === 0 ? 1.6 : 0.7} strokeDasharray={la === 0 ? undefined : "3 3"} />)}
       {circles && [0, 40, 70].map((la) => <TissotCircle key={la} lat={la} lon={-145} />)}
       <rect width={MAP.w} height={MERC_H} fill="none" stroke={INK} strokeWidth="2" />

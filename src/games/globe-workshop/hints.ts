@@ -1,6 +1,6 @@
 import type { Exercise } from "../../engine/types";
 import type { ExerciseState } from "../../engine/session";
-import { AREA, GREENLANDS_IN_AFRICA, HISTORY, LETTERS, PART_NAME, type Part, ROUTES, ROUTE_NAME, city, cityAt, millions, moveCard, shownLat, shownLon } from "./data";
+import { AREA, HISTORY, LETTERS, NAMES, PART_NAME, type Part, ROUTES, ROUTE_NAME, city, cityAt, millions, moveCard, ratioPair, shownLat, shownLon, withName } from "./data";
 import { IDEAS, MAPJOB_TEXT, MAP_TOOL, callTimes } from "./generator";
 import {
   KM_PER_DEG, type Mode, spanSlips, cap, convert, eastDeg, fmtCoord, fmtDiff, fmtLat, fmtLon, fmtTime, fmtUtc, gameOf, idLat, idLon, isLate, modeOf, p, regionOf, spanDeg, wrap24,
@@ -78,12 +78,16 @@ export function clockMistakes(ex: Pick<Exercise, "params">): { value: number; wh
 }
 /** Typical wrong latitude spans (degrees or km). */
 export const spanMistakes = (ex: Pick<Exercise, "params">) => spanSlips(cityAt(p(ex, "a")), cityAt(p(ex, "b")), !!p(ex, "km"));
-export const RATIO_MISTAKES = [
-  { value: 1, tol: 0.4, why: "ratio.looks" },
-  { value: millions(AREA.africa) - millions(AREA.greenland), tol: 0.6, why: "ratio.subtract" },
-  { value: millions(AREA.africa) * millions(AREA.greenland), tol: 1.5, why: "ratio.multiply" },
-  { value: millions(AREA.greenland) / millions(AREA.africa), tol: 0.05, why: "ratio.flipped" },
-] as const;
+/** Typical wrong "how many Greenlands" answers for the item's pair (shown one-decimal areas). */
+export function ratioMistakes(ex: Pick<Exercise, "params">): { value: number; tol: number; why: string }[] {
+  const big = millions(ratioPair(p(ex, "q")).area), g = millions(AREA.greenland);
+  return [
+    { value: 1, tol: 0.4, why: "ratio.looks" },
+    { value: big - g, tol: 0.6, why: "ratio.subtract" },
+    { value: big * g, tol: 1.5, why: "ratio.multiply" },
+    { value: g / big, tol: 0.05, why: "ratio.flipped" },
+  ];
+}
 
 /** The misconception a wrong answer most likely shows (hint key suffix), or null when it isn't a typical one. */
 export function diagnose(ex: Ex, value: unknown): string | null {
@@ -130,7 +134,7 @@ export function diagnose(ex: Ex, value: unknown): string | null {
       return pick("peel", v === 0 ? ["flat", "harder"] : v === 1 ? ["equator", "none"] : ["perfect", "mercator"]);
     }
     case "truesize": return pick("size", p(ex, "v") === 0 ? ["greenland", "same"] : ["real", "mistake"]);
-    case "ratio": return RATIO_MISTAKES.find((x) => near(x.value, n, x.tol))?.why ?? null;
+    case "ratio": return ratioMistakes(ex).find((x) => near(x.value, n, x.tol))?.why ?? null;
     case "mapjob": {
       if (typeof value !== "string") return null;
       const job = (["poster", "sail", "whole", "string"] as const)[p(ex, "v")] ?? "poster";
@@ -290,7 +294,10 @@ export function modelSteps(ex: Ex): string[] {
       ][v] ?? [];
     }
     case "truesize": return ["Move Greenland's true-size outline down to Africa: it shrinks.", `Real areas: Africa ≈ ${millions(AREA.africa)} million km², Greenland ≈ ${millions(AREA.greenland)} million km².`, "Mercator stretches Greenland because it's close to the North Pole."];
-    case "ratio": return [`${millions(AREA.africa)} ÷ ${millions(AREA.greenland)} ≈ ${tol(millions(AREA.africa) / millions(AREA.greenland))}`, `About ${GREENLANDS_IN_AFRICA} Greenlands would cover Africa.`];
+    case "ratio": {
+      const r = ratioPair(p(ex, "q"));
+      return [`${millions(r.area)} ÷ ${millions(AREA.greenland)} ≈ ${tol(millions(r.area) / millions(AREA.greenland))}`, `About ${r.value} Greenlands would cover ${r.name}.`];
+    }
     case "mapjob": {
       const t = MAPJOB_TEXT[p(ex, "v")] ?? MAPJOB_TEXT[0]!;
       const why = { equal: "An equal-area map keeps every size fair.", mercator: "On a Mercator map, a straight line keeps one compass bearing.", globe: "Only a globe keeps size, shape and distance all true." }[t.right];
@@ -304,11 +311,12 @@ export function modelSteps(ex: Ex): string[] {
     }
     case "reasons": {
       const L = LETTERS[p(ex, "l")] ?? LETTERS[0]!;
-      return [`The letter says "because" three times: ${L.reasons.map((r) => r.text.toLowerCase()).join("; ")}.`, "The other lines are true, but they aren't reasons for moving."];
+      const name = NAMES[p(ex, "nm")] ?? NAMES[0];
+      return [`The letter says "because" three times: ${L.reasons.map((r) => withName(r.text, name).replace(/^(The|Mom|Dad|Houses) /, (w) => w.toLowerCase())).join("; ")}.`, "The other lines are true, but they aren't reasons for moving."];
     }
     case "history": {
       const h = HISTORY[p(ex, "h")] ?? HISTORY[0]!;
-      return [h.factor === "push" ? "It's about the place people left." : "It's about the place people went to.", `So it's a ${h.factor} factor.`];
+      return [h.factor === "push" ? "It's about the place people left." : h.factor === "pull" ? "It's about the place people went to." : "It's about the journey itself.", `So it's ${h.factor === "obstacle" ? "an obstacle" : `a ${h.factor} factor`}.`];
     }
     case "source": {
       if (ex.answer.kind !== "match") return [];
@@ -371,7 +379,9 @@ export const HINT_KEYS: readonly string[] = [
   "map.poster.globe", "map.poster.mercator", "map.sail.globe", "map.sail.equal", "map.whole.mercator", "map.whole.equal", "map.string.mercator", "map.string.equal",
   "pp.pushAsPull", "pp.pushAsObstacle", "pp.pullAsPush", "pp.pullAsObstacle", "pp.obstacleAsPush", "pp.obstacleAsPull",
   "reasons.fact", "reasons.one", "reasons.missed",
-  "hist.machines.pull", "hist.machines.obstacle", "hist.factories.push", "hist.factories.obstacle", "hist.gold.push", "hist.gold.obstacle",
+  "hist.machines.pull", "hist.machines.obstacle", "hist.factories.push", "hist.factories.obstacle",
+  "hist.japanHome.pull", "hist.japanHome.obstacle", "hist.japanCoffee.push", "hist.japanCoffee.obstacle", "hist.japanVoyage.push", "hist.japanVoyage.pull",
+  "hist.caribbeanJobs.push", "hist.caribbeanJobs.obstacle", "hist.caribbeanWork.pull", "hist.caribbeanWork.obstacle",
   "source.ns", "source.ew", "source.both", "source.near",
   "closure.wheels", "closure.wheelsDirect", "closure.wheelsRail", "closure.other", "closure.otherRail", "closure.one", "closure.missed", "closure.missedRail",
   "made.sold", "made.shop", "made.far", "made.more",
