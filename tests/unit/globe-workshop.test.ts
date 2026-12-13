@@ -250,6 +250,41 @@ describe("generator: determinism and lint over every level × 50 seeds", () => {
   });
 });
 
+describe("fair options (review M2)", () => {
+  const strictlyLongest = (ex: Exercise) => {
+    if (ex.answer.kind !== "choice") return false;
+    const a = ex.answer;
+    const len = (id: string) => a.options.find((o) => o.id === id)!.text!.length;
+    return a.options.every((o) => o.id === a.correct || len(o.id) < len(a.correct));
+  };
+  const FIXED: Mode[] = ["meridian", "exception", "peel", "truesize", "mapjob", "history", "madewhere"];
+  it("text banks: the right option is strictly the longest in at most a third of each bank's variants (chance for 3 options)", () => {
+    for (const bank of [MERIDIAN_TEXT, EXCEPTION_TEXT, PEEL_TEXT, TRUESIZE_TEXT, MADEWHERE_TEXT]) {
+      const hits = bank.filter((t) => Object.entries(t.opts).every(([k, v]) => k === "right" || v.length < t.opts.right!.length)).length;
+      expect(hits, bank[0]!.q).toBeLessThanOrEqual(Math.floor(bank.length / 3));
+    }
+  });
+  it("across seeds, picking the longest option is right no more often than chance (and isn't a 'never the longest' cue either)", () => {
+    let all = 0, hits = 0;
+    for (const mode of FIXED) {
+      const items = ofMode(mode).filter((e) => e.answer.kind === "choice");
+      const h = items.filter(strictlyLongest).length;
+      expect(h / items.length, mode).toBeLessThanOrEqual(0.45);
+      all += items.length;
+      hits += h;
+    }
+    expect(hits / all).toBeLessThanOrEqual(1 / 3);
+    expect(hits / all).toBeGreaterThan(0.05);
+  });
+  it("no throwaway distractors: the old joke options are gone and every distractor is a diagnosed misconception", () => {
+    const texts = [MERIDIAN_TEXT, EXCEPTION_TEXT, PEEL_TEXT, TRUESIZE_TEXT, MADEWHERE_TEXT].flatMap((b) => b.flatMap((t) => Object.values(t.opts)));
+    for (const joke of ["In the shop itself", "more bikes than before", "be a Mercator map", "except out at sea"]) expect(texts.join("|")).not.toContain(joke);
+    // exception v3 is not "two Yes and one No": the odd one out isn't the answer
+    const v3 = EXCEPTION_TEXT[3]!.opts;
+    expect(Object.values(v3).filter((t) => t.startsWith("No")).length).toBe(2);
+  });
+});
+
 describe("accuracy: sourced data and the maths behind every answer", () => {
   it("time zones: standard offsets from the IANA tz database, half- and quarter-hour exceptions, China one zone", () => {
     expect(city("delhi").utc).toBe(5.5);
@@ -616,7 +651,7 @@ describe("explanations, praise and worked models", () => {
   it("objectives (grown-up text) are constant per mode and carry no numbers", () => {
     for (const o of Object.values(OBJECTIVE)) expect(o).not.toMatch(/\d/);
   });
-  it("screen-reader text carries the givens but never the hidden answer", () => {
+  it("screen-reader text (rendered as sr-only text in the scene) carries the givens but never the hidden answer", () => {
     for (const ex of ALL) {
       const d = ex.a11yDescription.replace(/every (10|30|15) degrees/g, "");
       const a = ex.answer;
@@ -626,6 +661,9 @@ describe("explanations, praise and worked models", () => {
       if (modeOf(ex) === "span") expect(d, ex.id).not.toMatch(new RegExp(`\\b${num(ex)}\\b (degrees|km|kilometres)`));
       if (modeOf(ex) === "ratio") expect(d).not.toMatch(new RegExp(`\\b${num(ex)}\\b`));
       if (modeOf(ex) === "source" && a.kind === "match") for (const t of a.targets) expect(d).not.toMatch(new RegExp(`${t.text}[^;]*from`));
+      if (a.kind === "choice" && CHOICE.includes(modeOf(ex))) expect(d, ex.id).not.toContain(a.options.find((o) => o.id === a.correct)!.text!);
+      if (modeOf(ex) === "exception") expect(d, ex.id).not.toMatch(/one zone|UTC\+8|zig-zag|countries choose/i);
+      if (modeOf(ex) === "truesize" || modeOf(ex) === "ratio") expect(d, ex.id).not.toMatch(/\b(14|times bigger)\b/);
     }
   });
 });

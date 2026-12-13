@@ -101,7 +101,11 @@ export function Stage({ ex, progress, scene, panel, sub, extra }: { ex: Exercise
         <MapBadge progress={progress} />
       </div>
       <div className="gw-layout">
-        <section className="gw-scene" aria-label="Workshop table">{scene}</section>
+        <section className="gw-scene" aria-label="Workshop table">
+          {/* the item's text alternative (givens only, never the answer; unit-tested), read before the diagram */}
+          <p className="sr-only" data-testid="gw-a11y">{ex.a11yDescription}</p>
+          {scene}
+        </section>
         <section className="gw-panel" aria-label="Your answer">{panel}</section>
       </div>
     </div>

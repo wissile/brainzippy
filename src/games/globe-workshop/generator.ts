@@ -220,7 +220,7 @@ function spanItem(rng: Rng, km: boolean, id: string, seed: number): Item {
 
 export const MERIDIAN_TEXT: readonly { q: string; opts: Record<string, string> }[] = [
   { q: "On the globe, how do lines of longitude (meridians) run?", opts: { right: "From pole to pole, meeting at both poles", parallel: "Side by side, the same distance apart, never meeting", swap: "East–west, in rings around the Earth" } },
-  { q: "On the globe, how do lines of latitude (parallels) run?", opts: { right: "East–west rings that never meet, smaller near the poles", swap: "From pole to pole, meeting at both poles", only: "There is only one: the equator" } },
+  { q: "On the globe, how do lines of latitude (parallels) run?", opts: { right: "East–west rings that never meet, smaller near the poles", swap: "From pole to pole, meeting at both poles", only: "There is only one, the equator, around the middle" } },
   { q: "Where are lines of longitude farthest apart?", opts: { right: "At the equator", poles: "Near the poles", same: "Nowhere: they're the same distance apart everywhere" } },
 ];
 function meridianItem(rng: Rng, id: string, seed: number): Item {
@@ -280,10 +280,10 @@ function callItem(rng: Rng, half: boolean, id: string, seed: number): Item {
   };
 }
 export const EXCEPTION_TEXT: readonly { q: string; opts: Record<string, string> }[] = [
-  { q: "China stretches about 5,250 km from east to west. How many official time zones does it use?", opts: { right: "One: Beijing Time, UTC+8", strips: "One for every 15° strip it crosses", cities: "A different time in every city" } },
+  { q: "China stretches about 5,000 km from east to west. How many official time zones does it use?", opts: { right: "One: Beijing Time, UTC+8", strips: "One for every 15° strip it crosses", cities: "A different time in every city" } },
   { q: "India's clocks are set to UTC+5:30. When it's 12:00 in London (UTC+0), what time is it in New Delhi?", opts: { right: "17:30", drop: "17:00", wrongway: "06:30" } },
   { q: "Nepal's clocks are set to UTC+5:45. When it's 12:00 in London (UTC+0), what time is it in Kathmandu?", opts: { right: "17:45", drop: "17:00", wrongway: "06:15" } },
-  { q: "Do all places use the time of their own straight 15° strip?", opts: { right: "No: countries choose their time, so real borders zig-zag", strips: "Yes: every place uses its own 15° strip", sea: "Yes, except out at sea" } },
+  { q: "Do all places use the time of their own straight 15° strip?", opts: { right: "No: countries choose their clocks, not the strips", strips: "Yes: every place keeps the time of its own 15° strip", own: "No: each city keeps its own sun time" } },
 ];
 function exceptionItem(rng: Rng, id: string, seed: number): Item {
   const v = rng.int(0, EXCEPTION_TEXT.length - 1);
@@ -293,15 +293,15 @@ function exceptionItem(rng: Rng, id: string, seed: number): Item {
     answer: { kind: "choice", correct: "right", options: rng.shuffle(Object.entries(t.opts).map(([k, s]) => opt(k, s))) },
     params: { m: m("exception"), v },
     prompt: { line: `gw.prompt.exception${v}`, text: t.q },
-    a11yDescription: `A strip map of time zones: the ideal 15-degree strips and, above them, the real zones, which follow borders. ${v === 0 ? "China is marked: one zone, UTC+8." : v === 1 ? "India is marked: UTC+5:30." : v === 2 ? "Nepal is marked: UTC+5:45." : "Real zone borders zig-zag."} Standard time; daylight saving is left out. Choose the best answer.`,
+    a11yDescription: `A strip map of time zones: the ideal 15-degree strips and, below them, six cities with their real clocks. ${v === 0 ? "China's two cities, Chengdu and Beijing, are marked." : v === 1 ? "New Delhi is marked." : v === 2 ? "Kathmandu is marked." : "No city is marked."} Standard time; daylight saving is left out. Choose the best answer.`,
   };
 }
 
 // ------------------------------------------------------------------------------------------------ Map Peel
 export const PEEL_TEXT: readonly { q: string; opts: Record<string, string> }[] = [
-  { q: "Gloop peels the globe's map and presses it flat. What happens?", opts: { right: "It splits into gaps, or it has to stretch", flat: "It lies flat with nothing stretched", harder: "It lies flat if Gloop presses hard enough" } },
+  { q: "Gloop peels the globe's map and presses it flat. What happens?", opts: { right: "It splits apart, or else it has to stretch", flat: "It lies flat with nothing stretched", harder: "It lies flat if Gloop presses hard enough" } },
   { q: "On a Mercator map, where are places stretched the most?", opts: { right: "Near the poles", equator: "Near the equator", none: "Nowhere: every place is its true size" } },
-  { q: "Every flat map of the whole world has to…", opts: { right: "stretch or squash something: size, shape or distance", perfect: "show every size, shape and distance correctly", mercator: "be a Mercator map" } },
+  { q: "Every flat map of the whole world has to…", opts: { right: "stretch or squash size, shape or distance", perfect: "show every size, shape and distance correctly", careful: "show sizes correctly if it's drawn carefully enough" } },
 ];
 function peelItem(rng: Rng, id: string, seed: number): Item {
   const v = rng.int(0, PEEL_TEXT.length - 1);
@@ -315,8 +315,8 @@ function peelItem(rng: Rng, id: string, seed: number): Item {
   };
 }
 export const TRUESIZE_TEXT: readonly { q: string; opts: Record<string, string> }[] = [
-  { q: "On this Mercator map Greenland looks about as big as Africa. Which is bigger in real life?", opts: { right: "Africa, about 14 times bigger", greenland: "Greenland, a little bigger", same: "They're about the same size" } },
-  { q: "Why does Greenland look so big on this Mercator map?", opts: { right: "Mercator stretches places more the closer they are to the poles", real: "Greenland really is about as big as Africa", mistake: "The map maker drew Greenland too big by mistake" } },
+  { q: "On this Mercator map Greenland looks about as big as Africa. Which is bigger in real life?", opts: { right: "Africa, many times bigger", greenland: "Greenland, a little bigger", same: "They're about the same size" } },
+  { q: "Why does Greenland look so big on this Mercator map?", opts: { right: "Mercator stretches places near the poles", real: "Greenland really is about as big as Africa", mistake: "The map maker drew Greenland too big by mistake" } },
 ];
 function truesizeItem(rng: Rng, id: string, seed: number): Item {
   const v = rng.int(0, TRUESIZE_TEXT.length - 1);
@@ -467,8 +467,8 @@ function closureItem(rng: Rng, id: string, seed: number): Item {
 const regionName = (r: Region) => ({ europe: "Europe", africa: "Africa", southAmerica: "South America", asia: "Asia", australia: "Australia" })[r];
 const routeList = (r: Region) => (r === "asia" || r === "australia" ? "Pacific sea route, then the cross-Canada rail line" : "Atlantic sea route");
 export const MADEWHERE_TEXT: readonly { q: string; opts: Record<string, string> }[] = [
-  { q: "Zip-9 bikes are sold in a shop in Canada. Where were their parts made?", opts: { right: "On several continents, then shipped to the factory", sold: "All in Canada, where the bikes are sold", shop: "In the shop itself, while you wait" } },
-  { q: "The gears supplier has to close for a month. What happens to the bike shop in Canada?", opts: { right: "New bikes are late unless gears come from another supplier", far: "Nothing: the gears supplier is far away", more: "The shop gets more bikes than before" } },
+  { q: "Zip-9 bikes are sold in a shop in Canada. Where were their parts made?", opts: { right: "Parts were made on several continents", sold: "All in Canada, where the bikes are sold", one: "In one big factory that makes every part" } },
+  { q: "The gears supplier has to close for a month. What happens to the bike shop in Canada?", opts: { right: "New bikes run late: no gears, no bikes", far: "Nothing changes: the gears supplier is far away", local: "Only shops near the gears supplier are hit" } },
 ];
 function madewhereItem(rng: Rng, id: string, seed: number): Item {
   const v = rng.int(0, MADEWHERE_TEXT.length - 1);

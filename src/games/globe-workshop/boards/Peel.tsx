@@ -73,7 +73,7 @@ function PeelOrMercator({ st, act, alongIndex, busy, progress }: BoardProps) {
             <text x="8" y={H - 8} className="gw-svg-small gw-halo">Each brass circle is the same real size</text>
           </>} />
         : <div className="gw-peelwrap">
-            <MapFrame w={400} h={236} label={`The globe's map cut into twelve strips, ${t < 0.15 ? "still wrapped round the globe" : t > 0.85 ? "pressed flat on the table: the strips touch only along the equator, with gaps opening towards the poles" : "part-way flattened"}.`} svg={<>
+            <MapFrame w={400} h={236} label={`The globe's map cut into twelve strips, ${t < 0.15 ? "still wrapped around the globe" : t > 0.85 ? "pressed flat on the table: the strips touch only along the equator, with gaps opening toward the poles" : "part-way flattened"}.`} svg={<>
               <rect width="400" height="236" rx="14" fill={GW.paper} />
               <Peel t={t} />
               <text x="10" y="20" className="gw-svg-small gw-halo">{t > 0.85 ? "Pressed flat: gaps near the poles" : "Gloop's map peel"}</text>
@@ -195,7 +195,16 @@ function JobIcon({ k }: { k: (typeof JOB)[number]["icon"] }) {
   if (k === "sail") return <g transform="translate(200 108) scale(1.1)"><CompassRose size={120} /></g>;
   if (k === "poster") return <g><rect x="130" y="58" width="140" height="96" rx="6" fill="#fff" stroke={GW.ink} strokeWidth="3" /><path d="M150 84 H250 M150 104 H230 M150 124 H244" stroke={GW.grid} strokeWidth="6" strokeLinecap="round" /><circle cx="200" cy="54" r="5" fill={GW.red} /></g>;
   if (k === "string") return <g><circle cx="140" cy="130" r="7" fill={GW.navy} /><circle cx="262" cy="86" r="7" fill={GW.navy} /><path d="M140 130 C170 70 230 60 262 86" fill="none" stroke={GW.red} strokeWidth="3" strokeDasharray="6 4" /></g>;
-  return <g><circle cx="200" cy="106" r="52" fill={GW.sea} stroke={GW.ink} strokeWidth="3" /><path d="M148 106 H252 M200 54 V158" stroke={GW.gridBold} strokeWidth="1.5" /></g>;
+  // "the whole Earth, no stretching": a neutral card (a ruler and the three things to keep true), never a picture of the
+  // answer, so the job card can't be matched to an option's thumbnail (review M3)
+  return (
+    <g>
+      <rect x="110" y="70" width="180" height="34" rx="4" fill={GW.brassLight} stroke={GW.ink} strokeWidth="2.5" />
+      {Array.from({ length: 17 }, (_, i) => <line key={i} x1={118 + i * 10.25} x2={118 + i * 10.25} y1="70" y2={i % 4 === 0 ? 88 : 80} stroke={GW.ink} strokeWidth="1.6" />)}
+      <text x="200" y="146" textAnchor="middle" className="gw-svg-strong gw-halo">size · shape · distance</text>
+      <text x="200" y="172" textAnchor="middle" className="gw-svg-small gw-halo">all kept true</text>
+    </g>
+  );
 }
 function MapJobBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const ex = st.exercise;

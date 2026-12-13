@@ -417,8 +417,8 @@
       "text": "Look at the real clocks row on the strip map. Does every city match its strip?",
       "speaker": "gloop"
     },
-    "gw.hint.exc.sea": {
-      "text": "Look at the cities on land in the real clocks row. Does every one match its strip?",
+    "gw.hint.exc.ownTime": {
+      "text": "Look at Chengdu and Beijing: different strips, yet their clocks match. Who sets the time?",
       "speaker": "gloop"
     },
     "gw.hint.peel.flat": {
@@ -441,8 +441,8 @@
       "text": "A curved surface can't lie flat without changing something. Even the most careful map stretches somewhere.",
       "speaker": "gloop"
     },
-    "gw.hint.peel.mercator": {
-      "text": "Mercator is just one way to draw the world. The workshop has others, like the equal-area map.",
+    "gw.hint.peel.careful": {
+      "text": "Care can't fix it: a curved surface won't lie flat without changing something.",
       "speaker": "gloop"
     },
     "gw.hint.size.greenland": {
@@ -653,16 +653,16 @@
       "text": "Follow the arrows from the factory back to the suppliers. Are they all in Canada?",
       "speaker": "gloop"
     },
-    "gw.hint.made.shop": {
-      "text": "Follow the arrows back from the shop. Where do the parts start?",
+    "gw.hint.made.one": {
+      "text": "Follow the arrows back from the factory. Do all the parts start in one place?",
       "speaker": "gloop"
     },
     "gw.hint.made.far": {
       "text": "Distance doesn't stop a problem travelling. Follow the gears' arrow to the shop.",
       "speaker": "gloop"
     },
-    "gw.hint.made.more": {
-      "text": "If one part is missing, can the factory finish more bikes?",
+    "gw.hint.made.local": {
+      "text": "Follow the gears' arrow: it runs to the factory, and the factory sends bikes to every shop.",
       "speaker": "gloop"
     },
     "gw.hint.desk.pin.ns": {

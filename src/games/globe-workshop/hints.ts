@@ -127,11 +127,11 @@ export function diagnose(ex: Ex, value: unknown): string | null {
       if (v === 0) return k === "strips" ? "exc.chinaStrips" : k === "cities" ? "exc.chinaCities" : null;
       if (v === 1) return k === "drop" ? "exc.indiaDrop" : k === "wrongway" ? "exc.wrongway" : null;
       if (v === 2) return k === "drop" ? "exc.nepalDrop" : k === "wrongway" ? "exc.wrongway" : null;
-      return k === "strips" ? "exc.strips" : k === "sea" ? "exc.sea" : null;
+      return k === "strips" ? "exc.strips" : k === "own" ? "exc.ownTime" : null;
     }
     case "peel": {
       const v = p(ex, "v");
-      return pick("peel", v === 0 ? ["flat", "harder"] : v === 1 ? ["equator", "none"] : ["perfect", "mercator"]);
+      return pick("peel", v === 0 ? ["flat", "harder"] : v === 1 ? ["equator", "none"] : ["perfect", "careful"]);
     }
     case "truesize": return pick("size", p(ex, "v") === 0 ? ["greenland", "same"] : ["real", "mistake"]);
     case "ratio": return ratioMistakes(ex).find((x) => near(x.value, n, x.tol))?.why ?? null;
@@ -173,7 +173,7 @@ export function diagnose(ex: Ex, value: unknown): string | null {
       if (sel.some((s) => !right.includes(s))) return closed === "rail" ? "closure.otherRail" : "closure.other";
       return sel.length === 1 && right.length > 1 ? "closure.one" : closed === "rail" ? "closure.missedRail" : "closure.missed";
     }
-    case "madewhere": return pick("made", p(ex, "v") === 0 ? ["sold", "shop"] : ["far", "more"]);
+    case "madewhere": return pick("made", p(ex, "v") === 0 ? ["sold", "one"] : ["far", "local"]);
     case "desk": {
       const w = firstWrong(ex, value);
       if (!w || ex.answer.kind !== "match") return null;
@@ -282,7 +282,7 @@ export function modelSteps(ex: Ex): string[] {
         ["China officially uses one time zone, Beijing Time (UTC+8), across the whole country.", "So it's one."],
         ["India is UTC+5:30: 5 hours 30 minutes ahead of London.", "12:00 + 5:30 = 17:30."],
         ["Nepal is UTC+5:45: 5 hours 45 minutes ahead of London.", "12:00 + 5:45 = 17:45."],
-        ["Countries and regions choose their time zone.", "So real zone borders zig-zag along borders, not straight 15° strips."],
+        ["Countries and regions choose their clocks.", "So real zones don't follow the straight 15° strips.", "(Out at sea, ships' navigators do use plain 15° zones, set by longitude alone.)"],
       ][v] ?? [];
     }
     case "peel": {
@@ -372,8 +372,8 @@ export const HINT_KEYS: readonly string[] = [
   "meridian.parallel", "meridian.swapLon", "meridian.swapLat", "meridian.only", "meridian.poles", "meridian.same",
   "clock.same", "clock.wrongway", "clock.oneOffset", "clock.dropMinutes", "clock.count",
   "call.wrongway", "call.same",
-  "exc.chinaStrips", "exc.chinaCities", "exc.indiaDrop", "exc.nepalDrop", "exc.wrongway", "exc.strips", "exc.sea",
-  "peel.flat", "peel.harder", "peel.equator", "peel.none", "peel.perfect", "peel.mercator",
+  "exc.chinaStrips", "exc.chinaCities", "exc.indiaDrop", "exc.nepalDrop", "exc.wrongway", "exc.strips", "exc.ownTime",
+  "peel.flat", "peel.harder", "peel.equator", "peel.none", "peel.perfect", "peel.careful",
   "size.greenland", "size.same", "size.real", "size.mistake",
   "ratio.looks", "ratio.subtract", "ratio.multiply", "ratio.flipped",
   "map.poster.globe", "map.poster.mercator", "map.sail.globe", "map.sail.equal", "map.whole.mercator", "map.whole.equal", "map.string.mercator", "map.string.equal",
@@ -384,7 +384,7 @@ export const HINT_KEYS: readonly string[] = [
   "hist.caribbeanJobs.push", "hist.caribbeanJobs.obstacle", "hist.caribbeanWork.pull", "hist.caribbeanWork.obstacle",
   "source.ns", "source.ew", "source.both", "source.near",
   "closure.wheels", "closure.wheelsDirect", "closure.wheelsRail", "closure.other", "closure.otherRail", "closure.one", "closure.missed", "closure.missedRail",
-  "made.sold", "made.shop", "made.far", "made.more",
+  "made.sold", "made.one", "made.far", "made.local",
   "desk.pin.ns", "desk.pin.ew", "desk.pin.both", "desk.pin.near", "desk.time.wrongway", "desk.time.same", "desk.route.long", "desk.route.same",
   "desk.map.poster.globe", "desk.map.poster.mercator", "desk.map.sail.globe", "desk.map.sail.equal",
 ];

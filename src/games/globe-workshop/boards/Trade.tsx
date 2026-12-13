@@ -153,7 +153,7 @@ function WebBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       ex={ex}
       progress={progress}
       sub={closure ? "A route closes" : "Where things are made"}
-      scene={<MapFrame w={400} h={236} label={`${ex.a11yDescription}${reveal ? ` Late: ${lateParts(ex).map((pt) => PART_NAME[pt]).join(", ")}.` : ""}`} svg={<TradeWeb parts={parts} regions={regions} closed={closed} late={reveal ? lateParts(ex) : []} />} />}
+      scene={<MapFrame w={400} h={236} label={`The made-up supply web, as described above.${reveal ? ` Late: ${lateParts(ex).map((pt) => PART_NAME[pt]).join(", ")}.` : ""}`} svg={<TradeWeb parts={parts} regions={regions} closed={closed} late={reveal ? lateParts(ex) : []} />} />}
       panel={<>
         <Method ex={ex} st={st} />
         {closure ? (
