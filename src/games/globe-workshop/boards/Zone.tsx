@@ -39,6 +39,9 @@ function ClockBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const modelValue = f.modelOn && typeof st.model === "number" ? st.model : null;
   const shown = modelValue !== null && f.canAct ? modelValue : val;
   const off = !f.canAct || modelValue !== null;
+  // once the clock is set (solved or modelled), a midnight crossing is said on the dial (review LOW 3)
+  const sum = h + tc.utc - fc.utc;
+  const dayTag = (f.solved || modelValue !== null) && (sum >= 24 || sum < 0) ? (sum >= 24 ? "next day" : "day before") : null;
   useEffect(() => {
     if (st.phase !== "answering" || st.attempts === 0) return;
     if (kb.current) focusSoon('[data-testid="done"]');
@@ -65,7 +68,7 @@ function ClockBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       progress={progress}
       sub={`${fc.name} → ${tc.name}`}
       scene={
-        <MapFrame w={DW} h={DH} label={`Two 24-hour clocks. ${fc.name}, ${fmtUtc(fc.utc)}: ${fmtTime(h)}. ${tc.name}, ${fmtUtc(tc.utc)}: set to ${fmtTime(shown)}. ${DST}.`} svg={<>
+        <MapFrame w={DW} h={DH} label={`Two 24-hour clocks. ${fc.name}, ${fmtUtc(fc.utc)}: ${fmtTime(h)}. ${tc.name}, ${fmtUtc(tc.utc)}: set to ${fmtTime(shown)}${dayTag ? `, the ${dayTag}` : ""}. ${DST}.`} svg={<>
           <rect width={DW} height={DH} rx="14" fill="#F7F1E3" />
           <text x={LEFT.x} y="22" textAnchor="middle" className="gw-svg-strong gw-halo">{fc.name}</text>
           <text x={LEFT.x} y="40" textAnchor="middle" className="gw-svg-small gw-halo">{fmtUtc(fc.utc)} · {fmtTime(h)}</text>
@@ -73,6 +76,8 @@ function ClockBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
           <text x={RIGHT.x} y="40" textAnchor="middle" className="gw-svg-small gw-halo">{fmtUtc(tc.utc)} · {fmtTime(shown)}</text>
           <g transform={`translate(${LEFT.x} ${LEFT.y})`}><Dial24 value={h} r={R} /></g>
           <g transform={`translate(${RIGHT.x} ${RIGHT.y})`}><Dial24 value={shown} r={R} tone="brass" /></g>
+          {/* the hand points into the top half whenever a tag shows (next day: 00–06; day before: 20–23), so the tag never sits on it */}
+          {dayTag && <text x={RIGHT.x} y={RIGHT.y + 30} textAnchor="middle" className="gw-svg-tick gw-halo" data-testid="gw-daytag">{dayTag}</text>}
           <text x="200" y={DH - 6} textAnchor="middle" className="gw-svg-tick gw-halo">{DST}</text>
         </>}>
           <div
@@ -149,9 +154,9 @@ function CallBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       ex={ex}
       progress={progress}
       sub="When to call"
-      scene={<MapFrame w={DW} h={DH} label={`Two 24-hour clocks. ${tc.name}, ${fmtUtc(tc.utc)}: free from ${fmtTime(s)} to ${fmtTime(s + 2)}, marked on the dial. Yonder in ${fc.name}, ${fmtUtc(fc.utc)}.${reveal ? ` For Yonder that is ${fmtTime(right)} to ${fmtTime(right + 2)}.` : ""} ${DST}.`} svg={<>
+      scene={<MapFrame w={DW} h={DH} label={`Two 24-hour clocks. ${tc.name}, ${fmtUtc(tc.utc)}: free from ${fmtTime(s)} to ${fmtTime(s + 2)}, marked on the dial. Yonder, visiting ${fc.name}, ${fmtUtc(fc.utc)}.${reveal ? ` For Yonder that is ${fmtTime(right)} to ${fmtTime(right + 2)}.` : ""} ${DST}.`} svg={<>
         <rect width={DW} height={DH} rx="14" fill="#F7F1E3" />
-        <text x={LEFT.x} y="22" textAnchor="middle" className="gw-svg-strong gw-halo">Yonder: {fc.name}</text>
+        <text x={LEFT.x} y="22" textAnchor="middle" className="gw-svg-strong gw-halo">Yonder in {fc.name}</text>
         <text x={LEFT.x} y="40" textAnchor="middle" className="gw-svg-small gw-halo">{fmtUtc(fc.utc)}{reveal ? ` · ${fmtTime(right)}` : " · ?"}</text>
         <text x={RIGHT.x} y="22" textAnchor="middle" className="gw-svg-strong gw-halo">{tc.name}</text>
         <text x={RIGHT.x} y="40" textAnchor="middle" className="gw-svg-small gw-halo">{fmtUtc(tc.utc)} · free {fmtTime(s)}–{fmtTime(s + 2)}</text>

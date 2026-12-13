@@ -196,7 +196,7 @@ function SpanBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         <Method ex={ex} st={st} />
         {km && <p className="gw-note gw-given">1° of latitude ≈ 111 km</p>}
         <Direction st={st} />
-        <Keypad st={st} act={act} busy={busy} unit={km ? "km" : "°"} label={km ? "Kilometres keypad" : "Degrees keypad"} />
+        <Keypad st={st} act={act} busy={busy} unit={km ? "km" : "°"} label={km ? "Kilometers keypad" : "Degrees keypad"} />
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}
     />

@@ -21,7 +21,7 @@ import {
   BAND, EXCEPTION_TEXT, GW_MAX_LEVEL, HISTORY_SLOTS, IDEAS, LEVELS, MOVE_SLOTS, RATIO_SLOTS, MAPJOB_TEXT, MERIDIAN_TEXT, MODE_SKILL, OBJECTIVE, PEEL_TEXT, TRUESIZE_TEXT, MADEWHERE_TEXT, awake, callTimes, generateGlobeWorkshop, ideaOf,
 } from "../../src/games/globe-workshop/generator";
 import {
-  HINT_KEYS, clockMistakes, diagnose, explainFor, explainKey, hintFor, ideasOfItem, lateParts, methodFor, modelLineFor, modelSteps, praiseFor, ratioMistakes, spanMistakes,
+  FIXED_PRAISE, HINT_KEYS, clockMistakes, diagnose, explainFor, explainKey, hintFor, ideasOfItem, lateParts, methodFor, modelLineFor, modelSteps, praiseFor, ratioMistakes, spanMistakes,
 } from "../../src/games/globe-workshop/hints";
 import {
   GAME_OF, type Mode, bearing, convert, eastDeg, fmtTime, gameOf, mercArea, modeOf, moveOnSphere, routesOf, spanDeg, trueArea, wrap24,
@@ -73,6 +73,17 @@ describe("registry and definition", () => {
       const input: PlanInput = { day: "2026-12-07", limit: 6, band, worlds: registry.worlds, skills: registry.skills, levels: {}, log: emptyDailyLog() };
       expect(dayWorlds(input).open, `band ${band}`).toContain("globe-workshop");
     }
+  });
+  it("review M9: a new 12-year-old can play every skill on day one; no prerequisite ends above age 12, and migration doesn't wait for daily life", () => {
+    expect(getSkill("geo.human.migration")!.prerequisites).not.toContain("geo.culture.daily-life");
+    for (const s of globeWorkshop.skillIds)
+      for (const q of getSkill(s)!.prerequisites) if (!globeWorkshop.skillIds.includes(q)) expect(getSkill(q)!.ages[1], `${s} → ${q}`).toBeLessThanOrEqual(12);
+    const input: PlanInput = { day: "2026-12-13", limit: 6, band: [12, 12], worlds: registry.worlds, skills: registry.skills, levels: {}, log: emptyDailyLog() };
+    expect(dayWorlds(input).open).toContain("globe-workshop");
+    // why the rule matters: the same plan with migration needing a 7–13 skill (as Balloon Atlas registers daily life) is locked
+    const gated = { ...getSkill("geo.world.continents")!, id: "test.daily-life", ages: [7, 13] as const };
+    const skills = [...registry.skills.map((s) => (s.id === "geo.human.migration" ? { ...s, prerequisites: [...s.prerequisites, gated.id] } : s)), gated];
+    expect(dayWorlds({ ...input, skills }).open).not.toContain("globe-workshop");
   });
   it("has 6–10 levels and exactly one tutorial (difficulty 1: plot 30°N, 60°E)", () => {
     expect(GW_MAX_LEVEL + 1).toBeGreaterThanOrEqual(6);
@@ -682,11 +693,58 @@ describe("explanations, praise and worked models", () => {
   it("praise uses the state: the worked model, a fix after a hint, or the item's method on a first try", () => {
     const ex = ofMode("span")[0]!;
     expect(praiseFor(ex, { hintStage: 2, attempts: 3 })).toEqual(["gw.praise.model"]);
-    expect(praiseFor(ex, { hintStage: 1, attempts: 2 })).toEqual(["gw.praise.fixed.dive"]);
+    expect(praiseFor(ex, { hintStage: 1, attempts: 2 })).toEqual(["gw.praise.fixed.span"]);
     expect(praiseFor(ex, { hintStage: 0, attempts: 1 })[0]).toMatch(/^gw\.praise\.(spanAdd|spanSub|km)$/);
-    for (const g of ["dive", "zone", "peel", "move", "trade", "desk"]) expect(lines[`gw.praise.fixed.${g}`]).toBeDefined();
+    for (const g of new Set(Object.values(FIXED_PRAISE))) expect(lines[`gw.praise.fixed.${g}`], g).toBeDefined();
     const half = ofMode("clock").find((e) => P(e, "half"))!;
     expect(praiseFor(half, { hintStage: 0, attempts: 1 })).toEqual(["gw.praise.half"]);
+  });
+  it("praise after a fix names what that item's fix was (review LOW 4); first-try plot praise fits a dragged flag too", () => {
+    const fixed = (m: Mode) => lines[praiseFor(ofMode(m)[0]!, { hintStage: 1, attempts: 2 })[0]!]!.text;
+    expect(fixed("pair")).toMatch(/coordinates/);
+    expect(fixed("plot")).toMatch(/coordinates/);
+    expect(fixed("span")).toMatch(/latitudes/);
+    expect(fixed("meridian")).toMatch(/lines/);
+    expect(fixed("meridian")).not.toMatch(/coordinates/);
+    expect(fixed("clock")).toMatch(/time/);
+    expect(fixed("exception")).toMatch(/real zones/);
+    expect(fixed("exception")).not.toMatch(/fixed the time/);
+    expect(fixed("source")).toMatch(/coordinates/);
+    expect(fixed("closure")).toMatch(/routes/);
+    expect(lines["gw.praise.plot"]!.text).not.toMatch(/counted/);
+  });
+  it("the swap hint's 'never more than 90 degrees' test is only used where it tells the options apart (review LOW 5)", () => {
+    for (const ex of ofMode("pair")) {
+      const lon = Math.abs(shownLon(cityAt(P(ex, "c"))));
+      const key = hintFor({ exercise: ex, lastAnswer: "swap" });
+      expect(key, ex.id).toBe(lon > 90 ? "gw.hint.pair.swap" : "gw.hint.pair.swapRead");
+      if (lon <= 90) expect(lines[key]!.text).not.toMatch(/90/);
+    }
+  });
+  it("US English throughout (review M10): no British spellings in any line, prompt, option or text alternative", () => {
+    const UK = /kilometre|towards|\bmum\b|harbour|travell|recognis|\btick(ed)? every|\bTick\b|wrapped round|labour|colour|centre\b|\bflat (has|got)\b/i;
+    for (const [id, l] of Object.entries(lines)) expect(l.text, id).not.toMatch(UK);
+    for (const ex of ALL) {
+      expect(ex.prompt!.text, ex.id).not.toMatch(UK);
+      expect(ex.a11yDescription, ex.id).not.toMatch(UK);
+      const a = ex.answer;
+      const opts = a.kind === "choice" || a.kind === "set" ? a.options : a.kind === "match" ? [...a.items, ...a.targets] : [];
+      for (const o of opts) expect(o.text ?? "", ex.id).not.toMatch(UK);
+      for (const st of modelSteps(ex)) expect(st, ex.id).not.toMatch(UK);
+      expect(methodFor(ex)).not.toMatch(UK);
+    }
+    for (const o of Object.values(OBJECTIVE)) expect(o).not.toMatch(UK);
+  });
+  it("midnight: the method card says so, and the model names the next day or the day before", () => {
+    expect(methodFor(ofMode("clock")[0]!)).toMatch(/Past midnight, it's the next day/);
+    const cross = ofMode("clock").filter((e) => P(e, "h") + cityAt(P(e, "t")).utc - cityAt(P(e, "f")).utc >= 24);
+    expect(cross.length).toBeGreaterThan(0);
+    for (const ex of cross) expect(modelSteps(ex).join(" ")).toMatch(/the next day/);
+  });
+  it("Yonder is visiting a city, not living there, and speaks in the first person on the call line (review LOW 10)", () => {
+    expect(lines["gw.prompt.call"]!.text).toMatch(/I call, on my clock/);
+    for (const ex of ofMode("call")) expect(ex.prompt!.text).toMatch(/I'm visiting/);
+    for (const ex of [...ofMode("call"), ...ofMode("desk")]) expect(`${ex.prompt!.text} ${ex.a11yDescription}`).not.toMatch(/Yonder is in|Yonder calls from/);
   });
   it("the model's spoken line points at the board where the board shows the answer", () => {
     expect(modelLineFor(ofMode("desk")[0]!)).toBe("gw.model.board");

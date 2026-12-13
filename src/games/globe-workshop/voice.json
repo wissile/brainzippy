@@ -66,7 +66,7 @@
       "speaker": "yonder"
     },
     "gw.prompt.km": {
-      "text": "About how many kilometres apart are they, north to south?",
+      "text": "About how many kilometers apart are they, north to south?",
       "speaker": "yonder"
     },
     "gw.prompt.meridian0": {
@@ -86,7 +86,7 @@
       "speaker": "yonder"
     },
     "gw.prompt.call": {
-      "text": "When should Yonder call, on Yonder's own clock?",
+      "text": "When should I call, on my clock?",
       "speaker": "yonder"
     },
     "gw.prompt.exception0": {
@@ -158,7 +158,7 @@
       "speaker": "yonder"
     },
     "gw.prompt.reasons": {
-      "text": "Read the letter. Tick every reason for moving, then press Check.",
+      "text": "Read the letter. Choose every reason for moving, then press Check.",
       "speaker": "yonder"
     },
     "gw.prompt.history": {
@@ -170,7 +170,7 @@
       "speaker": "yonder"
     },
     "gw.prompt.closure": {
-      "text": "A route is closed. Tick every part that will be late, then press Check.",
+      "text": "A route is closed. Choose every part that will be late, then press Check.",
       "speaker": "yonder"
     },
     "gw.prompt.madewhere0": {
@@ -198,7 +198,7 @@
       "speaker": "gloop"
     },
     "gw.help.km": {
-      "text": "Each degree of latitude is about one hundred and eleven kilometres. Find the degrees first, then multiply.",
+      "text": "Each degree of latitude is about one hundred and eleven kilometers. Find the degrees first, then multiply.",
       "speaker": "gloop"
     },
     "gw.help.meridian": {
@@ -285,6 +285,10 @@
       "text": "Careful: latitude and longitude swapped places. Latitude says how far north or south, and it's never more than 90 degrees.",
       "speaker": "gloop"
     },
+    "gw.hint.pair.swapRead": {
+      "text": "Latitude is read up or down from the equator. Which number did you read across?",
+      "speaker": "gloop"
+    },
     "gw.hint.pair.ns": {
       "text": "Check north or south: is the pin above the equator or below it?",
       "speaker": "gloop"
@@ -334,7 +338,7 @@
       "speaker": "gloop"
     },
     "gw.hint.km.degrees": {
-      "text": "That's the number of degrees. Now turn degrees into kilometres: each degree is about 111 kilometres.",
+      "text": "That's the number of degrees. Now turn degrees into kilometers: each degree is about 111 kilometers.",
       "speaker": "gloop"
     },
     "gw.hint.km.subtract": {
@@ -346,7 +350,7 @@
       "speaker": "gloop"
     },
     "gw.hint.km.hundred": {
-      "text": "Close, but one degree of latitude is about 111 kilometres, not 100.",
+      "text": "Close, but one degree of latitude is about 111 kilometers, not 100.",
       "speaker": "gloop"
     },
     "gw.hint.meridian.parallel": {
@@ -502,7 +506,7 @@
       "speaker": "gloop"
     },
     "gw.hint.map.whole.mercator": {
-      "text": "Mercator stretches sizes towards the poles.",
+      "text": "Mercator stretches sizes toward the poles.",
       "speaker": "gloop"
     },
     "gw.hint.map.whole.equal": {
@@ -542,7 +546,7 @@
       "speaker": "gloop"
     },
     "gw.hint.reasons.fact": {
-      "text": "Something you ticked is true, but it isn't a reason for moving. Look for the word 'because'.",
+      "text": "Something you chose is true, but it isn't a reason for moving. Look for the word 'because'.",
       "speaker": "gloop"
     },
     "gw.hint.reasons.one": {
@@ -638,11 +642,11 @@
       "speaker": "gloop"
     },
     "gw.hint.closure.other": {
-      "text": "One part you ticked never uses the closed route. Follow its line.",
+      "text": "One part you chose never uses the closed route. Follow its line.",
       "speaker": "gloop"
     },
     "gw.hint.closure.otherRail": {
-      "text": "One part you ticked never uses the rail line. Follow its line to the factory.",
+      "text": "One part you chose never uses the rail line. Follow its line to the factory.",
       "speaker": "gloop"
     },
     "gw.hint.closure.one": {
@@ -666,7 +670,7 @@
       "speaker": "gloop"
     },
     "gw.hint.made.far": {
-      "text": "Distance doesn't stop a problem travelling. Follow the gears' arrow to the shop.",
+      "text": "Distance doesn't stop a problem traveling. Follow the gears' arrow to the shop.",
       "speaker": "gloop"
     },
     "gw.hint.made.local": {
@@ -726,7 +730,7 @@
       "speaker": "yonder"
     },
     "gw.praise.plot": {
-      "text": "You counted the grid lines from zero, zero.",
+      "text": "You placed the flag on its latitude and longitude.",
       "speaker": "yonder"
     },
     "gw.praise.spanAdd": {
@@ -738,7 +742,7 @@
       "speaker": "yonder"
     },
     "gw.praise.km": {
-      "text": "You found the degrees, then turned them into kilometres.",
+      "text": "You found the degrees, then turned them into kilometers.",
       "speaker": "yonder"
     },
     "gw.praise.meridian": {
@@ -750,7 +754,7 @@
       "speaker": "yonder"
     },
     "gw.praise.call": {
-      "text": "You turned the pen pal's time into Yonder's time.",
+      "text": "You turned the pen pal's time into my time.",
       "speaker": "yonder"
     },
     "gw.praise.half": {
@@ -813,8 +817,20 @@
       "text": "You used the hint and fixed the coordinates.",
       "speaker": "yonder"
     },
+    "gw.praise.fixed.span": {
+      "text": "You used the hint and checked the latitudes again.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.lines": {
+      "text": "You used the hint and followed the lines again.",
+      "speaker": "yonder"
+    },
     "gw.praise.fixed.zone": {
       "text": "You used the hint and fixed the time.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.real": {
+      "text": "You used the hint and checked the real zones.",
       "speaker": "yonder"
     },
     "gw.praise.fixed.peel": {
@@ -823,6 +839,10 @@
     },
     "gw.praise.fixed.move": {
       "text": "You used the hint and sorted it out.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.crates": {
+      "text": "You used the hint and read the coordinates again.",
       "speaker": "yonder"
     },
     "gw.praise.fixed.trade": {

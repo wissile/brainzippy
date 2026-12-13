@@ -103,7 +103,11 @@ export function diagnose(ex: Ex, value: unknown): string | null {
   const n = typeof value === "number" ? value : NaN;
   const pick = (fam: string, keys: readonly string[]) => (typeof value === "string" && keys.includes(value) ? `${fam}.${value}` : null);
   switch (mode) {
-    case "pair": return pick("pair", ["swap", "ns", "ew"]);
+    case "pair": {
+      // "latitude is never more than 90°" only tells the swap apart when the longitude is over 90° (review LOW 5)
+      const d = pick("pair", ["swap", "ns", "ew"]);
+      return d === "pair.swap" && Math.abs(shownLon(cityAt(p(ex, "c")))) <= 90 ? "pair.swapRead" : d;
+    }
     case "plot": {
       const v = asMatch(value);
       if (!v) return null;
@@ -200,13 +204,22 @@ export function hintFor(st: Pick<ExerciseState, "exercise" | "lastAnswer">): str
   return d ? `gw.hint.${d}` : explainFor(st.exercise);
 }
 
+/** After a fix, the praise names what was fixed in that inner game's own words (review LOW 4). */
+export const FIXED_PRAISE: Record<Mode, string> = {
+  pair: "dive", plot: "dive", span: "span", meridian: "lines",
+  clock: "zone", call: "zone", exception: "real",
+  peel: "peel", truesize: "peel", ratio: "peel", mapjob: "peel",
+  pushpull: "move", reasons: "move", history: "move",
+  source: "crates", closure: "trade", madewhere: "trade",
+  desk: "desk",
+};
 /**
  * Praise the process the item needed (never speed or ability), chosen from the item and the state: after the worked
  * model it names checking the model; after a hint it names the fix; on a first try it names the method.
  */
 export function praiseFor(ex: Pick<Exercise, "params" | "answer">, st?: Pick<ExerciseState, "hintStage" | "attempts">): string[] {
   if (st?.hintStage === 2) return ["gw.praise.model"];
-  if (st && st.attempts > 1) return [`gw.praise.fixed.${gameOf(ex)}`];
+  if (st && st.attempts > 1) return [`gw.praise.fixed.${FIXED_PRAISE[modeOf(ex)]}`];
   const mode = modeOf(ex);
   switch (mode) {
     case "span": {
@@ -228,11 +241,11 @@ export function methodFor(ex: Ex): string {
       ? "Find the degrees of latitude apart (add across the equator, subtract on the same side), then multiply by 111 km."
       : "Same side of the equator: subtract. Opposite sides: add, because you cross the equator.";
     case "meridian": return "Longitude lines run from pole to pole and meet at the poles. Latitude lines are east–west rings that never meet.";
-    case "clock": return "Find the difference between the two UTC numbers. The bigger number is ahead: turn the clock forward to it, back from it.";
+    case "clock": return "Find the difference between the two UTC numbers. The bigger number is ahead: turn the clock forward to it, back from it. Past midnight, it's the next day.";
     case "call": return "Turn the pen pal's time back into Yonder's time: subtract the difference if the pen pal is ahead, add it if behind.";
     case "exception": return "Real time zones follow borders that countries choose. Most are whole hours from UTC, but not all.";
     case "peel": return "A globe's surface is curved. To make it flat, a map must stretch, squash or split something.";
-    case "truesize": return "Mercator keeps shapes for navigation but stretches sizes more and more towards the poles. Trust real areas.";
+    case "truesize": return "Mercator keeps compass directions true, so a sailor's bearing is a straight line, but it stretches sizes more and more toward the poles. Trust real areas.";
     case "ratio": return "How many times bigger: divide the big area by the small one.";
     case "mapjob": return "Equal-area maps keep sizes fair. Mercator keeps compass bearings straight. Only a globe keeps everything.";
     case "pushpull": return "Push: about the place people leave. Pull: about the place they go to. Obstacle: something that makes the move harder.";
@@ -271,7 +284,7 @@ export function modelSteps(ex: Ex): string[] {
       return v === 0
         ? ["Follow one longitude line on the globe.", "It runs from the North Pole to the South Pole, and every longitude line meets it at both poles."]
         : v === 1
-          ? ["Follow one latitude line on the globe.", "It's a ring running east–west; the rings get smaller towards the poles and never meet."]
+          ? ["Follow one latitude line on the globe.", "It's a ring running east–west; the rings get smaller toward the poles and never meet."]
           : ["Longitude lines meet at the poles.", "So they are farthest apart at the equator."];
     }
     case "clock": {
@@ -296,12 +309,12 @@ export function modelSteps(ex: Ex): string[] {
     case "peel": {
       const v = p(ex, "v");
       return [
-        ["Flatten the peel: the strips touch only at the equator.", "Gaps open towards the poles, so a flat map must stretch or split."],
+        ["Flatten the peel: the strips touch only at the equator.", "Gaps open toward the poles, so a flat map must stretch or split."],
         ["Mercator stretches places more the farther they are from the equator.", "So the stretching is greatest near the poles."],
         ["A curved surface can't lie flat unchanged.", "Every flat world map stretches or squashes size, shape or distance somewhere."],
       ][v] ?? [];
     }
-    case "truesize": return ["Move Greenland's true-size outline down to Africa: it shrinks.", `Real areas: Africa ≈ ${millions(AREA.africa)} million km², Greenland ≈ ${millions(AREA.greenland)} million km².`, "Mercator stretches Greenland because it's close to the North Pole."];
+    case "truesize": return ["Move the true-size outline of Greenland (Kalaallit Nunaat) down to Africa: it shrinks.", `Real areas: Africa ≈ ${millions(AREA.africa)} million km², Greenland ≈ ${millions(AREA.greenland)} million km².`, "Mercator stretches Greenland because it's close to the North Pole."];
     case "ratio": {
       const r = ratioPair(p(ex, "q"));
       return [`${millions(r.area)} ÷ ${millions(AREA.greenland)} ≈ ${tol(millions(r.area) / millions(AREA.greenland))}`, `About ${r.value} Greenlands would cover ${r.name}.`];
@@ -374,7 +387,7 @@ export function modelLineFor(ex: Pick<Exercise, "params">): string {
 
 /** Every hint key `diagnose` can return (for tests and voice coverage). */
 export const HINT_KEYS: readonly string[] = [
-  "pair.swap", "pair.ns", "pair.ew",
+  "pair.swap", "pair.swapRead", "pair.ns", "pair.ew",
   "plot.swap", "plot.zeroLat", "plot.ns", "plot.countLat", "plot.zeroLon", "plot.ew", "plot.countLon",
   "span.subtract", "span.add", "span.one", "km.degrees", "km.subtract", "km.add", "km.hundred",
   "meridian.parallel", "meridian.swapLon", "meridian.swapLat", "meridian.only", "meridian.poles", "meridian.same",

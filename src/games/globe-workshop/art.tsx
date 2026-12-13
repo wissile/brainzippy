@@ -140,7 +140,7 @@ export function GlobeStand({ r = 90 }: { r?: number }) {
 
 /**
  * The globe's map cut into 12 gores. t = 0: the gores wrap the sphere (seen from the front); t = 1: they lie flat on
- * the table, touching only along the equator, so gaps open towards the poles.
+ * the table, touching only along the equator, so gaps open toward the poles.
  */
 export function Peel({ t, w = 400, h = 236 }: { t: number; w?: number; h?: number }) {
   const n = 12, cy = h / 2 + 6, half = h * 0.4;
@@ -197,7 +197,7 @@ export const MercatorMap = memo(function MercatorMap({ circles = false, pick = "
     </g>
   );
 });
-/** A circle of the same real size (radius 8° of latitude) drawn on the Mercator map: it grows towards the poles. */
+/** A circle of the same real size (radius 8° of latitude) drawn on the Mercator map: it grows toward the poles. */
 function TissotCircle({ lat, lon }: { lat: number; lon: number }) {
   const ring: [number, number][] = Array.from({ length: 36 }, (_, i) => {
     const a = (i / 36) * 2 * Math.PI, rr = 8;

@@ -81,7 +81,7 @@ export function DeskBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
     set(row, pid);
     if (kb.current) window.setTimeout(() => (document.querySelector<HTMLElement>('.gw-deskrow:not(.is-ok) [data-testid="gw-card"]:not([data-placed])') ?? document.querySelector<HTMLElement>('[data-testid="done"]'))?.focus({ preventScroll: true }), 40);
   };
-  const info = two ? null : `${palB} is free ${fmtTime(s)}–${fmtTime(s + 2)} in ${B.name} (${fmtUtc(B.utc)}) · Yonder is in ${A.name} (${fmtUtc(A.utc)}, ${Math.abs(shownLon(A))}°${shownLon(A) > 0 ? "E" : "W"})`;
+  const info = two ? null : `${palB} is free ${fmtTime(s)}–${fmtTime(s + 2)} in ${B.name} (${fmtUtc(B.utc)}) · Yonder is visiting ${A.name} (${fmtUtc(A.utc)}, ${Math.abs(shownLon(A))}°${shownLon(A) > 0 ? "E" : "W"})`;
   return (
     <Stage
       ex={ex}
@@ -94,7 +94,7 @@ export function DeskBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
             disabled={pinOff}
             onPin={onPin}
             home={two ? null : { cityId: A.id, text: "Yonder" }}
-            label={`World map with a 10-degree grid.${two ? "" : ` Yonder is in ${A.name}.`} Pins: ${pins.map((pn) => `${pn.letter}, ${cellText(city(pn.id.slice(4)).lat, city(pn.id.slice(4)).lon)}`).join("; ")}.`}
+            label={`World map with a 10-degree grid.${two ? "" : ` Yonder is visiting ${A.name}.`} Pins: ${pins.map((pn) => `${pn.letter}, ${cellText(city(pn.id.slice(4)).lat, city(pn.id.slice(4)).lon)}`).join("; ")}.`}
           />
           {info && items.some((it) => it.id === "time" || it.id === "route") && <p className="gw-deskinfo" data-testid="gw-deskinfo">{info} · standard time</p>}
         </div>

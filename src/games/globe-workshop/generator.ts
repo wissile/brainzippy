@@ -26,7 +26,7 @@ import {
  *   4   Trade Web: crates to coordinates · a closed route · east or west             pin + time + east/west
  *   5   real time-zone exceptions · pick a map for a job · history's push and pull   + the map for the poster
  *   6   made where it's sold? · half- and quarter-hour zones · how many Greenlands  (half-hour zones on the desk)
- *   7   degrees to kilometres                                                     everything
+ *   7   degrees to kilometers                                                     everything
  */
 export const GW_AGES = [12, 14] as const;
 export const SKILL = {
@@ -52,13 +52,13 @@ export const OBJECTIVE: Record<Mode, string> = {
   meridian: "Describe how lines of latitude and longitude run on a globe",
   clock: "Work out the local time in another time zone from UTC offsets",
   call: "Choose a call time that falls inside a window in another time zone",
-  exception: "Recognise that real time zones follow borders, with exceptions such as half-hour offsets and one national zone",
+  exception: "Recognize that real time zones follow borders, with exceptions such as half-hour offsets and one national zone",
   peel: "Explain why a globe's surface cannot be flattened without stretching or tearing",
   truesize: "Compare true sizes with sizes on a Mercator map and explain the stretching near the poles",
   ratio: "Use real areas to compare sizes that a Mercator map distorts",
   mapjob: "Choose a globe, an equal-area map or a Mercator map to suit a purpose",
   pushpull: "Sort migration factors into push factors, pull factors and obstacles",
-  reasons: "Identify every stated reason for a move, recognising that people move for several reasons",
+  reasons: "Identify every stated reason for a move, recognizing that people move for several reasons",
   history: "Classify historical migration factors as push, pull or obstacle",
   source: "Locate suppliers on a world map by coordinates to trace where a product's parts come from",
   closure: "Predict which parts of a supply chain are delayed when one route closes, including indirect effects",
@@ -110,7 +110,7 @@ export const LEVELS: readonly LevelSpec[] = [
   { label: "Trade Web opens: crates to coordinates; a closed route; east or west on the desk", slots: [S("source", { n: 3 }), S("closure"), S("pushpull", { n: 5 }), S("span", { km: false }), S("call", { half: false }), S("source", { n: 3 }), S("peel"), desk(1, ["time", "route"])] },
   { label: "Real time-zone exceptions; pick a map for a job; push and pull in history", slots: [S("exception"), S("mapjob"), S("history"), S("closure"), S("reasons"), S("clock", { half: false }), S("plot"), desk(1, ["time", "route", "map"])] },
   { label: "Made where it's sold?; clocks in half- and quarter-hour zones; how many Greenlands fit in Africa", slots: [S("madewhere"), S("clock", { half: true }), S("ratio"), S("exception"), S("source", { n: 4 }), S("history"), S("span", { km: false }), desk(1, ["time", "route", "map"], true)] },
-  { label: "Degrees of latitude to kilometres; everything mixed", slots: [S("span", { km: true }), S("closure"), S("ratio"), S("call", { half: true }), S("pushpull", { n: 5 }), S("mapjob"), S("plot"), desk(1, ["time", "route", "map"], true)] },
+  { label: "Degrees of latitude to kilometers; everything mixed", slots: [S("span", { km: true }), S("closure"), S("ratio"), S("call", { half: true }), S("pushpull", { n: 5 }), S("mapjob"), S("plot"), desk(1, ["time", "route", "map"], true)] },
 ];
 export const GW_MAX_LEVEL = LEVELS.length - 1;
 export const BAND = 8;
@@ -166,7 +166,7 @@ export function pairItem(rng: Rng, id: string, seed: number, fixed?: CityId): It
     ...base(seed, "pair", id),
     answer: { kind: "choice", correct: "right", options: rng.shuffle(all) },
     params: { m: m("pair"), c: cityIx(c.id) },
-    prompt: { line: "gw.prompt.pair", text: `Read the pin on ${c.name}. Which coordinates are right?` },
+    prompt: { line: "gw.prompt.pair", text: `Read the pin on ${c.name}. Which coordinates are right, to the nearest degree?` },
     a11yDescription: `${GRID_ARIA} A pin marks ${c.name}, ${c.country}: it sits ${cellText(c.lat, c.lon)}. Choose its coordinates (latitude first).`,
   };
 }
@@ -213,7 +213,7 @@ function spanItem(rng: Rng, km: boolean, id: string, seed: number): Item {
       prompt: km
         ? { line: "gw.prompt.km", text: `About how many km is it north–south from ${a.name} (${fmtLat(shownLat(a))}) to ${b.name} (${fmtLat(shownLat(b))})? 1° of latitude ≈ 111 km.` }
         : { line: "gw.prompt.span", text: `How many degrees of latitude is it from ${a.name} (${fmtLat(shownLat(a))}) to ${b.name} (${fmtLat(shownLat(b))})?` },
-      a11yDescription: `${GRID_ARIA} Pins mark ${a.name} at latitude ${fmtLat(shownLat(a))} and ${b.name} at latitude ${fmtLat(shownLat(b))}. ${km ? "One degree of latitude is about 111 kilometres. Type the north–south distance in kilometres" : "Type the difference in latitude in degrees"}, then press Done.`,
+      a11yDescription: `${GRID_ARIA} Pins mark ${a.name} at latitude ${fmtLat(shownLat(a))} and ${b.name} at latitude ${fmtLat(shownLat(b))}. ${km ? "One degree of latitude is about 111 kilometers. Type the north–south distance in kilometers" : "Type the difference in latitude in degrees"}, then press Done.`,
     };
   }
 }
@@ -275,8 +275,8 @@ function callItem(rng: Rng, half: boolean, id: string, seed: number): Item {
     ...base(seed, "call", id),
     answer: { kind: "choice", correct: "right", options: rng.shuffle((["right", "wrongway", "same"] as const).map((k) => opt(k, fmtTime(ts[k])))) },
     params: { m: m("call"), f: cityIx(f.id), t: cityIx(t.id), s, pal, half: half ? 1 : 0 },
-    prompt: { line: "gw.prompt.call", text: `${palName(pal)} in ${t.name} (${fmtUtc(t.utc)}) is free from ${fmtTime(s)} to ${fmtTime(s + 2)} there. When should Yonder call from ${f.name} (${fmtUtc(f.utc)})?` },
-    a11yDescription: `Two clocks. ${palName(pal)} is in ${t.name}, ${fmtUtc(t.utc)}, free from ${fmtTime(s)} to ${fmtTime(s + 2)} local time. Yonder is in ${f.name}, ${fmtUtc(f.utc)}. Standard time; daylight saving is left out. Choose the time on Yonder's clock that starts the call.`,
+    prompt: { line: "gw.prompt.call", text: `${palName(pal)} in ${t.name} (${fmtUtc(t.utc)}) is free from ${fmtTime(s)} to ${fmtTime(s + 2)} there. I'm visiting ${f.name} (${fmtUtc(f.utc)}): when should I call, on my clock?` },
+    a11yDescription: `Two clocks. ${palName(pal)} is in ${t.name}, ${fmtUtc(t.utc)}, free from ${fmtTime(s)} to ${fmtTime(s + 2)} local time. Yonder is visiting ${f.name}, ${fmtUtc(f.utc)}. Standard time; daylight saving is left out. Choose the time on Yonder's clock that starts the call.`,
   };
 }
 export const EXCEPTION_TEXT: readonly { q: string; opts: Record<string, string> }[] = [
@@ -326,7 +326,7 @@ function truesizeItem(rng: Rng, id: string, seed: number): Item {
     answer: { kind: "choice", correct: "right", options: rng.shuffle(Object.entries(t.opts).map(([k, s]) => opt(k, s))) },
     params: { m: m("truesize"), v },
     prompt: { line: `gw.prompt.truesize${v}`, text: `${t.q} Drag Greenland's true-size outline to Africa to compare.` },
-    a11yDescription: "A Mercator world map. Greenland and Africa are drawn at their Mercator sizes and look about the same. A movable outline of Greenland keeps its true size: move it south (drag, arrow keys, or the Move button) and it shrinks on the map. Real areas: Africa about 30.4 million square kilometres, Greenland about 2.2 million. Choose the best answer.",
+    a11yDescription: "A Mercator world map. Greenland and Africa are drawn at their Mercator sizes and look about the same. A movable outline of Greenland keeps its true size: move it south (drag, arrow keys, or the Move button) and it shrinks on the map. Real areas: Africa about 30.4 million square kilometers, Greenland about 2.2 million. Choose the best answer.",
   };
 }
 function ratioItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
@@ -432,7 +432,7 @@ function sourceItem(rng: Rng, n: 3 | 4, id: string, seed: number): Item {
     ...base(seed, "source", id),
     answer: { kind: "match", pairs: Object.fromEntries(parts.map((pt, i) => [pt, pinId(cities[i]!)])), items: parts.map((pt, i) => opt(pt, `${PART_NAME[pt]}: ${cityCoord(cities[i]!)}`)), targets: pins.map((pid) => opt(pid, `Supplier ${letters[pid]}`)) },
     params: { m: m("source"), n },
-    prompt: { line: "gw.prompt.source", text: "Zip-9 bike (made up): drag each crate to the supplier pin at its coordinates. One pin is spare. Then press Check." },
+    prompt: { line: "gw.prompt.source", text: "Zip-9 bike (made up): drag each crate to the supplier pin at its coordinates (to the nearest degree). One pin is spare. Then press Check." },
     a11yDescription: `${GRID_ARIA} Supplier pins (made-up suppliers): ${[...pins].sort((a, b) => letters[a]!.localeCompare(letters[b]!)).map((pid) => `${letters[pid]}, ${cellText(city(pid.slice(4)).lat, city(pid.slice(4)).lon)}`).join("; ")}. Crates: ${parts.map((pt, i) => `${PART_NAME[pt]} from ${cityCoord(cities[i]!)}`).join("; ")}. Put each crate on the pin at its coordinates; one pin is spare.`,
   };
 }
@@ -528,7 +528,7 @@ export function deskItem(rng: Rng, s: Extract<Slot, { mode: "desk" }>, id: strin
       pairs["pin-b"] = pinId(b);
     }
     if (s.rows.includes("time")) {
-      items.push(opt("time", `${palName(pb)} is free ${fmtTime(st)}–${fmtTime(st + 2)} in ${b.name} (${fmtUtc(b.utc)}). Yonder calls from ${a.name} (${fmtUtc(a.utc)}) at…`));
+      items.push(opt("time", `${palName(pb)} is free ${fmtTime(st)}–${fmtTime(st + 2)} in ${b.name} (${fmtUtc(b.utc)}). Yonder, visiting ${a.name} (${fmtUtc(a.utc)}), calls at…`));
       targets.push(...rng.shuffle((["right", "wrongway", "same"] as const).map((k) => opt(`t-${k}`, fmtTime(ts[k])))));
       pairs.time = "t-right";
     }
@@ -547,8 +547,8 @@ export function deskItem(rng: Rng, s: Extract<Slot, { mode: "desk" }>, id: strin
       closer: true,
       answer: { kind: "match", pairs, items, targets },
       params: { m: m("desk"), a: cityIx(a.id), b: cityIx(b.id), s: st, v, pa, pb, pals: s.pals, half: s.half ? 1 : 0 },
-      prompt: { line: "gw.prompt.desk", text: s.pals === 2 ? "World Desk: post each letter to the pin at its coordinates, then press Send." : "World Desk: fill in the pen-pal exchange card, then press Send." },
-      a11yDescription: `World Desk. ${GRID_ARIA} ${s.pals === 2 ? "" : `Yonder is in ${a.name}, ${cityCoord(a)}. `}Pins: ${[...pinOpts].sort((x, y) => letters[x]!.localeCompare(letters[y]!)).map((pid) => `${letters[pid]}, ${cellText(city(pid.slice(4)).lat, city(pid.slice(4)).lon)}`).join("; ")}. Fill in each line of the card: ${items.map((it) => it.text).join(" ")} Standard time; daylight saving is left out.`,
+      prompt: { line: "gw.prompt.desk", text: s.pals === 2 ? "World Desk: post each letter to the pin at its coordinates (to the nearest degree), then press Send." : "World Desk: fill in the pen-pal exchange card (coordinates to the nearest degree), then press Send." },
+      a11yDescription: `World Desk. ${GRID_ARIA} ${s.pals === 2 ? "" : `Yonder is visiting ${a.name}, ${cityCoord(a)}. `}Pins: ${[...pinOpts].sort((x, y) => letters[x]!.localeCompare(letters[y]!)).map((pid) => `${letters[pid]}, ${cellText(city(pid.slice(4)).lat, city(pid.slice(4)).lon)}`).join("; ")}. Fill in each line of the card: ${items.map((it) => it.text).join(" ")} Standard time; daylight saving is left out.`,
     };
   }
 }

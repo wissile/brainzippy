@@ -9,8 +9,8 @@ import { DataCard, Direction, Keypad, MapFrame, Method, ModelSteps, Options, Sta
 
 /**
  * Map Peel (geo.projection.distortion).
- *   peel      the orange-peel map: a Flatten slider opens the globe's 12 strips onto the table (gaps open towards the
- *             poles); or a Mercator map with circles of equal real size (they grow towards the poles); choice.
+ *   peel      the orange-peel map: a Flatten slider opens the globe's 12 strips onto the table (gaps open toward the
+ *             poles); or a Mercator map with circles of equal real size (they grow toward the poles); choice.
  *   truesize  hands-on: a Mercator map where Greenland looks about as big as Africa, with Greenland's true-size outline
  *             that keeps its real size wherever it goes (a rigid rotation on the sphere, drawn in Mercator): drag it, use
  *             the arrow keys or Move onto Africa; choice.
