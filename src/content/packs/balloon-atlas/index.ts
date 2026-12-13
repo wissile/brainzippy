@@ -23,7 +23,7 @@ const pack: ContentPack = {
   title: "Yonder's Balloon Atlas (geography, ages 9–12)",
   topics: [
     { id: "geo.physical", subject: "geo", title: "Landforms, rivers and biomes", description: "Landforms seen from above, rivers from source to mouth, and biomes with their seasons and weather." },
-    { id: "geo.place", subject: "geo", title: "Landmarks", description: "Famous natural and human-made landmarks on every continent." },
+    // geo.place (topic) is declared once, in picnic-map (the youngest Geography world), D-056
     { id: "geo.culture", subject: "geo", title: "Daily life and place", description: "How homes, food and daily life connect to the weather and land of a place, without generalising." },
   ],
   skills: [

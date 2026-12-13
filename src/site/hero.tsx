@@ -121,6 +121,24 @@ const ISLE_DETAIL: Record<IsleArt, ReactNode> = {
       <path d="M50 70 q8 -12 16 0 z" fill="#F7A9A0" stroke="#2B2140" strokeWidth="3" strokeLinejoin="round" />
     </>
   ),
+  port: (
+    <>
+      {/* live since D-056: Postcard Port's wooden pier, a little boat, a signpost and Yonder's balloon */}
+      <path d="M120 96 H176" stroke="#8A5A3B" strokeWidth="6" strokeLinecap="round" />
+      <path d="M130 96 V108 M150 96 V108 M170 96 V108" stroke="#6B4024" strokeWidth="4" strokeLinecap="round" />
+      <path d="M150 112 L182 112 L176 122 Q166 125 156 122 Z" fill="#E5484D" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M58 92 V64" stroke="#8A5A3B" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M44 66 H70 L76 71 L70 76 H44 Z" fill="#fff" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M72 80 H46 L40 85 L46 90 H72 Z" fill="#FFD43B" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      <Tree x={92} y={80} r={10} c="#5CC064" />
+      <g className="isle-plane">
+        <path d="M126 18 C110 18 104 32 110 42 L120 54 H132 L142 42 C148 32 142 18 126 18 Z" fill="#A8714A" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M126 18 C120 26 120 44 126 54 M126 18 C132 26 132 44 126 54" fill="none" stroke="#F5EAE2" strokeWidth="2" />
+        <path d="M121 54 L122 60 M131 54 L130 60" stroke={INK} strokeWidth="1.6" />
+        <rect x="119" y="60" width="14" height="9" rx="2" fill="#8A5A3B" stroke={INK} strokeWidth="1.8" />
+      </g>
+    </>
+  ),
   generic: (
     <>
       <Tree x={60} y={74} /><Tree x={140} y={72} r={12} /><Tree x={110} y={86} r={9} c="#5CC064" />
