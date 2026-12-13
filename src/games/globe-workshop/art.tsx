@@ -2,7 +2,7 @@ import { memo } from "react";
 import { INK } from "../../characters/palette";
 import { CompassRose } from "../postcard-trip/art";
 import { CONTINENTS, LAND, type LonLat, pathOf as eePath, worldOutline as eeOutline } from "../postcard-trip/geo";
-import { type City, type Part, PART_NAME, REGION_NAME, type Region, ROUTE_NAME, type Route, shownLat, shownLon } from "./data";
+import { type City, type Part, PART_NAME, REGION_NAME, type Region, type Route, shownLat, shownLon } from "./data";
 import { MAP, MAP_H, MERC, MERC_H, mercX, mercY, mx, my, ortho } from "./logic";
 
 /**
@@ -140,7 +140,7 @@ export function GlobeStand({ r = 90 }: { r?: number }) {
 
 /**
  * The globe's map cut into 12 gores. t = 0: the gores wrap the sphere (seen from the front); t = 1: they lie flat on
- * the table, touching only along the equator, so gaps open towards the poles.
+ * the table, touching only along the equator, so gaps open toward the poles.
  */
 export function Peel({ t, w = 400, h = 236 }: { t: number; w?: number; h?: number }) {
   const n = 12, cy = h / 2 + 6, half = h * 0.4;
@@ -182,21 +182,22 @@ const MERC_LAND = CONTINENTS.flatMap((c) => LAND[c].map(mercPath)).join("");
 export const GREENLAND = LAND.na[1]!;
 export const AFRICA = LAND.africa[0]!;
 export const MERC_VIEW = `0 0 ${MAP.w} ${MERC_H.toFixed(1)}`;
-/** The Mercator map with Greenland and Africa picked out (both look about the same size here). */
-export const MercatorMap = memo(function MercatorMap({ circles = false }: { circles?: boolean }) {
+export const AUSTRALIA = LAND.australia[0]!;
+/** The Mercator map with Greenland and a comparison continent picked out (Africa by default: both look about the same size here). */
+export const MercatorMap = memo(function MercatorMap({ circles = false, pick = "africa" }: { circles?: boolean; pick?: "africa" | "australia" | null }) {
   return (
     <g aria-hidden="true">
       <rect width={MAP.w} height={MERC_H} fill={GW.sea} />
       <path d={MERC_LAND} fill={GW.land} stroke={GW.landEdge} strokeWidth="0.9" />
       <path d={mercPath(GREENLAND)} fill="#F2C6A0" stroke={INK} strokeWidth="1.5" />
-      <path d={mercPath(AFRICA)} fill="#F2C6A0" stroke={INK} strokeWidth="1.5" />
+      {pick && <path d={mercPath(pick === "africa" ? AFRICA : AUSTRALIA)} fill="#F2C6A0" stroke={INK} strokeWidth="1.5" />}
       {[60, 30, 0, -30].map((la) => <line key={la} x1="0" x2={MAP.w} y1={mercY(la)} y2={mercY(la)} stroke={la === 0 ? GW.red : GW.gridBold} strokeWidth={la === 0 ? 1.6 : 0.7} strokeDasharray={la === 0 ? undefined : "3 3"} />)}
       {circles && [0, 40, 70].map((la) => <TissotCircle key={la} lat={la} lon={-145} />)}
       <rect width={MAP.w} height={MERC_H} fill="none" stroke={INK} strokeWidth="2" />
     </g>
   );
 });
-/** A circle of the same real size (radius 8° of latitude) drawn on the Mercator map: it grows towards the poles. */
+/** A circle of the same real size (radius 8° of latitude) drawn on the Mercator map: it grows toward the poles. */
 function TissotCircle({ lat, lon }: { lat: number; lon: number }) {
   const ring: [number, number][] = Array.from({ length: 36 }, (_, i) => {
     const a = (i / 36) * 2 * Math.PI, rr = 8;
@@ -300,7 +301,7 @@ export function StripMap({ cities, reveal }: { cities: readonly StripCity[]; rev
 
 const ROUTE_Y: Record<Route, number> = { atlantic: 62, pacific: 150, rail: 150 };
 /** Parts on the left, the route boxes in the middle, the factory on the right. Late parts and the closed route are marked. */
-export function TradeWeb({ parts, regions, closed, late }: { parts: readonly Part[]; regions: Partial<Record<Part, Region>>; closed: Route | null; late: readonly Part[] }) {
+export function TradeWeb({ parts, regions, closed, late, country = "Canada" }: { parts: readonly Part[]; regions: Partial<Record<Part, Region>>; closed: Route | null; late: readonly Part[]; country?: string }) {
   const rowY = (i: number) => 47 + i * Math.min(38, 170 / Math.max(1, parts.length - 1));
   const box = (r: Route, x: number, w: number, label: string) => (
     <g>
@@ -342,12 +343,11 @@ export function TradeWeb({ parts, regions, closed, late }: { parts: readonly Par
       <path d={`M282,${ROUTE_Y.atlantic} C302,${ROUTE_Y.atlantic} 302,110 318,110 M310,${ROUTE_Y.rail} C314,${ROUTE_Y.rail} 312,118 318,118`} fill="none" stroke={INK} strokeWidth="2" />
       <rect x="318" y="84" width="76" height="60" rx="8" fill={GW.brassLight} stroke={INK} strokeWidth="2" />
       <text x="356" y="106" textAnchor="middle" className="gw-svg-pill">Factory</text>
-      <text x="356" y="127" textAnchor="middle" className="gw-svg-tick">Canada</text>
+      <text x="356" y="127" textAnchor="middle" className="gw-svg-tick">{country}</text>
       <text x="356" y="160" textAnchor="middle" className="gw-svg-tick gw-halo">→ shop</text>
     </g>
   );
 }
-export const routeName = (r: Route) => ROUTE_NAME[r];
 
 // ---------------------------------------------------------------- the journey (why people move)
 

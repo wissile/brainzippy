@@ -1,11 +1,11 @@
-import type { AnswerOption, Exercise, ExerciseGenerator } from "../../engine/types";
-import type { Rng } from "../../engine/rng";
+import type { AnswerOption, Exercise, ExerciseGenerator, GeneratorBand } from "../../engine/types";
+import { type Rng, createRng, hashSeed } from "../../engine/rng";
 import {
-  CITIES, type City, type CityId, COORD_CITIES, FACTORS, FACTOR_LONG, GREENLANDS_IN_AFRICA, HISTORY, LETTERS, PALS, PARTS, PART_NAME, type Part,
-  ROUTES, ROUTE_NAME, type Region, SORT_STORIES, WHOLE_HOUR, city, cityIx, shownLat, shownLon, storyById,
+  CITIES, type City, type CityId, COORD_CITIES, AREA, FACTORS, FACTOR_LONG, HISTORY, LETTERS, NAMES, PALS, PARTS, PART_NAME, type Part,
+  type Hub, HUB, HUBS, RATIO_PAIRS, ROUTES, type Region, STORIES, hubAt, routeNameAt, WHOLE_HOUR, city, cityIx, millions, shownLat, shownLon, storyAt, withName,
 } from "./data";
 import {
-  KM_PER_DEG, MODES, type Mode, PLOT_LATS, PLOT_LONS, REGIONS, cityCoord, convert, eastDeg, fmtCoord, fmtLat, fmtTime, fmtUtc, isLate, latId, lonId,
+  KM_PER_DEG, MODES, type Mode, PLOT_LATS, PLOT_LONS, REGIONS, bearing, cityCoord, clearlyEastWest, convert, eastDeg, fmtCoord, fmtLat, fmtTime, fmtUtc, isLate, latId, lonId,
   regionParam, spanDeg, spanSlips, wrap24,
 } from "./logic";
 
@@ -26,7 +26,7 @@ import {
  *   4   Trade Web: crates to coordinates · a closed route · east or west             pin + time + east/west
  *   5   real time-zone exceptions · pick a map for a job · history's push and pull   + the map for the poster
  *   6   made where it's sold? · half- and quarter-hour zones · how many Greenlands  (half-hour zones on the desk)
- *   7   degrees to kilometres                                                     everything
+ *   7   degrees to kilometers                                                     everything
  */
 export const GW_AGES = [12, 14] as const;
 export const SKILL = {
@@ -52,18 +52,18 @@ export const OBJECTIVE: Record<Mode, string> = {
   meridian: "Describe how lines of latitude and longitude run on a globe",
   clock: "Work out the local time in another time zone from UTC offsets",
   call: "Choose a call time that falls inside a window in another time zone",
-  exception: "Recognise that real time zones follow borders, with exceptions such as half-hour offsets and one national zone",
+  exception: "Recognize that real time zones follow borders, with exceptions such as half-hour offsets and one national zone",
   peel: "Explain why a globe's surface cannot be flattened without stretching or tearing",
   truesize: "Compare true sizes with sizes on a Mercator map and explain the stretching near the poles",
   ratio: "Use real areas to compare sizes that a Mercator map distorts",
   mapjob: "Choose a globe, an equal-area map or a Mercator map to suit a purpose",
   pushpull: "Sort migration factors into push factors, pull factors and obstacles",
-  reasons: "Identify every stated reason for a move, recognising that people move for several reasons",
+  reasons: "Identify every stated reason for a move, recognizing that people move for several reasons",
   history: "Classify historical migration factors as push, pull or obstacle",
   source: "Locate suppliers on a world map by coordinates to trace where a product's parts come from",
   closure: "Predict which parts of a supply chain are delayed when one route closes, including indirect effects",
   madewhere: "Explain that products are often made from parts made in many places and that places depend on each other",
-  desk: "Plan a pen-pal exchange using coordinates, time zones, the shorter way round and the right map",
+  desk: "Plan a pen-pal exchange using coordinates, time zones, the shorter way round in longitude and the right map",
 };
 
 type DeskRow = "time" | "route" | "map";
@@ -110,10 +110,28 @@ export const LEVELS: readonly LevelSpec[] = [
   { label: "Trade Web opens: crates to coordinates; a closed route; east or west on the desk", slots: [S("source", { n: 3 }), S("closure"), S("pushpull", { n: 5 }), S("span", { km: false }), S("call", { half: false }), S("source", { n: 3 }), S("peel"), desk(1, ["time", "route"])] },
   { label: "Real time-zone exceptions; pick a map for a job; push and pull in history", slots: [S("exception"), S("mapjob"), S("history"), S("closure"), S("reasons"), S("clock", { half: false }), S("plot"), desk(1, ["time", "route", "map"])] },
   { label: "Made where it's sold?; clocks in half- and quarter-hour zones; how many Greenlands fit in Africa", slots: [S("madewhere"), S("clock", { half: true }), S("ratio"), S("exception"), S("source", { n: 4 }), S("history"), S("span", { km: false }), desk(1, ["time", "route", "map"], true)] },
-  { label: "Degrees of latitude to kilometres; everything mixed", slots: [S("span", { km: true }), S("closure"), S("ratio"), S("call", { half: true }), S("pushpull", { n: 5 }), S("mapjob"), S("plot"), desk(1, ["time", "route", "map"], true)] },
+  { label: "Degrees of latitude to kilometers; everything mixed", slots: [S("span", { km: true }), S("closure"), S("ratio"), S("call", { half: true }), S("pushpull", { n: 5 }), S("mapjob"), S("plot"), desk(1, ["time", "route", "map"], true)] },
 ];
 export const GW_MAX_LEVEL = LEVELS.length - 1;
 export const BAND = 8;
+
+/**
+ * Banks that a round deals out without repeats (review M8): the migration slots (sorts and letters) share the six story
+ * families, history and ratio slots their own banks. One shuffle per round (`band.round`, the same in every band), so no
+ * two slots of a round share a pick in any band the round can reach; the slot's ordinal in the level table picks from it.
+ */
+const slotsOf = (modes: readonly Slot["mode"][]) =>
+  LEVELS.flatMap((l, lv) => l.slots.flatMap((s, i) => (modes.includes(s.mode) ? [`${lv}:${i}`] : [])));
+export const MOVE_SLOTS = slotsOf(["pushpull", "reasons"]);
+export const HISTORY_SLOTS = slotsOf(["history"]);
+export const RATIO_SLOTS = slotsOf(["ratio"]);
+interface Ctx { lv: number; index: number; band?: GeneratorBand }
+function dealt(rng: Rng, ctx: Ctx, salt: string, slots: readonly string[], n: number): number {
+  const k = slots.indexOf(`${ctx.lv}:${ctx.index % BAND}`);
+  // without a round (a test calling the generator directly) the item's own rng picks
+  if (ctx.band?.round === undefined || k < 0) return rng.int(0, n - 1);
+  return createRng(hashSeed(ctx.band.round, "gw", salt)).shuffle(Array.from({ length: n }, (_, i) => i))[k % n]!;
+}
 
 type Item = Omit<Exercise, "difficulty">;
 const m = (mode: Mode) => MODES.indexOf(mode);
@@ -148,7 +166,7 @@ export function pairItem(rng: Rng, id: string, seed: number, fixed?: CityId): It
     ...base(seed, "pair", id),
     answer: { kind: "choice", correct: "right", options: rng.shuffle(all) },
     params: { m: m("pair"), c: cityIx(c.id) },
-    prompt: { line: "gw.prompt.pair", text: `Read the pin on ${c.name}. Which coordinates are right?` },
+    prompt: { line: "gw.prompt.pair", text: `Read the pin on ${c.name}. Which coordinates are right, to the nearest degree?` },
     a11yDescription: `${GRID_ARIA} A pin marks ${c.name}, ${c.country}: it sits ${cellText(c.lat, c.lon)}. Choose its coordinates (latitude first).`,
   };
 }
@@ -195,14 +213,14 @@ function spanItem(rng: Rng, km: boolean, id: string, seed: number): Item {
       prompt: km
         ? { line: "gw.prompt.km", text: `About how many km is it north–south from ${a.name} (${fmtLat(shownLat(a))}) to ${b.name} (${fmtLat(shownLat(b))})? 1° of latitude ≈ 111 km.` }
         : { line: "gw.prompt.span", text: `How many degrees of latitude is it from ${a.name} (${fmtLat(shownLat(a))}) to ${b.name} (${fmtLat(shownLat(b))})?` },
-      a11yDescription: `${GRID_ARIA} Pins mark ${a.name} at latitude ${fmtLat(shownLat(a))} and ${b.name} at latitude ${fmtLat(shownLat(b))}. ${km ? "One degree of latitude is about 111 kilometres. Type the north–south distance in kilometres" : "Type the difference in latitude in degrees"}, then press Done.`,
+      a11yDescription: `${GRID_ARIA} Pins mark ${a.name} at latitude ${fmtLat(shownLat(a))} and ${b.name} at latitude ${fmtLat(shownLat(b))}. ${km ? "One degree of latitude is about 111 kilometers. Type the north–south distance in kilometers" : "Type the difference in latitude in degrees"}, then press Done.`,
     };
   }
 }
 
 export const MERIDIAN_TEXT: readonly { q: string; opts: Record<string, string> }[] = [
   { q: "On the globe, how do lines of longitude (meridians) run?", opts: { right: "From pole to pole, meeting at both poles", parallel: "Side by side, the same distance apart, never meeting", swap: "East–west, in rings around the Earth" } },
-  { q: "On the globe, how do lines of latitude (parallels) run?", opts: { right: "East–west rings that never meet, smaller near the poles", swap: "From pole to pole, meeting at both poles", only: "There is only one: the equator" } },
+  { q: "On the globe, how do lines of latitude (parallels) run?", opts: { right: "East–west rings that never meet, smaller near the poles", swap: "From pole to pole, meeting at both poles", only: "There is only one, the equator, around the middle" } },
   { q: "Where are lines of longitude farthest apart?", opts: { right: "At the equator", poles: "Near the poles", same: "Nowhere: they're the same distance apart everywhere" } },
 ];
 function meridianItem(rng: Rng, id: string, seed: number): Item {
@@ -257,15 +275,15 @@ function callItem(rng: Rng, half: boolean, id: string, seed: number): Item {
     ...base(seed, "call", id),
     answer: { kind: "choice", correct: "right", options: rng.shuffle((["right", "wrongway", "same"] as const).map((k) => opt(k, fmtTime(ts[k])))) },
     params: { m: m("call"), f: cityIx(f.id), t: cityIx(t.id), s, pal, half: half ? 1 : 0 },
-    prompt: { line: "gw.prompt.call", text: `${palName(pal)} in ${t.name} (${fmtUtc(t.utc)}) is free from ${fmtTime(s)} to ${fmtTime(s + 2)} there. When should Yonder call from ${f.name} (${fmtUtc(f.utc)})?` },
-    a11yDescription: `Two clocks. ${palName(pal)} is in ${t.name}, ${fmtUtc(t.utc)}, free from ${fmtTime(s)} to ${fmtTime(s + 2)} local time. Yonder is in ${f.name}, ${fmtUtc(f.utc)}. Standard time; daylight saving is left out. Choose the time on Yonder's clock that starts the call.`,
+    prompt: { line: "gw.prompt.call", text: `${palName(pal)} in ${t.name} (${fmtUtc(t.utc)}) is free from ${fmtTime(s)} to ${fmtTime(s + 2)} there. I'm visiting ${f.name} (${fmtUtc(f.utc)}): when should I call, on my clock?` },
+    a11yDescription: `Two clocks. ${palName(pal)} is in ${t.name}, ${fmtUtc(t.utc)}, free from ${fmtTime(s)} to ${fmtTime(s + 2)} local time. Yonder is visiting ${f.name}, ${fmtUtc(f.utc)}. Standard time; daylight saving is left out. Choose the time on Yonder's clock that starts the call.`,
   };
 }
 export const EXCEPTION_TEXT: readonly { q: string; opts: Record<string, string> }[] = [
-  { q: "China stretches about 5,250 km from east to west. How many official time zones does it use?", opts: { right: "One: Beijing Time, UTC+8", strips: "One for every 15° strip it crosses", cities: "A different time in every city" } },
+  { q: "China stretches about 5,000 km from east to west. How many official time zones does it use?", opts: { right: "One: Beijing Time, UTC+8", strips: "One for every 15° strip it crosses", cities: "A different time in every city" } },
   { q: "India's clocks are set to UTC+5:30. When it's 12:00 in London (UTC+0), what time is it in New Delhi?", opts: { right: "17:30", drop: "17:00", wrongway: "06:30" } },
   { q: "Nepal's clocks are set to UTC+5:45. When it's 12:00 in London (UTC+0), what time is it in Kathmandu?", opts: { right: "17:45", drop: "17:00", wrongway: "06:15" } },
-  { q: "Do all places use the time of their own straight 15° strip?", opts: { right: "No: countries choose their time, so real borders zig-zag", strips: "Yes: every place uses its own 15° strip", sea: "Yes, except out at sea" } },
+  { q: "Do all places use the time of their own straight 15° strip?", opts: { right: "No: countries choose their clocks, not the strips", strips: "Yes: every place keeps the time of its own 15° strip", own: "No: each city keeps its own sun time" } },
 ];
 function exceptionItem(rng: Rng, id: string, seed: number): Item {
   const v = rng.int(0, EXCEPTION_TEXT.length - 1);
@@ -275,15 +293,15 @@ function exceptionItem(rng: Rng, id: string, seed: number): Item {
     answer: { kind: "choice", correct: "right", options: rng.shuffle(Object.entries(t.opts).map(([k, s]) => opt(k, s))) },
     params: { m: m("exception"), v },
     prompt: { line: `gw.prompt.exception${v}`, text: t.q },
-    a11yDescription: `A strip map of time zones: the ideal 15-degree strips and, above them, the real zones, which follow borders. ${v === 0 ? "China is marked: one zone, UTC+8." : v === 1 ? "India is marked: UTC+5:30." : v === 2 ? "Nepal is marked: UTC+5:45." : "Real zone borders zig-zag."} Standard time; daylight saving is left out. Choose the best answer.`,
+    a11yDescription: `A strip map of time zones: the ideal 15-degree strips and, below them, six cities with their real clocks. ${v === 0 ? "China's two cities, Chengdu and Beijing, are marked." : v === 1 ? "New Delhi is marked." : v === 2 ? "Kathmandu is marked." : "No city is marked."} Standard time; daylight saving is left out. Choose the best answer.`,
   };
 }
 
 // ------------------------------------------------------------------------------------------------ Map Peel
 export const PEEL_TEXT: readonly { q: string; opts: Record<string, string> }[] = [
-  { q: "Gloop peels the globe's map and presses it flat. What happens?", opts: { right: "It splits into gaps, or it has to stretch", flat: "It lies flat with nothing stretched", harder: "It lies flat if Gloop presses hard enough" } },
+  { q: "Gloop peels the globe's map and presses it flat. What happens?", opts: { right: "It splits apart, or else it has to stretch", flat: "It lies flat with nothing stretched", harder: "It lies flat if Gloop presses hard enough" } },
   { q: "On a Mercator map, where are places stretched the most?", opts: { right: "Near the poles", equator: "Near the equator", none: "Nowhere: every place is its true size" } },
-  { q: "Every flat map of the whole world has to…", opts: { right: "stretch or squash something: size, shape or distance", perfect: "show every size, shape and distance correctly", mercator: "be a Mercator map" } },
+  { q: "Every flat map of the whole world has to…", opts: { right: "stretch or squash size, shape or distance", perfect: "show every size, shape and distance correctly", careful: "show sizes correctly if it's drawn carefully enough" } },
 ];
 function peelItem(rng: Rng, id: string, seed: number): Item {
   const v = rng.int(0, PEEL_TEXT.length - 1);
@@ -297,8 +315,8 @@ function peelItem(rng: Rng, id: string, seed: number): Item {
   };
 }
 export const TRUESIZE_TEXT: readonly { q: string; opts: Record<string, string> }[] = [
-  { q: "On this Mercator map Greenland looks about as big as Africa. Which is bigger in real life?", opts: { right: "Africa, about 14 times bigger", greenland: "Greenland, a little bigger", same: "They're about the same size" } },
-  { q: "Why does Greenland look so big on this Mercator map?", opts: { right: "Mercator stretches places more the closer they are to the poles", real: "Greenland really is about as big as Africa", mistake: "The map maker drew Greenland too big by mistake" } },
+  { q: "On this Mercator map Greenland looks about as big as Africa. Which is bigger in real life?", opts: { right: "Africa, many times bigger", greenland: "Greenland, a little bigger", same: "They're about the same size" } },
+  { q: "Why does Greenland look so big on this Mercator map?", opts: { right: "Mercator stretches places near the poles", real: "Greenland really is about as big as Africa", mistake: "The map maker drew Greenland too big by mistake" } },
 ];
 function truesizeItem(rng: Rng, id: string, seed: number): Item {
   const v = rng.int(0, TRUESIZE_TEXT.length - 1);
@@ -308,16 +326,18 @@ function truesizeItem(rng: Rng, id: string, seed: number): Item {
     answer: { kind: "choice", correct: "right", options: rng.shuffle(Object.entries(t.opts).map(([k, s]) => opt(k, s))) },
     params: { m: m("truesize"), v },
     prompt: { line: `gw.prompt.truesize${v}`, text: `${t.q} Drag Greenland's true-size outline to Africa to compare.` },
-    a11yDescription: "A Mercator world map. Greenland and Africa are drawn at their Mercator sizes and look about the same. A movable outline of Greenland keeps its true size: move it south (drag, arrow keys, or the Move button) and it shrinks on the map. Real areas: Africa about 30.4 million square kilometres, Greenland about 2.2 million. Choose the best answer.",
+    a11yDescription: "A Mercator world map. Greenland and Africa are drawn at their Mercator sizes and look about the same. A movable outline of Greenland keeps its true size: move it south (drag, arrow keys, or the Move button) and it shrinks on the map. Real areas: Africa about 30.4 million square kilometers, Greenland about 2.2 million. Choose the best answer.",
   };
 }
-function ratioItem(_rng: Rng, id: string, seed: number): Item {
+function ratioItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
+  const q = dealt(rng, ctx, "ratio", RATIO_SLOTS, RATIO_PAIRS.length);
+  const r = RATIO_PAIRS[q]!;
   return {
     ...base(seed, "ratio", id),
-    answer: { kind: "numeric", value: GREENLANDS_IN_AFRICA, tolerance: 1, unit: "Greenlands" },
-    params: { m: m("ratio") },
-    prompt: { line: "gw.prompt.ratio", text: "Africa ≈ 30.4 million km². Greenland ≈ 2.2 million km². About how many Greenlands would cover Africa?" },
-    a11yDescription: "A Mercator world map on which Greenland looks about as big as Africa, and a true-size outline of Greenland that can be moved onto Africa. Real areas: Africa about 30.4 million square kilometres; Greenland about 2.2 million. Type a whole number, then press Done.",
+    answer: { kind: "numeric", value: r.value, tolerance: r.tol, unit: "Greenlands" },
+    params: { m: m("ratio"), q },
+    prompt: { line: `gw.prompt.ratio${q}`, text: `${r.name} ≈ ${millions(r.area)} million km². Greenland ≈ ${millions(AREA.greenland)} million km². About how many Greenlands would cover ${r.name}?` },
+    a11yDescription: `A Mercator world map on which Greenland looks bigger than it really is, and a true-size outline of Greenland that can be moved onto ${r.name}. Real areas: ${r.name} about ${millions(r.area)} million square kilometers; Greenland about ${millions(AREA.greenland)} million. Type a number, then press Done.`,
   };
 }
 export const MAPJOB_TEXT: readonly { q: string; right: "globe" | "mercator" | "equal" }[] = [
@@ -340,35 +360,40 @@ function mapjobItem(rng: Rng, id: string, seed: number): Item {
 }
 
 // ------------------------------------------------------------------------------------------------ Why People Move
-function pushpullItem(rng: Rng, n: 4 | 5, id: string, seed: number): Item {
-  const sIx = rng.int(0, SORT_STORIES.length - 1);
-  const story = storyById(SORT_STORIES[sIx]!);
+function pushpullItem(rng: Rng, n: 4 | 5, id: string, seed: number, ctx: Ctx): Item {
+  const sIx = dealt(rng, ctx, "story", MOVE_SLOTS, STORIES.length);
+  const nm = dealt(rng, ctx, "name", MOVE_SLOTS, NAMES.length);
+  const story = storyAt(sIx);
+  const name = NAMES[nm]!;
   for (;;) {
     const cards = rng.shuffle([...story.cards]).slice(0, Math.min(n, story.cards.length));
     const has = (f: string) => cards.some((c) => c.factor === f);
     if (!has("push") || !has("pull") || !has("obstacle")) continue;
+    const title = withName(story.title, name);
     return {
       ...base(seed, "pushpull", id),
-      answer: { kind: "match", pairs: Object.fromEntries(cards.map((c) => [c.id, c.factor])), items: cards.map((c) => opt(c.id, c.text)), targets: rng.shuffle(FACTORS.map((f) => opt(f, FACTOR_LONG[f]))) },
-      params: { m: m("pushpull"), s: sIx, n },
-      prompt: { line: "gw.prompt.pushpull", text: `${story.title} (a made-up story). Sort each card: push, pull or obstacle? Then press Check.` },
-      a11yDescription: `${story.title}; a made-up story. Sort ${cards.length} cards into three groups: push, a reason to leave ${story.from}; pull, a reason to go to ${story.to}; obstacle, something that makes the move harder. Pick a card, then its group. Press Check when every card has a group.`,
+      answer: { kind: "match", pairs: Object.fromEntries(cards.map((c) => [c.id, c.factor])), items: cards.map((c) => opt(c.id, withName(c.text, name))), targets: rng.shuffle(FACTORS.map((f) => opt(f, FACTOR_LONG[f]))) },
+      params: { m: m("pushpull"), s: sIx, n, nm },
+      prompt: { line: "gw.prompt.pushpull", text: `${title} (a made-up story). Sort each card: push, pull or obstacle? Then press Check.` },
+      a11yDescription: `${title}; a made-up story. Sort ${cards.length} cards into three groups: push, a reason to leave ${story.from}; pull, a reason to go to ${story.to}; obstacle, something that makes the move harder. Pick a card, then its group. Press Check when every card has a group.`,
     };
   }
 }
-function reasonsItem(rng: Rng, id: string, seed: number): Item {
-  const l = rng.int(0, LETTERS.length - 1);
+function reasonsItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
+  const l = dealt(rng, ctx, "story", MOVE_SLOTS, LETTERS.length);
+  const nm = dealt(rng, ctx, "name", MOVE_SLOTS, NAMES.length);
   const L = LETTERS[l]!;
+  const name = NAMES[nm]!;
   return {
     ...base(seed, "reasons", id),
-    answer: { kind: "set", correct: L.reasons.map((r) => r.id), options: rng.shuffle([...L.reasons, ...L.facts].map((r) => opt(r.id, r.text))) },
-    params: { m: m("reasons"), l },
-    prompt: { line: "gw.prompt.reasons", text: `Read ${L.who}'s letter (a made-up pen pal). Tick every reason for moving, then press Check.` },
-    a11yDescription: `${L.who}'s letter: "${L.letter}" Tick every reason ${L.who} gives for moving, and nothing else.`,
+    answer: { kind: "set", correct: L.reasons.map((r) => r.id), options: rng.shuffle([...L.reasons, ...L.facts].map((r) => opt(r.id, withName(r.text, name)))) },
+    params: { m: m("reasons"), l, nm },
+    prompt: { line: "gw.prompt.reasons", text: `Read ${name}'s letter (a made-up pen pal). Choose every reason for moving, then press Check.` },
+    a11yDescription: `${name}'s letter: "${L.letter}" Choose every reason ${name} gives for moving, and nothing else.`,
   };
 }
-function historyItem(rng: Rng, id: string, seed: number): Item {
-  const h = rng.int(0, HISTORY.length - 1);
+function historyItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
+  const h = dealt(rng, ctx, "history", HISTORY_SLOTS, HISTORY.length);
   const H = HISTORY[h]!;
   return {
     ...base(seed, "history", id),
@@ -407,7 +432,7 @@ function sourceItem(rng: Rng, n: 3 | 4, id: string, seed: number): Item {
     ...base(seed, "source", id),
     answer: { kind: "match", pairs: Object.fromEntries(parts.map((pt, i) => [pt, pinId(cities[i]!)])), items: parts.map((pt, i) => opt(pt, `${PART_NAME[pt]}: ${cityCoord(cities[i]!)}`)), targets: pins.map((pid) => opt(pid, `Supplier ${letters[pid]}`)) },
     params: { m: m("source"), n },
-    prompt: { line: "gw.prompt.source", text: "Zip-9 bike (made up): drag each crate to the supplier pin at its coordinates. One pin is spare. Then press Check." },
+    prompt: { line: "gw.prompt.source", text: "Zip-9 bike (made up): drag each crate to the supplier pin at its coordinates (to the nearest degree). One pin is spare. Then press Check." },
     a11yDescription: `${GRID_ARIA} Supplier pins (made-up suppliers): ${[...pins].sort((a, b) => letters[a]!.localeCompare(letters[b]!)).map((pid) => `${letters[pid]}, ${cellText(city(pid.slice(4)).lat, city(pid.slice(4)).lon)}`).join("; ")}. Crates: ${parts.map((pt, i) => `${PART_NAME[pt]} from ${cityCoord(cities[i]!)}`).join("; ")}. Put each crate on the pin at its coordinates; one pin is spare.`,
   };
 }
@@ -428,34 +453,40 @@ function closureItem(rng: Rng, id: string, seed: number): Item {
   for (;;) {
     const w = web(rng, rng.chance(0.6));
     const r = rng.int(0, ROUTES.length - 1);
+    const hb = rng.int(0, HUBS.length - 1);
+    const hub = hubAt(hb);
     const late = w.parts.filter((pt) => isLate(pt, w.regions[pt], ROUTES[r]!));
     if (late.length === 0 || late.length === w.parts.length) continue;
+    const closed = routeNameAt(ROUTES[r]!, hub);
     return {
       ...base(seed, "closure", id),
       answer: { kind: "set", correct: late, options: w.parts.map((pt) => opt(pt, PART_NAME[pt])) },
-      params: { m: m("closure"), r, ...regionParams(w.regions) },
-      prompt: { line: "gw.prompt.closure", text: `Zip-9 bike (made up): the ${ROUTE_NAME[ROUTES[r]!]} is closed for a month. Tick every part that will be late, then press Check.` },
-      a11yDescription: `The made-up Zip-9 bike's supply web. The factory is on Canada's Atlantic coast. ${w.parts.map((pt) => (pt === "wheels" ? "Wheels: built in South America from spokes made in Asia (spokes cross the Pacific to South America), then shipped by the Atlantic sea route" : `${PART_NAME[pt]}: from ${regionName(w.regions[pt]!)}, by the ${routeList(w.regions[pt]!)}`)).join(". ")}. The ${ROUTE_NAME[ROUTES[r]!]} is closed. Tick every part that will be late.`,
+      params: { m: m("closure"), r, hb, ...regionParams(w.regions) },
+      prompt: { line: "gw.prompt.closure", text: `Zip-9 bike (made up): the ${closed} is closed for a month. Choose every part that will be late, then press Check.` },
+      a11yDescription: `The made-up Zip-9 bike's supply web. The factory is on ${HUB[hub].coast}. ${w.parts.map((pt) => (pt === "wheels" ? "Wheels: built in South America from spokes made in Asia (spokes cross the Pacific to South America), then shipped by the Atlantic sea route" : `${PART_NAME[pt]}: from ${regionName(w.regions[pt]!)}, by the ${routeList(w.regions[pt]!, hub)}`)).join(". ")}. The ${closed} is closed. Choose every part that will be late.`,
     };
   }
 }
 const regionName = (r: Region) => ({ europe: "Europe", africa: "Africa", southAmerica: "South America", asia: "Asia", australia: "Australia" })[r];
-const routeList = (r: Region) => (r === "asia" || r === "australia" ? "Pacific sea route, then the cross-Canada rail line" : "Atlantic sea route");
+const routeList = (r: Region, hub: Hub) => (r === "asia" || r === "australia" ? `Pacific sea route, then the ${HUB[hub].rail.toLowerCase()}` : "Atlantic sea route");
 export const MADEWHERE_TEXT: readonly { q: string; opts: Record<string, string> }[] = [
-  { q: "Zip-9 bikes are sold in a shop in Canada. Where were their parts made?", opts: { right: "On several continents, then shipped to the factory", sold: "All in Canada, where the bikes are sold", shop: "In the shop itself, while you wait" } },
-  { q: "The gears supplier has to close for a month. What happens to the bike shop in Canada?", opts: { right: "New bikes are late unless gears come from another supplier", far: "Nothing: the gears supplier is far away", more: "The shop gets more bikes than before" } },
+  { q: "Zip-9 bikes are sold in a shop in {country}. Where were their parts made?", opts: { right: "Parts were made on several continents", sold: "All in {country}, where the bikes are sold", one: "In one big factory that makes every part" } },
+  { q: "The gears supplier has to close for a month. What happens to the bike shop in {country}?", opts: { right: "New bikes run late: no gears, no bikes", far: "Nothing changes: the gears supplier is far away", local: "Only shops near the gears supplier are hit" } },
 ];
 function madewhereItem(rng: Rng, id: string, seed: number): Item {
   const v = rng.int(0, MADEWHERE_TEXT.length - 1);
   const t = MADEWHERE_TEXT[v]!;
   let w = web(rng, true);
   while (v === 1 && !w.parts.includes("gears")) w = web(rng, true);
+  const hb = rng.int(0, HUBS.length - 1);
+  const country = HUB[hubAt(hb)].country;
+  const fill = (x: string) => x.replaceAll("{country}", country);
   return {
     ...base(seed, "madewhere", id),
-    answer: { kind: "choice", correct: "right", options: rng.shuffle(Object.entries(t.opts).map(([k, s]) => opt(k, s))) },
-    params: { m: m("madewhere"), v, ...regionParams(w.regions) },
-    prompt: { line: `gw.prompt.madewhere${v}`, text: `${t.q} (The Zip-9 bike and its suppliers are made up.)` },
-    a11yDescription: `The made-up Zip-9 bike's supply web: ${w.parts.map((pt) => (pt === "wheels" ? "wheels built in South America from spokes made in Asia" : `${PART_NAME[pt].toLowerCase()} from ${regionName(w.regions[pt]!)}`)).join("; ")}; all go to a factory in Canada, then to the shop. Choose the best answer.`,
+    answer: { kind: "choice", correct: "right", options: rng.shuffle(Object.entries(t.opts).map(([k, s]) => opt(k, fill(s)))) },
+    params: { m: m("madewhere"), v, hb, ...regionParams(w.regions) },
+    prompt: { line: `gw.prompt.madewhere${v}`, text: `${fill(t.q)} (The Zip-9 bike and its suppliers are made up.)` },
+    a11yDescription: `The made-up Zip-9 bike's supply web: ${w.parts.map((pt) => (pt === "wheels" ? "wheels built in South America from spokes made in Asia" : `${PART_NAME[pt].toLowerCase()} from ${regionName(w.regions[pt]!)}`)).join("; ")}; all go to a factory in ${country}, then to the shop. Choose the best answer.`,
   };
 }
 
@@ -471,7 +502,8 @@ export function deskItem(rng: Rng, s: Extract<Slot, { mode: "desk" }>, id: strin
     const diff = Math.abs(b.utc - a.utc);
     const e = eastDeg(a, b);
     if (s.rows.includes("time") && (diff < 3 || diff > 10)) continue;
-    if (s.rows.includes("route") && !((e >= 30 && e <= 150) || (e >= 210 && e <= 330))) continue;
+    // the longitude count is clear (never near 180°) and the real great-circle route also sets off east or west
+    if (s.rows.includes("route") && !(clearlyEastWest(e) && clearlyEastWest(bearing(a, b)))) continue;
     if (sep(a, b) < 48) continue;
     // pins at least 48° apart (and from Yonder's own city), so no two pin buttons overlap
     const pins = s.pals === 2 ? spreadCities(rng, 4, 48, [a.id, b.id]) : spreadCities(rng, 4, 48, [a.id, b.id]).filter((c) => c.id !== a.id);
@@ -496,12 +528,12 @@ export function deskItem(rng: Rng, s: Extract<Slot, { mode: "desk" }>, id: strin
       pairs["pin-b"] = pinId(b);
     }
     if (s.rows.includes("time")) {
-      items.push(opt("time", `${palName(pb)} is free ${fmtTime(st)}–${fmtTime(st + 2)} in ${b.name} (${fmtUtc(b.utc)}). Yonder calls from ${a.name} (${fmtUtc(a.utc)}) at…`));
+      items.push(opt("time", `${palName(pb)} is free ${fmtTime(st)}–${fmtTime(st + 2)} in ${b.name} (${fmtUtc(b.utc)}). Yonder, visiting ${a.name} (${fmtUtc(a.utc)}), calls at…`));
       targets.push(...rng.shuffle((["right", "wrongway", "same"] as const).map((k) => opt(`t-${k}`, fmtTime(ts[k])))));
       pairs.time = "t-right";
     }
     if (s.rows.includes("route")) {
-      items.push(opt("route", `Zephy flies the parcel from ${a.name} (${fmtLon(a)}) to ${b.name} (${fmtLon(b)}). The shorter way round:`));
+      items.push(opt("route", `Zephy flies the parcel from ${a.name} (${fmtLon(a)}) to ${b.name} (${fmtLon(b)}). The shorter way round, counting degrees of longitude:`));
       targets.push(opt("r-east", "Fly east"), opt("r-west", "Fly west"), opt("r-same", "Same either way"));
       pairs.route = e <= 180 ? "r-east" : "r-west";
     }
@@ -515,15 +547,15 @@ export function deskItem(rng: Rng, s: Extract<Slot, { mode: "desk" }>, id: strin
       closer: true,
       answer: { kind: "match", pairs, items, targets },
       params: { m: m("desk"), a: cityIx(a.id), b: cityIx(b.id), s: st, v, pa, pb, pals: s.pals, half: s.half ? 1 : 0 },
-      prompt: { line: "gw.prompt.desk", text: s.pals === 2 ? "World Desk: post each letter to the pin at its coordinates, then press Send." : "World Desk: fill in the pen-pal exchange card, then press Send." },
-      a11yDescription: `World Desk. ${GRID_ARIA} ${s.pals === 2 ? "" : `Yonder is in ${a.name}, ${cityCoord(a)}. `}Pins: ${[...pinOpts].sort((x, y) => letters[x]!.localeCompare(letters[y]!)).map((pid) => `${letters[pid]}, ${cellText(city(pid.slice(4)).lat, city(pid.slice(4)).lon)}`).join("; ")}. Fill in each line of the card: ${items.map((it) => it.text).join(" ")} Standard time; daylight saving is left out.`,
+      prompt: { line: "gw.prompt.desk", text: s.pals === 2 ? "World Desk: post each letter to the pin at its coordinates (to the nearest degree), then press Send." : "World Desk: fill in the pen-pal exchange card (coordinates to the nearest degree), then press Send." },
+      a11yDescription: `World Desk. ${GRID_ARIA} ${s.pals === 2 ? "" : `Yonder is visiting ${a.name}, ${cityCoord(a)}. `}Pins: ${[...pinOpts].sort((x, y) => letters[x]!.localeCompare(letters[y]!)).map((pid) => `${letters[pid]}, ${cellText(city(pid.slice(4)).lat, city(pid.slice(4)).lon)}`).join("; ")}. Fill in each line of the card: ${items.map((it) => it.text).join(" ")} Standard time; daylight saving is left out.`,
     };
   }
 }
 const fmtLon = (c: City) => `${Math.abs(shownLon(c))}°${shownLon(c) > 0 ? "E" : "W"}`;
 
 // ------------------------------------------------------------------------------------------------ entry
-function itemFor(rng: Rng, s: Slot, id: string, seed: number): Item {
+function itemFor(rng: Rng, s: Slot, id: string, seed: number, ctx: Ctx): Item {
   switch (s.mode) {
     case "pair": return pairItem(rng, id, seed);
     case "plot": return plotItem(rng, id, seed);
@@ -534,11 +566,11 @@ function itemFor(rng: Rng, s: Slot, id: string, seed: number): Item {
     case "exception": return exceptionItem(rng, id, seed);
     case "peel": return peelItem(rng, id, seed);
     case "truesize": return truesizeItem(rng, id, seed);
-    case "ratio": return ratioItem(rng, id, seed);
+    case "ratio": return ratioItem(rng, id, seed, ctx);
     case "mapjob": return mapjobItem(rng, id, seed);
-    case "pushpull": return pushpullItem(rng, s.n, id, seed);
-    case "reasons": return reasonsItem(rng, id, seed);
-    case "history": return historyItem(rng, id, seed);
+    case "pushpull": return pushpullItem(rng, s.n, id, seed, ctx);
+    case "reasons": return reasonsItem(rng, id, seed, ctx);
+    case "history": return historyItem(rng, id, seed, ctx);
     case "source": return sourceItem(rng, s.n, id, seed);
     case "closure": return closureItem(rng, id, seed);
     case "madewhere": return madewhereItem(rng, id, seed);
@@ -546,11 +578,11 @@ function itemFor(rng: Rng, s: Slot, id: string, seed: number): Item {
   }
 }
 
-export const generateGlobeWorkshop: ExerciseGenerator = (level, rng, index) => {
+export const generateGlobeWorkshop: ExerciseGenerator = (level, rng, index, band) => {
   const lv = Math.max(0, Math.min(GW_MAX_LEVEL, level));
   const slot = LEVELS[lv]!.slots[index % BAND]!;
   const seed = rng.int(1, 999_999);
-  const item = itemFor(rng, slot, `gw-${slot.mode}-l${lv}n${index}`, seed);
+  const item = itemFor(rng, slot, `gw-${slot.mode}-l${lv}n${index}`, seed, { lv, index, band });
   return { ...item, params: { ...item.params, lv } };
 };
 

@@ -43,7 +43,7 @@
       "speaker": "yonder"
     },
     "gw.story.outro3": {
-      "text": "And every letter reached its pen pal. I flew the shorter way round.",
+      "text": "And every letter reached its pen pal. I checked which way round was shorter.",
       "speaker": "zephy"
     },
     "gw.story.outro4": {
@@ -66,7 +66,7 @@
       "speaker": "yonder"
     },
     "gw.prompt.km": {
-      "text": "About how many kilometres apart are they, north to south?",
+      "text": "About how many kilometers apart are they, north to south?",
       "speaker": "yonder"
     },
     "gw.prompt.meridian0": {
@@ -86,7 +86,7 @@
       "speaker": "yonder"
     },
     "gw.prompt.call": {
-      "text": "When should Yonder call, on Yonder's own clock?",
+      "text": "When should I call, on my clock?",
       "speaker": "yonder"
     },
     "gw.prompt.exception0": {
@@ -125,8 +125,16 @@
       "text": "Why does Greenland look so big on this map?",
       "speaker": "yonder"
     },
-    "gw.prompt.ratio": {
+    "gw.prompt.ratio0": {
       "text": "About how many Greenlands would cover Africa?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.ratio1": {
+      "text": "About how many Greenlands would cover Brazil?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.ratio2": {
+      "text": "About how many Greenlands would cover Australia?",
       "speaker": "yonder"
     },
     "gw.prompt.mapjob0": {
@@ -150,7 +158,7 @@
       "speaker": "yonder"
     },
     "gw.prompt.reasons": {
-      "text": "Read the letter. Tick every reason for moving, then press Check.",
+      "text": "Read the letter. Choose every reason for moving, then press Check.",
       "speaker": "yonder"
     },
     "gw.prompt.history": {
@@ -162,7 +170,7 @@
       "speaker": "yonder"
     },
     "gw.prompt.closure": {
-      "text": "A route is closed. Tick every part that will be late, then press Check.",
+      "text": "A route is closed. Choose every part that will be late, then press Check.",
       "speaker": "yonder"
     },
     "gw.prompt.madewhere0": {
@@ -190,7 +198,7 @@
       "speaker": "gloop"
     },
     "gw.help.km": {
-      "text": "Each degree of latitude is about one hundred and eleven kilometres. Find the degrees first, then multiply.",
+      "text": "Each degree of latitude is about one hundred and eleven kilometers. Find the degrees first, then multiply.",
       "speaker": "gloop"
     },
     "gw.help.meridian": {
@@ -258,15 +266,27 @@
       "speaker": "gloop"
     },
     "gw.help.deskTime": {
-      "text": "The card has a call time now. Turn the pen pal's time into Yonder's time.",
+      "text": "New on the card: a call time. Turn the pen pal's time into Yonder's time.",
       "speaker": "gloop"
     },
     "gw.help.deskRoute": {
-      "text": "New on the card: which way round is shorter? Count the degrees east and the degrees west.",
+      "text": "New on the card: which way round is shorter? Count the degrees of longitude east and west.",
+      "speaker": "gloop"
+    },
+    "gw.help.deskMap": {
+      "text": "New on the card: pick the map for the job.",
+      "speaker": "gloop"
+    },
+    "gw.help.deskAll": {
+      "text": "This is the World Desk. Check each line of the card, then press Send.",
       "speaker": "gloop"
     },
     "gw.hint.pair.swap": {
       "text": "Careful: latitude and longitude swapped places. Latitude says how far north or south, and it's never more than 90 degrees.",
+      "speaker": "gloop"
+    },
+    "gw.hint.pair.swapRead": {
+      "text": "Latitude is read up or down from the equator. Which number did you read across?",
       "speaker": "gloop"
     },
     "gw.hint.pair.ns": {
@@ -318,7 +338,7 @@
       "speaker": "gloop"
     },
     "gw.hint.km.degrees": {
-      "text": "That's the number of degrees. Now turn degrees into kilometres: each degree is about 111 kilometres.",
+      "text": "That's the number of degrees. Now turn degrees into kilometers: each degree is about 111 kilometers.",
       "speaker": "gloop"
     },
     "gw.hint.km.subtract": {
@@ -330,7 +350,7 @@
       "speaker": "gloop"
     },
     "gw.hint.km.hundred": {
-      "text": "Close, but one degree of latitude is about 111 kilometres, not 100.",
+      "text": "Close, but one degree of latitude is about 111 kilometers, not 100.",
       "speaker": "gloop"
     },
     "gw.hint.meridian.parallel": {
@@ -409,8 +429,8 @@
       "text": "Look at the real clocks row on the strip map. Does every city match its strip?",
       "speaker": "gloop"
     },
-    "gw.hint.exc.sea": {
-      "text": "Look at the cities on land in the real clocks row. Does every one match its strip?",
+    "gw.hint.exc.ownTime": {
+      "text": "Look at Chengdu and Beijing: different strips, yet their clocks match. Who sets the time?",
       "speaker": "gloop"
     },
     "gw.hint.peel.flat": {
@@ -433,8 +453,8 @@
       "text": "A curved surface can't lie flat without changing something. Even the most careful map stretches somewhere.",
       "speaker": "gloop"
     },
-    "gw.hint.peel.mercator": {
-      "text": "Mercator is just one way to draw the world. The workshop has others, like the equal-area map.",
+    "gw.hint.peel.careful": {
+      "text": "Care can't fix it: a curved surface won't lie flat without changing something.",
       "speaker": "gloop"
     },
     "gw.hint.size.greenland": {
@@ -486,7 +506,7 @@
       "speaker": "gloop"
     },
     "gw.hint.map.whole.mercator": {
-      "text": "Mercator stretches sizes towards the poles.",
+      "text": "Mercator stretches sizes toward the poles.",
       "speaker": "gloop"
     },
     "gw.hint.map.whole.equal": {
@@ -526,7 +546,7 @@
       "speaker": "gloop"
     },
     "gw.hint.reasons.fact": {
-      "text": "Something you ticked is true, but it isn't a reason for moving. Look for the word 'because'.",
+      "text": "Something you chose is true, but it isn't a reason for moving. Look for the word 'because'.",
       "speaker": "gloop"
     },
     "gw.hint.reasons.one": {
@@ -553,12 +573,44 @@
       "text": "Obstacles make the journey itself harder. New factories are about life in one of the places. Which one?",
       "speaker": "gloop"
     },
-    "gw.hint.hist.gold.push": {
-      "text": "Where was the gold found: in the place people left, or the place they went to?",
+    "gw.hint.hist.japanHome.pull": {
+      "text": "Was that about life in Japan, the place they left, or in Brazil, where they went?",
       "speaker": "gloop"
     },
-    "gw.hint.hist.gold.obstacle": {
-      "text": "Obstacles make the journey itself harder. The gold is about one of the places. Which one?",
+    "gw.hint.hist.japanHome.obstacle": {
+      "text": "Obstacles make the journey itself harder. Only just getting by is about life in one of the places. Which one?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.japanCoffee.push": {
+      "text": "Where were the coffee farms: in the place people left, or the place they went to?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.japanCoffee.obstacle": {
+      "text": "Obstacles make the journey itself harder. The farm work is about one of the places. Which one?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.japanVoyage.push": {
+      "text": "Is a fifty-day voyage about life in Japan, or about the journey itself?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.japanVoyage.pull": {
+      "text": "Is a fifty-day voyage about life in Brazil, or about the journey itself?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.caribbeanJobs.push": {
+      "text": "Where were the jobs: in the place people left, or the place they went to?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.caribbeanJobs.obstacle": {
+      "text": "Obstacles make the journey itself harder. The jobs are about one of the places. Which one?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.caribbeanWork.pull": {
+      "text": "Where were jobs too few: in the place people left, or the place they went to?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.caribbeanWork.obstacle": {
+      "text": "Obstacles make the journey itself harder. Too few jobs is about life in one of the places. Which one?",
       "speaker": "gloop"
     },
     "gw.hint.source.ns": {
@@ -581,16 +633,20 @@
       "text": "Look at how the wheels are made: they need spokes. Where do the spokes travel?",
       "speaker": "gloop"
     },
+    "gw.hint.closure.wheelsDirect": {
+      "text": "The wheels make the last part of their trip by sea. Follow the wheels' own line to the factory.",
+      "speaker": "gloop"
+    },
     "gw.hint.closure.wheelsRail": {
       "text": "Follow the spokes and the wheels. Does either journey use the rail line?",
       "speaker": "gloop"
     },
     "gw.hint.closure.other": {
-      "text": "One part you ticked never uses the closed route. Follow its line.",
+      "text": "One part you chose never uses the closed route. Follow its line.",
       "speaker": "gloop"
     },
     "gw.hint.closure.otherRail": {
-      "text": "One part you ticked never uses the rail line. Follow its line to the factory.",
+      "text": "One part you chose never uses the rail line. Follow its line to the factory.",
       "speaker": "gloop"
     },
     "gw.hint.closure.one": {
@@ -606,19 +662,19 @@
       "speaker": "gloop"
     },
     "gw.hint.made.sold": {
-      "text": "Follow the arrows from the factory back to the suppliers. Are they all in Canada?",
+      "text": "Follow the arrows from the factory back to the suppliers. Are they all in the factory's country?",
       "speaker": "gloop"
     },
-    "gw.hint.made.shop": {
-      "text": "Follow the arrows back from the shop. Where do the parts start?",
+    "gw.hint.made.one": {
+      "text": "Follow the arrows back from the factory. Do all the parts start in one place?",
       "speaker": "gloop"
     },
     "gw.hint.made.far": {
-      "text": "Distance doesn't stop a problem travelling. Follow the gears' arrow to the shop.",
+      "text": "Distance doesn't stop a problem traveling. Follow the gears' arrow to the shop.",
       "speaker": "gloop"
     },
-    "gw.hint.made.more": {
-      "text": "If one part is missing, can the factory finish more bikes?",
+    "gw.hint.made.local": {
+      "text": "Follow the gears' arrow: it runs to the factory, and the factory sends bikes to every shop.",
       "speaker": "gloop"
     },
     "gw.hint.desk.pin.ns": {
@@ -674,7 +730,7 @@
       "speaker": "yonder"
     },
     "gw.praise.plot": {
-      "text": "You counted the grid lines from zero, zero.",
+      "text": "You placed the flag on its latitude and longitude.",
       "speaker": "yonder"
     },
     "gw.praise.spanAdd": {
@@ -686,7 +742,7 @@
       "speaker": "yonder"
     },
     "gw.praise.km": {
-      "text": "You found the degrees, then turned them into kilometres.",
+      "text": "You found the degrees, then turned them into kilometers.",
       "speaker": "yonder"
     },
     "gw.praise.meridian": {
@@ -698,7 +754,7 @@
       "speaker": "yonder"
     },
     "gw.praise.call": {
-      "text": "You turned the pen pal's time into Yonder's time.",
+      "text": "You turned the pen pal's time into my time.",
       "speaker": "yonder"
     },
     "gw.praise.half": {
@@ -761,8 +817,20 @@
       "text": "You used the hint and fixed the coordinates.",
       "speaker": "yonder"
     },
+    "gw.praise.fixed.span": {
+      "text": "You used the hint and checked the latitudes again.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.lines": {
+      "text": "You used the hint and followed the lines again.",
+      "speaker": "yonder"
+    },
     "gw.praise.fixed.zone": {
       "text": "You used the hint and fixed the time.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.real": {
+      "text": "You used the hint and checked the real zones.",
       "speaker": "yonder"
     },
     "gw.praise.fixed.peel": {
@@ -771,6 +839,10 @@
     },
     "gw.praise.fixed.move": {
       "text": "You used the hint and sorted it out.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.crates": {
+      "text": "You used the hint and read the coordinates again.",
       "speaker": "yonder"
     },
     "gw.praise.fixed.trade": {

@@ -11,7 +11,7 @@ import { CheckButton, Method, ModelSteps, Stage, flags, focusSoon, useDrag, useK
  * World Desk (the finale, an engine closer): the pen-pal exchange card. Rows grow with the level:
  *   level 0     two letters → their pins (tap a letter, then a pin; drag; keyboard)
  *   level 1+    the pen pal's pin · the call time on Yonder's clock
- *   level 4+    + the shorter way round for Zephy's parcel flight (east or west)
+ *   level 4+    + the shorter way round for Zephy's parcel flight (east or west, counted in degrees of longitude)
  *   level 5+    + the map for the job (a fair poster of sizes, or a sea chart)
  * A first miss keeps the rows that were right (✓, locked) and clears the rest; the model fills every row.
  */
@@ -53,7 +53,7 @@ export function DeskBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       return { id: it.id, kind: "pin", label: `${isA ? palA : palB}: ${cityCoord(c)}`, opts: [] };
     }
     const pre = { time: "t-", route: "r-", map: "m-" }[it.id as "time" | "route" | "map"];
-    const label = it.id === "time" ? `Call ${palB} at (Yonder's clock)` : it.id === "route" ? `Zephy's parcel to ${palB}: shorter way` : p(ex, "v") === 0 ? "Map for a fair-size poster" : "Map for a sea chart (one bearing)";
+    const label = it.id === "time" ? `Call ${palB} at (Yonder's clock)` : it.id === "route" ? `Zephy's parcel to ${palB}: shorter way in longitude` : p(ex, "v") === 0 ? "Map for a fair-size poster" : "Map for a sea chart (one bearing)";
     return { id: it.id, kind: "opts", label, opts: targets.filter((t) => t.id.startsWith(pre)).map((t) => ({ id: t.id, text: t.text ?? t.id })) };
   });
   const set = (row: string, v: string) => {
@@ -81,7 +81,7 @@ export function DeskBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
     set(row, pid);
     if (kb.current) window.setTimeout(() => (document.querySelector<HTMLElement>('.gw-deskrow:not(.is-ok) [data-testid="gw-card"]:not([data-placed])') ?? document.querySelector<HTMLElement>('[data-testid="done"]'))?.focus({ preventScroll: true }), 40);
   };
-  const info = two ? null : `${palB} is free ${fmtTime(s)}–${fmtTime(s + 2)} in ${B.name} (${fmtUtc(B.utc)}) · Yonder is in ${A.name} (${fmtUtc(A.utc)}, ${Math.abs(shownLon(A))}°${shownLon(A) > 0 ? "E" : "W"})`;
+  const info = two ? null : `${palB} is free ${fmtTime(s)}–${fmtTime(s + 2)} in ${B.name} (${fmtUtc(B.utc)}) · Yonder is visiting ${A.name} (${fmtUtc(A.utc)}, ${Math.abs(shownLon(A))}°${shownLon(A) > 0 ? "E" : "W"})`;
   return (
     <Stage
       ex={ex}
@@ -94,7 +94,7 @@ export function DeskBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
             disabled={pinOff}
             onPin={onPin}
             home={two ? null : { cityId: A.id, text: "Yonder" }}
-            label={`World map with a 10-degree grid.${two ? "" : ` Yonder is in ${A.name}.`} Pins: ${pins.map((pn) => `${pn.letter}, ${cellText(city(pn.id.slice(4)).lat, city(pn.id.slice(4)).lon)}`).join("; ")}.`}
+            label={`World map with a 10-degree grid.${two ? "" : ` Yonder is visiting ${A.name}.`} Pins: ${pins.map((pn) => `${pn.letter}, ${cellText(city(pn.id.slice(4)).lat, city(pn.id.slice(4)).lon)}`).join("; ")}.`}
           />
           {info && items.some((it) => it.id === "time" || it.id === "route") && <p className="gw-deskinfo" data-testid="gw-deskinfo">{info} · standard time</p>}
         </div>

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { audio } from "../../../audio/AudioEngine";
 import type { BoardProps } from "../../../game/boards";
 import { TradeWeb } from "../art";
-import { PARTS, PART_NAME, type Part, type Region, ROUTES, city } from "../data";
+import { HUB, PARTS, PART_NAME, type Part, type Region, ROUTES, city, hubAt } from "../data";
 import { lateParts } from "../hints";
 import { cellText } from "../generator";
 import { modeOf, p, regionOf } from "../logic";
@@ -13,7 +13,7 @@ import { CheckButton, MapFrame, Method, ModelSteps, Options, Stage, Ticks, flags
  * Trade Web (geo.human.trade). The Zip-9 bike, its factory and every supplier are made up (labelled on the board).
  *   source     hands-on: drag each crate onto the supplier pin at its coordinates on the world map (or tap a crate,
  *              then a pin; or keyboard). One pin is spare. A first miss keeps the right crates (✓, locked).
- *   closure    the supply web with one route closed: tick every part that will be late, including the wheels, which
+ *   closure    the supply web with one route closed: choose every part that will be late, including the wheels, which
  *              are built from spokes that cross the Pacific (set).
  *   madewhere  the supply web: where were the parts made / what happens if a supplier closes (choice).
  */
@@ -153,13 +153,13 @@ function WebBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       ex={ex}
       progress={progress}
       sub={closure ? "A route closes" : "Where things are made"}
-      scene={<MapFrame w={400} h={236} label={`${ex.a11yDescription}${reveal ? ` Late: ${lateParts(ex).map((pt) => PART_NAME[pt]).join(", ")}.` : ""}`} svg={<TradeWeb parts={parts} regions={regions} closed={closed} late={reveal ? lateParts(ex) : []} />} />}
+      scene={<MapFrame w={400} h={236} label={`The made-up supply web, as described above.${reveal ? ` Late: ${lateParts(ex).map((pt) => PART_NAME[pt]).join(", ")}.` : ""}`} svg={<TradeWeb parts={parts} regions={regions} closed={closed} late={reveal ? lateParts(ex) : []} country={HUB[hubAt(p(ex, "hb"))].country} />} />}
       panel={<>
         <Method ex={ex} st={st} />
         {closure ? (
           <div className="gw-tickwrap is-parts">
-            {a.kind === "set" && <Ticks st={st} options={a.options} ticked={ticked} setTicked={setTicked} label="Parts: tick every one that will be late" outLabel="not late" />}
-            <CheckButton st={st} ready={shown.length > 0} label={shown.length ? `Check: ${shown.length} ticked` : "Check: tick at least one part first"} text="Check" onPress={() => submit(shown)} />
+            {a.kind === "set" && <Ticks st={st} options={a.options} ticked={ticked} setTicked={setTicked} label="Parts: choose every one that will be late" outLabel="not late" />}
+            <CheckButton st={st} ready={shown.length > 0} label={shown.length ? `Check: ${shown.length} chosen` : "Check: choose at least one part first"} text="Check" onPress={() => submit(shown)} />
           </div>
         ) : a.kind === "choice" && <Options st={st} act={act} busy={busy} options={a.options} label="Answer" />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />

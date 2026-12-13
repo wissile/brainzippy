@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { buildRound } from "../src/engine/round";
 import type { Exercise } from "../src/engine/types";
 import { globeWorkshop } from "../src/games/globe-workshop/definition";
+import { cityAt } from "../src/games/globe-workshop/data";
 import { BAND } from "../src/games/globe-workshop/generator";
 import { type Mode, gameOf, mercX, mercY, modeOf, wrap24 } from "../src/games/globe-workshop/logic";
 import { collectErrors, press, reviewDir, screen } from "./helpers";
@@ -402,8 +403,8 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   await press(page, '[data-testid="done"]');
   await nextExercise(page, clock.id);
 
-  // pair: swapping latitude and longitude is diagnosed and greyed out
-  const pair = await startAt(page, 0, "pair");
+  // pair: swapping latitude and longitude is diagnosed and greyed out ("never more than 90" only where it tells them apart)
+  const pair = await startAt(page, 0, "pair", (e) => Math.abs(cityAt(P(e, "c")).lon) > 90);
   await press(page, sel("choice", "swap"));
   await hintShown(page, /swapped places/i);
   await answering(page);
@@ -414,8 +415,19 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   await press(page, sel("choice", "right"));
   await nextExercise(page, pair.id);
 
-  // closure: missing the wheels (built from spokes that cross the Pacific) is diagnosed
-  const cl = await startAt(page, 4, "closure", (e) => e.answer.kind === "set" && e.answer.correct.includes("wheels") && e.answer.correct.length > 1);
+  // closure, Atlantic closed: the wheels sail it themselves, so the hint follows the wheels' own line (review H1)
+  const atl = await startAt(page, 4, "closure", (e) => e.answer.kind === "set" && e.answer.correct.includes("wheels") && e.answer.correct.length > 1 && P(e, "r") === 0);
+  if (atl.answer.kind !== "set") throw new Error("set");
+  await setTicks(page, atl.answer.correct.filter((x) => x !== "wheels"), "tap");
+  await press(page, '[data-testid="done"]');
+  await hintShown(page, /wheels' own line/i);
+  await answering(page);
+  await setTicks(page, atl.answer.correct, "tap");
+  await press(page, '[data-testid="done"]');
+  await nextExercise(page, atl.id);
+
+  // closure, Pacific closed: missing the wheels (built from spokes that cross the Pacific) is diagnosed
+  const cl = await startAt(page, 4, "closure", (e) => e.answer.kind === "set" && e.answer.correct.includes("wheels") && e.answer.correct.length > 1 && P(e, "r") === 1);
   if (cl.answer.kind !== "set") throw new Error("set");
   await setTicks(page, cl.answer.correct.filter((x) => x !== "wheels"), "tap");
   await press(page, '[data-testid="done"]');
@@ -471,6 +483,16 @@ const CASES: { level: number; mode: Mode; want?: (e: Exercise) => boolean }[] = 
   { level: 6, mode: "source" }, { level: 4, mode: "closure" }, { level: 6, mode: "madewhere" },
   { level: 0, mode: "desk" }, { level: 7, mode: "desk" },
 ];
+/** Variants changed by the content review fixes, added to the layout sweep and the diagram-text audit (not the play-through). */
+const crossesMidnight = (e: Exercise) => P(e, "h") + cityAt(P(e, "t")).utc - cityAt(P(e, "f")).utc >= 24;
+const REVIEW_CASES: typeof CASES = [
+  { level: 6, mode: "ratio", want: (e) => P(e, "q") === 1 }, { level: 7, mode: "ratio", want: (e) => P(e, "q") === 2 },
+  { level: 7, mode: "mapjob", want: (e) => P(e, "v") === 2 }, { level: 5, mode: "exception", want: (e) => P(e, "v") === 3 },
+  { level: 1, mode: "clock", want: crossesMidnight }, { level: 7, mode: "closure", want: (e) => P(e, "hb") === 2 && P(e, "r") === 2 },
+  { level: 6, mode: "madewhere", want: (e) => P(e, "hb") === 1 && P(e, "v") === 1 }, { level: 6, mode: "history", want: (e) => P(e, "h") === 5 },
+  { level: 5, mode: "reasons", want: (e) => P(e, "l") === 5 }, { level: 7, mode: "pushpull", want: (e) => P(e, "s") === 4 },
+];
+const LAYOUT_CASES = [...CASES, ...REVIEW_CASES];
 const DRAGGABLE: Mode[] = ["plot", "clock", "pushpull", "source", "desk"];
 
 test("every inner game and mode plays by tap and keyboard (and drag on desktop)", async ({ page }, info) => {
@@ -513,7 +535,7 @@ test("drag on desktop: the flag, the clock hand, a sort card, a crate, a desk le
 for (const vp of VIEWPORTS) {
   test(`${vp.name}: every control stays on screen and uncovered, at the start, with the helper, after a miss and with the model`, async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "viewport set explicitly");
-    test.setTimeout(1_500_000);
+    test.setTimeout(2_100_000);
     await page.setViewportSize(vp);
     if (vp.name === "390x844" || vp.name === "1280x800") {
       await setState(page, 0);
@@ -522,20 +544,21 @@ for (const vp of VIEWPORTS) {
       await page.waitForTimeout(700);
       await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-story.png` });
     }
-    for (const c of CASES) {
-      const tag = `${vp.name} L${c.level} ${c.mode}`;
+    for (const [ci, c] of LAYOUT_CASES.entries()) {
+      const tag = `${vp.name} L${c.level} ${c.mode}${ci >= CASES.length ? ` review${ci - CASES.length}` : ""}`;
       const ex = await startAt(page, c.level, c.mode, c.want, SEED, 3);
       await page.waitForTimeout(400);
       expect.soft(await unreachableControls(page), `${tag} start`).toEqual([]);
       const over = await page.evaluate(() => ({ h: document.documentElement.scrollHeight - innerHeight, w: document.documentElement.scrollWidth - innerWidth }));
       expect.soft(over.h, `${tag} no page scroll (y)`).toBeLessThanOrEqual(1);
       expect.soft(over.w, `${tag} no page scroll (x)`).toBeLessThanOrEqual(1);
-      await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${c.mode}-L${c.level}.png` });
+      const name = `${c.mode}-L${c.level}${ci >= CASES.length ? `-r${ci - CASES.length}` : ""}`;
+      await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${name}.png` });
       await missOnce(page, ex, 1);
       await expect(page.getByTestId("helper")).toBeVisible({ timeout: 20_000 });
       await page.waitForTimeout(700);
       expect.soft(await unreachableControls(page), `${tag} helper`).toEqual([]);
-      await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${c.mode}-L${c.level}-helper.png` });
+      await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${name}-helper.png` });
       await answering(page);
       expect.soft(await unreachableControls(page), `${tag} after the first miss`).toEqual([]);
       await missOnce(page, ex, 2);
@@ -543,7 +566,7 @@ for (const vp of VIEWPORTS) {
       await answering(page);
       await page.waitForTimeout(600);
       expect.soft(await unreachableControls(page), `${tag} model`).toEqual([]);
-      await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${c.mode}-L${c.level}-model.png` });
+      await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${name}-model.png` });
     }
   });
 }
@@ -573,9 +596,9 @@ const diagramAudit = (page: Page) =>
 for (const vp of [VIEWPORTS[0]!, VIEWPORTS[2]!]) {
   test(`QA ${vp.name}: diagram text ≥ 12 px and labels never overlap or leave the picture (start and model)`, async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "viewport set explicitly");
-    test.setTimeout(900_000);
+    test.setTimeout(1_200_000);
     await page.setViewportSize(vp);
-    for (const c of CASES) {
+    for (const c of LAYOUT_CASES) {
       const ex = await startAt(page, c.level, c.mode, c.want);
       await page.waitForTimeout(500);
       const a = await diagramAudit(page);
