@@ -5,7 +5,7 @@ import {
   RATIO_PAIRS, ROUTES, ROUTE_NAME, type Region, STORIES, WHOLE_HOUR, city, cityIx, millions, shownLat, shownLon, storyAt, withName,
 } from "./data";
 import {
-  KM_PER_DEG, MODES, type Mode, PLOT_LATS, PLOT_LONS, REGIONS, cityCoord, convert, eastDeg, fmtCoord, fmtLat, fmtTime, fmtUtc, isLate, latId, lonId,
+  KM_PER_DEG, MODES, type Mode, PLOT_LATS, PLOT_LONS, REGIONS, bearing, cityCoord, clearlyEastWest, convert, eastDeg, fmtCoord, fmtLat, fmtTime, fmtUtc, isLate, latId, lonId,
   regionParam, spanDeg, spanSlips, wrap24,
 } from "./logic";
 
@@ -63,7 +63,7 @@ export const OBJECTIVE: Record<Mode, string> = {
   source: "Locate suppliers on a world map by coordinates to trace where a product's parts come from",
   closure: "Predict which parts of a supply chain are delayed when one route closes, including indirect effects",
   madewhere: "Explain that products are often made from parts made in many places and that places depend on each other",
-  desk: "Plan a pen-pal exchange using coordinates, time zones, the shorter way round and the right map",
+  desk: "Plan a pen-pal exchange using coordinates, time zones, the shorter way round in longitude and the right map",
 };
 
 type DeskRow = "time" | "route" | "map";
@@ -496,7 +496,8 @@ export function deskItem(rng: Rng, s: Extract<Slot, { mode: "desk" }>, id: strin
     const diff = Math.abs(b.utc - a.utc);
     const e = eastDeg(a, b);
     if (s.rows.includes("time") && (diff < 3 || diff > 10)) continue;
-    if (s.rows.includes("route") && !((e >= 30 && e <= 150) || (e >= 210 && e <= 330))) continue;
+    // the longitude count is clear (never near 180°) and the real great-circle route also sets off east or west
+    if (s.rows.includes("route") && !(clearlyEastWest(e) && clearlyEastWest(bearing(a, b)))) continue;
     if (sep(a, b) < 48) continue;
     // pins at least 48° apart (and from Yonder's own city), so no two pin buttons overlap
     const pins = s.pals === 2 ? spreadCities(rng, 4, 48, [a.id, b.id]) : spreadCities(rng, 4, 48, [a.id, b.id]).filter((c) => c.id !== a.id);
@@ -526,7 +527,7 @@ export function deskItem(rng: Rng, s: Extract<Slot, { mode: "desk" }>, id: strin
       pairs.time = "t-right";
     }
     if (s.rows.includes("route")) {
-      items.push(opt("route", `Zephy flies the parcel from ${a.name} (${fmtLon(a)}) to ${b.name} (${fmtLon(b)}). The shorter way round:`));
+      items.push(opt("route", `Zephy flies the parcel from ${a.name} (${fmtLon(a)}) to ${b.name} (${fmtLon(b)}). The shorter way round, counting degrees of longitude:`));
       targets.push(opt("r-east", "Fly east"), opt("r-west", "Fly west"), opt("r-same", "Same either way"));
       pairs.route = e <= 180 ? "r-east" : "r-west";
     }

@@ -32,12 +32,20 @@ export function explainKey(ex: Ex): string {
   const isNew = ideasOfItem(ex).filter((i) => fresh.includes(i));
   return isNew.length ? `new:${modeOf(ex)}:${isNew.join("+")}` : `game:${gameOf(ex)}`;
 }
-/** Explanation line id for the item (the newest idea it practises first). */
+/**
+ * Explanation line id for the item: the idea that is new at the item's level. For the World Desk it names the row that is
+ * new on the card at this level, and a neutral whole-card line when nothing on it is new (review M5, unit-tested).
+ */
 export function explainFor(ex: Ex): string {
   const ideas = ideasOfItem(ex);
   const fresh = IDEAS[p(ex, "lv")] ?? [];
-  for (const sub of ["km", "half", "deskRoute", "deskTime"]) if (ideas.includes(sub) && fresh.includes(sub)) return `gw.help.${sub}`;
-  if (modeOf(ex) === "desk") return ideas.includes("deskRoute") ? "gw.help.deskRoute" : ideas.includes("deskTime") ? "gw.help.deskTime" : "gw.help.desk";
+  const isFresh = (i: string) => ideas.includes(i) && fresh.includes(i);
+  if (modeOf(ex) === "desk") {
+    for (const [idea, line] of [["desk", "desk"], ["deskTime", "deskTime"], ["deskRoute", "deskRoute"], ["mapjob", "deskMap"], ["half", "half"]] as const)
+      if (isFresh(idea)) return `gw.help.${line}`;
+    return "gw.help.deskAll";
+  }
+  if (isFresh("half")) return "gw.help.half";
   if (modeOf(ex) === "span" && p(ex, "km")) return "gw.help.km";
   return `gw.help.${modeOf(ex)}`;
 }
@@ -233,7 +241,7 @@ export function methodFor(ex: Ex): string {
     case "source": return "Read each crate's latitude (north or south) first, then its longitude (east or west), and find that pin.";
     case "closure": return "Follow each part's route. A part is late if its route uses the closed one, or if it's built from a part that is late.";
     case "madewhere": return "Follow the arrows: parts come from many places, so a problem far away can reach the shop.";
-    case "desk": return "Check each line on its own: coordinates, then the time difference, then the shorter way round, then the map.";
+    case "desk": return "Check each line on its own: coordinates, then the time difference, then the shorter way round in degrees of longitude, then the map.";
   }
 }
 
@@ -348,7 +356,7 @@ export function modelSteps(ex: Ex): string[] {
       if (items.includes("time")) out.push(`${fmtTime(st)} in ${b.name} is ${fmtTime(callTimes(st, a, b).right)} in ${a.name}.`);
       if (items.includes("route")) {
         const e = eastDeg(a, b);
-        out.push(`East: ${e}°. West: ${360 - e}°. ${e <= 180 ? "East" : "West"} is shorter.`);
+        out.push(`East: ${e}° of longitude. West: ${360 - e}°. ${e <= 180 ? "East" : "West"} is shorter.`, `(A string on the globe sets off ${e <= 180 ? "eastward" : "westward"} too.)`);
       }
       if (items.includes("map")) out.push(p(ex, "v") === 0 ? "Sizes compared fairly: an equal-area map." : "One compass bearing: a Mercator chart.");
       return out;

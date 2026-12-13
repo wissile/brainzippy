@@ -43,7 +43,7 @@
       "speaker": "yonder"
     },
     "gw.story.outro3": {
-      "text": "And every letter reached its pen pal. I flew the shorter way round.",
+      "text": "And every letter reached its pen pal. I checked which way round was shorter.",
       "speaker": "zephy"
     },
     "gw.story.outro4": {
@@ -266,11 +266,19 @@
       "speaker": "gloop"
     },
     "gw.help.deskTime": {
-      "text": "The card has a call time now. Turn the pen pal's time into Yonder's time.",
+      "text": "New on the card: a call time. Turn the pen pal's time into Yonder's time.",
       "speaker": "gloop"
     },
     "gw.help.deskRoute": {
-      "text": "New on the card: which way round is shorter? Count the degrees east and the degrees west.",
+      "text": "New on the card: which way round is shorter? Count the degrees of longitude east and west.",
+      "speaker": "gloop"
+    },
+    "gw.help.deskMap": {
+      "text": "New on the card: pick the map for the job.",
+      "speaker": "gloop"
+    },
+    "gw.help.deskAll": {
+      "text": "This is the World Desk. Check each line of the card, then press Send.",
       "speaker": "gloop"
     },
     "gw.hint.pair.swap": {

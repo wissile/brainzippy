@@ -24,7 +24,7 @@ import {
   HINT_KEYS, clockMistakes, diagnose, explainFor, explainKey, hintFor, ideasOfItem, lateParts, methodFor, modelLineFor, modelSteps, praiseFor, ratioMistakes, spanMistakes,
 } from "../../src/games/globe-workshop/hints";
 import {
-  GAME_OF, type Mode, convert, eastDeg, fmtTime, gameOf, mercArea, modeOf, moveOnSphere, routesOf, spanDeg, trueArea, wrap24,
+  GAME_OF, type Mode, bearing, convert, eastDeg, fmtTime, gameOf, mercArea, modeOf, moveOnSphere, routesOf, spanDeg, trueArea, wrap24,
 } from "../../src/games/globe-workshop/logic";
 import { AFRICA, AUSTRALIA, GREENLAND } from "../../src/games/globe-workshop/art";
 import { gwBetween, gwIntro, gwOutro } from "../../src/games/globe-workshop/story";
@@ -426,14 +426,22 @@ describe("accuracy: sourced data and the maths behind every answer", () => {
       }
     }
   });
-  it("desk: the shorter way round is clear (never near 180°), the call time is unambiguous and awake", () => {
+  it("desk: the shorter way round is clear (never near 180°), labelled as a longitude count, and agrees with the real great-circle start; the call time is unambiguous and awake", () => {
+    let routes = 0;
     for (const ex of ofMode("desk")) {
       if (ex.answer.kind !== "match") continue;
       const a = cityAt(P(ex, "a")), b = cityAt(P(ex, "b"));
       if (ex.answer.pairs.route) {
+        routes++;
         const e = eastDeg(a, b);
         expect(e < 150 || e > 210, ex.id).toBe(true);
         expect(ex.answer.pairs.route).toBe(e <= 180 ? "r-east" : "r-west");
+        // the string-on-a-globe route sets off clearly east or west, the same way (review M4: no Tokyo → Wellington)
+        const brg = bearing(a, b);
+        expect((brg >= 30 && brg <= 150) || (brg >= 210 && brg <= 330), `${ex.id} ${a.id}→${b.id} ${brg.toFixed(0)}°`).toBe(true);
+        expect(brg < 180 ? "r-east" : "r-west", ex.id).toBe(ex.answer.pairs.route);
+        expect(ex.answer.items.find((i) => i.id === "route")!.text, ex.id).toMatch(/counting degrees of longitude/);
+        expect(modelSteps(ex).join(" "), ex.id).toMatch(/A string on the globe sets off (east|west)ward too/);
       }
       if (ex.answer.pairs.time) {
         expect(awake(callTimes(P(ex, "s"), a, b).right)).toBe(true);
@@ -441,6 +449,10 @@ describe("accuracy: sourced data and the maths behind every answer", () => {
         expect(d >= 3 && d <= 10, ex.id).toBe(true);
       }
     }
+    expect(routes).toBeGreaterThan(50);
+    // the known contradictions from the review never come up
+    expect(bearing(city("tokyo"), city("wellington"))).toBeGreaterThan(150);
+    expect(bearing(city("mexico"), city("reykjavik"))).toBeLessThan(30);
   });
   it("migration: every card names its place or the move, so it fits one bin; letters say 'because' for each reason", () => {
     for (const s of STORIES)
@@ -625,6 +637,23 @@ describe("explanations, praise and worked models", () => {
       for (const pr of praiseFor(ex)) expect(lines[pr], pr).toBeDefined();
       expect(methodFor(ex).length).toBeGreaterThan(20);
       expect(modelSteps(ex).length, ex.id).toBeGreaterThan(0);
+    }
+  });
+  it("Gloop's World Desk line names what is new on the card at that level (review M5), with matching text", () => {
+    const want = ["gw.help.desk", "gw.help.deskTime", "gw.help.deskAll", "gw.help.deskAll", "gw.help.deskRoute", "gw.help.deskMap", "gw.help.half", "gw.help.deskAll"];
+    for (const ex of ofMode("desk")) expect(explainFor(ex), ex.id).toBe(want[P(ex, "lv")]);
+    const t = (k: string) => lines[k]!.text;
+    expect(t("gw.help.deskTime")).toMatch(/New on the card: a call time/);
+    expect(t("gw.help.deskRoute")).toMatch(/New on the card: which way round/);
+    expect(t("gw.help.deskMap")).toMatch(/New on the card: pick the map/);
+    expect(t("gw.help.deskAll")).not.toMatch(/new/i);
+    expect(t("gw.help.deskAll")).not.toMatch(/map|way round|time/i); // fits a card with only a pin and a call time
+    // each row's line appears only at the level where that row is new
+    for (const ex of ofMode("desk")) {
+      const lv = P(ex, "lv");
+      if (explainFor(ex) === "gw.help.deskRoute") expect(lv).toBe(4);
+      if (explainFor(ex) === "gw.help.deskMap") expect(lv).toBe(5);
+      if (explainFor(ex) === "gw.help.deskTime") expect(lv).toBe(1);
     }
   });
   it("praise uses the state: the worked model, a fix after a hint, or the item's method on a first try", () => {

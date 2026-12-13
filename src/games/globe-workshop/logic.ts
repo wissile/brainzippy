@@ -181,6 +181,20 @@ export const regionOf = (ex: Pick<Exercise, "params">, part: Part): Region | und
 
 /** Degrees of longitude going east from a to b (0…360). */
 export const eastDeg = (a: City, b: City) => (((shownLon(b) - shownLon(a)) % 360) + 360) % 360;
+/**
+ * Initial great-circle bearing from a to b in degrees clockwise from north (0…360), from the stored coordinates: the
+ * direction a string stretched on the globe sets off in. The desk's east/west row counts degrees of longitude (a
+ * flat-map simplification, labelled on the card); it is used only where the real shortest route also sets off clearly
+ * east or west (bearing 30–150° or 210–330°), so it never contradicts the string-on-a-globe lesson (review M4).
+ */
+export function bearing(a: City, b: City): number {
+  const r = Math.PI / 180;
+  const f1 = a.lat * r, f2 = b.lat * r, dl = (b.lon - a.lon) * r;
+  const y = Math.sin(dl) * Math.cos(f2);
+  const x = Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl);
+  return ((Math.atan2(y, x) / r) % 360 + 360) % 360;
+}
+export const clearlyEastWest = (deg: number) => (deg >= 30 && deg <= 150) || (deg >= 210 && deg <= 330);
 /** The shorter way round along the latitude lines: east or west. */
 export const shorterWay = (a: City, b: City): "east" | "west" => (eastDeg(a, b) <= 180 ? "east" : "west");
 
