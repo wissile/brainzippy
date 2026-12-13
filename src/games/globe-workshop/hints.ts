@@ -1,6 +1,6 @@
 import type { Exercise } from "../../engine/types";
 import type { ExerciseState } from "../../engine/session";
-import { AREA, HISTORY, LETTERS, NAMES, PART_NAME, type Part, ROUTES, ROUTE_NAME, city, cityAt, millions, moveCard, ratioPair, shownLat, shownLon, withName } from "./data";
+import { AREA, HISTORY, LETTERS, NAMES, PART_NAME, type Part, ROUTES, city, hubAt, routeNameAt, cityAt, millions, moveCard, ratioPair, shownLat, shownLon, withName } from "./data";
 import { IDEAS, MAPJOB_TEXT, MAP_TOOL, callTimes } from "./generator";
 import {
   KM_PER_DEG, type Mode, spanSlips, cap, convert, eastDeg, fmtCoord, fmtDiff, fmtLat, fmtLon, fmtTime, fmtUtc, gameOf, idLat, idLon, isLate, modeOf, p, regionOf, spanDeg, wrap24,
@@ -340,8 +340,8 @@ export function modelSteps(ex: Ex): string[] {
       const late = ex.answer.correct as Part[];
       const direct = late.filter((pt) => pt !== "wheels");
       return [
-        `The ${ROUTE_NAME[closed]} is closed.`,
-        direct.length ? `${direct.map((pt) => PART_NAME[pt]).join(", ")} travel on it.` : "No part travels on it directly.",
+        `The ${routeNameAt(closed, hubAt(p(ex, "hb")))} is closed.`,
+        direct.length ? `${direct.map((pt) => PART_NAME[pt]).join(", ")} travel${direct.length === 1 ? "s" : ""} on it.` : "No part travels on it directly.",
         ...(late.includes("wheels") ? [closed === "pacific" ? "Wheels are built from spokes that cross the Pacific, so the wheels are late too." : "Wheels come by the Atlantic, so they're late too."] : []),
       ];
     }

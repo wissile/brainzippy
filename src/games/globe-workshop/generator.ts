@@ -2,7 +2,7 @@ import type { AnswerOption, Exercise, ExerciseGenerator, GeneratorBand } from ".
 import { type Rng, createRng, hashSeed } from "../../engine/rng";
 import {
   CITIES, type City, type CityId, COORD_CITIES, AREA, FACTORS, FACTOR_LONG, HISTORY, LETTERS, NAMES, PALS, PARTS, PART_NAME, type Part,
-  RATIO_PAIRS, ROUTES, ROUTE_NAME, type Region, STORIES, WHOLE_HOUR, city, cityIx, millions, shownLat, shownLon, storyAt, withName,
+  type Hub, HUB, HUBS, RATIO_PAIRS, ROUTES, type Region, STORIES, hubAt, routeNameAt, WHOLE_HOUR, city, cityIx, millions, shownLat, shownLon, storyAt, withName,
 } from "./data";
 import {
   KM_PER_DEG, MODES, type Mode, PLOT_LATS, PLOT_LONS, REGIONS, bearing, cityCoord, clearlyEastWest, convert, eastDeg, fmtCoord, fmtLat, fmtTime, fmtUtc, isLate, latId, lonId,
@@ -453,34 +453,40 @@ function closureItem(rng: Rng, id: string, seed: number): Item {
   for (;;) {
     const w = web(rng, rng.chance(0.6));
     const r = rng.int(0, ROUTES.length - 1);
+    const hb = rng.int(0, HUBS.length - 1);
+    const hub = hubAt(hb);
     const late = w.parts.filter((pt) => isLate(pt, w.regions[pt], ROUTES[r]!));
     if (late.length === 0 || late.length === w.parts.length) continue;
+    const closed = routeNameAt(ROUTES[r]!, hub);
     return {
       ...base(seed, "closure", id),
       answer: { kind: "set", correct: late, options: w.parts.map((pt) => opt(pt, PART_NAME[pt])) },
-      params: { m: m("closure"), r, ...regionParams(w.regions) },
-      prompt: { line: "gw.prompt.closure", text: `Zip-9 bike (made up): the ${ROUTE_NAME[ROUTES[r]!]} is closed for a month. Tick every part that will be late, then press Check.` },
-      a11yDescription: `The made-up Zip-9 bike's supply web. The factory is on Canada's Atlantic coast. ${w.parts.map((pt) => (pt === "wheels" ? "Wheels: built in South America from spokes made in Asia (spokes cross the Pacific to South America), then shipped by the Atlantic sea route" : `${PART_NAME[pt]}: from ${regionName(w.regions[pt]!)}, by the ${routeList(w.regions[pt]!)}`)).join(". ")}. The ${ROUTE_NAME[ROUTES[r]!]} is closed. Tick every part that will be late.`,
+      params: { m: m("closure"), r, hb, ...regionParams(w.regions) },
+      prompt: { line: "gw.prompt.closure", text: `Zip-9 bike (made up): the ${closed} is closed for a month. Choose every part that will be late, then press Check.` },
+      a11yDescription: `The made-up Zip-9 bike's supply web. The factory is on ${HUB[hub].coast}. ${w.parts.map((pt) => (pt === "wheels" ? "Wheels: built in South America from spokes made in Asia (spokes cross the Pacific to South America), then shipped by the Atlantic sea route" : `${PART_NAME[pt]}: from ${regionName(w.regions[pt]!)}, by the ${routeList(w.regions[pt]!, hub)}`)).join(". ")}. The ${closed} is closed. Choose every part that will be late.`,
     };
   }
 }
 const regionName = (r: Region) => ({ europe: "Europe", africa: "Africa", southAmerica: "South America", asia: "Asia", australia: "Australia" })[r];
-const routeList = (r: Region) => (r === "asia" || r === "australia" ? "Pacific sea route, then the cross-Canada rail line" : "Atlantic sea route");
+const routeList = (r: Region, hub: Hub) => (r === "asia" || r === "australia" ? `Pacific sea route, then the ${HUB[hub].rail.toLowerCase()}` : "Atlantic sea route");
 export const MADEWHERE_TEXT: readonly { q: string; opts: Record<string, string> }[] = [
-  { q: "Zip-9 bikes are sold in a shop in Canada. Where were their parts made?", opts: { right: "Parts were made on several continents", sold: "All in Canada, where the bikes are sold", one: "In one big factory that makes every part" } },
-  { q: "The gears supplier has to close for a month. What happens to the bike shop in Canada?", opts: { right: "New bikes run late: no gears, no bikes", far: "Nothing changes: the gears supplier is far away", local: "Only shops near the gears supplier are hit" } },
+  { q: "Zip-9 bikes are sold in a shop in {country}. Where were their parts made?", opts: { right: "Parts were made on several continents", sold: "All in {country}, where the bikes are sold", one: "In one big factory that makes every part" } },
+  { q: "The gears supplier has to close for a month. What happens to the bike shop in {country}?", opts: { right: "New bikes run late: no gears, no bikes", far: "Nothing changes: the gears supplier is far away", local: "Only shops near the gears supplier are hit" } },
 ];
 function madewhereItem(rng: Rng, id: string, seed: number): Item {
   const v = rng.int(0, MADEWHERE_TEXT.length - 1);
   const t = MADEWHERE_TEXT[v]!;
   let w = web(rng, true);
   while (v === 1 && !w.parts.includes("gears")) w = web(rng, true);
+  const hb = rng.int(0, HUBS.length - 1);
+  const country = HUB[hubAt(hb)].country;
+  const fill = (x: string) => x.replaceAll("{country}", country);
   return {
     ...base(seed, "madewhere", id),
-    answer: { kind: "choice", correct: "right", options: rng.shuffle(Object.entries(t.opts).map(([k, s]) => opt(k, s))) },
-    params: { m: m("madewhere"), v, ...regionParams(w.regions) },
-    prompt: { line: `gw.prompt.madewhere${v}`, text: `${t.q} (The Zip-9 bike and its suppliers are made up.)` },
-    a11yDescription: `The made-up Zip-9 bike's supply web: ${w.parts.map((pt) => (pt === "wheels" ? "wheels built in South America from spokes made in Asia" : `${PART_NAME[pt].toLowerCase()} from ${regionName(w.regions[pt]!)}`)).join("; ")}; all go to a factory in Canada, then to the shop. Choose the best answer.`,
+    answer: { kind: "choice", correct: "right", options: rng.shuffle(Object.entries(t.opts).map(([k, s]) => opt(k, fill(s)))) },
+    params: { m: m("madewhere"), v, hb, ...regionParams(w.regions) },
+    prompt: { line: `gw.prompt.madewhere${v}`, text: `${fill(t.q)} (The Zip-9 bike and its suppliers are made up.)` },
+    a11yDescription: `The made-up Zip-9 bike's supply web: ${w.parts.map((pt) => (pt === "wheels" ? "wheels built in South America from spokes made in Asia" : `${PART_NAME[pt].toLowerCase()} from ${regionName(w.regions[pt]!)}`)).join("; ")}; all go to a factory in ${country}, then to the shop. Choose the best answer.`,
   };
 }
 

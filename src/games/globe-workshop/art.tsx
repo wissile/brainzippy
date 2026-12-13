@@ -2,7 +2,7 @@ import { memo } from "react";
 import { INK } from "../../characters/palette";
 import { CompassRose } from "../postcard-trip/art";
 import { CONTINENTS, LAND, type LonLat, pathOf as eePath, worldOutline as eeOutline } from "../postcard-trip/geo";
-import { type City, type Part, PART_NAME, REGION_NAME, type Region, ROUTE_NAME, type Route, shownLat, shownLon } from "./data";
+import { type City, type Part, PART_NAME, REGION_NAME, type Region, type Route, shownLat, shownLon } from "./data";
 import { MAP, MAP_H, MERC, MERC_H, mercX, mercY, mx, my, ortho } from "./logic";
 
 /**
@@ -301,7 +301,7 @@ export function StripMap({ cities, reveal }: { cities: readonly StripCity[]; rev
 
 const ROUTE_Y: Record<Route, number> = { atlantic: 62, pacific: 150, rail: 150 };
 /** Parts on the left, the route boxes in the middle, the factory on the right. Late parts and the closed route are marked. */
-export function TradeWeb({ parts, regions, closed, late }: { parts: readonly Part[]; regions: Partial<Record<Part, Region>>; closed: Route | null; late: readonly Part[] }) {
+export function TradeWeb({ parts, regions, closed, late, country = "Canada" }: { parts: readonly Part[]; regions: Partial<Record<Part, Region>>; closed: Route | null; late: readonly Part[]; country?: string }) {
   const rowY = (i: number) => 47 + i * Math.min(38, 170 / Math.max(1, parts.length - 1));
   const box = (r: Route, x: number, w: number, label: string) => (
     <g>
@@ -343,12 +343,11 @@ export function TradeWeb({ parts, regions, closed, late }: { parts: readonly Par
       <path d={`M282,${ROUTE_Y.atlantic} C302,${ROUTE_Y.atlantic} 302,110 318,110 M310,${ROUTE_Y.rail} C314,${ROUTE_Y.rail} 312,118 318,118`} fill="none" stroke={INK} strokeWidth="2" />
       <rect x="318" y="84" width="76" height="60" rx="8" fill={GW.brassLight} stroke={INK} strokeWidth="2" />
       <text x="356" y="106" textAnchor="middle" className="gw-svg-pill">Factory</text>
-      <text x="356" y="127" textAnchor="middle" className="gw-svg-tick">Canada</text>
+      <text x="356" y="127" textAnchor="middle" className="gw-svg-tick">{country}</text>
       <text x="356" y="160" textAnchor="middle" className="gw-svg-tick gw-halo">→ shop</text>
     </g>
   );
 }
-export const routeName = (r: Route) => ROUTE_NAME[r];
 
 // ---------------------------------------------------------------- the journey (why people move)
 

@@ -658,7 +658,7 @@
       "speaker": "gloop"
     },
     "gw.hint.made.sold": {
-      "text": "Follow the arrows from the factory back to the suppliers. Are they all in Canada?",
+      "text": "Follow the arrows from the factory back to the suppliers. Are they all in the factory's country?",
       "speaker": "gloop"
     },
     "gw.hint.made.one": {

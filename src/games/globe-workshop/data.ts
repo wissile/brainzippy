@@ -2,8 +2,9 @@
  * Yonder's Globe Workshop — sourced facts (pure data, no React). Every figure here is cited in
  * docs/worlds/globe-workshop.md ("Accuracy notes", with access dates) and flagged there for expert review.
  *
- *   Coordinates   GeoNames geographical database (geonames.org, CC BY 4.0), one source for every city, looked up
- *                 2026-12-07. Stored to two decimals; the game shows and asks only whole degrees (`shownLat/Lon`).
+ *   Coordinates   GeoNames geographical database (geonames.org, CC BY 4.0), looked up 2026-12-07; Harare, Lilongwe,
+ *                 Maputo and Antananarivo from the UK PCGN toponymic factfiles (gov.uk), looked up 2026-12-13. Stored to
+ *                 two decimals; the game shows and asks only whole degrees (`shownLat/Lon`), and says so on screen.
  *   Time zones    IANA tz database (data.iana.org/time-zones/tzdb), current STANDARD offsets (STDOFF), looked up
  *                 2026-12-07. Daylight saving time is left out everywhere (the boards say so on screen).
  *   Areas         Encyclopaedia Britannica: Africa ≈ 30,365,000 km² (britannica.com/place/Africa); Greenland
@@ -23,7 +24,8 @@ export type CityId =
   | "washington" | "ottawa" | "mexico" | "reykjavik" | "anchorage"
   | "canberra" | "wellington" | "capetown" | "perth"
   | "santiago" | "lima" | "rio" | "buenosaires"
-  | "london" | "nairobi" | "chengdu";
+  | "london" | "nairobi" | "chengdu"
+  | "harare" | "lilongwe" | "maputo" | "antananarivo";
 
 export interface City {
   id: CityId;
@@ -32,8 +34,10 @@ export interface City {
   /** GeoNames latitude / longitude in decimal degrees (north and east positive), rounded to 0.01°. */
   lat: number;
   lon: number;
-  /** GeoNames id, so a reviewer can re-check the coordinates. */
-  geonames: number;
+  /** GeoNames id, so a reviewer can re-check the coordinates (cities added after GeoNames became unreachable carry `pcgn`). */
+  geonames?: number;
+  /** For cities whose coordinates come from a UK PCGN toponymic factfile: the factfile and its date. */
+  pcgn?: string;
   /** IANA zone and its current standard offset from UTC in hours (5.5 = UTC+5:30). Daylight saving left out. */
   zone: string;
   utc: number;
@@ -65,6 +69,13 @@ export const CITIES: readonly City[] = [
   { id: "nairobi", name: "Nairobi", country: "Kenya", lat: -1.28, lon: 36.82, geonames: 184745, zone: "Africa/Nairobi", utc: 3 },
   // Chengdu (104°E) sits in the ideal UTC+7 strip but keeps China's one official time, UTC+8 (the time-zone strip map)
   { id: "chengdu", name: "Chengdu", country: "China", lat: 30.67, lon: 104.07, geonames: 1815286, zone: "Asia/Shanghai", utc: 8 },
+  // More African coordinate cities (review M7): UK Permanent Committee on Geographical Names (PCGN) toponymic factfiles,
+  // the capital's administrative-centre coordinates in degrees, minutes and seconds, converted to 0.01°; looked up
+  // 2026-12-13. Zones from the IANA tz database (tzdata 2026e): no daylight saving in any of them.
+  { id: "harare", name: "Harare", country: "Zimbabwe", lat: -17.82, lon: 31.04, pcgn: "Zimbabwe, Feb 2024: 17°49′04″S 31°02′41″E", zone: "Africa/Harare", utc: 2 },
+  { id: "lilongwe", name: "Lilongwe", country: "Malawi", lat: -13.97, lon: 33.79, pcgn: "Malawi, Jul 2025: 13°58′01″S 33°47′14″E", zone: "Africa/Blantyre", utc: 2 },
+  { id: "maputo", name: "Maputo", country: "Mozambique", lat: -25.97, lon: 32.58, pcgn: "Mozambique, Nov 2023 (rev. Nov 2026): 25°58′00″S 32°35′00″E", zone: "Africa/Maputo", utc: 2 },
+  { id: "antananarivo", name: "Antananarivo", country: "Madagascar", lat: -18.92, lon: 47.52, pcgn: "Madagascar, Mar 2024: 18°55′00″S 47°31′00″E", zone: "Indian/Antananarivo", utc: 3 },
 ];
 export const CITY_IDS = CITIES.map((c) => c.id);
 export const city = (id: CityId | string): City => CITIES.find((c) => c.id === id) ?? CITIES[0]!;
@@ -285,13 +296,28 @@ export type Region = "europe" | "africa" | "southAmerica" | "asia" | "australia"
 export const REGION_NAME: Record<Region, string> = { europe: "Europe", africa: "Africa", southAmerica: "South America", asia: "Asia", australia: "Australia" };
 export type Route = "atlantic" | "pacific" | "rail";
 export const ROUTES: readonly Route[] = ["atlantic", "pacific", "rail"];
-export const ROUTE_NAME: Record<Route, string> = { atlantic: "Atlantic sea route", pacific: "Pacific sea route", rail: "Cross-Canada rail line" };
+export const ROUTE_NAME: Record<Route, string> = { atlantic: "Atlantic sea route", pacific: "Pacific sea route", rail: "rail line" };
 /**
- * The fictional Zip-9 bike is put together at a (fictional) factory on Canada's Atlantic coast. Parts from Europe,
+ * Where the (fictional) Zip-9 factory is, per item (review M7: the web doesn't always end in Canada). Each site is on a
+ * country's Atlantic-side coast with a real rail link from its Pacific side, so the same web fits all three: Canada's
+ * cross-country rail, Mexico's Interoceanic Corridor (gob.mx) and the Panama Canal Railway (Logistics Cluster). Only the
+ * rail line's existence is claimed; the factory, suppliers and their routes are made up and labelled so.
+ */
+export type Hub = "canada" | "mexico" | "panama";
+export const HUBS: readonly Hub[] = ["canada", "mexico", "panama"];
+export const HUB: Record<Hub, { country: string; coast: string; rail: string }> = {
+  canada: { country: "Canada", coast: "Canada's Atlantic coast", rail: "Cross-Canada rail line" },
+  mexico: { country: "Mexico", coast: "Mexico's Gulf coast", rail: "Cross-Mexico rail line" },
+  panama: { country: "Panama", coast: "Panama's Caribbean coast", rail: "Cross-Panama rail line" },
+};
+export const hubAt = (i: number): Hub => HUBS[i] ?? "canada";
+export const routeNameAt = (r: Route, hub: Hub) => (r === "rail" ? HUB[hub].rail : ROUTE_NAME[r]);
+/**
+ * The fictional Zip-9 bike is put together at a (fictional) factory on the hub's Atlantic-side coast. Parts from Europe,
  * Africa and South America come by the Atlantic sea route; parts from Asia and Australia cross the Pacific, then the
- * cross-Canada rail line. The wheels are built at a (fictional) wheel workshop in South America from spokes made in
- * Asia (shipped across the Pacific to South America), then come by the Atlantic: so the wheels depend on the Pacific
- * route too. Every claim is about this made-up web only and is drawn on the board.
+ * hub's rail line. The wheels are built at a (fictional) wheel workshop in South America from spokes made in Asia
+ * (shipped across the Pacific to South America), then come by the Atlantic: so the wheels depend on the Pacific route
+ * too. Every claim is about this made-up web only and is drawn on the board.
  */
 export const ROUTES_OF: Record<Region, readonly Route[]> = {
   europe: ["atlantic"], africa: ["atlantic"], southAmerica: ["atlantic"], asia: ["pacific", "rail"], australia: ["pacific", "rail"],

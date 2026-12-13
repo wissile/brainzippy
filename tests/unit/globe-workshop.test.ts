@@ -410,6 +410,29 @@ describe("accuracy: sourced data and the maths behind every answer", () => {
     expect(routesOf("gears", "asia")).toEqual(["pacific", "rail"]);
     expect(ofMode("closure").some((e) => e.answer.kind === "set" && e.answer.correct.includes("wheels") && P(e, "r") === 1)).toBe(true);
   });
+  it("Africa in the coordinate pool (review M7): at least four African reading cities, each sourced (GeoNames or a PCGN factfile)", () => {
+    const AFRICA_IDS = ["capetown", "harare", "lilongwe", "maputo", "antananarivo"];
+    expect(COORD_CITIES.filter((id) => AFRICA_IDS.includes(id)).length).toBeGreaterThanOrEqual(4);
+    for (const c of CITIES) expect(c.geonames !== undefined || !!c.pcgn, c.id).toBe(true);
+    // the PCGN degrees-minutes-seconds convert to the stored decimals (to 0.01°)
+    const dms = (t: string) => [...t.matchAll(/(\d+)°(\d+)′(\d+)″([NSEW])/g)].map(([, d, mi, se, h]) => (Number(d) + Number(mi) / 60 + Number(se) / 3600) * (h === "S" || h === "W" ? -1 : 1));
+    for (const c of CITIES.filter((x) => x.pcgn)) {
+      const [la, lo] = dms(c.pcgn!);
+      expect(Math.abs(la! - c.lat), c.id).toBeLessThanOrEqual(0.006);
+      expect(Math.abs(lo! - c.lon), c.id).toBeLessThanOrEqual(0.006);
+    }
+    // they are used: across seeds an African city is read, plotted as a crate or posted to
+    const used = new Set<string>();
+    for (const ex of [...ofMode("pair"), ...ofMode("source"), ...ofMode("desk"), ...ofMode("span")]) for (const k of ["c", "a", "b"]) if (ex.params?.[k] !== undefined) used.add(cityAt(P(ex, k)).id);
+    for (const id of ["harare", "lilongwe", "maputo", "antananarivo"]) expect(used.has(id), id).toBe(true);
+  });
+  it("the trade web's factory isn't always in Canada (review M7): three sites, each named on the board and in the prompt", () => {
+    const hubs = new Set<number>();
+    for (const ex of [...ofMode("closure"), ...ofMode("madewhere")]) hubs.add(P(ex, "hb"));
+    expect(hubs).toEqual(new Set([0, 1, 2]));
+    for (const ex of ofMode("closure")) if (P(ex, "r") === 2) expect(ex.prompt!.text, ex.id).toMatch(/Cross-(Canada|Mexico|Panama) rail line/);
+    for (const ex of ofMode("madewhere")) expect(ex.prompt!.text, ex.id).toMatch(/Canada|Mexico|Panama/);
+  });
   it("source and desk: pins are at least 48° apart, so no two pin buttons overlap; each crate's coordinates are its pin's", () => {
     const sep = (a: string, b: string) => Math.hypot(shownLon(city(a.slice(4))) - shownLon(city(b.slice(4))), shownLat(city(a.slice(4))) - shownLat(city(b.slice(4))));
     for (const ex of [...ofMode("source"), ...ofMode("desk")]) {
@@ -591,7 +614,7 @@ describe("diagnosed first-miss hints", () => {
     expect(t("meridian.parallel")).toMatch(/parallel/);
     expect(t("span.subtract")).toMatch(/opposite sides of the equator/);
     expect(t("size.greenland")).toMatch(/look alike/);
-    expect(t("made.sold")).toMatch(/all in Canada/i);
+    expect(t("made.sold")).toMatch(/all in the factory's country/i);
     expect(t("reasons.one")).toMatch(/more than one reason/);
     expect(t("exc.chinaStrips")).toMatch(/choose/);
     for (const k of HINT_KEYS) expect(t(k), k).not.toMatch(/\b\d{2}:\d{2}\b/);
