@@ -66,6 +66,7 @@ describe("path data in the packs", () => {
       sci: ["splash-lab", "wonder-fair", "rocket-lab", "coaster-park"],
       pilot: ["busy-airport", "sky-hoops", "compass-runways", "flight-plan"],
       nature: ["riverbank-homes", "rock-pool-rangers", "reef-rescue", "rewild-valley"],
+      geo: ["picnic-map", "postcard-trip", "balloon-atlas", "globe-workshop"],
     });
   });
   it("coverage today (informational): which ages each path still needs", () => {

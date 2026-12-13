@@ -52,8 +52,8 @@ describe("registry and definition", () => {
     for (const s of globeWorkshop.skillIds) expect(getSkill(s), s).toBeDefined();
     expect(EXERCISE_PREFIX["globe-workshop"]).toBe("gw");
   });
-  it("the geo library stays as it was: this world doesn't mark the path live", () => {
-    expect(getLibrary("geo")!.path?.live).toBe(false);
+  it("the geo path is live since the Geography integration (D-056)", () => {
+    expect(getLibrary("geo")!.path?.live).toBe(true);
   });
   it("prerequisites point only at taught skills: inside this world, or Postcard Trip's (assumed by age at 12)", () => {
     const taught = new Set(registry.worlds.flatMap((w) => w.skills));

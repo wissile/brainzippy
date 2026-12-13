@@ -55,10 +55,10 @@ describe("registry and definition", () => {
     for (const s of balloonAtlas.skillIds) expect(getSkill(s), s).toBeDefined();
     expect(EXERCISE_PREFIX["balloon-atlas"]).toBe("ya");
   });
-  it("geo.world.equator is reused, not redeclared; the library path is not marked live by this world", () => {
+  it("geo.world.equator is reused, not redeclared; the geo path is live since the Geography integration (D-056)", () => {
     expect(registry.skills.filter((s) => s.id === "geo.world.equator")).toHaveLength(1);
     expect(balloonAtlas.skillIds).toContain("geo.world.equator");
-    expect(getLibrary("geo")!.path?.live).toBe(false);
+    expect(getLibrary("geo")!.path?.live).toBe(true);
   });
   it("prerequisites point only at skills Postcard Trip teaches, assumed by age for a 12-year-old; biomes needs the equator", () => {
     const taught = new Set(registry.worlds.flatMap((w) => w.skills));
