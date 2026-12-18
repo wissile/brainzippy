@@ -176,6 +176,14 @@ describe("exact truss solver (method of joints)", () => {
     for (const P0 of [8, 16, 24, 32]) expect(eq(solveTruss(KING, { C: P0 }).force.AC!, q(-5 * P0, 8))).toBe(true);
     for (const P0 of [8, 16, 24, 32]) expect(fmtQ(rafterForce(P0))).toBe(String((5 * P0) / 8));
   });
+  it("the cached 1 kN solution, scaled, equals a direct solve for every case and load", () => {
+    for (const [tr, t] of TRUSSES.entries())
+      for (const [lc, c] of loadCases(t).entries())
+        for (const kN of [8, 16, 24, 32]) {
+          const direct = solveTruss(t, loadsOf(t, c.joints, kN)).force, cached = trussCase({ tr, lc, kN }).sol.force;
+          for (const m of t.members) expect(eq(direct[m.id]!, cached[m.id]!), `${t.id} ${c.id} ${m.id}`).toBe(true);
+        }
+  });
   it("member items: levels 1–4 never ask a zero member (|F| ≥ 1 kN), and the answer is the solver's sign", () => {
     for (const ex of ofMode("member")) {
       const { t, sol } = trussCase({ tr: P(ex, "tr"), lc: P(ex, "lc"), kN: P(ex, "kN") });
@@ -183,7 +191,7 @@ describe("exact truss solver (method of joints)", () => {
       expect(Math.abs(val(f))).toBeGreaterThanOrEqual(1);
       expect(ex.answer.kind === "choice" && ex.answer.correct).toBe(kindOf(f));
     }
-    expect(MEMBER_KING.length + MEMBER_FLAT.length).toBeGreaterThanOrEqual(40);
+    expect(MEMBER_KING().length + MEMBER_FLAT().length).toBeGreaterThanOrEqual(40);
   });
   it("label: the answer is every member's solver sign; levels 3–4 have no zero member; level 5+ has a few", () => {
     for (const ex of ofMode("label")) {
@@ -195,10 +203,10 @@ describe("exact truss solver (method of joints)", () => {
       expect(t.members.length).toBeGreaterThanOrEqual(5);
       expect(t.members.length).toBeLessThanOrEqual(13);
     }
-    expect(LABEL_POOLS.any.length).toBeGreaterThanOrEqual(20);
+    expect(LABEL_POOLS.any().length).toBeGreaterThanOrEqual(20);
   });
   it("zero: exactly one of the three options carries no force, shown by a joint rule; the others carry ≥ 1 kN", () => {
-    for (const z of ZERO_POOL) {
+    for (const z of ZERO_POOL()) {
       const { t, sol, loads } = trussCase(z);
       expect(isZero(sol.force[z.zero]!)).toBe(true);
       expect(zeroReason(t, loads, z.zero)).not.toBeNull();
@@ -282,6 +290,12 @@ describe("test data and decision matrices", () => {
         const fails = c.opts.map((o, i) => climbFails(c, rules, o, c.price[i]));
         expect(fails.filter((f) => f.length === 0)).toHaveLength(1);
         expect(climbs(c.tp, c.f, c.r0, c.need)).toBe(false); // the kart really stalled
+        // the integer checks agree with the exact rational rules
+        c.opts.forEach((o, i) => {
+          expect(fails[i]!.includes("climb")).toBe(!climbs(c.tp, c.f, o, c.need));
+          if (rules >= 2) expect(fails[i]!.includes("flat")).toBe(!quickOnFlat(c.f, o, q(c.rmin[0], c.rmin[1])));
+          expect(Number.isInteger(val(wheelPush(c.tp, c.f, o)))).toBe(true);
+        });
         if (rules === 2) expect(fails.map((f) => f.join("+")).sort()).toEqual(["", "climb", "flat"]);
         if (rules === 3) expect(fails.some((f) => f.length === 1 && f[0] === "budget")).toBe(true);
       }
@@ -331,8 +345,8 @@ describe("level table, rounds and pools", () => {
   it("every pool is at least as big as the slots that draw from it, so a round never repeats a gear set, truss + load, table or matrix", () => {
     const size: Record<string, number> = {
       train2: TRAINS[2]!.length, train3: TRAINS[3]!.length, train5: TRAINS[5]!.length, turns: TURNS_POOL.length, tradeoff: TRADE_POOL.length, idler: IDLER_POOL.length, compound: COMPOUND_POOL.length,
-      chain: CHAIN_POOL.length, hill: HILL_POOL.length, memberKing: MEMBER_KING.length, memberFlat: MEMBER_FLAT.length, "label-king": LABEL_POOLS.king.length, "label-warren": LABEL_POOLS.warren.length,
-      "label-any": LABEL_POOLS.any.length, zero: ZERO_POOL.length, force: 4, hoist: HOIST_POOL.length, fair: FAIR_POOL.length, trials: TRIALS_TEXT.length, trials3: TRIALS3.length, rerun: RERUN_POOL.length,
+      chain: CHAIN_POOL.length, hill: HILL_POOL.length, memberKing: MEMBER_KING().length, memberFlat: MEMBER_FLAT().length, "label-king": LABEL_POOLS.king().length, "label-warren": LABEL_POOLS.warren().length,
+      "label-any": LABEL_POOLS.any().length, zero: ZERO_POOL().length, force: 4, hoist: HOIST_POOL.length, fair: FAIR_POOL.length, trials: TRIALS_TEXT.length, trials3: TRIALS3.length, rerun: RERUN_POOL.length,
       combine: COMBINE_POOL.length, total: MATRIX_POOLS.total.length, pick: MATRIX_POOLS.pick.length, pickC: MATRIX_POOLS.pickC.length, weights: MATRIX_POOLS.weights.length,
       climb1: CLIMB_POOLS[1].length, climb2: CLIMB_POOLS[2].length, climb3: CLIMB_POOLS[3].length,
     };

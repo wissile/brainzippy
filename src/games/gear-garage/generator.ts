@@ -2,8 +2,8 @@ import type { AnswerOption, Exercise, ExerciseGenerator, GeneratorBand } from ".
 import { type Rng, createRng, hashSeed } from "../../engine/rng";
 import {
   CRITERIA, CRIT_NAME, type Criterion, DESIGN_NAMES, type Design, KING, KIND_WORD, type Kind, type Loads, MODES, type Matrix, type Mode, type Run, TESTED, TEST_VARS, TRUSSES,
-  type TestVar, type Truss, VAR_NAME, VAR_VALUES, bestPassing, chainRatio, climbs, cmp, compoundRatio, failsWhy, fmtQ, isHalfStep, isTop, isWhole, jointAt, jointWords, kindOf,
-  lastTurn, median, memberShape, mul, passes, plain, q, quickOnFlat, solveTruss, sum, trussIx, val, weighted, wheelPush, TURN_WORD, type Turn, flip, add, kingRole,
+  type TestVar, type Truss, VAR_NAME, VAR_VALUES, bestPassing, chainRatio, cmp, compoundRatio, failsWhy, fmtQ, isHalfStep, isTop, isWhole, jointAt, jointWords, kindOf,
+  lastTurn, median, memberShape, mul, passes, plain, q, solveTruss, sum, trussIx, val, weighted, TURN_WORD, type Turn, flip, add, kingRole,
 } from "./logic";
 
 /**
@@ -458,47 +458,72 @@ export function zeroReason(t: Truss, loads: Loads, member: string): { joint: str
 }
 
 interface TCase { tr: number; lc: number; kN: number }
+/** Solutions are linear in the load: each truss + load case is solved once for 1 kN and scaled (unit-tested against a direct solve). */
+const SOLVED = new Map<string, ReturnType<typeof solveTruss>>();
 const caseOf = (x: TCase) => {
   const t = TRUSSES[x.tr]!;
   const c = loadCases(t)[x.lc]!;
-  return { t, c, loads: loadsOf(t, c.joints, x.kN), sol: solveTruss(t, loadsOf(t, c.joints, x.kN)) };
+  const loads = loadsOf(t, c.joints, x.kN);
+  const key = `${x.tr}:${x.lc}`;
+  let unit = SOLVED.get(key);
+  if (!unit) SOLVED.set(key, (unit = solveTruss(t, loadsOf(t, c.joints, 1))));
+  const k = q(x.kN);
+  const sol = {
+    force: Object.fromEntries(Object.entries(unit.force).map(([m, f]) => [m, mul(f, k)])),
+    reaction: { px: mul(unit.reaction.px, k), py: mul(unit.reaction.py, k), ry: mul(unit.reaction.ry, k) },
+  };
+  return { t, c, loads, sol };
 };
 export const trussCase = caseOf;
+/** Sign pattern and size per member at 1 kN (cached per truss + load case; pools read this, never re-solving). */
+const UNIT = new Map<string, { kinds: Record<string, Kind>; mag: Record<string, number> }>();
+function unitCase(tr: number, lc: number) {
+  const key = `${tr}:${lc}`;
+  let u = UNIT.get(key);
+  if (!u) {
+    const { sol } = caseOf({ tr, lc, kN: 1 });
+    u = { kinds: Object.fromEntries(Object.entries(sol.force).map(([m, f]) => [m, kindOf(f)])), mag: Object.fromEntries(Object.entries(sol.force).map(([m, f]) => [m, Math.abs(val(f))])) };
+    UNIT.set(key, u);
+  }
+  return u;
+}
 const FLAT = ["pratt2", "howe2", "pratt3", "pratt3m", "howe3", "howe3m", "warren"].map(trussIx);
 const allCases = (trs: readonly number[]): TCase[] =>
   trs.flatMap((tr) => loadCases(TRUSSES[tr]!).flatMap((_, lc) => LOADS.map((kN) => ({ tr, lc, kN }))));
 interface MCase extends TCase { mb: string }
 const memberCases = (trs: readonly number[]): MCase[] =>
-  allCases(trs).flatMap((x) => Object.entries(caseOf(x).sol.force).filter(([, f]) => Math.abs(val(f)) >= 1).map(([mb]) => ({ ...x, mb })));
+  allCases(trs).flatMap((x) => Object.entries(unitCase(x.tr, x.lc).mag).filter(([, f]) => f * x.kN >= 1).map(([mb]) => ({ ...x, mb })));
 const spread = <T,>(name: string, xs: T[], n: number) => createRng(hashSeed("gg-pool", name)).shuffle(xs).slice(0, n);
-export const MEMBER_KING = spread("memberKing", memberCases([trussIx("king")]), 40);
-export const MEMBER_FLAT = spread("memberFlat", memberCases(FLAT), 40);
-const noZero = (x: TCase) => Object.values(caseOf(x).sol.force).every((f) => f.n !== 0);
-export const LABEL_POOLS: Record<"king" | "warren" | "any", TCase[]> = {
-  king: allCases([trussIx("king")]).filter(noZero),
-  warren: allCases([trussIx("warren")]).filter(noZero),
-  any: spread("labelAny", allCases(FLAT).filter((x) => {
-    const { t, sol } = caseOf(x);
-    const z = Object.values(sol.force).filter((f) => f.n === 0).length;
-    // a few zero members, never a truss where most members do nothing (a load at an end post)
-    return z >= 1 && z <= Math.floor(t.members.length / 3);
-  }), 40),
+/** Truss pools are built on first use (each needs dozens of exact solves), so loading the world stays light. */
+const lazy = <T,>(f: () => T) => {
+  let v: T | undefined;
+  return () => (v ??= f());
+};
+export const MEMBER_KING = lazy(() => spread("memberKing", memberCases([trussIx("king")]), 40));
+export const MEMBER_FLAT = lazy(() => spread("memberFlat", memberCases(FLAT), 40));
+const zeros = (x: TCase) => Object.values(unitCase(x.tr, x.lc).kinds).filter((k) => k === "Z").length;
+export const LABEL_POOLS: Record<"king" | "warren" | "any", () => TCase[]> = {
+  king: lazy(() => allCases([trussIx("king")]).filter((x) => zeros(x) === 0)),
+  warren: lazy(() => allCases([trussIx("warren")]).filter((x) => zeros(x) === 0)),
+  // a few zero members, never a truss where most members do nothing (a load at an end post)
+  any: lazy(() => spread("labelAny", allCases(FLAT).filter((x) => zeros(x) >= 1 && zeros(x) <= Math.floor(TRUSSES[x.tr]!.members.length / 3)), 40)),
 };
 interface ZCase extends TCase { zero: string; others: [string, string] }
-export const ZERO_POOL: ZCase[] = spread("zero", allCases([trussIx("king"), ...FLAT]).flatMap((x) => {
-  const { t, sol, loads } = caseOf(x);
-  const zeros = Object.entries(sol.force).filter(([mb, f]) => f.n === 0 && zeroReason(t, loads, mb));
-  const live = Object.entries(sol.force).filter(([, f]) => Math.abs(val(f)) >= 1).map(([mb]) => mb);
+export const ZERO_POOL = lazy((): ZCase[] => spread("zero", allCases([trussIx("king"), ...FLAT]).flatMap((x) => {
+  const t = TRUSSES[x.tr]!, u = unitCase(x.tr, x.lc);
+  const loads = loadsOf(t, loadCases(t)[x.lc]!.joints, x.kN);
+  const zs = Object.keys(u.kinds).filter((mb) => u.kinds[mb] === "Z" && zeroReason(t, loads, mb));
+  const live = Object.keys(u.mag).filter((mb) => u.mag[mb]! * x.kN >= 1);
   // one zero member with a joint rule that shows it; the two other options carry force
-  if (zeros.length !== 1 || live.length < 2) return [];
+  if (zs.length !== 1 || live.length < 2) return [];
   const r = createRng(hashSeed("gg-zero", x.tr, x.lc, x.kN));
   const others = r.shuffle(live).slice(0, 2) as [string, string];
-  return [{ ...x, zero: zeros[0]![0], others }];
-}), 40);
+  return [{ ...x, zero: zs[0]!, others }];
+}), 40));
 
 const KIND_OPTS = () => [opt("T", "Tension: it is stretched"), opt("C", "Compression: it is squeezed"), opt("Z", "No force")];
 function memberItem(rng: Rng, flat: boolean, id: string, seed: number, ctx: Ctx): Item {
-  const pool = flat ? MEMBER_FLAT : MEMBER_KING;
+  const pool = (flat ? MEMBER_FLAT : MEMBER_KING)();
   const x = pool[dealt(rng, ctx, flat ? "memberFlat" : "memberKing", pool.length)]!;
   const { t, c, sol } = caseOf(x);
   return {
@@ -510,7 +535,7 @@ function memberItem(rng: Rng, flat: boolean, id: string, seed: number, ctx: Ctx)
   };
 }
 function labelItem(rng: Rng, set: "king" | "warren" | "any", id: string, seed: number, ctx: Ctx): Item {
-  const pool = LABEL_POOLS[set];
+  const pool = LABEL_POOLS[set]();
   const x = pool[dealt(rng, ctx, `label-${set}`, pool.length)]!;
   const { t, c, sol } = caseOf(x);
   return {
@@ -527,7 +552,8 @@ function labelItem(rng: Rng, set: "king" | "warren" | "any", id: string, seed: n
   };
 }
 function zeroItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
-  const x = ZERO_POOL[dealt(rng, ctx, "zero", ZERO_POOL.length)]!;
+  const zp = ZERO_POOL();
+  const x = zp[dealt(rng, ctx, "zero", zp.length)]!;
   const { t, c } = caseOf(x);
   const ix = (mb: string) => t.members.findIndex((y) => y.id === mb);
   return {
@@ -889,43 +915,60 @@ const PEDAL = (f: number) => [f / 2, (3 * f) / 4, f, (3 * f) / 2];
 /** Which rules an option breaks (in order: climb, flat, budget); [] = meets every rule. */
 export function climbFails(c: Climb, rules: 1 | 2 | 3, rear: number, price = 0): ("climb" | "flat" | "budget")[] {
   const out: ("climb" | "flat" | "budget")[] = [];
-  if (!climbs(c.tp, c.f, rear, c.need)) out.push("climb");
-  if (rules >= 2 && !quickOnFlat(c.f, rear, q(c.rmin[0], c.rmin[1]))) out.push("flat");
+  // integer forms of the exact rules (unit-tested against climbs / quickOnFlat): tp·R ≥ need·F and F·rd ≥ rn·R
+  if (c.tp * rear < c.need * c.f) out.push("climb");
+  if (rules >= 2 && c.f * c.rmin[1] < c.rmin[0] * rear) out.push("flat");
   if (rules >= 3 && price > c.left) out.push("budget");
   return out;
 }
+/** Built directly (not by rejection): sort the bench's sprockets by which rules they break, then deal one of each kind. */
 function makeClimb(r: Rng, rules: 1 | 2 | 3): Climb | null {
   const f = r.pick([24, 36, 48]);
   const tp = r.pick(PEDAL(f));
   const need = r.pick([20, 24, 30, 36, 40, 45]);
-  // the kart's current sprocket stalls
-  const r0 = r.pick(SPROCKETS);
-  if (climbs(tp, f, r0, need)) return null;
-  const opts = r.shuffle(SPROCKETS.filter((s) => s !== r0)).slice(0, 3);
-  // every option's wheel push is a whole number of game units (the model shows the sums)
-  if ([r0, ...opts].some((s) => !isWhole(wheelPush(tp, f, s)))) return null;
   const rmin: [number, number] = r.pick([[1, 1], [3, 2], [2, 1]]);
-  const price = opts.map(() => r.pick([6, 8, 10, 12, 14]));
   const left = r.pick([8, 10, 12]);
-  const c: Climb = { f, tp, need, r0, opts, rmin, price, left };
-  const fails = opts.map((o, i) => climbFails(c, rules, o, price[i]));
-  const ok = fails.filter((x) => x.length === 0);
-  if (ok.length !== 1) return null;
+  // every wheel push shown is a whole number of game units (the model shows the sums)
+  const usable = SPROCKETS.filter((s) => (tp * s) % f === 0);
+  const base: Climb = { f, tp, need, r0: 0, opts: [], rmin, price: [], left };
+  const stall = usable.filter((s) => climbFails(base, 1, s).length > 0);
+  const slow = usable.filter((s) => !stall.includes(s) && climbFails(base, 2, s).includes("flat"));
+  const good = usable.filter((s) => climbFails(base, rules >= 2 ? 2 : 1, s).length === 0);
+  if (stall.length < (rules === 1 ? 3 : 2) || !good.length) return null;
+  const pickOut = (xs: readonly number[], not: readonly number[]) => {
+    const ys = xs.filter((x) => !not.includes(x));
+    return ys.length ? r.pick(ys) : null;
+  };
+  const cheap = () => r.pick([6, 8].filter((x) => x <= left)), dear = () => r.pick([14, 16].filter((x) => x > left));
+  let r0: number | null, opts: number[], price: number[];
   if (rules === 1) {
-    // exactly one climbs; one wrong option is smaller than the stalled sprocket, one sits between it and the answer
-    if (!opts.some((o) => o < r0)) return null;
-    if (!opts.some((o, i) => o > r0 && fails[i]!.length)) return null;
+    // one option climbs; one is smaller than the stalled sprocket; one sits between the stalled sprocket and the answer
+    const ans = r.pick(good);
+    const mids = stall.filter((s) => stall.some((x) => x < s));
+    r0 = pickOut(mids.filter((s) => stall.some((x) => x > s)), []);
+    if (r0 === null) return null;
+    const lo = pickOut(stall.filter((s) => s < r0!), []), hi = pickOut(stall.filter((s) => s > r0!), []);
+    if (lo === null || hi === null) return null;
+    opts = [ans, lo, hi];
+    price = opts.map(() => cheap());
+  } else {
+    if (!slow.length) return null;
+    r0 = r.pick(stall);
+    const ans = r.pick(good), st = pickOut(stall, [r0]), sl = r.pick(slow);
+    if (st === null) return null;
+    if (rules === 2) {
+      opts = [ans, st, sl];
+      price = opts.map(() => cheap());
+    } else {
+      // one meets all three; one climbs and is quick on the flat but costs more than is left; one stalls or is too slow
+      const over = pickOut(good, [ans]);
+      if (over === null) return null;
+      opts = [ans, over, r.chance(0.5) ? st : sl];
+      price = [cheap(), dear(), r.pick([6, 8, 14])];
+    }
   }
-  if (rules === 2) {
-    // one stalls, one is too slow on the flat, one meets both
-    if (!fails.some((x) => x.length === 1 && x[0] === "climb") || !fails.some((x) => x.length === 1 && x[0] === "flat")) return null;
-  }
-  if (rules === 3) {
-    // one meets all three; one meets climb and flat but is over budget; the third breaks climb or flat
-    if (!fails.some((x) => x.length === 1 && x[0] === "budget")) return null;
-    if (!fails.some((x) => x.length > 0 && !x.includes("budget"))) return null;
-  }
-  return c;
+  const order = r.shuffle([0, 1, 2]);
+  return { ...base, r0, opts: order.map((i) => opts[i]!), price: order.map((i) => price[i]!) };
 }
 export const CLIMB_POOLS: Record<1 | 2 | 3, Climb[]> = {
   1: buildPool("climb1", 40, (r) => makeClimb(r, 1), (c) => JSON.stringify(c)),
