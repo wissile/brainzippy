@@ -243,7 +243,9 @@ export const TrussSvg = memo(function TrussSvg({ t, loads, kinds = {}, glow = []
         );
       })}
       {/* example loads: an arrow down onto each loaded joint, its value beside the arrow */}
-      {Object.entries(loads).filter(([, kN]) => kN > 0).map(([id, kN]) => <LoadArrow key={id} L={L} t={t} id={id} kN={kN} />)}
+      {/* one load: its value beside the arrow; several equal loads: one caption below the truss (labels never crowd) */}
+      {Object.entries(loads).filter(([, kN]) => kN > 0).map(([id, kN], _i, all) => <LoadArrow key={id} L={L} t={t} id={id} kN={kN} label={all.length === 1} />)}
+      {Object.values(loads).filter((kN) => kN > 0).length > 1 && <text x={L.w / 2} y={L.h - 6} textAnchor="middle" className="gg-svg-load gg-halo">Each arrow: {Object.values(loads).find((kN) => kN > 0)} kN</text>}
       {ghostLoad && <g opacity="0.45"><LoadArrow L={L} t={t} id={ghostLoad} kN={0} ghost /></g>}
       {/* member tags */}
       {showTags && t.members.map((mb) => {
@@ -260,7 +262,7 @@ export const TrussSvg = memo(function TrussSvg({ t, loads, kinds = {}, glow = []
     </g>
   );
 });
-function LoadArrow({ L, t, id, kN, ghost = false }: { L: TrussLayout; t: Truss; id: string; kN: number; ghost?: boolean }) {
+function LoadArrow({ L, t, id, kN, ghost = false, label = true }: { L: TrussLayout; t: Truss; id: string; kN: number; ghost?: boolean; label?: boolean }) {
   const j = jointAt(t, j0(t, id));
   const x = jx(L, j.x), y = jy(L, j.y);
   const top = j.y > 0;
@@ -272,7 +274,7 @@ function LoadArrow({ L, t, id, kN, ghost = false }: { L: TrussLayout; t: Truss; 
     <g className="gg-load">
       <path d={`M${x} ${y1} L${x} ${y2 - 8}`} stroke={ghost ? GG.steelDark : GG.compression} strokeWidth="4" strokeDasharray={ghost ? "4 4" : undefined} />
       <path d={`M${x - 7} ${y2 - 9} L${x} ${y2} L${x + 7} ${y2 - 9} Z`} fill={ghost ? GG.steelDark : GG.compression} />
-      {!ghost && <text x={right ? x - 9 : x + 9} y={top ? y1 + 12 : y2 - 2} textAnchor={right ? "end" : "start"} className="gg-svg-load gg-halo">{kN} kN</text>}
+      {!ghost && label && <text x={right ? x - 9 : x + 9} y={top ? y1 + 12 : y2 - 2} textAnchor={right ? "end" : "start"} className="gg-svg-load gg-halo">{kN} kN</text>}
     </g>
   );
 }

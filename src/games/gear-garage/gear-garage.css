@@ -302,7 +302,7 @@
   .gg-table th, .gg-table td { padding: 1px 5px; }
   .gg-table thead th { font-size: 12px; }
   .gg-table caption { font-size: 12.5px; padding-bottom: 1px; }
-  .gg-log { font-size: 14px; }
+  .gg-log, .gg-matrix { font-size: 14px; }
   .gg-log td, .gg-log th { padding: 3px 8px; }
   .gg-sheet { padding: 3px; gap: 4px; }
   .gg-plans .gg-long { display: none; } .gg-plans .gg-short { display: inline; }
@@ -326,3 +326,4 @@
   .gg-model li, .gg-opt { transition: none !important; }
   .gg-stage .is-model { box-shadow: 0 0 0 4px var(--amber) !important; }
 }
+.mode-climb .gg-opt { touch-action: none; }

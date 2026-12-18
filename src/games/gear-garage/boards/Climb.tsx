@@ -9,7 +9,7 @@ import { DataCard, Frame, Method, ModelSteps, Options, Stage, flags } from "./sh
  * Hill Climb Day (the finale, engr.mech.gears): the chosen kart stalled on the steep part of Lookout Hill (a wheel chock
  * holds it; test karts carry sandbags and the Pedal-Bot, never a passenger). The kart log gives the game numbers;
  * choose the rear sprocket that meets every rule: the climb (levels 0–4), plus the flat speed (5–6), plus the price
- * against the budget left (7). On a right answer the kart climbs to the flag (reduced motion: it jumps there).
+ * against the budget left (7). A sprocket can be tapped, chosen by keyboard, or dragged onto the kart. On a right answer the kart climbs to the flag (reduced motion: it jumps there).
  */
 const W = 400, H = 236;
 export function ClimbBoard({ st, act, alongIndex, busy, progress, say }: BoardProps) {
@@ -34,7 +34,7 @@ export function ClimbBoard({ st, act, alongIndex, busy, progress, say }: BoardPr
       progress={progress}
       sub={rules === 1 ? "The climb rule" : rules === 2 ? "Climb and flat speed" : "Every rule and the budget"}
       scene={
-        <div className="gg-climbwrap">
+        <div className="gg-climbwrap" data-drop="kart">
           <Frame w={W} h={H} label={`Lookout Hill. ${done ? `The kart, now on the ${c.opts[right]}-tooth rear sprocket, has climbed to the summit flag.` : "The kart is stopped on the steep part, a wheel chock holding it."}`} svg={<HillScene w={W} h={H} at={done ? 0.86 : 0.5} stalled={!done} key={done ? "up" : `stall${replay}`} />} />
           {!done && say && (
             <button type="button" className="gg-replay" data-testid="gg-replaystall" aria-label="Hear what happened on the steep part" onClick={() => { audio.play("tap", { gain: 0.3 }); setReplay((r) => r + 1); void say("gg.test.stalls"); }}>
@@ -46,7 +46,7 @@ export function ClimbBoard({ st, act, alongIndex, busy, progress, say }: BoardPr
       panel={<>
         <DataCard title={`Kart log · ${GAME_NUMBERS.toLowerCase().replace(".", "")}`} rows={rows} note="Wheel push = pedal push × rear teeth ÷ front teeth." />
         <Method ex={ex} st={st} />
-        {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Fit the" />}
+        {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Fit the" dropTarget="kart" />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}
     />
