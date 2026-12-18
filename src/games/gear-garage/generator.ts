@@ -617,7 +617,7 @@ export const FAIR_POOL: Fair[] = buildPool<Fair>("fair", 36, (r) => {
 }, (f) => JSON.stringify(f.plans));
 export const FAIR_Q: Record<TestVar, (from: string, to: string) => string> = {
   tires: (a, b) => `Do ${b} tires climb farther than ${a} tires?`,
-  sprocket: (a, b) => `Does a ${b} rear sprocket climb farther than a ${a} one?`,
+  sprocket: (a, b) => `Does a ${b.replace(" teeth", "-tooth")} rear sprocket climb farther than a ${a.replace(" teeth", "-tooth")} one?`,
   sandbags: (a, b) => `Does carrying ${b} sandbags instead of ${a} change the climb?`,
   hill: () => "",
   rider: () => "",

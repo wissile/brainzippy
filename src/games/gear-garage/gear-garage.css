@@ -192,8 +192,8 @@
 
 /* ---------- tables (Test Track, Design Review) ---------- */
 .gg-sheet { width: 100%; height: 100%; padding: 8px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; overflow: hidden; }
-.gg-table { border-collapse: separate; border-spacing: 0; background: #fff; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; font-size: 14.5px; line-height: 1.2; }
-.gg-table caption { caption-side: top; text-align: left; padding: 0 2px 3px; font-weight: 900; font-size: 14px; color: var(--navy); }
+.gg-table { border-collapse: separate; border-spacing: 0; background: #fff; border: 2px solid var(--ink); border-radius: 10px; font-size: 14.5px; line-height: 1.2; }
+.gg-table caption { caption-side: top; text-align: left; padding: 0 4px 3px; font-weight: 900; font-size: 14px; color: var(--navy); }
 .gg-table caption small { font-weight: 700; font-size: 13px; }
 .gg-table th, .gg-table td { padding: 3px 8px; border-bottom: 1px solid #d9dfe6; text-align: left; white-space: nowrap; }
 .gg-table thead th { background: #e4ebf3; font-weight: 900; font-size: 13.5px; }
