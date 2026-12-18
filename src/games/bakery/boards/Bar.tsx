@@ -69,8 +69,9 @@ export function BarBoard({ st, act, alongIndex, busy }: BoardProps) {
     audio.play("tap", { gain: 0.3 });
     const next = picked === id ? null : id;
     setPicked(next);
-    // keyboard users: the bars come before the tags in tab order, so take focus to the first empty bar
-    if (next && kb.current) window.setTimeout(() => (document.querySelector('[data-testid="bk-slot"][aria-disabled="false"]') as HTMLElement | null)?.focus({ preventScroll: true }), 40);
+    // keyboard users: the bars come before the tags in tab order, so take focus to the first empty bar. Synchronously:
+    // the empty bars don't depend on this render, and a deferred focus let a quick Tab land on the keypad first.
+    if (next && kb.current) (document.querySelector('[data-testid="bk-slot"][aria-disabled="false"]') as HTMLElement | null)?.focus({ preventScroll: true });
   };
   const tapSlot = (id: string) => {
     if (picked) place(picked, id);
