@@ -310,6 +310,10 @@
   .ya-page-stk-art { display: none; }
   .ya-page-stk { font-size: 12px; padding: 0 4px; }
   .ya-card-where { font-size: 12px; }
+  /* the Atlas Page is the densest phone board (map, calendar, three rows of stickers, Check). The map and rows keep the
+     room: the tab row gives way (the top bar's stars show round progress), and after a miss the diagnosed hint stays
+     captioned in the prompt bar instead of a method card (as on short screens), the model shows on the rows */
+  .mode-atlas .ya-tabrow, .mode-atlas .ya-method { display: none; }
 }
 
 /* ---------- short landscape (phones on their side) ---------- */
@@ -361,6 +365,14 @@
   .ya-cal-month { font-size: 15px; }
   .ya-cal-place { font-size: 12px; }
   .ya-place-tag { font-size: 12.5px; padding: 1px 6px; }
+  /* Atlas Page: the map has room to spare, the four-sticker rows need width so a label wraps to at most three lines */
+  .mode-atlas .ya-layout { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  /* sticker cards (continent, country): the "→ page" tag sits on the card's top edge, so the name keeps the card's
+     width instead of being squeezed (and covered) beside it */
+  .mode-continent .ya-cards, .mode-country .ya-cards { row-gap: 10px; padding-top: 4px; }
+  .mode-continent .ya-card, .mode-country .ya-card { position: relative; }
+  .mode-continent .ya-card:has(.ya-card-where), .mode-country .ya-card:has(.ya-card-where) { padding-top: 9px; }
+  .mode-continent .ya-card-where, .mode-country .ya-card-where { position: absolute; right: 4px; top: -7px; max-width: calc(100% - 8px); padding: 0 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* on short screens the board itself shows the worked model (ticks, spots, steps, pages, rows, the pulsing option); the
      diagnosed hint stays captioned in the prompt bar */
   .ya-model { display: none !important; }
@@ -388,6 +400,15 @@
 .ya-fan-card .ya-scene-svg { width: 100%; height: 100%; }
 .ya-fan-card.c0 { transform: rotate(-6deg); } .ya-fan-card.c1 { transform: rotate(3deg) translateY(-8%); } .ya-fan-card.c2 { transform: rotate(-2deg); } .ya-fan-card.c3 { transform: rotate(5deg) translateY(-6%); }
 .ya-spread-label { font-size: 12px; font-weight: 800; line-height: 1.1; text-align: center; color: #2b2140; }
+/* landscape: four pages across (two rows for a whole trip), wider than the actor if need be, so a short screen keeps
+   the whole book between the top and the caption */
+@media (orientation: landscape) {
+  .ya-spread-book { display: grid; grid-template-columns: repeat(4, auto); width: max-content; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .ya-spread-page { width: 84px; }
+  .ya-spread-art { width: 80px; }
+}
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
