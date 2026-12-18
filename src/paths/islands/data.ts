@@ -194,6 +194,8 @@ export const OCEAN = {
   longestWord: 8,
   /** Islands still being built are drawn this much smaller than the live journeys and Monster Island. */
   smallScale: 0.78,
+  /** The shortest island button (picture + pill), px: a 3–5 tap target (D-053 QA). */
+  minTarget: 66,
 } as const;
 
 /** Where the pill starts (share of the picture height): small islands tuck it closer under the coast. */
@@ -256,8 +258,19 @@ export function oceanLayout(ids: readonly string[], w: number, h: number, home =
     const lines: 1 | 2 = need1 <= pw + 0.01 ? 1 : 2;
     return { room, pw, boxW: Math.max(a, pw), lines, ok: needW <= pw + 0.01 };
   };
+  // an island still being built is drawn smaller, but its button (picture + pill) never drops under OCEAN.minTarget
+  // tall: on short landscape phones the smaller picture grows back towards the live size instead
+  const smallArt = (aw: number): number => {
+    let as = aw * OCEAN.smallScale;
+    for (let i = 0; i < 3; i++) {
+      const ph = plaqueHeight(plaqueFont(as), 1);
+      const need = ((OCEAN.minTarget - ph) / plaqueAtFor(as)) * ISLAND_ASPECT;
+      as = Math.min(aw, Math.max(as, need));
+    }
+    return as;
+  };
   const fits = (aw: number, kb: number, ks: number): Fit | null => {
-    const as = aw * OCEAN.smallScale;
+    const as = smallArt(aw);
     const font = plaqueFont(ns ? as : aw);
     const B = rowFit(aw, kb, font, bigIds), S = rowFit(as, Math.max(1, ks), font, small);
     if (B.boxW > B.room + 0.01 || !B.ok || (ns && (S.boxW > S.room + 0.01 || !S.ok))) return null;
@@ -281,7 +294,7 @@ export function oceanLayout(ids: readonly string[], w: number, h: number, home =
   }
   if (!best) return empty;
   const { aw, kb, ks, rowsB, rowsS, font, lines, phB, phS, pwB, pwS } = best;
-  const as = aw * OCEAN.smallScale;
+  const as = smallArt(aw);
   // rows: the big rows in the middle (Monster Island and the live journeys at the heart of the archipelago), the
   // smaller islands still being built round them
   const R_ = rowsB + rowsS, mid = (R_ - 1) / 2;
