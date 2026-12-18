@@ -68,11 +68,11 @@
 .pg-scene-in, .pg-held { position: relative; display: block; width: 100%; height: 100%; min-height: 0; }
 .pg-art { width: 100%; height: 100%; overflow: visible; }
 .pg-chocks { position: absolute; left: 50%; bottom: 6px; translate: -50% 0; padding: 2px 10px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); font: 800 0.82rem/1.2 var(--font-display); color: var(--ink); white-space: nowrap; }
-.pg-tape-n { font: 800 9px/1 var(--font-display); fill: var(--ink); }
-.pg-meter-n, .pg-pile-n { font: 800 13px/1 var(--font-display); fill: var(--ink); }
-.pg-pile-n { font-size: 16px; }
-.pg-place { font: 800 11px/1 var(--font-display); fill: var(--ink); }
-.pg-icon-n { font: 800 13px/1 var(--font-display); fill: var(--ink); }
+.pg-tape-n { font: 800 15px/1 var(--font-display); fill: var(--ink); }
+.pg-meter-n, .pg-pile-n { font: 800 18px/1 var(--font-display); fill: var(--ink); }
+.pg-pile-n { font-size: 21px; }
+.pg-place { font: 800 16px/1 var(--font-display); fill: var(--ink); }
+.pg-icon-n { font: 800 19px/1 var(--font-display); fill: var(--ink); }
 .pg-tilt { transition: transform 700ms var(--ease-bounce, ease-out); }
 .pg-tilt.still { transition: none; }
 .pg-lift .pg-bucket { transition: transform 700ms ease-out; }
@@ -94,7 +94,7 @@
 .pg-testday { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; }
 .pg-testday-build { position: relative; min-height: 0; width: 100%; height: 100%; display: grid; }
 .pg-testday-build > svg { width: 100%; height: 100%; }
-@container pg (max-height: 330px) { .pg-testday .pg-rule-row .pg-icon { width: 28px; height: 28px; } .pg-testday .pg-rule-words { font-size: 0.82rem; } .pg-testday .pg-rule-list { gap: 2px; } .pg-testday .pg-rule-row { padding: 1px 6px 1px 2px; } }
+@container pg (max-height: 330px) { .pg-testday .pg-rule-row .pg-icon { width: 34px; height: 34px; } .pg-testday .pg-rule-words { font-size: 0.82rem; } .pg-testday .pg-rule-list { gap: 2px; } .pg-testday .pg-rule-row { padding: 1px 6px 1px 2px; } }
 
 /* ---------- cards ---------- */
 .pg-cards-wrap { display: flex; min-width: 0; min-height: 0; }

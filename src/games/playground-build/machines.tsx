@@ -23,15 +23,15 @@ export function SeesawArt({ loads, tilt, lit = [], small = false, still = false 
       <rect y={PIV_Y + 6} width="320" height="24" fill={PG.grass} />
       <path d={`M${MID - 18} ${PIV_Y + 8} L${MID} ${PLANK_Y + 6} L${MID + 18} ${PIV_Y + 8} Z`} fill={PG.steel} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
       <g className={`pg-tilt ${still ? "still" : ""}`} style={{ transform: `rotate(${angle}deg)`, transformOrigin: `${MID}px ${PLANK_Y + 6}px` }}>
-        <rect x="14" y={PLANK_Y} width="292" height="12" rx="5" fill={PG.wood} stroke={INK} strokeWidth="3" />
+        <rect x="14" y={PLANK_Y - 2} width="292" height="18" rx="6" fill={PG.wood} stroke={INK} strokeWidth="3" />
         {/* Rumble's tape: seat marks 1–3 each side */}
         {(["left", "right"] as const).flatMap((side) => [1, 2, 3].map((s) => {
           const on = lit.some((l) => l.side === side && l.seat === s);
           return (
             <g key={`${side}${s}`}>
-              <rect x={seatX(side, s) - 9} y={PLANK_Y + 1} width="18" height="10" rx="2" fill={on ? "#FFF3A6" : PG.hat} stroke={INK} strokeWidth={on ? 2.5 : 1.5} />
+              <rect x={seatX(side, s) - 11} y={PLANK_Y - 1} width="22" height="16" rx="3" fill={on ? "#FFF3A6" : PG.hat} stroke={INK} strokeWidth={on ? 2.5 : 1.5} />
               {on && <circle cx={seatX(side, s)} cy={PLANK_Y + 6} r="15" fill="none" stroke="#B07F00" strokeWidth="3" strokeDasharray="4 3" />}
-              {!small && <text x={seatX(side, s)} y={PLANK_Y + 10} textAnchor="middle" className="pg-tape-n">{s}</text>}
+              {!small && <text x={seatX(side, s)} y={PLANK_Y + 12} textAnchor="middle" className="pg-tape-n">{s}</text>}
             </g>
           );
         }))}
@@ -78,7 +78,7 @@ export function LeverArt({ crateSide, rider, log, lifts, lit = [], still = false
         return (
           <g key={x}>
             <ellipse cx={spotX(x)} cy="150" rx="15" ry="5" fill={on ? "#FFF3A6" : "none"} stroke={on ? "#B07F00" : INK} strokeWidth="2" strokeDasharray="4 3" />
-            <text x={spotX(x)} y="166" textAnchor="middle" className="pg-tape-n">{x}</text>
+            <text x={spotX(x) + 22} y="162" textAnchor="middle" className="pg-tape-n">{x}</text>
           </g>
         );
       })}
@@ -128,9 +128,9 @@ const WagonMini = ({ cargo }: { cargo: string }) => (
 export function Meter({ hands, x, y, max = 4 }: { hands: number; x: number; y: number; max?: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <rect x="0" y="0" width={max * 17 + 26} height="22" rx="11" fill="#fff" stroke={INK} strokeWidth="2" />
+      <rect x="0" y="0" width={max * 17 + 30} height="24" rx="12" fill="#fff" stroke={INK} strokeWidth="2" />
       {Array.from({ length: max }, (_, i) => <Hand key={i} x={6 + i * 17} y={3} on={i < hands} />)}
-      <text x={max * 17 + 15} y="16" textAnchor="middle" className="pg-meter-n">{hands}</text>
+      <text x={max * 17 + 17} y="18" textAnchor="middle" className="pg-meter-n">{hands}</text>
     </g>
   );
 }
@@ -155,8 +155,8 @@ export function SlideArt({ angle, place }: { angle: number; place: number | null
       <path d={`M${x0} ${top} L${x0 + run} 92`} stroke={PG.red} strokeWidth="7" strokeLinecap="round" />
       {place !== null && (
         <g transform={`translate(${Math.min(132, x0 + run + 4)} 70)`}>
-          <circle r="15" fill={place === 1 ? PG.sun : "#fff"} stroke={INK} strokeWidth="2.5" />
-          <text y="5" textAnchor="middle" className="pg-place">{place === 1 ? "1st" : place === 2 ? "2nd" : "3rd"}</text>
+          <circle r="17" fill={place === 1 ? PG.sun : "#fff"} stroke={INK} strokeWidth="2.5" />
+          <text y="6" textAnchor="middle" className="pg-place">{place === 1 ? "1st" : place === 2 ? "2nd" : "3rd"}</text>
         </g>
       )}
     </svg>

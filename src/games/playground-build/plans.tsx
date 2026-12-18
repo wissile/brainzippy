@@ -63,7 +63,7 @@ export function PlankPile({ n, plan }: { n: number; plan: boolean }) {
       <g stroke={plan ? PG.line : INK} strokeWidth="1.8" fill={plan ? "#fff" : PG.plank}>
         {Array.from({ length: n }, (_, i) => <rect key={i} x={4 + i * 15} y="120" width="12" height="16" rx="2" />)}
       </g>
-      <text x="190" y="134" textAnchor="end" className="pg-pile-n" data-planks={n}>{n}</text>
+      <text x="196" y="136" textAnchor="end" className="pg-pile-n" data-planks={n}>{n}</text>
     </g>
   );
 }
@@ -251,8 +251,8 @@ export function RuleIcon({ pj, kind, p }: { pj: ProjectId; kind: Kind; p: number
 }
 const Num = ({ n }: { n: number }) => (
   <g>
-    <circle cx="38" cy="38" r="9.5" fill="#fff" />
-    <text x="38" y="42.5" textAnchor="middle" className="pg-icon-n" stroke="none">{n}</text>
+    <circle cx="36" cy="36" r="12" fill="#fff" />
+    <text x="36" y="42.5" textAnchor="middle" className="pg-icon-n" stroke="none">{n}</text>
   </g>
 );
 

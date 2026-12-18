@@ -194,8 +194,10 @@ async function smallText(page: Page): Promise<string[]> {
       if (!own) continue;
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
-      if (el instanceof SVGElement) {
-        if (r.height < 9.5) bad.push(`${el.tagName}.${el.getAttribute("class")} "${el.textContent}": ${r.height.toFixed(1)} px tall`);
+      if (el instanceof SVGGraphicsElement) {
+        // the rendered size: the font size times the SVG's scale on screen
+        const px = parseFloat(getComputedStyle(el).fontSize) * Math.abs(el.getScreenCTM()?.a ?? 1);
+        if (px < 11.95) bad.push(`${el.tagName}.${el.getAttribute("class")} "${el.textContent}": ${px.toFixed(1)} px`);
       } else {
         const fs = parseFloat(getComputedStyle(el).fontSize);
         if (fs < 12) bad.push(`${el.tagName}.${el.className} "${el.textContent?.slice(0, 20)}": ${fs} px`);
