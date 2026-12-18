@@ -104,6 +104,21 @@ async function nextExercise(page: Page, id: string) {
 }
 
 // ------------------------------------------------------------------------------------------------ tap helpers
+/**
+ * The one choice a "tap every one" miss picks before Ready. Usually a wrong option (first miss wr[0], second wr[1], or a
+ * right one alone when there is only one wrong option). Some items have no wrong option at all: a duck goes on land, in
+ * the water and in the sky, so every place is right and the only possible miss is leaving one out (the diagnosed
+ * pm.hint.places.duck.more.* lines). Then miss n picks the n-th right place alone; the earlier pick stays locked as
+ * "checked" after a miss, so at least one place is still missing and Ready is a miss again.
+ */
+function setMissPick(a: { correct: readonly string[]; options: readonly { id: string }[] }, n: 1 | 2): string {
+  const wr = a.options.filter((o) => !a.correct.includes(o.id));
+  if (!wr.length) {
+    if (a.correct.length <= n) throw new Error("a set item with no wrong option needs more right ones than misses");
+    return a.correct[n - 1]!;
+  }
+  return n === 1 ? wr[0]!.id : wr[1]?.id ?? a.correct[0]!;
+}
 async function tapMiss(page: Page, ex: Exercise, n: 1 | 2) {
   const a = ex.answer;
   const m = modeOf(ex);
@@ -117,10 +132,7 @@ async function tapMiss(page: Page, ex: Exercise, n: 1 | 2) {
     return press(page, '[data-testid="done"]');
   }
   if (SET.includes(m) && a.kind === "set") {
-    const wr = a.options.filter((o) => !a.correct.includes(o.id));
-    if (n === 1 && wr.length) await press(page, sel("choice", wr[0]!.id));
-    else if (wr.length > 1) await press(page, sel("choice", wr[1]!.id));
-    else await press(page, sel("choice", a.correct[0]!));
+    await press(page, sel("choice", setMissPick(a, n)));
     return press(page, '[data-testid="done"]');
   }
   if (m === "path" && a.kind === "sequence") {
@@ -154,11 +166,11 @@ async function tapSolve(page: Page, ex: Exercise) {
 }
 
 // ------------------------------------------------------------------------------------------------ real keyboard
-type Stop = { testid: string; value: string; disabled: boolean; ring: boolean; tag: string; label: string; clipped: string; tabIndex: number };
+type Stop = { testid: string; value: string; disabled: boolean; ring: boolean; fv: boolean; tag: string; label: string; clipped: string; tabIndex: number };
 const active = (page: Page): Promise<Stop> =>
   page.evaluate(() => {
     const el = document.activeElement as HTMLElement | null;
-    if (!el || el === document.body) return { testid: "", value: "", disabled: false, ring: false, tag: "body", label: "", clipped: "", tabIndex: 0 };
+    if (!el || el === document.body) return { testid: "", value: "", disabled: false, ring: false, fv: false, tag: "body", label: "", clipped: "", tabIndex: 0 };
     const cs = getComputedStyle(el);
     const ring = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2) || /\d+px \d+px 0px [4-9]px|\b9px\b/.test(cs.boxShadow);
     const r = el.getBoundingClientRect();
@@ -170,7 +182,7 @@ const active = (page: Page): Promise<Stop> =>
       const pr = p.getBoundingClientRect();
       if (r.left - pad < pr.left - 0.5 || r.right + pad > pr.right + 0.5 || r.top - pad < pr.top - 0.5 || r.bottom + pad > pr.bottom + 0.5) { clipped = String(p.className).split(" ").slice(0, 2).join("."); break; }
     }
-    return { testid: el.dataset.testid ?? "", value: el.dataset.value ?? "", disabled: el.getAttribute("aria-disabled") === "true", ring, tag: el.tagName.toLowerCase(), label: el.getAttribute("aria-label") ?? el.textContent?.slice(0, 40) ?? "", clipped, tabIndex: el.tabIndex };
+    return { testid: el.dataset.testid ?? "", value: el.dataset.value ?? "", disabled: el.getAttribute("aria-disabled") === "true", ring, fv: el.matches(":focus-visible"), tag: el.tagName.toLowerCase(), label: el.getAttribute("aria-label") ?? el.textContent?.slice(0, 40) ?? "", clipped, tabIndex: el.tabIndex };
   });
 async function tabTo(page: Page, log: Stop[], ok: (a: Stop) => boolean, max = 40) {
   for (let i = 0; i < max; i++) {
@@ -251,9 +263,7 @@ async function keyboardMiss(page: Page, ex: Exercise, log: Stop[], n: 1 | 2 = 1)
     return activateKey(page);
   }
   if (SET.includes(m) && a.kind === "set") {
-    const wr = a.options.filter((o) => !a.correct.includes(o.id));
-    const target = n === 1 ? wr[0]!.id : wr[1]?.id ?? a.correct[0]!;
-    await tabTo(page, log, is("choice", target));
+    await tabTo(page, log, is("choice", setMissPick(a, n)));
     await activateKey(page);
     await tabTo(page, log, is("done"));
     return activateKey(page);
@@ -311,6 +321,7 @@ test.describe("picnic-map QA", () => {
       const noRing = log.filter((s) => !s.ring);
       const clipped = log.filter((s) => s.clipped);
       const uniq = (xs: Stop[]) => [...new Set(xs.map((s) => `${s.testid || s.tag}${s.value ? `=${s.value}` : ""}${s.clipped ? ` by ${s.clipped}` : ""}`))];
+      if (noRing.length) report.push(`${tag}: no-ring stops at log index ${JSON.stringify(log.flatMap((s, i) => (s.ring ? [] : [`${i}:${s.testid}=${s.value} focus-visible=${s.fv}`])))}`);
       report.push(`${tag}: ${log.length} stops; inert ${JSON.stringify(uniq(inert))}; no ring ${JSON.stringify(uniq(noRing))}; ring clipped ${JSON.stringify(uniq(clipped))}`);
       expect.soft(uniq(inert), `${tag}: inert (aria-disabled) Tab stops`).toEqual([]);
       expect.soft(uniq(noRing), `${tag}: stops without a visible focus ring`).toEqual([]);
