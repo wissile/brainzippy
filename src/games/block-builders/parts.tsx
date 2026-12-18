@@ -1,0 +1,89 @@
+import { useEffect, useRef, useState } from "react";
+import type { BoardProps } from "../../game/boards";
+import { focusSoon, useAfterMiss, useCommon } from "./shared";
+
+/**
+ * Building blocks shared by the Block Builders boards: the answer button for one-pick items (every hint state in its
+ * class and its accessible name), the keyboard rescue after a miss (focus moves off a greyed-out answer onto one that
+ * can still be pressed), and the ✓ / ✗ result badge (a glyph and a word, never colour alone).
+ */
+export interface PickProps {
+  st: BoardProps["st"];
+  act: BoardProps["act"];
+  id: string;
+  label: string;
+  className?: string;
+  children: React.ReactNode;
+  testid?: string;
+  attrs?: Record<string, string>;
+  style?: React.CSSProperties;
+  /** Override the submit (e.g. the two-step Fix-It item checks the first step on the board). */
+  onPick?: () => void;
+  /** Extra "out" state (e.g. an option greyed out by the board itself). */
+  out?: boolean;
+  /** The modelled answer glows on this option. Default: st.model === id. */
+  model?: boolean;
+}
+
+export function Pick({ st, act, id, label, className = "", children, testid = "choice", attrs = {}, style, onPick, out: outProp, model }: PickProps) {
+  const { canAct, celebrate } = useCommon(st);
+  const out = outProp ?? st.eliminated.includes(id);
+  const isRight = celebrate && (st.lastAnswer === id || (Array.isArray(st.lastAnswer) && st.lastAnswer.includes(id)));
+  const isWrong = st.phase === "feedback" && st.feedback?.correct === false && (st.lastAnswer === id || (Array.isArray(st.lastAnswer) && st.lastAnswer.includes(id) && st.check?.parts && Object.values(st.check.parts).includes(false)));
+  const isModel = model ?? st.model === id;
+  const state = isModel ? ". This one glows: press it" : out ? ". Tried already" : isRight ? ". Yes!" : "";
+  return (
+    <button
+      type="button"
+      className={`bl-pick ${className} ${out ? "is-out" : ""} ${isRight ? "is-right" : ""} ${isWrong ? "is-wrong" : ""} ${isModel ? "is-model" : ""}`}
+      style={style}
+      data-testid={testid}
+      data-value={id}
+      aria-disabled={!canAct || out}
+      tabIndex={out ? -1 : 0}
+      aria-label={`${label}${state}`}
+      onClick={() => {
+        if (!canAct || out) return;
+        if (onPick) onPick();
+        else act({ type: "SUBMIT", value: id });
+      }}
+      {...attrs}
+    >
+      {children}
+    </button>
+  );
+}
+
+/**
+ * After a miss, keyboard focus never stays on an answer that has just been greyed out: it moves to the glowing model,
+ * else the first answer that can still be pressed (or a fallback). Mouse/touch users are unaffected.
+ */
+export function useMissFocus(st: BoardProps["st"], ...fallback: string[]) {
+  const root = useRef<HTMLDivElement>(null);
+  useAfterMiss(st, () => focusSoon(() => root.current, '[data-testid="choice"].is-model', '[data-testid="choice"]:not(.is-out)', ...fallback));
+  return root;
+}
+
+/** The answer tested last (the result shown in the scene stays until the next test). */
+export function useLastTested(st: BoardProps["st"]): string | null {
+  const [last, setLast] = useState<string | null>(null);
+  const seq = st.feedback?.seq;
+  useEffect(() => {
+    const v = st.lastAnswer;
+    if (typeof v === "string") setLast(v);
+  }, [seq]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => setLast(null), [st.exercise.id]);
+  return last;
+}
+
+/** The result of a test: a ✓ or ✗ in a badge and a word (never colour alone). */
+export function ResultBadge({ ok, word, testid = "result" }: { ok: boolean; word: string; testid?: string }) {
+  return (
+    <span className={`bl-result ${ok ? "is-ok" : "is-bad"}`} data-testid={testid} data-ok={ok ? "true" : "false"} aria-hidden="true">
+      <span className="bl-result-glyph">{ok ? "✓" : "✗"}</span>
+      <span className="bl-result-word">{word}</span>
+    </span>
+  );
+}
+
+export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

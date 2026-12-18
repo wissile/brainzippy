@@ -67,6 +67,7 @@ export const EXERCISE_PREFIX: Record<string, string> = {
   "picnic-map": "pm",
   "balloon-atlas": "ya",
   "globe-workshop": "gw",
+  "block-builders": "bl",
 };
 
 /**
