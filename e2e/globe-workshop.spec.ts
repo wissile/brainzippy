@@ -36,7 +36,8 @@ const hintShown = (page: Page, re: RegExp) => expect(page.locator(".helper-bubbl
 
 async function setState(page: Page, level: number, round: unknown = null) {
   await page.context().clearCookies();
-  await page.goto("/");
+  // a static file on the app's origin: storage is reachable without booting the whole app (twice per case in the sweeps)
+  await page.goto("/robots.txt");
   await page.evaluate(({ lv, profile, round }) => {
     localStorage.clear();
     sessionStorage.clear();
