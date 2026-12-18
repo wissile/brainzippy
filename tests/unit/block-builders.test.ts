@@ -647,11 +647,12 @@ describe("Block Builders: the hint ladder through the real reducer", () => {
   it("both: a step-1 miss submits only the card (so it is hinted before step 2); the right card then a wrong build keeps step 1", () => {
     const ex = byMode("both")[0]!;
     if (ex.answer.kind !== "sequence") throw new Error("sequence");
-    const wrongCard = ex.answer.pieces.find((p) => p.id.startsWith("c") && p.id !== ex.answer.order[0])!.id;
+    const seq = ex.answer;
+    const wrongCard = seq.pieces.find((p) => p.id.startsWith("c") && p.id !== seq.order[0])!.id;
     const s1 = submit(initExercise(ex), [wrongCard]);
     expect(s1.eliminated).toEqual([wrongCard]);
-    const wrongFix = ex.answer.pieces.find((p) => p.id.startsWith("x") && p.id !== (ex.answer as Extract<Answer, { kind: "sequence" }>).order[1])!.id;
-    const s2 = submit(initExercise(ex), [ex.answer.order[0]!, wrongFix]);
+    const wrongFix = seq.pieces.find((p) => p.id.startsWith("x") && p.id !== seq.order[1])!.id;
+    const s2 = submit(initExercise(ex), [seq.order[0]!, wrongFix]);
     expect(s2.check?.parts).toEqual({ "0": true, "1": false });
   });
 });
