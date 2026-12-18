@@ -11,9 +11,9 @@ import { createRng, type Rng } from "../../engine/rng";
  *   Lv  new ideas                                   Tower Stack           Roll or Stack          Right Stuff      Fix-It Friends   Train Day
  *   0   tutorial; towers; a flat bottom             pick 3 · bottom (L)   —                      —                —                lookout tower
  *   1   Roll or Stack; a thin bottom                pick · bottom         rolls                  —                —                lookout tower
- *   2   Right Stuff; stack 3; "can you stack?"      pick · stack 3        rolls · stacks         roof, wall       —                wheels
- *   3   Fix-It (problem); more jobs; roof row       stack 3               both ways              + cushion, plank problem          wheels + roof
- *   4   fix; slide; stack 4                         stack 4               + slide                + pull-rope      problem · fix    wheels + roof
+ *   2   Right Stuff; stack 3; wheels row            pick · stack 3        rolls                  roof, wall       —                wheels
+ *   3   Fix-It (problem); "can you stack?"; roof    stack 3               stacks                 + cushion, plank problem          wheels + roof
+ *   4   fix; slide; stack 4                         stack 4               both ways · slide      + pull-rope      problem · fix    wheels + roof
  *   5   sort; steady; problem-then-fix              stack 4 · steady      sort 4 · slide         all five jobs    both             wheels + roof
  *   6   4 towers (tall on a plank); every; cargo    pick 4 · stack 4      sort 4 · slide         job · every      both             wheels + roof + cargo
  *   7   sort 5 (the can lying and standing); 4 fixes all                  sort 5                 job · every      both, 4 fixes    three rows
@@ -167,8 +167,9 @@ const ALL_TOWERS: { t: Piece[]; kind: TowerKind }[] = (() => {
 })();
 const distinct = (t: readonly Piece[]) => new Set(t).size === t.length;
 const BLOCKS: readonly Piece[] = ["S", "M", "L", "P", "F", "W"];
-/** Towers that stay: block pieces only, no piece twice, ≤ 7 high (they fit the answer pictures). */
-export const STAYS: readonly string[] = ALL_TOWERS.filter((x) => x.kind === "stays" && distinct(x.t) && x.t.every((p) => BLOCKS.includes(p)) && towerHeight(x.t) <= 7).map((x) => key(x.t));
+const L0_STAYS_KEYS: readonly string[] = ["L.M.S", "L.M", "M.S", "L.S", "W.M.S", "P.M.S", "W.L", "L.F.S"];
+/** Towers that stay: block pieces only, no piece twice, ≤ 7 high (they fit the answer pictures); level 0's own towers are kept out, so a round that steps up never shows one twice. */
+export const STAYS: readonly string[] = ALL_TOWERS.filter((x) => x.kind === "stays" && distinct(x.t) && x.t.every((p) => BLOCKS.includes(p)) && towerHeight(x.t) <= 7 && !L0_STAYS_KEYS.includes(key(x.t))).map((x) => key(x.t));
 /** Big on top: no piece twice, 2–3 pieces, no can, ≤ 7 high. */
 export const BIGTOP: readonly string[] = ALL_TOWERS.filter((x) => x.kind === "bigtop" && distinct(x.t) && x.t.length <= 3 && !x.t.includes("CS") && towerHeight(x.t) <= 7).map((x) => key(x.t));
 /** A thin bottom under a tall stack: small blocks and standing cans, 3–5 high, no more than 3 pieces. */
@@ -178,7 +179,7 @@ export const ROUND: readonly string[] = ALL_TOWERS.filter((x) => x.kind === "rou
 /** Level 6+: a tall tower on the long plank stays up (the tallest of the four, so height alone never decides lower down). */
 export const PLANK_TALL: readonly string[] = STAYS.filter((s) => parse(s)[0] === "P" && towerHeight(parse(s)) >= 5);
 /** Level 0: only the extreme contrasts (big-first / big on top / a ball or lying can at the bottom). */
-export const L0_STAYS: readonly string[] = ["L.M.S", "L.M", "M.S", "L.S", "W.M.S", "P.M.S", "W.L", "L.F.S"].filter((s) => classifyTower(s.split(".") as Piece[]) === "stays");
+export const L0_STAYS: readonly string[] = L0_STAYS_KEYS.filter((s) => classifyTower(s.split(".") as Piece[]) === "stays");
 /** The tutorial's tower (big, middle, small): kept out of level 0's picks so the first round never shows it twice. */
 export const TUTORIAL_TOWER = "L.M.S";
 export const L0_BIGTOP: readonly string[] = ["M.L", "M.W", "M.L.S"];
@@ -354,9 +355,9 @@ const BASE: Omit<Level, "kinds"> = {
 export const BL_LEVELS: readonly Level[] = [
   { ...BASE, kinds: ["pick", "bottom"], bottom: { easy: true }, rolls: { both: false, stacksFirstAt: -1 }, train: ["tower"] },
   { ...BASE, kinds: ["rolls", "bottom", "pick"], rolls: { both: false, stacksFirstAt: -1 }, train: ["tower"] },
-  // the band's second Roll-or-Stack item asks the new question, "Which one can you stack?"
-  { ...BASE, kinds: ["job", "stack", "rolls", "pick"], rolls: { both: false, stacksFirstAt: 1 }, jobs: ["roof", "wall"], train: ["wheels"] },
-  { ...BASE, kinds: ["problem", "job", "stack", "rolls"], jobs: ["roof", "wall", "cushion", "plank"] },
+  { ...BASE, kinds: ["job", "stack", "rolls", "pick"], rolls: { both: false, stacksFirstAt: -1 }, jobs: ["roof", "wall"], train: ["wheels"] },
+  // the level's Roll-or-Stack item asks the new question, "Which one can you stack?"; both ways at random from level 4
+  { ...BASE, kinds: ["problem", "job", "stack", "rolls"], rolls: { both: false, stacksFirstAt: 0 }, jobs: ["roof", "wall", "cushion", "plank"] },
   { ...BASE, kinds: ["fix", "slide", "stack", "job", "problem", "rolls"], stack: { n: 4 } },
   { ...BASE, kinds: ["sort", "steady", "both", "slide", "stack", "job"], stack: { n: 4 } },
   { ...BASE, kinds: ["every", "pick", "both", "sort", "slide", "stack", "job"], pick: { n: 4 }, stack: { n: 4 }, train: ["wheels", "roof", "cargo"] },
