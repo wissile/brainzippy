@@ -52,7 +52,7 @@ function PickBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       sub={t.name}
       scene={<Frame w={L.w} h={L.h} label={`${t.name} with example loads. Glowing: ${asked.join(", ")}.${reveal ? ` ${asked.map((m) => `${m}: ${KIND_WORD[kindOf(sol.force[m]!)]}`).join("; ")}.` : ""}${cutText}${reveal && zr ? ` Joint ${zr.joint} shows it.` : ""}`} svg={<TrussSvg t={t} loads={loads} glow={asked} kinds={kinds} cut={cut} />} />}
       panel={<>
-        <DataCard rows={[]} note={NOTE} />
+        <p className="gg-foot">{NOTE}</p>
         <Method ex={ex} st={st} />
         {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label={zero ? "Carries no force" : `Member ${one} is in`} />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
@@ -144,7 +144,8 @@ function ForceBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         <text x={L.ox + 1.5 * L.u} y={L.oy + 46} textAnchor="middle" className="gg-svg-small gg-halo">3</text>
       </>} />}
       panel={<>
-        <DataCard rows={[["Apex load", `${P} kN`], ["Each rafter", "5 long · rises 4"]]} note={NOTE} />
+        <DataCard rows={[["Apex load", `${P} kN`], ["Each rafter", "5 long, rises 4"]]} />
+        <p className="gg-foot">{NOTE}</p>
         <Method ex={ex} st={st} />
         <Direction st={st} />
         {f.solved && <p className="gg-chip" data-testid="gg-forcechip">{fmtQ(rafterForce(P))} kN · compression</p>}
@@ -170,7 +171,8 @@ function HoistBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       sub="The hoist moves"
       scene={<Frame w={L.w} h={L.h} label={`King post truss. The ${H} kN hoist was at the apex C (dashed) and now hangs at D.${reveal ? " After the move: rafters compression, tie tension, king post CD tension." : ""}`} svg={<TrussSvg t={KING} loads={{ D: H }} ghostLoad="C" glow={opts} kinds={reveal ? after : {}} />} />}
       panel={<>
-        <DataCard rows={[["Before", `${H} kN at C`], ["After", `${H} kN at D`]]} note={NOTE} />
+        <DataCard rows={[["Before", `${H} kN at C`], ["After", `${H} kN at D`]]} />
+        <p className="gg-foot">{NOTE}</p>
         <Method ex={ex} st={st} />
         {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Changes from no force to tension" />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />

@@ -257,8 +257,10 @@ function turnsItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
 /** Three pairs (driver → driven); exactly one has the largest (or smallest) T_out / T_in. */
 interface Trade { pairs: [number, number][]; ask: "force" | "speed" }
 export const TRADE_POOL: Trade[] = buildPool<Trade>("tradeoff", 30, (r) => {
-  const pairs: [number, number][] = Array.from({ length: 3 }, () => [r.pick(TEETH), r.pick(TEETH)] as [number, number]);
-  if (pairs.some(([a, b]) => a === b || a + b > 66)) return null;
+  // 15–36 teeth and a + b ≤ 54, so each pair fits a third of the bench with readable tooth counts
+  const T = TEETH.filter((t) => t >= 15 && t <= 36);
+  const pairs: [number, number][] = Array.from({ length: 3 }, () => [r.pick(T), r.pick(T)] as [number, number]);
+  if (pairs.some(([a, b]) => a === b || a + b > 54)) return null;
   const ratios = pairs.map(([a, b]) => q(b, a));
   if (ratios.some((x, i) => ratios.some((y, j) => j > i && cmp(x, y) === 0))) return null;
   // the largest single gear is not always on the right pair (no "biggest gear wins" cue)
@@ -664,6 +666,9 @@ export const RERUN_POOL: Rerun[] = buildPool<Rerun>("rerun", 36, (r) => {
   t.splice(fault, 0, low);
   const x = r.int(Math.min(...good) - 3, Math.max(...good) + 3);
   if ((good[0]! + good[1]! + x) % 3 !== 0 || t.includes(x)) return null;
+  const ans = (good[0]! + good[1]! + x) / 3;
+  const slips = rerunSlips({ t, fault, x });
+  if (slips.some((y) => Math.abs(y.value - ans) < 0.5) || slips.some((y, i) => slips.some((z, j) => j > i && Math.abs(y.value - z.value) < 0.5))) return null;
   return { t, fault, x };
 }, (z) => `${z.t.join(",")}:${z.fault}:${z.x}`);
 export function rerunSlips(z: Rerun): { value: number; why: string }[] {

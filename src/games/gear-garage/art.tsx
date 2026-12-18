@@ -78,7 +78,7 @@ export function TurnArrow({ r, turn, tone = INK, side = "top" }: { r: number; tu
 export function Gear({ g, module, spin, labelAt = "top", crank = false, glow = false, showTeeth = true }: { g: GearSpec; module: number; spin: Turn | null; labelAt?: "top" | "bottom"; crank?: boolean; glow?: boolean; showTeeth?: boolean }) {
   const r = (module * g.teeth) / 2;
   const fill = g.tone === "yellow" ? GG.yellow : g.tone === "navy" ? GG.navyLight : GG.steel;
-  const hub = Math.max(15, r * 0.42);
+  const hub = Math.min(Math.max(12, r * 0.42), r - 1.1 * module - 1);
   const dur = `${(g.teeth * 0.32).toFixed(2)}s`;
   return (
     <g transform={`translate(${g.x.toFixed(1)} ${g.y.toFixed(1)})`}>
@@ -264,13 +264,15 @@ function LoadArrow({ L, t, id, kN, ghost = false }: { L: TrussLayout; t: Truss; 
   const j = jointAt(t, j0(t, id));
   const x = jx(L, j.x), y = jy(L, j.y);
   const top = j.y > 0;
+  // labels sit on the side of the arrow away from the nearer end, so they never leave the picture
+  const right = j.x * 2 > Math.max(...t.joints.map((q) => q.x));
   // top joints: the arrow comes down from above; bottom joints: the load hangs below on a hook
   const y1 = top ? y - 46 : y + 8, y2 = top ? y - 8 : y + 44;
   return (
     <g className="gg-load">
       <path d={`M${x} ${y1} L${x} ${y2 - 8}`} stroke={ghost ? GG.steelDark : GG.compression} strokeWidth="4" strokeDasharray={ghost ? "4 4" : undefined} />
       <path d={`M${x - 7} ${y2 - 9} L${x} ${y2} L${x + 7} ${y2 - 9} Z`} fill={ghost ? GG.steelDark : GG.compression} />
-      {!ghost && <text x={x + 9} y={top ? y1 + 12 : y2 - 2} className="gg-svg-load gg-halo">{kN} kN</text>}
+      {!ghost && <text x={right ? x - 9 : x + 9} y={top ? y1 + 12 : y2 - 2} textAnchor={right ? "end" : "start"} className="gg-svg-load gg-halo">{kN} kN</text>}
     </g>
   );
 }

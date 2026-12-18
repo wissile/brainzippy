@@ -118,8 +118,9 @@ function TradeBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const pairs = [0, 1, 2].map((i) => [p(ex, `a${i}`), p(ex, `b${i}`)] as const);
   const force = p(ex, "ask") === 0;
   const colW = W / 3;
-  const module = Math.min(...pairs.map(([a, b]) => (colW - 10) / (a / 2 + b / 2 + (a + b) / 2 + 2)), ...pairs.map(([a, b]) => 120 / Math.max(a, b)), 5);
-  const maxR = Math.max(...pairs.map(([a, b]) => (module * Math.max(a, b)) / 2 + module));
+  // each pair is fitted to its own column (only the ratio within a pair matters; tooth counts are printed)
+  const mods = pairs.map(([a, b]) => Math.min((colW - 10) / (a + b + 2), 120 / Math.max(a, b), 5));
+  const maxR = Math.max(...pairs.map(([a, b], i) => (mods[i]! * Math.max(a, b)) / 2 + mods[i]!));
   const h = Math.round(2 * maxR + 86);
   const reveal = f.solved || f.modelOn;
   return (
@@ -130,6 +131,7 @@ function TradeBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       scene={<Frame w={W} h={h} label={`Three gear pairs. ${pairs.map(([a, b], i) => `Pair ${i + 1}: a ${a}-tooth driver and a ${b}-tooth driven gear`).join(". ")}. ${IDEAL}`} svg={<>
         <rect width={W} height={h} rx="14" fill={GG.paper} />
         {pairs.map(([a, b], i) => {
+          const module = mods[i]!;
           const len = a / 2 + b / 2 + (a + b) / 2;
           const x0 = i * colW + (colW - len * module) / 2 - module;
           const gs = layoutTrain([a, b], module, x0, h / 2 - 4, ["", ""]);
@@ -198,14 +200,15 @@ function CompoundBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       ex={ex}
       progress={progress}
       sub="Two stages"
-      scene={<Frame w={W} h={h} label={`Compound gear train, front view. Gear A, the driver, ${a} teeth, meshes with gear B, ${b} teeth, drawn behind. Gear C, ${c} teeth, is fixed in front of B on the same shaft. Gear C meshes with gear D, ${d} teeth.`} svg={<>
+      scene={<Frame w={W} h={h} label={`Compound gear train, front view. Gear A, the driver, ${a} teeth, meshes with gear B, ${b} teeth. Gear C, ${c} teeth, is fixed on the same shaft as B (the ${b >= c ? "smaller C in front of B" : "smaller B in front of C"}). Gear C meshes with gear D, ${d} teeth.`} svg={<>
         <rect width={W} height={h} rx="14" fill={GG.paper} />
-        <g opacity="0.55"><Gear g={{ ...gb!, x: xb, tone: "navy" }} module={module} spin={spin("ccw")} showTeeth={false} /></g>
+        {/* B and C share a shaft: the larger is drawn behind (translucent), the smaller in front */}
+        {b >= c ? <g opacity="0.55"><Gear g={{ ...gb!, x: xb, tone: "navy" }} module={module} spin={spin("ccw")} showTeeth={false} /></g> : <g opacity="0.55"><Gear g={{ ...gc!, x: xb, tone: "navy" }} module={module} spin={spin("ccw")} showTeeth={false} /></g>}
         <Gear g={{ ...ga!, x: xa, tone: "yellow" }} module={module} spin={spin("cw")} crank />
-        <Gear g={{ ...gc!, x: xb }} module={module} spin={spin("ccw")} showTeeth={false} />
+        {b >= c ? <Gear g={{ ...gc!, x: xb }} module={module} spin={spin("ccw")} showTeeth={false} /> : <Gear g={{ ...gb!, x: xb }} module={module} spin={spin("ccw")} showTeeth={false} />}
         <Gear g={{ ...gd!, x: xd }} module={module} spin={spin("cw")} labelAt="top" />
         <text x={xa} y={cy - (module * a) / 2 - module - 10} textAnchor="middle" className="gg-svg-strong gg-halo">A</text>
-        <text x={xb} y={cy - Math.max(rb, rc) - module - 10} textAnchor="middle" className="gg-svg-strong gg-halo">B {b} (behind)</text>
+        <text x={xb} y={cy - Math.max(rb, rc) - module - 10} textAnchor="middle" className="gg-svg-strong gg-halo">B {b}</text>
         <text x={xb} y={cy + Math.max(rb, rc) + module + 22} textAnchor="middle" className="gg-svg-strong gg-halo">C {c}, on B's shaft</text>
         <text x={xd} y={cy - (module * d) / 2 - module - 10} textAnchor="middle" className="gg-svg-strong gg-halo">D</text>
       </>} />}

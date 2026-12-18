@@ -22,11 +22,11 @@ export function ClimbBoard({ st, act, alongIndex, busy, progress, say }: BoardPr
   const right = c.opts.findIndex((o, i) => climbFails(c, rules, o, c.price[i]).length === 0);
   const rows: [string, string][] = [
     ["Front sprocket", `${c.f} teeth`],
-    ["Stalled rear sprocket", `${c.r0} teeth`],
-    ["Pedal-Bot's push", `${c.tp}`],
-    ["Steep part needs", `wheel push ≥ ${c.need}`],
+    ["Stalled on", `${c.r0}-tooth rear`],
+    ["Pedal-Bot push", `${c.tp}`],
+    ["Steep part needs", `push ≥ ${c.need}`],
   ];
-  if (rules >= 2) rows.push(["On the flat", `front ÷ rear ≥ ${fmtRmin(c)}`]);
+  if (rules >= 2) rows.push(["Flat needs", `front ÷ rear ≥ ${fmtRmin(c)}`]);
   if (rules >= 3) rows.push(["Budget left", `$${c.left}`]);
   return (
     <Stage
