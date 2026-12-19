@@ -26,17 +26,19 @@ export interface CardSpec {
   /** Cards accept a dragged token (seesaw): `data-pg-drop` = the option id. */
   drop?: boolean;
   hot?: string | null;
+  /** Keep the cards in one row (e.g. left · level · right), as large as the row allows. */
+  oneRow?: boolean;
   /** Set (tap every): which options are selected, and the toggle. */
   selected?: readonly string[];
   onToggle?: (id: string) => void;
 }
 
 export function ChoiceCards({ st, act, spec }: Pick<BoardProps, "st" | "act"> & { spec: CardSpec }) {
-  const { options, render, describe, result, label, aspect = 1, maxH = 220, showText = true, shape = "column", tutorialId, drop, hot, selected, onToggle } = spec;
+  const { options, render, describe, result, label, aspect = 1, maxH = 220, showText = true, shape = "column", tutorialId, drop, hot, selected, onToggle, oneRow } = spec;
   const { canAct, celebrate, locked } = useCommon(st);
   const root = useRef<HTMLDivElement>(null);
   const [zoneRef, zone] = useSize<HTMLDivElement>();
-  const grid = fitGrid(options.length, zone.w - 8, zone.h - 8, aspect, 10, maxH);
+  const grid = oneRow ? rowGrid(options.length, zone.w - 8, zone.h - 8, aspect, 10, maxH) : fitGrid(options.length, zone.w - 8, zone.h - 8, aspect, 10, maxH);
   useMissFocus(st, root, '[data-testid="choice"].is-model', '[data-testid="choice"]:not(.is-out)');
   const isSet = !!onToggle;
   const modelIds = Array.isArray(st.model) ? (st.model as string[]) : typeof st.model === "string" ? [st.model] : [];
@@ -76,7 +78,7 @@ export function ChoiceCards({ st, act, spec }: Pick<BoardProps, "st" | "act"> & 
               >
                 <span className="pg-card-pic">{render(o, shown)}</span>
                 {showText && o.text && <span className="pg-card-text" aria-hidden="true">{o.text}</span>}
-                {res && <span className={`pg-mark ${res.ok ? "ok" : "no"}`} aria-hidden="true"><b>{res.ok ? "✓" : "✗"}</b> {res.word}</span>}
+                {res && <span className={`pg-mark ${res.ok ? "ok" : "no"}`} aria-hidden="true"><b>{res.ok ? "✓" : "✗"}</b>{shape === "row" ? null : <> {res.word}</>}</span>}
                 {isSet && <span className={`pg-tick ${picked ? "on" : ""}`} aria-hidden="true">{picked ? "✓" : ""}</span>}
               </button>
             );
@@ -85,4 +87,13 @@ export function ChoiceCards({ st, act, spec }: Pick<BoardProps, "st" | "act"> & 
       </div>
     </div>
   );
+}
+
+/** One row of n cards of aspect `aspect` (width ÷ height), never under 64 px on the short side. Pure. */
+export function rowGrid(n: number, w: number, h: number, aspect: number, gap = 10, maxH = 220, min = 64): { cols: number; cw: number; ch: number } {
+  let ch = Math.floor(Math.min(maxH, h, (w - gap * (n - 1)) / n / aspect));
+  let cw = Math.floor(ch * aspect);
+  if (ch < min) { ch = min; cw = Math.max(cw, Math.ceil(min * aspect)); }
+  if (cw < min) { cw = min; ch = Math.max(ch, Math.ceil(min / aspect)); }
+  return { cols: n, cw, ch };
 }

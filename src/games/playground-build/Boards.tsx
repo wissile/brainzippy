@@ -58,7 +58,7 @@ export function ProblemBoard(props: P) {
     <Layout props={props} form="problem" scene={<SceneArt p={p} />} live={st.phase === "solved" ? `The problem: ${PROBLEMS[p].phrase}.` : ""} spec={{
       options: opts,
       label: "What's the problem? Choose a card",
-      aspect: 2.1, maxH: 120, shape: "row",
+      aspect: 3, maxH: 110, shape: "row",
       tutorialId: ex.tutorial ? right : undefined,
       render: (o) => <CardIcon p={parseKey(o.art)[1] as keyof typeof PROBLEMS} />,
       describe: (o) => o.text ?? o.id,
@@ -119,7 +119,7 @@ export function RulesBoard(props: P) {
     <Layout props={props} form="rules" scene={<PlanPanel ex={ex} />} live={st.phase === "solved" ? `The plan breaks: ${opts.find((o) => o.id === correctOf(ex))?.text ?? ""}.` : ""} spec={{
       options: opts,
       label: "Which rule does this plan break? Choose a rule",
-      aspect: 2.4, maxH: 96, shape: "row",
+      aspect: 3, maxH: 96, shape: "row",
       render: (o) => <RuleCardPic o={o} />,
       describe: (o) => `Rule: ${o.text ?? o.id}`,
       result: (o) => (broken(pj, plan, [ruleOfOpt(o)]).length ? { ok: false, word: "broken" } : { ok: true, word: "followed" }),
@@ -147,7 +147,7 @@ export function RulesSetBoard(props: P) {
     <Layout props={props} form="rulesSet" scene={<PlanPanel ex={ex} />} live={st.phase === "solved" ? `The plan breaks: ${opts.filter((o) => a.kind === "set" && a.correct.includes(o.id)).map((o) => o.text).join("; ")}.` : ""} spec={{
       options: opts,
       label: "Tap every rule this plan breaks, then press Ready",
-      aspect: 2.4, maxH: 90, shape: "row",
+      aspect: 3, maxH: 90, shape: "row",
       render: (o) => <RuleCardPic o={o} />,
       describe: (o) => `Rule: ${o.text ?? o.id}`,
       result: (o) => (broken(pj, plan, [ruleOfOpt(o)]).length ? { ok: false, word: "broken" } : { ok: true, word: "followed" }),
@@ -193,7 +193,7 @@ export function PickBoard(props: P) {
       describe: (o) => `${o.text}: ${planWordsOf(pj, o)}`,
       result: (o) => {
         const b = broken(pj, parsePlan(o.art).a, rules);
-        return b.length ? { ok: false, word: `breaks: ${ruleText(pj, rules.find((r) => r.kind === b[0])!)}` } : { ok: true, word: "follows every rule" };
+        return b.length ? { ok: false, word: "breaks a rule" } : { ok: true, word: "follows every rule" };
       },
     }} />
   );
@@ -300,7 +300,7 @@ export function DownBoard(props: P) {
     <Layout props={props} form="down" scene={<span className="pg-held"><SeesawArt loads={loads} tilt={run ? t.side : "level"} lit={lit} />{!run && <span className="pg-chocks" aria-hidden="true">Held level for the test</span>}</span>} live={run ? (t.side === "level" ? "It stays level." : `The ${t.side} side goes down.`) : ""} spec={{
       options: opts,
       label: "Which side goes down? Choose one",
-      aspect: 1.5, maxH: 150,
+      aspect: 1.15, maxH: 150, oneRow: true,
       render: (o) => <TiltIcon dir={o.id as "left" | "right" | "level"} />,
       describe: (o) => o.text ?? o.id,
     }} />
@@ -380,7 +380,7 @@ export function PivotBoard(props: P) {
         options: opts, drop: true,
         label: "Where should the log go? Choose a spot",
         aspect: 1.55, maxH: 150,
-        render: (o, shownCard) => { const s = Number(o.id.slice(1)); return <LeverArt crateSide={p.crateSide} rider={riderOf(p.rider)} log={s} lifts={shownCard ? lifts(s) : false} lit={[s]} still={!shownCard} />; },
+        render: (o, shownCard) => { const s = Number(o.id.slice(1)); return <LeverArt small crateSide={p.crateSide} rider={riderOf(p.rider)} log={s} lifts={shownCard ? lifts(s) : false} lit={[s]} still={!shownCard} />; },
         describe: (o) => o.text ?? o.id,
         result: (o) => (lifts(Number(o.id.slice(1))) ? { ok: true, word: "lifts the crate" } : { ok: false, word: "can't lift it" }),
       }} />

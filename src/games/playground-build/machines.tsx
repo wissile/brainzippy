@@ -61,7 +61,7 @@ export function TiltIcon({ dir }: { dir: "left" | "right" | "level" }) {
 
 /** The pivot game: a plank 6 long, the crate at one end, the rider at the other, the log at spot 1–3 (or not yet placed). */
 const PU = 42;
-export function LeverArt({ crateSide, rider, log, lifts, lit = [], still = false }: { crateSide: "left" | "right"; rider: Who; log: number | null; lifts: boolean; lit?: readonly number[]; still?: boolean }) {
+export function LeverArt({ crateSide, rider, log, lifts, lit = [], still = false, small = false }: { crateSide: "left" | "right"; rider: Who; log: number | null; lifts: boolean; lit?: readonly number[]; still?: boolean; small?: boolean }) {
   const dir = crateSide === "left" ? 1 : -1;
   const x0 = crateSide === "left" ? 34 : 286; // the crate end
   const spotX = (x: number) => x0 + dir * PU * x;
@@ -78,11 +78,10 @@ export function LeverArt({ crateSide, rider, log, lifts, lit = [], still = false
         return (
           <g key={x}>
             <ellipse cx={spotX(x)} cy="150" rx="15" ry="5" fill={on ? "#FFF3A6" : "none"} stroke={on ? "#B07F00" : INK} strokeWidth="2" strokeDasharray="4 3" />
-            <text x={spotX(x) + 22} y="162" textAnchor="middle" className="pg-tape-n">{x}</text>
+            {!small && <text x={spotX(x) + 22} y="162" textAnchor="middle" className="pg-tape-n">{x}</text>}
           </g>
         );
       })}
-      {log === null && <g><circle cx={crateSide === "left" ? 296 : 24} cy="136" r="11" fill={PG.woodDark} stroke={INK} strokeWidth="3" /><circle cx={crateSide === "left" ? 296 : 24} cy="136" r="4" fill={PG.plank} stroke={INK} strokeWidth="1.5" /></g>}
       {log !== null && <g><circle cx={pivotX} cy="136" r="11" fill={PG.woodDark} stroke={INK} strokeWidth="3" /><circle cx={pivotX} cy="136" r="4" fill={PG.plank} stroke={INK} strokeWidth="1.5" /></g>}
       <g className={`pg-tilt ${still ? "still" : ""}`} style={{ transform: `rotate(${angle}deg)`, transformOrigin: `${log === null ? 160 : pivotX}px ${log === null ? 140 : 124}px` }}>
         <rect x={Math.min(x0, x0 + dir * PU * 6)} y={log === null ? 136 : y} width={PU * 6} height="10" rx="4" fill={PG.wood} stroke={INK} strokeWidth="3" />
@@ -168,7 +167,7 @@ export function SlideArt({ angle, place }: { angle: number; place: number | null
 /** The treehouse beam, a fixed pulley, the bucket on one rope end and a friend holding the other. `up`: the bucket is lifted. */
 export function PulleyArt({ who, load, up }: { who: Who; load: string; up: boolean }) {
   const by = up ? 70 : 140;
-  const hand = up ? 132 : 92;
+  const hand = up ? 132 : 100;
   return (
     <svg viewBox="0 0 240 160" className="pg-art" aria-hidden="true">
       <rect width="240" height="160" fill={PG.sky} />
@@ -184,7 +183,7 @@ export function PulleyArt({ who, load, up }: { who: Who; load: string; up: boole
         <Bucket x={106} y={by} s={1.2} load={load} />
       </g>
       <path d={`M134 40 V${hand}`} stroke={INK} strokeWidth="2.5" />
-      <Friend who={who} x={150} y={140} s={54} />
+      <Friend who={who} x={140} y={140} s={50} />
     </svg>
   );
 }

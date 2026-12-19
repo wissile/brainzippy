@@ -63,7 +63,7 @@
 .pg-board.mode-fix.has-scene { grid-template-rows: minmax(0, 0.9fr) minmax(0, 1fr); }
 @container pg (aspect-ratio > 1.3) { .pg-board.mode-fix.has-scene { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.2fr); } }
 
-.pg-scene { position: relative; min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; border-radius: 18px; background: #eaf6ff; border: 3px solid rgba(43, 33, 64, 0.18); overflow: hidden; }
+.pg-scene { container: pgscene / size; position: relative; min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; border-radius: 18px; background: #eaf6ff; border: 3px solid rgba(43, 33, 64, 0.18); overflow: hidden; }
 .pg-scene > svg, .pg-scene-in > svg, .pg-held > svg { width: 100%; height: 100%; display: block; }
 .pg-scene-in, .pg-held { position: relative; display: block; width: 100%; height: 100%; min-height: 0; }
 .pg-art { width: 100%; height: 100%; overflow: visible; }
@@ -78,7 +78,6 @@
 .pg-lift .pg-bucket { transition: transform 700ms ease-out; }
 
 .pg-plan-panel, .pg-list-panel, .pg-testday, .pg-named { position: relative; width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; padding: 6px; }
-.pg-plan-panel > svg { width: 100%; height: 100%; }
 .pg-panel-tag { position: absolute; left: 8px; top: 6px; z-index: 1; padding: 1px 10px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); font: 800 0.82rem/1.3 var(--font-display); color: var(--ink); }
 .pg-named { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 4px; }
 .pg-named > svg { width: 100%; height: 100%; }
@@ -92,8 +91,10 @@
 .pg-rule-mark.ok { background: #8bd96a; } .pg-rule-mark.no { background: #ffb3b3; }
 .pg-rule-row.is-no { border-color: #c0392b; border-style: dashed; }
 .pg-testday { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; }
-.pg-testday-build { position: relative; min-height: 0; width: 100%; height: 100%; display: grid; }
-.pg-testday-build > svg { width: 100%; height: 100%; }
+.pg-testday-build { position: relative; min-height: 0; width: 100%; height: 100%; }
+.pg-testday-build > svg, .pg-plan-panel > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pg-plan-panel { padding: 0; }
+@container pgscene (aspect-ratio > 1.45) { .pg-testday { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; } }
 @container pg (max-height: 330px) { .pg-testday .pg-rule-row .pg-icon { width: 34px; height: 34px; } .pg-testday .pg-rule-words { font-size: 0.82rem; } .pg-testday .pg-rule-list { gap: 2px; } .pg-testday .pg-rule-row { padding: 1px 6px 1px 2px; } }
 
 /* ---------- cards ---------- */
@@ -110,7 +111,7 @@
 .pg-card.shape-row { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 4px 10px 4px 4px; }
 .pg-card:not([aria-disabled="true"]):active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(43, 33, 64, 0.22); }
 .pg-card-pic { flex: 1 1 0; min-height: 0; width: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; border-radius: 12px; }
-.pg-card.shape-row .pg-card-pic { flex: 0 0 auto; width: auto; height: 100%; aspect-ratio: 1; }
+.pg-card.shape-row .pg-card-pic { flex: 0 0 auto; width: auto; height: 100%; max-width: 34%; aspect-ratio: 1; }
 .pg-card-pic > svg, .pg-card-pic > span > svg { width: 100%; height: 100%; display: block; }
 .pg-card-text { flex: none; max-width: 100%; text-align: center; font: 800 0.95rem/1.12 var(--font-display); color: var(--ink); overflow-wrap: break-word; hyphens: none; }
 .pg-card.shape-row .pg-card-text { flex: 1; text-align: left; font-size: 1rem; }
@@ -125,10 +126,12 @@
 .pg-card.hot { box-shadow: 0 0 0 5px #fff, 0 0 20px 8px rgba(255, 212, 59, 0.85); }
 .pg-card:focus-visible, .pg-chip-btn:focus-visible, .pg-ready:focus-visible { outline: 5px solid var(--ink); outline-offset: 3px; }
 /* a tested card's result: a ✓ or ✗ with a word (never colour alone) */
-.pg-mark { position: absolute; left: 50%; bottom: 4px; translate: -50% 0; z-index: 2; max-width: calc(100% - 8px); padding: 1px 8px; border-radius: 999px; border: 2px solid var(--ink); font: 800 0.82rem/1.25 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.pg-mark { position: absolute; left: 50%; top: 4px; translate: -50% 0; z-index: 2; max-width: calc(100% - 8px); padding: 1px 8px; border-radius: 999px; border: 2px solid var(--ink); font: 800 0.82rem/1.25 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .pg-mark.ok { background: #d8f5c8; } .pg-mark.no { background: #ffe0e0; }
 .pg-mark b { font-size: 0.95rem; }
-.pg-card.shape-row .pg-mark { left: auto; right: 6px; translate: none; bottom: 2px; }
+/* word cards: the result is a glyph badge on the corner (the word is in the card's name), so it never covers the words */
+.pg-card.shape-row .pg-mark { left: auto; right: -8px; top: -8px; translate: none; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-width: 3px; font-size: 0; }
+.pg-card.shape-row .pg-mark b { font-size: 16px; }
 .pg-tick { position: absolute; right: -8px; top: -8px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 3px solid var(--ink); font: 800 16px/1 var(--font-display); color: var(--ink); }
 .pg-tick.on { background: #8bd96a; }
 .pg-icon { width: 100%; height: 100%; }
