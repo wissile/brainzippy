@@ -144,7 +144,7 @@
 .lp-slot.is-hot .lp-slot-btn { box-shadow: 0 0 0 4px #ffd43b; }
 .lp-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2cqh 1.4cqw; max-width: 100%; }
 .lp-tile {
-  min-height: 52px; padding: 6px 14px; background: #fffdf7; border: 3px solid var(--ink); border-radius: 4px; box-shadow: 4px 4px 0 #47506a;
+  min-height: 52px; min-width: 52px; padding: 6px 14px; background: #fffdf7; border: 3px solid var(--ink); border-radius: 4px; box-shadow: 4px 4px 0 #47506a;
   font-family: var(--serif); font-size: clamp(18px, min(3.2cqh, 2.6cqw), 26px); line-height: 1.25; touch-action: none;
   transition: transform var(--t-fast), opacity var(--t-med), filter var(--t-med);
 }
@@ -243,6 +243,52 @@
   .lp-chain li { font-size: 0.94em; line-height: 1.16; }
   .lp-stage { padding-block: 0; }
   .lp-stage, .lp-lower { gap: 4px; }
+  /* the tallest phone boards are whole-sentence slips and type blocks after a miss (the strategy card or the worked
+     step joins the proof). The D-054 top bar left less room, and the longest combine item ("cans") put its last slip
+     56 px below 390x844. Tighter slips, cards and miss-state proof keep every control on screen; text stays 18 px+. */
+  .lp-slip { min-height: 48px; padding: 5px 10px 5px 18px; box-shadow: 3px 3px 0 #b9ab8a; }
+  .lp-slip::before { left: 7px; top: 7px; bottom: 7px; }
+  .lp-options { gap: 6px; }
+  .lp-options.is-long .lp-slip-text { line-height: 1.2; }
+  .lp-rule { padding: 0.15em 0.5em; border-width: 2px; line-height: 1.2; }
+  .lp-stage:has(.lp-rule, .lp-chain) .lp-proof { padding-block: 2px 6px; gap: 2px; }
+  .lp-stage:has(.lp-rule, .lp-chain) .lp-proof-body { gap: 0.3em; }
+  .lp-stage:has(.lp-rule, .lp-chain) .lp-notes { line-height: 1.22; gap: 0; }
+  .lp-stage:has(.lp-rule, .lp-chain) .lp-chain { margin-top: 2px; }
+  .lp-tiles { gap: 6px 5px; }
+  .lp-tile { padding: 3px 10px; box-shadow: 3px 3px 0 #47506a; }
+  .lp-slot-btn { padding: 2px 8px; }
+  .lp-slot-text, .lp-ghost, .lp-tile { line-height: 1.18; }
+  /* whole-sentence slips and type blocks a size smaller on phones (17 px; 16 px under 380 px): ~100-character options
+     wrapped to 4–5 lines each at 18 px on a 360 px phone */
+  .lp-options.is-long .lp-slip-text { font-size: 17px; }
+  .lp-slot-text, .lp-ghost, .lp-tile { font-size: 17px; }
+  .lp-tile, .lp-slot-btn { min-height: 44px; }
+  .lp-stage.kind-sequence .lp-check { min-height: 46px; }
+  .lp-stage:has(.lp-rule, .lp-chain) .lp-notes { font-size: 18px; }
+}
+@container (max-width: 380px) {
+  .lp-options.is-long .lp-slip-text, .lp-slot-text, .lp-ghost, .lp-tile { font-size: 16px; }
+  .lp-rule, .lp-chain li { font-size: 16px; }
+  .lp-stage:has(.lp-rule, .lp-chain) .lp-notes { font-size: 17px; }
+  .lp-proof-head { min-height: 44px; }
+  .lp-hear { width: 44px; height: 44px; }  /* after a miss the proof's header row (label + speaker) costs a 44 px line: on the smallest boards the speaker floats
+     beside the notes instead and the label is read by screen readers only (combine and order, the tallest boards) */
+  .lp-stage:is(.mode-combine, .mode-order):has(.lp-rule, .lp-chain) .lp-proof { display: block; }
+  .lp-stage:is(.mode-combine, .mode-order):has(.lp-rule, .lp-chain) .lp-proof-head { float: right; min-height: 0; border: 0; padding: 0; margin: 0 0 2px 6px; }
+  .lp-stage:is(.mode-combine, .mode-order):has(.lp-rule, .lp-chain) .lp-proof-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lp-stage:is(.mode-combine, .mode-order):has(.lp-rule, .lp-chain) :is(.lp-proof-body, .lp-notes) { display: block; }
+  .lp-stage:is(.mode-combine, .mode-order):has(.lp-rule, .lp-chain) .lp-proof-body > :not(.lp-notes) { clear: right; margin-top: 4px; }
+  .lp-stage:is(.mode-combine, .mode-order):has(.lp-rule, .lp-chain) .lp-chain { clear: right; }
+  /* order, second miss: the stick shows the whole sentence faintly (the model), so the reporter's notes would only repeat
+     it; they give way, and the speaker sits beside the worked step. With CI's fonts the longest item ("ferry") put Check
+     23 px below 360x780 */
+  .lp-stage.mode-order:has(.lp-chain) .lp-proof { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+  .lp-stage.mode-order:has(.lp-chain) .lp-proof-body { display: contents; }
+  .lp-stage.mode-order:has(.lp-chain) .lp-notes { display: none; }
+  .lp-stage.mode-order:has(.lp-chain) .lp-proof-body > .lp-stick { order: 0; flex: 1 1 100%; margin: 0; }
+  .lp-stage.mode-order:has(.lp-chain) .lp-chain { order: 1; flex: 1 1 0; min-width: 0; width: auto; margin: 0; }
+  .lp-stage.mode-order:has(.lp-chain) .lp-proof-head { order: 2; float: none; margin: 0; }
 }
 
 /* ---------- big portrait boards (tablets): roomier, larger reading text ---------- */
@@ -319,6 +365,34 @@
   .lp-bin { flex-direction: row; flex-wrap: wrap; justify-content: center; column-gap: 6px; min-height: 44px; padding: 2px 8px; }
   .lp-bin-hint::before { content: "· "; }
   .lp-ask { font-size: 18px; }
+  /* landscape phones (863x360): the longest combine options and order boards after a miss went 10–41 px below the
+     screen; long slips get two thirds of the width, a size smaller text, and the proof tightens */
+  .lp-stage:has(.lp-options.is-long) .lp-top { flex-basis: 36%; }
+  .lp-stage:has(.lp-options.is-long) .lp-lower { flex-basis: 64%; }
+  .lp-options.is-long .lp-slip-text { font-size: 16px; line-height: 1.15; }
+  .lp-slip { padding-block: 2px; }
+  .lp-options { gap: 4px; }
+  .lp-sentence, .lp-notes, .lp-quote { line-height: 1.2; }
+  .lp-stage:has(.lp-rule, .lp-chain) .lp-notes, .lp-rule, .lp-chain li { font-size: 16px; line-height: 1.15; }
+  .lp-proof-body { gap: 2px; }
+  .lp-chain { gap: 2px; margin-top: 2px; }
+  .lp-stick { gap: 3px; margin-top: 2px; }
+  .lp-slot-btn { padding: 1px 6px; }
+  .lp-slot-text, .lp-ghost, .lp-tile { font-size: 16px; line-height: 1.15; }
+  .lp-tile { padding: 2px 10px; }
+  .lp-tiles { gap: 5px; }
+  .lp-stage.kind-sequence .lp-lower { gap: 6px; }
+  .lp-stage.kind-sequence .lp-top { flex-basis: 54%; }
+  .lp-stage.kind-sequence .lp-lower { flex-basis: 46%; }
+  .lp-stage.kind-sequence .lp-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  /* after a miss the proof's header row (label + speaker) costs a 44 px line: on the smallest boards the speaker floats
+     beside the notes instead and the label is read by screen readers only (combine and order, the tallest boards) */
+  .lp-stage:is(.mode-combine, .mode-order):has(.lp-rule, .lp-chain) .lp-proof { display: block; }
+  .lp-stage:is(.mode-combine, .mode-order):has(.lp-rule, .lp-chain) .lp-proof-head { float: right; min-height: 0; border: 0; padding: 0; margin: 0 0 2px 6px; }
+  .lp-stage:is(.mode-combine, .mode-order):has(.lp-rule, .lp-chain) .lp-proof-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lp-stage:is(.mode-combine, .mode-order):has(.lp-rule, .lp-chain) :is(.lp-proof-body, .lp-notes) { display: block; }
+  .lp-stage:is(.mode-combine, .mode-order):has(.lp-rule, .lp-chain) .lp-proof-body > :not(.lp-notes) { clear: right; margin-top: 4px; }
+  .lp-stage:is(.mode-combine, .mode-order):has(.lp-rule, .lp-chain) .lp-chain { clear: right; }
 }
 
 /* ---------- the helper (Hoot) on large landscape screens ----------
@@ -350,6 +424,17 @@
   .game.play-screen:has(.lp-stage) .lp-lower { padding-left: min(19vw, calc(9vh * 200 / 230)); }
   /* labelling and card boards need the full width; their Check stays centred at the bottom, clear of Sarah */
   .game.play-screen:has(.lp-stage.kind-match) .lp-lower, .game.play-screen:has(.lp-stage.kind-sequence) .lp-lower { padding-left: 0; }
+  /* phones: whole-sentence slips use the full width (the indent made every long option wrap one more line); only the
+     last slip steps in beside Sarah, and is at least as tall as she is, so the slip above clears her head */
+  @container (max-width: 520px) {
+    .game.play-screen .lp-stage:has(.lp-options.is-long) .lp-lower { padding-left: 0; }
+    .lp-options.is-long > .lp-slip:last-child {
+      margin-left: min(19vw, calc(9vh * 200 / 230));
+      min-height: calc(min(18vw, calc(9vh * 200 / 230)) * 230 / 200 + 0.5vh);
+    }
+    /* order: the cards above Check stay clear of Sarah (Check plus this margin reaches above her body) */
+    .lp-stage.kind-sequence .lp-check { margin-top: max(0px, calc(min(18vw, calc(9vh * 200 / 230)) * 230 / 200 * 0.85 + 0.5vh - 52px)); }
+  }
 }
 @media (max-width: 440px) {
   .game.play-screen:has(.lp-stage) .stars { gap: 1px; padding: 6px 8px; }

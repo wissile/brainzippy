@@ -194,6 +194,8 @@ export const OCEAN = {
   longestWord: 8,
   /** Islands still being built are drawn this much smaller than the live journeys and Monster Island. */
   smallScale: 0.78,
+  /** The shortest island button (picture + pill), px: a 3–5 tap target (D-053 QA). */
+  minTarget: 66,
 } as const;
 
 /** Where the pill starts (share of the picture height): small islands tuck it closer under the coast. */
@@ -231,19 +233,30 @@ export interface OceanSlot { id: string; art: Box; plaque: Box; box: Box; row: n
 export interface OceanLayout { w: number; h: number; cols: number; rows: number; slots: OceanSlot[]; island: number; plaqueH: number; font: number; lines: 1 | 2; cw: number; ch: number; gap: number }
 
 export function oceanLayout(ids: readonly string[], w: number, h: number, home = "home", smallIds: readonly string[] = [], names: Readonly<Record<string, string>> = {}): OceanLayout {
+  const L = oceanLayoutOf(ids, w, h, home, smallIds, names, false);
+  const shortest = (o: OceanLayout) => (o.slots.length ? Math.min(...o.slots.map((s) => Math.min(s.box.w, s.box.h))) : 0);
+  if (!smallIds.length || shortest(L) >= OCEAN.minTarget - 0.01) return L;
+  // short landscape phones: separate rows for the smaller islands cost a row's height, so every island shares the
+  // rows at one size instead (islands still being built keep their fog and pill, just not the smaller picture)
+  const U = oceanLayoutOf(ids, w, h, home, smallIds, names, true);
+  return shortest(U) > shortest(L) + 0.5 ? U : L;
+}
+
+function oceanLayoutOf(ids: readonly string[], w: number, h: number, home: string, smallIds: readonly string[], names: Readonly<Record<string, string>>, uniform: boolean): OceanLayout {
   const empty: OceanLayout = { w, h, cols: 1, rows: 1, slots: [], island: 0, plaqueH: 0, font: OCEAN.minFont, lines: 1, cw: 0, ch: 0, gap: 0 };
   const iw = w - 2 * OCEAN.ring, ih = h - 2 * OCEAN.ring;
   if (!ids.length || iw <= 0 || ih <= 0) return empty;
-  const small = ids.filter((i) => smallIds.includes(i) && i !== home);
+  const fog = ids.filter((i) => smallIds.includes(i) && i !== home);
+  const small = uniform ? [] : fog;
   const bigLive = ids.filter((i) => !small.includes(i) && i !== home);
   const hasHome = ids.includes(home);
   const nb = bigLive.length + (hasHome ? 1 : 0), ns = small.length;
   const gap = Math.max(8, Math.min(18, Math.min(iw, ih) * 0.025));
-  type Fit = { aw: number; kb: number; ks: number; rowsB: number; rowsS: number; font: number; lines: 1 | 2; phB: number; phS: number; pwB: number; pwS: number };
+  type Fit = { aw: number; kb: number; ks: number; rowsB: number; rowsS: number; font: number; lines: 1 | 2; phB: number; phS: number; pwB: number; pwS: number; minH: number };
   // what each plaque needs: its own name on one line (known names are measured), or its longest word on each of two
   // a live journey's pill also holds the "your journey" flag (reserved on all of them: the layout never jumps when the
   // child switches journeys)
-  const flag = (id: string, font: number) => (id !== home && !small.includes(id) ? Math.max(13, font * 1.05) + 4 : 0);
+  const flag = (id: string, font: number) => (id !== home && !fog.includes(id) ? Math.max(13, font * 1.05) + 4 : 0);
   // (the unmeasured estimate is generous enough to hold it)
   const oneLine = (id: string, font: number) => (names[id] ? nameWidth(names[id]!, font) + flag(id, font) : plaqueTextWidth(OCEAN.longestName, font));
   const oneWord = (id: string, font: number) => (names[id] ? Math.max(...names[id]!.split(" ").map((wd) => nameWidth(wd, font))) : plaqueTextWidth(OCEAN.longestWord, font));
@@ -256,8 +269,19 @@ export function oceanLayout(ids: readonly string[], w: number, h: number, home =
     const lines: 1 | 2 = need1 <= pw + 0.01 ? 1 : 2;
     return { room, pw, boxW: Math.max(a, pw), lines, ok: needW <= pw + 0.01 };
   };
+  // an island still being built is drawn smaller, but its button (picture + pill) never drops under OCEAN.minTarget
+  // tall: on short landscape phones the smaller picture grows back towards the live size instead
+  const smallArt = (aw: number): number => {
+    let as = aw * OCEAN.smallScale;
+    for (let i = 0; i < 3; i++) {
+      const ph = plaqueHeight(plaqueFont(as), 1);
+      const need = ((OCEAN.minTarget - ph) / plaqueAtFor(as)) * ISLAND_ASPECT;
+      as = Math.min(aw, Math.max(as, need));
+    }
+    return as;
+  };
   const fits = (aw: number, kb: number, ks: number): Fit | null => {
-    const as = aw * OCEAN.smallScale;
+    const as = smallArt(aw);
     const font = plaqueFont(ns ? as : aw);
     const B = rowFit(aw, kb, font, bigIds), S = rowFit(as, Math.max(1, ks), font, small);
     if (B.boxW > B.room + 0.01 || !B.ok || (ns && (S.boxW > S.room + 0.01 || !S.ok))) return null;
@@ -266,7 +290,7 @@ export function oceanLayout(ids: readonly string[], w: number, h: number, home =
     const hB = (aw / ISLAND_ASPECT) * plaqueAtFor(aw) + phB, hS = (as / ISLAND_ASPECT) * plaqueAtFor(as) + phS;
     if (rowsB * hB + rowsS * hS + (rowsB + rowsS - 1) * gap > ih) return null;
     const lines: 1 | 2 = B.lines === 2 || (ns > 0 && S.lines === 2) ? 2 : 1;
-    return { aw, kb, ks, rowsB, rowsS, font, lines, phB, phS, pwB: B.pw, pwS: S.pw };
+    return { aw, kb, ks, rowsB, rowsS, font, lines, phB, phS, pwB: B.pw, pwS: S.pw, minH: ns ? Math.min(hB, hS) : hB };
   };
   let best: Fit | null = null;
   for (let kb = 1; kb <= Math.max(1, nb); kb++) {
@@ -276,12 +300,16 @@ export function oceanLayout(ids: readonly string[], w: number, h: number, home =
         const mid = (lo + hi) / 2, f = fits(mid, kb, ks);
         if (f) { ok = f; lo = mid; } else hi = mid;
       }
-      if (ok && (!best || ok.aw > best.aw + 0.5)) best = ok;
+      // the biggest pictures win, but a layout whose shortest button stays a full tap target (OCEAN.minTarget) beats
+      // one with bigger pictures in a row too short to tap comfortably (short landscape phones)
+      if (!ok) continue;
+      const tall = (f: Fit) => f.minH >= OCEAN.minTarget - 0.01;
+      if (!best || (tall(ok) && !tall(best)) || (tall(ok) === tall(best) && (tall(ok) ? ok.aw > best.aw + 0.5 : ok.minH > best.minH + 0.5))) best = ok;
     }
   }
   if (!best) return empty;
   const { aw, kb, ks, rowsB, rowsS, font, lines, phB, phS, pwB, pwS } = best;
-  const as = aw * OCEAN.smallScale;
+  const as = smallArt(aw);
   // rows: the big rows in the middle (Monster Island and the live journeys at the heart of the archipelago), the
   // smaller islands still being built round them
   const R_ = rowsB + rowsS, mid = (R_ - 1) / 2;
@@ -325,7 +353,7 @@ export function oceanLayout(ids: readonly string[], w: number, h: number, home =
       const box: Box = { x: cx - boxW / 2, y: top, w: boxW, h: boxH };
       // the cell: the box widened to half the space to its neighbours (used by the tight-layout route fallback)
       const cell: Box = { x: box.x - (sp + gap) / 2, y: y - gap / 2, w: boxW + sp + gap, h: boxH + gap };
-      slots.push({ id, art, plaque, box, row: r, col: c, cell, small: k === "S", lines: own });
+      slots.push({ id, art, plaque, box, row: r, col: c, cell, small: k === "S" || fog.includes(id), lines: own });
     });
     y += boxH + gap + padY;
   });
