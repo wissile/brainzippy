@@ -309,7 +309,7 @@ function idlerItem(rng: Rng, v: number, id: string, seed: number, ctx: Ctx): Ite
   if (v === 1)
     return {
       ...base(seed, "idler", id),
-      answer: { kind: "choice", correct: "dir", options: rng.shuffle([opt("dir", "Only the direction gear C turns"), opt("speed", "How fast gear C turns"), opt("nothing", "Nothing at all: it just fills the gap")]) },
+      answer: { kind: "choice", correct: "dir", options: rng.shuffle([opt("dir", "Only which way gear C turns"), opt("speed", "How fast gear C turns"), opt("nothing", "Nothing at all: it just fills the gap")]) },
       params: { m: m("idler"), v: 1, ti: x.tin, tid: x.tid, to: x.tout, k: x.k },
       prompt: { line: "gg.prompt.idler", text: `Gear B, the idler, sits between gears A and C. Compared with A meshing straight with C, what does the idler change?` },
       a11yDescription: `${a11y} Compare it with A meshing straight with C.`,

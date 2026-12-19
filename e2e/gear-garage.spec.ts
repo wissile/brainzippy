@@ -1,11 +1,10 @@
 import { type Page, expect, test } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { buildRound } from "../src/engine/round";
 import type { Exercise } from "../src/engine/types";
 import { gearGarage } from "../src/games/gear-garage/definition";
 import { BAND, hasConstraints, matrixOf } from "../src/games/gear-garage/generator";
 import { type Mode, gameOf, modeOf } from "../src/games/gear-garage/logic";
-import voice from "../src/games/gear-garage/voice.json";
 import { collectErrors, press, reviewDir, screen } from "./helpers";
 
 /**
@@ -30,7 +29,7 @@ const PROFILE = { monster: { body: "round", color: "purple", eyes: "three", mout
 type Way = "tap" | "keyboard";
 const SEED = 2468;
 const P = (ex: Exercise, k: string) => ex.params?.[k] ?? 0;
-const lines = voice.lines as Record<string, { text: string }>;
+const lines = JSON.parse(readFileSync("src/games/gear-garage/voice.json", "utf8")).lines as Record<string, { text: string }>;
 
 const answering = (page: Page) => expect(screen(page)).toHaveAttribute("data-phase", "answering", { timeout: 30_000 });
 const board = (page: Page) => page.getByTestId("gg-board");
