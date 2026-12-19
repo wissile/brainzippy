@@ -531,47 +531,6 @@ test("drag on desktop: the flag, the clock hand, a sort card, a crate, a desk le
   await expect(page.getByTestId("gw-handle")).toHaveAttribute("aria-label", /on Africa/);
 });
 
-// Every board at every viewport: on screen and pressable at the start (with the round-start helper), while the helper
-// explains a first miss, after it, and with the worked model after a second miss. Top-bar Back, Music, Sound and replay included.
-for (const vp of VIEWPORTS) {
-  test(`${vp.name}: every control stays on screen and uncovered, at the start, with the helper, after a miss and with the model`, async ({ page }, info) => {
-    test.skip(info.project.name !== "desktop", "viewport set explicitly");
-    test.setTimeout(2_100_000);
-    await page.setViewportSize(vp);
-    if (vp.name === "390x844" || vp.name === "1280x800") {
-      await setState(page, 0);
-      await page.goto("/play/globe-workshop");
-      await press(page, '[data-testid="story-begin"]');
-      await page.waitForTimeout(700);
-      await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-story.png` });
-    }
-    for (const [ci, c] of LAYOUT_CASES.entries()) {
-      const tag = `${vp.name} L${c.level} ${c.mode}${ci >= CASES.length ? ` review${ci - CASES.length}` : ""}`;
-      const ex = await startAt(page, c.level, c.mode, c.want, SEED, 3);
-      await page.waitForTimeout(400);
-      expect.soft(await unreachableControls(page), `${tag} start`).toEqual([]);
-      const over = await page.evaluate(() => ({ h: document.documentElement.scrollHeight - innerHeight, w: document.documentElement.scrollWidth - innerWidth }));
-      expect.soft(over.h, `${tag} no page scroll (y)`).toBeLessThanOrEqual(1);
-      expect.soft(over.w, `${tag} no page scroll (x)`).toBeLessThanOrEqual(1);
-      const name = `${c.mode}-L${c.level}${ci >= CASES.length ? `-r${ci - CASES.length}` : ""}`;
-      await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${name}.png` });
-      await missOnce(page, ex, 1);
-      await expect(page.getByTestId("helper")).toBeVisible({ timeout: 20_000 });
-      await page.waitForTimeout(700);
-      expect.soft(await unreachableControls(page), `${tag} helper`).toEqual([]);
-      await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${name}-helper.png` });
-      await answering(page);
-      expect.soft(await unreachableControls(page), `${tag} after the first miss`).toEqual([]);
-      await missOnce(page, ex, 2);
-      await expect(page.locator('[data-testid="model-steps"]:visible, .is-model:visible').first()).toBeVisible({ timeout: 20_000 });
-      await answering(page);
-      await page.waitForTimeout(600);
-      expect.soft(await unreachableControls(page), `${tag} model`).toEqual([]);
-      await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${name}-model.png` });
-    }
-  });
-}
-
 /** Diagram text: rendered size, and labels neither overlap nor run past the picture. */
 const diagramAudit = (page: Page) =>
   page.evaluate(() => {
@@ -594,26 +553,57 @@ const diagramAudit = (page: Page) =>
     return out;
   });
 
-for (const vp of [VIEWPORTS[0]!, VIEWPORTS[2]!]) {
-  test(`QA ${vp.name}: diagram text ≥ 12 px and labels never overlap or leave the picture (start and model)`, async ({ page }, info) => {
+// Every board at every viewport: on screen and pressable at the start (with the round-start helper), while the helper
+// explains a first miss, after it, and with the worked model after a second miss. Top-bar Back, Music, Sound and replay included.
+// At the two smallest viewports the same pass also audits the diagram text (≥ 12 px, no label overlaps or runs past the
+// picture) at the start and with the model; it used to replay every case a second time in a test of its own.
+const AUDIT_VIEWPORTS = ["390x844", "863x360"];
+for (const vp of VIEWPORTS) {
+  const audit = AUDIT_VIEWPORTS.includes(vp.name);
+  test(`${vp.name}: every control stays on screen and uncovered, at the start, with the helper, after a miss and with the model${audit ? "; diagram text ≥ 12 px and labels never overlap or leave the picture" : ""}`, async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "viewport set explicitly");
-    test.setTimeout(1_200_000);
+    test.setTimeout(2_100_000);
     await page.setViewportSize(vp);
-    for (const c of LAYOUT_CASES) {
-      const ex = await startAt(page, c.level, c.mode, c.want);
-      await page.waitForTimeout(500);
-      const a = await diagramAudit(page);
-      expect.soft(a.minPx, `${vp.name} ${c.mode} start: smallest text "${a.minText}"`).toBeGreaterThanOrEqual(12);
-      expect.soft(a.clashes, `${vp.name} ${c.mode} start`).toEqual([]);
+    if (vp.name === "390x844" || vp.name === "1280x800") {
+      await setState(page, 0);
+      await page.goto("/play/globe-workshop");
+      await press(page, '[data-testid="story-begin"]');
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-story.png` });
+    }
+    for (const [ci, c] of LAYOUT_CASES.entries()) {
+      const tag = `${vp.name} L${c.level} ${c.mode}${ci >= CASES.length ? ` review${ci - CASES.length}` : ""}`;
+      const ex = await startAt(page, c.level, c.mode, c.want, SEED, 3);
+      await page.waitForTimeout(400);
+      expect.soft(await unreachableControls(page), `${tag} start`).toEqual([]);
+      if (audit) {
+        const d = await diagramAudit(page);
+        expect.soft(d.minPx, `${tag} start: smallest diagram text "${d.minText}"`).toBeGreaterThanOrEqual(12);
+        expect.soft(d.clashes, `${tag} start: diagram labels`).toEqual([]);
+      }
+      const over = await page.evaluate(() => ({ h: document.documentElement.scrollHeight - innerHeight, w: document.documentElement.scrollWidth - innerWidth }));
+      expect.soft(over.h, `${tag} no page scroll (y)`).toBeLessThanOrEqual(1);
+      expect.soft(over.w, `${tag} no page scroll (x)`).toBeLessThanOrEqual(1);
+      const name = `${c.mode}-L${c.level}${ci >= CASES.length ? `-r${ci - CASES.length}` : ""}`;
+      await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${name}.png` });
       await missOnce(page, ex, 1);
+      await expect(page.getByTestId("helper")).toBeVisible({ timeout: 20_000 });
+      await page.waitForTimeout(700);
+      expect.soft(await unreachableControls(page), `${tag} helper`).toEqual([]);
+      await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${name}-helper.png` });
       await answering(page);
+      expect.soft(await unreachableControls(page), `${tag} after the first miss`).toEqual([]);
       await missOnce(page, ex, 2);
       await expect(page.locator('[data-testid="model-steps"]:visible, .is-model:visible').first()).toBeVisible({ timeout: 20_000 });
       await answering(page);
-      await page.waitForTimeout(1100);
-      const b = await diagramAudit(page);
-      expect.soft(b.minPx, `${vp.name} ${c.mode} model: smallest text "${b.minText}"`).toBeGreaterThanOrEqual(12);
-      expect.soft(b.clashes, `${vp.name} ${c.mode} model`).toEqual([]);
+      await page.waitForTimeout(audit ? 1100 : 600); // the model's revealed labels fade in
+      expect.soft(await unreachableControls(page), `${tag} model`).toEqual([]);
+      if (audit) {
+        const d = await diagramAudit(page);
+        expect.soft(d.minPx, `${tag} model: smallest diagram text "${d.minText}"`).toBeGreaterThanOrEqual(12);
+        expect.soft(d.clashes, `${tag} model: diagram labels`).toEqual([]);
+      }
+      await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${name}-model.png` });
     }
   });
 }
