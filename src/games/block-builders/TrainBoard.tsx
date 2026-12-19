@@ -4,7 +4,7 @@ import type { BoardProps } from "../../game/boards";
 import { Engine, MaterialArt, TowerPic, TrainCar, WheelArt, WobbleBoard, StackShape, fitOf } from "./art";
 import { MATERIAL_NAME, PIECE, materialOf, rowOfId, towerOf, towerWords, trainRowsOf, wheelOf, type Row } from "./generator";
 import { trainPartResult } from "./logic";
-import { Pick, ResultBadge, useMissFocus } from "./parts";
+import { Pick, ReadyButton, ResultBadge, useMissFocus } from "./parts";
 import { focusSoon, useAfterMiss, useCommon, useFocusOnLoad, usePublish, useReadyCue } from "./shared";
 
 /**
@@ -133,6 +133,11 @@ export function TrainBoard({ st, act, say, busy }: BoardProps) {
           </div>
         ))}
       </div>
+      {!single && (
+        <div className="bl-train-ready">
+          <ReadyButton st={st} act={act} />
+        </div>
+      )}
       <p className="sr-only">{ex.a11yDescription}</p>
       <p className="sr-only" aria-live="polite">{celebrate ? (towerRow ? "The lookout tower stays up. Here comes the train!" : "All aboard! The train does a lap of Block Town.") : bad.length ? `Oh no: ${bad.map((r) => trainPartResult(ex, pick(r)!).word).join(" ")}` : ""}</p>
     </div>

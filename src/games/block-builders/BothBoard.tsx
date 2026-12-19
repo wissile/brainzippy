@@ -30,7 +30,8 @@ export function BothBoard({ st, act, say, busy }: BoardProps) {
   }, [st.feedback?.seq]); // eslint-disable-line react-hooks/exhaustive-deps
   const step = celebrate || card ? 2 : 1;
   const list = step === 1 ? cards : fixes;
-  const grid = gridFor(list.length, bench.w - 16, bench.h - 16, 190, 12);
+  // the step numbers stand in the bench's left edge: leave them room
+  const grid = gridFor(list.length, bench.w - 16 - 2 * 44, bench.h - 16, 190, 12);
   useEffect(() => {
     if (step === 2 && canAct) focusSoon(() => root.current, '[data-testid="choice"].is-model', '[data-testid="choice"]:not(.is-out)');
   }, [step]); // eslint-disable-line react-hooks/exhaustive-deps

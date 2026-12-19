@@ -1,13 +1,11 @@
-import { useSyncExternalStore } from "react";
 import type { BoardProps } from "../../game/boards";
-import { IconCheck } from "../../ui/icons";
 import { TownBuilding } from "./art";
 import { modeOf } from "./generator";
 import { usesReady } from "./logic";
 import { BothBoard } from "./BothBoard";
 import { EveryBoard } from "./EveryBoard";
 import { PickBoard } from "./PickBoard";
-import { readyStore } from "./shared";
+import { ReadyButton } from "./parts";
 import { SortBoard } from "./SortBoard";
 import { StackBoard } from "./StackBoard";
 import { TrainBoard } from "./TrainBoard";
@@ -56,30 +54,17 @@ export function BlockBoard(props: BoardProps) {
   );
 }
 
-/** The tray: Ready for the build-up kinds (stack, sort, every, a train car of several rows); one-pick kinds answer on the board. */
+/**
+ * The tray: Ready for the build-up kinds (stack, sort, every); one-pick kinds answer on the board. A train car of
+ * several rows has its Ready on the board itself (beside the rows), so the empty tray gives its height to the rows
+ * and three rows of 64 px parts fit a phone on its side.
+ */
 export function BlockTray(props: BoardProps) {
-  const { st, act } = props;
-  const ready = useSyncExternalStore(readyStore.subscribe, readyStore.get, readyStore.get);
-  const ex = st.exercise;
-  if (!usesReady(ex)) return <div className="choice-tray placeholder" aria-hidden="true" />;
-  const right = st.phase === "solved" || (st.phase === "feedback" && !!st.feedback?.correct);
-  const value = ready.exId === ex.id ? ready.value : null;
-  const enabled = st.phase === "answering" && value !== null;
-  const glow = st.model !== null && st.phase === "answering" && enabled;
+  const ex = props.st.exercise;
+  if (!usesReady(ex) || modeOf(ex) === "train") return <div className="choice-tray placeholder" aria-hidden="true" />;
   return (
     <div className="choice-tray bl-tray">
-      <button
-        type="button"
-        className={`done-btn bl-ready ${glow ? "is-model" : ""} ${right ? "is-right" : ""}`}
-        data-testid="done"
-        aria-label={glow ? "Ready! Test it. This button glows: press it" : "Ready! Test it"}
-        aria-disabled={!enabled}
-        tabIndex={enabled ? 0 : -1}
-        onClick={() => enabled && value !== null && act({ type: "SUBMIT", value })}
-      >
-        <IconCheck />
-        <span className="bl-ready-word">Ready!</span>
-      </button>
+      <ReadyButton st={props.st} act={props.act} />
     </div>
   );
 }

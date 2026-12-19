@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { IconCheck } from "../../ui/icons";
 import type { BoardProps } from "../../game/boards";
-import { focusSoon, useAfterMiss, useCommon } from "./shared";
+import { focusSoon, readyStore, useAfterMiss, useCommon } from "./shared";
 
 /**
  * Building blocks shared by the Block Builders boards: the answer button for one-pick items (every hint state in its
@@ -87,3 +88,28 @@ export function ResultBadge({ ok, word, testid = "result" }: { ok: boolean; word
 }
 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The green Ready button (what it submits comes from the board, through the ready store). */
+export function ReadyButton({ st, act }: Pick<BoardProps, "st" | "act">) {
+  const ready = useSyncExternalStore(readyStore.subscribe, readyStore.get, readyStore.get);
+  const ex = st.exercise;
+  const right = st.phase === "solved" || (st.phase === "feedback" && !!st.feedback?.correct);
+  const value = ready.exId === ex.id ? ready.value : null;
+  const enabled = st.phase === "answering" && value !== null;
+  const glow = st.model !== null && st.phase === "answering" && enabled;
+  return (
+    <button
+      type="button"
+      className={`done-btn bl-ready ${glow ? "is-model" : ""} ${right ? "is-right" : ""}`}
+      data-testid="done"
+      aria-label={glow ? "Ready! Test it. This button glows: press it" : "Ready! Test it"}
+      aria-disabled={!enabled}
+      tabIndex={enabled ? 0 : -1}
+      onClick={() => enabled && value !== null && act({ type: "SUBMIT", value })}
+    >
+      <IconCheck />
+      <span className="bl-ready-word">Ready!</span>
+    </button>
+  );
+}
+
