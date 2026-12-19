@@ -274,7 +274,7 @@ async function noOverflow(page: Page) {
     const b = document.querySelector('[data-testid="rocket-board"]')?.getBoundingClientRect();
     for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-testid="shelf"], [data-testid="scene"]'))) {
       const r = el.getBoundingClientRect();
-      if (b && (r.bottom > b.bottom + 2 || r.right > b.right + 2)) out.push(`${el.dataset.testid} spills out of the board`);
+      if (b && (r.bottom > b.bottom + 2 || r.right > b.right + 2)) out.push(`${el.dataset.testid} spills out of the board at ${vw}x${vh} (${Math.round(r.right)}x${Math.round(r.bottom)} vs board ${Math.round(b.right)}x${Math.round(b.bottom)}, ${location.pathname}, ${document.querySelector('[data-testid="rocket-board"]')?.className ?? ""})`);
     }
     return out;
   });
