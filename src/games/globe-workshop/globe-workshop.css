@@ -385,6 +385,11 @@
   /* in the model the cards' badges and the bins show the answer; the method card would only squeeze the bins */
   .gw-mcard { padding: 3px 8px; font-size: 13.5px; line-height: 1.15; }
   .mode-plan .gw-panel:has(.gw-model) .gw-budget { display: none; }
+  /* the letter and the history card: tighter paper on phones. With the method card and the ✓ marks after a miss the
+     scene got shorter and the longest letter (L5, Sofia's) ran ~10 px past its card at 390x844 with CI's fonts */
+  .gw-letter, .gw-histcard { margin: 4px; padding: 7px 11px; max-height: calc(100% - 8px); }
+  .gw-letter-head, .gw-hist-place { margin-bottom: 3px; font-size: 13px; }
+  .gw-letter-body, .gw-hist-text { line-height: 1.3; }
 }
 
 /* ---------- short landscape (phones on their side) ---------- */
@@ -447,6 +452,8 @@
   .gw-mcard { flex-direction: column; align-items: stretch; gap: 2px; }
   .gw-mcard-where { align-self: flex-start; max-width: 100%; font-size: 12px; }
   .mode-plan .gw-layout { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); }
+  /* reasons: the letter needs less width than its five long ticks (L5's last tick went below the panel at 863x360) */
+  .mode-reasons .gw-layout { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); }
 }
 
 /* the desk card on short screens: label beside its options, one row each */
@@ -471,6 +478,8 @@
 /* sorting bins: the subtitle and the journey strip give way when the scene is short */
 @container gw-bin (max-height: 96px) { .gw-bin-sub { display: none; } }
 @container gw-scene (max-height: 190px) { .gw-journey { display: none; } }
+/* a short scene (a phone with the method card and the helper) sets the letter a size smaller rather than clip it */
+@container gw-scene (max-height: 240px) { .gw-letter-body, .gw-hist-text { font-size: 14px; line-height: 1.26; } }
 /* where the board itself shows the answer (bins, crates on pins, the filled card), the step list would only squeeze it */
 @container gw-stage (max-width: 560px) { .mode-pushpull .gw-model, .mode-source .gw-model, .mode-desk .gw-model { display: none; } }
 @container gw-stage (max-height: 420px) {
