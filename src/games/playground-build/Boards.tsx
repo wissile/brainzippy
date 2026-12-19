@@ -147,7 +147,7 @@ export function RulesSetBoard(props: P) {
     <Layout props={props} form="rulesSet" scene={<PlanPanel ex={ex} />} live={st.phase === "solved" ? `The plan breaks: ${opts.filter((o) => a.kind === "set" && a.correct.includes(o.id)).map((o) => o.text).join("; ")}.` : ""} spec={{
       options: opts,
       label: "Tap every rule this plan breaks, then press Ready",
-      aspect: 3, maxH: 90, shape: "row",
+      aspect: 2.2, maxH: 90, shape: "row",
       render: (o) => <RuleCardPic o={o} />,
       describe: (o) => `Rule: ${o.text ?? o.id}`,
       result: (o) => (broken(pj, plan, [ruleOfOpt(o)]).length ? { ok: false, word: "broken" } : { ok: true, word: "followed" }),
@@ -501,6 +501,16 @@ export function WheelsBoard(props: P) {
 
 // ---------------------------------------------------------------- Test Day (rules)
 
+/** The plank count as text beside a small plank (HTML, so it never shrinks under 12 px with the picture). */
+function PileTag({ n }: { n: number }) {
+  return (
+    <span className="pg-pile-tag" aria-hidden="true">
+      <svg viewBox="0 0 24 16"><rect x="1" y="2" width="22" height="5" rx="2" fill="#EBC27F" stroke="#2B2140" strokeWidth="1.6" /><rect x="1" y="9" width="22" height="5" rx="2" fill="#EBC27F" stroke="#2B2140" strokeWidth="1.6" /></svg>
+      <b>{n}</b> planks
+    </span>
+  );
+}
+
 export function FixBoard(props: P) {
   const { st } = props;
   const ex = st.exercise;
@@ -514,14 +524,14 @@ export function FixBoard(props: P) {
   return (
     <Layout props={props} form="fix" scene={
       <div className="pg-testday">
-        <span className="pg-testday-build"><span className="pg-panel-tag" aria-hidden="true">Build</span><ProjectArt pj={pj} a={build} plan={false} /></span>
+        <span className="pg-testday-build"><span className="pg-panel-tag" aria-hidden="true">Build</span><ProjectArt pj={pj} a={build} plan={false} parts={false} /><PileTag n={build.planks ?? 0} /></span>
         <RuleList pj={pj} rules={rules} marks={(r) => (celebrate ? true : r.kind !== fail)} />
       </div>
     } sceneLabel="testday" live={celebrate ? "Every rule passes now." : ""} spec={{
       options: opts,
       label: "Which fix makes it pass? Choose a fix",
       aspect: 1.15, maxH: 230,
-      render: (o) => { const f = parseFixOpt(o.art); return <ProjectArt pj={f.pj} a={f.a} plan={f.type === "restart"} />; },
+      render: (o) => { const f = parseFixOpt(o.art); return <span className="pg-fix-pic"><ProjectArt pj={f.pj} a={f.a} plan={f.type === "restart"} parts={false} /><PileTag n={f.a.planks ?? 0} /></span>; },
       describe: (o) => o.text ?? o.id,
       result: (o) => {
         const f = parseFixOpt(o.art);
