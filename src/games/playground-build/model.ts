@@ -42,7 +42,7 @@ export const PROBLEMS: Record<ProblemId, Problem> = {
   bar: { phrase: "the first bar is too high", fix: "lowstep", groups: ["up"], shows: "A climbing frame whose first bar is up high. Bobbo stretches up but can't reach it." },
   steep: { phrase: "the slide is too steep for little ones", fix: "gentle", groups: ["slope"], shows: "A very steep slide. Puff peeks over the top, not sure." },
   seesaw: { phrase: "the seesaw is stuck down", fix: "crateoff", groups: ["seesaw"], shows: "A seesaw with a big crate on one end. That end is stuck down on the ground." },
-  mud: { phrase: "the path is muddy", fix: "stones", groups: ["path"], shows: "A path with big mud puddles and muddy footprints." },
+  mud: { phrase: "the path is muddy", fix: "stones", groups: ["path"], shows: "A path with big mud puddles and muddy footprints. Bobbo stands on the path among the puddles." },
   bikes: { phrase: "the bikes fall over", fix: "rack", groups: ["store"], shows: "Two bikes lying on their sides on the ground." },
   toys: { phrase: "the toys are all over the grass", fix: "toybox", groups: ["store"], shows: "Balls, buckets and spades scattered all over the grass." },
 };

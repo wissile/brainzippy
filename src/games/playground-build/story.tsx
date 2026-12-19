@@ -67,7 +67,7 @@ export const playgroundOutro: StoryBeat[] = [
     camera: "wide",
     sfx: "whoosh",
     scene: ({ speaking }) => scene(<>
-      <Actor x={52} y={74} w={62}><BuiltPlayground /></Actor>
+      <Actor x={54} y={90} w={56}><BuiltPlayground /></Actor>
       <Actor x={14} y={92} w={18}><Brix state="celebrating" talking={speaking} size="100%" /></Actor>
     </>),
   },

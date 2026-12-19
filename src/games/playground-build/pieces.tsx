@@ -5,7 +5,7 @@ import { PG } from "./art";
 export const PIECES = ["bench", "slide", "swing", "seesaw", "sandbox", "ramp", "roof", "bridge"] as const;
 export type Piece = (typeof PIECES)[number];
 
-export function PieceIcon({ id }: { id: Piece }) {
+export function PieceIcon({ id, place }: { id: Piece; place?: { x: number; y: number; s: number } }) {
   const body = (() => {
     switch (id) {
       case "bench":
@@ -26,6 +26,7 @@ export function PieceIcon({ id }: { id: Piece }) {
         return <g><path d="M2 24 Q20 30 38 24" stroke={PG.plank} strokeWidth="6" fill="none" /><path d="M2 24 Q20 30 38 24 M2 14 Q20 20 38 14 M10 16 V26 M20 18 V28 M30 16 V26" fill="none" /></g>;
     }
   })();
+  if (place) return <svg x={place.x} y={place.y} width={place.s} height={place.s} viewBox="0 0 40 40" aria-hidden="true"><g stroke={INK} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round">{body}</g></svg>;
   return <svg viewBox="0 0 40 40" className="pg-piece-art" aria-hidden="true"><g stroke={INK} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round">{body}</g></svg>;
 }
 
@@ -33,11 +34,9 @@ export function PieceIcon({ id }: { id: Piece }) {
 export function NewPlayground({ done }: { done: number }) {
   const n = Math.max(1, Math.min(PIECES.length, done));
   return (
-    <svg viewBox="0 0 400 120" className="pg-new-playground" aria-hidden="true">
-      <rect y="92" width="400" height="28" rx="10" fill={PG.grass} stroke={INK} strokeWidth="3" />
-      {PIECES.slice(0, n).map((p, i) => (
-        <g key={p} transform={`translate(${8 + (i % 4) * 98} ${i < 4 ? 46 : 2}) scale(1.15)`}><PieceIcon id={p} /></g>
-      ))}
+    <svg viewBox="0 0 400 200" className="pg-new-playground" aria-hidden="true">
+      <rect x="2" y="168" width="396" height="30" rx="12" fill={PG.grass} stroke={INK} strokeWidth="3" />
+      {PIECES.slice(0, n).map((p, i) => <PieceIcon key={p} id={p} place={{ x: 8 + (i % 4) * 98, y: i < 4 ? 92 : 4, s: 86 }} />)}
     </svg>
   );
 }

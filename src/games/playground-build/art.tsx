@@ -201,7 +201,8 @@ function SceneBody({ p }: { p: ProblemId }) {
         <Crate x={192} y={84} bricks={3} /><path d="M26 108 l6 -8 M40 116 l8 -6" stroke="#FF8A3D" strokeWidth="2.5" strokeLinecap="round" /></>);
     case "mud":
       return (<><path d="M0 150 Q100 120 240 140 L240 160 L0 160 Z" fill={PG.sand} stroke={INK} strokeWidth={SW} /><g fill={PG.mud} stroke={INK} strokeWidth="2"><ellipse cx="70" cy="142" rx="26" ry="7" /><ellipse cx="160" cy="138" rx="30" ry="7" /></g>
-        <g fill={PG.mud}>{[[110, 134], [124, 140], [196, 132], [210, 138]].map(([fx, fy]) => <ellipse key={fx} cx={fx} cy={fy} rx="4" ry="2.5" />)}</g></>);
+        <g fill={PG.mud}>{[[110, 134], [124, 140], [196, 132], [210, 138]].map(([fx, fy]) => <ellipse key={fx} cx={fx} cy={fy} rx="4" ry="2.5" />)}</g>
+        <Friend who="bobbo" x={118} y={132} s={42} /><path d="M100 120 l-6 -4 M138 120 l6 -4" stroke={PG.mud} strokeWidth="3" strokeLinecap="round" /></>);
     case "bikes":
       return (<g stroke={INK} strokeWidth={SW}>{[[60, 122], [150, 126]].map(([bx, by], i) => (
         <g key={i} transform={`translate(${bx} ${by}) rotate(${i ? -8 : 6})`}><ellipse cx="-18" cy="4" rx="16" ry="6" fill="none" /><ellipse cx="22" cy="4" rx="16" ry="6" fill="none" /><path d="M-18 4 L2 -2 L22 4 M2 -2 L-2 -8" fill="none" stroke={i ? PG.blue : PG.red} strokeWidth="4" /></g>))}</g>);
@@ -229,7 +230,7 @@ export function CardIcon({ p }: { p: ProblemId }) {
     switch (p) {
       case "hot":
       case "seats":
-        return <Bench x={6} y={34} seats={2} back />;
+        return <Bench x={13} y={36} seats={1} back />;
       case "rain":
       case "shade":
         return <Sandbox x={2} y={26} w={56} />;
@@ -312,7 +313,7 @@ export function PlannerSticker() {
         <path d="M34 60 L52 78 L90 38" stroke={PG.ok} strokeWidth="12" strokeLinecap="round" fill="none" />
         <path d="M34 60 L52 78 L90 38" stroke={INK} strokeWidth="4" strokeLinecap="round" fill="none" />
       </g>
-      <text x="120" y="222" textAnchor="middle" className="pg-sticker-text">PLANNER</text>
+      <text x="120" y="214" textAnchor="middle" className="pg-sticker-text">PLANNER</text>
     </svg>
   );
 }
