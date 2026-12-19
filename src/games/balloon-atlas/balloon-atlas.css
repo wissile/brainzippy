@@ -293,7 +293,8 @@
   .ya-model li { font-size: 13px; }
   .ya-panel:has(.ya-model) .ya-letter, .ya-panel:has(.ya-method) .ya-letter { display: none; }
   .ya-page-title { font-size: 14px; }
-  .ya-rowopt { font-size: 13px; min-height: 44px; padding: 2px 4px; }
+  /* .ya-stage .ya-rowopt: the stage's button reset (`.ya-stage button { font: inherit }`) outranks a bare class */
+  .ya-stage .ya-rowopt { font-size: 13px; line-height: 1.1; min-height: 44px; padding: 2px 4px; }
   .ya-rowopt-detail { display: none; }
   .ya-rows { gap: 4px; }
   .ya-calendar { padding: 2px 8px; margin-bottom: 4px; }
@@ -356,7 +357,7 @@
   .ya-model-title { display: none; }
   .ya-model li { font-size: 12.5px; line-height: 1.16; }
   .ya-panel:has(.ya-model) .ya-letter { display: none; }
-  .ya-rowopt { font-size: 12.5px; min-height: 44px; padding: 1px 4px; }
+  .ya-stage .ya-rowopt { font-size: 12.5px; line-height: 1.1; min-height: 44px; padding: 1px 4px; }
   .ya-rowopt-detail { display: none; }
   .ya-row-title { font-size: 12px; }
   .ya-rows { gap: 3px; }
