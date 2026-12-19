@@ -60,7 +60,7 @@
 /* plans are the options: the list gets the smaller share */
 .pg-board.mode-pick.has-scene { grid-template-rows: minmax(0, 0.62fr) minmax(0, 1fr); }
 @container pg (aspect-ratio > 1.3) { .pg-board.mode-pick.has-scene { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.4fr); } }
-.pg-board.mode-fix.has-scene { grid-template-rows: minmax(0, 0.9fr) minmax(0, 1fr); }
+.pg-board.mode-fix.has-scene { grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); }
 @container pg (aspect-ratio > 1.3) { .pg-board.mode-fix.has-scene { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.2fr); } }
 
 .pg-scene { container: pgscene / size; position: relative; min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; border-radius: 18px; background: #eaf6ff; border: 3px solid rgba(43, 33, 64, 0.18); overflow: hidden; }
@@ -94,7 +94,7 @@
 .pg-testday-build { position: relative; min-height: 0; width: 100%; height: 100%; }
 .pg-testday-build > svg, .pg-plan-panel > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pg-plan-panel { padding: 0; }
-@container pgscene (aspect-ratio > 1.45) { .pg-testday { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; } }
+@container pgscene (aspect-ratio > 1.45) and (min-width: 480px) { .pg-testday { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; } }
 @container pg (max-height: 330px) { .pg-testday .pg-rule-row .pg-icon { width: 34px; height: 34px; } .pg-testday .pg-rule-words { font-size: 0.82rem; } .pg-testday .pg-rule-list { gap: 2px; } .pg-testday .pg-rule-row { padding: 1px 6px 1px 2px; } }
 
 /* ---------- cards ---------- */
@@ -126,7 +126,7 @@
 .pg-card.hot { box-shadow: 0 0 0 5px #fff, 0 0 20px 8px rgba(255, 212, 59, 0.85); }
 .pg-card:focus-visible, .pg-chip-btn:focus-visible, .pg-ready:focus-visible { outline: 5px solid var(--ink); outline-offset: 3px; }
 /* a tested card's result: a ✓ or ✗ with a word (never colour alone) */
-.pg-mark { position: absolute; left: 50%; top: 4px; translate: -50% 0; z-index: 2; max-width: calc(100% - 8px); padding: 1px 8px; border-radius: 999px; border: 2px solid var(--ink); font: 800 0.82rem/1.25 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.pg-mark { position: absolute; left: 50%; top: 4px; translate: -50% 0; z-index: 2; max-width: calc(100% - 8px); padding: 1px 8px; border-radius: 12px; border: 2px solid var(--ink); font: 800 0.82rem/1.15 var(--font-display); text-align: center; width: max-content; pointer-events: none; }
 .pg-mark.ok { background: #d8f5c8; } .pg-mark.no { background: #ffe0e0; }
 .pg-mark b { font-size: 0.95rem; }
 /* word cards: the result is a glyph badge on the corner (the word is in the card's name), so it never covers the words */
