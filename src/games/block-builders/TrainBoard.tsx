@@ -125,7 +125,7 @@ export function TrainBoard({ st, act, say, busy }: BoardProps) {
                     onClick={() => choose(o.id)}
                   >
                     <span className="bl-item-pic">{partPic(row, o.art, fitRow(row))}</span>
-                    {on && !ok && <span className="bl-tick" aria-hidden="true" />}
+                    {on && !ok && !st.eliminated.includes(o.id) && <span className="bl-tick" aria-hidden="true" />}
                   </button>
                 );
               })}
