@@ -837,7 +837,8 @@ export function trainExercise(level: number, rng: Rng, index: number, band?: Gen
   const answer = rows.length === 1 ? { kind: "choice" as const, correct: right[0]!, options } : { kind: "set" as const, correct: right, options };
   return {
     ...base(rng, "train"),
-    id: lower(`bl-train-${rows.join("")}-${right.join("")}-${options.map((o) => o.art!.split("~")[1]).join("").replace(/\./g, "")}-l${level}n${index}`),
+    // short ids (analytics caps them at 96 characters): the rows, where the right part of each row sits, and the right tower or roof
+    id: lower(`bl-train-${rows.map((r) => r[0]).join("")}-${right.map((id) => id.split("-")[1]).join("")}-${rows.includes("roof") ? materialOf(options.find((o) => right.includes(o.id) && o.id.startsWith("roof-"))?.art) : ""}${tower || rows.includes("cargo") ? towerOf(options.find((o) => right.includes(o.id) && (o.id.startsWith("tower-") || o.id.startsWith("cargo-")))?.art).join("") : ""}-l${level}n${index}`),
     skillId: tower ? SKILL.stable : rows.includes("cargo") ? SKILL.stable : rows.includes("roof") ? SKILL.matter : SKILL.roll,
     objective: tower ? "Choose a lookout tower that stays up when the board wobbles" : "Build a train car from parts that do their jobs: round wheels, a waterproof roof and a steady load",
     answer,
