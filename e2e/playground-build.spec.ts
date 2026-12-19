@@ -256,7 +256,9 @@ test("a whole round from the tutorial by tap: pointing hand, the playground grow
   await noOverflow(page, "tutorial");
   await expect(page.getByTestId("build-progress")).toHaveAttribute("data-done", "0");
   const forms = await playRound(page, ["tap"], desk ? "round" : undefined);
-  expect(forms.at(-1)).toBe("fixn");
+  // a first-try round climbs to level 3, where Test Day checks the rules (levels 1–2: a named problem's fix)
+  expect(["fix", "fixn"]).toContain(forms.at(-1));
+  expect(forms.slice(0, -1)).not.toContain("fix");
   await expect(page.getByTestId("outro")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("outro-playground")).toHaveAttribute("data-done", "8");
   if (desk) { await page.waitForTimeout(900); await page.screenshot({ path: `${REVIEW}/outro-0.png` }); }
