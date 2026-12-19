@@ -510,7 +510,9 @@ export type JobResult = "works" | "soaks" | "squish" | "hard" | "snaps" | "flops
  * the toy wagon and its pull-rope, the puddle a toy car must cross. The chosen material sits in its place.
  */
 export function JobScene({ job, m, big = false, result = "none" }: { job: Job; m: Material | null; big?: boolean; result?: JobResult }) {
-  const place = (x: number, y: number, s: number) => m && <g className="bl-placed" transform={`translate(${x} ${y}) scale(${s})`}><MaterialShape m={m} big={big} /></g>;
+  // the CSS test animations transform the inner group, so the placement lives on an outer group (a CSS transform
+  // would replace an SVG transform attribute on the same element)
+  const place = (x: number, y: number, sx: number, sy = sx) => m && <g transform={`translate(${x} ${y}) scale(${sx} ${sy})`}><g className="bl-placed"><MaterialShape m={m} big={big} /></g></g>;
   return (
     <svg viewBox="0 0 200 150" className={`bl-art bl-job is-${job} res-${result}`} aria-hidden="true">
       <rect x="0" y="118" width="200" height="32" fill={BL.grass} />
@@ -521,7 +523,7 @@ export function JobScene({ job, m, big = false, result = "none" }: { job: Job; m
           <rect x="40" y="66" width="120" height="52" rx="4" fill="#FFF3BF" stroke={INK} strokeWidth="3" />
           <rect x="88" y="84" width="24" height="34" rx="3" fill={BL.navy} stroke={INK} strokeWidth="3" />
           <path d="M44 66 V40 M156 66 V40" stroke={BL.woodDeep} strokeWidth="5" strokeLinecap="round" />
-          {place(30, 6, 1.4)}
+          {place(25, 18, 1.5, 0.55)}
           {result === "soaks" && <g className="bl-drips">{[70, 100, 130].map((x) => <path key={x} d={`M${x} 70 q-4 8 0 12 q4 -4 0 -12 Z`} fill={BL.water} stroke={INK} strokeWidth="1.5" />)}</g>}
         </g>
       )}
@@ -531,11 +533,11 @@ export function JobScene({ job, m, big = false, result = "none" }: { job: Job; m
           <path d="M60 118 V80 Q60 62 80 62 H120 Q140 62 140 80 V118" fill="#4A4F63" stroke={INK} strokeWidth="3" />
           <path d="M0 116 H200" stroke="#5A6B85" strokeWidth="5" strokeDasharray="10 8" />
           {place(116, 52, 0.68)}
-          <g className="bl-pushcar" transform="translate(150 96)">
+          <g transform="translate(150 96)"><g className="bl-pushcar">
             <rect x="0" y="0" width="34" height="16" rx="5" fill="#FF7A6B" stroke={INK} strokeWidth="2.5" />
             <circle cx="8" cy="18" r="5" fill="#4A4F63" stroke={INK} strokeWidth="2" />
             <circle cx="26" cy="18" r="5" fill="#4A4F63" stroke={INK} strokeWidth="2" />
-          </g>
+          </g></g>
         </g>
       )}
       {job === "cushion" && (
@@ -543,7 +545,7 @@ export function JobScene({ job, m, big = false, result = "none" }: { job: Job; m
           <rect x="44" y="40" width="20" height="78" rx="6" fill="#FF7A6B" stroke={INK} strokeWidth="3" />
           <rect x="44" y="92" width="112" height="16" rx="6" fill="#FF7A6B" stroke={INK} strokeWidth="3" />
           <path d="M60 108 V118 M146 108 V118" stroke={BL.woodDeep} strokeWidth="6" strokeLinecap="round" />
-          {place(70, 46, 0.8)}
+          {place(70, 26, 0.8)}
         </g>
       )}
       {job === "rope" && (
@@ -563,12 +565,12 @@ export function JobScene({ job, m, big = false, result = "none" }: { job: Job; m
           <path d="M70 122 h20 M110 124 h24" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
           <rect x="0" y="104" width="44" height="14" rx="4" fill="#E8D4A8" stroke={INK} strokeWidth="2.5" />
           <rect x="156" y="104" width="44" height="14" rx="4" fill="#E8D4A8" stroke={INK} strokeWidth="2.5" />
-          {place(24, 62, 1.52)}
-          <g className="bl-crosscar" transform="translate(6 86)">
+          {place(20, 30, 1.6, 1.2)}
+          <g transform="translate(6 86)"><g className="bl-crosscar">
             <rect x="0" y="0" width="30" height="14" rx="5" fill="#5AB4E8" stroke={INK} strokeWidth="2.5" />
             <circle cx="7" cy="16" r="4.5" fill="#4A4F63" stroke={INK} strokeWidth="2" />
             <circle cx="23" cy="16" r="4.5" fill="#4A4F63" stroke={INK} strokeWidth="2" />
-          </g>
+          </g></g>
         </g>
       )}
     </svg>
@@ -656,7 +658,7 @@ export const FixArt = ({ f }: { f: Fix }) => <Box><FixIcon f={f} /></Box>;
  */
 export function ProblemProps({ p, fixed = false }: { p: Problem; fixed?: boolean }) {
   const ground = <><rect x="0" y="120" width="200" height="30" fill={BL.grass} /><path d="M0 120 H200" stroke={BL.grassDeep} strokeWidth="3" /></>;
-  const fix = (x: number, y: number, s: number) => fixed && <g className="bl-placed" transform={`translate(${x} ${y}) scale(${s})`}><FixIcon f={FIX_FOR[p]} /></g>;
+  const fix = (x: number, y: number, s: number) => fixed && <g transform={`translate(${x} ${y}) scale(${s})`}><g className="bl-placed"><FixIcon f={FIX_FOR[p]} /></g></g>;
   switch (p) {
     case "high":
       return <g>{ground}<path d="M120 30 H196" stroke={BL.woodDeep} strokeWidth="7" strokeLinecap="round" /><path d="M128 30 V120" stroke={BL.woodDeep} strokeWidth="5" /><g transform="translate(150 4)"><circle cx="12" cy="12" r="10" fill="#C58A52" {...S} /><circle cx="4" cy="4" r="5" fill="#C58A52" {...S} /><circle cx="20" cy="4" r="5" fill="#C58A52" {...S} /><circle cx="9" cy="11" r="1.6" fill={INK} /><circle cx="15" cy="11" r="1.6" fill={INK} /></g>{fix(98, 60, 0.6)}</g>;
