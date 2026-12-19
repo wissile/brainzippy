@@ -50,6 +50,8 @@ jobs:
         run: cp .dev.vars.example .dev.vars
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
+      - name: Fonts the tests render with (the app ships no web fonts; layouts must fit the fallback)
+        run: fc-match system-ui; fc-match sans-serif; fc-match 'Baloo 2'; fc-match Nunito; fc-list : family | sort -u | head -60
       - name: End-to-end tests (${{ matrix.project }} ${{ matrix.shard }})
         run: npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
