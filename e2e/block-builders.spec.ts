@@ -12,7 +12,8 @@ import { collectErrors, press, reviewDir, screen } from "./helpers";
  * Whole rounds by tap, drag and keyboard; Block Town builds one building per solved item; first miss → the test plays
  * and Gloop's diagnosed hint, second miss → the worked model; reward and level-up; every control (including the top
  * bar's Music and Sound) on screen and uncovered at six viewports in every inner game and state, checked at its centre
- * and four inner points; text ≥ 12 px; reduced motion; captions while muted. Synthetic state only.
+ * and four inner points, with the app's fonts and with the fallback font CI measures with; text ≥ 12 px; reduced motion;
+ * captions while muted. Synthetic state only.
  */
 const REVIEW = reviewDir("block-builders");
 mkdirSync(REVIEW, { recursive: true });
@@ -237,6 +238,8 @@ async function finishModel(page: Page, ex: Exercise) {
 }
 
 const CONTROLS = ['[data-testid="choice"]', '[data-testid="done"]', '[data-testid="toy"]', '[data-testid="place"]', '[data-testid="block"]', '[data-testid="undo"]', '[data-testid="replay"]', '[data-testid="music-toggle"]', '[data-testid="sound-toggle"]'];
+/** The font CI measures with (DejaVu Sans, wider than Baloo 2 / Nunito): layouts must fit both, with slack. */
+const FALLBACK_FONT = '*{font-family:"DejaVu Sans",sans-serif !important}';
 const SMALL_OK = ["replay", "music-toggle", "sound-toggle"]; // grown-up / top-bar controls: 44 px; play controls: 64 px
 /**
  * Every rendered control is fully on screen and pressable where it is drawn: inside the viewport, at least 64 px
@@ -518,6 +521,13 @@ for (const vp of VIEWPORTS) {
       all.push(...(await smallText(page)).map((p) => `${tag} start text: ${p}`));
       await noOverflow(page, `${tag} start`).catch((e) => all.push(`${tag} start: ${String(e).split("\n")[0]}`));
       if (shoot) await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${name}-start.png` });
+      // CI measures with the fallback font (the web fonts load late there): the rest of the case runs with it forced
+      await page.addStyleTag({ content: FALLBACK_FONT });
+      await page.waitForTimeout(300);
+      all.push(...(await unreachableControls(page)).map((p) => `${tag} start (fallback font): ${p}`));
+      all.push(...(await smallText(page)).map((p) => `${tag} start text (fallback font): ${p}`));
+      await noOverflow(page, `${tag} start (fallback font)`).catch((e) => all.push(`${tag} start (fallback font): ${String(e).split("\n")[0]}`));
+      if (shoot) await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${name}-start-fallback.png` });
       await missOnce(page, ex, 1);
       await expect(page.getByTestId("helper")).toBeVisible({ timeout: 20_000 });
       await page.waitForTimeout(700);
