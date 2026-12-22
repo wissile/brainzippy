@@ -280,6 +280,15 @@
   .lp-stage:is(.mode-combine, .mode-order):has(.lp-rule, .lp-chain) :is(.lp-proof-body, .lp-notes) { display: block; }
   .lp-stage:is(.mode-combine, .mode-order):has(.lp-rule, .lp-chain) .lp-proof-body > :not(.lp-notes) { clear: right; margin-top: 4px; }
   .lp-stage:is(.mode-combine, .mode-order):has(.lp-rule, .lp-chain) .lp-chain { clear: right; }
+  /* order, second miss: the stick shows the whole sentence faintly (the model), so the reporter's notes would only repeat
+     it; they give way, and the speaker sits beside the worked step. With CI's fonts the longest item ("ferry") put Check
+     23 px below 360x780 */
+  .lp-stage.mode-order:has(.lp-chain) .lp-proof { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+  .lp-stage.mode-order:has(.lp-chain) .lp-proof-body { display: contents; }
+  .lp-stage.mode-order:has(.lp-chain) .lp-notes { display: none; }
+  .lp-stage.mode-order:has(.lp-chain) .lp-proof-body > .lp-stick { order: 0; flex: 1 1 100%; margin: 0; }
+  .lp-stage.mode-order:has(.lp-chain) .lp-chain { order: 1; flex: 1 1 0; min-width: 0; width: auto; margin: 0; }
+  .lp-stage.mode-order:has(.lp-chain) .lp-proof-head { order: 2; float: none; margin: 0; }
 }
 
 /* ---------- big portrait boards (tablets): roomier, larger reading text ---------- */

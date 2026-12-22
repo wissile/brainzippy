@@ -143,9 +143,9 @@ function TrueSizeBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
           <MercatorMap pick={pair.shape} />
           <path d={mercRingPath(ring)} fill={GW.brassLight} fillOpacity="0.75" stroke={GW.navy} strokeWidth="2" strokeDasharray="4 2" className="gw-trueoutline" />
           <text x={mercX(-20)} y={mercY(66)} className="gw-svg-small gw-halo">Greenland ≈ {millions(AREA.greenland)} M km²</text>
-          {pair.id === "africa" && <text x={mercX(26)} y={mercY(-24)} className="gw-svg-small gw-halo">Africa ≈ {millions(AREA.africa)} M km²</text>}
+          {pair.id === "africa" && <text x={W - 4} y={mercY(-24)} textAnchor="end" className="gw-svg-small gw-halo">Africa ≈ {millions(AREA.africa)} M km²</text>}
           {pair.id === "brazil" && <><circle cx={mercX(-52)} cy={mercY(-10)} r="2.6" fill={GW.navy} /><text x={mercX(-48)} y={mercY(-24)} className="gw-svg-small gw-halo">Brazil ≈ {millions(pair.area)} M km²</text></>}
-          {pair.id === "australia" && <text x={mercX(98)} y={mercY(-46)} className="gw-svg-small gw-halo">Australia ≈ {millions(pair.area)} M km²</text>}
+          {pair.id === "australia" && <text x={W - 4} y={mercY(-46)} textAnchor="end" className="gw-svg-small gw-halo">Australia ≈ {millions(pair.area)} M km²</text>}
           <text x="8" y={H - 8} className="gw-svg-small gw-halo">Mercator map · dashed: Greenland's true size</text>
         </>}>
           <button

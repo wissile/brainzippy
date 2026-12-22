@@ -4,7 +4,7 @@ import { buildRound } from "../src/engine/round";
 import type { Exercise } from "../src/engine/types";
 import { picnicMap } from "../src/games/picnic-map/definition";
 import { BAND, isDepth, modeOf, type Mode } from "../src/games/picnic-map/generator";
-import { collectErrors, press, reviewDir, screen } from "./helpers";
+import { collectErrors, press, reviewDir, screen, whenReady } from "./helpers";
 
 /**
  * Independent QA probe of Yonder's Picnic Map (ages 3–5). Unlike picnic-map.spec.ts it plays by REAL Tab / Enter /
@@ -76,7 +76,13 @@ async function ready(page: Page) {
   await helperGone(page);
   await answering(page);
 }
-async function startAt(page: Page, level: number, mode: Mode, pick: (e: Exercise) => boolean = () => true, opts: { wait?: boolean } = {}) {
+/**
+ * opts.key: start with the keyboard (focus Start, press Enter), as a keyboard-only player does. The board then moves
+ * focus to its first control by script; Chrome shows :focus-visible on script focus only when the last input was a key,
+ * so a mouse-started item has its first control focused without a ring until any key is pressed (by design, so touch
+ * and mouse players see no ring). A keyboard-only probe that starts with a click would log that stop as "no ring".
+ */
+async function startAt(page: Page, level: number, mode: Mode, pick: (e: Exercise) => boolean = () => true, opts: { wait?: boolean; key?: boolean } = {}) {
   let ex: Exercise | undefined;
   let s = SEED;
   for (; s < SEED + 80 && !ex; s++) ex = buildRound(picnicMap, { level, seed: s }).exercises.find((e) => e.difficulty === level + 1 && modeOf(e) === mode && !e.tutorial && pick(e));
@@ -88,10 +94,23 @@ async function startAt(page: Page, level: number, mode: Mode, pick: (e: Exercise
     : [];
   await setState(page, level, { v: 1, gameId: "picnic-map", progression: { difficulty: level + 1, streak: 0, played: results.map((r) => r.exerciseId), results }, currentId: ex.id, savedAt: Date.now(), level, seed: s });
   await page.goto("/play/picnic-map");
-  await press(page, '[data-testid="start-game"]');
+  if (opts.key) {
+    const start = page.locator('[data-testid="start-game"]').first();
+    await start.waitFor({ state: "visible" });
+    await whenReady(start);
+    await start.focus();
+    await page.keyboard.press("Enter");
+  } else await press(page, '[data-testid="start-game"]');
   if (opts.wait === false) await answering(page);
   else await ready(page);
   return ex;
+}
+/**
+ * The board's focus-on-load keeps watching for ~30 frames and puts focus back on its first control if focus is on body
+ * (shared.tsx focusSoon). Let it finish before the probe moves focus to body, or the probe's body.focus() is undone.
+ */
+async function focusSettled(page: Page) {
+  await page.evaluate(() => new Promise<void>((done) => { let n = 0; const f = () => (++n > 40 ? done() : requestAnimationFrame(f)); requestAnimationFrame(f); }));
 }
 async function current(page: Page): Promise<Exercise> {
   await answering(page);
@@ -295,16 +314,27 @@ test.describe("picnic-map QA", () => {
     test.setTimeout(1_200_000);
     const errors = collectErrors(page);
     const report: string[] = [];
+    {
+      // why the probe starts by keyboard: after a click on Start the board's script focus has no ring until a key press
+      await startAt(page, 6, "path");
+      await focusSettled(page);
+      const clicked = await active(page);
+      await page.keyboard.press("Shift");
+      const afterKey = await active(page);
+      report.push(`mouse-started L6-path: focus ${clicked.testid}=${clicked.value} focus-visible=${clicked.fv}; after a Shift press focus-visible=${afterKey.fv} ring=${afterKey.ring}`);
+      expect.soft(afterKey.ring, "a key press shows the ring on the board's script-focused control").toBe(true);
+    }
     for (const [level, mode, pick] of CASES) {
       const log: Stop[] = [];
       const notes: string[] = [];
       const tag = tagOf(level, mode, pick);
-      const ex = await startAt(page, level, mode, pick);
+      const ex = await startAt(page, level, mode, pick, { key: true });
+      await focusSettled(page);
       const atStart = await active(page);
       await page.locator("body").focus();
       // how many Tab presses from the page start to the first play control
       const first = await tabTo(page, [], (s) => ["choice", "toy", "card", "view-switch"].includes(s.testid));
-      report.push(`${tag}: focus at start ${atStart.testid || atStart.tag}; ${first} Tabs from body to the first play control`);
+      report.push(`${tag}: focus at start ${atStart.testid || atStart.tag}${atStart.value ? `=${atStart.value}` : ""} (ring ${atStart.ring}); ${first} Tabs from body to the first play control`);
       await page.locator("body").focus();
       await keyboardMiss(page, ex, log);
       await ready(page);
@@ -323,6 +353,7 @@ test.describe("picnic-map QA", () => {
       const uniq = (xs: Stop[]) => [...new Set(xs.map((s) => `${s.testid || s.tag}${s.value ? `=${s.value}` : ""}${s.clipped ? ` by ${s.clipped}` : ""}`))];
       if (noRing.length) report.push(`${tag}: no-ring stops at log index ${JSON.stringify(log.flatMap((s, i) => (s.ring ? [] : [`${i}:${s.testid}=${s.value} focus-visible=${s.fv}`])))}`);
       report.push(`${tag}: ${log.length} stops; inert ${JSON.stringify(uniq(inert))}; no ring ${JSON.stringify(uniq(noRing))}; ring clipped ${JSON.stringify(uniq(clipped))}`);
+      expect.soft(atStart.tag === "body" || atStart.ring, `${tag}: the control focused at the start of a keyboard-started item shows a ring`).toBe(true);
       expect.soft(uniq(inert), `${tag}: inert (aria-disabled) Tab stops`).toEqual([]);
       expect.soft(uniq(noRing), `${tag}: stops without a visible focus ring`).toEqual([]);
       expect.soft(uniq(clipped), `${tag}: focus ring clipped`).toEqual([]);
@@ -338,7 +369,8 @@ test.describe("picnic-map QA", () => {
     for (const [level, mode, pick] of [[1, "view"], [6, "places"], [6, "path"], [7, "views"], [7, "map"]] as [number, Mode, undefined?][]) {
       const tag = tagOf(level, mode, pick);
       const log: Stop[] = [];
-      const ex = await startAt(page, level, mode, pick);
+      const ex = await startAt(page, level, mode, pick, { key: true });
+      await focusSettled(page);
       await page.locator("body").focus();
       await keyboardMiss(page, ex, log, 1);
       await ready(page);
