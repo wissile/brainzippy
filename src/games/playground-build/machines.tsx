@@ -10,7 +10,7 @@ import { DECK_H, handsFor } from "./model";
 
 // ---------------------------------------------------------------- seesaw (viewBox 320 × 170)
 
-export interface OnPlank { who: Who | "crate"; seat: number; side: "left" | "right"; bricks?: number; color?: string; ghost?: boolean }
+export interface OnPlank { who: Who | "crate"; seat: number; side: "left" | "right"; bricks?: number; color?: string; ghost?: boolean; w?: number }
 const MID = 160, PIV_Y = 140, PLANK_Y = 110, GAP = 42;
 const seatX = (side: "left" | "right", seat: number) => MID + (side === "left" ? -1 : 1) * GAP * seat;
 
@@ -38,7 +38,7 @@ export function SeesawArt({ loads, tilt, lit = [], small = false, still = false 
         <circle cx={MID} cy={PLANK_Y + 6} r="4" fill={INK} />
         {loads.map((l, i) => (
           <g key={i} opacity={l.ghost ? 0.45 : 1}>
-            {l.who === "crate" ? <Crate x={seatX(l.side, l.seat)} y={PLANK_Y} bricks={l.bricks ?? 1} color={l.color} w={l.bricks && l.bricks >= 3 ? 36 : 30} /> : <Friend who={l.who} x={seatX(l.side, l.seat)} y={PLANK_Y + 4} s={small ? 50 : 46} />}
+            {l.who === "crate" ? <Crate x={seatX(l.side, l.seat)} y={PLANK_Y} bricks={l.bricks ?? 1} color={l.color} w={l.w ?? (l.bricks && l.bricks >= 3 ? 36 : 30)} /> : <Friend who={l.who} x={seatX(l.side, l.seat)} y={PLANK_Y + 4} s={small ? 50 : 46} />}
           </g>
         ))}
       </g>
@@ -85,7 +85,7 @@ export function LeverArt({ crateSide, rider, log, lifts, lit = [], still = false
       {log !== null && <g><circle cx={pivotX} cy="136" r="11" fill={PG.woodDark} stroke={INK} strokeWidth="3" /><circle cx={pivotX} cy="136" r="4" fill={PG.plank} stroke={INK} strokeWidth="1.5" /></g>}
       <g className={`pg-tilt ${still ? "still" : ""}`} style={{ transform: `rotate(${angle}deg)`, transformOrigin: `${log === null ? 160 : pivotX}px ${log === null ? 140 : 124}px` }}>
         <rect x={Math.min(x0, x0 + dir * PU * 6)} y={log === null ? 136 : y} width={PU * 6} height="10" rx="4" fill={PG.wood} stroke={INK} strokeWidth="3" />
-        <Crate x={x0 + dir * 14} y={log === null ? 136 : y} bricks={3} w={34} />
+        <Crate x={x0 + dir * 22} y={log === null ? 136 : y} bricks={3} w={52} />
         <Friend who={rider} x={x0 + dir * (PU * 6 - 18)} y={(log === null ? 136 : y) + 2} s={44} />
       </g>
     </svg>
@@ -221,14 +221,15 @@ export function RopesArt({ kind, load, tested }: { kind: "one" | "two" | "same";
       {kind === "one" ? (
         <g stroke={INK} strokeWidth="2.5">
           <circle cx="70" cy="24" r="10" fill="#A6B9CF" />
-          <path d="M60 24 V60 M80 24 V84" />
+          <path d="M60 24 V60 M80 24 V80" /><path d="M74 80 q6 -6 12 0 v8 h-12 Z" fill="#FF9F43" strokeWidth="2" />
           <Bucket x={60} y={86} s={1} load={load} />
         </g>
       ) : (
         <g stroke={INK} strokeWidth="2.5">
-          <path d="M50 14 V56 M90 14 V24" />
+          {/* the fixed pulley's axle; the moving pulley hangs from exactly two ropes (x = 60 and x = 80) */}
+          <path d="M90 14 V24" />
           <circle cx="90" cy="24" r="8" fill="#A6B9CF" />
-          <path d="M98 24 V84" />
+          <path d="M98 24 V80" /><path d="M92 80 q6 -6 12 0 v8 h-12 Z" fill="#FF9F43" strokeWidth="2" />
           <circle cx="70" cy="58" r="10" fill="#A6B9CF" />
           <path d="M60 58 V14 M80 58 V24" fill="none" />
           <path d="M70 68 V72" />
@@ -244,7 +245,7 @@ export function RopesArt({ kind, load, tested }: { kind: "one" | "two" | "same";
 
 /** A heavy thing moved by dragging, on round wheels, on square wheels, on round logs or on square posts; tested, the pull meter. */
 export function WheelsArt({ way, thing, tested }: { way: string; thing: number; tested: boolean }) {
-  const body = thing === 0 ? PG.sand : thing === 1 ? PG.blue : PG.leaf;
+  const body = thing === 0 ? PG.sand : thing === 1 ? PG.blue : thing === 2 ? PG.leaf : PG.red;
   const y = way === "drag" ? 92 : 76;
   const hands = way === "round" || way === "logs" ? 1 : 3;
   return (
@@ -256,6 +257,7 @@ export function WheelsArt({ way, thing, tested }: { way: string; thing: number; 
         {thing === 0 && <rect x="40" y={y - 30} width="64" height="12" fill={PG.sand} />}
         {thing === 2 && <path d={`M46 ${y - 34} q6 -16 14 0 q8 -18 16 0 q8 -14 16 0`} fill={PG.leaf} />}
         {thing === 1 && <path d={`M34 ${y - 20} H110`} />}
+        {thing === 3 && [0, 1, 2].map((i) => <rect key={i} x={40 + i * 22} y={y - 26} width="18" height="10" rx="2" fill="#C65B3B" />)}
         <path d={`M110 ${y - 20} L140 ${y - 26}`} strokeWidth="3" />
         {way === "drag" && <path d="M38 98 l-10 4 M58 98 l-10 4 M78 98 l-10 4" strokeWidth="2.5" stroke="#8A6A48" />}
         {way === "round" && <><circle cx="50" cy="83" r="9" fill="#555" /><circle cx="94" cy="83" r="9" fill="#555" /></>}

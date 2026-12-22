@@ -5,7 +5,7 @@ import { CardIcon, Crate, FixIcon, Friend, SceneArt, type Who } from "./art";
 import { ChoiceCards, type CardSpec } from "./Cards";
 import {
   CARGO, LOADS, PIVOT_BRICKS, SAME, THINGS, balanceOf, balanceTip, boardPlanOf, decodeAttrs, downLoads, downOf, kindAt, liftMargin, liftOf,
-  parseFixOpt, parseKey, parsePlan, parseTest, passes, pivotOf, problemOf, projectOf, rulesOf, seatWord, testKindsOf, type Form,
+  parseFixOpt, parseKey, parsePlan, passes, pivotOf, problemOf, projectOf, rulesOf, seatWord, testKindsOf, type Form,
 } from "./generator";
 import { ActIcon, LeverArt, PulleyArt, RampArt, RopesArt, SeesawArt, SlideArt, TiltIcon, WheelsArt, type OnPlank } from "./machines";
 import { BRICK_W, FIXES, PROBLEMS, RIDER_W, TESTS, broken, cap, pivotMargin, planWords, ruleLine, ruleOf, ruleText, tip, type Kind, type ProjectId, type Rule } from "./model";
@@ -247,16 +247,25 @@ export function WeakBoard(props: P) {
   const opts = choiceOf(ex)!.options;
   const { canAct } = useCommon(st);
   useReadLabels(ex.id, opts.flatMap(sayOf), !canAct || st.attempts > 0);
+  const pj = projectOf(ex);
+  const kinds = testKindsOf(ex);
+  const n = ex.params?.n ?? 2;
+  const build = boardPlanOf(ex);
+  const partOf = (o: AnswerOption) => parseKey(o.art)[2] as Kind;
   return (
-    <Layout props={props} form="weak" scene={<PlanPanel ex={ex} plan={false} />} spec={{
+    <Layout props={props} form="weak" scene={
+      <div className="pg-plan-panel pg-weak-panel">
+        <span className="pg-panel-tag" aria-hidden="true">Build</span>
+        <span className="pg-weak-build"><ProjectArt pj={pj} a={build} plan={false} /></span>
+        <TestRow pj={pj} a={build} kinds={kinds} n={n} />
+      </div>
+    } spec={{
       options: opts,
-      label: "What is this build's weak point? Choose a test",
-      aspect: 1.25, maxH: 150,
-      render: (o) => {
-        const t = parseTest(o.art);
-        return <span className={`pg-test-big ${t.ok ? "ok" : "no"}`}><TestIcon test={t.test} /><b>{t.ok ? "✓" : "✗"}</b></span>;
-      },
-      describe: (o) => `${o.text}: ${parseTest(o.art).ok ? "passed, a check" : "failed, a cross"}`,
+      label: "What is this build's weak point? Choose a part",
+      aspect: 3, maxH: 100, shape: "row",
+      render: (o) => <RuleIcon pj={pj} kind={partOf(o)} p={n} />,
+      describe: (o) => `${o.text}: checked by the ${(TESTS[ruleOf(pj, partOf(o)).test!] ?? "test").toLowerCase()}`,
+      result: (o) => (passes(pj, build, partOf(o), n) ? { ok: true, word: "passed its test" } : { ok: false, word: "failed its test" }),
     }} />
   );
 }
@@ -314,7 +323,7 @@ export function LiftBoard(props: P) {
   const l = liftOf(ex);
   const { locked } = useCommon(st);
   const crateSide = l.riderSide === "left" ? "right" : "left";
-  const crate: OnPlank = { who: "crate", seat: l.crateSeat, side: crateSide, bricks: l.bricks, color: "#FF6B6B" };
+  const crate: OnPlank = { who: "crate", seat: l.crateSeat, side: crateSide, bricks: l.bricks, color: "#FF6B6B", w: 50 };
   const at = (seat: number | null): { loads: OnPlank[]; tilt: "left" | "right" | "level" } => {
     if (seat === null) return { loads: [crate], tilt: crateSide };
     const m = liftMargin(l, seat);
@@ -329,11 +338,12 @@ export function LiftBoard(props: P) {
     <Layout props={props} form="lift" scene={<span className="pg-scene-in"><SeesawArt loads={main.loads} tilt={main.tilt} lit={lit} />{<DragToken props={props} label={`Drag ${name} to a seat`}><TokenRider who={riderOf(l.rider)} /></DragToken>}</span>}
       live={seat ? (liftMargin(l, seat) > 0 ? `${name} sits at seat ${seat}, and the crate goes up.` : `${name} sits at seat ${seat}: the crate stays down.`) : ""} spec={{
         options: opts, drop: true,
-        label: `Where should ${name} sit? Choose a seat`,
+        label: `${ex.prompt?.text ?? "Choose a seat"} Choose a seat`,
         aspect: 1.55, maxH: 150,
         render: (o, shownCard) => { const s = Number(o.id.slice(1)); const r = at(s); return <SeesawArt small loads={r.loads.map((x) => (x.who === "crate" ? x : { ...x }))} tilt={shownCard ? r.tilt : "level"} lit={[{ side: l.riderSide, seat: s }]} />; },
         describe: (o) => seatWord(Number(o.id.slice(1))),
-        result: (o) => (liftMargin(l, Number(o.id.slice(1))) > 0 ? { ok: true, word: "lifts the crate" } : { ok: false, word: "can't lift it" }),
+        // what the card shows: how big a push that seat gives (farther out, bigger push)
+        result: (o) => { const seat = Number(o.id.slice(1)); return { ok: o.id === correctOf(ex), word: seat === 3 ? "biggest push" : seat === 2 ? "middle push" : "smallest push" }; },
       }} />
   );
 }
@@ -378,11 +388,11 @@ export function PivotBoard(props: P) {
     <Layout props={props} form="pivot" scene={<span className="pg-scene-in"><LeverArt crateSide={p.crateSide} rider={riderOf(p.rider)} log={x} lifts={x !== null && lifts(x)} lit={lit} /><DragToken props={props} label="Drag the log to a spot"><circle cx="40" cy="44" r="26" fill="#A9733A" stroke="#2B2140" strokeWidth="5" /><circle cx="40" cy="44" r="10" fill="#EBC27F" stroke="#2B2140" strokeWidth="3" /></DragToken></span>}
       live={x ? (lifts(x) ? `Log at spot ${x}: the crate goes up.` : `Log at spot ${x}: the crate stays down.`) : ""} spec={{
         options: opts, drop: true,
-        label: "Where should the log go? Choose a spot",
+        label: `${ex.prompt?.text ?? "Where should the log go?"} Choose a spot`,
         aspect: 1.55, maxH: 150,
         render: (o, shownCard) => { const s = Number(o.id.slice(1)); return <LeverArt small crateSide={p.crateSide} rider={riderOf(p.rider)} log={s} lifts={shownCard ? lifts(s) : false} lit={[s]} still={!shownCard} />; },
         describe: (o) => o.text ?? o.id,
-        result: (o) => (lifts(Number(o.id.slice(1))) ? { ok: true, word: "lifts the crate" } : { ok: false, word: "can't lift it" }),
+        result: (o) => { const x = Number(o.id.slice(1)); return { ok: o.id === correctOf(ex), word: x === 1 ? "easiest lift" : x === 2 ? "harder" : "hardest lift" }; },
       }} />
   );
 }

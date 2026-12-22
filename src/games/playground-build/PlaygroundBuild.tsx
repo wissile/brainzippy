@@ -32,7 +32,7 @@ const skin: GameSkin = {
   music: "build-yard",
   story: { intro: playgroundIntro, outro: playgroundOutro, between: playgroundBetween },
   helper: { Character: RumbleHelper, name: "Rumble", explainLine: "pg.help.problem", explainFor, explainKey: innerGameKey, hintLine: "pg.retry", hintFor },
-  praise: ["pg.praise.rule"],
+  praise: ["pg.praise.pick"],
   praiseFor,
   hintVoice: { "retry.1": "pg.retry", "hint.show": "pg.hint.show", "hint.model": "pg.hint.show", "hint.modelTap": "pg.hint.yourTurn", "hint.countAlong": "pg.retry" },
   hintVoiceFor: (ex, id) => (id === "hint.modelTap" ? modelTapFor(ex) : undefined),

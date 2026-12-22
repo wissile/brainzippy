@@ -2,7 +2,7 @@ import type { AnswerOption, Exercise, ExerciseGenerator, GeneratorBand } from ".
 import { createRng, hashSeed, type Rng } from "../../engine/rng";
 import {
   BRICK_W, FIXES, PLANK_PROJECTS, PROBLEMS, PROBLEM_IDS, PROJECTS, PROJECT_IDS, RAMP_LENGTHS, RIDER_NAME, RIDER_W, RULE_TEXT, SLIDE_SETS, TESTS,
-  broken, cap, clash, follows, pivotMargin, planWords, ruleOf, ruleText, tip,
+  broken, cap, clash, follows, planWords, ruleOf, ruleText, tip,
   type Attrs, type FixId, type Kind, type Load, type ProblemId, type ProjectId, type Rider, type Rule, type Side,
 } from "./model";
 
@@ -61,37 +61,42 @@ export const SKILL_OF: Record<Form, string> = {
   down: SKILL.lever, lift: SKILL.lever, pivot: SKILL.lever, balance: SKILL.lever,
   ramp: SKILL.rampPulley, slide: SKILL.rampPulley, pulley: SKILL.rampPulley, ropes: SKILL.rampPulley,
   wheels: SKILL.wheel,
-  fixn: SKILL.iterate, fix: SKILL.iterate,
+  fixn: SKILL.problem, fix: SKILL.iterate,
 };
 
 // ---------------------------------------------------------------- levels
 
+/** A slot holds one form, or a few that take turns from round to round (the round seed picks one). */
+export type Slot = Form | readonly Form[];
 interface Level {
   /** The band's seven regular slots, in order (index 7 is Test Day). */
-  forms: readonly Form[];
+  forms: readonly Slot[];
   /** Rule lists hold 4 rules (levels 6–7) instead of 3. */
   rules4: boolean;
-  /** Plan Picker: the plan that breaks the plank limit is the biggest, fanciest one (from level 5). */
+  /** Plan Picker: the plan that breaks the plank limit is the biggest, fanciest one (from level 4). */
   trap: boolean;
-  /** Pulley: also "which way does the bucket go?" (from level 5). */
-  pulleyDir: boolean;
-  /** Ramps: also "which is the shortest way up?"; wheels become log rollers and square posts (from level 6). */
-  bothWays: boolean;
-  /** Level 7: "the same" / "stays level" can be right, and "which slide is slowest?". */
-  same: boolean;
+  /**
+   * Level 7, "the other way round": the answer can be the other end or neither. Half the machine items ask the
+   * reversed question (shortest way up, slowest slide, hardest seat or log spot, which way the bucket goes); "the same"
+   * and "stays level" can be right; wheels become log rollers; builds have 3 tests.
+   */
+  other: boolean;
   /** Plan Picker · test: tests per build. */
   tests: 2 | 3;
 }
-const BASE: Omit<Level, "forms"> = { rules4: false, trap: false, pulleyDir: false, bothWays: false, same: false, tests: 2 };
+const BASE: Omit<Level, "forms"> = { rules4: false, trap: false, other: false, tests: 2 };
+/** Level 7's machine slot and plan slot take turns between their forms, so no idea drops out at the top level. */
+export const L7_MACHINE: readonly Form[] = ["lift", "pivot", "ramp", "pulley", "slide", "wheels"];
+export const L7_PLAN: readonly Form[] = ["rulesSet", "pick"];
 export const PG_LEVELS: readonly Level[] = [
   { ...BASE, forms: ["problem", "fixn", "problem", "fixn", "problem", "fixn", "problem"] },
-  { ...BASE, forms: ["down", "problem", "fixn", "down", "problem", "fixn", "down"] },
-  { ...BASE, forms: ["rules", "down", "problem", "rules", "down", "problem", "rules"] },
-  { ...BASE, forms: ["pick", "ramp", "rules", "down", "pick", "ramp", "rules"] },
-  { ...BASE, forms: ["lift", "pulley", "pick", "ramp", "rules", "down", "lift"] },
-  { ...BASE, forms: ["test", "wheels", "pivot", "pick", "pulley", "lift", "rules"], trap: true, pulleyDir: true },
-  { ...BASE, forms: ["weak", "slide", "rulesSet", "test", "pivot", "ramp", "wheels"], trap: true, pulleyDir: true, bothWays: true, rules4: true, tests: 3 },
-  { ...BASE, forms: ["balance", "ropes", "down", "test", "rulesSet", "pick", "slide"], trap: true, pulleyDir: true, bothWays: true, rules4: true, same: true, tests: 3 },
+  { ...BASE, forms: ["down", "problem", "fixn", "down", "problem", "down", "down"] },
+  { ...BASE, forms: ["rules", "down", "problem", "rules", "down", "down", "rules"] },
+  { ...BASE, forms: ["pick", "ramp", "rules", "problem", "pick", "ramp", "down"] },
+  { ...BASE, forms: ["lift", "pulley", "pick", "ramp", "problem", "rules", "lift"], trap: true },
+  { ...BASE, forms: ["test", "wheels", "pivot", "problem", "pick", "pulley", "lift"], trap: true },
+  { ...BASE, forms: ["weak", "slide", "rulesSet", "problem", "pivot", "ramp", "wheels"], trap: true, rules4: true },
+  { ...BASE, forms: ["balance", "ropes", "down", "test", "problem", L7_MACHINE, L7_PLAN], trap: true, rules4: true, other: true, tests: 3 },
 ];
 export const PG_MAX_LEVEL = PG_LEVELS.length - 1;
 /** Items per round (roundLength); the last index of every band is Test Day. */
@@ -99,9 +104,21 @@ export const BAND = 8;
 /** Test Day: a named problem and its fix before the rules arrive (levels 0–1), then "rule ✗ → fix". */
 export const finaleOf = (level: number): Form => (clampLevel(level) <= 1 ? "fixn" : "fix");
 const clampLevel = (level: number) => Math.max(0, Math.min(PG_MAX_LEVEL, Math.floor(level) || 0));
-const formAt = (level: number, index: number): Form => (index % BAND === BAND - 1 ? finaleOf(level) : PG_LEVELS[clampLevel(level)]!.forms[index % BAND]!);
+/** Every form a slot can hold. */
+export function candidatesAt(level: number, index: number): readonly Form[] {
+  if (index % BAND === BAND - 1) return [finaleOf(level)];
+  const slot = PG_LEVELS[clampLevel(level)]!.forms[index % BAND]!;
+  return typeof slot === "string" ? [slot] : slot;
+}
+/** The form this slot holds in this round (a turn-taking slot is chosen by the round seed). */
+export function formAt(level: number, index: number, band?: GeneratorBand): Form {
+  const c = candidatesAt(level, index);
+  return c.length === 1 ? c[0]! : c[hashSeed(band?.round ?? band?.seed ?? 0, "pg-turn", clampLevel(level), index % BAND) % c.length]!;
+}
+/** Every form a level can serve. */
+export const formsOfLevel = (level: number): Form[] => [...new Set(PG_LEVELS[clampLevel(level)]!.forms.flatMap((s) => (typeof s === "string" ? [s] : [...s])))];
 /** The level that introduces each form. */
-export const INTRO: Record<Form, number> = Object.fromEntries(FORMS.map((f) => [f, f === "fixn" ? 0 : f === "fix" ? 2 : PG_LEVELS.findIndex((l) => l.forms.includes(f))])) as Record<Form, number>;
+export const INTRO: Record<Form, number> = Object.fromEntries(FORMS.map((f) => [f, f === "fixn" ? 0 : f === "fix" ? 2 : PG_LEVELS.findIndex((_, l) => formsOfLevel(l).includes(f))])) as Record<Form, number>;
 export const NEW_VARIETY = "new";
 export const varietyOf = (f: Form, level: number): string => (f !== "fix" && INTRO[f] === level ? NEW_VARIETY : f);
 
@@ -110,7 +127,8 @@ export const varietyOf = (f: Form, level: number): string => (f !== "fix" && INT
 /**
  * The bank an item draws from. Problem and named-fix items share the scenes; the seesaw "down" item uses Puff and
  * Bobbo at levels 1–2 and two equal crates from level 3. Every (level, slot) of a bank gets its own place in the
- * round's shuffle of that bank (`bankIndex`), so a round never deals one entry twice.
+ * round's shuffle of that bank (`bankIndex`), so a round never deals one entry twice. A turn-taking slot keeps a place
+ * in the bank of every form it can hold.
  */
 export function bankOf(f: Form, level: number): string {
   if (f === "problem" || f === "fixn") return "scene";
@@ -118,13 +136,13 @@ export function bankOf(f: Form, level: number): string {
   if (f === "rules" || f === "rulesSet") return "pj-rules";
   return f;
 }
-/** This slot's place in its bank: every slot of the bank in lower levels first, then the slots before it in its band. */
-export function bankIndex(level: number, index: number): number {
+/** This slot's place in `bank`: every slot of the bank in lower levels first, then the slots before it in its band. */
+export function bankIndex(level: number, index: number, bank: string): number {
   const lv = clampLevel(level);
-  const bank = bankOf(formAt(lv, index), lv);
+  const uses = (l: number, i: number) => candidatesAt(l, i).some((f) => bankOf(f, l) === bank);
   let n = 0;
-  for (let l = 0; l < lv; l++) for (let i = 0; i < BAND; i++) if (bankOf(formAt(l, i), l) === bank) n++;
-  for (let i = 0; i < index % BAND; i++) if (bankOf(formAt(lv, i), lv) === bank) n++;
+  for (let l = 0; l < lv; l++) for (let i = 0; i < BAND; i++) if (uses(l, i)) n++;
+  for (let i = 0; i < index % BAND; i++) if (uses(lv, i)) n++;
   return n;
 }
 function roundOrder<T>(band: GeneratorBand | undefined, tag: string, xs: readonly T[]): T[] {
@@ -132,8 +150,9 @@ function roundOrder<T>(band: GeneratorBand | undefined, tag: string, xs: readonl
 }
 const nth = <T,>(xs: readonly T[], k: number): T => xs[((k % xs.length) + xs.length) % xs.length]!;
 /** The bank entry for this slot. */
-function dealt<T>(band: GeneratorBand | undefined, level: number, index: number, xs: readonly T[], tag = bankOf(formAt(level, index), clampLevel(level))): T {
-  return nth(roundOrder(band, tag, xs), bankIndex(level, index));
+function dealt<T>(band: GeneratorBand | undefined, level: number, index: number, xs: readonly T[], tag?: string): T {
+  const bank = bankOf(formAt(level, index, band), clampLevel(level));
+  return nth(roundOrder(band, tag ?? bank, xs), bankIndex(level, index, bank));
 }
 
 type Gen = Omit<Exercise, "difficulty">;
@@ -158,7 +177,7 @@ export const TUTORIAL_SEED = 20261218;
 const SCENE_BANK: readonly ProblemId[] = PROBLEM_IDS.filter((p) => p !== TUTORIAL_PROBLEM);
 function sceneFor(band: GeneratorBand | undefined, level: number, index: number): ProblemId {
   const order = [...roundOrder(band, "scene", SCENE_BANK), TUTORIAL_PROBLEM];
-  return nth(order, bankIndex(level, index));
+  return nth(order, bankIndex(level, index, "scene"));
 }
 /** Two others that clash with neither the scene nor each other (never drawn in the scene; never a second right answer). */
 function othersFor(rng: Rng, p: ProblemId): ProblemId[] {
@@ -191,11 +210,14 @@ export function fixnExercise(level: number, rng: Rng, index: number, band?: Gene
   const options = lettered(shown, (f) => ({ art: `fix~${f}`, text: FIXES[f].text, say: `pg.say.fix.${f}` }));
   return {
     ...base(rng, "fixn", level, index),
-    objective: "Choose the fix that solves a named problem",
+    objective: "Match a named problem to the fix that solves it",
     answer: { kind: "choice", correct: options[shown.indexOf(PROBLEMS[p].fix)]!.id, options },
     objectKind: "scene",
     params: { mode: mode("fixn"), pb: PROBLEM_IDS.indexOf(p) },
-    prompt: { line: `pg.prompt.fixn.${p}`, text: `Test Day! ${cap(PROBLEMS[p].phrase)}. Which fix helps?` },
+    // "Test Day!" only on the round's finale; mid-round named-fix items just ask
+    prompt: index % BAND === BAND - 1
+      ? { line: `pg.prompt.testday.${p}`, text: `Test Day! ${cap(PROBLEMS[p].phrase)}. Which fix helps?` }
+      : { line: `pg.prompt.fixn.${p}`, text: `${cap(PROBLEMS[p].phrase)}. Which fix helps?` },
     a11yDescription: `The problem: ${PROBLEMS[p].phrase}. ${PROBLEMS[p].shows} Three fix cards: ${shown.map((f) => FIXES[f].text).join("; ")}. Choose the fix that helps.`,
   };
 }
@@ -335,7 +357,7 @@ export function testExercise(level: number, rng: Rng, index: number, lv: Level, 
   const kinds = rng.shuffle(testsOf(pj)).slice(0, lv.tests);
   const n = rng.pick(PROJECTS[pj].nRange ?? [2]);
   const rules: Rule[] = kinds.map((kind) => ({ kind, p: ruleOf(pj, kind).param === "n" ? n : 0 }));
-  const same = lv.same && rng.chance(0.25);
+  const same = lv.other && rng.chance(0.25);
   const fail = rng.pick(kinds);
   const bothFail = same && rng.chance(0.5);
   const good = makePlan(rng, pj, rules, bothFail ? [fail] : []);
@@ -360,23 +382,30 @@ export function testExercise(level: number, rng: Rng, index: number, lv: Level, 
   };
 }
 
-/** Plan Picker · weak point: one build and its three tests, exactly one failed. */
+/**
+ * Plan Picker · weak point: one build and its row of three tests (✓/✗, on the board), exactly one failed. The options
+ * are the build's PARTS (the seats, the legs, the back …): the weak point is the part the failed test checks. Projects
+ * whose tests check three different parts only (the shade roof's sun and slide tests both check the roof).
+ */
+export const partsOf = (pj: ProjectId): Kind[] => PROJECTS[pj].rules.filter((r) => r.test && r.part).map((r) => r.kind);
+export const WEAK_PROJECTS: readonly ProjectId[] = PROJECT_IDS.filter((pj) => partsOf(pj).length >= 3);
 export function weakExercise(level: number, rng: Rng, index: number, band?: GeneratorBand): Gen {
-  const pj = projectFor(band, level, index, PROJECT_IDS);
-  const kinds = rng.shuffle(testsOf(pj)).slice(0, 3);
+  const pj = projectFor(band, level, index, WEAK_PROJECTS);
+  const kinds = rng.shuffle(partsOf(pj)).slice(0, 3);
   const n = rng.pick(PROJECTS[pj].nRange ?? [2]);
   const rules: Rule[] = kinds.map((kind) => ({ kind, p: ruleOf(pj, kind).param === "n" ? n : 0 }));
   const fail = rng.pick(kinds);
   const build = makePlan(rng, pj, rules, [fail]);
-  const options = lettered(kinds, (k) => ({ art: `test~${ruleOf(pj, k).test}~${k === fail ? 0 : 1}`, text: TESTS[ruleOf(pj, k).test!], say: `pg.say.test.${ruleOf(pj, k).test}` }));
+  const parts = rng.shuffle(kinds);
+  const options = lettered(parts, (k) => ({ art: `part~${pj}~${k}`, text: ruleOf(pj, k).part!, say: `pg.say.part.${pj}.${k}` }));
   return {
     ...base(rng, "weak", level, index),
-    objective: "Find a tested build's weak point from its test results",
-    answer: { kind: "choice", correct: options[kinds.indexOf(fail)]!.id, options },
+    objective: "Find a tested build's weak point: the part its failed test checks",
+    answer: { kind: "choice", correct: options[parts.indexOf(fail)]!.id, options },
     objectKind: pj,
     params: { mode: mode("weak"), pj: PJ_INDEX(pj), n, nt: 3, ...Object.fromEntries(kinds.map((k, i) => [`t${i}`, KINDS.indexOf(k)])), ...planParams(build) },
     prompt: { line: "pg.prompt.weak", text: "What is this build's weak point?" },
-    a11yDescription: `A built ${PROJECTS[pj].name}: ${planWords(pj, build)}. Its tests: ${kinds.map((k) => `${TESTS[ruleOf(pj, k).test!]} ${k === fail ? "failed" : "passed"}`).join(", ")}. Choose the weak point.`,
+    a11yDescription: `A built ${PROJECTS[pj].name}: ${planWords(pj, build)}. Its tests: ${kinds.map((k) => `${TESTS[ruleOf(pj, k).test!]} (checks ${ruleOf(pj, k).part!.toLowerCase()}) ${k === fail ? "failed" : "passed"}`).join(", ")}. Choose the part that is the weak point.`,
   };
 }
 
@@ -436,7 +465,7 @@ export function downOf(ex: Pick<Exercise, "params">): DownSetup {
 export const sideName = (d: DownSetup, s: Side): string => (d.who === "crates" ? (s === "left" ? "The red crate's side" : "The blue crate's side") : s === d.puffSide ? "Puff's side" : "Bobbo's side");
 
 export function downExercise(level: number, rng: Rng, index: number, lv: Level, band?: GeneratorBand): Gen {
-  const equal = lv.same && rng.chance(0.34);
+  const equal = lv.other && rng.chance(0.34);
   const d = equal ? dealt(band, level, index, DOWN_EQUAL, "down-equal") : dealt(band, level, index, level <= 2 ? DOWN_RIDERS : DOWN_CRATES);
   const t = tip(downLoads(d));
   const options: AnswerOption[] = [
@@ -456,48 +485,62 @@ export function downExercise(level: number, rng: Rng, index: number, lv: Level, 
   };
 }
 
-/** Lift: the crate on one side; the rider chooses a seat on the other. Only seat 3 lifts (solver-checked, margin ≥ 1). */
+/**
+ * Lift: a big sand crate (3 bricks, drawn bigger than a rider) at seat 1 on one side; the rider chooses a seat on the
+ * other. The question asks what the picture shows (distance from the middle), not the hidden weights: "where is the
+ * lift easiest?" (seat 3: farthest out, the biggest push) or, at level 7, half the time "where is it hardest?"
+ * (seat 1). The test on the board (solver-checked, margin ≥ 1) shows seat 3 lifting it and seats 1–2 not.
+ */
 export interface LiftSetup { rider: Rider; riderSide: Side; bricks: number; crateSeat: number }
-export const LIFTS: readonly LiftSetup[] = (["puff", "bobbo"] as const).flatMap((rider) => (["left", "right"] as const).flatMap((riderSide) => [{ bricks: 3, crateSeat: 1 }, { bricks: 1, crateSeat: 3 }].map((c) => ({ rider, riderSide, ...c }))));
+export const LIFT_BRICKS = 3;
+export const LIFTS: readonly LiftSetup[] = (["puff", "bobbo"] as const).flatMap((rider) => (["left", "right"] as const).map((riderSide) => ({ rider, riderSide, bricks: LIFT_BRICKS, crateSeat: 1 })));
 export const liftOf = (ex: Pick<Exercise, "params">): LiftSetup => ({ rider: ex.params?.rd ? "bobbo" : "puff", riderSide: ex.params?.sd ? "right" : "left", bricks: ex.params?.cb ?? 3, crateSeat: ex.params?.cs ?? 1 });
 /** Margin of a lift from seat s (> 0 lifts). */
 export const liftMargin = (l: LiftSetup, seat: number): number => RIDER_W * seat - l.bricks * BRICK_W * l.crateSeat;
 const seatWord = (s: number) => (s === 1 ? "Seat 1, next to the middle" : s === 2 ? "Seat 2" : "Seat 3, at the end, farthest from the middle");
+/** "hardest" items (level 7): the reversed question. */
+export const isHard = (ex: Pick<Exercise, "params">): boolean => (ex.params?.q ?? 0) === 1;
 
-export function liftExercise(level: number, rng: Rng, index: number, band?: GeneratorBand): Gen {
+export function liftExercise(level: number, rng: Rng, index: number, lv: Level, band?: GeneratorBand): Gen {
   const l = dealt(band, level, index, LIFTS);
+  const hard = lv.other && rng.chance(0.5);
   const options: AnswerOption[] = SEATS.map((s) => ({ id: `s${s}`, art: `seat~${s}`, text: `Seat ${s}` }));
-  const right = SEATS.filter((s) => liftMargin(l, s) > 0);
   const name = RIDER_NAME[l.rider];
   return {
     ...base(rng, "lift", level, index),
-    objective: "Choose where to sit on a seesaw to lift a load: farther from the middle gives a bigger push",
-    answer: { kind: "choice", correct: `s${right[0]}`, options },
+    objective: "Compare seats on a seesaw: sitting farther from the middle gives a bigger push, so lifting is easier",
+    answer: { kind: "choice", correct: hard ? "s1" : "s3", options },
     objectKind: "seesaw",
-    params: { mode: mode("lift"), rd: l.rider === "bobbo" ? 1 : 0, sd: l.riderSide === "right" ? 1 : 0, cb: l.bricks, cs: l.crateSeat },
-    prompt: { line: "pg.prompt.lift", vars: { rider: name }, text: `Where should ${name} sit to lift the crate?` },
-    a11yDescription: `A seesaw. On the ${l.riderSide === "left" ? "right" : "left"}, a sand crate of ${l.bricks} ${l.bricks === 1 ? "brick" : "bricks"} sits at seat ${l.crateSeat}. ${name} can sit at seat 1, 2 or 3 on the ${l.riderSide}. ${seatWord(3)}.`,
+    params: { mode: mode("lift"), rd: l.rider === "bobbo" ? 1 : 0, sd: l.riderSide === "right" ? 1 : 0, cb: l.bricks, cs: l.crateSeat, q: hard ? 1 : 0 },
+    prompt: hard
+      ? { line: "pg.prompt.lift.hard", vars: { rider: name }, text: `Where is lifting the crate hardest for ${name}?` }
+      : { line: "pg.prompt.lift", vars: { rider: name }, text: `Where can ${name} lift the crate most easily?` },
+    a11yDescription: `A seesaw. On the ${l.riderSide === "left" ? "right" : "left"}, a big sand crate of ${l.bricks} bricks sits at seat ${l.crateSeat}, next to the middle. ${name} can sit at seat 1, 2 or 3 on the ${l.riderSide}. ${seatWord(3)}.`,
   };
 }
 
-/** Pivot: a plank 6 long, the crate (3 bricks) at one end, the rider pushing at the other; the log at spot 1, 2 or 3 from the crate. */
+/**
+ * Pivot: a plank 6 long, the crate (3 bricks) at one end, the rider pushing at the other; the log at spot 1 (by the
+ * crate), 2, or 3 (halfway along). "Where makes the lift easiest?" → spot 1 (the rider's side is longest); level 7
+ * sometimes asks "hardest?" → spot 3. Solver-checked: only spot 1 lifts it, for any plank weight 0–1.
+ */
 export interface PivotSetup { rider: Rider; crateSide: Side }
 export const PIVOTS: readonly PivotSetup[] = (["puff", "bobbo"] as const).flatMap((rider) => (["left", "right"] as const).map((crateSide) => ({ rider, crateSide })));
 export const PIVOT_BRICKS = 3;
 export const pivotOf = (ex: Pick<Exercise, "params">): PivotSetup => ({ rider: ex.params?.rd ? "bobbo" : "puff", crateSide: ex.params?.sd ? "right" : "left" });
-export function pivotExercise(level: number, rng: Rng, index: number, band?: GeneratorBand): Gen {
+export function pivotExercise(level: number, rng: Rng, index: number, lv: Level, band?: GeneratorBand): Gen {
   const p = dealt(band, level, index, PIVOTS);
-  const options: AnswerOption[] = SEATS.map((x) => ({ id: `x${x}`, art: `log~${x}`, text: x === 1 ? "Spot 1, by the crate" : x === 3 ? "Spot 3, the middle" : "Spot 2" }));
-  const right = SEATS.filter((x) => pivotMargin(RIDER_W, PIVOT_BRICKS * BRICK_W, x) > 0);
+  const hard = lv.other && rng.chance(0.5);
+  const options: AnswerOption[] = SEATS.map((x) => ({ id: `x${x}`, art: `log~${x}`, text: x === 1 ? "Spot 1, by the crate" : x === 3 ? "Spot 3, halfway along" : "Spot 2" }));
   const name = RIDER_NAME[p.rider];
   return {
     ...base(rng, "pivot", level, index),
-    objective: "Choose where to put a lever's pivot: closer to the load makes it easier to lift",
-    answer: { kind: "choice", correct: `x${right[0]}`, options },
+    objective: "Compare where to put a lever's pivot: closer to the load makes the lift easier",
+    answer: { kind: "choice", correct: hard ? "x3" : "x1", options },
     objectKind: "seesaw",
-    params: { mode: mode("pivot"), rd: p.rider === "bobbo" ? 1 : 0, sd: p.crateSide === "right" ? 1 : 0, cb: PIVOT_BRICKS },
-    prompt: { line: "pg.prompt.pivot", vars: { rider: name }, text: `Where should the log go, so ${name} can lift the crate?` },
-    a11yDescription: `A long plank. A sand crate of ${PIVOT_BRICKS} bricks sits on the ${p.crateSide} end; ${name} pushes down on the other end. The log can go at spot 1 (by the crate), spot 2, or spot 3 (the middle of the plank).`,
+    params: { mode: mode("pivot"), rd: p.rider === "bobbo" ? 1 : 0, sd: p.crateSide === "right" ? 1 : 0, cb: PIVOT_BRICKS, q: hard ? 1 : 0 },
+    prompt: hard ? { line: "pg.prompt.pivot.hard", text: "Where would the log make the lift hardest?" } : { line: "pg.prompt.pivot", text: "Where should the log go to make the lift easiest?" },
+    a11yDescription: `A long plank. A big sand crate of ${PIVOT_BRICKS} bricks sits on the ${p.crateSide} end; ${name} pushes down on the other end. The log can go at spot 1 (by the crate), spot 2, or spot 3 (halfway along the plank).`,
   };
 }
 
@@ -533,7 +576,7 @@ export const RAMPS: readonly RampSetup[] = PERMS3.flatMap((_, perm) => CARGO.map
 /** Ramps up to the deck (all 2 high, lengths 3, 4 and 6): "smallest push?" → the longest; "shortest way up?" → the shortest. */
 export function rampExercise(level: number, rng: Rng, index: number, lv: Level, band?: GeneratorBand): Gen {
   const r = dealt(band, level, index, RAMPS);
-  const way = lv.bothWays && rng.chance(0.5);
+  const way = lv.other && rng.chance(0.5);
   const lens: number[] = PERMS3[r.perm]!.map((i) => RAMP_LENGTHS[i]!);
   const options = lettered(lens, (L) => ({ art: `ramp~${L}`, text: L === 6 ? "Long ramp" : L === 4 ? "Middle ramp" : "Short ramp" }));
   const target = way ? Math.min(...lens) : Math.max(...lens);
@@ -553,7 +596,7 @@ export const SLIDES: readonly SlideSetup[] = SLIDE_SETS.flatMap((_, set) => PERM
 /** Slides from the same deck: "first to the bottom?" → the steepest; level 7 also "slowest?" → the gentlest. */
 export function slideExercise(level: number, rng: Rng, index: number, lv: Level, band?: GeneratorBand): Gen {
   const s = dealt(band, level, index, SLIDES);
-  const slow = lv.same && rng.chance(0.5);
+  const slow = lv.other && rng.chance(0.5);
   const angles = PERMS3[s.perm]!.map((i) => SLIDE_SETS[s.set]![i]!);
   const options = lettered(angles, (a) => ({ art: `slide~${a}`, text: a === Math.max(...angles) ? "Steep slide" : a === Math.min(...angles) ? "Gentle slide" : "Middle slide" }));
   const target = slow ? Math.min(...angles) : Math.max(...angles);
@@ -574,7 +617,7 @@ export const PULLEYS: readonly PulleySetup[] = (["puff", "bobbo"] as const).flat
 /** Pulley: a fixed pulley on the treehouse beam. "How do you lift it?" or (level 5 on) "which way does the bucket go?" */
 export function pulleyExercise(level: number, rng: Rng, index: number, lv: Level, band?: GeneratorBand): Gen {
   const p = dealt(band, level, index, PULLEYS);
-  const dir = lv.pulleyDir && rng.chance(0.5);
+  const dir = lv.other && rng.chance(0.5);
   const name = RIDER_NAME[p.who];
   const options: AnswerOption[] = rng.shuffle(dir
     ? [{ id: "up", art: "dir~up", text: "It goes up", say: "pg.say.dir.up" }, { id: "down", art: "dir~down", text: "It goes down", say: "pg.say.dir.down" }, { id: "stays", art: "dir~stays", text: "It stays", say: "pg.say.dir.stays" }]
@@ -609,11 +652,11 @@ export function ropesExercise(level: number, rng: Rng, index: number, band?: Gen
   };
 }
 
-export const THINGS = ["sandbox", "toy chest", "planter"] as const;
+export const THINGS = ["sandbox", "toy chest", "planter", "brick crate"] as const;
 /** Wheels: drag it, on round wheels, or on square wheels (level 6 on: drag, round log rollers, square posts). */
 export function wheelsExercise(level: number, rng: Rng, index: number, lv: Level, band?: GeneratorBand): Gen {
-  const obj = dealt(band, level, index, [0, 1, 2]);
-  const rollers = lv.bothWays;
+  const obj = dealt(band, level, index, [0, 1, 2, 3]);
+  const rollers = lv.other;
   const options: AnswerOption[] = rng.shuffle(rollers
     ? [{ id: "drag", art: "move~drag", text: "Drag it", say: "pg.say.move.drag" }, { id: "round", art: "move~logs", text: "On round logs", say: "pg.say.move.logs" }, { id: "square", art: "move~posts", text: "On square posts", say: "pg.say.move.posts" }]
     : [{ id: "drag", art: "move~drag", text: "Drag it", say: "pg.say.move.drag" }, { id: "round", art: "move~round", text: "On round wheels", say: "pg.say.move.round" }, { id: "square", art: "move~square", text: "On square wheels", say: "pg.say.move.square" }]);
@@ -634,7 +677,7 @@ export function wheelsExercise(level: number, rng: Rng, index: number, lv: Level
 export const generatePlaygroundBuild: ExerciseGenerator = (rawLevel, rng, index, band) => {
   const level = clampLevel(rawLevel);
   const lv = PG_LEVELS[level]!;
-  const form = formAt(level, index);
+  const form = formAt(level, index, band);
   switch (form) {
     case "problem":
       return problemExercise(level, rng, index, band);
@@ -653,9 +696,9 @@ export const generatePlaygroundBuild: ExerciseGenerator = (rawLevel, rng, index,
     case "down":
       return downExercise(level, rng, index, lv, band);
     case "lift":
-      return liftExercise(level, rng, index, band);
+      return liftExercise(level, rng, index, lv, band);
     case "pivot":
-      return pivotExercise(level, rng, index, band);
+      return pivotExercise(level, rng, index, lv, band);
     case "balance":
       return balanceExercise(level, rng, index, band);
     case "ramp":

@@ -1,7 +1,7 @@
 import type { ExerciseState } from "../../engine/session";
 import type { AnswerValue, Exercise } from "../../engine/types";
 import {
-  SAME, balanceKey, balanceOf, boardPlanOf, decodeAttrs, downOf, formOf, liftOf, parseFixOpt, parseKey, problemOf, projectOf, rulesOf, type Form,
+  SAME, balanceKey, balanceOf, boardPlanOf, decodeAttrs, isHard, downOf, formOf, liftOf, parseFixOpt, parseKey, problemOf, projectOf, rulesOf, type Form,
 } from "./generator";
 import { FIXES, PROBLEMS, broken, ruleOf, type Kind } from "./model";
 
@@ -52,9 +52,9 @@ export const diagnoseTest = (ex: Exercise, picked: string): TestMiss => (correct
 
 /** Seesaw · down: the equal-seats item ("equal"), or a miss on an unequal one ("far": where you sit matters). */
 export const diagnoseDown = (ex: Exercise): "equal" | "far" => (correctOf(ex) === "level" ? "equal" : "far");
-/** Lift: seat 1 ("near": close to the middle is easier) or seat 2 ("mid": closer, but not far enough). */
+/** Lift ("easiest"): seat 1 ("near": close to the middle is easier) or seat 2 ("mid": farther, but not far enough). */
 export const diagnoseLift = (picked: string): "near" | "mid" => (picked === "s1" ? "near" : "mid");
-/** Pivot: the log in the middle ("middle": the log must be in the middle) or at spot 2 ("mid"). */
+/** Pivot ("easiest"): the log halfway along ("middle": the log must be in the middle) or at spot 2 ("mid"). */
 export const diagnosePivot = (picked: string): "middle" | "mid" => (picked === "x3" ? "middle" : "mid");
 /** Balance: the small crate too close to the middle ("near") or too far out ("far"). */
 export const diagnoseBalance = (ex: Exercise, picked: string): "near" | "far" => (Number(picked.slice(1)) < Number(correctOf(ex).slice(1)) ? "near" : "far");
@@ -108,9 +108,9 @@ export function hintFor(s: Pick<ExerciseState, "exercise" | "lastAnswer">): stri
     case "down":
       return `pg.hint.${diagnoseDown(ex)}`;
     case "lift":
-      return `pg.hint.lift.${diagnoseLift(picked)}`;
+      return isHard(ex) ? "pg.hint.lift.hard" : `pg.hint.lift.${diagnoseLift(picked)}`;
     case "pivot":
-      return `pg.hint.pivot.${diagnosePivot(picked)}`;
+      return isHard(ex) ? "pg.hint.pivot.hard" : `pg.hint.pivot.${diagnosePivot(picked)}`;
     case "balance":
       return `pg.hint.balance.${diagnoseBalance(ex, picked)}`;
     case "ramp":
@@ -146,6 +146,10 @@ export function modelTapFor(ex: Exercise): string {
       return q ? "pg.model.pulley.dir" : "pg.model.pulley";
     case "wheels":
       return (ex.params?.rl ?? 0) === 1 ? "pg.model.rollers" : "pg.model.wheels";
+    case "lift":
+      return isHard(ex) ? "pg.model.lift.hard" : "pg.model.lift";
+    case "pivot":
+      return isHard(ex) ? "pg.model.pivot.hard" : "pg.model.pivot";
     default:
       return `pg.model.${formOf(ex)}`;
   }
@@ -167,7 +171,8 @@ export function praiseFor(ex: Exercise, st?: Pick<ExerciseState, "attempts">): s
     case "fixn":
       return [`pg.praise.fixn.${PROBLEMS[problemOf(ex)].fix}`];
     case "rules":
-      return ["pg.praise.rule"];
+      // names what the child found: the rule this plan breaks
+      return [`pg.praise.rule.${projectOf(ex)}.${ruleKindOf(ex, correctOf(ex))}`];
     case "rulesSet":
       return ["pg.praise.rules.every"];
     case "pick":
@@ -179,9 +184,9 @@ export function praiseFor(ex: Exercise, st?: Pick<ExerciseState, "attempts">): s
     case "down":
       return [correctOf(ex) === "level" ? "pg.praise.level" : downOf(ex).who === "crates" ? "pg.praise.down.crates" : "pg.praise.down"];
     case "lift":
-      return [`pg.praise.far.${liftOf(ex).rider}`];
+      return [isHard(ex) ? "pg.praise.near" : `pg.praise.far.${liftOf(ex).rider}`];
     case "pivot":
-      return ["pg.praise.pivot"];
+      return [isHard(ex) ? "pg.praise.pivot.hard" : "pg.praise.pivot"];
     case "balance":
       return [`pg.praise.balance.${balanceKey(balanceOf(ex))}`];
     case "ramp":

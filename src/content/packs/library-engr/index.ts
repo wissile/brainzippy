@@ -53,7 +53,7 @@ const pack: ContentPack = {
       topic: "engr.design",
       ages: [5, 10],
       prerequisites: [],
-      objective: "Tell what a design must do (criteria: carry the bus) from its limits (constraints: the budget, where pillars can stand) and meet both.",
+      objective: "Tell what a design must do (criteria) and what it must not do or use (constraints), and check a design against both.",
     },
     {
       id: "engr.design.iterate",

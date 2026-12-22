@@ -172,11 +172,11 @@ function SceneBody({ p }: { p: ProblemId }) {
     case "shade":
       return (<><Sun x={196} y={30} r={18} hot /><Sandbox x={44} y={106} /><Friend who="bobbo" x={98} y={118} s={40} /><Heat x={130} y={96} /></>);
     case "step":
-      return (<><Deck x={150} y={132} w={80} top={86} /><path d="M150 132 V86" stroke={INK} strokeWidth={SW} /><Wagon x={84} y={126} /><Friend who="bobbo" x={58} y={134} s={42} /></>);
+      return (<><Deck x={150} y={132} w={80} top={86} /><path d="M150 132 V86" stroke={INK} strokeWidth={SW} /><Wagon x={84} y={126} /><Friend who="puff" x={58} y={134} s={44} /></>);
     case "bucket":
       return (<><Deck x={130} y={132} w={96} top={44} /><path d="M140 40 L178 14 L216 40" fill="#FF8A65" stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
         <g stroke={INK} strokeWidth={SW}><path d="M110 132 L128 40 M124 132 L142 40" /><path d="M114 112 H128 M118 92 H132 M122 72 H136 M126 54 H140" /></g>
-        <Friend who="puff" x={62} y={134} s={50} /><Bucket x={92} y={132} s={1.25} /></>);
+        <Friend who="bobbo" x={62} y={134} s={46} /><Bucket x={92} y={132} s={1.25} /></>);
     case "pond":
       return (<><path d="M0 100 Q60 96 110 122 L110 160 H0 Z" fill={PG.grassDark} /><ellipse cx="172" cy="138" rx="62" ry="16" fill={PG.water} stroke={INK} strokeWidth={SW} />
         <circle cx="172" cy="132" r="9" fill={PG.red} stroke={INK} strokeWidth={SW} /><path d="M163 132 H181" stroke="#fff" strokeWidth="2.5" /><path d="M150 140 q8 -3 14 0 M184 142 q8 -3 14 0" stroke="#fff" strokeWidth="2.5" fill="none" /></>);
@@ -188,17 +188,18 @@ function SceneBody({ p }: { p: ProblemId }) {
     case "wobble":
       return (<><Deck x={6} y={132} w={60} top={76} /><Deck x={174} y={132} w={60} top={76} />
         <g className="pg-wobble" stroke={INK} strokeWidth={SW}><path d="M66 70 Q120 86 174 70" stroke={PG.plank} strokeWidth="9" fill="none" /><path d="M66 70 Q120 86 174 70" fill="none" /><path d="M66 46 Q120 60 174 46" fill="none" /></g>
-        <g stroke="#FF8A3D" strokeWidth="2.5" strokeLinecap="round"><path d="M104 96 l6 -4 M120 100 l0 -6 M136 96 l-6 -4" /></g><Friend who="puff" x={36} y={70} s={38} /></>);
+        <g stroke="#FF8A3D" strokeWidth="2.5" strokeLinecap="round"><path d="M104 96 l6 -4 M120 100 l0 -6 M136 96 l-6 -4" /></g><Friend who="bobbo" x={36} y={70} s={36} /></>);
     case "bar":
       return (<><g stroke={INK} strokeWidth={SW}><rect x="110" y="20" width="8" height="114" fill={PG.blue} /><rect x="200" y="20" width="8" height="114" fill={PG.blue} />
-        {[30, 54].map((yy) => <rect key={yy} x="114" y={yy} width="90" height="7" rx="3.5" fill={PG.sun} />)}</g><Friend who="bobbo" x={84} y={134} s={50} /><path d="M100 82 l10 -20" stroke={INK} strokeWidth="2.5" strokeDasharray="3 4" /></>);
+        {[30, 54].map((yy) => <rect key={yy} x="114" y={yy} width="90" height="7" rx="3.5" fill={PG.sun} />)}</g><Friend who="puff" x={84} y={134} s={52} /><path d="M100 82 l10 -20" stroke={INK} strokeWidth="2.5" strokeDasharray="3 4" /></>);
     case "steep":
       return (<><Deck x={40} y={132} w={50} top={30} /><path d="M86 26 L120 132" stroke={PG.red} strokeWidth="12" strokeLinecap="round" /><path d="M86 26 L120 132" stroke={INK} strokeWidth={SW} />
-        <Friend who="puff" x={64} y={26} s={30} /><path d="M140 48 q8 -8 0 -16" stroke={INK} strokeWidth="2.5" fill="none" /></>);
+        <Friend who="bobbo" x={64} y={26} s={28} /><path d="M140 48 q8 -8 0 -16" stroke={INK} strokeWidth="2.5" fill="none" /></>);
     case "seesaw":
       return (<><path d="M110 132 L124 106 L138 132 Z" fill={PG.steel} stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
-        <g transform="rotate(-16 124 106)"><rect x="34" y="100" width="180" height="9" rx="4" fill={PG.wood} stroke={INK} strokeWidth={SW} /></g>
-        <Crate x={192} y={84} bricks={3} /><path d="M26 108 l6 -8 M40 116 l8 -6" stroke="#FF8A3D" strokeWidth="2.5" strokeLinecap="round" /></>);
+        {/* the right end is down (positive angle = clockwise in SVG), with the crate on it; the empty end is up */}
+        <g transform="rotate(16 124 106)"><rect x="34" y="100" width="180" height="9" rx="4" fill={PG.wood} stroke={INK} strokeWidth={SW} /><Crate x={190} y={100} bricks={3} w={36} /></g>
+        <path d="M216 120 l10 -4 M218 130 l10 0" stroke="#FF8A3D" strokeWidth="2.5" strokeLinecap="round" /></>);
     case "mud":
       return (<><path d="M0 150 Q100 120 240 140 L240 160 L0 160 Z" fill={PG.sand} stroke={INK} strokeWidth={SW} /><g fill={PG.mud} stroke={INK} strokeWidth="2"><ellipse cx="70" cy="142" rx="26" ry="7" /><ellipse cx="160" cy="138" rx="30" ry="7" /></g>
         <g fill={PG.mud}>{[[110, 134], [124, 140], [196, 132], [210, 138]].map(([fx, fy]) => <ellipse key={fx} cx={fx} cy={fy} rx="4" ry="2.5" />)}</g>
@@ -209,6 +210,26 @@ function SceneBody({ p }: { p: ProblemId }) {
     case "toys":
       return (<g stroke={INK} strokeWidth={SW}><circle cx="44" cy="128" r="10" fill={PG.red} /><circle cx="196" cy="122" r="8" fill={PG.blue} /><Bucket x={110} y={136} s={0.8} load="none" />
         <path d="M150 140 l20 -18" stroke={PG.woodDark} strokeWidth="4" /><rect x="166" y="114" width="10" height="10" fill="#A6B9CF" transform="rotate(40 171 119)" /><rect x="76" y="134" width="16" height="10" rx="2" fill={PG.sun} /></g>);
+    case "trash":
+      return (<g stroke={INK} strokeWidth={SW} strokeLinejoin="round">
+        <path d="M100 132 L96 96 H144 L140 132 Z" fill="#7A8CA8" /><path d="M104 104 V126 M120 104 V128 M136 104 V126" fill="none" strokeWidth="2" />
+        <g fill="#fff">{[[106, 90], [122, 86], [138, 92], [114, 80], [130, 78]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="7" />)}</g>
+        <rect x="84" y="122" width="12" height="9" rx="2" fill="#fff" transform="rotate(-20 90 126)" /><circle cx="160" cy="130" r="5" fill="#fff" /><path d="M58 132 l12 -4 l2 6 Z" fill={PG.sun} />
+        <path d="M150 92 L170 70" strokeWidth="2.5" fill="none" /></g>);
+    case "tunnel":
+      return (<g stroke={INK} strokeWidth={SW} strokeLinejoin="round">
+        <rect x="56" y="84" width="150" height="48" rx="24" fill={PG.blue} /><path d="M86 84 V132 M116 84 V132 M146 84 V132 M176 84 V132" stroke="#3D7FE0" strokeWidth="3" />
+        <ellipse cx="62" cy="108" rx="12" ry="22" fill="#1C1630" /><Friend who="puff" x={30} y={134} s={40} /></g>);
+    case "gap":
+      return (<g stroke={INK} strokeWidth={SW} strokeLinejoin="round" fill={PG.plank}>
+        {[20, 44, 68, 92, 140, 164, 188, 212].map((x) => <rect key={x} x={x} y="76" width="18" height="58" rx="4" />)}
+        <rect x="6" y="90" width="228" height="8" rx="4" /><rect x="6" y="116" width="228" height="8" rx="4" />
+        <path d="M118 80 V130 M134 80 V130" stroke="#FF8A3D" strokeWidth="2.5" strokeDasharray="4 4" fill="none" /></g>);
+    case "swingseat":
+      return (<g stroke={INK} strokeWidth={SW} strokeLinejoin="round">
+        <path d="M40 134 L60 30 L80 134 M160 134 L180 30 L200 134" fill="none" strokeWidth="5" /><rect x="52" y="24" width="136" height="10" rx="4" fill={PG.wood} />
+        <path d="M86 34 V102 M110 34 V102" fill="none" strokeWidth="2" /><rect x="80" y="100" width="36" height="8" rx="3" fill={PG.plank} />
+        <path d="M134 34 V104 M158 34 V70" fill="none" strokeWidth="2" /><rect x="128" y="104" width="8" height="30" rx="3" fill={PG.plank} /></g>);
   }
 }
 /** The scene for a problem (Wish List · problem; smaller on Test Day's named-fix items). */
@@ -256,6 +277,14 @@ export function CardIcon({ p }: { p: ProblemId }) {
         return (<g stroke={INK} strokeWidth={SW} fill="none"><circle cx="14" cy="40" r="11" /><circle cx="46" cy="40" r="11" /><path d="M14 40 L28 24 L46 40 M28 24 L24 16" stroke={PG.blue} strokeWidth="4" /><path d="M14 40 L28 24 L46 40" /></g>);
       case "toys":
         return (<g stroke={INK} strokeWidth={SW}><circle cx="18" cy="40" r="12" fill={PG.blue} /><path d="M38 50 L52 18" stroke={PG.woodDark} strokeWidth="4" /><rect x="46" y="8" width="12" height="12" fill="#A6B9CF" transform="rotate(24 52 14)" /></g>);
+      case "trash":
+        return (<g stroke={INK} strokeWidth={SW} strokeLinejoin="round"><path d="M18 54 L14 16 H46 L42 54 Z" fill="#7A8CA8" /><rect x="10" y="10" width="40" height="7" rx="3" fill="#7A8CA8" /></g>);
+      case "tunnel":
+        return (<g stroke={INK} strokeWidth={SW}><rect x="4" y="18" width="52" height="28" rx="14" fill={PG.blue} /><ellipse cx="10" cy="32" rx="5" ry="12" fill="#1C1630" /></g>);
+      case "gap":
+        return (<g stroke={INK} strokeWidth={SW} fill={PG.plank}>{[4, 18, 32, 46].map((x) => <rect key={x} x={x} y="14" width="10" height="38" rx="3" />)}<rect x="2" y="24" width="56" height="5" rx="2" /></g>);
+      case "swingseat":
+        return (<g stroke={INK} strokeWidth={SW}><path d="M6 6 H54" strokeWidth="4" /><path d="M20 6 V40 M40 6 V40" strokeWidth="2" /><rect x="14" y="40" width="32" height="7" rx="3" fill={PG.plank} /></g>);
     }
   })();
   return <svg viewBox="0 0 60 60" className="pg-art" aria-hidden="true">{body}</svg>;
@@ -267,7 +296,8 @@ export function FixIcon({ f }: { f: FixId }) {
       case "roof":
         return (<><Bench x={18} y={44} seats={1} back={false} /><g stroke={INK} strokeWidth={SW}><rect x="10" y="14" width="5" height="40" fill={PG.woodDark} /><rect x="45" y="14" width="5" height="40" fill={PG.woodDark} /><path d="M4 16 L30 6 L56 16 Z" fill="#FF8A65" strokeLinejoin="round" /></g></>);
       case "longbench":
-        return <Bench x={2} y={40} seats={2} back />;
+        // a longer bench: four seats (the problem scene shows two)
+        return <g transform="translate(0 6) scale(0.52)"><Bench x={2} y={60} seats={4} back /></g>;
       case "cover":
         return (<><Sandbox x={4} y={36} w={52} /><path d="M4 34 Q30 24 56 34 L56 38 L4 38 Z" fill={PG.blue} stroke={INK} strokeWidth={SW} strokeLinejoin="round" /></>);
       case "umbrella":
@@ -294,6 +324,14 @@ export function FixIcon({ f }: { f: FixId }) {
         return (<g stroke={INK} strokeWidth={SW} fill="none"><path d="M4 54 H56" /><path d="M10 54 V30 Q18 22 26 30 V54 M34 54 V30 Q42 22 50 30 V54" stroke="#7A8CA8" strokeWidth="5" /><path d="M10 54 V30 Q18 22 26 30 V54 M34 54 V30 Q42 22 50 30 V54" /></g>);
       case "toybox":
         return (<g stroke={INK} strokeWidth={SW} strokeLinejoin="round"><rect x="8" y="26" width="44" height="28" rx="4" fill={PG.blue} /><path d="M6 26 L54 26 L50 16 L10 16 Z" fill="#7FB2FF" /><circle cx="30" cy="40" r="5" fill={PG.sun} /></g>);
+      case "bigbin":
+        return (<g stroke={INK} strokeWidth={SW} strokeLinejoin="round"><path d="M10 56 L4 10 H56 L50 56 Z" fill={PG.ok} /><rect x="2" y="4" width="56" height="8" rx="3" fill={PG.ok} /><path d="M20 18 V48 M30 18 V50 M40 18 V48" strokeWidth="2" /></g>);
+      case "windows":
+        return (<g stroke={INK} strokeWidth={SW}><rect x="2" y="16" width="56" height="30" rx="15" fill={PG.blue} />{[16, 30, 44].map((x) => <circle key={x} cx={x} cy="31" r="5" fill="#FFF3A6" />)}</g>);
+      case "board":
+        return (<g stroke={INK} strokeWidth={SW}><rect x="22" y="4" width="16" height="52" rx="4" fill={PG.plank} /><circle cx="30" cy="14" r="2" fill={INK} /><circle cx="30" cy="46" r="2" fill={INK} /></g>);
+      case "newseat":
+        return (<g stroke={INK} strokeWidth={SW}><path d="M14 4 V36 M46 4 V36" strokeWidth="2.5" /><rect x="8" y="34" width="44" height="10" rx="4" fill={PG.red} /><path d="M10 54 l4 -4 M50 54 l-4 -4" strokeWidth="2" /></g>);
     }
   })();
   return <svg viewBox="0 0 60 60" className="pg-art" aria-hidden="true">{body}</svg>;

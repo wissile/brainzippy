@@ -226,3 +226,9 @@
 }
 /* tap-every cards: the words keep clear of the corner tick */
 .pg-card.shape-row:has(.pg-tick) { padding-right: 26px; }
+/* weak point: the build and its test row on the board; the options are its parts */
+.pg-weak-panel { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 4px; padding: 26px 6px 6px; }
+.pg-weak-build { position: relative; min-height: 0; width: 100%; height: 100%; }
+.pg-weak-build > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pg-weak-panel .pg-test-chip .pg-icon { width: 34px; height: 34px; }
+.pg-weak-panel .pg-test-chip b { font-size: 18px; }

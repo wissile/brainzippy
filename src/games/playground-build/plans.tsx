@@ -77,8 +77,9 @@ function BenchPlan({ a, L }: { a: Attrs; L: Look }) {
     <g>
       {(a.back ?? 0) === 1 && <><rect x={x0 + 4} y="40" width="7" height="34" fill={L.dark} /><rect x={x1 - 11} y="40" width="7" height="34" fill={L.dark} /><rect x={x0} y="34" width={x1 - x0} height="14" rx="4" fill={painted(a, "back") ? L.accent : L.fill} /></>}
       {/* legs: two at each end (front and back) for 4; only the left end for 2 */}
-      <rect x={x0 + 10} y="80" width="8" height="24" fill={legColor} /><rect x={x0 + 2} y="80" width="8" height="24" fill={legColor} />
-      {(a.legs ?? 4) >= 4 && <><rect x={x1 - 18} y="80" width="8" height="24" fill={legColor} /><rect x={x1 - 10} y="80" width="8" height="24" fill={legColor} /></>}
+      {/* legs drawn apart (a gap between front and back), so four legs count as four */}
+      <rect x={x0 + 18} y="80" width="8" height="24" fill={legColor} /><rect x={x0 + 2} y="80" width="8" height="24" fill={legColor} />
+      {(a.legs ?? 4) >= 4 && <><rect x={x1 - 26} y="80" width="8" height="24" fill={legColor} /><rect x={x1 - 10} y="80" width="8" height="24" fill={legColor} /></>}
       <rect x={x0 - 4} y="72" width={x1 - x0 + 8} height="10" rx="4" fill={L.fill} />
       {Array.from({ length: seats }, (_, i) => <rect key={i} x={x0 + i * step + 4} y="62" width={step - 8} height="11" rx="5" fill={painted(a, "seats") ? L.accent : L.fill === "#FFFFFF" ? "#EDE7FF" : "#B9A6F5"} />)}
     </g>

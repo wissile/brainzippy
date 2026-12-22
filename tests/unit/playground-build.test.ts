@@ -15,9 +15,9 @@ import { lintExercise } from "../../src/engine/validation";
 import { shouldExplain } from "../../src/game/explainRule";
 import { playgroundBuild, playgroundTutorial } from "../../src/games/playground-build/definition";
 import {
-  BAND, BALANCES, DOWN_CRATES, DOWN_EQUAL, DOWN_RIDERS, FORMS, GAME_OF, INTRO, LIFTS, NEW_VARIETY, PG_LEVELS, PG_MAX_LEVEL, PIVOTS, PIVOT_BRICKS, RAMPS, SAME, SKILL,
+  BAND, BALANCES, DOWN_CRATES, DOWN_EQUAL, DOWN_RIDERS, FORMS, GAME_OF, INTRO, L7_MACHINE, L7_PLAN, LIFTS, NEW_VARIETY, PG_LEVELS, WEAK_PROJECTS, candidatesAt, formsOfLevel, isHard, partsOf, PG_MAX_LEVEL, PIVOTS, PIVOT_BRICKS, RAMPS, SAME, SKILL,
   SLIDES, TUTORIAL_PROBLEM, balanceKey, balanceOf, balanceTip, boardPlanOf, downLoads, downOf, finaleOf, formOf, generatePlaygroundBuild, liftMargin, liftOf,
-  parseFixOpt, parseKey, parsePlan, parseTest, passes, problemOf, projectOf, rulesOf, testKindsOf, varietyOf, type Form,
+  parseFixOpt, parseKey, parsePlan, passes, problemOf, projectOf, rulesOf, testKindsOf, varietyOf, type Form,
 } from "../../src/games/playground-build/generator";
 import {
   EXPLAIN, alongStepsFor, diagnoseFix, diagnosePick, diagnoseRule, diagnoseTest, explainFor, hintFor, idleFor, innerGameKey, modelTapFor, praiseFor,
@@ -123,26 +123,39 @@ describe("Playground Build: levels, generator and determinism", () => {
   });
 
   it("the level table is the one the world doc describes (docs = code)", () => {
-    expect(PG_LEVELS.map((l) => l.forms.join(" "))).toEqual([
+    const show = (x: Form | readonly Form[]) => (typeof x === "string" ? x : `[${x.join("|")}]`);
+    expect(PG_LEVELS.map((l) => l.forms.map(show).join(" "))).toEqual([
       "problem fixn problem fixn problem fixn problem",
-      "down problem fixn down problem fixn down",
-      "rules down problem rules down problem rules",
-      "pick ramp rules down pick ramp rules",
-      "lift pulley pick ramp rules down lift",
-      "test wheels pivot pick pulley lift rules",
-      "weak slide rulesSet test pivot ramp wheels",
-      "balance ropes down test rulesSet pick slide",
+      "down problem fixn down problem down down",
+      "rules down problem rules down down rules",
+      "pick ramp rules problem pick ramp down",
+      "lift pulley pick ramp problem rules lift",
+      "test wheels pivot problem pick pulley lift",
+      "weak slide rulesSet problem pivot ramp wheels",
+      "balance ropes down test problem [lift|pivot|ramp|pulley|slide|wheels] [rulesSet|pick]",
+    ]);
+    expect(PG_LEVELS.map((l) => [l.trap, l.rules4, l.other, l.tests].join(","))).toEqual([
+      "false,false,false,2", "false,false,false,2", "false,false,false,2", "false,false,false,2",
+      "true,false,false,2", "true,false,false,2", "true,true,false,2", "true,true,true,3",
     ]);
     expect([0, 1, 2, 7].map(finaleOf)).toEqual(["fixn", "fixn", "fix", "fix"]);
     // ≤ 3 new forms per level; every form is used
     for (let l = 1; l <= PG_MAX_LEVEL; l++) {
-      const fresh = new Set(PG_LEVELS[l]!.forms.filter((f) => !PG_LEVELS.slice(0, l).some((p) => p.forms.includes(f))));
-      expect(fresh.size, `level ${l}`).toBeLessThanOrEqual(3);
+      const fresh = new Set(formsOfLevel(l).filter((f) => !Array.from({ length: l }, (_, k) => formsOfLevel(k)).some((fs) => fs.includes(f))));
+      // M7: new forms plus new modifiers ≤ 3 (level 4: the fancy trap; level 6: 4-rule lists come with rulesSet;
+      // level 7: balance, two ropes, and "the other way round" — reversed and equal answers, as one idea)
+      const modifiers = l === 4 ? 1 : 0;
+      expect(fresh.size + modifiers, `level ${l}`).toBeLessThanOrEqual(3);
       for (const f of fresh) expect(INTRO[f]).toBe(l);
     }
     for (const f of FORMS) expect(INTRO[f], f).toBeGreaterThanOrEqual(0);
     // level 0 is gentle: one inner game (plus the simple Test Day), never a rule or a seesaw
-    expect(new Set(PG_LEVELS[0]!.forms.map((f) => GAME_OF[f]))).toEqual(new Set(["wish-list", "test-day"]));
+    expect(new Set(formsOfLevel(0).map((f) => GAME_OF[f]))).toEqual(new Set(["wish-list", "test-day"]));
+    // H5: a problem item at every level from the mastery level (3) up, so engr.design.problem can be mastered here
+    for (let l = 3; l <= PG_MAX_LEVEL; l++) expect(formsOfLevel(l), `level ${l}`).toContain("problem");
+    // L2: every machine idea is still met at level 7 (the turn-taking slot)
+    expect([...L7_MACHINE].sort()).toEqual(["lift", "pivot", "pulley", "ramp", "slide", "wheels"]);
+    expect([...L7_PLAN].sort()).toEqual(["pick", "rulesSet"]);
   });
 
   it(`every generated exercise (8 levels × 50 seeds × ${BAND}) lints, has a declared skill, ages 5–8, difficulty = level + 1, an unlocked form, a variety key`, () => {
@@ -155,7 +168,7 @@ describe("Playground Build: levels, generator and determinism", () => {
       const f = formOf(ex);
       const finale = indexOf(ex) === BAND - 1;
       if (finale !== !!ex.closer) problems.push(`${ex.id}: closer placement`);
-      if (finale ? f !== finaleOf(levelOf(ex)) : !PG_LEVELS[levelOf(ex)]!.forms.includes(f)) problems.push(`${ex.id}: form not unlocked at its level`);
+      if (finale ? f !== finaleOf(levelOf(ex)) : !candidatesAt(levelOf(ex), indexOf(ex)).includes(f)) problems.push(`${ex.id}: form not in its slot`);
       if (ex.variety !== varietyOf(f, levelOf(ex)) || ex.variety !== (f !== "fix" && INTRO[f] === levelOf(ex) ? NEW_VARIETY : f)) problems.push(`${ex.id}: variety`);
     }
     for (const seed of SEEDS.slice(0, 10)) for (let level = 0; level <= PG_MAX_LEVEL; level++) for (const ex of buildRound(playgroundBuild, { level, seed }).exercises) problems.push(...lintExercise(ex));
@@ -201,9 +214,9 @@ describe("Playground Build: levels, generator and determinism", () => {
     }
   }, 120_000);
 
-  it("pools are big enough: 15 scenes, 15 fixes, 6 projects × 4 rules, ≥ 60 distinct plans, ≥ 18 'down' setups, 18 ramp and slide sets", () => {
-    expect(PROBLEM_IDS).toHaveLength(15);
-    expect(Object.keys(FIXES)).toHaveLength(15);
+  it("pools are big enough: 19 scenes, 19 fixes, 6 projects × 4 rules, ≥ 60 distinct plans, ≥ 18 'down' setups, 18 ramp and slide sets", () => {
+    expect(PROBLEM_IDS).toHaveLength(19);
+    expect(Object.keys(FIXES)).toHaveLength(19);
     for (const p of PROBLEM_IDS) expect(FIXES[PROBLEMS[p].fix].problem).toBe(p);
     for (const pj of Object.values(PROJECTS)) expect(pj.rules).toHaveLength(4);
     const plans = new Set<string>();
@@ -303,7 +316,7 @@ describe("Playground Build: the solver proves exactly one right answer for every
       const wrong = res.filter((r) => r.length);
       for (const r of wrong) expect(r, ex.id).toHaveLength(1);
       expect(wrong[0]![0]).not.toBe(wrong[1]![0]);
-      if (levelOf(ex) >= 5) {
+      if (levelOf(ex) >= 4) {
         expect(rules.map((r) => r.kind)).toContain("planks");
         const fancy = a.options.find((o) => parsePlan(o.art).a.fancy === 1)!;
         expect(broken(pj, parsePlan(fancy.art).a, rules)).toEqual(["planks"]);
@@ -319,7 +332,7 @@ describe("Playground Build: the solver proves exactly one right answer for every
       const pj = projectOf(ex);
       const kinds = testKindsOf(ex);
       const n = ex.params!.n!;
-      expect(kinds.length).toBe(levelOf(ex) >= 6 ? 3 : 2);
+      expect(kinds.length).toBe(levelOf(ex) >= 7 ? 3 : 2);
       const a = choiceOf(ex);
       const marks = (id: string) => kinds.map((k) => passes(pj, parsePlan(optArt(ex, id)).a, k, n));
       const A = marks("a"), B = marks("b");
@@ -335,14 +348,21 @@ describe("Playground Build: the solver proves exactly one right answer for every
       expect(parsePlan(optArt(ex, "a")).a.paint).not.toBe(parsePlan(optArt(ex, "b")).a.paint);
     }
     expect(same).toBeGreaterThan(0);
+    // M5: weak point options are the build's parts; the right one is the part the failed test checks
     for (const ex of byForm("weak")) {
       const pj = projectOf(ex);
+      expect(WEAK_PROJECTS).toContain(pj);
       const a = choiceOf(ex);
-      const fails = a.options.filter((o) => !parseTest(o.art).ok);
-      expect(fails.map((o) => o.id)).toEqual([a.correct]);
-      // the build drawn really fails that test and passes the others
-      for (const [i, k] of testKindsOf(ex).entries()) expect(passes(pj, boardPlanOf(ex), k, ex.params!.n!)).toBe(parseTest(a.options[i]!.art).ok);
+      const kinds = testKindsOf(ex);
+      const parts = a.options.map((o) => parseKey(o.art)[2] as Kind);
+      expect(new Set(parts.map((k) => ruleOf(pj, k).part)).size, ex.id).toBe(3);
+      expect([...parts].sort()).toEqual([...kinds].sort());
+      const failed = kinds.filter((k) => !passes(pj, boardPlanOf(ex), k, ex.params!.n!));
+      expect(failed, ex.id).toHaveLength(1);
+      expect(parseKey(optArt(ex, a.correct))[2]).toBe(failed[0]);
+      for (const o of a.options) expect(o.text).toBe(ruleOf(pj, parseKey(o.art)[2] as Kind).part);
     }
+    for (const pj of WEAK_PROJECTS) expect(partsOf(pj).length).toBeGreaterThanOrEqual(3);
   });
 
   it("Seesaw: the torque solver (weight × distance) gives one right answer, margin ≥ 1 game unit; the pivot answer holds for any plank weight 0–1", () => {
@@ -355,19 +375,31 @@ describe("Playground Build: the solver proves exactly one right answer for every
     }
     expect(byForm("down").some((e) => choiceOf(e).correct === "level")).toBe(true);
     for (const s of DOWN_EQUAL) expect(tip(downLoads(s)).side).toBe("level");
+    // H4: only the big 3-brick crate at seat 1 (drawn bigger than a rider); the answer follows from distance alone
+    expect(LIFTS.every((l) => l.bricks === 3 && l.crateSeat === 1)).toBe(true);
     for (const l of LIFTS) {
       const lifts = [1, 2, 3].filter((s) => liftMargin(l, s) > 0);
       expect(lifts).toEqual([3]);
       for (const s of [1, 2, 3]) expect(Math.abs(liftMargin(l, s))).toBeGreaterThanOrEqual(1);
     }
-    for (const ex of byForm("lift")) expect(choiceOf(ex).correct).toBe(`s${[1, 2, 3].find((s) => liftMargin(liftOf(ex), s) > 0)}`);
+    for (const ex of byForm("lift")) {
+      expect(choiceOf(ex).correct).toBe(isHard(ex) ? "s1" : `s${[1, 2, 3].find((s) => liftMargin(liftOf(ex), s) > 0)}`);
+      if (isHard(ex)) expect(levelOf(ex)).toBe(7);
+      expect(ex.prompt!.text).toMatch(isHard(ex) ? /hardest/ : /most easily/);
+    }
     const C = PIVOT_BRICKS * BRICK_W;
     for (const x of [1, 2, 3]) {
       const at = (P: number) => RIDER_W * (6 - x) + P * (3 - x) - C * x;
       for (const P of [0, 0.25, 0.5, 0.75, 1]) expect(Math.sign(at(P))).toBe(x === 1 ? 1 : -1);
       expect(Math.abs(pivotMargin(RIDER_W, C, x))).toBeGreaterThanOrEqual(1);
     }
-    for (const ex of byForm("pivot")) expect(choiceOf(ex).correct).toBe("x1");
+    for (const ex of byForm("pivot")) {
+      expect(choiceOf(ex).correct).toBe(isHard(ex) ? "x3" : "x1");
+      if (isHard(ex)) expect(levelOf(ex)).toBe(7);
+    }
+    // M6: the answers change: each of lift and pivot has its right answer in two places
+    expect(new Set(byForm("lift").map((e) => choiceOf(e).correct)).size).toBe(2);
+    expect(new Set(byForm("pivot").map((e) => choiceOf(e).correct)).size).toBe(2);
     expect(PIVOTS).toHaveLength(4);
     for (const b of BALANCES) expect([1, 2, 3].filter((s) => balanceTip(b, s).side === "level")).toHaveLength(1);
     for (const ex of byForm("balance")) expect(balanceTip(balanceOf(ex), Number(choiceOf(ex).correct.slice(1))).side).toBe("level");
@@ -398,11 +430,11 @@ describe("Playground Build: the solver proves exactly one right answer for every
       if (ex.params!.q) expect(levelOf(ex)).toBe(7);
     }
     for (const ex of byForm("pulley")) expect(choiceOf(ex).correct).toBe(ex.params!.q ? "up" : "pull");
-    for (const ex of byForm("pulley")) if (ex.params!.q) expect(levelOf(ex)).toBeGreaterThanOrEqual(5);
+    for (const ex of byForm("pulley")) if (ex.params!.q) expect(levelOf(ex)).toBe(7);
     for (const ex of byForm("ropes")) expect(choiceOf(ex).correct).toBe("two");
     for (const ex of byForm("wheels")) {
       expect(choiceOf(ex).correct).toBe("round");
-      expect(ex.params!.rl).toBe(levelOf(ex) >= 6 ? 1 : 0);
+      expect(ex.params!.rl).toBe(levelOf(ex) >= 7 ? 1 : 0);
     }
   });
 
@@ -431,7 +463,7 @@ describe("Playground Build: the solver proves exactly one right answer for every
 describe("Playground Build: hints, praise and words", () => {
   it("diagnosis: each wrong answer gets a line about that mistake, and the line is true for what the child picked", () => {
     const seen = new Set<string>();
-    for (const ex of all) {
+    for (const ex of [playgroundTutorial, ...all]) {
       const a = ex.answer;
       const wrongs = a.kind === "choice" ? a.options.filter((o) => o.id !== a.correct).map((o) => o.id as AnswerValue) : a.kind === "set" ? [a.options.filter((o) => !a.correct.includes(o.id)).map((o) => o.id).slice(0, 1), a.correct.slice(0, 1)].filter((x) => x.length && !(x.length === a.correct.length && x.every((y) => a.correct.includes(y)))) : [];
       for (const w of wrongs) {
@@ -542,7 +574,7 @@ describe("Playground Build: hints, praise and words", () => {
       expect(lines[`pg.hint.pick.${pj}.${r.kind}`], `${pj}.${r.kind}`).toBeDefined();
       expect(ruleOf(pj as never, r.kind)).toBe(r);
     }
-    for (const p of PROBLEM_IDS) for (const k of [`pg.say.card.${p}`, `pg.hint.card.${p}`, `pg.praise.problem.${p}`, ...(p === TUTORIAL_PROBLEM ? [] : [`pg.hint.fixn.${p}`, `pg.prompt.fixn.${p}`])]) expect(lines[k], k).toBeDefined();
+    for (const p of PROBLEM_IDS) for (const k of [`pg.say.card.${p}`, `pg.hint.card.${p}`, `pg.praise.problem.${p}`, ...(p === TUTORIAL_PROBLEM ? [] : [`pg.hint.fixn.${p}`, `pg.prompt.fixn.${p}`, `pg.prompt.testday.${p}`])]) expect(lines[k], k).toBeDefined();
   });
 
   it("game numbers are labelled as game numbers in the parent description, and the world says so for real playgrounds", () => {
