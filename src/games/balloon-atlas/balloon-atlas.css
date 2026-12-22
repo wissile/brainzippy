@@ -319,6 +319,10 @@
      room: the tab row gives way (the top bar's stars show round progress), and after a miss the diagnosed hint stays
      captioned in the prompt bar instead of a method card (as on short screens), the model shows on the rows */
   .mode-atlas .ya-tabrow, .mode-atlas .ya-method { display: none; }
+  /* Landmark Stickers: the atlas pages are the answer surface; a long sticker name ("Angel Falls (Kerepakupai Merú)")
+     needs three lines on a phone page, so the pages get the room: the method card (it repeats the captioned hint in
+     the prompt bar) and the tab row give way here too */
+  .mode-continent .ya-tabrow, .mode-continent .ya-method, .mode-country .ya-tabrow, .mode-country .ya-method { display: none; }
 }
 
 /* ---------- short landscape (phones on their side) ---------- */
