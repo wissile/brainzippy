@@ -337,7 +337,8 @@ export function modelSteps(ex: Ex): string[] {
 
 /** The spoken line for the worked model; where the board itself shows the filled-in answer, it points at the board. */
 export function modelLineFor(ex: Pick<Exercise, "params">): string {
-  return modeOf(ex) === "label" ? "gg.model.board" : "gg.model";
+  const mode = modeOf(ex);
+  return mode === "label" ? "gg.model.board" : mode === "pick" || mode === "weights" || mode === "combine" ? "gg.model.table" : "gg.model";
 }
 
 /** Every hint key `diagnose` can return (for tests and voice coverage). */

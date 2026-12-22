@@ -712,6 +712,10 @@
     "gg.test.stalls": {
       "text": "The old sprocket stalls on the steep part. The wheel chock holds the kart.",
       "speaker": "dabble"
+    },
+    "gg.model.table": {
+      "text": "The answer is worked out on the table. Check it, then choose.",
+      "speaker": "dabble"
     }
   }
 }

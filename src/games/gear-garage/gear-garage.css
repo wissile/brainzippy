@@ -271,6 +271,8 @@
   .gg-log td, .gg-log th { padding: 3px 8px; }
   /* the diagram and the prompt carry the givens on phones; the keypad needs the room */
   .mode-force .gg-card, .mode-hoist .gg-card { display: none; }
+  /* the tables are the check (≠ marks) and the model (✓ best, totals, ✗ ruled out) on phones; the cards would squeeze them */
+  .mode-fair .gg-method, .mode-combine .gg-method, .mode-combine .gg-model, .mode-pick .gg-model, .mode-weights .gg-model { display: none; }
   .gg-matrix th, .gg-matrix td { padding: 1px 3px; }
   .gg-matrix caption { white-space: normal; }
 }
@@ -340,3 +342,4 @@
   .gg-stage .is-model { box-shadow: 0 0 0 4px var(--amber) !important; }
 }
 .mode-climb .gg-opt { touch-action: none; }
+.gg-table small { font-size: 12px; }
