@@ -232,3 +232,5 @@
 .pg-weak-build > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pg-weak-panel .pg-test-chip .pg-icon { width: 34px; height: 34px; }
 .pg-weak-panel .pg-test-chip b { font-size: 18px; }
+.pg-test-word { font: 800 0.82rem/1.1 var(--font-display); color: var(--ink); white-space: nowrap; padding-right: 2px; }
+.pg-weak-panel .pg-tests { flex-wrap: wrap; }

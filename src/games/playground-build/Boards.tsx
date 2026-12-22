@@ -200,7 +200,7 @@ export function PickBoard(props: P) {
 }
 const planWordsOf = (pj: ProjectId, o: AnswerOption) => planWords(pj, parsePlan(o.art).a);
 
-function TestRow({ pj, a, kinds, n }: { pj: ProjectId; a: ReturnType<typeof decodeAttrs>; kinds: readonly Kind[]; n: number }) {
+function TestRow({ pj, a, kinds, n, words = false }: { pj: ProjectId; a: ReturnType<typeof decodeAttrs>; kinds: readonly Kind[]; n: number; words?: boolean }) {
   return (
     <span className="pg-tests">
       {kinds.map((k) => {
@@ -210,6 +210,7 @@ function TestRow({ pj, a, kinds, n }: { pj: ProjectId; a: ReturnType<typeof deco
           <span key={k} className={`pg-test-chip ${ok ? "ok" : "no"}`}>
             <TestIcon test={t} />
             <b>{ok ? "✓" : "✗"}</b>
+            {words && <span className="pg-test-word">{TESTS[t]}</span>}
           </span>
         );
       })}
@@ -257,7 +258,7 @@ export function WeakBoard(props: P) {
       <div className="pg-plan-panel pg-weak-panel">
         <span className="pg-panel-tag" aria-hidden="true">Build</span>
         <span className="pg-weak-build"><ProjectArt pj={pj} a={build} plan={false} /></span>
-        <TestRow pj={pj} a={build} kinds={kinds} n={n} />
+        <TestRow pj={pj} a={build} kinds={kinds} n={n} words />
       </div>
     } spec={{
       options: opts,
