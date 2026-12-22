@@ -330,6 +330,7 @@
 
 /* ---------- story ---------- */
 .gg-scene-story { background: #d9dfe6; }
+.gg-scene-hill { background: #ddebf5; }
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {

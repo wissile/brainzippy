@@ -14,7 +14,8 @@ import { BrixMascot, GarageBackground, GearGarageSticker, HillScene, PedalBot } 
 const calm = (s: MascotState): MascotState => (s === "celebrating" ? "encouraging" : s);
 const room = (children: React.ReactNode) => <div className="scene gg-scene-story"><GarageBackground />{children}</div>;
 const hill = (children: React.ReactNode, at = 0.5, stalled = false) => (
-  <div className="scene gg-scene-story"><svg className="gg-bg" viewBox="0 0 400 236" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><HillScene at={at} stalled={stalled} /></svg>{children}</div>
+  // a wide hill drawn whole (meet) at the bottom of a sky-colored scene, so the kart and the summit flag are never cropped
+  <div className="scene gg-scene-story gg-scene-hill"><svg className="gg-bg" viewBox="0 0 760 236" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><HillScene w={760} at={at} stalled={stalled} /></svg>{children}</div>
 );
 
 export const ggIntro: StoryBeat[] = [
