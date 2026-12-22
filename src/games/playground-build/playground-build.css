@@ -60,7 +60,7 @@
 /* plans are the options: the list gets the smaller share */
 .pg-board.mode-pick.has-scene { grid-template-rows: minmax(0, 0.62fr) minmax(0, 1fr); }
 @container pg (aspect-ratio > 1.3) { .pg-board.mode-pick.has-scene { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.4fr); } }
-.pg-board.mode-fix.has-scene { grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); }
+.pg-board.mode-fix.has-scene { grid-template-rows: minmax(0, 1.6fr) minmax(0, 1fr); }
 @container pg (aspect-ratio > 1.3) { .pg-board.mode-fix.has-scene { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.2fr); } }
 
 .pg-scene { container: pgscene / size; position: relative; min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; border-radius: 18px; background: #eaf6ff; border: 3px solid rgba(43, 33, 64, 0.18); overflow: hidden; }
@@ -108,7 +108,9 @@
   animation: pg-pop-in 360ms var(--ease-bounce, ease-out) both; transition: transform var(--t-fast, 120ms), filter var(--t-med, 240ms);
   touch-action: manipulation;
 }
-.pg-card.shape-row { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 4px 10px 4px 4px; }
+.pg-card.shape-row { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 4px 16px 4px 4px; }
+/* a narrow word card gives all its room to the words (the icon is a repeat of them) */
+@container pgcard (max-width: 190px) { .pg-card.shape-row .pg-card-pic { display: none; } .pg-card.shape-row { padding-left: 10px; } }
 .pg-card:not([aria-disabled="true"]):active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(43, 33, 64, 0.22); }
 .pg-card-pic { flex: 1 1 0; min-height: 0; width: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; border-radius: 12px; }
 .pg-card.shape-row .pg-card-pic { flex: 0 0 auto; width: auto; height: 100%; max-width: 34%; aspect-ratio: 1; }
@@ -211,3 +213,14 @@
 .pg-pile-tag svg { width: 20px; height: 14px; }
 .pg-pile-tag b { font-size: 0.95rem; }
 .pg-testday-build .pg-pile-tag { position: absolute; right: 6px; bottom: 4px; }
+.pg-fix-pic .pg-pile-tag { position: absolute; right: 2px; bottom: 2px; padding: 0 5px; }
+.pg-fix-pic { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+/* Test Day on a phone: a compact list (words and marks; the icons repeat the words) so the build keeps its picture */
+@container pgscene (max-width: 420px) {
+  .pg-testday { grid-template: minmax(84px, 1fr) auto / minmax(0, 1fr); gap: 4px; padding: 4px; }
+  .pg-testday .pg-rule-row .pg-icon { display: none; }
+  .pg-testday .pg-rule-list { gap: 3px; }
+  .pg-testday .pg-rule-row { padding: 2px 6px; }
+  .pg-testday .pg-rule-words { font-size: 0.85rem; }
+  .pg-testday .pg-rule-mark { width: 22px; height: 22px; font-size: 13px; }
+}

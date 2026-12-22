@@ -100,7 +100,7 @@ describe("Playground Build: registry, skills and day one", () => {
     expect(plan([6, 8])).toContain("playground-build");
     expect(plan([3, 5])).not.toContain("playground-build");
     // after Block Builders on the trail: roll-slide practised enough to unlock
-    expect(plan([3, 5], { "engr.machine.roll-slide": { q: UNLOCK_COUNT, lq: 0, b: 0 } })).toContain("playground-build");
+    expect(plan([3, 5], { "engr.machine.roll-slide": { q: UNLOCK_COUNT, lq: 0, b: 0, fails: 0 } })).toContain("playground-build");
   });
 
   it("Budget Bridge still works with the changed skills: its own items still credit criteria and iterate", async () => {

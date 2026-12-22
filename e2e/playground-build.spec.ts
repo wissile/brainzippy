@@ -206,6 +206,31 @@ async function smallText(page: Page): Promise<string[]> {
     return bad;
   });
 }
+/** Words never spill out of their card or chip, and never get cut off (scroll size within the box). */
+async function clippedText(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const bad: string[] = [];
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>(".pg-card-text, .pg-rule-words, .pg-chip-word, .pg-mark, .pg-named-words, .pg-pile-tag, .pg-sign, .pg-chocks, .pg-panel-tag"))) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const name = `${el.className.split(" ")[0]} "${(el.textContent ?? "").slice(0, 24)}"`;
+      if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) { bad.push(`${name}: cut off`); continue; }
+      if (el.classList.contains("pg-mark")) continue; // result badges sit on the card's edge on purpose
+      const host = el.closest("button, .pg-rule-row, .pg-scene, .pg-strip") as HTMLElement | null;
+      if (!host) continue;
+      const b = host.getBoundingClientRect();
+      if (r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1) bad.push(`${name}: spills out of its box`);
+      // never under the corner tick of a tap-every card
+      const tick = host.querySelector(".pg-tick")?.getBoundingClientRect();
+      if (tick && tick.width && r.right > tick.left + 1 && r.top < tick.bottom - 1) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        if (Array.from(range.getClientRects()).some((q) => q.right > tick.left + 1 && q.top < tick.bottom - 1 && q.width > 0)) bad.push(`${name}: under the tick`);
+      }
+    }
+    return bad;
+  });
+}
 async function noOverflow(page: Page, tag = "") {
   const vp = page.viewportSize()!;
   const over = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }));
@@ -381,7 +406,7 @@ test("the prompt and Brix's card reading are captioned with sound off", async ({
 // Every inner game at every viewport: on screen and pressable at the start, with Rumble's hint, after it and with the
 // worked model; text never under 12 px.
 for (const vp of VIEWPORTS) {
-  test(`${vp.name}: every control stays on screen and uncovered (5 points), text ≥ 12 px, before a miss, with the helper, after it and with the model`, async ({ page }, info) => {
+  test(`${vp.name}: every control stays on screen and uncovered (5 points), text ≥ 12 px, before a miss, with the helper, after it and with the model, in the app font and in DejaVu Sans`, async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "viewport set explicitly");
     test.setTimeout(1_500_000);
     await page.setViewportSize(vp);
@@ -393,8 +418,17 @@ for (const vp of VIEWPORTS) {
       await page.waitForTimeout(500);
       all.push(...(await unreachableControls(page)).map((p) => `${tag} start: ${p}`));
       all.push(...(await smallText(page)).map((p) => `${tag} text: ${p}`));
+      all.push(...(await clippedText(page)).map((p) => `${tag} words: ${p}`));
       await noOverflow(page, `${tag} start`).catch((e) => all.push(`${tag} start: ${String(e).split("\n")[0]}`));
       if (shoot) await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${form}-start.png` });
+      // CI measures with the fallback font (DejaVu Sans, wider than the app's fonts): the rest of this item's states
+      // are checked with it forced, so the layout fits both fonts
+      await page.addStyleTag({ content: '*{font-family:"DejaVu Sans",sans-serif !important}' });
+      await page.waitForTimeout(400);
+      all.push(...(await unreachableControls(page)).map((p) => `${tag} start (DejaVu): ${p}`));
+      all.push(...(await smallText(page)).map((p) => `${tag} text (DejaVu): ${p}`));
+      all.push(...(await clippedText(page)).map((p) => `${tag} words (DejaVu): ${p}`));
+      if (shoot) await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${form}-start-dejavu.png` });
       await missOnce(page, ex, 1);
       await expect(page.getByTestId("helper")).toBeVisible({ timeout: 20_000 });
       await page.waitForTimeout(700);
@@ -404,6 +438,7 @@ for (const vp of VIEWPORTS) {
       await page.waitForTimeout(900);
       all.push(...(await unreachableControls(page)).map((p) => `${tag} after hint: ${p}`));
       all.push(...(await smallText(page)).map((p) => `${tag} text after: ${p}`));
+      all.push(...(await clippedText(page)).map((p) => `${tag} words after (DejaVu): ${p}`));
       await missOnce(page, ex, 2);
       await answering(page);
       await page.waitForTimeout(600);

@@ -530,7 +530,7 @@ export function FixBoard(props: P) {
     } sceneLabel="testday" live={celebrate ? "Every rule passes now." : ""} spec={{
       options: opts,
       label: "Which fix makes it pass? Choose a fix",
-      aspect: 1.15, maxH: 230,
+      aspect: 0.85, maxH: 240, oneRow: true,
       render: (o) => { const f = parseFixOpt(o.art); return <span className="pg-fix-pic"><ProjectArt pj={f.pj} a={f.a} plan={f.type === "restart"} parts={false} /><PileTag n={f.a.planks ?? 0} /></span>; },
       describe: (o) => o.text ?? o.id,
       result: (o) => {
