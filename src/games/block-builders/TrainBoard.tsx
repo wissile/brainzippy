@@ -4,7 +4,7 @@ import type { BoardProps } from "../../game/boards";
 import { Engine, MaterialArt, TowerPic, TrainCar, WheelArt, WobbleBoard, StackShape, fitOf } from "./art";
 import { MATERIAL_NAME, PIECE, materialOf, rowOfId, towerOf, towerWords, trainRowsOf, wheelOf, type Row } from "./generator";
 import { trainPartResult } from "./logic";
-import { Pick, ReadyButton, ResultBadge, useMissFocus } from "./parts";
+import { Pick, ReadyButton, ResultBadge, useMissFocus, useTrainReadyInTray } from "./parts";
 import { focusSoon, useAfterMiss, useCommon, useFocusOnLoad, usePublish, useReadyCue } from "./shared";
 
 /**
@@ -24,6 +24,7 @@ export function TrainBoard({ st, act, say, busy }: BoardProps) {
   const right = a.kind === "choice" ? [a.correct] : a.kind === "set" ? a.correct : [];
   const single = a.kind === "choice";
   const { reducedMotion, speaking, canAct, celebrate, wrong } = useCommon(st);
+  const readyInTray = useTrainReadyInTray();
   const missRoot = useMissFocus(st, '[data-testid="done"]');
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [sel, setSel] = useState<Record<string, string>>({});
@@ -76,7 +77,7 @@ export function TrainBoard({ st, act, say, busy }: BoardProps) {
         rootRef.current = el;
         missRoot.current = el;
       }}
-      className={`bl-board mode-train rows-${rows.length} ${celebrate ? "is-celebrating" : ""} ${wrong ? "is-wrong" : ""} ${reducedMotion ? "still" : ""}`}
+      className={`bl-board mode-train rows-${rows.length} ${single || readyInTray ? "no-ready" : ""} ${celebrate ? "is-celebrating" : ""} ${wrong ? "is-wrong" : ""} ${reducedMotion ? "still" : ""}`}
       data-testid="bl-board"
       data-mode="train"
     >
@@ -133,7 +134,7 @@ export function TrainBoard({ st, act, say, busy }: BoardProps) {
           </div>
         ))}
       </div>
-      {!single && (
+      {!single && !readyInTray && (
         <div className="bl-train-ready">
           <ReadyButton st={st} act={act} />
         </div>

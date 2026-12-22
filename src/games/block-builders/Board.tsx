@@ -5,7 +5,7 @@ import { usesReady } from "./logic";
 import { BothBoard } from "./BothBoard";
 import { EveryBoard } from "./EveryBoard";
 import { PickBoard } from "./PickBoard";
-import { ReadyButton } from "./parts";
+import { ReadyButton, useTrainReadyInTray } from "./parts";
 import { SortBoard } from "./SortBoard";
 import { StackBoard } from "./StackBoard";
 import { TrainBoard } from "./TrainBoard";
@@ -55,13 +55,13 @@ export function BlockBoard(props: BoardProps) {
 }
 
 /**
- * The tray: Ready for the build-up kinds (stack, sort, every); one-pick kinds answer on the board. A train car of
- * several rows has its Ready on the board itself (beside the rows), so the empty tray gives its height to the rows
- * and three rows of 64 px parts fit a phone on its side.
+ * The tray: Ready for the build-up kinds (stack, sort, every, a train car of several rows); one-pick kinds answer on
+ * the board. In landscape a train car's Ready sits on the board instead (see useTrainReadyInTray).
  */
 export function BlockTray(props: BoardProps) {
   const ex = props.st.exercise;
-  if (!usesReady(ex) || modeOf(ex) === "train") return <div className="choice-tray placeholder" aria-hidden="true" />;
+  const trayForTrain = useTrainReadyInTray();
+  if (!usesReady(ex) || (modeOf(ex) === "train" && !trayForTrain)) return <div className="choice-tray placeholder" aria-hidden="true" />;
   return (
     <div className="choice-tray bl-tray">
       <ReadyButton st={props.st} act={props.act} />

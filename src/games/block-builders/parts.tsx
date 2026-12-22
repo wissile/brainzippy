@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { IconCheck } from "../../ui/icons";
+import { useMediaQuery } from "../../game/useMediaQuery";
 import type { BoardProps } from "../../game/boards";
 import { focusSoon, readyStore, useAfterMiss, useCommon } from "./shared";
 
@@ -113,3 +114,11 @@ export function ReadyButton({ st, act }: Pick<BoardProps, "st" | "act">) {
   );
 }
 
+
+/**
+ * Where a train car's Ready sits. In portrait the tray shares the bottom band with the mascot, so Ready there costs the
+ * rows no height; in landscape the tray is a row of its own under the board, so Ready moves onto the board beside the
+ * rows and the empty tray gives its height to them (three rows of 64 px parts fit a phone on its side).
+ */
+export const TRAIN_READY_IN_TRAY = "(orientation: portrait)";
+export const useTrainReadyInTray = () => useMediaQuery(TRAIN_READY_IN_TRAY);
