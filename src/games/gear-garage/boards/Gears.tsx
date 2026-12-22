@@ -143,7 +143,7 @@ function TradeBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
             </g>
           );
         })}
-        <text x={W / 2} y={h - 10} textAnchor="middle" className="gg-svg-small gg-halo">Yellow: driver · gray: driven · numbers: teeth</text>
+        <text x={W / 2} y={h - 10} textAnchor="middle" className="gg-svg-small gg-halo">Yellow = driver · numbers = teeth</text>
       </>} />}
       panel={<>
         <Method ex={ex} st={st} />

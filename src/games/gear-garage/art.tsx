@@ -153,11 +153,13 @@ export function ChainDrive({ front, rear, w = 400, h = 230, spin = null, rears, 
 
 export interface TrussLayout { u: number; ox: number; oy: number; w: number; h: number }
 /** Scale and place a truss in a viewBox 400 wide; room above for loads and below for supports and labels. */
-export function trussLayout(t: Truss): TrussLayout {
+export function trussLayout(t: Truss, loads?: Readonly<Record<string, number>>): TrussLayout {
   const span = Math.max(...t.joints.map((j) => j.x));
   const u = Math.min(320 / span, 40);
   const ox = (400 - span * u) / 2;
-  const top = 62, bottom = 70;
+  // room above for load arrows, below for supports, letters and hanging loads; a caption line when several loads share one
+  const multi = loads ? Object.values(loads).filter((kN) => kN > 0).length > 1 : false;
+  const top = 52, bottom = 58 + (multi ? 22 : 0);
   return { u, ox, oy: top + 4 * u, w: 400, h: top + 4 * u + bottom };
 }
 export const jx = (L: TrussLayout, x: number) => L.ox + x * L.u;
@@ -179,7 +181,7 @@ export const TrussSvg = memo(function TrussSvg({ t, loads, kinds = {}, glow = []
   t: Truss; loads: Readonly<Record<string, number>>; kinds?: Readonly<Record<string, Kind | undefined>>; glow?: readonly string[]; cut?: { member: string; kind: Kind } | null;
   ghostLoad?: string | null; showTags?: boolean;
 }) {
-  const L = trussLayout(t);
+  const L = trussLayout(t, loads);
   const span = Math.max(...t.joints.map((j) => j.x));
   return (
     <g>

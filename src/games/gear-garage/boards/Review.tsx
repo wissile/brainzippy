@@ -33,7 +33,7 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
             <thead>
               <tr>
                 <th scope="col">Criterion</th>
-                <th scope="col">Weight</th>
+                <th scope="col">Weight<span className="sr-only"> or limit</span></th>
                 {mx.designs.map((d, j) => <th key={d.name} scope="col" className={mode === "total" && j === ask ? "is-ask" : ""}>{d.name}</th>)}
               </tr>
             </thead>
@@ -47,8 +47,8 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
               ))}
               {cons && (
                 <>
-                  <tr className="gg-conrow"><th scope="row">Cost (budget ${mx.budget})</th><td>limit</td>{mx.designs.map((d, j) => <td key={j} className={`gg-num ${reveal && failsWhy(mx, d) === "cost" ? "is-fail" : ""}`}>${d.cost}{reveal && failsWhy(mx, d) === "cost" && <span> ✗<span className="sr-only"> fails</span></span>}</td>)}</tr>
-                  <tr className="gg-conrow"><th scope="row">Width (track {mx.trackWidth} cm)</th><td>limit</td>{mx.designs.map((d, j) => <td key={j} className={`gg-num ${reveal && failsWhy(mx, d) === "width" ? "is-fail" : ""}`}>{d.width}{reveal && failsWhy(mx, d) === "width" && <span> ✗<span className="sr-only"> fails</span></span>}</td>)}</tr>
+                  <tr className="gg-conrow"><th scope="row">Cost</th><td className="gg-num" aria-label={`at most $${mx.budget}`}>≤ ${mx.budget}</td>{mx.designs.map((d, j) => <td key={j} className={`gg-num ${reveal && failsWhy(mx, d) === "cost" ? "is-fail" : ""}`}>${d.cost}{reveal && failsWhy(mx, d) === "cost" && <span> ✗<span className="sr-only"> fails</span></span>}</td>)}</tr>
+                  <tr className="gg-conrow"><th scope="row">Width (cm)</th><td className="gg-num" aria-label={`at most ${mx.trackWidth} cm, the track`}>≤ {mx.trackWidth}</td>{mx.designs.map((d, j) => <td key={j} className={`gg-num ${reveal && failsWhy(mx, d) === "width" ? "is-fail" : ""}`}>{d.width}{reveal && failsWhy(mx, d) === "width" && <span> ✗<span className="sr-only"> fails</span></span>}</td>)}</tr>
                 </>
               )}
               {showTotals && (

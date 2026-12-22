@@ -35,6 +35,12 @@ const answering = (page: Page) => expect(screen(page)).toHaveAttribute("data-pha
 const board = (page: Page) => page.getByTestId("gg-board");
 const sel = (testid: string, v: string) => `[data-testid="${testid}"][data-value="${v}"]`;
 const hintShown = (page: Page, re: RegExp) => expect(page.locator(".helper-bubble, .prompt-pill, [data-testid='live-caption']").filter({ hasText: re }).first()).toBeAttached({ timeout: 20_000 });
+/** CI measures with the fallback font (DejaVu Sans, wider than the self-hosted fonts): layouts must fit both. */
+const FALLBACK = '*{font-family:"DejaVu Sans",sans-serif !important}';
+const forceFallback = async (page: Page) => {
+  await page.addStyleTag({ content: FALLBACK });
+  await page.waitForTimeout(150);
+};
 const modelShown = (page: Page) => expect(page.locator('[data-testid="model-steps"]:visible, .is-model:visible').first()).toBeVisible({ timeout: 20_000 });
 
 async function setState(page: Page, level: number, round: unknown = null) {
@@ -400,6 +406,7 @@ test("every inner game and mode plays by tap and keyboard", async ({ page }, inf
     const way: Way = i % 2 ? "keyboard" : "tap";
     const ex = await startAt(page, c.level, c.mode, c.want);
     await expect(board(page)).toHaveAttribute("data-mode", c.mode);
+    await forceFallback(page);
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${REVIEW}/${info.project.name}-20-${c.mode}-L${c.level}-${i}-${way}.png` });
     await noOverflow(page, `L${c.level} ${c.mode}`);
@@ -419,6 +426,9 @@ for (const vp of VIEWPORTS) {
       const ex = await startAt(page, c.level, c.mode, c.want, 3);
       await page.waitForTimeout(400);
       expect.soft(await unreachableControls(page), `${tag} start`).toEqual([]);
+      // the rest of the pass with CI's fallback font (wider), so the layout fits both
+      await forceFallback(page);
+      expect.soft(await unreachableControls(page), `${tag} start (fallback font)`).toEqual([]);
       const over = await page.evaluate(() => ({ h: document.documentElement.scrollHeight - innerHeight, w: document.documentElement.scrollWidth - innerWidth }));
       expect.soft(over.h, `${tag} no page scroll (y)`).toBeLessThanOrEqual(1);
       expect.soft(over.w, `${tag} no page scroll (x)`).toBeLessThanOrEqual(1);
@@ -474,9 +484,11 @@ for (const vp of [VIEWPORTS[1]!, VIEWPORTS[3]!]) {
     test.skip(info.project.name !== "desktop", "viewport set explicitly");
     test.setTimeout(1_200_000);
     await page.setViewportSize(vp);
-    for (const c of CASES) {
+    for (const [ci, c] of CASES.entries()) {
       const ex = await startAt(page, c.level, c.mode, c.want);
       await page.waitForTimeout(500);
+      // every other case with CI's fallback font (wider), the rest with the app's fonts
+      if (ci % 2 === 0) await forceFallback(page);
       const a = await textAudit(page);
       expect.soft(a.minPx, `${vp.name} ${c.mode} L${c.level} start: smallest text "${a.minText}"`).toBeGreaterThanOrEqual(12);
       expect.soft(a.clashes, `${vp.name} ${c.mode} L${c.level} start`).toEqual([]);

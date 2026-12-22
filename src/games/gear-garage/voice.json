@@ -62,11 +62,11 @@
       "speaker": "brix"
     },
     "gg.prompt.force": {
-      "text": "Which gear pair gives its driven gear the most turning force?",
+      "text": "Which pair gives its driven gear the most turning force?",
       "speaker": "brix"
     },
     "gg.prompt.speed": {
-      "text": "Which gear pair makes its driven gear turn the fastest?",
+      "text": "Which pair turns its driven gear the fastest?",
       "speaker": "brix"
     },
     "gg.prompt.idler": {

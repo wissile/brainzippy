@@ -14,6 +14,8 @@ import { Direction, Keypad, Method, ModelSteps, Options, Stage, flags } from "./
  *   combine  three single-part tests → the kart that combines the best parts (choice)
  */
 const DATA = "Example test data.";
+const VAR_SHORT: Record<string, string> = { tires: "Tires", sprocket: "Rear", sandbags: "Bags", hill: "Hill", rider: "Rider" };
+const MEASURE_SHORT = ["Climb (m)", "Weight (kg)", "Stop (m)"] as const;
 const SHORT: Record<string, string> = { "24 teeth": "24", "28 teeth": "28", "32 teeth": "32", "Pedal-Bot": "Bot" };
 const cell = (v: string) => <><span className="gg-long">{v}</span><span className="gg-short" aria-hidden="true">{SHORT[v] ?? v}</span></>;
 
@@ -49,7 +51,7 @@ function FairBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
                   const diff = a !== b;
                   return (
                     <tr key={v} className={`${v === x ? "is-tested" : ""} ${f.hinted && diff ? "is-diff" : ""}`}>
-                      <th scope="row">{VAR_HEAD[v]}</th>
+                      <th scope="row"><span className="gg-long">{VAR_HEAD[v]}</span><span className="gg-short" aria-hidden="true">{VAR_SHORT[v]}</span></th>
                       <td>{cell(a)}</td>
                       <td>{cell(b)}{f.hinted && diff && <span className="gg-diffmark"> ≠<span className="sr-only"> (changed)</span></span>}</td>
                     </tr>
@@ -158,7 +160,7 @@ function CombineBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
           {PART_TESTS.map((pt, i) => (
             <table key={pt.part} className="gg-table gg-part">
               <caption>{pt.title} <small>({pt.better === "high" ? "higher" : "lower"} is better)</small></caption>
-              <thead><tr><th scope="col">Kart</th><th scope="col">{pt.measure.replace(/ \(.*\)/, "")} <small>{pt.measure.match(/\(.*\)/)?.[0]}</small></th></tr></thead>
+              <thead><tr><th scope="col">Kart</th><th scope="col"><span className="gg-long">{pt.measure.replace(/ \(.*\)/, "")} <small>{pt.measure.match(/\(.*\)/)?.[0]}</small></span><span className="gg-short" aria-hidden="true">{MEASURE_SHORT[i]}</span></th></tr></thead>
               <tbody>
                 {DESIGN_NAMES.map((n, d) => (
                   <tr key={n} className={reveal && best[i] === d ? "is-best" : ""}>

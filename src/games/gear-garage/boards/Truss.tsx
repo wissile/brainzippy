@@ -42,7 +42,7 @@ function PickBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const kinds: Record<string, Kind> = reveal ? Object.fromEntries(asked.map((m) => [m, kindOf(sol.force[m]!)])) : {};
   const one = asked[0]!;
   const cut = !zero && reveal ? { member: one, kind: kindOf(sol.force[one]!) } : null;
-  const L = trussLayout(t);
+  const L = trussLayout(t, loads);
   const zr = zero ? zeroReason(t, loads, t.members[p(ex, "z")]!.id) : null;
   const cutText = cut ? ` Cut test on ${one}: ${cut.kind === "T" ? "the joints would spring apart, arrows pointing outward: tension" : "the joints would push together, arrows pointing inward: compression"}.` : "";
   return (
@@ -81,7 +81,7 @@ function LabelBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
     if (st.phase !== "answering" || st.attempts === 0 || !kb.current) return;
     focusFirstSoon(['[data-testid="done"]', '[data-testid="gg-member"]']);
   }, [st.phase]); // eslint-disable-line react-hooks/exhaustive-deps
-  const L = trussLayout(t);
+  const L = trussLayout(t, loads);
   const off = !f.canAct || !!model;
   return (
     <Stage
@@ -131,7 +131,7 @@ function ForceBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const ex = st.exercise;
   const f = flags(st);
   const P = p(ex, "kN");
-  const L = trussLayout(KING);
+  const L = trussLayout(KING, { C: P });
   const reveal = f.solved || f.modelOn;
   return (
     <Stage
@@ -142,6 +142,7 @@ function ForceBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         <TrussSvg t={KING} loads={{ C: P }} glow={["AC", "BC"]} kinds={reveal ? { AC: "C", BC: "C" } : {}} />
         <text x={L.ox + 1.5 * L.u - 34} y={L.oy - 2 * L.u - 6} textAnchor="end" className="gg-svg-small gg-halo">5</text>
         <text x={L.ox + 1.5 * L.u} y={L.oy + 46} textAnchor="middle" className="gg-svg-small gg-halo">3</text>
+        <text x={L.ox + 3 * L.u + 9} y={L.oy - 2 * L.u + 6} className="gg-svg-small gg-halo">4</text>
       </>} />}
       panel={<>
         <DataCard rows={[["Apex load", `${P} kN`], ["Each rafter", "5 long, rises 4"]]} />
@@ -160,7 +161,7 @@ function HoistBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const ex = st.exercise;
   const f = flags(st);
   const H = p(ex, "kN");
-  const L = trussLayout(KING);
+  const L = trussLayout(KING, { D: H });
   const reveal = f.solved || f.modelOn;
   const after: Record<string, Kind> = { AC: "C", BC: "C", AD: "T", DB: "T", CD: "T" };
   const opts = ex.answer.kind === "choice" ? ex.answer.options.map((o) => o.id) : [];
