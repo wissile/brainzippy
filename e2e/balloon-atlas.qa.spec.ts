@@ -269,8 +269,31 @@ const auditPage = (page: Page) =>
         }
       }
     }
-    return { bad, svgMin };
+    // room to spare: on wide screens the panel's free height, on portrait phones the scene's height above its minimum
+    const room: Record<string, number> = {};
+    const panel = document.querySelector<HTMLElement>(".ya-panel");
+    if (panel && panel.getBoundingClientRect().width) {
+      const kids = Array.from(panel.children).map((k) => k.getBoundingClientRect()).filter((r) => r.height > 0);
+      const cs = getComputedStyle(panel);
+      if (kids.length) room.panel = Math.round(panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (Math.max(...kids.map((r) => r.bottom)) - Math.min(...kids.map((r) => r.top))));
+      const scene = document.querySelector<HTMLElement>(".ya-scene");
+      if (scene) room.scene = Math.round(scene.getBoundingClientRect().height - parseFloat(getComputedStyle(scene).minHeight || "0"));
+    }
+    return { bad, svgMin, room };
   });
+/**
+ * The app self-hosts its fonts (font-display: swap); a runner where they don't load (CI) lays the page out in the
+ * fallback, DejaVu Sans, which is much wider. Layouts must fit both, so every audit runs twice: as loaded, and with the
+ * fallback forced.
+ */
+const FALLBACK_CSS = '*, *::before, *::after { font-family: "DejaVu Sans", sans-serif !important; }';
+async function auditBothFonts(page: Page) {
+  const app = await auditPage(page);
+  const tag = await page.addStyleTag({ content: FALLBACK_CSS });
+  const fb = await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null)))).then(() => auditPage(page));
+  await tag.evaluate((e) => (e as Element).remove());
+  return { bad: [...app.bad, ...fb.bad.map((b) => `[fallback font] ${b}`)], svgMin: app.svgMin, room: app.room, roomFallback: fb.room };
+}
 
 const CASES: { level: number; mode: Mode; want?: (e: Exercise) => boolean; tag?: string }[] = [
   { level: 0, mode: "pack" }, { level: 7, mode: "pack", want: (e) => e.answer.kind === "set" && e.answer.options.length >= 6, tag: "pack6" },
@@ -293,10 +316,12 @@ for (const vp of VIEWPORTS) {
     const out: Record<string, Audit> = {};
     const svg: Record<string, Record<string, number>> = {};
     const shot = (n: string) => page.screenshot({ path: `${QA}/${vp.name}-${n}.png` });
+    const room: Record<string, unknown> = {};
     const audit = async (key: string) => {
-      const a = await auditPage(page);
+      const a = await auditBothFonts(page);
       if (a.bad.length) out[key] = a.bad;
       if (Object.keys(a.svgMin).length) svg[key] = a.svgMin;
+      room[key] = { app: a.room, fallback: a.roomFallback };
     };
     await setState(page, 0);
     await page.goto("/play/balloon-atlas");
@@ -343,7 +368,7 @@ for (const vp of VIEWPORTS) {
         await shot("91-reward");
       }
     }
-    writeFileSync(`${QA}/layout-${vp.name}.json`, JSON.stringify({ issues: out, svgMinPx: svg }, null, 1));
+    writeFileSync(`${QA}/layout-${vp.name}.json`, JSON.stringify({ issues: out, svgMinPx: svg, room }, null, 1));
     expect.soft(out, `${vp.name} layout issues`).toEqual({});
     expect.soft(errors).toEqual([]);
   });

@@ -220,6 +220,16 @@ async function unreachableControls(page: Page): Promise<string[]> {
     return bad;
   }, CONTROLS);
 }
+/** CI lays the page out in the fallback font (DejaVu Sans, much wider) when the self-hosted fonts don't load: check both. */
+const FALLBACK_CSS = '*, *::before, *::after { font-family: "DejaVu Sans", sans-serif !important; }';
+async function unreachableBothFonts(page: Page): Promise<string[]> {
+  const app = await unreachableControls(page);
+  const tag = await page.addStyleTag({ content: FALLBACK_CSS });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))));
+  const fb = await unreachableControls(page);
+  await tag.evaluate((e) => (e as Element).remove());
+  return [...app, ...fb.map((b) => `[fallback font] ${b}`)];
+}
 async function noOverflow(page: Page, tag = "") {
   const vp = page.viewportSize()!;
   const over = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }));
@@ -460,7 +470,7 @@ for (const vp of VIEWPORTS) {
       const tag = `${vp.name} L${c.level} ${c.mode}`;
       const ex = await startAt(page, c.level, c.mode, c.want, SEED, 3);
       await page.waitForTimeout(400);
-      expect.soft(await unreachableControls(page), `${tag} start`).toEqual([]);
+      expect.soft(await unreachableBothFonts(page), `${tag} start`).toEqual([]);
       const over = await page.evaluate(() => ({ h: document.documentElement.scrollHeight - innerHeight, w: document.documentElement.scrollWidth - innerWidth }));
       expect.soft(over.h, `${tag} no page scroll (y)`).toBeLessThanOrEqual(1);
       expect.soft(over.w, `${tag} no page scroll (x)`).toBeLessThanOrEqual(1);
@@ -468,15 +478,15 @@ for (const vp of VIEWPORTS) {
       await missOnce(page, ex, 1);
       await expect(page.getByTestId("helper")).toBeVisible({ timeout: 20_000 });
       await page.waitForTimeout(700);
-      expect.soft(await unreachableControls(page), `${tag} helper`).toEqual([]);
+      expect.soft(await unreachableBothFonts(page), `${tag} helper`).toEqual([]);
       await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${c.mode}-L${c.level}-helper.png` });
       await answering(page);
-      expect.soft(await unreachableControls(page), `${tag} after the first miss`).toEqual([]);
+      expect.soft(await unreachableBothFonts(page), `${tag} after the first miss`).toEqual([]);
       await missOnce(page, ex, 2);
       await expect(page.locator('[data-testid="model-steps"]:visible, .is-model:visible').first()).toBeVisible({ timeout: 20_000 });
       await answering(page);
       await page.waitForTimeout(600);
-      expect.soft(await unreachableControls(page), `${tag} model`).toEqual([]);
+      expect.soft(await unreachableBothFonts(page), `${tag} model`).toEqual([]);
       await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${c.mode}-L${c.level}-model.png` });
     }
   });
