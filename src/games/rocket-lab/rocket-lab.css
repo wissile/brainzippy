@@ -30,6 +30,11 @@
   .rl-layout { grid-template-areas: "scene shelf"; grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr); grid-template-rows: minmax(0, 1fr); }
   .rl-shelf { align-self: center; }
 }
+/* short, wide boards (phone landscape): the mission table gets the room, so its cells never wrap onto a second line */
+@container rl-stage (aspect-ratio > 1.3) and (max-height: 340px) {
+  .mode-mission .rl-layout { grid-template-columns: minmax(0, 1fr) minmax(330px, 1.5fr); }
+  .mode-mission .rl-plan td, .mode-mission .rl-plan th { white-space: nowrap; }
+}
 
 /* ---------- the scene (launch pad) ---------- */
 .rl-scene {
@@ -275,6 +280,12 @@
   .rl-mission .rl-shelf-title { font-size: 0.85rem; margin: 0; }
   .rl-mission .rl-tanks { min-height: 44px; flex-direction: row; padding: 2px 8px; }
   .rl-budget { font-size: 0.8rem; }
+  /* short boards (phone landscape): the budget line sits beside the slider, under the tanks, instead of a row of its own */
+  .rl-mission .rl-slider { grid-column: 1; grid-row: 1 / span 2; }
+  .rl-mission .rl-tanks { grid-column: 2; grid-row: 1; }
+  .rl-mission .rl-budget { grid-column: 2; grid-row: 2; text-align: center; line-height: 1.1; }
+  .rl-mission .rl-plan { grid-row: 3; }
+  .rl-shelf:has(.rl-mission) { padding: 3px 8px 4px; }
 }
 .rl-plan { grid-column: 1 / -1; width: 100%; border-collapse: separate; border-spacing: 3px; font-size: clamp(0.8rem, 1.4cqw + 0.35rem, 0.9rem); text-align: center; color: var(--rl-ink); }
 .rl-plan caption { font-weight: 800; text-align: left; font-size: 0.85em; }
