@@ -214,7 +214,9 @@ async function clippedText(page: Page): Promise<string[]> {
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
       const name = `${el.className.split(" ")[0]} "${(el.textContent ?? "").slice(0, 24)}"`;
-      if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) { bad.push(`${name}: cut off`); continue; }
+      // a word wider than its box, or lines taller than the box by more than a font's own overhang (half an em)
+      const em = parseFloat(getComputedStyle(el).fontSize);
+      if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + em * 0.5) { bad.push(`${name}: cut off`); continue; }
       if (el.classList.contains("pg-mark")) continue; // result badges sit on the card's edge on purpose
       const host = el.closest("button, .pg-rule-row, .pg-scene, .pg-strip") as HTMLElement | null;
       if (!host) continue;

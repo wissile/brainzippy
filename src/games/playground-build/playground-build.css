@@ -224,3 +224,5 @@
   .pg-testday .pg-rule-words { font-size: 0.85rem; }
   .pg-testday .pg-rule-mark { width: 22px; height: 22px; font-size: 13px; }
 }
+/* tap-every cards: the words keep clear of the corner tick */
+.pg-card.shape-row:has(.pg-tick) { padding-right: 26px; }

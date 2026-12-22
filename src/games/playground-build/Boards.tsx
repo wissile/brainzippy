@@ -502,11 +502,11 @@ export function WheelsBoard(props: P) {
 // ---------------------------------------------------------------- Test Day (rules)
 
 /** The plank count as text beside a small plank (HTML, so it never shrinks under 12 px with the picture). */
-function PileTag({ n }: { n: number }) {
+function PileTag({ n, short = false }: { n: number; short?: boolean }) {
   return (
     <span className="pg-pile-tag" aria-hidden="true">
       <svg viewBox="0 0 24 16"><rect x="1" y="2" width="22" height="5" rx="2" fill="#EBC27F" stroke="#2B2140" strokeWidth="1.6" /><rect x="1" y="9" width="22" height="5" rx="2" fill="#EBC27F" stroke="#2B2140" strokeWidth="1.6" /></svg>
-      <b>{n}</b> planks
+      <b>{n}</b>{short ? null : " planks"}
     </span>
   );
 }
@@ -531,8 +531,8 @@ export function FixBoard(props: P) {
       options: opts,
       label: "Which fix makes it pass? Choose a fix",
       aspect: 0.85, maxH: 240, oneRow: true,
-      render: (o) => { const f = parseFixOpt(o.art); return <span className="pg-fix-pic"><ProjectArt pj={f.pj} a={f.a} plan={f.type === "restart"} parts={false} /><PileTag n={f.a.planks ?? 0} /></span>; },
-      describe: (o) => o.text ?? o.id,
+      render: (o) => { const f = parseFixOpt(o.art); return <span className="pg-fix-pic"><ProjectArt pj={f.pj} a={f.a} plan={f.type === "restart"} parts={false} /><PileTag n={f.a.planks ?? 0} short /></span>; },
+      describe: (o) => `${o.text ?? o.id} (${parseFixOpt(o.art).a.planks ?? 0} planks)`,
       result: (o) => {
         const f = parseFixOpt(o.art);
         const b = broken(pj, f.a, rules);
