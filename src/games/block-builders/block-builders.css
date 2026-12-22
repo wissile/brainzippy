@@ -146,6 +146,9 @@
 .bl-job.res-soaks .bl-placed { filter: brightness(0.82) saturate(0.7); animation: bl-sag 900ms ease-in both; }
 .bl-job .bl-drips path { animation: bl-drip 1s ease-in 300ms infinite; }
 .bl-job.res-squish .bl-placed, .bl-job.res-flops .bl-placed { animation: bl-squash 900ms ease-in-out both; }
+/* a plank that flops sags down into the puddle */
+.bl-job.is-plank.res-flops .bl-placed { transform-origin: 50% 50%; animation: bl-flop-down 900ms ease-in both; }
+@keyframes bl-flop-down { to { transform: translateY(22%) scaleY(0.45) rotate(4deg); } }
 .bl-job.res-hard .bl-placed { animation: bl-sit 500ms ease-in-out 2 both; }
 .bl-job.res-snaps .bl-placed { animation: bl-snap 900ms ease-in both; }
 .bl-job .bl-pushcar { transform-box: view-box; }
@@ -198,7 +201,7 @@
 .bl-place-head { position: absolute; left: 4%; right: 4%; top: 3%; height: 34%; display: flex; align-items: center; justify-content: center; gap: 4px; }
 .bl-place-icon { height: 100%; aspect-ratio: 1; }
 .bl-place-icon svg { width: 100%; height: 100%; display: block; }
-.bl-place-word { font: 800 clamp(12px, 9cqmin, 18px)/1 var(--font-display, system-ui); color: var(--ink); }
+.bl-place-word { min-width: 0; overflow: hidden; font: 800 clamp(12px, 9cqmin, 18px)/1 var(--font-display, system-ui); color: var(--ink); }
 .bl-place-in { position: absolute; left: 4%; right: 4%; top: 40%; bottom: 3%; display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; align-content: center; container-type: size; }
 .bl-chip { position: relative; width: min(46cqw, 46cqh); aspect-ratio: 1; animation: bl-plop var(--t-med) var(--ease-bounce) both; }
 .bl-chip svg { width: 100%; height: 100%; overflow: visible; }
@@ -243,6 +246,8 @@
   .bl-board { gap: 6px; }
   .mode-stack { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); }
   .bl-step-label { display: none; }
+  /* five things to sort stand in one row of 64 px: the bins give the bench room (with either font) */
+  .mode-sort { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr); }
   .bl-row { gap: 4px; }
   .bl-train-ready .bl-ready { width: 104px; height: 84px; }
   .bl-scene, .bl-bench, .bl-place, .bl-places, .bl-rows { border-radius: 18px; }
@@ -268,6 +273,7 @@
 /* ---------- reduced motion: no loops, no tumbles; results jump to their end state ---------- */
 .bl-board.still *, .bl-board.still { animation: none !important; transition: none !important; }
 .bl-board.still .bl-wobble.is-falls .bl-tw { transform: rotate(8deg); }
+.bl-board.still .bl-job.is-plank.res-flops .bl-placed { transform: translateY(22%) scaleY(0.45) rotate(4deg); }
 .bl-board.still .bl-thing.anim-rolls, .bl-board.still .bl-thing.anim-rollsoff { transform: translate(-70px, 22px); }
 .mode-slide.still .bl-thing.anim-rolls, .mode-slide.still .bl-thing.anim-slides { transform: translate(84px, 52px); }
 .bl-board.still .bl-topblock.anim-rollsoff { transform: translate(-64px, 44px) rotate(-60deg); }
