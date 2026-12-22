@@ -36,7 +36,8 @@ const hintShown = (page: Page, re: RegExp) => expect(page.locator(".helper-bubbl
 
 async function setState(page: Page, level: number, round: unknown = null) {
   await page.context().clearCookies();
-  await page.goto("/");
+  // any same-origin page will do for writing storage; the JSON health route skips booting the whole app first
+  await page.goto("/api/health");
   await page.evaluate(({ lv, profile, round }) => {
     localStorage.clear();
     sessionStorage.clear();

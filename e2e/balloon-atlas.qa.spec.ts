@@ -48,7 +48,8 @@ const captions = (page: Page) => page.evaluate(() => (window as unknown as { __c
 
 async function setState(page: Page, level: number, round: unknown = null) {
   await page.context().clearCookies();
-  await page.goto("/");
+  // any same-origin page will do for writing storage; the JSON health route skips booting the whole app first
+  await page.goto("/api/health");
   await page.evaluate(({ lv, profile, round }) => {
     localStorage.clear();
     sessionStorage.clear();
@@ -273,9 +274,9 @@ const auditPage = (page: Page) =>
     const room: Record<string, number> = {};
     const panel = document.querySelector<HTMLElement>(".ya-panel");
     if (panel && panel.getBoundingClientRect().width) {
-      const kids = Array.from(panel.children).map((k) => k.getBoundingClientRect()).filter((r) => r.height > 0);
-      const cs = getComputedStyle(panel);
-      if (kids.length) room.panel = Math.round(panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (Math.max(...kids.map((r) => r.bottom)) - Math.min(...kids.map((r) => r.top))));
+      // side by side (grid): the panel is as tall as its content, up to the layout's height
+      const layout = panel.parentElement!;
+      if (getComputedStyle(layout).display === "grid") room.panel = Math.round(layout.clientHeight - panel.scrollHeight);
       const scene = document.querySelector<HTMLElement>(".ya-scene");
       if (scene) room.scene = Math.round(scene.getBoundingClientRect().height - parseFloat(getComputedStyle(scene).minHeight || "0"));
     }
@@ -287,10 +288,11 @@ const auditPage = (page: Page) =>
  * fallback forced.
  */
 const FALLBACK_CSS = '*, *::before, *::after { font-family: "DejaVu Sans", sans-serif !important; }';
-async function auditBothFonts(page: Page) {
+async function auditBothFonts(page: Page, shotPath?: string) {
   const app = await auditPage(page);
   const tag = await page.addStyleTag({ content: FALLBACK_CSS });
   const fb = await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null)))).then(() => auditPage(page));
+  if (shotPath) await page.screenshot({ path: shotPath });
   await tag.evaluate((e) => (e as Element).remove());
   return { bad: [...app.bad, ...fb.bad.map((b) => `[fallback font] ${b}`)], svgMin: app.svgMin, room: app.room, roomFallback: fb.room };
 }
@@ -318,7 +320,8 @@ for (const vp of VIEWPORTS) {
     const shot = (n: string) => page.screenshot({ path: `${QA}/${vp.name}-${n}.png` });
     const room: Record<string, unknown> = {};
     const audit = async (key: string) => {
-      const a = await auditBothFonts(page);
+      // BZ_FALLBACK_SHOTS=1 also saves a screenshot of every state in the fallback font (off by default: slow)
+      const a = await auditBothFonts(page, process.env.BZ_FALLBACK_SHOTS ? `${QA}/${vp.name}-fallback-${key.replace(/\s+/g, "-")}.png` : undefined);
       if (a.bad.length) out[key] = a.bad;
       if (Object.keys(a.svgMin).length) svg[key] = a.svgMin;
       room[key] = { app: a.room, fallback: a.roomFallback };
