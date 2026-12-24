@@ -480,7 +480,7 @@ const textAudit = (page: Page) =>
   });
 
 for (const vp of [VIEWPORTS[1]!, VIEWPORTS[3]!]) {
-  test(`QA ${vp.name}: text ≥ 12 px and diagram labels never overlap or leave the picture (start and model)`, async ({ page }, info) => {
+  test(`QA ${vp.name}: text ≥ 12 px and diagram labels never overlap or leave the picture (start, after a miss, model)`, async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "viewport set explicitly");
     test.setTimeout(1_200_000);
     await page.setViewportSize(vp);
@@ -494,6 +494,12 @@ for (const vp of [VIEWPORTS[1]!, VIEWPORTS[3]!]) {
       expect.soft(a.clashes, `${vp.name} ${c.mode} L${c.level} start`).toEqual([]);
       await missOnce(page, ex, 1);
       await answering(page);
+      // after the first miss (method card shown, caption in the prompt bar): the diagram keeps its room (QA H2)
+      await page.getByTestId("helper").waitFor({ state: "detached", timeout: 30_000 }).catch(() => undefined);
+      await page.waitForTimeout(300);
+      const m = await textAudit(page);
+      expect.soft(m.minPx, `${vp.name} ${c.mode} L${c.level} after a miss: smallest text "${m.minText}"`).toBeGreaterThanOrEqual(12);
+      expect.soft(m.clashes, `${vp.name} ${c.mode} L${c.level} after a miss`).toEqual([]);
       await missOnce(page, ex, 2);
       await modelShown(page);
       await answering(page);
