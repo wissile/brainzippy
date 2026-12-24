@@ -366,7 +366,7 @@ export function sweepLines(x: { tr: number; lc: number; kN: number }, target?: s
 /** The spoken line for the worked model; where the board itself shows the filled-in answer, it points at the board. */
 export function modelLineFor(ex: Pick<Exercise, "params">): string {
   const mode = modeOf(ex);
-  return mode === "label" ? "gg.model.board" : mode === "pick" || mode === "weights" || mode === "combine" ? "gg.model.table" : "gg.model";
+  return mode === "label" ? "gg.model.board" : mode === "pick" || mode === "weights" || mode === "combine" || mode === "fair" ? "gg.model.table" : "gg.model";
 }
 
 /** Every hint key `diagnose` can return (for tests and voice coverage). */

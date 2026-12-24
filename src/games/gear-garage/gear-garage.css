@@ -272,7 +272,9 @@
   /* the diagram and the prompt carry the givens on phones; the keypad needs the room */
   .mode-force .gg-card, .mode-hoist .gg-card { display: none; }
   /* the tables are the check (≠ marks) and the model (✓ best, totals, ✗ ruled out) on phones; the cards would squeeze them */
-  .mode-fair .gg-method, .mode-combine .gg-method, .mode-combine .gg-model, .mode-pick .gg-model, .mode-weights .gg-model { display: none; }
+  /* the joint-by-joint model: on phones the last steps (the asked member and the cut-test check) stay; the support push is on the board */
+  .mode-member .gg-model li:nth-last-child(n+4), .mode-member .gg-panel:has(.gg-model) .gg-foot { display: none; }
+  .mode-fair .gg-method, .mode-fair .gg-model, .mode-combine .gg-method, .mode-combine .gg-model, .mode-pick .gg-model, .mode-weights .gg-model { display: none; }
   .gg-matrix th, .gg-matrix td { padding: 1px 3px; }
   .gg-matrix caption { white-space: normal; }
 }

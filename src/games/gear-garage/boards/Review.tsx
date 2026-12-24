@@ -47,12 +47,12 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
               ))}
               {cons && (
                 <>
-                  <tr className="gg-conrow"><th scope="row">Cost</th><td className="gg-num" aria-label={`at most $${mx.budget}`}>≤ ${mx.budget}</td>{mx.designs.map((d, j) => <td key={j} className={`gg-num ${reveal && failsWhy(mx, d) === "cost" ? "is-fail" : ""}`}>${d.cost}{reveal && failsWhy(mx, d) === "cost" && <span> ✗<span className="sr-only"> fails</span></span>}</td>)}</tr>
-                  <tr className="gg-conrow"><th scope="row">Width (cm)</th><td className="gg-num" aria-label={`at most ${mx.trackWidth} cm, the track`}>≤ {mx.trackWidth}</td>{mx.designs.map((d, j) => <td key={j} className={`gg-num ${reveal && failsWhy(mx, d) === "width" ? "is-fail" : ""}`}>{d.width}{reveal && failsWhy(mx, d) === "width" && <span> ✗<span className="sr-only"> fails</span></span>}</td>)}</tr>
+                  <tr className="gg-conrow"><th scope="row">Cost</th><td className="gg-num" aria-label={`at most $${mx.budget}`}>≤ ${mx.budget}</td>{mx.designs.map((d, j) => <td key={j} className={`gg-num ${reveal && failsWhy(mx, d) === "cost" ? "is-fail" : ""}`}>${d.cost}{reveal && failsWhy(mx, d) === "cost" && <span>✗<span className="sr-only"> fails</span></span>}</td>)}</tr>
+                  <tr className="gg-conrow"><th scope="row">Width (cm)</th><td className="gg-num" aria-label={`at most ${mx.trackWidth} cm, the track`}>≤ {mx.trackWidth}</td>{mx.designs.map((d, j) => <td key={j} className={`gg-num ${reveal && failsWhy(mx, d) === "width" ? "is-fail" : ""}`}>{d.width}{reveal && failsWhy(mx, d) === "width" && <span>✗<span className="sr-only"> fails</span></span>}</td>)}</tr>
                 </>
               )}
               {showTotals && (
-                <tr className="gg-totalrow"><th scope="row">Weighted total</th><td>—</td>{cur.designs.map((d, j) => <td key={j} className="gg-num"><b>{weighted(cur, d)}</b></td>)}</tr>
+                <tr className="gg-totalrow"><th scope="row"><span className="gg-long">Weighted total</span><span className="gg-short" aria-hidden="true">Total</span></th><td>—</td>{cur.designs.map((d, j) => <td key={j} className="gg-num"><b>{weighted(cur, d)}</b></td>)}</tr>
               )}
             </tbody>
           </table>
