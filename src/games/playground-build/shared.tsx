@@ -48,28 +48,50 @@ export const resetStores = () => {
   buildStore.set({ done: 0, lastEx: "" });
 };
 
+/** A word card's reading: its line, and the option it belongs to (none: always read, e.g. the rule list). */
+export interface ReadItem {
+  id?: string;
+  line: string;
+  vars?: Record<string, string | number>;
+}
+/** The cards worth hearing again: not greyed out, and with the worked model showing, only the glowing one(s). */
+export function stillInPlay(items: readonly ReadItem[], eliminated: readonly unknown[], model: unknown): ReadItem[] {
+  const modelIds = Array.isArray(model) ? (model as unknown[]) : typeof model === "string" ? [model] : null;
+  return items.filter((l) => l.id === undefined || (!eliminated.includes(l.id) && (!modelIds || modelIds.includes(l.id))));
+}
+
 /**
  * Brix reads word cards aloud once the prompt and Rumble's explanation are over (pre-readers). Captions show them when
- * muted too. Never blocks play: a press stops the reading; the runner's own lines interrupt it.
+ * muted too. Never blocks play: a press stops the reading; the runner's own lines interrupt it. "Hear it again" (the
+ * runner's replay button) says the prompt, then reads the cards still in play again, at any time while answering (also
+ * after a miss and with the worked model), so a pre-reader who missed a card can always hear it.
  */
-export function useReadLabels(exId: string, lines: readonly { line: string; vars?: Record<string, string | number> }[], stop: boolean) {
+export function useReadLabels(st: BoardProps["st"], lines: readonly ReadItem[], stop: boolean) {
+  const exId = st.exercise.id;
   const { speaking } = useApp();
   const speakingRef = useRef(speaking);
   speakingRef.current = speaking;
   const stopRef = useRef(stop);
   stopRef.current = stop;
+  const stRef = useRef(st);
+  stRef.current = st;
+  const linesRef = useRef(lines);
+  linesRef.current = lines;
+  /** One reading at a time: a replay ends the reading before it. */
+  const gen = useRef(0);
   useEffect(() => {
     let alive = true;
     let quietSince = Date.now();
     const started = Date.now();
+    const mine = gen.current;
     const id = window.setInterval(() => {
       if (speakingRef.current) quietSince = Date.now();
-      if (!alive || stopRef.current) return window.clearInterval(id);
+      if (!alive || stopRef.current || gen.current !== mine) return window.clearInterval(id);
       if (Date.now() - started < 1500 || Date.now() - quietSince < 1100) return;
       window.clearInterval(id);
       void (async () => {
-        for (const l of lines) {
-          if (!alive || stopRef.current) return;
+        for (const l of linesRef.current) {
+          if (!alive || stopRef.current || gen.current !== mine) return;
           await audio.speak(l.line, l.vars);
         }
       })();
@@ -77,6 +99,38 @@ export function useReadLabels(exId: string, lines: readonly { line: string; vars
     return () => {
       alive = false;
       window.clearInterval(id);
+    };
+  }, [exId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    let timer = 0;
+    const answering = () => stRef.current.phase === "answering" && stRef.current.exercise.id === exId;
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as Element | null)?.closest?.('[data-testid="replay"]')) return;
+      const mine = ++gen.current;
+      window.clearInterval(timer);
+      const started = Date.now();
+      let quietSince = Date.now();
+      // the runner says the prompt first (its click handler runs after this one): wait for it to finish
+      timer = window.setInterval(() => {
+        if (gen.current !== mine || !answering()) return window.clearInterval(timer);
+        if (speakingRef.current) quietSince = Date.now();
+        if (Date.now() - started < 700 || Date.now() - quietSince < 600) return;
+        window.clearInterval(timer);
+        void (async () => {
+          const s = stRef.current;
+          for (const l of stillInPlay(linesRef.current, s.eliminated, s.model)) {
+            if (gen.current !== mine || !answering()) return;
+            await audio.speak(l.line, l.vars);
+          }
+        })();
+      }, 100);
+    };
+    document.addEventListener("click", onClick);
+    return () => {
+      gen.current++;
+      window.clearInterval(timer);
+      document.removeEventListener("click", onClick);
     };
   }, [exId]); // eslint-disable-line react-hooks/exhaustive-deps
 }

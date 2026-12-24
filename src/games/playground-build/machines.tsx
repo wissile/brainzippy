@@ -129,7 +129,7 @@ export function Meter({ hands, x, y, max = 4 }: { hands: number; x: number; y: n
     <g transform={`translate(${x} ${y})`}>
       <rect x="0" y="0" width={max * 17 + 30} height="24" rx="12" fill="#fff" stroke={INK} strokeWidth="2" />
       {Array.from({ length: max }, (_, i) => <Hand key={i} x={6 + i * 17} y={3} on={i < hands} />)}
-      <text x={max * 17 + 17} y="18" textAnchor="middle" className="pg-meter-n">{hands}</text>
+      <text x={max * 17 + 17} y="19.5" textAnchor="middle" className="pg-meter-n">{hands}</text>
     </g>
   );
 }

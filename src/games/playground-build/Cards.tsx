@@ -5,9 +5,11 @@ import { fitGrid, useCommon, useMissFocus, useSize } from "./shared";
 
 /**
  * A grid of big cards for a pick-one (choice) or tap-every (set) test. Cards are as large as the zone allows (aspect =
- * width ÷ height), never under 64 px (under-7s). States: greyed out after a miss (`is-out`, leaves the Tab order), the
- * wrong pick nudges (`is-wrong`), the right one shines (`is-right`), the worked model glows (`is-model`), and a tested
- * card shows its result as a ✓ or ✗ glyph with a word. Each state is in the card's accessible name.
+ * width ÷ height), never under 64 px (under-7s). States: greyed out after a miss (`is-out`), the wrong pick nudges
+ * (`is-wrong`), the right one shines (`is-right`), the worked model glows (`is-model`), and a tested card shows its
+ * result as a ✓ or ✗ badge inside the card's corner (never over its words; the result's words are in its accessible
+ * name). A tap-every card has its own "picked" box in the other corner, a different shape. Each state is in the card's
+ * accessible name, and only a card that can be pressed is in the Tab order.
  */
 export interface CardSpec {
   options: readonly AnswerOption[];
@@ -17,6 +19,8 @@ export interface CardSpec {
   result?: (o: AnswerOption) => { ok: boolean; word: string } | null;
   label: string;
   aspect?: number;
+  /** One row only: when the row is bound by its width, cards may grow taller, down to this aspect (picture room). */
+  minAspect?: number;
   maxH?: number;
   /** Words under the picture (default: the option's text). */
   showText?: boolean;
@@ -31,21 +35,24 @@ export interface CardSpec {
   /** Set (tap every): which options are selected, and the toggle. */
   selected?: readonly string[];
   onToggle?: (id: string) => void;
+  /** The id of the scene's sr-only description (read with the group). */
+  describedBy?: string;
 }
 
 export function ChoiceCards({ st, act, spec }: Pick<BoardProps, "st" | "act"> & { spec: CardSpec }) {
-  const { options, render, describe, result, label, aspect = 1, maxH = 220, showText = true, shape = "column", tutorialId, drop, hot, selected, onToggle, oneRow } = spec;
+  const { options, render, describe, result, label, aspect = 1, minAspect, maxH = 220, showText = true, shape = "column", tutorialId, drop, hot, selected, onToggle, oneRow, describedBy } = spec;
   const { canAct, celebrate, locked } = useCommon(st);
   const root = useRef<HTMLDivElement>(null);
   const [zoneRef, zone] = useSize<HTMLDivElement>();
-  const grid = oneRow ? rowGrid(options.length, zone.w - 8, zone.h - 8, aspect, 10, maxH) : fitGrid(options.length, zone.w - 8, zone.h - 8, aspect, 10, maxH);
-  useMissFocus(st, root, '[data-testid="choice"].is-model', '[data-testid="choice"]:not(.is-out)');
+  const grid = oneRow ? rowGrid(options.length, zone.w - 8, zone.h - 8, aspect, 10, maxH, 64, minAspect) : fitGrid(options.length, zone.w - 8, zone.h - 8, aspect, 10, maxH);
   const isSet = !!onToggle;
+  // after a miss, focus goes to a control that can be pressed: the glowing card, or (tap every, with the model) Ready
+  useMissFocus(st, root, ...(isSet ? [LIVE_CARD, LIVE_READY] : ['[data-testid="choice"].is-model', LIVE_CARD]));
   const modelIds = Array.isArray(st.model) ? (st.model as string[]) : typeof st.model === "string" ? [st.model] : [];
   return (
     <div ref={root} className="pg-cards-wrap">
       <div className="pg-cards" ref={zoneRef} data-pg-idle="">
-        <div className="pg-cards-grid" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${grid.cols}, ${grid.cw}px)` }}>
+        <div className="pg-cards-grid" role="group" aria-label={label} aria-describedby={describedBy} style={{ gridTemplateColumns: `repeat(${grid.cols}, ${grid.cw}px)` }}>
           {options.map((o, i) => {
             const out = st.eliminated.includes(o.id);
             const picked = isSet ? !!selected?.includes(o.id) : false;
@@ -55,7 +62,8 @@ export function ChoiceCards({ st, act, spec }: Pick<BoardProps, "st" | "act"> & 
             const shown = out || celebrate || locked || (st.phase === "feedback" && st.lastAnswer === o.id);
             const res = shown && result ? result(o) : null;
             const live = canAct && !out && (!locked || (isModel && !isSet));
-            const state = isRight ? ", right!" : isModel ? ", glowing: press this one" : out ? ", greyed out" : "";
+            // tap every: the model picks the cards for the child, and Ready is the control to press (it says so)
+            const state = isRight ? ", right!" : isModel ? (isSet ? ", picked for you" : ", glowing: press this one") : out ? ", greyed out" : "";
             return (
               <button
                 key={o.id}
@@ -68,7 +76,7 @@ export function ChoiceCards({ st, act, spec }: Pick<BoardProps, "st" | "act"> & 
                 {...(tutorialId === o.id ? { "data-pg-tutorial": "" } : {})}
                 {...(isSet ? { "aria-pressed": picked } : {})}
                 aria-disabled={!live}
-                tabIndex={out ? -1 : 0}
+                tabIndex={live ? 0 : -1}
                 aria-label={`${describe(o)}${res ? `: ${res.word}` : ""}${state}`}
                 onClick={() => {
                   if (!live) return;
@@ -78,7 +86,7 @@ export function ChoiceCards({ st, act, spec }: Pick<BoardProps, "st" | "act"> & 
               >
                 <span className="pg-card-pic">{render(o, shown)}</span>
                 {showText && o.text && <span className="pg-card-text" aria-hidden="true">{o.text}</span>}
-                {res && <span className={`pg-mark ${res.ok ? "ok" : "no"}`} aria-hidden="true"><b>{res.ok ? "✓" : "✗"}</b>{shape === "row" ? null : <> {res.word}</>}</span>}
+                {res && <span className={`pg-mark ${res.ok ? "ok" : "no"}`} aria-hidden="true"><b>{res.ok ? "✓" : "✗"}</b></span>}
                 {isSet && <span className={`pg-tick ${picked ? "on" : ""}`} aria-hidden="true">{picked ? "✓" : ""}</span>}
               </button>
             );
@@ -89,10 +97,17 @@ export function ChoiceCards({ st, act, spec }: Pick<BoardProps, "st" | "act"> & 
   );
 }
 
-/** One row of n cards of aspect `aspect` (width ÷ height), never under 64 px on the short side. Pure. */
-export function rowGrid(n: number, w: number, h: number, aspect: number, gap = 10, maxH = 220, min = 64): { cols: number; cw: number; ch: number } {
+const LIVE_CARD = '[data-testid="choice"]:not(.is-out):not([aria-disabled="true"])';
+const LIVE_READY = '[data-testid="done"]:not([aria-disabled="true"])';
+
+/**
+ * One row of n cards of aspect `aspect` (width ÷ height), never under 64 px on the short side. With `minAspect`, a row
+ * that is bound by its width (a phone) lets its cards grow taller into the free height, down to that aspect. Pure.
+ */
+export function rowGrid(n: number, w: number, h: number, aspect: number, gap = 10, maxH = 220, min = 64, minAspect = aspect): { cols: number; cw: number; ch: number } {
   let ch = Math.floor(Math.min(maxH, h, (w - gap * (n - 1)) / n / aspect));
   let cw = Math.floor(ch * aspect);
+  if (minAspect < aspect) ch = Math.max(ch, Math.floor(Math.min(maxH, h, cw / minAspect)));
   if (ch < min) { ch = min; cw = Math.max(cw, Math.ceil(min * aspect)); }
   if (cw < min) { cw = min; ch = Math.max(ch, Math.ceil(min / aspect)); }
   return { cols: n, cw, ch };

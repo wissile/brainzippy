@@ -217,7 +217,6 @@ async function clippedText(page: Page): Promise<string[]> {
       // a word wider than its box, or lines taller than the box by more than a font's own overhang (half an em)
       const em = parseFloat(getComputedStyle(el).fontSize);
       if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + em * 0.5) { bad.push(`${name}: cut off`); continue; }
-      if (el.classList.contains("pg-mark")) continue; // result badges sit on the card's edge on purpose
       const host = el.closest("button, .pg-rule-row, .pg-scene, .pg-strip") as HTMLElement | null;
       if (!host) continue;
       const b = host.getBoundingClientRect();
@@ -228,6 +227,31 @@ async function clippedText(page: Page): Promise<string[]> {
         const range = document.createRange();
         range.selectNodeContents(el);
         if (Array.from(range.getClientRects()).some((q) => q.right > tick.left + 1 && q.top < tick.bottom - 1 && q.width > 0)) bad.push(`${name}: under the tick`);
+      }
+    }
+    // a result badge (and the tap-every box) never covers words, a number in a picture, or the other badge (QA H1, M1)
+    for (const card of Array.from(document.querySelectorAll<HTMLElement>('[data-testid="choice"]'))) {
+      const badges = Array.from(card.querySelectorAll<HTMLElement>(".pg-mark, .pg-tick")).map((b) => ({ b, r: b.getBoundingClientRect() })).filter((x) => x.r.width > 0);
+      if (!badges.length) continue;
+      const texts: { t: string; r: DOMRect }[] = [];
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const el = n.parentElement;
+        if (!el || !n.textContent?.trim() || el.closest(".pg-mark, .pg-tick")) continue;
+        if (el instanceof SVGElement) {
+          // an SVG label: its ink, not its line box (the box includes the font's ascent and descent)
+          const b = el.getBoundingClientRect();
+          if (b.width > 0) texts.push({ t: n.textContent.trim(), r: new DOMRect(b.left, b.top + b.height * 0.22, b.width, b.height * 0.56) });
+          continue;
+        }
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const q of Array.from(range.getClientRects())) if (q.width > 0) texts.push({ t: n.textContent.trim(), r: q });
+      }
+      const hit = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+      for (const { b, r } of badges) {
+        for (const t of texts) if (hit(r, t.r)) bad.push(`${b.className} on ${card.dataset.value}: covers "${t.t.slice(0, 20)}"`);
+        for (const o of badges) if (o.b !== b && hit(r, o.r)) bad.push(`${b.className} on ${card.dataset.value}: overlaps ${o.b.className}`);
       }
     }
     return bad;
@@ -376,7 +400,7 @@ test("keyboard after a miss: focus leaves the greyed-out card for a live one; En
   await nextExercise(page, ex.id);
 });
 
-test("reduced motion: nothing loops on the board, the seesaw jumps to its end position, and the model is a dashed outline", async ({ page }, info) => {
+test("reduced motion: nothing loops on the board, the seesaw jumps to its end position, and the model is a dashed border (the focus ring stays solid)", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one project is enough for a CSS media path");
   test.setTimeout(180_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -388,9 +412,15 @@ test("reduced motion: nothing loops on the board, the seesaw jumps to its end po
   await answering(page);
   await page.waitForTimeout(600);
   const glow = page.locator('[data-testid="choice"].is-model');
-  const st = await glow.evaluate((e) => { const c = getComputedStyle(e); return { outline: c.outlineStyle, anim: c.animationName }; });
-  expect(st.outline).toBe("dashed");
+  const st = await glow.evaluate((e) => { const c = getComputedStyle(e); return { border: c.borderTopStyle, anim: c.animationName }; });
+  expect(st.border).toBe("dashed");
   expect(st.anim).toBe("none");
+  // the outline stays free for the focus ring: focused, the glowing card shows the solid ink ring (QA L5)
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await glow.focus();
+  const ring = await glow.evaluate((e) => { const c = getComputedStyle(e); return `${c.outlineStyle} ${c.outlineWidth}`; });
+  expect(ring).toBe("solid 5px");
   const loops = await page.evaluate(() => document.getAnimations().filter((a) => {
     const t = (a.effect as KeyframeEffect | null)?.target as Element | null;
     return a.playState === "running" && a.effect?.getComputedTiming().iterations === Infinity && !!t?.closest(".pg-wrap, .pg-same-tray");

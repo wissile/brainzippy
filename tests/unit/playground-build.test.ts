@@ -26,7 +26,8 @@ import {
   BRICK_W, FIXES, PLANK_PROJECTS, PROBLEMS, PROBLEM_IDS, PROJECTS, RIDER_W, SLIDE_SETS, broken, clash, handsFor, pivotMargin, pushFor, ruleLine, ruleOf, ruleText, slideTime, tip,
   type Kind, type ProblemId,
 } from "../../src/games/playground-build/model";
-import { fitGrid } from "../../src/games/playground-build/shared";
+import { rowGrid } from "../../src/games/playground-build/Cards";
+import { fitGrid, stillInPlay } from "../../src/games/playground-build/shared";
 import voice from "../../src/games/playground-build/voice.json";
 
 const SEEDS = Array.from({ length: 50 }, (_, i) => i * 7919 + 13);
@@ -586,6 +587,39 @@ describe("Playground Build: hints, praise and words", () => {
     for (const [n, w, h, asp] of [[3, 600, 80, 2.1], [3, 300, 500, 2.4], [3, 680, 150, 1.25], [4, 120, 70, 2.4], [3, 594, 77, 1.55]] as const) {
       const g = fitGrid(n, w, h, asp);
       expect(Math.min(g.cw, g.ch), `${n} ${w}×${h}`).toBeGreaterThanOrEqual(64);
+    }
+  });
+});
+
+describe("Playground Build: Hear it again re-reads the cards still in play (pre-readers, QA M4)", () => {
+  const items = [{ id: "a", line: "pg.a" }, { id: "b", line: "pg.b" }, { id: "c", line: "pg.c" }, { line: "pg.list" }];
+  it("before a miss: every card (and the lines that belong to no card)", () => {
+    expect(stillInPlay(items, [], null).map((l) => l.line)).toEqual(["pg.a", "pg.b", "pg.c", "pg.list"]);
+  });
+  it("after a miss: the greyed-out card is left out", () => {
+    expect(stillInPlay(items, ["b"], null).map((l) => l.line)).toEqual(["pg.a", "pg.c", "pg.list"]);
+  });
+  it("with the worked model: only the glowing card (one, or the set picked for the child)", () => {
+    expect(stillInPlay(items, ["a", "b"], "c").map((l) => l.line)).toEqual(["pg.c", "pg.list"]);
+    expect(stillInPlay(items, [], ["a", "c"]).map((l) => l.line)).toEqual(["pg.a", "pg.c", "pg.list"]);
+  });
+});
+
+describe("Playground Build: one-row cards grow taller on a phone (Test Day options, QA H1)", () => {
+  it("width-bound: the cards keep their width and take the free height, down to minAspect", () => {
+    const plain = rowGrid(3, 290, 150, 0.85, 10, 240);
+    const tall = rowGrid(3, 290, 150, 0.85, 10, 240, 64, 0.6);
+    expect(tall.cw).toBe(plain.cw);
+    expect(tall.ch).toBeGreaterThan(plain.ch);
+    expect(tall.ch).toBeLessThanOrEqual(150);
+    expect(tall.cw / tall.ch).toBeGreaterThanOrEqual(0.6 - 0.01);
+  });
+  it("height-bound (a wide screen): nothing changes but the cap, and never over the zone or maxH", () => {
+    for (const [w, h] of [[900, 200], [600, 300], [1200, 500]] as const) {
+      const g = rowGrid(3, w, h, 0.85, 10, 240, 64, 0.6);
+      expect(g.ch).toBeLessThanOrEqual(Math.min(h, 240));
+      expect(3 * g.cw + 20).toBeLessThanOrEqual(w);
+      expect(Math.min(g.cw, g.ch)).toBeGreaterThanOrEqual(64);
     }
   });
 });

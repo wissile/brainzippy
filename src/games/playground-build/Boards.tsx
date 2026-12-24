@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { AnswerOption, Exercise } from "../../engine/types";
 import type { BoardProps } from "../../game/boards";
 import { CardIcon, Crate, FixIcon, Friend, SceneArt, type Who } from "./art";
@@ -10,7 +10,7 @@ import {
 import { ActIcon, LeverArt, PulleyArt, RampArt, RopesArt, SeesawArt, SlideArt, TiltIcon, WheelsArt, type OnPlank } from "./machines";
 import { BRICK_W, FIXES, PROBLEMS, RIDER_W, TESTS, broken, cap, pivotMargin, planWords, ruleLine, ruleOf, ruleText, tip, type Kind, type ProjectId, type Rule } from "./model";
 import { ProjectArt, RuleIcon, TestIcon } from "./plans";
-import { Ghost, useCommon, useDrag, usePublish, useReadLabels, useAfterMiss, useReadyCue } from "./shared";
+import { Ghost, type ReadItem, useCommon, useDrag, usePublish, useReadLabels, useAfterMiss, useReadyCue } from "./shared";
 
 /**
  * The play boards, one per form. Each is a scene (what the item is about) beside or above big cards (the options).
@@ -33,16 +33,18 @@ function shownId(st: P["st"]): string | null {
 function Layout({ props, scene, spec, form, live = "", sceneLabel }: { props: P; scene?: React.ReactNode; spec: CardSpec; form: Form; live?: string; sceneLabel?: string }) {
   const { st, act } = props;
   const { reducedMotion, celebrate, tested } = useCommon(st);
+  const descId = useId();
   return (
     <div className={`pg-board mode-${form} ${scene ? "has-scene" : ""} ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="pg-board" data-mode={form} data-tested={tested}>
+      {/* the scene's words come first in reading order, and the cards' group points at them */}
+      <p className="sr-only" id={descId}>{st.exercise.a11yDescription}</p>
       {scene && <div className="pg-scene" aria-hidden="true" data-scene={sceneLabel ?? form}>{scene}</div>}
-      <ChoiceCards st={st} act={act} spec={spec} />
-      <p className="sr-only">{st.exercise.a11yDescription}</p>
+      <ChoiceCards st={st} act={act} spec={{ ...spec, describedBy: descId }} />
       <p className="sr-only" aria-live="polite">{live}</p>
     </div>
   );
 }
-const sayOf = (o: AnswerOption) => (o.say ? [{ line: o.say }] : []);
+const sayOf = (o: AnswerOption): ReadItem[] => (o.say ? [{ id: o.id, line: o.say }] : []);
 
 // ---------------------------------------------------------------- Wish List · problem, Test Day · named fix
 
@@ -51,7 +53,7 @@ export function ProblemBoard(props: P) {
   const ex = st.exercise;
   const opts = choiceOf(ex)!.options;
   const { canAct } = useCommon(st);
-  useReadLabels(ex.id, opts.flatMap(sayOf), !canAct || st.attempts > 0);
+  useReadLabels(st, opts.flatMap(sayOf), !canAct || st.attempts > 0);
   const p = problemOf(ex);
   const right = correctOf(ex);
   return (
@@ -72,7 +74,7 @@ export function FixnBoard(props: P) {
   const ex = st.exercise;
   const opts = choiceOf(ex)!.options;
   const { canAct } = useCommon(st);
-  useReadLabels(ex.id, opts.flatMap(sayOf), !canAct || st.attempts > 0);
+  useReadLabels(st, opts.flatMap(sayOf), !canAct || st.attempts > 0);
   const p = problemOf(ex);
   const right = correctOf(ex);
   return (
@@ -114,7 +116,7 @@ export function RulesBoard(props: P) {
   const { canAct } = useCommon(st);
   const pj = projectOf(ex);
   const plan = boardPlanOf(ex);
-  useReadLabels(ex.id, opts.map((o) => ruleSay(pj, ruleOfOpt(o))), !canAct || st.attempts > 0);
+  useReadLabels(st, opts.map((o) => ({ id: o.id, ...ruleSay(pj, ruleOfOpt(o)) })), !canAct || st.attempts > 0);
   return (
     <Layout props={props} form="rules" scene={<PlanPanel ex={ex} />} live={st.phase === "solved" ? `The plan breaks: ${opts.find((o) => o.id === correctOf(ex))?.text ?? ""}.` : ""} spec={{
       options: opts,
@@ -142,7 +144,7 @@ export function RulesSetBoard(props: P) {
   const shownSel = locked && model ? model : sel;
   usePublish(ex.id, shownSel.length ? [...shownSel] : null);
   useReadyCue(shownSel.length > 0 && !locked, speaking);
-  useReadLabels(ex.id, opts.map((o) => ruleSay(pj, ruleOfOpt(o))), !canAct || st.attempts > 0);
+  useReadLabels(st, opts.map((o) => ({ id: o.id, ...ruleSay(pj, ruleOfOpt(o)) })), !canAct || st.attempts > 0);
   return (
     <Layout props={props} form="rulesSet" scene={<PlanPanel ex={ex} />} live={st.phase === "solved" ? `The plan breaks: ${opts.filter((o) => a.kind === "set" && a.correct.includes(o.id)).map((o) => o.text).join("; ")}.` : ""} spec={{
       options: opts,
@@ -183,13 +185,14 @@ export function PickBoard(props: P) {
   const pj = projectOf(ex);
   const rules = rulesOf(ex);
   const { canAct } = useCommon(st);
-  useReadLabels(ex.id, rules.map((r) => ruleSay(pj, r)), !canAct || st.attempts > 0);
+  useReadLabels(st, rules.map((r) => ruleSay(pj, r)), !canAct || st.attempts > 0);
   return (
     <Layout props={props} form="pick" scene={<div className="pg-list-panel"><span className="pg-panel-tag" aria-hidden="true">The list</span><RuleList pj={pj} rules={rules} /></div>} sceneLabel="list" spec={{
       options: opts,
       label: "Which plan follows every rule? Choose a plan",
       aspect: 1.2, maxH: 260,
-      render: (o) => <ProjectArt pj={pj} a={parsePlan(o.art).a} plan />,
+      // the plank count as an HTML tag (as on Test Day): three plans on a phone draw the pile too small for SVG digits
+      render: (o) => { const a = parsePlan(o.art).a; return <span className="pg-fix-pic"><ProjectArt pj={pj} a={a} plan pileNumber={false} /><PileTag n={a.planks ?? 0} short /></span>; },
       describe: (o) => `${o.text}: ${planWordsOf(pj, o)}`,
       result: (o) => {
         const b = broken(pj, parsePlan(o.art).a, rules);
@@ -247,7 +250,7 @@ export function WeakBoard(props: P) {
   const ex = st.exercise;
   const opts = choiceOf(ex)!.options;
   const { canAct } = useCommon(st);
-  useReadLabels(ex.id, opts.flatMap(sayOf), !canAct || st.attempts > 0);
+  useReadLabels(st, opts.flatMap(sayOf), !canAct || st.attempts > 0);
   const pj = projectOf(ex);
   const kinds = testKindsOf(ex);
   const n = ex.params?.n ?? 2;
@@ -299,7 +302,7 @@ export function DownBoard(props: P) {
   const opts = choiceOf(ex)!.options;
   const d = downOf(ex);
   const { canAct, locked } = useCommon(st);
-  useReadLabels(ex.id, opts.flatMap(sayOf), !canAct || st.attempts > 0);
+  useReadLabels(st, opts.flatMap(sayOf), !canAct || st.attempts > 0);
   const t = tip(downLoads(d));
   const run = shownId(st) !== null || locked;
   const loads: OnPlank[] = d.who === "crates"
@@ -452,7 +455,7 @@ export function PulleyBoard(props: P) {
   const ex = st.exercise;
   const opts = choiceOf(ex)!.options;
   const { canAct, celebrate } = useCommon(st);
-  useReadLabels(ex.id, opts.flatMap(sayOf), !canAct || st.attempts > 0);
+  useReadLabels(st, opts.flatMap(sayOf), !canAct || st.attempts > 0);
   const who: Who = (ex.params?.wh ?? 0) === 1 ? "bobbo" : "puff";
   const load = LOADS[ex.params?.ld ?? 0]!;
   const dir = (ex.params?.q ?? 0) === 1;
@@ -477,7 +480,7 @@ export function RopesBoard(props: P) {
   const ex = st.exercise;
   const opts = choiceOf(ex)!.options;
   const { canAct } = useCommon(st);
-  useReadLabels(ex.id, opts.flatMap(sayOf), !canAct || st.attempts > 0);
+  useReadLabels(st, opts.flatMap(sayOf), !canAct || st.attempts > 0);
   const load = LOADS[ex.params?.ld ?? 0]!;
   return (
     <Layout props={props} form="ropes" spec={{
@@ -496,7 +499,7 @@ export function WheelsBoard(props: P) {
   const ex = st.exercise;
   const opts = choiceOf(ex)!.options;
   const { canAct } = useCommon(st);
-  useReadLabels(ex.id, opts.flatMap(sayOf), !canAct || st.attempts > 0);
+  useReadLabels(st, opts.flatMap(sayOf), !canAct || st.attempts > 0);
   const thing = ex.params?.ob ?? 0;
   return (
     <Layout props={props} form="wheels" spec={{
@@ -527,7 +530,7 @@ export function FixBoard(props: P) {
   const ex = st.exercise;
   const opts = choiceOf(ex)!.options;
   const { canAct, celebrate } = useCommon(st);
-  useReadLabels(ex.id, opts.flatMap(sayOf), !canAct || st.attempts > 0);
+  useReadLabels(st, opts.flatMap(sayOf), !canAct || st.attempts > 0);
   const pj = projectOf(ex);
   const rules = rulesOf(ex);
   const fail = kindAt(ex.params?.fail);
@@ -541,7 +544,7 @@ export function FixBoard(props: P) {
     } sceneLabel="testday" live={celebrate ? "Every rule passes now." : ""} spec={{
       options: opts,
       label: "Which fix makes it pass? Choose a fix",
-      aspect: 0.85, maxH: 240, oneRow: true,
+      aspect: 0.85, minAspect: 0.6, maxH: 240, oneRow: true,
       render: (o) => { const f = parseFixOpt(o.art); return <span className="pg-fix-pic"><ProjectArt pj={f.pj} a={f.a} plan={f.type === "restart"} parts={false} /><PileTag n={f.a.planks ?? 0} short /></span>; },
       describe: (o) => `${o.text ?? o.id} (${parseFixOpt(o.art).a.planks ?? 0} planks)`,
       result: (o) => {
