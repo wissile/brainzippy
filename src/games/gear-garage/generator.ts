@@ -4,7 +4,7 @@ import {
   CRITERIA, CRIT_NAME, type Criterion, DESIGN_NAMES, type Design, KING, KIND_WORD, type Kind, type Loads, MODES, type Matrix, type Mode, type Run, TESTED, TEST_VARS, TRUSSES,
   type TestVar, type Truss, VAR_NAME, VAR_VALUES, bestPassing, chainRatio, cmp, compoundRatio, failsWhy, fmtQ, isHalfStep, isTop, isWhole, jointAt, jointWords, kindOf,
   lastTurn, median, memberShape, mul, passes, plain, q, solveTruss, sum, trussIx, val, weighted, TURN_WORD, type Turn, flip, add, kingRole,
-  zeroReason, sweepTruss, isSymmetricLoad, totalLoad,
+  zeroReason, sweepTruss, isSymmetricLoad, totalLoad, benchFit, hubFits, tradeModules, compoundFit,
 } from "./logic";
 
 /**
@@ -184,11 +184,14 @@ export const LETTER = ["A", "B", "C", "D", "E"] as const;
 /** Tooth counts on the bench (10–48; every gear has the same tooth size, so meshing gears sit T₁ + T₂ apart). */
 export const TEETH = [10, 12, 15, 16, 18, 20, 24, 30, 36, 40, 45, 48] as const;
 export interface Train { teeth: number[]; driver: Turn }
+/** Every gear of a straight train (crank on A) holds its printed tooth count inside its hub. */
+export const trainFits = (teeth: readonly number[]) => { const { module } = benchFit(teeth); return teeth.every((t) => hubFits(t, module)); };
 const trainPool = (n: number) =>
   buildPool<Train>(`train${n}`, 60, (r) => {
     const teeth = Array.from({ length: n }, () => r.pick(TEETH));
     for (let i = 0; i + 1 < n; i++) if (teeth[i] === teeth[i + 1]) return null;
     if (teeth.reduce((s, t) => s + t, 0) > 32 * n + 40) return null; // fits the bench
+    if (!trainFits(teeth)) return null; // every tooth count fits inside its hub, crank included
     return { teeth, driver: r.chance(0.5) ? "cw" : "ccw" };
   }, (t) => `${t.teeth.join(",")}:${t.driver}`);
 export const TRAINS: Record<number, Train[]> = { 2: trainPool(2), 3: trainPool(3), 5: trainPool(5) };
@@ -237,7 +240,7 @@ const distinct = (answer: number, slips: readonly { value: number }[]) =>
   slips.every((x) => Math.abs(x.value - answer) > 0.4) && slips.every((x, i) => slips.every((y, j) => j <= i || Math.abs(x.value - y.value) > 0.4));
 export const TURNS_POOL: Pair[] = buildPool<Pair>("turns", 40, (r) => {
   const tin = r.pick(TEETH), tout = r.pick(TEETH), k = r.int(2, 6);
-  if (tin === tout) return null;
+  if (tin === tout || !trainFits([tin, tout])) return null;
   const a = q(k * tin, tout);
   if (!isWhole(a) || val(a) > 30 || val(a) < 1) return null;
   if (!distinct(val(a), turnsSlips(tin, tout, k))) return null;
@@ -256,7 +259,7 @@ function turnsItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
 }
 
 /** Three pairs (driver → driven); exactly one has the largest (or smallest) T_out / T_in. */
-interface Trade { pairs: [number, number][]; ask: "force" | "speed" }
+export interface Trade { pairs: [number, number][]; ask: "force" | "speed" }
 const TRADE_CANDIDATES: Trade[] = buildPool<Trade>("tradeoff", 400, (r) => {
   // 15–36 teeth and a + b ≤ 54, so each pair fits a third of the bench with readable tooth counts
   const T = TEETH.filter((t) => t >= 15 && t <= 36);
@@ -264,6 +267,8 @@ const TRADE_CANDIDATES: Trade[] = buildPool<Trade>("tradeoff", 400, (r) => {
   if (pairs.some(([a, b]) => a === b || a + b > 54)) return null;
   const ratios = pairs.map(([a, b]) => q(b, a));
   if (ratios.some((x, i) => ratios.some((y, j) => j > i && cmp(x, y) === 0))) return null;
+  const mods = tradeModules(pairs);
+  if (!pairs.every(([a, b], i) => hubFits(a, mods[i]!) && hubFits(b, mods[i]!))) return null; // counts fit their hubs
   return { pairs, ask: r.chance(0.5) ? "force" : "speed" };
 }, (t) => `${t.pairs.map((x) => x.join("/")).join(",")}:${t.ask}`);
 export const tradeBest = (t: Pick<Trade, "pairs" | "ask">) => {
@@ -308,10 +313,10 @@ export function idlerSlips(x: Idl): { value: number; why: string }[] {
 }
 export const IDLER_POOL: Idl[] = buildPool<Idl>("idler", 40, (r) => {
   const tin = r.pick(TEETH), tid = r.pick(TEETH), tout = r.pick(TEETH), k = r.int(2, 6);
-  if (new Set([tin, tid, tout]).size < 3 || tin + 2 * tid + tout > 150) return null;
+  if (new Set([tin, tid, tout]).size < 3 || tin + 2 * tid + tout > 150 || !trainFits([tin, tid, tout])) return null;
   const a = q(k * tin, tout);
   if (!isWhole(a) || val(a) > 30) return null;
-  if (!distinct(val(a), idlerSlips({ tin, tid, tout, k }).filter((s, i, all) => all.findIndex((y) => Math.abs(y.value - s.value) < 1e-9) === i))) return null;
+  if (!distinct(val(a), idlerSlips({ tin, tid, tout, k }).filter((s, i, all) => all.findIndex((y) => y.why === s.why && Math.abs(y.value - s.value) < 1e-9) === i))) return null;
   return { tin, tid, tout, k };
 }, (x) => `${x.tin}-${x.tid}-${x.tout}-${x.k}`);
 function idlerItem(rng: Rng, v: number, id: string, seed: number, ctx: Ctx): Item {
@@ -347,6 +352,7 @@ export function compoundSlips(x: Comp): { value: number; why: string }[] {
 export const COMPOUND_POOL: Comp[] = buildPool<Comp>("compound", 30, (r) => {
   const a = r.pick(TEETH), b = r.pick(TEETH), c = r.pick(TEETH), d = r.pick(TEETH), k = r.int(1, 4);
   if (a === b || c === d || b === c) return null;
+  { const { module } = compoundFit(a, b, c, d); if (![a, d].every((t) => hubFits(t, module))) return null; } // A's and D's printed counts fit their hubs
   const r1 = q(a, b), r2 = q(c, d);
   if (!isHalfStep(r1) || !isHalfStep(r2)) return null; // stage ratios whole or halves
   const tot = compoundRatio(a, b, c, d);
@@ -355,7 +361,8 @@ export const COMPOUND_POOL: Comp[] = buildPool<Comp>("compound", 30, (r) => {
   if (val(r1) === 1 || val(r2) === 1) return null;
   const slips = compoundSlips({ a, b, c, d, k });
   if (slips.some((s) => Math.abs(s.value - val(ans)) < 0.4)) return null;
-  if (Math.abs(slips[0]!.value - slips[1]!.value) < 0.4 || Math.abs(slips[0]!.value - slips[2]!.value) < 0.4) return null;
+  // slips of different kinds stay apart, so each is diagnosed as itself
+  if (slips.some((x, i) => slips.some((y, j) => j > i && x.why !== y.why && Math.abs(x.value - y.value) < 0.4))) return null;
   return { a, b, c, d, k };
 }, (x) => `${x.a}-${x.b}-${x.c}-${x.d}-${x.k}`);
 function compoundItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
@@ -540,7 +547,7 @@ function memberItem(rng: Rng, flat: boolean, id: string, seed: number, ctx: Ctx)
     ...base(seed, "member", id),
     answer: { kind: "choice", correct: kindOf(sol.force[x.mb]!), options: rng.shuffle(KIND_OPTS()) },
     params: { m: m("member"), tr: x.tr, lc: x.lc, kN: x.kN, mb: t.members.findIndex((y) => y.id === x.mb) },
-    prompt: { line: "gg.prompt.member", text: `Member ${x.mb} glows. With the load on, is it in tension, compression or carrying no force?` },
+    prompt: { line: "gg.prompt.member", text: `Member ${x.mb} is highlighted. With the load on, is it in tension, compression or carrying no force?` },
     a11yDescription: `${trussA11y(t, c.joints, x.kN)} The asked member is ${x.mb}.`,
   };
 }
@@ -557,7 +564,7 @@ function labelItem(rng: Rng, set: "king" | "warren" | "any", id: string, seed: n
       targets: [opt("T", "Tension"), opt("C", "Compression"), opt("Z", "No force")],
     },
     params: { m: m("label"), tr: x.tr, lc: x.lc, kN: x.kN, set: ["king", "warren", "any"].indexOf(set) },
-    prompt: { line: "gg.prompt.label", text: `Label every member: tap it to cycle Tension, Compression and No force, then press Check.` },
+    prompt: { line: "gg.prompt.label", text: `Label every member: press it to switch between Tension, Compression and No force, then press Check.` },
     a11yDescription: trussA11y(t, c.joints, x.kN),
   };
 }
@@ -570,8 +577,8 @@ function zeroItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
     ...base(seed, "zero", id),
     answer: { kind: "choice", correct: x.zero, options: rng.shuffle([x.zero, ...x.others].map((mb) => opt(mb, `Member ${mb}`))) },
     params: { m: m("zero"), tr: x.tr, lc: x.lc, kN: x.kN, z: ix(x.zero), o0: ix(x.others[0]), o1: ix(x.others[1]) },
-    prompt: { line: "gg.prompt.zero", text: `Three members glow: ${[x.zero, ...x.others].sort().join(", ")}. Which one carries no force?` },
-    a11yDescription: `${trussA11y(t, c.joints, x.kN)} The three glowing members are ${[x.zero, ...x.others].sort().join(", ")}.`,
+    prompt: { line: "gg.prompt.zero", text: `Three members are highlighted: ${[x.zero, ...x.others].sort().join(", ")}. Which one carries no force?` },
+    a11yDescription: `${trussA11y(t, c.joints, x.kN)} The three highlighted members are ${[x.zero, ...x.others].sort().join(", ")}.`,
   };
 }
 /** King post rafter force for an apex load P: 5P/8 compression (P a multiple of 8, so it is whole). */

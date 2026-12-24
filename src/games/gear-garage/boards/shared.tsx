@@ -74,8 +74,37 @@ function ChecklistBadge({ progress }: { progress: BoardProps["progress"] }) {
   );
 }
 
+/** The last input's modality, kept across boards (a board's own useKeyboardFlag starts over when a new board mounts). */
+let lastInputKeyboard = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("keydown", (e) => { if (e.key === "Tab" || e.key === "Enter" || e.key === " " || e.key.startsWith("Arrow")) lastInputKeyboard = true; }, true);
+  window.addEventListener("pointerdown", () => { lastInputKeyboard = false; }, true);
+}
+/**
+ * A new board for a keyboard user: when focus has nowhere to be (it fell to the page after Start, or the last board's
+ * confirmed control unmounted), it goes to the board's first usable control once the board accepts answers.
+ */
+function useFocusNewBoard(id: string) {
+  useEffect(() => {
+    let tries = 0;
+    let t = 0;
+    const tick = () => {
+      const a = document.activeElement as HTMLElement | null;
+      const lost = !a || a === document.body || !document.contains(a);
+      if (!lastInputKeyboard || !lost || tries++ > 80) return;
+      const board = document.querySelector('[data-testid="gg-board"]');
+      const first = Array.from(board?.querySelectorAll<HTMLElement>('button, [role="slider"], [tabindex="0"]') ?? []).find((e) => e.getAttribute("aria-disabled") !== "true" && e.tabIndex >= 0 && !e.closest('[aria-hidden="true"]') && e.getClientRects().length > 0);
+      if (first) first.focus({ preventScroll: true });
+      else t = window.setTimeout(tick, 150);
+    };
+    t = window.setTimeout(tick, 80);
+    return () => window.clearTimeout(t);
+  }, [id]);
+}
+
 /** The stage: inner-game tab, the scene (diagram or tables) and the panel (controls). */
 export function Stage({ ex, progress, scene, panel, sub, extra }: { ex: Exercise; progress: BoardProps["progress"]; scene: React.ReactNode; panel: React.ReactNode; sub?: string; extra?: Record<string, string | number> }) {
+  useFocusNewBoard(ex.id);
   const game: Game = gameOf(ex);
   const mode = modeOf(ex);
   const data = Object.fromEntries(Object.entries(extra ?? {}).map(([k, val]) => [`data-${k}`, val]));
@@ -116,10 +145,21 @@ export function DataCard({ rows, title, note }: { rows: readonly (readonly [stri
   );
 }
 
-/** The method card shown after a first miss (hidden while the model shows). */
-export function Method({ ex, st }: { ex: Exercise; st: ExerciseState }) {
+/**
+ * The method card shown after a first miss. A keypad miss that wasn't a named misconception leads with "too high" or
+ * "too low" in the same card (one box, so the diagram keeps its room on phones).
+ */
+export function Method({ ex, st, lead }: { ex: Exercise; st: ExerciseState; lead?: { text: string; testid: string } }) {
   if (st.hintStage < 1) return null;
-  return <p className="gg-method" data-testid="gg-method">{methodFor(ex)}</p>;
+  const r = st.check?.reason;
+  const dir = st.hintStage === 1 && st.phase === "answering" && (r === "too-high" || r === "too-low") ? (r === "too-high" ? "Your last answer was too high." : "Your last answer was too low.") : "";
+  return (
+    <p className="gg-method" data-testid="gg-method">
+      {dir && <><b className="gg-dir" data-testid="gg-direction">{dir}</b> </>}
+      {lead && <><b className="gg-dir" data-testid={lead.testid}>{lead.text}</b> </>}
+      {methodFor(ex)}
+    </p>
+  );
 }
 
 /** Worked model (second miss): one step per runner step, then all of them while the child confirms. */
@@ -159,7 +199,7 @@ export function Options({ st, act, busy, options, label = "Choose", cols, dropTa
         const isModel = f.modelOn && st.model === o.id && f.canAct;
         const ok = f.solved && picked && right.includes(o.id);
         const cls = ["gg-opt", ok ? "is-right" : "", f.wrongNow && picked ? "is-wrong" : "", out ? "is-out" : "", isModel ? "is-model" : ""].join(" ");
-        const state = out ? " (checked: not this one)" : ok ? " (correct)" : "";
+        const state = out ? " (checked: not this one)" : ok ? " (correct)" : isModel ? " (worked answer)" : "";
         return (
           <button
             key={o.id}
@@ -326,7 +366,9 @@ export function Keypad({ st, act, busy, unit, maxLen = 6, label, fraction = fals
       else if (e.key === "." || e.key === ",") press(".");
       else if (e.key === "/" && fraction) press("/");
       else if (e.key === "Backspace") press("back");
-      else if (e.key === "Enter" && (tgt?.tagName !== "BUTTON" || tgt.dataset.testid === "key")) {
+      // Enter on a focused button presses that button (a digit key types its digit; Done submits); Enter with no button
+      // focused submits the entry.
+      else if (e.key === "Enter" && tgt?.tagName !== "BUTTON") {
         e.preventDefault();
         done();
       }
@@ -362,12 +404,4 @@ export function Keypad({ st, act, busy, unit, maxLen = 6, label, fraction = fals
       </div>
     </div>
   );
-}
-
-/** The note after a keypad miss that wasn't a named misconception: too high or too low. */
-export function Direction({ st }: { st: ExerciseState }) {
-  const f = flags(st);
-  const r = st.check?.reason;
-  if (!(st.hintStage === 1 && f.canAct && (r === "too-high" || r === "too-low"))) return null;
-  return <p className="gg-note" data-testid="gg-direction">{r === "too-high" ? "Your last answer was too high." : "Your last answer was too low."}</p>;
 }

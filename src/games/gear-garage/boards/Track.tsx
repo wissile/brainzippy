@@ -1,7 +1,7 @@
 import type { BoardProps } from "../../../game/boards";
 import { FAULTS, PART_TESTS, combineBest } from "../generator";
 import { DESIGN_NAMES, TEST_VARS, VAR_HEAD, VAR_VALUES, modeOf, p, sum } from "../logic";
-import { Direction, Keypad, Method, ModelSteps, Options, Stage, flags } from "./shared";
+import { Keypad, Method, ModelSteps, Options, Stage, flags } from "./shared";
 
 /**
  * Test Track (engr.test.fair, engr.test.data). Example test data, labelled; the Pedal-Bot pedals every run the same way.
@@ -136,7 +136,6 @@ function LogBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       }
       panel={<>
         <Method ex={ex} st={st} />
-        <Direction st={st} />
         {keypad ? <Keypad st={st} act={act} busy={busy} unit="m" label="Type the mean in meters" /> : ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label={mode === "drop" ? "Drop it?" : "Re-run"} />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}

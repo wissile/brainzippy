@@ -4,19 +4,20 @@ import type { BoardProps } from "../../../game/boards";
 import { KIND_GLYPH, TrussSvg, trussLayout } from "../art";
 import { memberWords, rafterForce, supportPush, trussCase, zeroReason } from "../generator";
 import { KIND_WORD, KING, type Kind, fmtQ, kindOf, modeOf, p } from "../logic";
-import { CheckButton, DataCard, Direction, Frame, Keypad, Method, ModelSteps, Options, Stage, flags, focusFirstSoon, useKeyboardFlag, useSubmit } from "./shared";
+import { CheckButton, DataCard, Frame, Keypad, Method, ModelSteps, Options, Stage, flags, focusFirstSoon, useKeyboardFlag, useSubmit } from "./shared";
 
 /**
  * Roof Truss (engr.struct.forces). The garage roof truss, pin-jointed, with example loads at the joints; every force
  * comes from the exact solver (method of joints). State is never shown by colour alone: tags carry T, C or 0, tension
  * members are drawn double, compression thick and no-force dashed. The cut test's arrows are given as text too.
- *   member  is the glowing member in tension, compression or carrying no force? (choice)
+ *   member  is the highlighted member in tension, compression or carrying no force? (choice)
  *   label   every member is a button cycling T / C / 0, then Check (match; a first miss says how many are wrong)
- *   zero    which of three glowing members carries no force? (choice)
+ *   zero    which of three highlighted members carries no force? (choice)
  *   force   the force in each rafter of the king post truss (keypad, kN)
  *   hoist   the hoist moves from the apex to the middle of the tie: which member goes from no force to tension?
  */
-const NOTE = "Example loads. In this model, members are joined by pins and loads sit on the joints.";
+/** The loads note: "Example loads." always shows; the model's assumptions give way to the method card on phones. */
+const NOTE = <>Example loads.<span className="gg-foot-model"> In this model, members are joined by pins and loads sit on the joints.</span></>;
 
 export function TrussBoard(props: BoardProps) {
   switch (modeOf(props.st.exercise)) {
@@ -33,7 +34,7 @@ function caseOfEx(ex: BoardProps["st"]["exercise"]) {
 /** The loads are symmetric, so each support pushes up half the total (review H2: stated, never left to moments). */
 const pushNote = (ex: BoardProps["st"]["exercise"]) => `Each support pushes up ${supportPush({ tr: p(ex, "tr"), lc: p(ex, "lc"), kN: p(ex, "kN") })} kN. `;
 
-/** member and zero: glowing members, options in the panel. */
+/** member and zero: highlighted members, options in the panel. */
 function PickBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const ex = st.exercise;
   const f = flags(st);
@@ -52,7 +53,7 @@ function PickBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       ex={ex}
       progress={progress}
       sub={t.name}
-      scene={<Frame w={L.w} h={L.h} label={`${t.name} with example loads. Glowing: ${asked.join(", ")}.${reveal ? ` ${asked.map((m) => `${m}: ${KIND_WORD[kindOf(sol.force[m]!)]}`).join("; ")}.` : ""}${cutText}${reveal && zr ? ` Joint ${zr.joint} shows it.` : ""} ${pushNote(ex)}`} svg={<TrussSvg t={t} loads={loads} glow={asked} kinds={kinds} cut={cut} />} />}
+      scene={<Frame w={L.w} h={L.h} label={`${t.name} with example loads. Highlighted: ${asked.join(", ")}.${reveal ? ` ${asked.map((m) => `${m}: ${KIND_WORD[kindOf(sol.force[m]!)]}`).join("; ")}.` : ""}${cutText}${reveal && zr ? ` Joint ${zr.joint} shows it.` : ""} ${pushNote(ex)}`} svg={<TrussSvg t={t} loads={loads} glow={asked} kinds={kinds} cut={cut} />} />}
       panel={<>
         <p className="gg-foot" data-testid="gg-push">{pushNote(ex)}{NOTE}</p>
         <Method ex={ex} st={st} />
@@ -93,11 +94,10 @@ function LabelBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       extra={{ labelled: Object.keys(lab).length }}
       scene={<Frame w={L.w} h={L.h} label={`${t.name} with example loads. Your labels: ${t.members.map((m) => `${m.id} ${shown[m.id] ? KIND_WORD[shown[m.id]!] : "not labelled"}`).join("; ")}.`} svg={<TrussSvg t={t} loads={loads} kinds={shown} />} />}
       panel={<>
-        <p className="gg-legend" aria-hidden="true"><b>T</b> tension · <b>C</b> compression · <b>0</b> no force</p>
+        <p className="gg-legend"><b>T</b> tension · <b>C</b> compression · <b>0</b> no force</p>
         <p className="gg-foot" data-testid="gg-push">{pushNote(ex)}Example loads.</p>
-        {wrongCount > 0 && f.canAct && !model && <p className="gg-note" data-testid="gg-wrongcount">{wrongCount === 1 ? "1 label is wrong." : `${wrongCount} labels are wrong.`} Check them with the cut test.</p>}
-        <Method ex={ex} st={st} />
-        <div className={`gg-members n-${t.members.length}`} role="group" aria-label="Truss members" data-gg-idle="true">
+        <Method ex={ex} st={st} lead={wrongCount > 0 && f.canAct && !model ? { text: `${wrongCount === 1 ? "1 label is wrong." : `${wrongCount} labels are wrong.`} Check them with the cut test.`, testid: "gg-wrongcount" } : undefined} />
+        <div className={`gg-members n-${t.members.length}`} role="group" aria-label="Truss members" data-gg-idle="true" style={{ "--left": 5 - (t.members.length % 5) } as React.CSSProperties}>
           {t.members.map((m) => {
             const k = shown[m.id];
             return (
@@ -108,7 +108,7 @@ function LabelBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
                 data-testid="gg-member"
                 data-value={m.id}
                 data-kind={k ?? ""}
-                aria-label={`${memberWords(t, m.id)}. Currently: ${k ? KIND_WORD[k] : "not labelled"}.${off ? "" : " Press to change."}`}
+                aria-label={`${memberWords(t, m.id)}. Currently: ${k ? KIND_WORD[k] : "not labelled"}.${model && f.canAct ? " (worked answer)" : off ? "" : " Press to change."}`}
                 aria-disabled={off} tabIndex={off ? -1 : undefined}
                 onClick={() => {
                   if (off) return;
@@ -122,8 +122,9 @@ function LabelBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
               </button>
             );
           })}
+          {/* on phones Check takes the members grid's last free cells (the diagram keeps its room after a miss) */}
+          <CheckButton st={st} ready={ready} label={ready ? "Check the labels" : "Check (label every member first)"} text="Check" onPress={() => submit(model ?? (lab as Record<string, string>))} />
         </div>
-        <CheckButton st={st} ready={ready} label={ready ? "Check the labels" : "Check (label every member first)"} text="Check" onPress={() => submit(model ?? (lab as Record<string, string>))} />
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}
     />
@@ -141,7 +142,7 @@ function ForceBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       ex={ex}
       progress={progress}
       sub="Force in a rafter"
-      scene={<Frame w={L.w} h={L.h} label={`King post truss: ${P} kN at the apex C; rafters AC and BC glow. Each rafter is 5 long: 3 across and 4 up.${reveal ? ` Each rafter: ${fmtQ(rafterForce(P))} kN, compression.` : ""}`} svg={<>
+      scene={<Frame w={L.w} h={L.h} label={`King post truss: ${P} kN at the apex C; rafters AC and BC are highlighted. Each rafter is 5 long: 3 across and 4 up.${reveal ? ` Each rafter: ${fmtQ(rafterForce(P))} kN, compression.` : ""}`} svg={<>
         <TrussSvg t={KING} loads={{ C: P }} glow={["AC", "BC"]} kinds={reveal ? { AC: "C", BC: "C" } : {}} />
         <text x={L.ox + 1.5 * L.u - 34} y={L.oy - 2 * L.u - 6} textAnchor="end" className="gg-svg-small gg-halo">5</text>
         <text x={L.ox + 1.5 * L.u} y={L.oy + 46} textAnchor="middle" className="gg-svg-small gg-halo">3</text>
@@ -151,7 +152,6 @@ function ForceBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         <DataCard rows={[["Apex load", `${P} kN`], ["Each rafter", "5 long, rises 4"]]} />
         <p className="gg-foot">{NOTE}</p>
         <Method ex={ex} st={st} />
-        <Direction st={st} />
         {f.solved && <p className="gg-chip" data-testid="gg-forcechip">{fmtQ(rafterForce(P))} kN · compression</p>}
         <Keypad st={st} act={act} busy={busy} unit="kN" label="Type the force in each rafter" />
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />

@@ -546,7 +546,7 @@ test("QA captions while muted: the prompt, Dabble's diagnosed hint and the prais
   if (ex.answer.kind !== "choice") throw new Error("choice");
   const right = ex.answer.correct;
   // the prompt is on screen while muted (it may be spoken before the caption observer attaches)
-  await expect(page.locator(".prompt-pill, [data-testid='live-caption']").filter({ hasText: /member glows/i }).first()).toBeAttached();
+  await expect(page.locator(".prompt-pill, [data-testid='live-caption']").filter({ hasText: /member is highlighted/i }).first()).toBeAttached();
   await press(page, sel("choice", right === "T" ? "C" : "T"));
   await hintShown(page, /Imagine cutting this member/i);
   await answering(page);

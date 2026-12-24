@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { audio } from "../../../audio/AudioEngine";
 import type { BoardProps } from "../../../game/boards";
 import { HillScene } from "../art";
@@ -12,6 +12,26 @@ import { DataCard, Frame, Method, ModelSteps, Options, Stage, flags } from "./sh
  * against the budget left (7). A sprocket can be tapped, chosen by keyboard, or dragged onto the kart. On a right answer the kart climbs to the flag (reduced motion: it jumps there).
  */
 const W = 400, H = 236;
+const STALL_AT = 0.5, SUMMIT_AT = 0.86, CLIMB_MS = 1800;
+/** Where the kart is: stalled, then (once solved) it drives up to the flag; with reduced motion it is simply there. */
+function useKartAt(done: boolean) {
+  const [at, setAt] = useState(done ? SUMMIT_AT : STALL_AT);
+  useEffect(() => {
+    if (!done) return void setAt(STALL_AT);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return void setAt(SUMMIT_AT);
+    let raf = 0;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const u = Math.min(1, (t - t0) / CLIMB_MS);
+      const e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2; // ease in and out
+      setAt(STALL_AT + (SUMMIT_AT - STALL_AT) * e);
+      if (u < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [done]);
+  return at;
+}
 export function ClimbBoard({ st, act, alongIndex, busy, progress, say }: BoardProps) {
   const ex = st.exercise;
   const f = flags(st);
@@ -19,6 +39,7 @@ export function ClimbBoard({ st, act, alongIndex, busy, progress, say }: BoardPr
   const rules = (ex.params?.rules ?? 1) as 1 | 2 | 3;
   const done = f.solved;
   const [replay, setReplay] = useState(0);
+  const kartAt = useKartAt(done);
   const right = climbAnswer(c, rules);
   const rows: [string, string][] = [
     ["Front sprocket", `${c.f} teeth`],
@@ -35,7 +56,7 @@ export function ClimbBoard({ st, act, alongIndex, busy, progress, say }: BoardPr
       sub={rules === 1 ? "Smallest that climbs" : rules === 2 ? "Climb and flat speed" : "Every rule and the budget"}
       scene={
         <div className="gg-climbwrap" data-drop="kart">
-          <Frame w={W} h={H} label={`Lookout Hill. ${done ? `The kart, now on the ${c.opts[right]}-tooth rear sprocket, has climbed to the summit flag.` : "The kart is stopped on the steep part, a wheel chock holding it."}`} svg={<HillScene w={W} h={H} at={done ? 0.86 : 0.5} stalled={!done} key={done ? "up" : `stall${replay}`} />} />
+          <Frame w={W} h={H} label={`Lookout Hill. ${done ? `The kart, now on the ${c.opts[right]}-tooth rear sprocket, has climbed to the summit flag.` : "The kart is stopped on the steep part, a wheel chock holding it."}`} svg={<HillScene w={W} h={H} at={kartAt} stalled={!done} key={done ? "up" : `stall${replay}`} />} />
           {!done && say && (
             <button type="button" className="gg-replay" data-testid="gg-replaystall" aria-label="Hear what happened on the steep part" onClick={() => { audio.play("tap", { gain: 0.3 }); setReplay((r) => r + 1); void say("gg.test.stalls"); }}>
               What happened?

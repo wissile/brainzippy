@@ -26,6 +26,7 @@ import {
   type Q, add, div, mul, neg, sub,
   GAME_OF, KING, type Mode, TEST_VARS, TRUSSES, bestPassing, chainRatio, changed, climbs, compoundRatio, determinate, eq, failsWhy, fmtQ, gameOf, gearTurn, isFair, isZero,
   jointResidual, kindOf, lastTurn, memberLength, modeOf, passes, plain, q, quickOnFlat, solveTruss, torqueRatio, trainRatio, trainRatioByMesh, val, weighted, wheelPush,
+  BENCH_W, HUB_MIN, benchFit, compoundFit, crankReach, hubR, tradeModules,
 } from "../../src/games/gear-garage/logic";
 import { parseEntry } from "../../src/games/gear-garage/boards/shared";
 import { ggBetween, ggIntro, ggOutro } from "../../src/games/gear-garage/story";
@@ -403,6 +404,33 @@ describe("test data and decision matrices", () => {
       const right = ex.answer.kind === "choice" ? Number(ex.answer.correct.slice(1)) : -1;
       expect(right).toBe(climbAnswer(c, rules));
       expect(climbFails(c, rules, c.opts[right]!, c.price[right])).toEqual([]);
+    }
+  });
+});
+
+describe("bench layout: every printed tooth count fits its hub; the crank stays on the bench (QA M1, M6)", () => {
+  const fits = (t: number, m: number) => hubR((m * t) / 2, m) >= HUB_MIN;
+  it("straight trains (direction, crank, turns, idler): every hub holds its count; crank and last gear inside the bench", () => {
+    const trains = [...[2, 3, 5].flatMap((n) => TRAINS[n]!.map((t) => t.teeth)), ...TURNS_POOL.map((x) => [x.tin, x.tout]), ...IDLER_POOL.map((x) => [x.tin, x.tid, x.tout])];
+    expect(trains.length).toBeGreaterThan(250);
+    for (const teeth of trains) {
+      const { module, x0 } = benchFit(teeth);
+      for (const t of teeth) expect(fits(t, module), `${teeth} (${t} at module ${module.toFixed(2)})`).toBe(true);
+      const ax = x0 + (module * teeth[0]!) / 2 + module;
+      expect(ax - crankReach((module * teeth[0]!) / 2, module), `${teeth} crank`).toBeGreaterThanOrEqual(2);
+      const len = teeth.reduce((s, t) => s + t, 0) + 2;
+      expect(x0 + len * module, `${teeth} right edge`).toBeLessThanOrEqual(BENCH_W - 2);
+    }
+  });
+  it("trade pairs and compound trains: every printed count fits its hub", () => {
+    for (const t of TRADE_POOL) {
+      const mods = tradeModules(t.pairs);
+      t.pairs.forEach(([a, b], i) => { expect(fits(a, mods[i]!)).toBe(true); expect(fits(b, mods[i]!)).toBe(true); });
+    }
+    for (const c of COMPOUND_POOL) {
+      const { module, xa } = compoundFit(c.a, c.b, c.c, c.d);
+      expect(fits(c.a, module) && fits(c.d, module), JSON.stringify(c)).toBe(true);
+      expect(xa - crankReach((module * c.a) / 2, module)).toBeGreaterThanOrEqual(2);
     }
   });
 });

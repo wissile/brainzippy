@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { Brix } from "../../characters/library";
 import type { MascotState } from "../../engine/types";
-import { type Kind, type Truss, type Turn, jointAt } from "./logic";
+import { type Kind, type Truss, type Turn, hubR, jointAt } from "./logic";
 
 /**
  * Brix's Gear Garage — original SVG art. Older register (ages 12–14): workshop steel-navy and safety yellow (Brix's
@@ -13,7 +13,7 @@ export const INK = "#2B2140";
 export const GG = {
   navy: "#34557A", navyDeep: "#22384F", navyLight: "#7896BA", steel: "#B9C6D4", steelDark: "#8798AB",
   yellow: "#FFD43B", yellowDeep: "#F0B91C", paper: "#F6F3EA", grid: "#DCE3EA", wood: "#C99A62", woodDeep: "#9A6B3C",
-  tension: "#2F6DB0", compression: "#C0532B", zero: "#7A7486", glow: "#FFC24D", grass: "#7FB069", hill: "#B9925E", sky: "#DDEBF5", tail: "#D9A86C",
+  tension: "#2F6DB0", compression: "#C0532B", zero: "#7A7486", glow: "#FFC24D", glowEdge: "#9A6200", grass: "#7FB069", hill: "#B9925E", sky: "#DDEBF5", tail: "#D9A86C",
 } as const;
 const S = { stroke: INK, strokeLinejoin: "round" as const };
 
@@ -51,9 +51,6 @@ export function layoutTrain(teeth: readonly number[], module: number, x0: number
   });
   return out;
 }
-export const trainLength = (teeth: readonly number[], module: number) =>
-  (module * teeth[0]!) / 2 + (module * teeth[teeth.length - 1]!) / 2 + teeth.slice(0, -1).reduce((s, t, i) => s + (module * (t + teeth[i + 1]!)) / 2, 0) + 2 * module;
-
 /** Curved arrow around a gear showing its turn (clockwise or counterclockwise in screen space). */
 export function TurnArrow({ r, turn, tone = INK, side = "top" }: { r: number; turn: Turn; tone?: string; side?: "top" | "bottom" }) {
   // the arc runs over the top or under the bottom of the gear (away from its letter); clockwise = left → right on top
@@ -78,7 +75,7 @@ export function TurnArrow({ r, turn, tone = INK, side = "top" }: { r: number; tu
 export function Gear({ g, module, spin, labelAt = "top", crank = false, glow = false, showTeeth = true }: { g: GearSpec; module: number; spin: Turn | null; labelAt?: "top" | "bottom"; crank?: boolean; glow?: boolean; showTeeth?: boolean }) {
   const r = (module * g.teeth) / 2;
   const fill = g.tone === "yellow" ? GG.yellow : g.tone === "navy" ? GG.navyLight : GG.steel;
-  const hub = Math.min(Math.max(12, r * 0.42), r - 1.1 * module - 1);
+  const hub = hubR(r, module);
   const dur = `${(g.teeth * 0.32).toFixed(2)}s`;
   return (
     <g transform={`translate(${g.x.toFixed(1)} ${g.y.toFixed(1)})`}>
@@ -196,7 +193,9 @@ export const TrussSvg = memo(function TrussSvg({ t, loads, kinds = {}, glow = []
         const d = `M${jx(L, a.x)} ${jy(L, a.y)} L${jx(L, b.x)} ${jy(L, b.y)}`;
         return (
           <g key={mb.id} data-member={mb.id}>
-            {glow.includes(mb.id) && <path d={d} stroke={GG.glow} strokeWidth="16" strokeLinecap="round" opacity="0.85" />}
+            {/* the asked member: a dark-amber outline (5:1 on the paper) around a white channel, so it stands out by shape
+                as well as colour */}
+            {glow.includes(mb.id) && <><path className="gg-glow" d={d} stroke={GG.glowEdge} strokeWidth="18" strokeLinecap="round" /><path d={d} stroke="#FFFFFF" strokeWidth="12" strokeLinecap="round" /></>}
             <path d={d} stroke={k ? KIND_COLOR[k] : GG.navy} strokeWidth={k === "C" ? 9 : 7} strokeLinecap="round" strokeDasharray={k === "Z" ? "5 6" : undefined} />
             {k === "T" && <path d={d} stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />}
           </g>
@@ -374,19 +373,20 @@ export function GarageBackground() {
 
 /** Sticker "Gear Garage": two meshed gears (one striped like Brix's ruler tail) and a little summit flag. */
 export function GearGarageSticker() {
-  const left = layoutTrain([16, 12], 7, 30, 104, ["", ""]);
+  // module 4.2: the pair spans x 37–163 at y 120, inside the navy disc (r 78), clear of the flag above
+  const left = layoutTrain([16, 12], 4.2, 37.4, 120, ["", ""]);
   return (
     <svg className="gg-sticker" viewBox="0 0 200 200" role="img" aria-label="Gear Garage sticker: two meshed gears, one striped like Brix's ruler tail, and a little summit flag">
       <circle cx="100" cy="100" r="92" fill="#fff" stroke={INK} strokeWidth="6" />
       <circle cx="100" cy="100" r="78" fill={GG.navy} stroke={INK} strokeWidth="4" />
       {left.map((g, i) => (
         <g key={i} transform={`translate(${g.x} ${g.y}) rotate(${((g.phase * 180) / Math.PI).toFixed(1)})`}>
-          <path d={gearPath(g.teeth, 7)} fill={i === 0 ? GG.tail : GG.yellow} stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
+          <path d={gearPath(g.teeth, 4.2)} fill={i === 0 ? GG.tail : GG.yellow} stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
           {i === 0 && [-20, -10, 0, 10, 20].map((y) => <path key={y} d={`M-14 ${y} H${y % 20 === 0 ? 2 : -4}`} stroke={INK} strokeWidth="3" strokeLinecap="round" />)}
           <circle r="9" fill="#fff" stroke={INK} strokeWidth="3" />
         </g>
       ))}
-      <g transform="translate(136 66)"><path d="M0 22 L20 -6 L40 22 Z" fill={GG.grass} stroke={INK} strokeWidth="3" strokeLinejoin="round" /><path d="M20 -6 V-30" stroke={INK} strokeWidth="3" /><path d="M20 -30 L36 -24 L20 -18 Z" fill={GG.yellow} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" /></g>
+      <g transform="translate(100 54)"><path d="M0 22 L20 -6 L40 22 Z" fill={GG.grass} stroke={INK} strokeWidth="3" strokeLinejoin="round" /><path d="M20 -6 V-24" stroke={INK} strokeWidth="3" /><path d="M20 -24 L36 -18 L20 -12 Z" fill={GG.yellow} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" /></g>
     </svg>
   );
 }

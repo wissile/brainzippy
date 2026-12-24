@@ -22,11 +22,18 @@
 @media (orientation: portrait) and (max-width: 600px) {
   .game.play-screen:has(.gg-stage) .mascot-slot .critter { height: 5vh; max-height: 5vh; }
 }
+/* phones: the caption shown in the prompt pill (shared GameRunner) is stacked over the prompt in one grid cell, so a long
+   hint grows the pill instead of spilling out of its bubble (QA L1, fallback font) */
+@media (orientation: portrait) and (max-width: 699px), (max-height: 520px) and (orientation: landscape) {
+  .game.play-screen:has(.gg-stage) .prompt-pill.captioning .prompt-text-cell { display: grid; align-items: center; }
+  .game.play-screen:has(.gg-stage) .prompt-pill.captioning .prompt-text-cell > * { grid-area: 1 / 1; }
+  .game.play-screen:has(.gg-stage) .prompt-caption { position: relative; inset: auto; align-self: stretch; }
+}
 @media (max-width: 600px), (max-height: 520px) {
   .game.play-screen:has(.gg-stage) .prompt-text { font-size: 0.95rem; }
   .game.play-screen:has(.gg-stage) .prompt-caption { font-size: 1.05rem; line-height: 1.12; }
   .game.play-screen:has(.gg-stage) .prompt-caption[data-len="m"] { font-size: 0.98rem; }
-  .game.play-screen:has(.gg-stage) .prompt-caption[data-len="l"] { font-size: 0.92rem; }
+  .game.play-screen:has(.gg-stage) .prompt-caption[data-len="l"] { font-size: 0.82rem; }
 }
 
 .gg-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -60,7 +67,7 @@
 .gg-tab-sub { font-weight: 700; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .gg-badge { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 6px; border-radius: 999px; background: rgba(246, 243, 234, 0.95); box-shadow: 0 0 0 2px var(--navy); font-weight: 800; font-size: 0.85rem; color: var(--navy); }
 .gg-badge-dots { display: inline-flex; gap: 2px; }
-.gg-badge-dot { width: 13px; height: 13px; border-radius: 4px; border: 2px solid var(--navy); background: #fff; font-size: 9px; line-height: 9px; text-align: center; color: #fff; overflow: hidden; }
+.gg-badge-dot { width: 17px; height: 17px; border-radius: 4px; border: 2px solid var(--navy); background: #fff; font-size: 12px; line-height: 13px; font-weight: 900; text-align: center; color: #fff; overflow: hidden; }
 .gg-badge-dot.is-on { background: var(--navy); }
 .gg-badge-text { white-space: nowrap; }
 
@@ -165,16 +172,18 @@
 
 /* truss members: one button per member, cycling T → C → 0 */
 .gg-members { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 5px; }
+.gg-members > .gg-check { grid-column: 1 / -1; justify-self: center; margin-top: 3px; }
 .gg-member { min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 2px 8px; border-radius: 10px; border: 3px solid var(--ink); background: #fff; font-weight: 900; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.2); }
 .gg-member-id { font-family: var(--mono); font-size: 15px; }
 .gg-member-kind { min-width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 2.5px dashed #8a8496; font-size: 15px; color: #57516a; }
 .gg-member.is-T .gg-member-kind { border: 3px double var(--t); color: var(--t); }
-.gg-member.is-C .gg-member-kind { border: 3px solid var(--c); color: var(--c); }
+.gg-member.is-C .gg-member-kind { border: 3px solid var(--c); color: #9e3f1c; } /* text 5.4:1 on the chip */
 .gg-member.is-Z .gg-member-kind { border: 2.5px dashed var(--ink); color: var(--ink); }
 .gg-member.is-model { background: #fff3c9; }
 .gg-member.is-right { background: var(--gold); }
 
 .gg-note { margin: 0; padding: 5px 10px; border-radius: 10px; background: #fff4d6; border: 2px dashed #b07a00; font-weight: 700; font-size: 15px; line-height: 1.3; }
+.gg-method .gg-dir { font-weight: 900; color: #5a2a12; }
 .gg-method { margin: 0; padding: 5px 10px; border-radius: 10px; background: #e8f0f6; border-left: 5px solid #2f6db0; font-weight: 700; font-size: 15px; line-height: 1.3; }
 .gg-model { margin: 0; padding: 7px 10px; border-radius: 12px; background: #fffbea; border: 3px solid #b07a00; }
 .gg-model-title { margin: 0 0 3px; font-weight: 900; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: #6b4513; }
@@ -214,7 +223,9 @@
 .gg-part .is-best > * { background: #eef6ee; }
 .gg-bestmark { color: var(--ok); font-weight: 900; }
 .gg-matrix { font-size: 15px; }
-.gg-matrix .is-ask { background: #fff3c9; }
+.gg-matrix .is-ask { background: #fff3c9; box-shadow: inset 3px 0 0 #9a6200, inset -3px 0 0 #9a6200; } /* the asked column: framed and marked ▾, not by fill alone */
+.gg-matrix th.is-ask { box-shadow: inset 3px 0 0 #9a6200, inset -3px 0 0 #9a6200, inset 0 3px 0 #9a6200; }
+.gg-ask-mark { margin-left: 2px; color: #9a6200; }
 .gg-matrix .gg-conrow > * { background: #f4eef6; font-size: 13.5px; }
 .gg-matrix .is-fail { color: var(--bad); font-weight: 900; text-decoration: line-through 2px; }
 .gg-matrix .gg-totalrow > * { background: #eef6ee; }
@@ -242,19 +253,31 @@
   .gg-keyblock { flex-direction: row; flex-wrap: wrap; justify-content: center; }
   .gg-display { min-height: 44px; min-width: 120px; padding: 0 12px; }
   .gg-display-num { font-size: 1.5rem; }
-  .gg-keypad, .gg-keypad.has-frac { align-self: stretch; width: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
-  .gg-keypad .gg-key.is-done { grid-column: span 3; }
-  .gg-keypad.has-frac .gg-key.is-done { grid-column: span 2; }
+  /* two rows of seven keys (each ≥ 44 px wide at 360 px), so the diagram keeps its room */
+  .gg-keypad, .gg-keypad.has-frac { align-self: stretch; width: 100%; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .gg-keypad .gg-key.is-done { grid-column: span 2; }
+  .gg-keypad.has-frac .gg-key.is-done { grid-column: span 1; padding: 0; font-size: 0.95rem !important; }
+  .gg-keypad.is-model-on, .gg-keypad.has-frac.is-model-on { grid-template-columns: minmax(140px, 200px); justify-content: center; }
+  .gg-keypad.is-model-on .gg-key.is-done { font-size: 1.15rem !important; }
   .gg-key { height: 44px; }
   .gg-opt { min-height: 44px; padding: 3px 10px 3px 6px; font-size: 14.5px; }
   .gg-options { gap: 5px; }
   .gg-check { min-height: 46px; }
-  .gg-method, .gg-note { font-size: 13.5px; padding: 3px 8px; }
+  .gg-method, .gg-note { font-size: 13px; line-height: 1.25; padding: 3px 8px; }
   .gg-model { padding: 4px 8px; }
   .gg-model li { font-size: 13.5px; }
   .gg-panel:has(.gg-model) .gg-card, .gg-panel:has(.gg-model) .gg-qcard, .gg-panel:has(.gg-method) .gg-card-note { display: none; }
+  /* after a miss the method card takes the givens card's place (the givens stay in the prompt, the diagram and the
+     scene's text alternative), so the diagram keeps the room its labels need (≥ 12 px) */
+  .game-gears .gg-panel:has(.gg-method) .gg-card, .game-truss .gg-panel:has(.gg-method) .gg-card { display: none; }
   .gg-members { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .gg-members > .gg-check { grid-column: span var(--left, 5); justify-self: stretch; min-width: 0; min-height: 44px; padding: 0 6px; margin: 0; font-size: 1.05rem; }
   .gg-member { padding: 1px 4px; min-height: 44px; }
+  /* after a miss on phones: the method card takes the room of the model's assumptions and of the ruled-out options */
+  .gg-panel:has(.gg-method) .gg-foot-model, .gg-panel:has(.gg-method) .gg-opt.is-out { display: none; }
+  /* the truss foot (support push, example loads) is in the method card's first step and the diagram's caption; it
+     stays for screen readers */
+  .game-truss .gg-panel:has(.gg-method) .gg-foot { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .gg-member-id { font-size: 14px; }
   .gg-member-kind { min-width: 22px; height: 22px; font-size: 14px; }
   .gg-table { font-size: 13px; }
@@ -274,7 +297,8 @@
   /* the tables are the check (≠ marks) and the model (✓ best, totals, ✗ ruled out) on phones; the cards would squeeze them */
   /* the joint-by-joint model: on phones the last steps (the asked member and the cut-test check) stay; the support push is on the board */
   .mode-member .gg-model li:nth-last-child(n+4), .mode-member .gg-panel:has(.gg-model) .gg-foot { display: none; }
-  .mode-fair .gg-method, .mode-fair .gg-model, .mode-combine .gg-method, .mode-combine .gg-model, .mode-pick .gg-model, .mode-weights .gg-model { display: none; }
+  /* (visually hidden, not removed: screen readers still get the method and the worked steps on phones) */
+  .mode-fair .gg-method, .mode-fair .gg-model, .mode-combine .gg-method, .mode-combine .gg-model, .mode-pick .gg-model, .mode-weights .gg-model { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .gg-matrix th, .gg-matrix td { padding: 1px 3px; }
   .gg-matrix caption { white-space: normal; }
 }
@@ -303,7 +327,7 @@
   .gg-key { height: 44px; font-size: 1.15rem !important; }
   .gg-check { min-height: 44px; font-size: 1.05rem; }
   /* the diagnosed hint is captioned in the prompt bar on short screens; the method card would push the controls off */
-  .gg-method { display: none !important; }
+  .gg-method { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .gg-note { font-size: 13px; padding: 2px 8px; line-height: 1.2; }
   .gg-model { padding: 3px 8px; border-width: 2px; }
   .gg-model-title { display: none; }
@@ -327,9 +351,20 @@
   .gg-replay { min-height: 44px; }
   .mode-climb .gg-card-row { font-size: 12.5px; line-height: 1.12; }
 }
-/* the method card and model share a short panel with the options: tighten them on short screens */
-@container gg-stage (max-height: 420px) {
-  .gg-panel .gg-note[data-testid="gg-direction"] { display: none; }
+
+/* ---------- the helper (Dabble) on large landscape screens ----------
+   The shared helper is fixed to the top-right corner, where its bubble covered the givens card and the checklist chip
+   (and ran off the edge with the fallback font; QA, 1280x800). Here it stands at the top of the mascot column instead,
+   above Brix, clear of the prompt, the tab row and every control. */
+@media (orientation: landscape) and (min-height: 521px) {
+  .game.play-screen:has(.gg-stage) > .helper {
+    position: relative; inset: auto; grid-area: mascot; align-self: start; justify-self: stretch; z-index: 3;
+    flex-direction: column; align-items: center; gap: 6px; margin-top: 6px; min-width: 0;
+    animation-name: helper-pop;
+  }
+  .game.play-screen:has(.gg-stage) > .helper.leaving { animation-name: helper-drop; }
+  .game.play-screen:has(.gg-stage) > .helper .helper-bubble { max-width: 100%; margin-top: 0; }
+  .game.play-screen:has(.gg-stage) > .helper .helper-bubble.tail-right::after { right: auto; top: auto; bottom: -14px; left: 50%; margin: 0 0 0 -11px; transform: rotate(45deg); }
 }
 
 /* ---------- story ---------- */
