@@ -255,7 +255,8 @@
   .gg-display-num { font-size: 1.5rem; }
   /* two rows of seven keys (each ≥ 44 px wide at 360 px), so the diagram keeps its room */
   .gg-keypad, .gg-keypad.has-frac { align-self: stretch; width: 100%; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px 2px; }
-  .gg-panel:has(.gg-keypad) { padding-inline: 3px; }
+  .gg-panel:has(.gg-keypad) { padding-inline: 4px; }
+  .gg-stage .gg-keypad .gg-key:focus-visible { outline-offset: -1px; } /* the ring stays inside the narrow panel */
   .gg-keypad .gg-key.is-done { grid-column: span 2; }
   .gg-keypad.has-frac .gg-key.is-done { grid-column: span 1; padding: 0; font-size: 0.95rem !important; }
   .gg-keypad.is-model-on, .gg-keypad.has-frac.is-model-on { grid-template-columns: minmax(140px, 200px); justify-content: center; }
