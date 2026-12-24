@@ -36,6 +36,13 @@ const sel = (testid: string, v: string) => `[data-testid="${testid}"][data-value
 const desktopOnly = () => test.skip(test.info().project.name !== "desktop", "viewport set explicitly; one project");
 const CI_FONT = '*{font-family:"DejaVu Sans",sans-serif !important}';
 const MODEL_SHOWN = ".is-model:visible";
+/**
+ * Findings in shared code (the app's story / outro Skip button at 48 px, under the 64 px aim but over the 44 px floor;
+ * the runner's reward-screen lines, which have no bubble on that screen). The fix review left them to the main agent
+ * (QA L1/L4/L6/L7 are shared): they are written to the evidence JSON under "shared" and not asserted here.
+ */
+const SHARED_LEFT = [/^button\[(story|outro)-skip\]: target \d+x\d+ px \(< 64 aim\) \[chrome\]$/];
+const splitShared = (bad: string[]) => ({ own: bad.filter((b) => !SHARED_LEFT.some((re) => re.test(b))), shared: bad.filter((b) => SHARED_LEFT.some((re) => re.test(b))) });
 
 test.describe.configure({ mode: "parallel" });
 
@@ -297,11 +304,14 @@ for (const vp of VIEWPORTS) {
     const errors = collectErrors(page);
     await page.setViewportSize(vp);
     const out: Record<string, string[]> = {};
+    const shared: Record<string, string[]> = {};
     const models: Record<string, unknown> = {};
     const shot = (n: string) => page.screenshot({ path: `${QA}/layout-${vp.name}-${n}.png` });
     const audit = async (key: string, state = "") => {
       const a = await auditPage(page, state);
-      if (a.bad.length) out[key] = a.bad;
+      const { own, shared: sh } = splitShared(a.bad);
+      if (own.length) out[key] = own;
+      if (sh.length) shared[key] = sh;
       if (state === "model") models[key] = a.model;
     };
     const check = async (key: string, shotName: string, state = "") => {
@@ -352,7 +362,7 @@ for (const vp of VIEWPORTS) {
         await check("reward", "91-reward");
       }
     }
-    writeFileSync(`${QA}/layout-${vp.name}.json`, JSON.stringify({ issues: out, model: models }, null, 1));
+    writeFileSync(`${QA}/layout-${vp.name}.json`, JSON.stringify({ issues: out, shared, model: models }, null, 1));
     expect.soft(out, `${vp.name} layout issues`).toEqual({});
     expect.soft(errors).toEqual([]);
   });
@@ -428,7 +438,9 @@ for (const vp of [VP["1280x800"]!, VP["390x844"]!, VP["863x360"]!]) {
         }
         const bodies = order.filter((o) => o === "body").length;
         if (bodies > 1) issues.push(`${k} ${m}: one Tab cycle passed <body> ${bodies} times (focus falls out of the page)`);
-        if (!order.some((o) => o.includes("choice"))) issues.push(`${k} ${m}: no answer card in the Tab cycle`);
+        // tap every with the model: the rules are picked for the child and Ready is the answer control (the cards are inert)
+        const answerCtl = ex.answer.kind === "set" && m === "model" ? ["choice", "done"] : ["choice"];
+        if (!order.some((o) => answerCtl.some((a) => o.includes(a)))) issues.push(`${k} ${m}: no answer control in the Tab cycle`);
         steps.push(`${m} tab cycle: ${order.join(" › ")}`);
         return order;
       };
@@ -680,7 +692,10 @@ const captions = (page: Page) => page.evaluate(() => (window as unknown as { __c
 const visibleCaps = (page: Page) => page.evaluate(() => (window as unknown as { __vis?: { text: string }[] }).__vis?.map((c) => c.text) ?? []);
 const resetCaps = (page: Page) => page.evaluate(() => { const w = window as unknown as { __caps: unknown[]; __vis: unknown[] }; w.__caps = []; w.__vis = []; });
 const seenVisibly = (vis: string[], t: string) => vis.some((v) => v.includes(t) || t.includes(v));
-const PUNISH = /\b(wrong|incorrect|fail(ed)?|bad|careless|lost|silly|oops|no!|try harder|too slow)\b/i;
+const PUNISH_WORDS = /\b(wrong|incorrect|fail(ed)?|bad|careless|lost|silly|oops|no!|try harder|too slow)\b/i;
+/** Words about a build, not the child: a test or a part "failed", "what's wrong" with the playground (known false positive). */
+const ABOUT_BUILDS = /\b(?:one part|the part that|a cross) failed\b|\bfailed its test\b|\bwhat's wrong\b/gi;
+const PUNISH = { test: (t: string) => PUNISH_WORDS.test(t.replace(ABOUT_BUILDS, "")) };
 
 test("QA captions (muted) + never punished: every prompt, card reading, hint and model line reaches the live region AND a visible bubble; misses cost nothing", async ({ page }) => {
   desktopOnly();
@@ -791,8 +806,12 @@ test("QA captions (muted): a whole round from the story: intro / between / outro
   const missingOutro = Object.keys(PG_LINES).filter((k) => k.startsWith("pg.story.outro")).filter((k) => !has(all, k));
   const patterns = allVoiceTexts().map(asPattern);
   const unmatched = [...new Set(all)].filter((t) => !patterns.some((p) => p.test(t)));
-  const notVisible = [...new Set(all)].filter((t) => !seenVisibly(vis, t)).map((t) => `${keyOf(t)} | ${t.slice(0, 60)}`);
-  writeFileSync(`${QA}/captions-round.json`, JSON.stringify({ ids, missingIntro, introNotVisible, missingBetween, missingOutro, unmatched, notVisible, captions: all.map((c) => `${keyOf(c)} | ${c}`), visible: vis }, null, 1));
+  // the runner's own reward-screen lines (shared catalogue, not this world's) have no bubble there: shared, noted only
+  const isShared = (t: string) => !keyOf(t).startsWith("pg.");
+  const notVisibleAll = [...new Set(all)].filter((t) => !seenVisibly(vis, t));
+  const notVisible = notVisibleAll.filter((t) => !isShared(t)).map((t) => `${keyOf(t)} | ${t.slice(0, 60)}`);
+  const sharedNotVisible = notVisibleAll.filter(isShared);
+  writeFileSync(`${QA}/captions-round.json`, JSON.stringify({ ids, missingIntro, introNotVisible, missingBetween, missingOutro, unmatched, notVisible, shared: { notVisible: sharedNotVisible }, captions: all.map((c) => `${keyOf(c)} | ${c}`), visible: vis }, null, 1));
   expect.soft(missingIntro, "intro lines missing from the live region").toEqual([]);
   expect.soft(missingBetween, "between lines missing").toEqual([]);
   expect.soft(missingOutro, "outro lines missing").toEqual([]);
