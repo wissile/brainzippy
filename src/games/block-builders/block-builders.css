@@ -71,7 +71,7 @@
 .bl-item-pic { display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; }
 .bl-item-pic > svg { animation: bl-pop-in var(--t-slow) var(--ease-bounce) both; }
 .bl-item.is-card { grid-template-rows: minmax(0, 1fr) auto; padding: 4px 4px 6px; gap: 0; }
-.bl-item.is-card .bl-item-pic > svg { width: 74%; height: 100%; }
+.bl-item.is-card .bl-item-pic > svg { width: 74%; height: 100%; min-height: 0; max-height: 100%; }
 .bl-card-word { font: 800 clamp(12px, 2.2cqmin, 15px)/1.05 var(--font-body, system-ui); text-align: center; color: var(--ink); max-width: 100%; padding-inline: 4px; text-wrap: balance; }
 .bl-toy { touch-action: none; }
 .bl-pick:not([aria-disabled="true"]):active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(43, 33, 64, 0.22); }
