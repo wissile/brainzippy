@@ -19,6 +19,8 @@ export interface CardSpec {
   result?: (o: AnswerOption) => { ok: boolean; word: string } | null;
   label: string;
   aspect?: number;
+  /** One row only: when the row is bound by its width, cards may grow taller, down to this aspect (picture room). */
+  minAspect?: number;
   maxH?: number;
   /** Words under the picture (default: the option's text). */
   showText?: boolean;
@@ -38,11 +40,11 @@ export interface CardSpec {
 }
 
 export function ChoiceCards({ st, act, spec }: Pick<BoardProps, "st" | "act"> & { spec: CardSpec }) {
-  const { options, render, describe, result, label, aspect = 1, maxH = 220, showText = true, shape = "column", tutorialId, drop, hot, selected, onToggle, oneRow, describedBy } = spec;
+  const { options, render, describe, result, label, aspect = 1, minAspect, maxH = 220, showText = true, shape = "column", tutorialId, drop, hot, selected, onToggle, oneRow, describedBy } = spec;
   const { canAct, celebrate, locked } = useCommon(st);
   const root = useRef<HTMLDivElement>(null);
   const [zoneRef, zone] = useSize<HTMLDivElement>();
-  const grid = oneRow ? rowGrid(options.length, zone.w - 8, zone.h - 8, aspect, 10, maxH) : fitGrid(options.length, zone.w - 8, zone.h - 8, aspect, 10, maxH);
+  const grid = oneRow ? rowGrid(options.length, zone.w - 8, zone.h - 8, aspect, 10, maxH, 64, minAspect) : fitGrid(options.length, zone.w - 8, zone.h - 8, aspect, 10, maxH);
   const isSet = !!onToggle;
   // after a miss, focus goes to a control that can be pressed: the glowing card, or (tap every, with the model) Ready
   useMissFocus(st, root, ...(isSet ? [LIVE_CARD, LIVE_READY] : ['[data-testid="choice"].is-model', LIVE_CARD]));
@@ -98,10 +100,14 @@ export function ChoiceCards({ st, act, spec }: Pick<BoardProps, "st" | "act"> & 
 const LIVE_CARD = '[data-testid="choice"]:not(.is-out):not([aria-disabled="true"])';
 const LIVE_READY = '[data-testid="done"]:not([aria-disabled="true"])';
 
-/** One row of n cards of aspect `aspect` (width ÷ height), never under 64 px on the short side. Pure. */
-export function rowGrid(n: number, w: number, h: number, aspect: number, gap = 10, maxH = 220, min = 64): { cols: number; cw: number; ch: number } {
+/**
+ * One row of n cards of aspect `aspect` (width ÷ height), never under 64 px on the short side. With `minAspect`, a row
+ * that is bound by its width (a phone) lets its cards grow taller into the free height, down to that aspect. Pure.
+ */
+export function rowGrid(n: number, w: number, h: number, aspect: number, gap = 10, maxH = 220, min = 64, minAspect = aspect): { cols: number; cw: number; ch: number } {
   let ch = Math.floor(Math.min(maxH, h, (w - gap * (n - 1)) / n / aspect));
   let cw = Math.floor(ch * aspect);
+  if (minAspect < aspect) ch = Math.max(ch, Math.floor(Math.min(maxH, h, cw / minAspect)));
   if (ch < min) { ch = min; cw = Math.max(cw, Math.ceil(min * aspect)); }
   if (cw < min) { cw = min; ch = Math.max(ch, Math.ceil(min / aspect)); }
   return { cols: n, cw, ch };

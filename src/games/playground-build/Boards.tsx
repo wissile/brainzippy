@@ -191,7 +191,8 @@ export function PickBoard(props: P) {
       options: opts,
       label: "Which plan follows every rule? Choose a plan",
       aspect: 1.2, maxH: 260,
-      render: (o) => <ProjectArt pj={pj} a={parsePlan(o.art).a} plan />,
+      // the plank count as an HTML tag (as on Test Day): three plans on a phone draw the pile too small for SVG digits
+      render: (o) => { const a = parsePlan(o.art).a; return <span className="pg-fix-pic"><ProjectArt pj={pj} a={a} plan pileNumber={false} /><PileTag n={a.planks ?? 0} short /></span>; },
       describe: (o) => `${o.text}: ${planWordsOf(pj, o)}`,
       result: (o) => {
         const b = broken(pj, parsePlan(o.art).a, rules);
@@ -543,7 +544,7 @@ export function FixBoard(props: P) {
     } sceneLabel="testday" live={celebrate ? "Every rule passes now." : ""} spec={{
       options: opts,
       label: "Which fix makes it pass? Choose a fix",
-      aspect: 0.85, maxH: 240, oneRow: true,
+      aspect: 0.85, minAspect: 0.6, maxH: 240, oneRow: true,
       render: (o) => { const f = parseFixOpt(o.art); return <span className="pg-fix-pic"><ProjectArt pj={f.pj} a={f.a} plan={f.type === "restart"} parts={false} /><PileTag n={f.a.planks ?? 0} short /></span>; },
       describe: (o) => `${o.text ?? o.id} (${parseFixOpt(o.art).a.planks ?? 0} planks)`,
       result: (o) => {

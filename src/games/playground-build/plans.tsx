@@ -15,7 +15,8 @@ const lookOf = (plan: boolean, a: Attrs): Look =>
 /** The part changed by Test Day's "change a part that passed" option is painted bright (and gets a brush mark). */
 const painted = (a: Attrs, kind: Kind) => (a.painted ?? 0) === KINDS.indexOf(kind) + 1;
 
-export function ProjectArt({ pj, a, plan, parts = true }: { pj: ProjectId; a: Attrs; plan: boolean; parts?: boolean }) {
+/** `pileNumber: false` leaves the pile's number out (the card shows it as an HTML tag that never shrinks under 12 px). */
+export function ProjectArt({ pj, a, plan, parts = true, pileNumber = true }: { pj: ProjectId; a: Attrs; plan: boolean; parts?: boolean; pileNumber?: boolean }) {
   const L = lookOf(plan, a);
   const showParts = parts && pj !== "cover";
   return (
@@ -31,7 +32,7 @@ export function ProjectArt({ pj, a, plan, parts = true }: { pj: ProjectId; a: At
         {a.fancy ? <Fancy /> : null}
       </g>
       {(a.painted ?? 0) > 0 && <Brush />}
-      {showParts && <PlankPile n={a.planks ?? 0} plan={plan} />}
+      {showParts && <PlankPile n={a.planks ?? 0} plan={plan} number={pileNumber} />}
     </svg>
   );
 }
@@ -56,14 +57,14 @@ const Brush = () => (
   </g>
 );
 /** The plank pile: one drawn plank per plank (two rows when many) and the number. */
-export function PlankPile({ n, plan }: { n: number; plan: boolean }) {
+export function PlankPile({ n, plan, number = true }: { n: number; plan: boolean; number?: boolean }) {
   return (
     <g>
       <rect x="0" y="116" width="200" height="24" fill={plan ? "#EEF4FB" : "#F7EBD3"} />
       <g stroke={plan ? PG.line : INK} strokeWidth="1.8" fill={plan ? "#fff" : PG.plank}>
         {Array.from({ length: n }, (_, i) => <rect key={i} x={4 + i * 15} y="120" width="12" height="16" rx="2" />)}
       </g>
-      <text x="196" y="136" textAnchor="end" className="pg-pile-n" data-planks={n}>{n}</text>
+      {number && <text x="196" y="136" textAnchor="end" className="pg-pile-n" data-planks={n}>{n}</text>}
     </g>
   );
 }
