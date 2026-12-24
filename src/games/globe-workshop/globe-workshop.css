@@ -296,6 +296,7 @@
 .gw-handle { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid var(--ink); background: rgba(255, 255, 255, 0.88); font-size: 20px; font-weight: 900; touch-action: none; cursor: grab !important; }
 .gw-sizerow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: center; }
 .gw-sizerow .gw-card { flex: 1 1 100%; }
+.gw-sizerow .gw-card dl { grid-template-columns: minmax(0, 1fr); } /* one area per line: side by side they overran the card (QA 9) */
 /* map pins (crates, letters) */
 .gw-pinbtn { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid var(--ink); background: rgba(255, 255, 255, 0.92); display: flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 2px 0 rgba(43, 33, 64, 0.25); }
 .gw-pin-letter { font-family: var(--font-display); font-weight: 900; font-size: 1.1rem; }
@@ -467,6 +468,8 @@
   .gw-letter, .gw-histcard { padding: 6px 10px; margin: 4px; }
   .gw-letter-body, .gw-hist-text { font-size: 14px; line-height: 1.3; }
   .gw-compass { grid-template-rows: repeat(3, 44px); grid-template-columns: repeat(3, 48px); gap: 2px; }
+  /* with the worked model the flag is already placed (the compass is locked): the steps take the compass's room (QA 10) */
+  .mode-plot .gw-panel:has(.gw-model) .gw-compass { display: none; }
   .gw-readout { display: none; }
 }
 
