@@ -55,6 +55,8 @@
   border-radius: 999px; border: 3px solid var(--ink); background: #fff; box-shadow: 0 4px 0 rgba(43, 33, 64, 0.2);
   font: 800 clamp(14px, 4.4cqmin, 20px)/1 var(--font-display, system-ui); color: var(--ink); animation: bl-pop-in 360ms var(--ease-bounce) both;
 }
+/* fix scenes keep their target (the teddy on the shelf, the sun) top-right, and Both keeps its chosen card top-left: centre the badge there */
+.bl-stage.is-fix .bl-result, .bl-stage.is-both .bl-result { left: 0; right: 0; margin-inline: auto; width: max-content; }
 .bl-result-glyph { display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; border: 2px solid var(--ink); font-size: 0.95em; }
 .bl-result.is-ok .bl-result-glyph { background: var(--go-top, #8be08b); }
 .bl-result.is-bad .bl-result-glyph { background: #ffd0dc; }
