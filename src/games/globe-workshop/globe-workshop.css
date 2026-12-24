@@ -522,7 +522,7 @@
   .gw-scene { border-width: 2px; min-height: min(150px, 30cqh); }
   .mode-clock .gw-scene, .mode-call .gw-scene, .mode-exception .gw-scene, .mode-closure .gw-scene, .mode-madewhere .gw-scene, .mode-mapjob .gw-scene { min-height: min(206px, 42cqh); }
   .mode-truesize .gw-scene, .mode-ratio .gw-scene { min-height: min(236px, 46cqh); }
-  .mode-reasons .gw-scene, .mode-history .gw-scene { min-height: min(168px, 34cqh); }
+  .mode-reasons .gw-scene, .mode-history .gw-scene { min-height: min(160px, 32cqh); }
   .mode-pushpull .gw-scene { min-height: min(120px, 26cqh); }
   /* the areas are on the map itself; the card would only repeat them */
   .gw-sizerow .gw-card { display: none; }
@@ -532,6 +532,9 @@
   /* with the worked model the controls it set are locked: the steps take their room */
   .mode-plot .gw-panel:has(.gw-model) :is(.gw-compass, .gw-readout), .mode-clock .gw-panel:has(.gw-model) .gw-steps { display: none; }
   .gw-model-title { display: none; }
+  .gw-model li { line-height: 1.2; }
+  /* while the worked model shows, the tab row and the (already used) Move button give their room to the steps */
+  .gw-stage:has(.gw-model) .gw-tabrow, .gw-panel:has(.gw-model) .gw-sizerow { display: none; }
   .gw-stepbtn { min-width: 0; padding: 0 9px; }
   .gw-steps { flex-wrap: nowrap; gap: 5px; }
   /* push/pull: the long cards a size smaller, so five fit with the bins above */
