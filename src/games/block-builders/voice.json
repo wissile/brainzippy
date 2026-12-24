@@ -655,15 +655,15 @@
       "speaker": "gloop"
     },
     "bl.hint.train.tower.bigtop": {
-      "text": "The lookout tower tumbled! Big on top tips over. Which one is flat and wide at the bottom, and small on top?",
+      "text": "The tower tumbled! Big on top tips over. Find one wide at the bottom and small on top.",
       "speaker": "gloop"
     },
     "bl.hint.train.tower.round": {
-      "text": "The lookout tower rolled away! Round things roll. Which one is flat and wide at the bottom, and small on top?",
+      "text": "The tower rolled away! Round things roll. Find one wide at the bottom and small on top.",
       "speaker": "gloop"
     },
     "bl.hint.train.tower.narrow": {
-      "text": "The lookout tower wobbled over! A thin bottom tips. Which one is flat and wide at the bottom, and small on top?",
+      "text": "The tower wobbled over! A thin bottom tips. Find one wide at the bottom and small on top.",
       "speaker": "gloop"
     },
     "bl.hint.train.wheels.square": {
@@ -687,15 +687,15 @@
       "speaker": "gloop"
     },
     "bl.hint.train.cargo.bigtop": {
-      "text": "The load tipped onto the soft floor! Big on top tips. Which one is flat and wide at the bottom, and small on top?",
+      "text": "The load tipped! Big on top tips. Find one wide at the bottom and small on top.",
       "speaker": "gloop"
     },
     "bl.hint.train.cargo.round": {
-      "text": "The load rolled off onto the soft floor! Round things roll. Which one is flat and wide at the bottom, and small on top?",
+      "text": "The load rolled off! Round things roll. Find one wide at the bottom and small on top.",
       "speaker": "gloop"
     },
     "bl.hint.train.cargo.narrow": {
-      "text": "The load wobbled over onto the soft floor! A thin bottom tips. Which one is flat and wide at the bottom, and small on top?",
+      "text": "The load fell over! A thin bottom tips. Find one wide at the bottom and small on top.",
       "speaker": "gloop"
     },
     "bl.praise.pick.plank": {
@@ -783,15 +783,15 @@
       "speaker": "brix"
     },
     "bl.hint.plank.bigtop": {
-      "text": "Tumble! Big on top tips over. A long, flat plank holds even a big block up. Find the tower standing on the long plank.",
+      "text": "Tumble! Big on top tips over. Find the tower on the long, flat plank.",
       "speaker": "gloop"
     },
     "bl.hint.plank.round": {
-      "text": "Tumble! Round things roll away. A long, flat plank holds even a big block up. Find the tower standing on the long plank.",
+      "text": "Tumble! Round things roll away. Find the tower on the long, flat plank.",
       "speaker": "gloop"
     },
     "bl.hint.plank.narrow": {
-      "text": "Tumble! A thin bottom wobbles over. A long, flat plank holds even a big block up. Find the tower standing on the long plank.",
+      "text": "Tumble! A thin bottom wobbles over. Find the tower on the long, flat plank.",
       "speaker": "gloop"
     },
     "bl.praise.pick.L": {
@@ -896,6 +896,266 @@
     },
     "bl.praise.fix.pillar": {
       "text": "A block underneath! Now the bridge doesn't sag.",
+      "speaker": "brix"
+    },
+    "bl.name.card.high": {
+      "text": "Too high.",
+      "speaker": "brix"
+    },
+    "bl.name.card.cross": {
+      "text": "Can't cross.",
+      "speaker": "brix"
+    },
+    "bl.name.card.wet": {
+      "text": "Gets wet.",
+      "speaker": "brix"
+    },
+    "bl.name.card.heavy": {
+      "text": "Too heavy.",
+      "speaker": "brix"
+    },
+    "bl.name.card.falls": {
+      "text": "Falls over.",
+      "speaker": "brix"
+    },
+    "bl.name.card.rolls": {
+      "text": "Rolls away.",
+      "speaker": "brix"
+    },
+    "bl.name.card.step": {
+      "text": "Big step.",
+      "speaker": "brix"
+    },
+    "bl.name.card.sunny": {
+      "text": "Too sunny.",
+      "speaker": "brix"
+    },
+    "bl.name.card.bumpy": {
+      "text": "Bumpy.",
+      "speaker": "brix"
+    },
+    "bl.name.card.hard": {
+      "text": "Too hard.",
+      "speaker": "brix"
+    },
+    "bl.name.card.sags": {
+      "text": "Sags.",
+      "speaker": "brix"
+    },
+    "bl.name.fix.steps": {
+      "text": "Steady steps.",
+      "speaker": "brix"
+    },
+    "bl.name.fix.bridge": {
+      "text": "A plank bridge.",
+      "speaker": "brix"
+    },
+    "bl.name.fix.lid": {
+      "text": "A waterproof lid.",
+      "speaker": "brix"
+    },
+    "bl.name.fix.wheels": {
+      "text": "Wheels.",
+      "speaker": "brix"
+    },
+    "bl.name.fix.widebase": {
+      "text": "A wide block at the bottom.",
+      "speaker": "brix"
+    },
+    "bl.name.fix.edge": {
+      "text": "A little wall along the edge.",
+      "speaker": "brix"
+    },
+    "bl.name.fix.ramp": {
+      "text": "A ramp.",
+      "speaker": "brix"
+    },
+    "bl.name.fix.shade": {
+      "text": "A shade roof.",
+      "speaker": "brix"
+    },
+    "bl.name.fix.roundwheels": {
+      "text": "Round wheels.",
+      "speaker": "brix"
+    },
+    "bl.name.fix.cushion": {
+      "text": "A soft cushion.",
+      "speaker": "brix"
+    },
+    "bl.name.fix.pillar": {
+      "text": "A block underneath.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.ball": {
+      "text": "A ball.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.beachball": {
+      "text": "A beach ball.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.orange": {
+      "text": "An orange.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.tennisball": {
+      "text": "A tennis ball.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.canLying": {
+      "text": "A can lying down.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.log": {
+      "text": "A log lying down.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.wheel": {
+      "text": "A toy wheel.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.jar": {
+      "text": "A bead jar lying down.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.cube": {
+      "text": "A toy cube.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.flatbox": {
+      "text": "A flat box.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.book": {
+      "text": "A book.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.brick": {
+      "text": "A brick.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.plank": {
+      "text": "A plank.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.canStanding": {
+      "text": "A can standing up.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.block": {
+      "text": "A wooden block.",
+      "speaker": "brix"
+    },
+    "bl.name.thing.tissuebox": {
+      "text": "A tissue box.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.plastic": {
+      "text": "A plastic sheet.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.tray": {
+      "text": "A metal tray.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.paper": {
+      "text": "Paper.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.towel": {
+      "text": "A towel.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.cardboard": {
+      "text": "Cardboard.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.woodblock": {
+      "text": "A wooden block.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.brick": {
+      "text": "A brick.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.pillow": {
+      "text": "A pillow.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.pudding": {
+      "text": "Pudding.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.sponge": {
+      "text": "A sponge.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.rope": {
+      "text": "Rope.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.ribbon": {
+      "text": "Ribbon.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.stick": {
+      "text": "A stick.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.noodle": {
+      "text": "A cooked noodle.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.paperstrip": {
+      "text": "A paper strip.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.woodplank": {
+      "text": "A wooden plank.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.board": {
+      "text": "A thick board.",
+      "speaker": "brix"
+    },
+    "bl.name.mat.cloth": {
+      "text": "Cloth.",
+      "speaker": "brix"
+    },
+    "bl.name.piece.S": {
+      "text": "A small block.",
+      "speaker": "brix"
+    },
+    "bl.name.piece.M": {
+      "text": "A middle block.",
+      "speaker": "brix"
+    },
+    "bl.name.piece.L": {
+      "text": "A big block.",
+      "speaker": "brix"
+    },
+    "bl.name.piece.P": {
+      "text": "A long plank.",
+      "speaker": "brix"
+    },
+    "bl.name.piece.F": {
+      "text": "A flat box.",
+      "speaker": "brix"
+    },
+    "bl.name.piece.W": {
+      "text": "A big long block.",
+      "speaker": "brix"
+    },
+    "bl.name.piece.B": {
+      "text": "A ball.",
+      "speaker": "brix"
+    },
+    "bl.name.piece.CS": {
+      "text": "A can standing up.",
+      "speaker": "brix"
+    },
+    "bl.name.piece.CL": {
+      "text": "A log lying on its side.",
       "speaker": "brix"
     }
   }

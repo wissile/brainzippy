@@ -25,9 +25,84 @@ export interface PickProps {
   out?: boolean;
   /** The modelled answer glows on this option. Default: st.model === id. */
   model?: boolean;
+  /** Press and hold (or a long touch) says this option's name without choosing it: pre-readers hear the card words. */
+  onHold?: () => void;
+  /** The card read-out is saying this option's name now: it gets a ring. */
+  reading?: boolean;
 }
 
-export function Pick({ st, act, id, label, className = "", children, testid = "choice", attrs = {}, style, onPick, out: outProp, model }: PickProps) {
+/** A press held for HOLD_MS says the name instead of choosing (the click that ends the hold is swallowed). One press at a time. */
+export const HOLD_MS = 500;
+let holdTimer: number | null = null;
+let heldBy: string | null = null;
+const clearHold = () => {
+  if (holdTimer !== null) window.clearTimeout(holdTimer);
+  holdTimer = null;
+};
+export function holdHandlers(id: string, onHold?: () => void) {
+  if (!onHold) return {};
+  return {
+    onPointerDown: () => {
+      heldBy = null;
+      clearHold();
+      holdTimer = window.setTimeout(() => {
+        holdTimer = null;
+        heldBy = id;
+        onHold();
+      }, HOLD_MS);
+    },
+    onPointerUp: clearHold,
+    onPointerLeave: clearHold,
+    onPointerCancel: clearHold,
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  };
+}
+/** True (once) when this click ends a hold on `id`: the press said the name, so it doesn't choose. */
+export function swallowHold(id: string): boolean {
+  const h = heldBy === id;
+  heldBy = null;
+  return h;
+}
+
+/**
+ * The word cards read aloud for pre-readers: once the prompt (and any first-time explanation) has been said and the
+ * board has been quiet for a moment, Brix says each card's word while it gets a ring. Again after each miss, for the
+ * cards still in play. Never over other speech, never once the child has chosen, never with the model showing.
+ */
+export function useReadOut(st: BoardProps["st"], ids: readonly string[], lineOf: (id: string) => string | null, speaking: boolean, say?: BoardProps["say"], enabled = true) {
+  const [reading, setReading] = useState<string | null>(null);
+  const doneFor = useRef(-1);
+  const heard = useRef(false);
+  const live = useRef(true);
+  const ok = enabled && !!say && st.phase === "answering" && st.model === null;
+  const cur = useRef({ ok, attempts: st.attempts, eliminated: st.eliminated });
+  cur.current = { ok, attempts: st.attempts, eliminated: st.eliminated };
+  useEffect(() => () => void (live.current = false), []);
+  useEffect(() => {
+    if (speaking) heard.current = true;
+    if (!ok || speaking || !heard.current || doneFor.current === st.attempts) return;
+    const t = window.setTimeout(() => {
+      const at = st.attempts;
+      doneFor.current = at;
+      heard.current = false;
+      void (async () => {
+        for (const id of ids) {
+          const c = cur.current;
+          if (!live.current || !c.ok || c.attempts !== at) break;
+          const line = lineOf(id);
+          if (!line || c.eliminated.includes(id)) continue;
+          setReading(id);
+          await say!(line);
+        }
+        if (live.current) setReading(null);
+      })();
+    }, 800);
+    return () => window.clearTimeout(t);
+  }, [ok, speaking, st.attempts]); // eslint-disable-line react-hooks/exhaustive-deps
+  return ok ? reading : null;
+}
+
+export function Pick({ st, act, id, label, className = "", children, testid = "choice", attrs = {}, style, onPick, out: outProp, model, onHold, reading }: PickProps) {
   const { canAct, celebrate } = useCommon(st);
   const out = outProp ?? st.eliminated.includes(id);
   const isRight = celebrate && (st.lastAnswer === id || (Array.isArray(st.lastAnswer) && st.lastAnswer.includes(id)));
@@ -37,15 +112,16 @@ export function Pick({ st, act, id, label, className = "", children, testid = "c
   return (
     <button
       type="button"
-      className={`bl-pick ${className} ${out ? "is-out" : ""} ${isRight ? "is-right" : ""} ${isWrong ? "is-wrong" : ""} ${isModel ? "is-model" : ""}`}
+      className={`bl-pick ${className} ${reading ? "is-reading" : ""} ${out ? "is-out" : ""} ${isRight ? "is-right" : ""} ${isWrong ? "is-wrong" : ""} ${isModel ? "is-model" : ""}`}
       style={style}
       data-testid={testid}
       data-value={id}
       aria-disabled={!canAct || out}
       tabIndex={out ? -1 : 0}
       aria-label={`${label}${state}`}
+      {...holdHandlers(id, onHold)}
       onClick={() => {
-        if (!canAct || out) return;
+        if (swallowHold(id) || !canAct || out) return;
         if (onPick) onPick();
         else act({ type: "SUBMIT", value: id });
       }}

@@ -40,7 +40,7 @@ export function TrainBoard({ st, act, say, busy }: BoardProps) {
   useFocusOnLoad(st, () => rootRef.current, '[data-testid="choice"]');
   const value = model && !single ? modelIds : rows.every((r) => sel[r]) ? rows.map((r) => sel[r]!) : null;
   usePublish(ex.id, single ? null : value);
-  useReadyCue(!single && !!value && canAct && !model, speaking, say, { line: "bl.check.train" });
+  useReadyCue(!single && !!value, canAct && !model, st.attempts, speaking, say, { line: "bl.check.train" });
   useEffect(() => setSel({}), [ex.id]);
   const choose = (id: string) => {
     const row = rowOfId(id);
@@ -107,7 +107,7 @@ export function TrainBoard({ st, act, say, busy }: BoardProps) {
                 const on = !single && (model ? modelIds.includes(o.id) : sel[row] === o.id);
                 const ok = okRows.includes(row) && sel[row] === o.id;
                 const isModel = !single && !!model && modelIds.includes(o.id);
-                const label = `${row === "tower" || row === "cargo" ? `${row === "tower" ? "Tower" : "Load"} ${i + 1}: ${towerWords(towerOf(o.art))}` : partName(row, o.art)}${on ? ", chosen" : ""}${ok ? ", checked: it works" : ""}. ${single ? "Choose it" : "Put it on the train car"}`;
+                const label = `${row === "tower" || row === "cargo" ? `${row === "tower" ? "Tower" : "Load"} ${i + 1}: ${towerWords(towerOf(o.art))}` : partName(row, o.art)}${on ? ", chosen" : ""}${ok ? ", checked: it works" : ""}${model && !single ? "" : `. ${single ? "Choose it" : "Put it on the train car"}`}`;
                 return single ? (
                   <Pick key={o.id} st={st} act={act} id={o.id} className="bl-item bl-part" label={label}>
                     <span className="bl-item-pic">{partPic(row, o.art, fitRow(row))}</span>
@@ -122,7 +122,7 @@ export function TrainBoard({ st, act, say, busy }: BoardProps) {
                     aria-pressed={on}
                     aria-disabled={!canAct || !!model || okRows.includes(row) || st.eliminated.includes(o.id)}
                     tabIndex={!canAct || !!model || okRows.includes(row) || st.eliminated.includes(o.id) ? -1 : 0}
-                    aria-label={`${label}${st.eliminated.includes(o.id) && !model ? ". Tried already" : ""}${isModel ? ". Gloop shows it" : ""}`}
+                    aria-label={`${label}${st.eliminated.includes(o.id) && !model ? ". Tried already" : ""}${isModel ? ". Gloop shows it: press Ready" : ""}`}
                     onClick={() => choose(o.id)}
                   >
                     <span className="bl-item-pic">{partPic(row, o.art, fitRow(row))}</span>
@@ -140,7 +140,7 @@ export function TrainBoard({ st, act, say, busy }: BoardProps) {
         </div>
       )}
       <p className="sr-only">{ex.a11yDescription}</p>
-      <p className="sr-only" aria-live="polite">{celebrate ? (towerRow ? "The lookout tower stays up. Here comes the train!" : "All aboard! The train does a lap of Block Town.") : bad.length ? `Oh no: ${bad.map((r) => trainPartResult(ex, pick(r)!).word).join(" ")}` : ""}</p>
+      <p className="sr-only" aria-live="polite">{celebrate ? (towerRow ? "The lookout tower stays up. Here comes the train!" : "All aboard! The train does a lap of Block Town.") : bad.length ? `Let's look: ${bad.map((r) => trainPartResult(ex, pick(r)!).word).join(" ")}` : ""}</p>
     </div>
   );
 }

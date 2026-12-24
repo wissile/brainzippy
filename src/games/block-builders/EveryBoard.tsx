@@ -4,7 +4,7 @@ import type { BoardProps } from "../../game/boards";
 import { JobScene, MaterialArt } from "./art";
 import { JOB_NAME, JOB_SHORT, MATERIAL_NAME, jobOf, materialOf } from "./generator";
 import { materialResult } from "./logic";
-import { ResultBadge, cap } from "./parts";
+import { ResultBadge, cap, holdHandlers, swallowHold } from "./parts";
 import { focusSoon, gridFor, useAfterMiss, useCommon, useFocusOnLoad, usePublish, useReadyCue, useSize } from "./shared";
 
 /**
@@ -36,7 +36,7 @@ export function EveryBoard({ st, alongIndex, busy, say }: BoardProps) {
   usePublish(ex.id, model ? model : sel.length ? sel : null);
   useFocusOnLoad(st, () => rootRef.current, '[data-testid="choice"]');
   // "tap every one": after a pause with no new picks, a cue that doesn't imply "done" (one pick may not be all of them)
-  useReadyCue(sel.length > 0 && !model && canAct, speaking, say, { line: "bl.check.set", delayMs: 3500, key: sel.join() });
+  useReadyCue(sel.length > 0, !model && canAct, st.attempts, speaking, say, { line: "bl.check.set", delayMs: 3500, key: sel.join() });
   const toggle = (id: string) => {
     if (!act2 || okLocked.includes(id) || st.eliminated.includes(id)) return;
     busy?.();
@@ -72,8 +72,11 @@ export function EveryBoard({ st, alongIndex, busy, say }: BoardProps) {
                 aria-pressed={on}
                 aria-disabled={!act2 || isOut || ok}
                 tabIndex={isOut || ok || !act2 ? -1 : 0}
-                aria-label={`${cap(`the ${MATERIAL_NAME[materialOf(o.art)]}`)}${on ? ", chosen" : ""}${ok ? ", checked: it works" : ""}${isOut ? ", tried already" : ""}${isModel ? ". This one glows" : ""}. ${on ? "Press to put it back" : "Press to choose it"}`}
-                onClick={() => toggle(o.id)}
+                aria-label={`${cap(`the ${MATERIAL_NAME[materialOf(o.art)]}`)}${on ? ", chosen" : ""}${ok ? ", checked: it works" : ""}${isOut ? ", tried already" : ""}${model ? (isModel ? ". Gloop shows it: this one works. Press Ready" : "") : `. ${on ? "Press to put it back" : "Press to choose it"}`}`}
+                {...holdHandlers(o.id, say ? () => void say(`bl.name.mat.${materialOf(o.art)}`) : undefined)}
+                onClick={() => {
+                  if (!swallowHold(o.id)) toggle(o.id);
+                }}
               >
                 <MaterialArt m={materialOf(o.art)} />
                 {on && !isOut && !ok && <span className="bl-tick" aria-hidden="true" />}
@@ -83,7 +86,7 @@ export function EveryBoard({ st, alongIndex, busy, say }: BoardProps) {
         </div>
       </div>
       <p className="sr-only">{ex.a11yDescription}</p>
-      <p className="sr-only" aria-live="polite">{celebrate ? "Yes! Every one works." : `${sel.length} chosen.`}</p>
+      <p className="sr-only" aria-live="polite">{celebrate ? "Yes! Every one works." : outRes && out ? `The ${MATERIAL_NAME[materialOf(out.art)]} was tried: ${outRes.word}. ${sel.length} chosen.` : `${sel.length} chosen.`}</p>
     </div>
   );
 }

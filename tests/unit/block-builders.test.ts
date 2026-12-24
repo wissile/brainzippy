@@ -14,7 +14,7 @@ import { shouldExplain } from "../../src/game/explainRule";
 import { EXERCISE_PREFIX } from "../../src/analytics/schema";
 import { blockBuilders, blockTutorial } from "../../src/games/block-builders/definition";
 import {
-  BAND, BIGTOP, BL_LEVELS, BL_MAX_LEVEL, FIXES, GAME_OF, JOB_TABLE, L0_BIGTOP, L0_ROUND, L0_STAYS, NARROW, NOT_ROLL, PIECE, PLANK_TALL, PROBLEMS, PROBLEM_TABLE,
+  BAND, BIGTOP, BL_LEVELS, BL_MAX_LEVEL, CARD_WORD, FIXES, GAME_OF, JOB_TABLE, L0_BIGTOP, L0_ROUND, L0_STAYS, NARROW, NOT_ROLL, PIECE, PLANK_TALL, PROBLEMS, PROBLEM_TABLE,
   ROLLERS, ROUND, SLIDERS, SPHERES, STACK3, STACK4, STAYS, TUTORIAL_TOWER,
   cardOf, classifyTower, contactRatios, pieceArea, fixOf, generateBlockBuilders, isRoller, jobOf, materialOf, modeOf, optionArt, pieceOf, problemOf, rollQ, stackOrders,
   thingOf, towerHeight, towerOf, towerTest, trainRowsOf, wheelOf,
@@ -22,6 +22,7 @@ import {
 } from "../../src/games/block-builders/generator";
 import { alongSayFor, alongStepsFor, explainFor, hintFor, idleFor, innerGameKey, praiseFor, testResult, trainPartResult, usesReady } from "../../src/games/block-builders/logic";
 import pack from "../../src/content/packs/block-builders";
+import { nameLineOf } from "../../src/games/block-builders/PickBoard";
 import { JOB_BOX, TABLE_S, TABLE_Y, THING_TOP, fitMaterial, materialBox, testBlockY } from "../../src/games/block-builders/art";
 
 type ChoiceA = Extract<Answer, { kind: "choice" }>;
@@ -481,7 +482,7 @@ describe("Block Builders: diagnosed hints, explanations and praise (text checked
     expect(text("bl.hint.narrow")).toMatch(/thin bottom wobbles/);
     for (const k of ["bigtop", "round", "narrow"]) {
       expect(text(`bl.hint.${k}`)).toMatch(/wide at the bottom and small on top\.$/);
-      expect(text(`bl.hint.plank.${k}`)).toMatch(/Find the tower standing on the long plank\.$/);
+      expect(text(`bl.hint.plank.${k}`)).toMatch(/Find the tower on the long, flat plank\.$/);
     }
   });
 
@@ -643,6 +644,26 @@ describe("Block Builders: diagnosed hints, explanations and praise (text checked
 });
 
 describe("Block Builders: pictures agree with what is said", () => {
+  it("every named answer (card, build, thing, material, bottom block) has a spoken name line; towers have none (QA M2)", () => {
+    const missing = new Set<string>();
+    let named = 0;
+    for (let level = 0; level < BL_LEVELS.length; level++)
+      for (let seed = 1; seed <= 12; seed++)
+        for (const e of buildRound(blockBuilders, { level, seed }).exercises) {
+          const a = e.answer;
+          const arts = a.kind === "choice" || a.kind === "set" ? a.options.map((o) => o.art) : a.kind === "sequence" ? a.pieces.map((p) => p.art) : [];
+          for (const art of arts) {
+            const line = nameLineOf(art);
+            if ((art ?? "").startsWith("t~")) expect(line).toBeNull();
+            if (!line) continue;
+            named++;
+            if (!VOICE_LINES[line]) missing.add(line);
+          }
+        }
+    expect([...missing]).toEqual([]);
+    expect(named).toBeGreaterThan(100);
+    for (const [k, w] of Object.entries(CARD_WORD)) expect(VOICE_LINES[`bl.name.card.${k}`]?.text).toBe(`${w}.`);
+  });
   it("the test block lands exactly on the top of every stackable thing (never floating, never inside it)", () => {
     for (const t of ["cube", "flatbox", "book", "brick", "plank", "canStanding", "block", "tissuebox"] as const) {
       const thingTop = TABLE_Y + (THING_TOP[t] - 86) * TABLE_S;

@@ -65,7 +65,7 @@ export function SortBoard({ st, alongIndex, busy, say }: BoardProps) {
   useFocusOnLoad(st, () => rootRef.current, '[data-testid="toy"]');
   const complete = items.every((it) => shown[it.id] !== undefined);
   usePublish(ex.id, model ? model : complete ? assign : null);
-  useReadyCue(complete && !model && canAct, speaking, say, { line: "bl.check" });
+  useReadyCue(complete, !model && canAct, st.attempts, speaking, say, { line: "bl.check" });
   const firstFree = items.find((it) => shown[it.id] === undefined)?.id;
   const dragged = drag ? items.find((o) => o.id === drag.id) : undefined;
   return (
