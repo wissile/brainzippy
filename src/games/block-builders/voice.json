@@ -1,0 +1,902 @@
+{
+  "lines": {
+    "bl.ready": {
+      "text": "Hi, I'm Brix! Let's build Block Town for the toy train!",
+      "speaker": "brix"
+    },
+    "bl.back": {
+      "text": "Welcome back to Block Town! Ready to build some more?",
+      "speaker": "brix"
+    },
+    "bl.story.intro1": {
+      "text": "Choo choo! The toy train is coming to Block Town today."
+    },
+    "bl.story.intro2": {
+      "text": "But Block Town isn't built yet!"
+    },
+    "bl.story.intro3": {
+      "text": "Brix loves building. Gloop loves shapes."
+    },
+    "bl.story.intro4": {
+      "text": "Let's build it, test it, and make it strong!",
+      "speaker": "brix"
+    },
+    "bl.story.between2": {
+      "text": "Block Town is growing!"
+    },
+    "bl.story.between4": {
+      "text": "Toot toot! The train is getting closer."
+    },
+    "bl.story.between6": {
+      "text": "One more build, then the train arrives."
+    },
+    "bl.story.outro1": {
+      "text": "Here comes the train, chugging through Block Town!"
+    },
+    "bl.story.outro2": {
+      "text": "You built it, tested it and fixed it, just like Brix."
+    },
+    "bl.story.outro3": {
+      "text": "Here's your Block Builder sticker!"
+    },
+    "bl.prompt.tower": {
+      "text": "Which tower stays up when the board wobbles?",
+      "speaker": "brix"
+    },
+    "bl.prompt.bottom": {
+      "text": "Which one goes at the bottom?",
+      "speaker": "brix"
+    },
+    "bl.prompt.stack": {
+      "text": "Stack the blocks so the tower stays up.",
+      "speaker": "brix"
+    },
+    "bl.prompt.steady": {
+      "text": "This tower wobbles. Which bottom keeps it up?",
+      "speaker": "brix"
+    },
+    "bl.prompt.rolls": {
+      "text": "Which one will roll?",
+      "speaker": "brix"
+    },
+    "bl.prompt.stacks": {
+      "text": "Which one can you stack?",
+      "speaker": "brix"
+    },
+    "bl.prompt.slide": {
+      "text": "Which one slides down without rolling?",
+      "speaker": "brix"
+    },
+    "bl.prompt.sort": {
+      "text": "Rollers go with the wavy arrow. Stackers go with the blocks!",
+      "speaker": "brix"
+    },
+    "bl.prompt.job.roof": {
+      "text": "Which one makes a good roof for the train station?",
+      "speaker": "brix"
+    },
+    "bl.prompt.job.wall": {
+      "text": "Which one makes a good wall for the tunnel?",
+      "speaker": "brix"
+    },
+    "bl.prompt.job.cushion": {
+      "text": "Which one makes a good cushion for the train seat?",
+      "speaker": "brix"
+    },
+    "bl.prompt.job.rope": {
+      "text": "Which one makes a good pull-rope for the wagon?",
+      "speaker": "brix"
+    },
+    "bl.prompt.job.plank": {
+      "text": "Which one makes a good plank over the puddle?",
+      "speaker": "brix"
+    },
+    "bl.prompt.every.roof": {
+      "text": "Tap every one that makes a good roof!",
+      "speaker": "brix"
+    },
+    "bl.prompt.every.wall": {
+      "text": "Tap every one that makes a good wall!",
+      "speaker": "brix"
+    },
+    "bl.prompt.every.cushion": {
+      "text": "Tap every one that makes a good cushion!",
+      "speaker": "brix"
+    },
+    "bl.prompt.every.rope": {
+      "text": "Tap every one that makes a good pull-rope!",
+      "speaker": "brix"
+    },
+    "bl.prompt.every.plank": {
+      "text": "Tap every one that makes a good plank!",
+      "speaker": "brix"
+    },
+    "bl.prompt.problem.high": {
+      "text": "{friend} wants the teddy on the top shelf. What's the problem?",
+      "vary": {
+        "friend": [
+          "Bobbo",
+          "Puff",
+          "Hoot",
+          "Rumble",
+          "Zuzu"
+        ]
+      },
+      "speaker": "brix"
+    },
+    "bl.prompt.problem.cross": {
+      "text": "{friend}'s toy car wants to get to the other side. What's the problem?",
+      "vary": {
+        "friend": [
+          "Bobbo",
+          "Puff",
+          "Hoot",
+          "Rumble",
+          "Zuzu"
+        ]
+      },
+      "speaker": "brix"
+    },
+    "bl.prompt.problem.wet": {
+      "text": "It's raining on {friend}'s toy box. What's the problem?",
+      "vary": {
+        "friend": [
+          "Bobbo",
+          "Puff",
+          "Hoot",
+          "Rumble",
+          "Zuzu"
+        ]
+      },
+      "speaker": "brix"
+    },
+    "bl.prompt.problem.heavy": {
+      "text": "{friend} wants to move a big crate of blocks. What's the problem?",
+      "vary": {
+        "friend": [
+          "Bobbo",
+          "Puff",
+          "Hoot",
+          "Rumble",
+          "Zuzu"
+        ]
+      },
+      "speaker": "brix"
+    },
+    "bl.prompt.problem.falls": {
+      "text": "{friend} built a tall tower on a thin block. What's the problem?",
+      "vary": {
+        "friend": [
+          "Bobbo",
+          "Puff",
+          "Hoot",
+          "Rumble",
+          "Zuzu"
+        ]
+      },
+      "speaker": "brix"
+    },
+    "bl.prompt.problem.rolls": {
+      "text": "{friend}'s ball is at the edge of the table. What's the problem?",
+      "vary": {
+        "friend": [
+          "Bobbo",
+          "Puff",
+          "Hoot",
+          "Rumble",
+          "Zuzu"
+        ]
+      },
+      "speaker": "brix"
+    },
+    "bl.prompt.problem.step": {
+      "text": "{friend}'s toy train wants to go up to the top. What's the problem?",
+      "vary": {
+        "friend": [
+          "Bobbo",
+          "Puff",
+          "Hoot",
+          "Rumble",
+          "Zuzu"
+        ]
+      },
+      "speaker": "brix"
+    },
+    "bl.prompt.problem.sunny": {
+      "text": "{friend} is sitting on a bench in the hot sun. What's the problem?",
+      "speaker": "brix",
+      "vary": {
+        "friend": [
+          "Bobbo",
+          "Puff",
+          "Hoot",
+          "Rumble",
+          "Zuzu"
+        ]
+      }
+    },
+    "bl.prompt.problem.bumpy": {
+      "text": "{friend} is pulling a wagon with square wheels. What's the problem?",
+      "speaker": "brix",
+      "vary": {
+        "friend": [
+          "Bobbo",
+          "Puff",
+          "Hoot",
+          "Rumble",
+          "Zuzu"
+        ]
+      }
+    },
+    "bl.prompt.problem.hard": {
+      "text": "{friend} is sitting on a brick seat. What's the problem?",
+      "vary": {
+        "friend": [
+          "Bobbo",
+          "Puff",
+          "Hoot",
+          "Rumble",
+          "Zuzu"
+        ]
+      },
+      "speaker": "brix"
+    },
+    "bl.prompt.problem.sags": {
+      "text": "{friend} made a long plank bridge. What's the problem?",
+      "vary": {
+        "friend": [
+          "Bobbo",
+          "Puff",
+          "Hoot",
+          "Rumble",
+          "Zuzu"
+        ]
+      },
+      "speaker": "brix"
+    },
+    "bl.prompt.fix.high": {
+      "text": "The teddy is too high to reach. Which build fixes it?",
+      "speaker": "brix"
+    },
+    "bl.prompt.fix.cross": {
+      "text": "The toy car can't cross the puddle. Which build fixes it?",
+      "speaker": "brix"
+    },
+    "bl.prompt.fix.wet": {
+      "text": "The rain makes the toys wet. Which build fixes it?",
+      "speaker": "brix"
+    },
+    "bl.prompt.fix.heavy": {
+      "text": "The crate is too heavy to drag. Which build fixes it?",
+      "speaker": "brix"
+    },
+    "bl.prompt.fix.falls": {
+      "text": "The tower keeps falling over. Which build fixes it?",
+      "speaker": "brix"
+    },
+    "bl.prompt.fix.rolls": {
+      "text": "The ball keeps rolling off the table. Which build fixes it?",
+      "speaker": "brix"
+    },
+    "bl.prompt.fix.step": {
+      "text": "The toy train can't get up the big step. Which build fixes it?",
+      "speaker": "brix"
+    },
+    "bl.prompt.fix.sunny": {
+      "text": "It's too sunny on the bench. Which build fixes it?",
+      "speaker": "brix"
+    },
+    "bl.prompt.fix.bumpy": {
+      "text": "The square wheels go bump, bump. Which build fixes it?",
+      "speaker": "brix"
+    },
+    "bl.prompt.fix.hard": {
+      "text": "The brick seat is too hard. Which build fixes it?",
+      "speaker": "brix"
+    },
+    "bl.prompt.fix.sags": {
+      "text": "The plank bridge sags in the middle. Which build fixes it?",
+      "speaker": "brix"
+    },
+    "bl.prompt.fix": {
+      "text": "Now, which build fixes it?",
+      "speaker": "brix"
+    },
+    "bl.prompt.train.tower": {
+      "text": "The train needs a lookout tower. Which tower stays up when the board wobbles?",
+      "speaker": "brix"
+    },
+    "bl.prompt.train.wheels": {
+      "text": "Build the train car! Which wheels will roll?",
+      "speaker": "brix"
+    },
+    "bl.prompt.train.roof": {
+      "text": "Build the train car! Pick its wheels and its roof.",
+      "speaker": "brix"
+    },
+    "bl.prompt.train.cargo": {
+      "text": "Build the train car! Pick its wheels, its roof, and a load that rides safely.",
+      "speaker": "brix"
+    },
+    "bl.help.tower": {
+      "text": "The Wobble Board tips to one side. Big and wide at the bottom, small on top, stays up!",
+      "speaker": "gloop"
+    },
+    "bl.help.bottom": {
+      "text": "The bottom holds up everything on top. Flat and wide is best!",
+      "speaker": "gloop"
+    },
+    "bl.help.stack": {
+      "text": "Big and wide at the bottom, small on top. Start with the biggest block!",
+      "speaker": "gloop"
+    },
+    "bl.help.steady": {
+      "text": "A tall tower needs a wide bottom to stay steady.",
+      "speaker": "gloop"
+    },
+    "bl.help.roll": {
+      "text": "Round shapes roll. Flat sides stack, and they slide.",
+      "speaker": "gloop"
+    },
+    "bl.help.stacks": {
+      "text": "Flat sides sit still, so you can stack on them. Round things roll away!",
+      "speaker": "gloop"
+    },
+    "bl.help.slide": {
+      "text": "On the slide, round things roll. Things with a wide, flat bottom slide down.",
+      "speaker": "gloop"
+    },
+    "bl.help.sort": {
+      "text": "Round things are rollers: they go with the wavy arrow. Flat-sided things are stackers: they go with the blocks.",
+      "speaker": "gloop"
+    },
+    "bl.help.stuff": {
+      "text": "Every job needs the right stuff: soft for sitting, hard for walls, waterproof for roofs.",
+      "speaker": "gloop"
+    },
+    "bl.help.every": {
+      "text": "More than one can work! Tap every one that does the job.",
+      "speaker": "gloop"
+    },
+    "bl.help.fix": {
+      "text": "First, find the problem. Then we can build something that fixes it!",
+      "speaker": "gloop"
+    },
+    "bl.help.fixit": {
+      "text": "Now let's fix it! Which build helps?",
+      "speaker": "gloop"
+    },
+    "bl.help.both": {
+      "text": "Find the problem first. Then pick the build that fixes it.",
+      "speaker": "gloop"
+    },
+    "bl.help.train.tower": {
+      "text": "The train needs a lookout tower. Let's test it on the Wobble Board!",
+      "speaker": "gloop"
+    },
+    "bl.help.train": {
+      "text": "The train car needs round wheels, a dry roof and a steady load.",
+      "speaker": "gloop"
+    },
+    "bl.help.test": {
+      "text": "Let's test it! If it falls, we fix it.",
+      "speaker": "gloop"
+    },
+    "bl.retry": {
+      "text": "Let's look again.",
+      "speaker": "gloop"
+    },
+    "bl.hint.show": {
+      "text": "Watch Gloop show you. Then you try!",
+      "speaker": "brix"
+    },
+    "bl.hint.yourTurn": {
+      "text": "Your turn! Tap the glowing one.",
+      "speaker": "brix"
+    },
+    "bl.hint.readyTap": {
+      "text": "Your turn! Press the glowing green button.",
+      "speaker": "brix"
+    },
+    "bl.hint.stackTap": {
+      "text": "Your turn! Tap the glowing block, one at a time. Then press the green button.",
+      "speaker": "brix"
+    },
+    "bl.check": {
+      "text": "When you're ready, press the green button!",
+      "speaker": "brix"
+    },
+    "bl.check.set": {
+      "text": "Tap every one that works. When you're done, press the green button.",
+      "speaker": "brix"
+    },
+    "bl.check.train": {
+      "text": "One part in each row. When you're ready, press the green button!",
+      "speaker": "brix"
+    },
+    "bl.idle": {
+      "text": "Tap one to try it.",
+      "speaker": "brix"
+    },
+    "bl.idle.stack": {
+      "text": "Tap a block to put it on the tower. Start at the bottom!",
+      "speaker": "brix"
+    },
+    "bl.idle.sort": {
+      "text": "Tap a thing, then tap its bin.",
+      "speaker": "brix"
+    },
+    "bl.idle.every": {
+      "text": "Tap every one that works, then press the green button.",
+      "speaker": "brix"
+    },
+    "bl.idle.train": {
+      "text": "Tap one part in each row, then press the green button.",
+      "speaker": "brix"
+    },
+    "bl.hint.bigtop": {
+      "text": "Tumble! Big on top tips over. Find one that's wide at the bottom and small on top.",
+      "speaker": "gloop"
+    },
+    "bl.hint.round": {
+      "text": "Tumble! Round things roll away. Find one that's wide at the bottom and small on top.",
+      "speaker": "gloop"
+    },
+    "bl.hint.narrow": {
+      "text": "Tumble! A thin bottom wobbles over. Find one that's wide at the bottom and small on top.",
+      "speaker": "gloop"
+    },
+    "bl.hint.bottom.round": {
+      "text": "Round things roll away! The bottom needs to be flat and wide.",
+      "speaker": "gloop"
+    },
+    "bl.hint.bottom.narrow": {
+      "text": "That small block is too thin. The bottom needs to be flat and wide.",
+      "speaker": "gloop"
+    },
+    "bl.hint.order": {
+      "text": "Tumble! Start with the biggest block at the bottom. Then the next biggest.",
+      "speaker": "gloop"
+    },
+    "bl.hint.order.next": {
+      "text": "Good start! Now find the next biggest block.",
+      "speaker": "gloop"
+    },
+    "bl.hint.flat": {
+      "text": "Flat sides stop it rolling. Find the round one!",
+      "speaker": "gloop"
+    },
+    "bl.hint.roundstack": {
+      "text": "A round thing rolls right off. Flat sides stack!",
+      "speaker": "gloop"
+    },
+    "bl.hint.slide": {
+      "text": "That one rolls! Find one with a wide, flat bottom. It slides.",
+      "speaker": "gloop"
+    },
+    "bl.hint.sort.can": {
+      "text": "Lying down, the can rolls. Standing up, it stacks!",
+      "speaker": "gloop"
+    },
+    "bl.hint.sort.flat": {
+      "text": "A flat thing went with the rollers. Flat things stack, so they're stackers!",
+      "speaker": "gloop"
+    },
+    "bl.hint.sort.round": {
+      "text": "A round thing went with the stackers. Round things roll, so they're rollers!",
+      "speaker": "gloop"
+    },
+    "bl.hint.soak.paper": {
+      "text": "The rain soaks right through the paper! A roof needs something waterproof.",
+      "speaker": "gloop"
+    },
+    "bl.hint.soak.towel": {
+      "text": "The towel soaks up the rain, drip, drip! A roof needs something waterproof.",
+      "speaker": "gloop"
+    },
+    "bl.hint.soak.cardboard": {
+      "text": "The cardboard goes soggy in the rain. A roof needs something waterproof.",
+      "speaker": "gloop"
+    },
+    "bl.hint.soft.pillow": {
+      "text": "A pillow is soft and squishy. A wall needs something hard.",
+      "speaker": "gloop"
+    },
+    "bl.hint.soft.pudding": {
+      "text": "Pudding wobbles and squishes! A wall needs something hard.",
+      "speaker": "gloop"
+    },
+    "bl.hint.soft.paper": {
+      "text": "Paper flops over. A wall needs something hard.",
+      "speaker": "gloop"
+    },
+    "bl.hint.hard": {
+      "text": "Ouch, too hard to sit on! A cushion needs something soft.",
+      "speaker": "gloop"
+    },
+    "bl.hint.stiff": {
+      "text": "A stick can't bend around the wagon. A pull-rope must bend and stay strong.",
+      "speaker": "gloop"
+    },
+    "bl.hint.snap": {
+      "text": "A noodle breaks when you tug it! A pull-rope must bend and stay strong.",
+      "speaker": "gloop"
+    },
+    "bl.hint.tear": {
+      "text": "Paper tears when you pull. A pull-rope must bend and stay strong.",
+      "speaker": "gloop"
+    },
+    "bl.hint.floppy.paper": {
+      "text": "Paper flops down into the puddle. A plank needs something stiff and strong.",
+      "speaker": "gloop"
+    },
+    "bl.hint.floppy.cloth": {
+      "text": "The cloth sags into the water. A plank needs something stiff and strong.",
+      "speaker": "gloop"
+    },
+    "bl.hint.floppy.noodle": {
+      "text": "The wiggly noodle flops and breaks. A plank needs something stiff and strong.",
+      "speaker": "gloop"
+    },
+    "bl.hint.big": {
+      "text": "Big isn't always strong! A big pillow is still squishy. A wall needs something hard.",
+      "speaker": "gloop"
+    },
+    "bl.hint.every.ready": {
+      "text": "Nearly! One of those doesn't do the job, so it's out now. Press the green button!",
+      "speaker": "gloop"
+    },
+    "bl.hint.every.more.roof": {
+      "text": "One more! What else keeps the rain out?",
+      "speaker": "gloop"
+    },
+    "bl.hint.every.more.wall": {
+      "text": "One more! What else is hard and stiff?",
+      "speaker": "gloop"
+    },
+    "bl.hint.every.more.cushion": {
+      "text": "One more! What else is soft to sit on?",
+      "speaker": "gloop"
+    },
+    "bl.hint.every.more.rope": {
+      "text": "One more! What else bends and stays strong?",
+      "speaker": "gloop"
+    },
+    "bl.hint.every.more.plank": {
+      "text": "One more! What else is stiff and strong?",
+      "speaker": "gloop"
+    },
+    "bl.hint.card.high": {
+      "text": "That card says too high. Is something up out of reach? Look again!",
+      "speaker": "gloop"
+    },
+    "bl.hint.card.cross": {
+      "text": "That card says can't cross. Is anything stuck at a puddle? Look again!",
+      "speaker": "gloop"
+    },
+    "bl.hint.card.wet": {
+      "text": "That card says gets wet. Is rain falling on anything? Look again!",
+      "speaker": "gloop"
+    },
+    "bl.hint.card.heavy": {
+      "text": "That card says too heavy. Is anyone tugging something heavy? Look again!",
+      "speaker": "gloop"
+    },
+    "bl.hint.card.falls": {
+      "text": "That card says falls over. Is a tower tipping? Look again!",
+      "speaker": "gloop"
+    },
+    "bl.hint.card.rolls": {
+      "text": "That card says rolls away. Is a ball about to roll off? Look again!",
+      "speaker": "gloop"
+    },
+    "bl.hint.card.step": {
+      "text": "That card says big step. Is anything stuck at a step? Look again!",
+      "speaker": "gloop"
+    },
+    "bl.hint.card.sunny": {
+      "text": "That card says too sunny. Is the hot sun shining on anyone? Look again!",
+      "speaker": "gloop"
+    },
+    "bl.hint.card.bumpy": {
+      "text": "That card says bumpy. Are there square wheels? Look again!",
+      "speaker": "gloop"
+    },
+    "bl.hint.card.hard": {
+      "text": "That card says too hard. Is anyone sitting on something hard? Look again!",
+      "speaker": "gloop"
+    },
+    "bl.hint.card.sags": {
+      "text": "That card says sags. Is a plank bending in the middle? Look again!",
+      "speaker": "gloop"
+    },
+    "bl.hint.fix.steps": {
+      "text": "Steps help you reach up high. Is that the problem here?",
+      "speaker": "gloop"
+    },
+    "bl.hint.fix.bridge": {
+      "text": "A plank bridge helps you get across a puddle. Is that the problem here?",
+      "speaker": "gloop"
+    },
+    "bl.hint.fix.lid": {
+      "text": "A lid keeps the rain out of a box. Is that the problem here?",
+      "speaker": "gloop"
+    },
+    "bl.hint.fix.wheels": {
+      "text": "Wheels help move heavy things. Is that the problem here?",
+      "speaker": "gloop"
+    },
+    "bl.hint.fix.widebase": {
+      "text": "A wide bottom keeps a tower up. Is that the problem here?",
+      "speaker": "gloop"
+    },
+    "bl.hint.fix.edge": {
+      "text": "A little wall stops things rolling off. Is that the problem here?",
+      "speaker": "gloop"
+    },
+    "bl.hint.fix.ramp": {
+      "text": "A ramp helps wheels go up a step. Is that the problem here?",
+      "speaker": "gloop"
+    },
+    "bl.hint.fix.shade": {
+      "text": "A shade roof keeps off the hot sun. Is that the problem here?",
+      "speaker": "gloop"
+    },
+    "bl.hint.fix.roundwheels": {
+      "text": "Round wheels make a bumpy ride smooth. Is that the problem here?",
+      "speaker": "gloop"
+    },
+    "bl.hint.fix.cushion": {
+      "text": "A cushion makes a hard seat soft. Is that the problem here?",
+      "speaker": "gloop"
+    },
+    "bl.hint.fix.pillar": {
+      "text": "A block underneath holds up a plank that sags. Is that the problem here?",
+      "speaker": "gloop"
+    },
+    "bl.hint.train.tower.bigtop": {
+      "text": "The lookout tower tumbled! Big on top tips over. Which one is flat and wide at the bottom, and small on top?",
+      "speaker": "gloop"
+    },
+    "bl.hint.train.tower.round": {
+      "text": "The lookout tower rolled away! Round things roll. Which one is flat and wide at the bottom, and small on top?",
+      "speaker": "gloop"
+    },
+    "bl.hint.train.tower.narrow": {
+      "text": "The lookout tower wobbled over! A thin bottom tips. Which one is flat and wide at the bottom, and small on top?",
+      "speaker": "gloop"
+    },
+    "bl.hint.train.wheels.square": {
+      "text": "Bump, bump! Square wheels don't roll smoothly. Which wheels are round?",
+      "speaker": "gloop"
+    },
+    "bl.hint.train.wheels.triangle": {
+      "text": "Clunk, clunk! Pointy wheels don't roll smoothly. Which wheels are round?",
+      "speaker": "gloop"
+    },
+    "bl.hint.train.roof.paper": {
+      "text": "The paper roof soaks through in the rain! Which roof is waterproof?",
+      "speaker": "gloop"
+    },
+    "bl.hint.train.roof.towel": {
+      "text": "The towel roof soaks up the rain! Which roof is waterproof?",
+      "speaker": "gloop"
+    },
+    "bl.hint.train.roof.cardboard": {
+      "text": "The cardboard roof goes soggy! Which roof is waterproof?",
+      "speaker": "gloop"
+    },
+    "bl.hint.train.cargo.bigtop": {
+      "text": "The load tipped onto the soft floor! Big on top tips. Which one is flat and wide at the bottom, and small on top?",
+      "speaker": "gloop"
+    },
+    "bl.hint.train.cargo.round": {
+      "text": "The load rolled off onto the soft floor! Round things roll. Which one is flat and wide at the bottom, and small on top?",
+      "speaker": "gloop"
+    },
+    "bl.hint.train.cargo.narrow": {
+      "text": "The load wobbled over onto the soft floor! A thin bottom tips. Which one is flat and wide at the bottom, and small on top?",
+      "speaker": "gloop"
+    },
+    "bl.praise.pick.plank": {
+      "text": "The long plank at the bottom keeps even the tall tower up!",
+      "speaker": "brix"
+    },
+    "bl.praise.bottom.big": {
+      "text": "The big block makes a flat, wide bottom. Steady!",
+      "speaker": "brix"
+    },
+    "bl.praise.bottom.plank": {
+      "text": "The long plank makes a flat, wide bottom. Steady!",
+      "speaker": "brix"
+    },
+    "bl.praise.bottom.long": {
+      "text": "The big long block makes a flat, wide bottom. Steady!",
+      "speaker": "brix"
+    },
+    "bl.praise.stack": {
+      "text": "You put the biggest block at the bottom and the smallest on top. It stays up!",
+      "speaker": "brix"
+    },
+    "bl.praise.steady": {
+      "text": "You gave the tall tower a wide bottom. Now it stays up!",
+      "speaker": "brix"
+    },
+    "bl.praise.round": {
+      "text": "You found the round one. Roll away!",
+      "speaker": "brix"
+    },
+    "bl.praise.flat": {
+      "text": "Flat sides, so it stacks!",
+      "speaker": "brix"
+    },
+    "bl.praise.slide": {
+      "text": "A wide, flat bottom, so it slides!",
+      "speaker": "brix"
+    },
+    "bl.praise.sort": {
+      "text": "Round ones roll, flat ones stack. You sorted every one!",
+      "speaker": "brix"
+    },
+    "bl.praise.sort.can": {
+      "text": "You looked at how each one sits, even the can!",
+      "speaker": "brix"
+    },
+    "bl.praise.job.roof": {
+      "text": "Waterproof! It keeps the rain out.",
+      "speaker": "brix"
+    },
+    "bl.praise.job.wall": {
+      "text": "Hard and stiff. That makes a strong wall!",
+      "speaker": "brix"
+    },
+    "bl.praise.job.cushion": {
+      "text": "Soft and comfy. A good cushion!",
+      "speaker": "brix"
+    },
+    "bl.praise.job.rope": {
+      "text": "It bends, and it doesn't break. A good pull-rope!",
+      "speaker": "brix"
+    },
+    "bl.praise.job.plank": {
+      "text": "Stiff and strong. The toy car can cross!",
+      "speaker": "brix"
+    },
+    "bl.praise.train.tower": {
+      "text": "You picked a steady lookout tower. Here comes the train!",
+      "speaker": "brix"
+    },
+    "bl.praise.train.wheels": {
+      "text": "Round wheels roll smoothly. Off goes the train!",
+      "speaker": "brix"
+    },
+    "bl.praise.train.roof": {
+      "text": "Round wheels and a dry roof. Off goes the train!",
+      "speaker": "brix"
+    },
+    "bl.praise.train.cargo": {
+      "text": "Round wheels, a dry roof and a steady load!",
+      "speaker": "brix"
+    },
+    "bl.praise.model": {
+      "text": "You watched Gloop show you, then you did it yourself!",
+      "speaker": "brix"
+    },
+    "bl.hint.plank.bigtop": {
+      "text": "Tumble! Big on top tips over. A long, flat plank holds even a big block up. Find the tower standing on the long plank.",
+      "speaker": "gloop"
+    },
+    "bl.hint.plank.round": {
+      "text": "Tumble! Round things roll away. A long, flat plank holds even a big block up. Find the tower standing on the long plank.",
+      "speaker": "gloop"
+    },
+    "bl.hint.plank.narrow": {
+      "text": "Tumble! A thin bottom wobbles over. A long, flat plank holds even a big block up. Find the tower standing on the long plank.",
+      "speaker": "gloop"
+    },
+    "bl.praise.pick.L": {
+      "text": "You picked the tower with the big block at the bottom!",
+      "speaker": "brix"
+    },
+    "bl.praise.pick.W": {
+      "text": "You picked the tower with the big long block at the bottom!",
+      "speaker": "brix"
+    },
+    "bl.praise.pick.M": {
+      "text": "You picked the tower that's wide at the bottom and small on top!",
+      "speaker": "brix"
+    },
+    "bl.praise.pick.F": {
+      "text": "You picked the tower with the flat box at the bottom!",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.high": {
+      "text": "Yes! The teddy is too high to reach.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.cross": {
+      "text": "Yes! The toy car can't cross the puddle.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.wet": {
+      "text": "Yes! The rain gets the toys wet.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.heavy": {
+      "text": "Yes! The crate is too heavy to drag.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.falls": {
+      "text": "Yes! The tower keeps falling over.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.rolls": {
+      "text": "Yes! The ball rolls off the table.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.step": {
+      "text": "Yes! The step is too big for the toy train.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.sunny": {
+      "text": "Yes! It's too sunny on the bench.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.bumpy": {
+      "text": "Yes! The square wheels make it bumpy.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.hard": {
+      "text": "Yes! The brick seat is too hard.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.sags": {
+      "text": "Yes! The plank bridge sags in the middle.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.steps": {
+      "text": "Steady steps! Now the teddy is in reach.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.bridge": {
+      "text": "A plank bridge! Now the toy car can cross.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.lid": {
+      "text": "A waterproof lid! Now the toys stay dry.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.wheels": {
+      "text": "Wheels! Now the crate rolls along.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.widebase": {
+      "text": "A wide bottom! Now the tower stays up.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.edge": {
+      "text": "A little wall! Now the ball can't roll off.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.ramp": {
+      "text": "A ramp! Now the toy train rolls up the step.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.shade": {
+      "text": "A shade roof! Now the bench is cool.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.roundwheels": {
+      "text": "Round wheels! Now the ride is smooth.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.cushion": {
+      "text": "A soft cushion! Now the seat is comfy.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.pillar": {
+      "text": "A block underneath! Now the bridge doesn't sag.",
+      "speaker": "brix"
+    }
+  }
+}

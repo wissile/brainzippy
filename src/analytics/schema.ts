@@ -69,6 +69,7 @@ export const EXERCISE_PREFIX: Record<string, string> = {
   "globe-workshop": "gw",
   "gear-garage": "gg",
   "playground-build": "pg",
+  "block-builders": "bl",
 };
 
 /**
