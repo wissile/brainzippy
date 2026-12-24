@@ -192,6 +192,8 @@ function CompoundBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const [gc, gd] = layoutTrain([c, d], module, xb - (module * c) / 2 - module, cy, ["", ""]);
   const reveal = f.solved || f.modelOn;
   const spin = (t: Turn) => (reveal ? t : null);
+  const shaftLabel = b >= c ? `C ${c} in front, on B's shaft` : `B ${b} in front, on C's shaft`;
+  const shaftHalf = shaftLabel.length * 5.6; // fallback-font width estimate, in viewBox units
   return (
     <Stage
       ex={ex}
@@ -205,9 +207,10 @@ function CompoundBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         {b >= c ? <Gear g={{ ...gc!, x: xb }} module={module} spin={spin("ccw")} showTeeth={false} /> : <Gear g={{ ...gb!, x: xb }} module={module} spin={spin("ccw")} showTeeth={false} />}
         <Gear g={{ ...gd!, x: xd }} module={module} spin={spin("cw")} labelAt="top" />
         <text x={xa} y={cy - (module * a) / 2 - module - 10} textAnchor="middle" className="gg-svg-strong gg-halo">A</text>
-        {/* the label above names the larger gear (drawn behind), the one below the smaller gear in front; both clear every gear (the labels are wide) */}
-        <text x={xb} y={cy - maxR - 10} textAnchor="middle" className="gg-svg-strong gg-halo">{b >= c ? `B ${b}` : `C ${c}, on B's shaft`}</text>
-        <text x={xb} y={cy + maxR + 22} textAnchor="middle" className="gg-svg-strong gg-halo">{b >= c ? `C ${c} in front, on B's shaft` : `B ${b} in front`}</text>
+        {/* the label above names the larger gear (drawn behind); the one below, under every gear, the smaller gear in front
+            and the shared shaft (kept on the bench: the wide label may shift sideways) */}
+        <text x={xb} y={cy - maxR - 10} textAnchor="middle" className="gg-svg-strong gg-halo">{b >= c ? `B ${b}` : `C ${c}`}</text>
+        <text x={Math.min(Math.max(xb, shaftHalf + 8), W - shaftHalf - 8)} y={cy + maxR + 22} textAnchor="middle" className="gg-svg-strong gg-halo">{shaftLabel}</text>
         <text x={xd} y={cy - (module * d) / 2 - module - 10} textAnchor="middle" className="gg-svg-strong gg-halo">D</text>
       </>} />}
       panel={<>
