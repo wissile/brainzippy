@@ -161,7 +161,10 @@ export function DataCard({ rows, title, note }: { rows: readonly (readonly [stri
 /** The method card shown after a first miss (kept while the model shows). */
 export function Method({ ex, st }: { ex: Exercise; st: ExerciseState }) {
   if (st.hintStage < 1) return null;
-  return <p className="gw-method" data-testid="gw-method">{methodFor(ex)}</p>;
+  // the card gives way on phones and short screens (the diagnosed hint stays in the prompt bar), so screen readers get
+  // the method from an always-present sr-only copy and the card itself is hidden from them (no double reading)
+  const text = methodFor(ex);
+  return <><p className="sr-only">{`Method: ${text}`}</p><p className="gw-method" data-testid="gw-method" aria-hidden="true">{text}</p></>;
 }
 
 /** Worked model (second miss): one step per runner step, then all of them while the child confirms. */
@@ -172,8 +175,9 @@ export function ModelSteps({ ex, st, alongIndex }: { ex: Exercise; st: ExerciseS
   const upTo = alongIndex >= 0 ? alongIndex : f.canAct || f.solved ? steps.length - 1 : -1;
   return (
     <div className="gw-model" data-testid="model-steps">
-      <p className="gw-model-title">How Gloop works it out</p>
-      <ol>
+      <p className="gw-model-title" aria-hidden="true">How Gloop works it out</p>
+      {/* the list carries the title for screen readers: the visible title gives way on small screens */}
+      <ol aria-label="How Gloop works it out">
         {steps.map((s, i) => (
           <li key={i} className={i <= upTo ? "is-on" : ""} aria-hidden={i > upTo}>{s}</li>
         ))}

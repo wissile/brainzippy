@@ -398,7 +398,7 @@
       "speaker": "gloop"
     },
     "gw.hint.call.wrongway": {
-      "text": "That turns the time the wrong way. If the pen pal is ahead, Yonder's clock shows an earlier time; if behind, a later one.",
+      "text": "That moves the time in the opposite direction. If the pen pal is ahead, Yonder's clock shows an earlier time; if behind, a later one.",
       "speaker": "gloop"
     },
     "gw.hint.call.same": {
@@ -470,7 +470,7 @@
       "speaker": "gloop"
     },
     "gw.hint.size.mistake": {
-      "text": "Nothing went wrong in the drawing: every Mercator map does this. Look at where Greenland is.",
+      "text": "The drawing is right: every Mercator map does this. Look at where Greenland is.",
       "speaker": "gloop"
     },
     "gw.hint.ratio.looks": {
