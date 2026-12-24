@@ -72,8 +72,9 @@ export function TurnArrow({ r, turn, tone = INK, side = "top" }: { r: number; tu
 }
 
 /** One gear: body, hub, the tooth count in the hub, its letter outside. `spin` turns it (CSS) at a speed ∝ 1 / teeth. */
-export function Gear({ g, module, spin, labelAt = "top", crank = false, glow = false, showTeeth = true }: { g: GearSpec; module: number; spin: Turn | null; labelAt?: "top" | "bottom"; crank?: boolean; glow?: boolean; showTeeth?: boolean }) {
+export function Gear({ g, module, spin, labelAt = "top", labelR, crank = false, glow = false, showTeeth = true }: { g: GearSpec; module: number; spin: Turn | null; labelAt?: "top" | "bottom"; labelR?: number; crank?: boolean; glow?: boolean; showTeeth?: boolean }) {
   const r = (module * g.teeth) / 2;
+  const lr = Math.max(r, labelR ?? 0); // a wide letter label clears a bigger neighbour too
   const fill = g.tone === "yellow" ? GG.yellow : g.tone === "navy" ? GG.navyLight : GG.steel;
   const hub = hubR(r, module);
   const dur = `${(g.teeth * 0.32).toFixed(2)}s`;
@@ -90,7 +91,7 @@ export function Gear({ g, module, spin, labelAt = "top", crank = false, glow = f
       <circle r={hub} fill="#fff" {...S} strokeWidth="2.5" />
       {showTeeth && <text y="5.5" textAnchor="middle" className="gg-svg-teeth">{g.teeth}</text>}
       {crank && <g className="gg-crank"><path d={`M${-hub} 0 L${-hub - 16} 0`} stroke={INK} strokeWidth="6" strokeLinecap="round" /><circle cx={-hub - 18} cy={0} r="7" fill={GG.yellow} {...S} strokeWidth="2.5" /></g>}
-      {g.label && <text y={labelAt === "top" ? -r - module - 10 : r + module + 22} textAnchor="middle" className="gg-svg-strong gg-halo">{g.label}</text>}
+      {g.label && <text y={labelAt === "top" ? -lr - module - 10 : lr + module + 22} textAnchor="middle" className="gg-svg-strong gg-halo">{g.label}</text>}
     </g>
   );
 }

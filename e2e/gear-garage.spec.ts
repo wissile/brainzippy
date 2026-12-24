@@ -177,7 +177,8 @@ async function unreachableControls(page: Page): Promise<string[]> {
         }
       }
     for (const el of Array.from(document.querySelectorAll<HTMLElement>(".gg-opt, .gg-check, .gg-member, .gg-model, .gg-card, .gg-sheet, .gg-panel, .gg-scene"))) {
-      if (el.getBoundingClientRect().width && (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2)) bad.push(`${el.className.split(" ")[0]} "${el.textContent?.trim().slice(0, 30)}": content larger than its box`);
+      // (a visually hidden card, kept for screen readers on phones, is a 1 px box: skip it)
+      if (el.getBoundingClientRect().width > 1.5 && (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2)) bad.push(`${el.className.split(" ")[0]} "${el.textContent?.trim().slice(0, 30)}": content larger than its box`);
     }
     return bad;
   }, CONTROLS);
