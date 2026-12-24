@@ -1157,6 +1157,18 @@
     "bl.name.piece.CL": {
       "text": "A log lying on its side.",
       "speaker": "brix"
+    },
+    "bl.name.wheel.round": {
+      "text": "Round wheels.",
+      "speaker": "brix"
+    },
+    "bl.name.wheel.square": {
+      "text": "Square wheels.",
+      "speaker": "brix"
+    },
+    "bl.name.wheel.triangle": {
+      "text": "Triangle wheels.",
+      "speaker": "brix"
     }
   }
 }

@@ -797,7 +797,11 @@ CAP_CHUNKS.forEach((group, gi) => {
       await resetCaps(page);
       await tapMiss(page, ex, 1);
       await expect(page.getByTestId("helper")).toBeVisible({ timeout: 20_000 }).catch(() => issues.push(`${c.tag}: no helper after the first miss`));
-      const bubble = (await page.getByTestId("helper").innerText({ timeout: 3000 }).catch(() => "")).replace(/\s+/g, " ").trim();
+      // the shared helper shows the caption on screen; for its first 350 ms (before Gloop speaks) that can still be the
+      // lingering prompt caption, so read the bubble once Gloop's own line is in it
+      const bubbleNow = async () => (await page.getByTestId("helper").innerText({ timeout: 1000 }).catch(() => "")).replace(/\s+/g, " ").trim();
+      let bubble = "";
+      await expect.poll(async () => /^bl\.(hint|retry)/.test(keyOf((bubble = await bubbleNow()))), { timeout: 6000 }).toBe(true).catch(() => undefined);
       await ready(page);
       const miss1 = await caps(page);
       const shownNow = (await page.getByTestId("speech-bubble").innerText({ timeout: 1500 }).catch(() => "")).replace(/\s+/g, " ").trim();
@@ -902,7 +906,7 @@ test("QA pre-readers: every choice is a picture; word cards are read aloud after
     }
     await ready(page);
     // 2. press and hold an option: its name is said and nothing is chosen
-    const named = ["problem", "both", "fix", "job", "every"].includes(m);
+    const named = ["problem", "both", "fix", "job", "every"].includes(m) || (m === "train" && ex.answer.kind === "set");
     const opts = await page.locator('[data-testid="bl-board"] button[data-testid="choice"]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.value!));
     for (const v of opts.slice(0, 2)) {
       await page.waitForTimeout(1200);
@@ -964,6 +968,8 @@ const contrastAudit = (page: Page) =>
       if (/rgba\([^)]*,\s*0\)|transparent/.test(cs.color)) continue;
       const op = opacityOf(el);
       if (op === 0) continue;
+      // caught mid-fade (a speech bubble leaving): not a resting state
+      if (op < 1) { let fading = false; for (let e: Element | null = el; e && !fading; e = e.parentElement) fading = e.getAnimations().some((a) => a.playState === "running"); if (fading) continue; }
       const btn = el.closest("button");
       if (btn?.getAttribute("aria-disabled") === "true" && !/is-ok|is-model|is-out|is-on/.test(String(btn.className))) continue; // inactive control: exempt
       const fg = parse(cs.color)!;
