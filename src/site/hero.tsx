@@ -139,6 +139,27 @@ const ISLE_DETAIL: Record<IsleArt, ReactNode> = {
       </g>
     </>
   ),
+  yard: (
+    <>
+      {/* live since D-057: Build Yard's block tower (wide at the bottom), a crane lifting a block, and a gear */}
+      <rect x="40" y="76" width="36" height="16" rx="3" fill="#E5484D" stroke={INK} strokeWidth="2.2" />
+      <rect x="45" y="62" width="26" height="14" rx="3" fill="#FFD43B" stroke={INK} strokeWidth="2.2" />
+      <rect x="51" y="50" width="14" height="12" rx="3" fill="#4D96FF" stroke={INK} strokeWidth="2.2" />
+      <path d="M128 92 V34 H136 V92 Z" fill="#F08C2E" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M128 46 L136 56 M136 56 L128 66 M128 66 L136 76 M136 76 L128 86" stroke={INK} strokeWidth="1.5" />
+      <path d="M120 34 H176 V40 H120 Z" fill="#F08C2E" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      <rect x="138" y="42" width="12" height="10" rx="2" fill="#BFE8FA" stroke={INK} strokeWidth="1.8" />
+      <rect x="114" y="34" width="8" height="10" rx="1.5" fill="#8A5A3B" stroke={INK} strokeWidth="1.6" />
+      <path d="M168 40 V58" stroke={INK} strokeWidth="1.6" />
+      <rect x="160" y="58" width="16" height="13" rx="2.5" fill="#5CC064" stroke={INK} strokeWidth="2" />
+      <rect x="122" y="90" width="20" height="5" rx="2" fill="#8A5A3B" />
+      <g transform="translate(98 80)">
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <rect key={a} x="-3.5" y="-15" width="7" height="7" rx="1.5" fill="#B9A58F" stroke={INK} strokeWidth="1.8" transform={`rotate(${a})`} />)}
+        <circle r="11" fill="#B9A58F" stroke={INK} strokeWidth="2.2" />
+        <circle r="3.5" fill="#fff" stroke={INK} strokeWidth="1.8" />
+      </g>
+    </>
+  ),
   generic: (
     <>
       <Tree x={60} y={74} /><Tree x={140} y={72} r={12} /><Tree x={110} y={86} r={9} c="#5CC064" />

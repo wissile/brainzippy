@@ -12,10 +12,7 @@ import type { ContentPack } from "../../types";
  *   engr.struct.forces  → engr.struct.triangle (packs/library-engr, Budget Bridge, ages 8–12)
  *   engr.test.fair      → engr.design.iterate (packs/library-engr, Budget Bridge, ages 8–12 today; §J4 widens it to 5–12)
  *   engr.test.data      → engr.test.fair (inside this world)
- *   engr.design.matrix  → engr.design.compare (§J4: declared by packs/playground-build, ages 5–8). Playground Build is
- *     built on its own branch; until it is merged, this link is left out so the registry check passes. Integration:
- *     add "engr.design.compare" here once packs/playground-build is in (reported to the main agent).
- * The library engr's ages stay [7, 14] here (the main agent widens them to [3, 14], §J4); 12–14 is inside either.
+ *   engr.design.matrix  → engr.design.compare (§J4: declared by packs/playground-build, ages 5–8).
  */
 const pack: ContentPack = {
   id: "gear-garage",
@@ -62,7 +59,7 @@ const pack: ContentPack = {
       title: "Decision matrix",
       topic: "engr.design",
       ages: [12, 14],
-      prerequisites: [],
+      prerequisites: ["engr.design.compare"],
       objective: "Choose between designs with a weighted decision matrix in which any constraint failure rules a design out.",
     },
   ],

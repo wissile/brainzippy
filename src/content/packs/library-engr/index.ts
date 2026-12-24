@@ -23,7 +23,7 @@ const pack: ContentPack = {
       status: "live",
       order: 9,
       // D-034: the library as a path for every age; live once ages 3–14 all have a world (docs/PATHS.md)
-      path: { title: "Build like an engineer with {host}", line: "path.engr.title", live: false, soon: true },
+      path: { title: "Build like an engineer with {host}", line: "path.engr.title", live: true }, // live since D-057: worlds cover ages 3–14
     },
   ],
   topics: [

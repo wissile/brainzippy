@@ -9,26 +9,12 @@ import type { ContentPack } from "../../types";
  * `engr.machine.wheel`. Reused: `engr.design.criteria` and `engr.design.iterate` (library-engr, widened in J4 to 5–10
  * and 5–12) and `engr.design.problem` (block-builders). Topic `engr.machine` is declared in block-builders (the
  * lowest-age pack); this world reuses it.
- *
- * TEMPORARY STUBS (integration: delete this block once packs/block-builders is merged). Block Builders, built in
- * parallel on another branch, declares the topic `engr.machine` and the skills `engr.design.problem` and
- * `engr.machine.roll-slide` (the prerequisite of `engr.machine.wheel`). They are declared here only so this branch's
- * registry checks pass on their own; the values match J4 exactly.
  */
-const STUB_TOPICS: ContentPack["topics"] = [
-  { id: "engr.machine", subject: "engr", title: "Simple machines", description: "Rolling, sliding and stacking, levers and seesaws, ramps, pulleys and wheels." },
-];
-const STUB_SKILLS: ContentPack["skills"] = [
-  { id: "engr.design.problem", title: "What's the problem?", topic: "engr.design", ages: [3, 8], prerequisites: [], objective: "Say what problem a design must solve: who needs help, and what is wrong." },
-  { id: "engr.machine.roll-slide", title: "Roll, stack or slide", topic: "engr.machine", ages: [3, 6], prerequisites: [], objective: "Predict whether a shape rolls, stacks or slides." },
-];
-
 const pack: ContentPack = {
   id: "playground-build",
   title: "Engineering: Brix's Playground Build (ages 5–8)",
-  topics: [...(STUB_TOPICS ?? [])],
+  topics: [],
   skills: [
-    ...(STUB_SKILLS ?? []),
     {
       id: "engr.design.compare",
       title: "Compare designs",
