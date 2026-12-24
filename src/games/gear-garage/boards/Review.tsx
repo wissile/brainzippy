@@ -1,7 +1,7 @@
 import type { BoardProps } from "../../../game/boards";
 import { hasConstraints, matrixOf } from "../generator";
 import { CRIT_NAME, CRIT_SHORT, failsWhy, modeOf, weighted } from "../logic";
-import { Direction, Keypad, Method, ModelSteps, Options, Stage, flags } from "./shared";
+import { Keypad, Method, ModelSteps, Options, Stage, flags } from "./shared";
 
 /**
  * Design Review (engr.design.matrix). A weighted decision matrix as a real HTML table: criteria rows with weights 1–3
@@ -34,7 +34,7 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
               <tr>
                 <th scope="col">Criterion</th>
                 <th scope="col">Weight<span className="sr-only"> or limit</span></th>
-                {mx.designs.map((d, j) => <th key={d.name} scope="col" className={mode === "total" && j === ask ? "is-ask" : ""}>{d.name}</th>)}
+                {mx.designs.map((d, j) => <th key={d.name} scope="col" className={mode === "total" && j === ask ? "is-ask" : ""}>{d.name}{mode === "total" && j === ask && <><span className="gg-ask-mark" aria-hidden="true">▾</span><span className="sr-only"> (the one asked about)</span></>}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -61,7 +61,6 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
       panel={<>
         <p className="gg-qcard">Weighted total = score × weight, added up.{cons ? " Any design that breaks a constraint is out." : ""}</p>
         <Method ex={ex} st={st} />
-        <Direction st={st} />
         {ex.answer.kind === "numeric" ? <Keypad st={st} act={act} busy={busy} unit="points" label="Type the weighted total" /> : ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Design" cols={3} />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}

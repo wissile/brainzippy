@@ -1,8 +1,8 @@
 import type { BoardProps } from "../../../game/boards";
-import { ChainDrive, GG, Gear, type GearSpec, INK, TurnArrow, layoutTrain, trainLength } from "../art";
+import { ChainDrive, GG, Gear, type GearSpec, INK, TurnArrow, layoutTrain } from "../art";
 import { IDEAL, LETTER } from "../generator";
-import { TURN_WORD, type Turn, gearTurn, modeOf, p } from "../logic";
-import { DataCard, Direction, Frame, Keypad, Method, ModelSteps, Options, Stage, flags } from "./shared";
+import { BENCH_W, TURN_WORD, type Turn, benchFit, compoundFit, gearTurn, modeOf, p, tradeModules } from "../logic";
+import { DataCard, Frame, Keypad, Method, ModelSteps, Options, Stage, flags } from "./shared";
 
 /**
  * Gear Bench (engr.mech.gears). Every gear is drawn with exactly its tooth count, meshing gears sit T₁ + T₂ apart, and
@@ -13,16 +13,12 @@ import { DataCard, Direction, Frame, Keypad, Method, ModelSteps, Options, Stage,
  *   idler      turns past an idler (keypad) or what it changes    compound  two stages on one shaft (keypad)
  *   chain      chain direction · wheel turns per pedal turn · easiest rear sprocket uphill
  */
-const W = 400;
+const W = BENCH_W;
 const turnOf = (n: number): Turn => (n === 0 ? "cw" : "ccw");
 
-/** A straight train fitted to the bench: module chosen so the train fits the width and the biggest gear the height. */
+/** A straight train fitted to the bench (crank included): see benchFit. */
 function fitTrain(teeth: readonly number[], labels: readonly string[]) {
-  const len = trainLength(teeth, 1);
-  const module = Math.min(380 / len, 150 / Math.max(...teeth), 6);
-  const maxR = (module * Math.max(...teeth)) / 2 + module;
-  const h = Math.round(2 * maxR + 72);
-  const x0 = (W - len * module) / 2;
+  const { module, x0, h } = benchFit(teeth);
   const gears = layoutTrain(teeth, module, x0, h / 2, labels);
   return { gears, module, h };
 }
@@ -39,11 +35,16 @@ function TrainSvg({ teeth, driver, h, gears, module, showTurns, arrows, meshMark
         </g>
       ))}
       {meshMarks && gears.slice(0, -1).map((g, i) => {
+        // the mark sits on the contact line, moved off the centre line just enough to clear both hubs' tooth counts
+        // (small gears), on the side away from a turn arrow (arrows run over the top of odd gears, under even ones)
         const x = g.x + (module * g.teeth) / 2;
+        const rMin = (module * Math.min(g.teeth, gears[i + 1]!.teeth)) / 2;
+        const arrowOnTop = [i, i + 1].some((j) => arrows[j] && j % 2 === 1);
+        const y = g.y + (arrowOnTop ? 1 : -1) * Math.sqrt(Math.max(0, 26 ** 2 - rMin ** 2));
         return (
           <g key={`m${i}`} className="gg-meshmark">
-            <circle cx={x} cy={g.y} r="12" fill={GG.yellow} stroke={INK} strokeWidth="2.5" />
-            <text x={x} y={g.y + 5} textAnchor="middle" className="gg-svg-tag">{i + 1}</text>
+            <circle cx={x} cy={y} r="12" fill={GG.yellow} stroke={INK} strokeWidth="2.5" />
+            <text x={x} y={y + 5.5} textAnchor="middle" className="gg-svg-tag">{i + 1}</text>
           </g>
         );
       })}
@@ -104,7 +105,6 @@ function TurnsBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       panel={<>
         <DataCard rows={[["Driver A", `${ti} teeth · ${k} turns`], ["Gear B", `${to} teeth · ? turns`]]} note={IDEAL} />
         <Method ex={ex} st={st} />
-        <Direction st={st} />
         <Keypad st={st} act={act} busy={busy} unit="turns" label="Type how many times gear B turns" />
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}
@@ -119,7 +119,7 @@ function TradeBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const force = p(ex, "ask") === 0;
   const colW = W / 3;
   // each pair is fitted to its own column (only the ratio within a pair matters; tooth counts are printed)
-  const mods = pairs.map(([a, b]) => Math.min((colW - 10) / (a + b + 2), 120 / Math.max(a, b), 5));
+  const mods = tradeModules(pairs);
   const maxR = Math.max(...pairs.map(([a, b], i) => (mods[i]! * Math.max(a, b)) / 2 + mods[i]!));
   const h = Math.round(2 * maxR + 86);
   const reveal = f.solved || f.modelOn;
@@ -167,11 +167,10 @@ function IdlerBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       ex={ex}
       progress={progress}
       sub="The idler"
-      scene={<Frame w={W} h={h} label={trainLabel([ti, tid, to], `Gear B is the idler. Gear A turns clockwise${choice ? "" : `, ${k} times`}.`)} svg={<TrainSvg teeth={[ti, tid, to]} driver="cw" h={h} gears={gears} module={module} showTurns={reveal} arrows={["cw", reveal ? "ccw" : null, reveal ? "cw" : null]} meshMarks={f.hinted && !reveal && choice} />} />}
+      scene={<Frame w={W} h={h} label={trainLabel([ti, tid, to], `Gear B is the idler. Gear A turns clockwise${choice ? "" : `, ${k} times`}.`) + (f.hinted && !reveal && choice ? " The 2 meshes are numbered." : "")} svg={<TrainSvg teeth={[ti, tid, to]} driver="cw" h={h} gears={gears} module={module} showTurns={reveal} arrows={["cw", reveal ? "ccw" : null, reveal ? "cw" : null]} meshMarks={f.hinted && !reveal && choice} />} />}
       panel={<>
         {!choice && <DataCard rows={[["Driver A", `${ti} teeth · ${k} turns`], ["Idler B", `${tid} teeth`], ["Gear C", `${to} teeth · ? turns`]]} note={IDEAL} />}
         <Method ex={ex} st={st} />
-        <Direction st={st} />
         {choice && ex.answer.kind === "choice" ? <Options st={st} act={act} busy={busy} options={ex.answer.options} label="The idler changes" /> : <Keypad st={st} act={act} busy={busy} unit="turns" label="Type how many times gear C turns" />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}
@@ -184,12 +183,10 @@ function CompoundBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const f = flags(st);
   const a = p(ex, "a"), b = p(ex, "b"), c = p(ex, "c"), d = p(ex, "d"), k = p(ex, "k");
   // front view: A meshes B on the left; C (in front, on B's shaft) meshes D on the right. B is drawn behind, dashed.
-  const span = a / 2 + (a + b) / 2 + (c + d) / 2 + d / 2 + 2;
-  const module = Math.min(380 / span, 140 / Math.max(a, b, c, d), 5);
+  const { module, xa } = compoundFit(a, b, c, d);
   const maxR = (module * Math.max(a, b, c, d)) / 2 + module;
   const h = Math.round(2 * maxR + 76);
   const cy = h / 2;
-  const xa = (W - span * module) / 2 + (module * a) / 2 + module;
   const xb = xa + (module * (a + b)) / 2, xd = xb + (module * (c + d)) / 2;
   const [ga, gb] = layoutTrain([a, b], module, xa - (module * a) / 2 - module, cy, ["", ""]);
   const [gc, gd] = layoutTrain([c, d], module, xb - (module * c) / 2 - module, cy, ["", ""]);
@@ -209,14 +206,14 @@ function CompoundBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         {b >= c ? <Gear g={{ ...gc!, x: xb }} module={module} spin={spin("ccw")} showTeeth={false} /> : <Gear g={{ ...gb!, x: xb }} module={module} spin={spin("ccw")} showTeeth={false} />}
         <Gear g={{ ...gd!, x: xd }} module={module} spin={spin("cw")} labelAt="top" />
         <text x={xa} y={cy - (module * a) / 2 - module - 10} textAnchor="middle" className="gg-svg-strong gg-halo">A</text>
-        <text x={xb} y={cy - Math.max(rb, rc) - module - 10} textAnchor="middle" className="gg-svg-strong gg-halo">B {b}</text>
-        <text x={xb} y={cy + Math.max(rb, rc) + module + 22} textAnchor="middle" className="gg-svg-strong gg-halo">C {c}, on B's shaft</text>
+        {/* the label above names the larger gear (drawn behind), the one below the smaller gear in front */}
+        <text x={xb} y={cy - Math.max(rb, rc) - module - 10} textAnchor="middle" className="gg-svg-strong gg-halo">{b >= c ? `B ${b}` : `C ${c}, on B's shaft`}</text>
+        <text x={xb} y={cy + Math.max(rb, rc) + module + 22} textAnchor="middle" className="gg-svg-strong gg-halo">{b >= c ? `C ${c} in front, on B's shaft` : `B ${b} in front`}</text>
         <text x={xd} y={cy - (module * d) / 2 - module - 10} textAnchor="middle" className="gg-svg-strong gg-halo">D</text>
       </>} />}
       panel={<>
         <DataCard rows={[["Stage 1", `A ${a} → B ${b}`], ["Stage 2", `C ${c} → D ${d}`], ["A turns", `${k}`]]} note="B and C turn together. Ideal gears." />
         <Method ex={ex} st={st} />
-        <Direction st={st} />
         <Keypad st={st} act={act} busy={busy} unit="turns" label="Type how many times gear D turns" />
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}
@@ -266,7 +263,6 @@ function ChainBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       </>} />}
       panel={<>
         <Method ex={ex} st={st} />
-        <Direction st={st} />
         {v === 0 && ex.answer.kind === "choice"
           ? <Options st={st} act={act} busy={busy} options={ex.answer.options} label="The rear sprocket turns" />
           : <Keypad st={st} act={act} busy={busy} unit="turns" fraction label="Type the wheel turns for one pedal turn" />}

@@ -94,7 +94,7 @@
       "speaker": "brix"
     },
     "gg.prompt.member": {
-      "text": "One member glows. Is it in tension, in compression, or carrying no force?",
+      "text": "One member is highlighted. Is it in tension, in compression, or carrying no force?",
       "speaker": "brix"
     },
     "gg.prompt.label": {
@@ -102,7 +102,7 @@
       "speaker": "brix"
     },
     "gg.prompt.zero": {
-      "text": "Three members glow. Which one carries no force?",
+      "text": "Three members are highlighted. Which one carries no force?",
       "speaker": "brix"
     },
     "gg.prompt.rafter": {

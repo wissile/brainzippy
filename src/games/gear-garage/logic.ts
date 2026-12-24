@@ -409,3 +409,51 @@ export function sweepTruss(t: Truss, loads: Loads): { joint: string; members: st
   }
   return known.size === t.members.length ? order : null;
 }
+
+// ------------------------------------------------------------------------------------------------ bench layout (pure)
+// The gear diagrams are drawn from the tooth counts. These fits live here (not in the art) so the item pools can keep
+// only items whose every printed tooth count fits inside its gear's hub (unit-tested).
+
+/** The bench's viewBox width (every gear diagram). */
+export const BENCH_W = 400;
+/** A two-digit tooth count needs a hub of this radius (16-unit monospace digits, 2.5-unit outline, with slack). */
+export const HUB_MIN = 14;
+/** The hub drawn on a gear of pitch radius r: big enough for its tooth count, never past the tooth roots. */
+export const hubR = (r: number, module: number) => Math.min(Math.max(HUB_MIN, 0.42 * r), r - 1.1 * module - 0.8);
+/** How far the crank reaches left of gear A's centre (arm + knob + outline). */
+export const crankReach = (r: number, module: number) => hubR(r, module) + 27;
+/** Length of a straight train in modules (tooth tips included): Σ teeth + 2. */
+export const trainLength = (teeth: readonly number[], module: number) =>
+  (module * teeth[0]!) / 2 + (module * teeth[teeth.length - 1]!) / 2 + teeth.slice(0, -1).reduce((s, t, i) => s + (module * (t + teeth[i + 1]!)) / 2, 0) + 2 * module;
+/**
+ * A straight train fitted to the bench: the module that fits the width (crank included) and the biggest gear the
+ * height; x0 is where the train (tooth tips) starts.
+ */
+export function benchFit(teeth: readonly number[], crank = true) {
+  const len = trainLength(teeth, 1);
+  const cap = Math.min(380 / len, 150 / Math.max(...teeth), 6);
+  let module = cap, extra = 0;
+  for (let i = 0; i < 3; i++) {
+    extra = crank ? Math.max(0, crankReach((module * teeth[0]!) / 2, module) - ((module * teeth[0]!) / 2 + module)) : 0;
+    module = Math.min(cap, (380 - extra) / len);
+  }
+  const x0 = (BENCH_W - len * module - extra) / 2 + extra;
+  const maxR = (module * Math.max(...teeth)) / 2 + module;
+  return { module, x0, h: Math.round(2 * maxR + 72) };
+}
+/** Three driver/driven pairs, each fitted to its own third of the bench. */
+export const tradeModules = (pairs: readonly (readonly [number, number])[]) => pairs.map(([a, b]) => Math.min((BENCH_W / 3 - 10) / (a + b + 2), 120 / Math.max(a, b), 5));
+/** The compound train (A–B, then C on B's shaft – D): one module for all four gears (A carries the crank). */
+export function compoundFit(a: number, b: number, c: number, d: number) {
+  const span = a / 2 + (a + b) / 2 + (c + d) / 2 + d / 2 + 2;
+  const cap = Math.min(380 / span, 140 / Math.max(a, b, c, d), 5);
+  let module = cap, extra = 0;
+  for (let i = 0; i < 3; i++) {
+    extra = Math.max(0, crankReach((module * a) / 2, module) - ((module * a) / 2 + module));
+    module = Math.min(cap, (380 - extra) / span);
+  }
+  const xa = (BENCH_W - span * module - extra) / 2 + extra + (module * a) / 2 + module;
+  return { module, span, xa };
+}
+/** Does a gear of `teeth` at this module hold its printed tooth count inside its hub? */
+export const hubFits = (teeth: number, module: number) => hubR((module * teeth) / 2, module) >= HUB_MIN;

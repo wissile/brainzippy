@@ -280,7 +280,7 @@ export function modelSteps(ex: Ex): string[] {
     }
     case "zero": {
       const { t, loads } = trussCase({ tr: P(ex, "tr"), lc: P(ex, "lc"), kN: P(ex, "kN") });
-      return [zeroLine(t, loads, t.members[P(ex, "z")]!.id), "The other two glowing members are part of the load's path, so they carry force."];
+      return [zeroLine(t, loads, t.members[P(ex, "z")]!.id), "The other two highlighted members are part of the load's path, so they carry force."];
     }
     case "force": {
       const P0 = P(ex, "kN"), F = rafterForce(P0);
