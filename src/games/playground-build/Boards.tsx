@@ -81,7 +81,8 @@ export function FixnBoard(props: P) {
     <Layout props={props} form="fixn" scene={<div className="pg-named"><SceneArt p={p} /><span className="pg-named-words">{cap(PROBLEMS[p].phrase)}</span></div>} live={st.phase === "solved" ? `${FIXES[PROBLEMS[p].fix].text} fixes it.` : ""} spec={{
       options: opts,
       label: "Which fix helps? Choose a card",
-      aspect: 1.15, maxH: 200,
+      // one row that may grow taller on a phone: the picture keeps room under the corner badge
+      aspect: 1.15, minAspect: 0.55, maxH: 200, oneRow: true,
       render: (o) => <FixIcon f={parseKey(o.art)[1] as keyof typeof FIXES} />,
       describe: (o) => o.text ?? o.id,
       result: (o) => (o.id === right ? { ok: true, word: "fixes it" } : { ok: false, word: "won't help" }),

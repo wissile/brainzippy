@@ -308,6 +308,8 @@ for (const vp of VIEWPORTS) {
     const models: Record<string, unknown> = {};
     const shot = (n: string) => page.screenshot({ path: `${QA}/layout-${vp.name}-${n}.png` });
     const audit = async (key: string, state = "") => {
+      // measure a settled layout: the shared helper slides in from off screen (520 ms) and may be mid-entrance
+      await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => ((a.effect as KeyframeEffect | null)?.target as Element | null)?.closest?.('[data-testid="helper"], .helper') && a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))), new Promise((r) => setTimeout(r, 1500))]));
       const a = await auditPage(page, state);
       const { own, shared: sh } = splitShared(a.bad);
       if (own.length) out[key] = own;
