@@ -26,7 +26,7 @@ import {
   BRICK_W, FIXES, PLANK_PROJECTS, PROBLEMS, PROBLEM_IDS, PROJECTS, RIDER_W, SLIDE_SETS, broken, clash, handsFor, pivotMargin, pushFor, ruleLine, ruleOf, ruleText, slideTime, tip,
   type Kind, type ProblemId,
 } from "../../src/games/playground-build/model";
-import { fitGrid } from "../../src/games/playground-build/shared";
+import { fitGrid, stillInPlay } from "../../src/games/playground-build/shared";
 import voice from "../../src/games/playground-build/voice.json";
 
 const SEEDS = Array.from({ length: 50 }, (_, i) => i * 7919 + 13);
@@ -587,5 +587,19 @@ describe("Playground Build: hints, praise and words", () => {
       const g = fitGrid(n, w, h, asp);
       expect(Math.min(g.cw, g.ch), `${n} ${w}×${h}`).toBeGreaterThanOrEqual(64);
     }
+  });
+});
+
+describe("Playground Build: Hear it again re-reads the cards still in play (pre-readers, QA M4)", () => {
+  const items = [{ id: "a", line: "pg.a" }, { id: "b", line: "pg.b" }, { id: "c", line: "pg.c" }, { line: "pg.list" }];
+  it("before a miss: every card (and the lines that belong to no card)", () => {
+    expect(stillInPlay(items, [], null).map((l) => l.line)).toEqual(["pg.a", "pg.b", "pg.c", "pg.list"]);
+  });
+  it("after a miss: the greyed-out card is left out", () => {
+    expect(stillInPlay(items, ["b"], null).map((l) => l.line)).toEqual(["pg.a", "pg.c", "pg.list"]);
+  });
+  it("with the worked model: only the glowing card (one, or the set picked for the child)", () => {
+    expect(stillInPlay(items, ["a", "b"], "c").map((l) => l.line)).toEqual(["pg.c", "pg.list"]);
+    expect(stillInPlay(items, [], ["a", "c"]).map((l) => l.line)).toEqual(["pg.a", "pg.c", "pg.list"]);
   });
 });
