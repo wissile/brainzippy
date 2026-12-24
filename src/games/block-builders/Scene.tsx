@@ -1,5 +1,5 @@
 import type { Exercise } from "../../engine/types";
-import { FRIEND_AT, FriendArt, JobScene, ProblemProps, SlideScene, StackShape, TestTable, ThingShape, WobbleBoard, fitOf, type JobResult } from "./art";
+import { FRIEND_AT, FriendArt, JobScene, ProblemProps, SlideScene, StackShape, TABLE_S, TABLE_Y, THING_CY, TestTable, ThingShape, WobbleBoard, fitOf, testBlockY, type JobResult } from "./art";
 import { PIECE, friendOf, jobOf, materialOf, isBigArt, modeOf, optionArt, pieceOf, problemOf, rollQ, thingOf, towerOf, type Piece } from "./generator";
 import { testResult, type TestResult } from "./logic";
 import { ResultBadge } from "./parts";
@@ -36,9 +36,11 @@ function TowerOnBoard({ t, u, state, wobbly = false, floatBy = 0 }: { t: readonl
 
 /** A shape thing placed in the test table or slide scene, with its test animation (CSS, transform only). */
 function ThingIn({ art, x, y, s, anim }: { art: string | undefined; x: number; y: number; s: number; anim: string }) {
+  // a roller turns about its own centre (its picture's centre), never about the point where it touches the ground
+  const cy = -(86 - THING_CY[thingOf(art)]) * s;
   return (
     <g transform={`translate(${x} ${y})`}>
-      <g className={`bl-thing anim-${anim}`} style={{ transformOrigin: "0px 0px" }}>
+      <g className={`bl-thing anim-${anim}`} style={{ transformOrigin: `0px ${cy}px` }}>
         <g transform={`scale(${s}) translate(-50 -86)`}>
           <ThingShape thing={thingOf(art)} />
         </g>
@@ -78,8 +80,13 @@ export function TestScene({ ex, tried, celebrate }: { ex: Exercise; tried: strin
     const stacks = rollQ(ex) === "stacks";
     pic = (
       <TestTable>
-        {art && <ThingIn art={art} x={100} y={92} s={0.5} anim={res?.anim ?? "idle"} />}
-        {art && stacks && <g className={`bl-topblock anim-${res?.anim ?? "idle"}`}><rect x="88" y={42} width="24" height="20" rx="4" fill="#FFD43B" stroke="#2b2140" strokeWidth="3" /></g>}
+        {art && <ThingIn art={art} x={100} y={TABLE_Y} s={TABLE_S} anim={res?.anim ?? "idle"} />}
+        {art && stacks && (
+          // the test block lands right on the thing's top edge
+          <g className={`bl-topblock anim-${res?.anim ?? "idle"}`} style={{ transformOrigin: `100px ${testBlockY(thingOf(art)) + 20}px` }} data-testid="test-block">
+            <rect x="88" y={testBlockY(thingOf(art))} width="24" height="20" rx="4" fill="#FFD43B" stroke="#2b2140" strokeWidth="3" />
+          </g>
+        )}
         {!art && <text x="100" y="72" textAnchor="middle" className="bl-q">?</text>}
       </TestTable>
     );

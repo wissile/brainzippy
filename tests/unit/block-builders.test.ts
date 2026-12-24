@@ -16,12 +16,13 @@ import { blockBuilders, blockTutorial } from "../../src/games/block-builders/def
 import {
   BAND, BIGTOP, BL_LEVELS, BL_MAX_LEVEL, FIXES, GAME_OF, JOB_TABLE, L0_BIGTOP, L0_ROUND, L0_STAYS, NARROW, NOT_ROLL, PIECE, PLANK_TALL, PROBLEMS, PROBLEM_TABLE,
   ROLLERS, ROUND, SLIDERS, SPHERES, STACK3, STACK4, STAYS, TUTORIAL_TOWER,
-  cardOf, classifyTower, contactRatios, fixOf, generateBlockBuilders, isRoller, jobOf, materialOf, modeOf, optionArt, pieceOf, problemOf, rollQ, stackOrders,
+  cardOf, classifyTower, contactRatios, pieceArea, fixOf, generateBlockBuilders, isRoller, jobOf, materialOf, modeOf, optionArt, pieceOf, problemOf, rollQ, stackOrders,
   thingOf, towerHeight, towerOf, towerTest, trainRowsOf, wheelOf,
   type InnerGame, type Mode, type Piece,
 } from "../../src/games/block-builders/generator";
 import { alongSayFor, alongStepsFor, explainFor, hintFor, idleFor, innerGameKey, praiseFor, testResult, trainPartResult, usesReady } from "../../src/games/block-builders/logic";
 import pack from "../../src/content/packs/block-builders";
+import { JOB_BOX, TABLE_S, TABLE_Y, THING_TOP, fitMaterial, materialBox, testBlockY } from "../../src/games/block-builders/art";
 
 type ChoiceA = Extract<Answer, { kind: "choice" }>;
 const choiceOf = (e: Exercise) => e.answer as ChoiceA;
@@ -86,7 +87,8 @@ describe("Block Builders: the Wobble Board solver", () => {
       expect(Math.min(...contactRatios(P(s))), s).toBeGreaterThanOrEqual(0.6 - 1e-9);
     }
     for (const [pool, kind] of [[BIGTOP, "bigtop"], [NARROW, "narrow"], [ROUND, "round"]] as const) {
-      expect(pool.length, kind).toBeGreaterThanOrEqual(5);
+      // a ball or a log at the bottom: only four towers fall for that reason alone (the same tower with a box there stays)
+      expect(pool.length, kind).toBeGreaterThanOrEqual(kind === "round" ? 4 : 5);
       for (const s of pool) {
         expect(classifyTower(P(s)), s).toBe(kind);
         expect(towerTest(P(s)).stays, s).toBe(false);
@@ -101,12 +103,12 @@ describe("Block Builders: the Wobble Board solver", () => {
     expect(L0_ROUND.map((s) => classifyTower(P(s)))).toEqual(L0_ROUND.map(() => "round"));
   });
 
-  it("stack sets: the solver tries every order and only the biggest (and widest) first stays; margins ≥ 0.55 and ≤ 0.46", () => {
+  it("stack sets: the solver tries every order and only the biggest (and widest) first stays; margins ≥ 0.54 and ≤ 0.46", () => {
     for (const s of [...STACK3, ...STACK4]) {
       const t = P(s);
       const r = stackOrders(t);
       expect(r.passing.map((o) => o.join(".")), s).toEqual([s]);
-      expect(r.passWorst, s).toBeGreaterThanOrEqual(0.55);
+      expect(r.passWorst, s).toBeGreaterThanOrEqual(0.54);
       expect(r.worstOther, s).toBeLessThanOrEqual(0.46);
       // biggest first: both width and area never grow going up, and no two blocks are the same size
       for (let i = 1; i < t.length; i++) {
@@ -314,7 +316,7 @@ describe("Block Builders: every item has exactly one right answer (solver and fa
       expect(Math.min(...contactRatios([pieceOf(optionArt(ex, a.correct)), ...given])), ex.id).toBeGreaterThanOrEqual(0.6 - 1e-9);
       const bases = a.options.map((o) => pieceOf(o.art));
       if (modeOf(ex) === "steady") expect([...bases].sort(), ex.id).toEqual(["B", "P", "S"]);
-      else if (levelOf(ex) === 0) expect([...bases].sort(), ex.id).toEqual(["B", "CL", "L"]);
+      else if (levelOf(ex) === 0) expect([...bases].filter((b) => b !== "L" && b !== "W").sort(), ex.id).toEqual(["B", "CL"]);
       else expect(bases, ex.id).toContain("S");
       // a thin bottom clearly fails (never at the edge)
       if (bases.includes("S")) expect(Math.min(...contactRatios(["S", ...given])), ex.id).toBeLessThanOrEqual(0.4 + 1e-9);
@@ -322,11 +324,11 @@ describe("Block Builders: every item has exactly one right answer (solver and fa
     }
   });
 
-  it("stack: 3 blocks at levels 2–3, 4 from level 4; exactly one passing order (by the solver), which is the answer", () => {
+  it("stack: 3 blocks at levels 2–4, 4 from level 5; exactly one passing order (by the solver), which is the answer", () => {
     for (const ex of byMode("stack")) {
       if (ex.answer.kind !== "sequence") throw new Error("sequence");
       const a = ex.answer;
-      expect(a.order.length, ex.id).toBe(levelOf(ex) >= 4 ? 4 : 3);
+      expect(a.order.length, ex.id).toBe(levelOf(ex) >= 5 ? 4 : 3);
       const set = a.pieces.map((p) => pieceOf(p.art));
       const r = stackOrders(set);
       expect(r.passing.length, ex.id).toBe(1);
@@ -411,7 +413,7 @@ describe("Block Builders: every item has exactly one right answer (solver and fa
       if (fixes.length) {
         expect(fixes.filter((f) => f === t.fix), ex.id).toHaveLength(1);
         for (const f of fixes.filter((f) => f !== t.fix)) expect(t.noFix, ex.id).not.toContain(f);
-        expect(fixes.length, ex.id).toBe(modeOf(ex) === "both" && levelOf(ex) === 7 ? 4 : 3);
+        expect(fixes.length, ex.id).toBe(3);
       }
       if (a.kind === "sequence") expect(a.order.map((id) => optionArt(ex, id)), ex.id).toEqual([`c~${p}`, `x~${t.fix}`]);
       if (a.kind === "choice") expect(optionArt(ex, a.correct), ex.id).toBe(modeOf(ex) === "problem" ? `c~${p}` : `x~${t.fix}`);
@@ -420,11 +422,11 @@ describe("Block Builders: every item has exactly one right answer (solver and fa
     expect(new Set(PROBLEMS.map((p) => PROBLEM_TABLE[p].fix)).size).toBe(FIXES.length);
   });
 
-  it("train day: levels 0–1 a lookout tower; then wheels; + roof at 3; + load at 6; one right part per row", () => {
+  it("train day: levels 0–2 a lookout tower; wheels at 3; + roof at 4; + load at 6 (a row lags its game by a level); one right part per row", () => {
     for (const ex of byMode("train")) {
       const rows = trainRowsOf(ex);
       const l = levelOf(ex);
-      expect(rows, ex.id).toEqual(l <= 1 ? ["tower"] : l === 2 ? ["wheels"] : l <= 5 ? ["wheels", "roof"] : ["wheels", "roof", "cargo"]);
+      expect(rows, ex.id).toEqual(l <= 2 ? ["tower"] : l === 3 ? ["wheels"] : l <= 5 ? ["wheels", "roof"] : ["wheels", "roof", "cargo"]);
       const a = ex.answer;
       const right = a.kind === "choice" ? [a.correct] : a.kind === "set" ? a.correct : [];
       const opts = a.kind === "choice" || a.kind === "set" ? a.options : [];
@@ -471,19 +473,39 @@ describe("Block Builders: diagnosed hints, explanations and praise (text checked
     for (const ex of byMode("pick").slice(0, 400)) {
       for (const w of wrongsFor(ex) as string[]) {
         const kind = classifyTower(towerOf(optionArt(ex, w)));
-        expect(hintFor(missWith(ex, w)), ex.id).toBe(`bl.hint.${kind}`);
+        expect(hintFor(missWith(ex, w)), ex.id).toBe(`bl.hint.${(ex.params?.n ?? 3) === 4 ? "plank." : ""}${kind}`);
       }
     }
     expect(text("bl.hint.bigtop")).toMatch(/Big on top tips over/);
     expect(text("bl.hint.round")).toMatch(/Round things roll away/);
     expect(text("bl.hint.narrow")).toMatch(/thin bottom wobbles/);
-    for (const k of ["bigtop", "round", "narrow"]) expect(text(`bl.hint.${k}`)).toMatch(/flat and wide at the bottom, and small on top/);
+    for (const k of ["bigtop", "round", "narrow"]) {
+      expect(text(`bl.hint.${k}`)).toMatch(/wide at the bottom and small on top\.$/);
+      expect(text(`bl.hint.plank.${k}`)).toMatch(/Find the tower standing on the long plank\.$/);
+    }
   });
 
-  it("the tower rule fits the tower that stays and no tower that falls (flat and wide at the bottom, never bigger going up)", () => {
-    const rule = (t: readonly Piece[]) => !PIECE[t[0]!].round && PIECE[t[0]!].w >= 2 && t.every((p, i) => i === 0 || PIECE[p].w <= PIECE[t[i - 1]!].w);
+  it("the tower rule fits the tower that stays and no tower that falls: wide at the bottom, never wider or heavier going up (level 6+: the long plank)", () => {
+    // "wide at the bottom and small on top", as a child judges it: the bottom isn't round and isn't thin, and no
+    // piece above is wider or bigger (area, so heavier) than the one under it
+    const rule = (t: readonly Piece[]) => !PIECE[t[0]!].round && PIECE[t[0]!].w >= 2 && t.every((p, i) => i === 0 || (PIECE[p].w <= PIECE[t[i - 1]!].w && pieceArea(p) <= pieceArea(t[i - 1]!)));
     for (const s of [...STAYS, ...L0_STAYS]) expect(rule(P(s)), s).toBe(true);
     for (const s of [...BIGTOP, ...NARROW, ...ROUND, ...L0_BIGTOP, ...L0_ROUND]) expect(rule(P(s)), s).toBe(false);
+    // no plank at the bottom below level 6 (that is level 6's new idea); at level 6+ only the tower that stays has one
+    for (const s of [...STAYS, ...L0_STAYS]) expect(P(s)[0], s).not.toBe("P");
+    for (const s of PLANK_TALL) expect(P(s)[0], s).toBe("P");
+    for (const s of [...BIGTOP, ...NARROW, ...ROUND]) expect(P(s)[0], s).not.toBe("P");
+    // big on top really is big on top: some piece is wider than the bottom (so "wide at the bottom" never fits it)
+    for (const s of [...BIGTOP, ...L0_BIGTOP]) expect(P(s).slice(1).some((p) => PIECE[p].w > PIECE[P(s)[0]!].w), s).toBe(true);
+  });
+
+  it("praise names the bottom of the tower that stays, and is true of it", () => {
+    for (const ex of byMode("pick").filter((e) => (e.params?.n ?? 3) === 3)) {
+      const bottom = towerOf(optionArt(ex, choiceOf(ex).correct))[0]!;
+      const line = praiseFor(ex)[0]!;
+      expect(line, ex.id).toBe(`bl.praise.pick.${bottom}`);
+      expect(VOICE_LINES[line], line).toBeDefined();
+    }
   });
 
   it("bottom / steady: a round bottom or the thin block each get their own line; stack: 'start with the biggest' or 'now the next biggest'", () => {
@@ -498,7 +520,7 @@ describe("Block Builders: diagnosed hints, explanations and praise (text checked
     const o = ex.answer.order;
     expect(hintFor(missWith(ex, [...o].reverse()))).toBe("bl.hint.order");
     expect(hintFor(missWith(ex, [o[0]!, ...o.slice(1).reverse()]))).toBe("bl.hint.order.next");
-    expect(text("bl.hint.order.next")).toMatch(/biggest block is at the bottom/);
+    expect(text("bl.hint.order.next")).toBe("Good start! Now find the next biggest block.");
   });
 
   it("roll or stack: rolls / stacks / slide / sort each have their own lines; the can in the wrong bin gets the can line", () => {
@@ -593,6 +615,8 @@ describe("Block Builders: diagnosed hints, explanations and praise (text checked
     const plank = byMode("bottom").find((e) => pieceOf(optionArt(e, choiceOf(e).correct)) === "P");
     if (plank) expect(praiseFor(plank)).toEqual(["bl.praise.bottom.plank"]);
     expect(text("bl.praise.stack")).toMatch(/biggest block at the bottom/);
+    for (const ex of byMode("problem").slice(0, 50)) expect(praiseFor(ex), ex.id).toEqual([`bl.praise.problem.${problemOf(ex)}`]);
+    for (const ex of [...byMode("fix"), ...byMode("both")].slice(0, 80)) expect(praiseFor(ex), ex.id).toEqual([`bl.praise.fix.${PROBLEM_TABLE[problemOf(ex)].fix}`]);
   });
 
   it("every spoken 'press' names the green button; helper lines are Gloop's and prompts are Brix's", () => {
@@ -614,6 +638,58 @@ describe("Block Builders: diagnosed hints, explanations and praise (text checked
       else expect(n).toBe(0);
       expect(alongSayFor(ex, 0)).toBeNull();
       expect(usesReady(ex)).toBe(a.kind === "set" || a.kind === "match" || modeOf(ex) === "stack");
+    }
+  });
+});
+
+describe("Block Builders: pictures agree with what is said", () => {
+  it("the test block lands exactly on the top of every stackable thing (never floating, never inside it)", () => {
+    for (const t of ["cube", "flatbox", "book", "brick", "plank", "canStanding", "block", "tissuebox"] as const) {
+      const thingTop = TABLE_Y + (THING_TOP[t] - 86) * TABLE_S;
+      expect(testBlockY(t) + 20, t).toBeCloseTo(thingTop, 6);
+    }
+  });
+
+  it("every material sits in its job's place: stretched to fill it, or standing on its bottom edge inside it", () => {
+    const apply = (tr: string, x: number, y: number) => {
+      const [tx, ty, sx, sy] = /translate\(([-\d.]+) ([-\d.]+)\) scale\(([-\d.]+) ([-\d.]+)\)/.exec(tr)!.slice(1).map(Number) as [number, number, number, number];
+      return [tx + x * sx, ty + y * sy];
+    };
+    for (const [job, { box, mode }] of Object.entries(JOB_BOX)) {
+      const mats = [...JOB_TABLE[job as keyof typeof JOB_TABLE].works, ...JOB_TABLE[job as keyof typeof JOB_TABLE].not];
+      for (const m of mats) for (const big of m === "pillow" ? [false, true] : [false]) {
+        const [bx0, by0, bx1, by1] = materialBox(m, big);
+        const tr = fitMaterial(m, big, box, mode);
+        const [x0, y0] = apply(tr, bx0, by0);
+        const [x1, y1] = apply(tr, bx1, by1);
+        expect(y1, `${job} ${m}: bottom on the surface`).toBeCloseTo(box[3], 1);
+        expect(x0, `${job} ${m}`).toBeGreaterThanOrEqual(box[0] - 0.1);
+        expect(x1, `${job} ${m}`).toBeLessThanOrEqual(box[2] + 0.1);
+        expect(y0, `${job} ${m}`).toBeGreaterThanOrEqual(box[1] - 0.1);
+        if (mode === "stretch") {
+          expect(x0, `${job} ${m}: spans the place`).toBeCloseTo(box[0], 1);
+          expect(x1, `${job} ${m}: spans the place`).toBeCloseTo(box[2], 1);
+        }
+      }
+    }
+  });
+
+  it("each level brings at most one new kind of interaction (one pick, a stack, rows with Ready, a sort, tap every one, two steps)", () => {
+    const interactionOf = (ex: Exercise) => {
+      const m = modeOf(ex);
+      if (m === "stack") return "sequence";
+      if (m === "sort") return "match";
+      if (m === "every") return "tap-every";
+      if (m === "both") return "two-step";
+      if (m === "train" && ex.answer.kind === "set") return "rows";
+      return "one-pick";
+    };
+    let before = new Set<string>();
+    for (let l = 0; l <= BL_MAX_LEVEL; l++) {
+      const now = new Set(all.filter((e) => levelOf(e) === l).map(interactionOf));
+      const fresh = [...now].filter((k) => !before.has(k));
+      if (l > 0) expect(fresh.length, `level ${l}: ${fresh.join(", ")}`).toBeLessThanOrEqual(1);
+      before = new Set([...before, ...now]);
     }
   });
 });

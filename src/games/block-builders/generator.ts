@@ -8,15 +8,15 @@ import { createRng, type Rng } from "../../engine/rng";
  * a band rotate through the level's kinds (the newest first); index 7 is Train Day (`closer`). Rationale and the full
  * level table: docs/worlds/block-builders.md (spec: docs/curriculum/engineering.md §J1).
  *
- *   Lv  new ideas                                   Tower Stack           Roll or Stack          Right Stuff      Fix-It Friends   Train Day
- *   0   tutorial; towers; a flat bottom             pick 3 · bottom (L)   —                      —                —                lookout tower
- *   1   Roll or Stack; a thin bottom                pick · bottom         rolls                  —                —                lookout tower
- *   2   Right Stuff; stack 3; wheels row            pick · stack 3        rolls                  roof, wall       —                wheels
- *   3   Fix-It (problem); "can you stack?"; roof    stack 3               stacks                 + cushion, plank problem          wheels + roof
- *   4   fix; slide; stack 4                         stack 4               both ways · slide      + pull-rope      problem · fix    wheels + roof
- *   5   sort; steady; problem-then-fix              stack 4 · steady      sort 4 · slide         all five jobs    both             wheels + roof
- *   6   4 towers (tall on a plank); every; cargo    pick 4 · stack 4      sort 4 · slide         job · every      both             wheels + roof + cargo
- *   7   sort 5 (the can lying and standing); 4 fixes all                  sort 5                 job · every      both, 4 fixes    three rows
+ *   Lv  new ideas (≤ 3; at most one new kind of interaction)  Tower Stack        Roll or Stack     Right Stuff      Fix-It          Train Day
+ *   0   tutorial; towers; a round bottom                    pick 3 · bottom    —                 —                —               lookout tower
+ *   1   Roll or Stack; a thin bottom                        pick · bottom      rolls             —                —               lookout tower
+ *   2   Right Stuff; stack 3 (sequence)                     pick · stack 3     rolls             roof, wall       —               lookout tower
+ *   3   Fix-It (problem); "can you stack?"; wheels row      stack 3            stacks            + cushion, plank problem         wheels
+ *   4   fix; slide; roof row (rows + Ready)                 stack 3            both ways · slide + pull-rope      problem · fix   wheels + roof
+ *   5   sort (match); steady; stack 4                       stack 4 · steady   sort 4 · slide    all five jobs    fix             wheels + roof
+ *   6   tap every one (set); 4 towers on a plank; load row  pick 4 · stack 4   sort 4 · slide    job · every      fix             wheels + roof + load
+ *   7   problem-then-fix (two steps); sort 5 (the can)      all                sort 5            job · every      both            three rows
  *
  * The Wobble Board (the stability solver, `towerTest`): a tower is a bottom-to-top list of foam pieces (one material,
  * so mass ∝ area), all centred. It stays up only if no piece rests on a curve, the bottom piece isn't round, and at
@@ -48,8 +48,10 @@ export const GAME_OF: Record<Mode, InnerGame> = {
 
 /**
  * Foam pieces (side view; width × height in block units; one foam material, so a bigger piece is a heavier piece):
- * cubes S, M, L (1, 2, 3), the long plank P (4 × 1), the flat box F (2 × 1), the big long block W (4 × 2.5, the
- * widest and heaviest piece), a ball B (diameter 2), and a can 1 wide and 2 tall, standing (CS) or lying (CL).
+ * cubes S, M, L (1, 2, 3), the long plank P (4 × 1), the flat box F (2 × 1), the big long block W (4 × 3: wider than
+ * the big cube and as tall, so it is plainly the biggest piece), a ball B (diameter 2), a can 1 wide and 2 tall
+ * standing up (CS), and a log lying on its side (CL, diameter 2), drawn end-on so its round face meets the board (a
+ * log drawn side-on would show a flat bottom and couldn't roll down a left–right tilt).
  */
 export type Piece = "S" | "M" | "L" | "P" | "F" | "W" | "B" | "CS" | "CL";
 export const PIECES: readonly Piece[] = ["S", "M", "L", "P", "F", "W", "B", "CS", "CL"];
@@ -59,13 +61,13 @@ export const PIECE: Record<Piece, { w: number; h: number; round: boolean; name: 
   L: { w: 3, h: 3, round: false, name: "big block" },
   P: { w: 4, h: 1, round: false, name: "long plank" },
   F: { w: 2, h: 1, round: false, name: "flat box" },
-  W: { w: 4, h: 2.5, round: false, name: "big long block" },
+  W: { w: 4, h: 3, round: false, name: "big long block" },
   B: { w: 2, h: 2, round: true, name: "ball" },
   CS: { w: 1, h: 2, round: false, name: "can standing up" },
-  CL: { w: 2, h: 1, round: true, name: "can lying down" },
+  CL: { w: 2, h: 2, round: true, name: "log lying on its side" },
 };
 /** Mass ∝ area (one foam material): the ball's side view is a circle. */
-export const pieceArea = (p: Piece): number => (p === "B" ? (Math.PI * PIECE.B.w * PIECE.B.w) / 4 : PIECE[p].w * PIECE[p].h);
+export const pieceArea = (p: Piece): number => (PIECE[p].round ? (Math.PI * PIECE[p].w * PIECE[p].w) / 4 : PIECE[p].w * PIECE[p].h);
 export const towerHeight = (t: readonly Piece[]): number => t.reduce((s, p) => s + PIECE[p].h, 0);
 export const towerWidth = (t: readonly Piece[]): number => Math.max(...t.map((p) => PIECE[p].w));
 /** The Wobble Board's tilt: a game angle whose tangent is 0.5 (a block falls when its center of mass passes outside its base). */
@@ -114,11 +116,15 @@ export function towerTest(t: readonly Piece[]): TowerTest {
   return worst > TILT + EPS ? { stays: true, why: "ok", ratios, worst, worstAt } : { stays: false, why: "tilt", ratios, worst, worstAt };
 }
 const nonIncreasing = (t: readonly Piece[]) => t.every((p, i) => i === 0 || PIECE[p].w <= PIECE[t[i - 1]!].w);
+/** Neither wider nor heavier going up: the shape the child is taught ("big at the bottom, small on top"). */
+export const bigToSmall = (t: readonly Piece[]) => t.every((p, i) => i === 0 || (PIECE[p].w <= PIECE[t[i - 1]!].w && pieceArea(p) <= pieceArea(t[i - 1]!)));
 
 /**
  * Why a tower shown as an option stays or falls — exactly one reason, or null (not shown: at the edge, or two reasons):
- *  stays  — no curves, widths never grow going up, every contact ≥ 0.6
- *  bigtop — a wider piece sits on a narrower one, the bottom is at least 2 wide, deciding contact ≤ 0.4
+ *  stays  — no curves, widths never grow going up, every contact ≥ 0.6 (the pools below also ask that nothing gets
+ *           heavier going up, and keep plank-bottomed towers for level 6+)
+ *  bigtop — a piece wider than the bottom sits above it (the bottom is not the widest piece), the bottom is at least
+ *           2 wide, deciding contact ≤ 0.4
  *  narrow — a thin bottom (1 wide) under a tall stack (≥ 3 high), widths never grow, deciding contact ≤ 0.4
  *  round  — a ball or a lying can at the bottom (nothing round anywhere else); the same tower with that piece as a box
  *           would stay (every contact ≥ 0.6), so roundness is the only reason it falls
@@ -132,7 +138,7 @@ export function classifyTower(t: readonly Piece[]): TowerKind | null {
   if (worst >= 0.6 - EPS) return nonIncreasing(t) ? "stays" : null;
   if (worst > 0.4 + EPS) return null;
   if (PIECE[t[0]!].w === 1 && nonIncreasing(t) && towerHeight(t) >= 3) return "narrow";
-  if (PIECE[t[0]!].w >= 2 && !nonIncreasing(t)) return "bigtop";
+  if (PIECE[t[0]!].w >= 2 && t.slice(1).some((p) => PIECE[p].w > PIECE[t[0]!].w)) return "bigtop";
   return null;
 }
 
@@ -167,23 +173,28 @@ const ALL_TOWERS: { t: Piece[]; kind: TowerKind }[] = (() => {
 })();
 const distinct = (t: readonly Piece[]) => new Set(t).size === t.length;
 const BLOCKS: readonly Piece[] = ["S", "M", "L", "P", "F", "W"];
-const L0_STAYS_KEYS: readonly string[] = ["L.M.S", "L.M", "M.S", "L.S", "W.M.S", "P.M.S", "W.L", "L.F.S"];
-/** Towers that stay: block pieces only, no piece twice, ≤ 7 high (they fit the answer pictures); level 0's own towers are kept out, so a round that steps up never shows one twice. */
-export const STAYS: readonly string[] = ALL_TOWERS.filter((x) => x.kind === "stays" && distinct(x.t) && x.t.every((p) => BLOCKS.includes(p)) && towerHeight(x.t) <= 7 && !L0_STAYS_KEYS.includes(key(x.t))).map((x) => key(x.t));
+const L0_STAYS_KEYS: readonly string[] = ["L.M.S", "L.M", "M.S", "L.S", "W.M.S", "L.F.S"];
+/**
+ * Towers that stay (levels 1–5, the Train Day tower and load): block pieces only, no piece twice, ≤ 7 high, nothing
+ * wider or heavier going up (so "big at the bottom, small on top" and the praise are true of every one), and no plank
+ * at the bottom (a big block on the long plank is level 6's new idea). Level 0's own towers are kept out, so a round
+ * that steps up never shows one twice.
+ */
+export const STAYS: readonly string[] = ALL_TOWERS.filter((x) => x.kind === "stays" && distinct(x.t) && x.t.every((p) => BLOCKS.includes(p)) && towerHeight(x.t) <= 7 && bigToSmall(x.t) && x.t[0] !== "P" && !L0_STAYS_KEYS.includes(key(x.t))).map((x) => key(x.t));
 /** Big on top: no piece twice, 2–3 pieces, no can, ≤ 7 high. */
 export const BIGTOP: readonly string[] = ALL_TOWERS.filter((x) => x.kind === "bigtop" && distinct(x.t) && x.t.length <= 3 && !x.t.includes("CS") && towerHeight(x.t) <= 7).map((x) => key(x.t));
 /** A thin bottom under a tall stack: small blocks and standing cans, 3–5 high, no more than 3 pieces. */
 export const NARROW: readonly string[] = ALL_TOWERS.filter((x) => x.kind === "narrow" && x.t.length <= 3 && towerHeight(x.t) <= 5).map((x) => key(x.t));
 /** A ball or a lying can at the bottom. */
 export const ROUND: readonly string[] = ALL_TOWERS.filter((x) => x.kind === "round" && distinct(x.t)).map((x) => key(x.t));
-/** Level 6+: a tall tower on the long plank stays up (the tallest of the four, so height alone never decides lower down). */
-export const PLANK_TALL: readonly string[] = STAYS.filter((s) => parse(s)[0] === "P" && towerHeight(parse(s)) >= 5);
+/** Level 6+: a tall tower on the long plank stays up, even with a big block on it (the tallest of the four, so height alone never decides lower down). */
+export const PLANK_TALL: readonly string[] = ALL_TOWERS.filter((x) => x.kind === "stays" && distinct(x.t) && x.t.every((p) => BLOCKS.includes(p)) && x.t[0] === "P" && towerHeight(x.t) >= 5 && towerHeight(x.t) <= 7).map((x) => key(x.t));
 /** Level 0: only the extreme contrasts (big-first / big on top / a ball or lying can at the bottom). */
 export const L0_STAYS: readonly string[] = L0_STAYS_KEYS.filter((s) => classifyTower(s.split(".") as Piece[]) === "stays");
 /** The tutorial's tower (big, middle, small): kept out of level 0's picks so the first round never shows it twice. */
 export const TUTORIAL_TOWER = "L.M.S";
 export const L0_BIGTOP: readonly string[] = ["M.L", "M.W", "M.L.S"];
-export const L0_ROUND: readonly string[] = ["B.S", "CL.M", "CL.F"];
+export const L0_ROUND: readonly string[] = ["B.S", "B.F", "CL.S", "CL.F"];
 export const TOWER_REASONS: readonly Exclude<TowerKind, "stays">[] = ["bigtop", "narrow", "round"];
 const POOL: Record<Exclude<TowerKind, "stays">, readonly string[]> = { bigtop: BIGTOP, narrow: NARROW, round: ROUND };
 
@@ -198,11 +209,12 @@ export const PASS_BASES: readonly Piece[] = ["L", "P", "W"];
 
 /**
  * Stack: the block sets whose only passing order is the biggest (and widest) first; the solver tries every order. The
- * passing order has every contact ≥ 0.55 and every other order fails at a contact ≤ 0.46 (unit-tested). Three blocks:
+ * passing order has every contact ≥ 0.54 and every other order fails at a contact ≤ 0.46 (unit-tested). Three blocks:
  * the cubes, or the big long block with two cubes; four blocks: the big long block, the big cube, then the middle cube
- * or the flat box, then the small cube.
+ * or the flat box, then the small cube. The big long block is wider than the big cube and as tall, so "the biggest" is
+ * never in doubt.
  */
-export const STACK3: readonly string[] = ["L.M.S", "W.M.S", "W.L.M"];
+export const STACK3: readonly string[] = ["L.M.S", "W.M.S", "W.L.M", "W.L.S"];
 export const STACK4: readonly string[] = ["W.L.M.S", "W.L.F.S"];
 export const STACK_COLORS = 3;
 
@@ -295,15 +307,15 @@ export const FIX_NAME: Record<Fix, string> = {
  * offered with it); `noCard` lists problem cards that could fairly describe the scene too (never shown with it).
  */
 export const PROBLEM_TABLE: Record<Problem, { fix: Fix; noFix: readonly Fix[]; noCard: readonly Problem[]; scene: string }> = {
-  high: { fix: "steps", noFix: ["ramp", "bridge", "pillar"], noCard: ["step"], scene: "is reaching for a teddy on a high shelf" },
+  high: { fix: "steps", noFix: ["ramp", "bridge", "pillar", "widebase"], noCard: ["step"], scene: "is reaching for a teddy on a high shelf" },
   cross: { fix: "bridge", noFix: ["steps", "ramp", "pillar"], noCard: ["wet", "sags", "step"], scene: "has a toy car stopped at a big puddle" },
   wet: { fix: "lid", noFix: ["shade"], noCard: ["cross"], scene: "has an open toy box with rain falling into it" },
   heavy: { fix: "wheels", noFix: ["roundwheels", "ramp"], noCard: ["bumpy", "step"], scene: "is tugging a big, heavy crate along the ground" },
-  falls: { fix: "widebase", noFix: ["pillar", "edge"], noCard: ["rolls", "sags"], scene: "has a tall tower on a thin block, tipping over" },
+  falls: { fix: "widebase", noFix: ["pillar", "edge", "steps"], noCard: ["rolls", "sags"], scene: "has a tall tower on a thin block, tipping over" },
   rolls: { fix: "edge", noFix: ["lid", "widebase"], noCard: ["falls"], scene: "has a ball at the edge of a table, about to roll off" },
   step: { fix: "ramp", noFix: ["steps", "bridge"], noCard: ["high", "heavy", "cross"], scene: "has a toy train stopped at a big step" },
-  sunny: { fix: "shade", noFix: ["lid"], noCard: ["hard"], scene: "is squinting on a bench in the hot sun" },
-  bumpy: { fix: "roundwheels", noFix: ["wheels"], noCard: ["heavy", "hard"], scene: "has a wagon with square wheels, going bump, bump" },
+  sunny: { fix: "shade", noFix: ["lid", "pillar"], noCard: ["hard"], scene: "is squinting on a bench in the hot sun" },
+  bumpy: { fix: "roundwheels", noFix: ["wheels", "cushion"], noCard: ["heavy", "hard"], scene: "is pulling a wagon with square wheels, going bump, bump" },
   hard: { fix: "cushion", noFix: [], noCard: ["sunny", "bumpy"], scene: "is sitting on a hard brick seat" },
   sags: { fix: "pillar", noFix: ["widebase", "bridge", "steps"], noCard: ["falls", "cross"], scene: "has a long plank bridge that bends down in the middle" },
 };
@@ -355,13 +367,13 @@ const BASE: Omit<Level, "kinds"> = {
 export const BL_LEVELS: readonly Level[] = [
   { ...BASE, kinds: ["pick", "bottom"], bottom: { easy: true }, rolls: { both: false, stacksFirstAt: -1 }, train: ["tower"] },
   { ...BASE, kinds: ["rolls", "bottom", "pick"], rolls: { both: false, stacksFirstAt: -1 }, train: ["tower"] },
-  { ...BASE, kinds: ["job", "stack", "rolls", "pick"], rolls: { both: false, stacksFirstAt: -1 }, jobs: ["roof", "wall"], train: ["wheels"] },
+  { ...BASE, kinds: ["job", "stack", "rolls", "pick"], rolls: { both: false, stacksFirstAt: -1 }, jobs: ["roof", "wall"], train: ["tower"] },
   // the level's Roll-or-Stack item asks the new question, "Which one can you stack?"; both ways at random from level 4
-  { ...BASE, kinds: ["problem", "job", "stack", "rolls"], rolls: { both: false, stacksFirstAt: 0 }, jobs: ["roof", "wall", "cushion", "plank"] },
-  { ...BASE, kinds: ["fix", "slide", "stack", "job", "problem", "rolls"], stack: { n: 4 } },
-  { ...BASE, kinds: ["sort", "steady", "both", "slide", "stack", "job"], stack: { n: 4 } },
-  { ...BASE, kinds: ["every", "pick", "both", "sort", "slide", "stack", "job"], pick: { n: 4 }, stack: { n: 4 }, train: ["wheels", "roof", "cargo"] },
-  { ...BASE, kinds: ["both", "sort", "every", "pick", "stack", "job", "steady"], pick: { n: 4 }, stack: { n: 4 }, sort: { n: 5 }, fix: { n: 4 }, train: ["wheels", "roof", "cargo"] },
+  { ...BASE, kinds: ["problem", "job", "stack", "rolls"], rolls: { both: false, stacksFirstAt: 0 }, jobs: ["roof", "wall", "cushion", "plank"], train: ["wheels"] },
+  { ...BASE, kinds: ["fix", "slide", "stack", "job", "problem", "rolls"] },
+  { ...BASE, kinds: ["sort", "steady", "stack", "slide", "fix", "job"], stack: { n: 4 } },
+  { ...BASE, kinds: ["every", "pick", "sort", "slide", "stack", "job", "fix"], pick: { n: 4 }, stack: { n: 4 }, train: ["wheels", "roof", "cargo"] },
+  { ...BASE, kinds: ["both", "sort", "every", "pick", "stack", "job", "steady"], pick: { n: 4 }, stack: { n: 4 }, sort: { n: 5 }, train: ["wheels", "roof", "cargo"] },
 ];
 export const BL_MAX_LEVEL = BL_LEVELS.length - 1;
 /** Items per round (roundLength); the last index of every band is Train Day. */
@@ -385,7 +397,7 @@ export const towerWords = (t: readonly Piece[]): string =>
  * level L starts at its own offset in it (two or three places per level), so neighbouring levels draw different
  * subjects. Within a band the k-th item of a kind takes the k-th subject. Pure and cached.
  */
-interface BandPlan { l0: string[]; stays: string[]; plankTall: string[]; roller: Thing[]; flat: Thing[]; slider: Thing[]; problem: Problem[]; friend: Friend[]; jobs: Job[]; rightOf: Record<Job, number> }
+interface BandPlan { l0: string[]; stack3: string[]; stack4: string[]; stays: string[]; plankTall: string[]; roller: Thing[]; flat: Thing[]; slider: Thing[]; problem: Problem[]; friend: Friend[]; jobs: Job[]; rightOf: Record<Job, number> }
 const planCache = new Map<string, BandPlan>();
 const rotate = <T,>(list: readonly T[], by: number): T[] => list.map((_, i) => list[(i + by) % list.length]!);
 export function bandPlan(level: number, band: GeneratorBand): BandPlan {
@@ -396,6 +408,8 @@ export function bandPlan(level: number, band: GeneratorBand): BandPlan {
   const r = createRng((roundSeed ^ 0x5b1c) >>> 0);
   const lv = BL_LEVELS[level]!;
   const l0 = r.shuffle(L0_STAYS.filter((t) => t !== TUTORIAL_TOWER));
+  const stack3 = r.shuffle([...STACK3]);
+  const stack4 = r.shuffle([...STACK4]);
   const stays = r.shuffle([...STAYS]);
   const plankTall = r.shuffle([...PLANK_TALL]);
   const roller = r.shuffle([...ROLLERS]);
@@ -412,6 +426,8 @@ export function bandPlan(level: number, band: GeneratorBand): BandPlan {
   const older = rotate(avail.filter((j) => prev.includes(j)), level * 2);
   const plan: BandPlan = {
     l0,
+    stack3: rotate(stack3, level),
+    stack4: rotate(stack4, level),
     stays: rotate(stays, level * 3),
     plankTall: rotate(plankTall, level),
     roller: rotate(roller, level * 2),
@@ -468,7 +484,7 @@ export function pickExercise(level: number, rng: Rng, index: number, spec: Level
     objectKind: "tower",
     params: { mode: MODES.indexOf("pick"), n: spec.n },
     prompt: { line: "bl.prompt.tower", text: "Which tower stays up when the board wobbles?" },
-    a11yDescription: `The Wobble Board tips a little, like a gentle shake. ${spec.n} foam towers: ${options.map((o, i) => `tower ${i + 1}, ${towerWords(towerOf(o.art))}`).join("; ")}. Choose the tower that stays up.`,
+    a11yDescription: `The Wobble Board tips to one side, then levels. ${spec.n} foam towers: ${options.map((o, i) => `tower ${i + 1}, ${towerWords(towerOf(o.art))}`).join("; ")}. Choose the tower that stays up.`,
   };
 }
 
@@ -478,8 +494,8 @@ export function bottomExercise(level: number, rng: Rng, index: number, spec: Lev
   const fits = (given: Piece[], b: Piece) => towerTest([b, ...given]).stays && Math.min(...contactRatios([b, ...given])) >= 0.6 - EPS;
   // the small-block bottom (levels 1+) must clearly fail with the given stack on it (deciding contact ≤ 0.4)
   const thin = (g: Piece[]) => spec.easy || (!towerTest(["S", ...g]).stays && Math.min(...contactRatios(["S", ...g])) <= 0.4 + EPS);
-  const given = parse(rng.pick(BOTTOM_GIVEN.filter((g) => thin(parse(g)) && (spec.easy ? fits(parse(g), "L") : PASS_BASES.some((b) => fits(parse(g), b))))));
-  const pass = rng.pick((spec.easy ? (["L"] as Piece[]) : PASS_BASES).filter((b) => fits(given, b)));
+  const given = parse(rng.pick(BOTTOM_GIVEN.filter((g) => thin(parse(g)) && (spec.easy ? fits(parse(g), "L") && fits(parse(g), "W") : PASS_BASES.some((b) => fits(parse(g), b))))));
+  const pass = rng.pick((spec.easy ? (["L", "W"] as Piece[]) : PASS_BASES).filter((b) => fits(given, b)));
   const round: Piece = rng.pick(["B", "CL"] as Piece[]);
   const third: Piece = spec.easy ? (round === "B" ? "CL" : "B") : "S";
   const bases = rng.shuffle([pass, round, third]);
@@ -518,7 +534,7 @@ export function steadyExercise(level: number, rng: Rng, index: number): Gen {
     objectKind: towerArt(given),
     params: { mode: MODES.indexOf("steady") },
     prompt: { line: "bl.prompt.steady", text: "This tower wobbles. Which bottom keeps it up?" },
-    a11yDescription: `A tall tower, ${towerWords(given)}, wobbles on the small block. Three new bottoms: ${bases.map((b) => `the ${PIECE[b].name}`).join(", ")}. Choose the bottom that keeps it up.`,
+    a11yDescription: `A tall tower, ${towerWords(given)}, wobbles on the small block. Three bottoms to try: ${bases.map((b) => `the ${PIECE[b].name}`).join(", ")}. Choose the bottom that keeps it up.`,
   };
 }
 
@@ -536,8 +552,10 @@ export function stackOrders(set: readonly Piece[]): { passing: Piece[][]; worstO
   const others = perms.filter((o) => !towerTest(o).stays).map((o) => Math.min(...contactRatios(o)));
   return { passing, worstOther: Math.max(...others), passWorst: passing.length ? Math.min(...contactRatios(passing[0]!)) : 0 };
 }
-export function stackExercise(level: number, rng: Rng, index: number, spec: Level["stack"]): Gen {
-  const set = parse(rng.pick(spec.n === 4 ? STACK4 : STACK3));
+export function stackExercise(level: number, rng: Rng, index: number, spec: Level["stack"], band?: GeneratorBand): Gen {
+  const plan = planOf(level, rng, band);
+  // dealt from the round's shuffled sets (a band never repeats a set while there are sets left)
+  const set = parse(nth(spec.n === 4 ? plan.stack4 : plan.stack3, occurrence(level, index)));
   const bench = rng.shuffle([...set]);
   const pieces: AnswerOption[] = bench.map((p, i) => ({ id: `k${i + 1}`, art: pieceArt(p) }));
   const order = set.map((p) => pieces[bench.indexOf(p)]!.id);
@@ -600,15 +618,21 @@ export function slideExercise(level: number, rng: Rng, index: number, band?: Gen
 }
 
 /** Sort: 4 things (2 rollers, 2 stackers); at level 7, 5 things including the same can lying (roller) and standing (stacker). */
-export function sortExercise(level: number, rng: Rng, index: number, spec: Level["sort"]): Gen {
+export function sortExercise(level: number, rng: Rng, index: number, spec: Level["sort"], band?: GeneratorBand): Gen {
   const noCan = (t: Thing) => t !== "canLying" && t !== "canStanding";
+  // things come from the round's plan, past the ones the band's rolls / stacks / slide items use as their answers
+  const plan = planOf(level, rng, band);
+  const k = occurrence(level, index);
+  const slideAnswers = plan.slider.slice(0, 2);
+  const rollers = plan.roller.slice(2).filter(noCan);
+  const flats = plan.flat.slice(2).filter((t) => noCan(t) && !slideAnswers.includes(t));
+  const take = <T,>(list: readonly T[], n: number, from: number) => Array.from({ length: n }, (_, i) => list[(from + i) % list.length]!);
   let things: Thing[];
   if (spec.n === 5) {
-    const flat = rng.shuffle(FLATS.filter(noCan)).slice(0, rng.int(1, 2));
-    const roll = rng.shuffle(ROLLERS.filter(noCan)).slice(0, 3 - flat.length);
-    things = rng.shuffle(["canLying", "canStanding", ...roll, ...flat] as Thing[]);
+    const nFlat = rng.int(1, 2);
+    things = rng.shuffle(["canLying", "canStanding", ...take(rollers, 3 - nFlat, k * 3), ...take(flats, nFlat, k * 3)] as Thing[]);
   } else {
-    things = rng.shuffle([...rng.shuffle(ROLLERS.filter(noCan)).slice(0, 2), ...rng.shuffle(FLATS.filter(noCan)).slice(0, 2)]);
+    things = rng.shuffle([...take(rollers, 2, k * 2), ...take(flats, 2, k * 2)]);
   }
   const items: AnswerOption[] = things.map((t, i) => ({ id: `s${i + 1}`, art: thingArt(t) }));
   const pairs = Object.fromEntries(things.map((t, i) => [`s${i + 1}`, isRoller(t) ? "rollers" : "stackers"]));
@@ -697,8 +721,8 @@ export const PROBLEM_STORY: Record<Problem, string> = {
   falls: "{friend} built a tall tower on a thin block.",
   rolls: "{friend}'s ball is at the edge of the table.",
   step: "{friend}'s toy train wants to go up to the top.",
-  sunny: "{friend} is sitting on the bench in the hot sun.",
-  bumpy: "{friend} is riding in a wagon with square wheels.",
+  sunny: "{friend} is sitting on a bench in the hot sun.",
+  bumpy: "{friend} is pulling a wagon with square wheels.",
   hard: "{friend} is sitting on a brick seat.",
   sags: "{friend} made a long plank bridge.",
 };
@@ -711,7 +735,7 @@ export const FIX_PROMPT: Record<Problem, string> = {
   rolls: "The ball keeps rolling off the table. Which build fixes it?",
   step: "The toy train can't get up the big step. Which build fixes it?",
   sunny: "It's too sunny on the bench. Which build fixes it?",
-  bumpy: "The wagon ride is too bumpy. Which build fixes it?",
+  bumpy: "The square wheels go bump, bump. Which build fixes it?",
   hard: "The brick seat is too hard. Which build fixes it?",
   sags: "The plank bridge sags in the middle. Which build fixes it?",
 };
@@ -870,7 +894,7 @@ export const generateBlockBuilders: ExerciseGenerator = (rawLevel, rng, index, b
     case "bottom":
       return bottomExercise(level, rng, index, p.bottom);
     case "stack":
-      return stackExercise(level, rng, index, p.stack);
+      return stackExercise(level, rng, index, p.stack, band);
     case "steady":
       return steadyExercise(level, rng, index);
     case "rolls":
@@ -878,7 +902,7 @@ export const generateBlockBuilders: ExerciseGenerator = (rawLevel, rng, index, b
     case "slide":
       return slideExercise(level, rng, index, band);
     case "sort":
-      return sortExercise(level, rng, index, p.sort);
+      return sortExercise(level, rng, index, p.sort, band);
     case "job":
       return jobExercise(level, rng, index, band);
     case "every":

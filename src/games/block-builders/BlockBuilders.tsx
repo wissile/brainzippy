@@ -38,7 +38,7 @@ const skin: GameSkin = {
   story: { intro: blockIntro, outro: blockOutro, between: blockBetween },
   // Gloop explains each kind of item the first time it appears in a round (explainKey), and diagnoses a first miss
   helper: { Character: Gloop, name: "Gloop", explainLine: "bl.help.tower", explainFor, explainKey: innerGameKey, hintLine: "bl.retry", hintFor },
-  praise: ["bl.praise.pick"],
+  praise: ["bl.praise.pick.L"],
   praiseFor,
   hintVoice: { "retry.1": "bl.retry", "hint.show": "bl.hint.show", "hint.modelTap": "bl.hint.yourTurn", "hint.countAlong": "bl.hint.show", "hint.model": "bl.hint.show" },
   hintVoiceFor: (ex: Exercise, id: string) => (id === "hint.modelTap" ? (modeOf(ex) === "stack" ? "bl.hint.stackTap" : usesReady(ex) ? "bl.hint.readyTap" : "bl.hint.yourTurn") : undefined),

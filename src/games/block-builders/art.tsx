@@ -68,17 +68,22 @@ export function PieceShape({ p, x, y, u, theme = 0, ghost = false }: { p: Piece;
       </g>
     );
   }
-  if (p === "CS" || p === "CL") {
-    const lying = p === "CL";
+  if (p === "CL") {
+    // a log lying on its side, seen end-on: its round face meets the board (so it rolls with the tilt)
+    const r = W / 2;
     return (
       <g data-piece={p}>
-        {lying ? (
-          <>
-            <rect x={x} y={top} width={W} height={H} rx={u * 0.12} fill={fill} {...line} />
-            <ellipse cx={x + W} cy={top + H / 2} rx={u * 0.2} ry={H / 2} fill={ghost ? "none" : BL.metal} {...line} />
-            {!ghost && <path d={`M${x + W * 0.25} ${top + 2} V${y - 2} M${x + W * 0.6} ${top + 2} V${y - 2}`} stroke="#fff" strokeOpacity="0.55" strokeWidth={u * 0.12} />}
-          </>
-        ) : (
+        <circle cx={x + r} cy={top + r} r={r} fill={ghost ? "none" : "#F1C88E"} {...line} stroke={ghost ? line.stroke : BL.woodDeep} />
+        <circle cx={x + r} cy={top + r} r={r} fill="none" {...line} />
+        {!ghost && <circle cx={x + r} cy={top + r} r={r * 0.62} fill="none" stroke={BL.wood} strokeWidth={Math.max(1.2, u * 0.1)} />}
+        {!ghost && <circle cx={x + r} cy={top + r} r={r * 0.28} fill="none" stroke={BL.wood} strokeWidth={Math.max(1.2, u * 0.1)} />}
+      </g>
+    );
+  }
+  if (p === "CS") {
+    return (
+      <g data-piece={p}>
+        {(
           <>
             <rect x={x} y={top} width={W} height={H} rx={u * 0.12} fill={fill} {...line} />
             <ellipse cx={x + W / 2} cy={top} rx={W / 2} ry={u * 0.2} fill={ghost ? "none" : BL.metal} {...line} />
@@ -208,12 +213,13 @@ export function ThingShape({ thing }: { thing: Thing }) {
         </g>
       );
     case "canLying":
+      // lying on its side, seen end-on (a little of its side shows behind): the round rim touches the ground
       return (
         <g>
-          <rect x="16" y="46" width="62" height="34" rx="4" fill="#4FC1B5" {...S} />
-          <ellipse cx="78" cy="63" rx="9" ry="17" fill={BL.metal} {...S} />
-          <path d="M30 48 v30 M52 48 v30" stroke="#fff" strokeOpacity="0.6" strokeWidth="4" />
-          <path d="M20 86 H84" stroke={INK} strokeOpacity="0.25" strokeWidth="3" strokeLinecap="round" />
+          <path d="M50 30 L66 22 A28 28 0 0 1 78 74 L62 82 Z" fill="#4FC1B5" {...S} />
+          <circle cx="50" cy="58" r="28" fill={BL.metal} {...S} />
+          <circle cx="50" cy="58" r="21" fill="#E7EDF5" stroke={BL.metalDeep} strokeWidth="3" />
+          <circle cx="50" cy="58" r="12" fill="none" stroke={BL.metalDeep} strokeWidth="2" />
         </g>
       );
     case "canStanding":
@@ -226,12 +232,14 @@ export function ThingShape({ thing }: { thing: Thing }) {
         </g>
       );
     case "log":
+      // lying on its side, seen end-on: bark behind, tree rings in front
       return (
         <g>
-          <rect x="14" y="48" width="64" height="32" rx="6" fill={BL.wood} {...S} />
-          <path d="M22 56 q14 -4 26 0 M30 70 q16 4 30 0" fill="none" stroke={BL.woodDeep} strokeWidth="3" />
-          <ellipse cx="78" cy="64" rx="10" ry="16" fill="#F1C88E" {...S} />
-          <ellipse cx="78" cy="64" rx="4" ry="7" fill="none" stroke={BL.woodDeep} strokeWidth="2" />
+          <path d="M50 30 L66 22 A28 28 0 0 1 78 74 L62 82 Z" fill={BL.wood} {...S} />
+          <circle cx="50" cy="58" r="28" fill="#F1C88E" stroke={BL.woodDeep} strokeWidth="5" />
+          <circle cx="50" cy="58" r="28" fill="none" {...S} />
+          <circle cx="50" cy="58" r="17" fill="none" stroke={BL.wood} strokeWidth="2.5" />
+          <circle cx="50" cy="58" r="8" fill="none" stroke={BL.wood} strokeWidth="2.5" />
         </g>
       );
     case "wheel":
@@ -244,11 +252,13 @@ export function ThingShape({ thing }: { thing: Thing }) {
         </g>
       );
     case "jar":
+      // a round bead jar lying on its side, seen end-on through its clear bottom (the red lid is behind)
       return (
         <g>
-          <rect x="20" y="44" width="52" height="38" rx="12" fill="#BFE8FF" fillOpacity="0.9" {...S} />
-          <rect x="72" y="50" width="10" height="26" rx="3" fill="#FF7A6B" {...S} />
-          {[[32, 56, "#FF6B8B"], [44, 66, "#FFD43B"], [56, 56, "#7BC86C"], [36, 72, "#A98BE8"], [58, 72, "#5AB4E8"]].map(([x, y, c]) => <circle key={`${x}-${y}`} cx={x as number} cy={y as number} r="5" fill={c as string} stroke={INK} strokeWidth="1.5" />)}
+          <path d="M50 30 L66 22 A28 28 0 0 1 78 74 L62 82 Z" fill="#FF7A6B" {...S} />
+          <circle cx="50" cy="58" r="28" fill="#BFE8FF" {...S} />
+          {[[40, 50, "#FF6B8B"], [56, 46, "#FFD43B"], [62, 62, "#7BC86C"], [44, 68, "#A98BE8"], [52, 58, "#5AB4E8"], [34, 60, "#FF9F43"]].map(([x, y, c]) => <circle key={`${x}-${y}`} cx={x as number} cy={y as number} r="6" fill={c as string} stroke={INK} strokeWidth="1.5" />)}
+          <circle cx="50" cy="58" r="28" fill="none" {...S} />
         </g>
       );
     case "cube":
@@ -308,6 +318,20 @@ export function ThingShape({ thing }: { thing: Thing }) {
       );
   }
 }
+/** Where each thing's top edge and centre are in its 100 × 100 picture (the test block lands on the top; rollers turn about the centre). */
+export const THING_TOP: Record<Thing, number> = {
+  ball: 28, beachball: 24, orange: 30, tennisball: 36, canLying: 30, log: 30, wheel: 26, jar: 30,
+  cube: 32, flatbox: 58, book: 60, brick: 56, plank: 66, canStanding: 18, block: 20, tissuebox: 54,
+};
+export const THING_CY: Record<Thing, number> = {
+  ball: 58, beachball: 56, orange: 58, tennisball: 60, canLying: 58, log: 58, wheel: 56, jar: 58,
+  cube: 58, flatbox: 71, book: 73, brick: 71, plank: 74, canStanding: 55, block: 53, tissuebox: 70,
+};
+/** Gloop's test table: a thing stands at (100, TABLE_Y), drawn at TABLE_S of its 100 × 100 picture (its bottom at 86). */
+export const TABLE_Y = 92;
+export const TABLE_S = 0.5;
+/** The top of the test block (20 high) that is put on a thing: its bottom sits exactly on the thing's top edge. */
+export const testBlockY = (t: Thing) => TABLE_Y + (THING_TOP[t] - 86) * TABLE_S - 20;
 export const ThingArt = ({ thing, label }: { thing: Thing; label?: string }) => <Box label={label}><ThingShape thing={thing} /></Box>;
 
 /** The two sort bins: Rollers (a wavy arrow) and Stackers (two blocks), so the bins differ in shape, not colour alone. */
@@ -501,6 +525,41 @@ export function MaterialShape({ m, big = false }: { m: Material; big?: boolean }
       );
   }
 }
+/** Each material's drawn box in its 100 × 100 picture (x0, y0, x1, y1), so a scene can set it exactly in its place. */
+const MAT_BOX: Record<Material, readonly [number, number, number, number]> = {
+  plastic: [14, 24, 86, 84], tray: [12, 46, 88, 72], paper: [24, 22, 78, 82], towel: [22, 26, 78, 80], cardboard: [16, 36, 84, 76],
+  woodblock: [22, 34, 78, 78], brick: [16, 42, 84, 74], pillow: [4, 22, 96, 90], pudding: [14, 34, 86, 82], sponge: [20, 40, 80, 76],
+  rope: [10, 26, 90, 74], ribbon: [8, 34, 94, 76], stick: [10, 30, 90, 74], noodle: [6, 38, 94, 72], paperstrip: [8, 40, 92, 66],
+  woodplank: [6, 46, 94, 64], board: [8, 40, 92, 68], cloth: [10, 26, 90, 82],
+};
+export function materialBox(m: Material, big = false): readonly [number, number, number, number] {
+  if (m !== "pillow" || big) return MAT_BOX[m];
+  const k = 0.72; // the small pillow is drawn at 72 % about (50, 56)
+  return [50 - 46 * k, 56 - 34 * k, 50 + 46 * k, 56 + 34 * k];
+}
+/**
+ * The transform that sets a material into a target box of a scene: "stretch" fills it (a roof sheet, a plank, a rope);
+ * "contain" keeps the material's shape, stands it on the box's bottom edge and centres it (a wall block, a cushion).
+ */
+export function fitMaterial(m: Material, big: boolean, box: readonly [number, number, number, number], mode: "stretch" | "contain"): string {
+  const [bx0, by0, bx1, by1] = materialBox(m, big);
+  const [x0, y0, x1, y1] = box;
+  let sx = (x1 - x0) / (bx1 - bx0);
+  let sy = (y1 - y0) / (by1 - by0);
+  if (mode === "contain") sx = sy = Math.min(sx, sy);
+  const w = (bx1 - bx0) * sx;
+  const tx = mode === "contain" ? x0 + ((x1 - x0) - w) / 2 - bx0 * sx : x0 - bx0 * sx;
+  const ty = y1 - by1 * sy;
+  return `translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`;
+}
+/** Where each job's material goes, and how it is fitted (every scene draws its ground or surface under that box). */
+export const JOB_BOX: Record<Job, { box: readonly [number, number, number, number]; mode: "stretch" | "contain" }> = {
+  roof: { box: [36, 28, 164, 46], mode: "stretch" }, // on top of the station's posts (post tops at y 44)
+  wall: { box: [62, 72, 102, 116], mode: "contain" }, // standing on the road (y 116) in the tunnel mouth
+  cushion: { box: [62, 70, 152, 93], mode: "contain" }, // on the seat (seat top at y 92)
+  rope: { box: [22, 84, 100, 100], mode: "stretch" }, // from the hand to the wagon's hook (98, 92)
+  plank: { box: [30, 98, 170, 108], mode: "stretch" }, // across the puddle, ends on both banks (bank tops at y 104)
+};
 export const MaterialArt = ({ m, big = false }: { m: Material; big?: boolean }) => <Box><MaterialShape m={m} big={big} /></Box>;
 
 /** Job results (drawn on the job scene after a test): it works, or what happens to a material that doesn't. */
@@ -512,7 +571,7 @@ export type JobResult = "works" | "soaks" | "squish" | "hard" | "snaps" | "flops
 export function JobScene({ job, m, big = false, result = "none" }: { job: Job; m: Material | null; big?: boolean; result?: JobResult }) {
   // the CSS test animations transform the inner group, so the placement lives on an outer group (a CSS transform
   // would replace an SVG transform attribute on the same element)
-  const place = (x: number, y: number, sx: number, sy = sx) => m && <g transform={`translate(${x} ${y}) scale(${sx} ${sy})`}><g className="bl-placed"><MaterialShape m={m} big={big} /></g></g>;
+  const place = () => m && <g transform={fitMaterial(m, big, JOB_BOX[job].box, JOB_BOX[job].mode)} data-testid="placed-material"><g className="bl-placed"><MaterialShape m={m} big={big} /></g></g>;
   return (
     <svg viewBox="0 0 200 150" className={`bl-art bl-job is-${job} res-${result}`} aria-hidden="true">
       <rect x="0" y="118" width="200" height="32" fill={BL.grass} />
@@ -522,8 +581,8 @@ export function JobScene({ job, m, big = false, result = "none" }: { job: Job; m
           <g className="bl-rain">{[30, 60, 90, 120, 150, 172].map((x, i) => <path key={x} d={`M${x} ${8 + (i % 2) * 8} l-3 9`} stroke={BL.water} strokeWidth="4" strokeLinecap="round" />)}</g>
           <rect x="40" y="66" width="120" height="52" rx="4" fill="#FFF3BF" stroke={INK} strokeWidth="3" />
           <rect x="88" y="84" width="24" height="34" rx="3" fill={BL.navy} stroke={INK} strokeWidth="3" />
-          <path d="M44 66 V40 M156 66 V40" stroke={BL.woodDeep} strokeWidth="5" strokeLinecap="round" />
-          {place(25, 18, 1.5, 0.55)}
+          <path d="M44 66 V44 M156 66 V44" stroke={BL.woodDeep} strokeWidth="5" strokeLinecap="round" />
+          {place()}
           {result === "soaks" && <g className="bl-drips">{[70, 100, 130].map((x) => <path key={x} d={`M${x} 70 q-4 8 0 12 q4 -4 0 -12 Z`} fill={BL.water} stroke={INK} strokeWidth="1.5" />)}</g>}
         </g>
       )}
@@ -532,7 +591,7 @@ export function JobScene({ job, m, big = false, result = "none" }: { job: Job; m
           <path d="M20 118 V60 Q20 30 60 30 H140 Q180 30 180 60 V118" fill="none" stroke="#8E9BB0" strokeWidth="6" />
           <path d="M60 118 V80 Q60 62 80 62 H120 Q140 62 140 80 V118" fill="#4A4F63" stroke={INK} strokeWidth="3" />
           <path d="M0 116 H200" stroke="#5A6B85" strokeWidth="5" strokeDasharray="10 8" />
-          {place(116, 52, 0.68)}
+          {place()}
           <g transform="translate(150 96)"><g className="bl-pushcar">
             <rect x="0" y="0" width="34" height="16" rx="5" fill="#FF7A6B" stroke={INK} strokeWidth="2.5" />
             <circle cx="8" cy="18" r="5" fill="#4A4F63" stroke={INK} strokeWidth="2" />
@@ -545,7 +604,7 @@ export function JobScene({ job, m, big = false, result = "none" }: { job: Job; m
           <rect x="44" y="40" width="20" height="78" rx="6" fill="#FF7A6B" stroke={INK} strokeWidth="3" />
           <rect x="44" y="92" width="112" height="16" rx="6" fill="#FF7A6B" stroke={INK} strokeWidth="3" />
           <path d="M60 108 V118 M146 108 V118" stroke={BL.woodDeep} strokeWidth="6" strokeLinecap="round" />
-          {place(70, 26, 0.8)}
+          {place()}
         </g>
       )}
       {job === "rope" && (
@@ -556,7 +615,7 @@ export function JobScene({ job, m, big = false, result = "none" }: { job: Job; m
           <rect x="108" y="64" width="22" height="16" rx="3" fill="#5AB4E8" stroke={INK} strokeWidth="2.5" />
           <rect x="134" y="70" width="18" height="10" rx="3" fill="#FFD43B" stroke={INK} strokeWidth="2.5" />
           <circle cx="98" cy="92" r="4" fill={INK} />
-          {place(20, 52, 0.8)}
+          {place()}
         </g>
       )}
       {job === "plank" && (
@@ -565,7 +624,7 @@ export function JobScene({ job, m, big = false, result = "none" }: { job: Job; m
           <path d="M70 122 h20 M110 124 h24" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
           <rect x="0" y="104" width="44" height="14" rx="4" fill="#E8D4A8" stroke={INK} strokeWidth="2.5" />
           <rect x="156" y="104" width="44" height="14" rx="4" fill="#E8D4A8" stroke={INK} strokeWidth="2.5" />
-          {place(20, 30, 1.6, 1.2)}
+          {place()}
           <g transform="translate(6 86)"><g className="bl-crosscar">
             <rect x="0" y="0" width="30" height="14" rx="5" fill="#5AB4E8" stroke={INK} strokeWidth="2.5" />
             <circle cx="7" cy="16" r="4.5" fill="#4A4F63" stroke={INK} strokeWidth="2" />
@@ -627,7 +686,8 @@ export const CardArt = ({ p }: { p: Problem }) => <Box><CardIcon p={p} /></Box>;
 export function FixIcon({ f }: { f: Fix }) {
   switch (f) {
     case "steps":
-      return <g><rect x="14" y="58" width="72" height="28" rx="4" fill="#FF7A6B" {...S} /><rect x="26" y="34" width="48" height="24" rx="4" fill="#5AB4E8" {...S} /><rect x="38" y="14" width="24" height="20" rx="4" fill="#FFD43B" {...S} /></g>;
+      // a staircase: blocks lined up on one side, each step a little higher (never a centred tower)
+      return <g><rect x="10" y="62" width="80" height="24" rx="3" fill="#FF7A6B" {...S} /><rect x="36" y="38" width="54" height="24" rx="3" fill="#5AB4E8" {...S} /><rect x="62" y="14" width="28" height="24" rx="3" fill="#FFD43B" {...S} /><path d="M14 54 Q24 44 34 40 Q42 30 56 20" fill="none" stroke={INK} strokeWidth="3" strokeDasharray="4 5" strokeLinecap="round" /><path d="M50 18 l7 1 -3 7" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></g>;
     case "bridge":
       return <g><path d="M10 74 Q50 60 90 74 Q50 90 10 74 Z" fill={BL.water} {...S} /><rect x="6" y="54" width="88" height="12" rx="4" fill={BL.wood} {...S} /></g>;
     case "lid":
@@ -658,38 +718,46 @@ export const FixArt = ({ f }: { f: Fix }) => <Box><FixIcon f={f} /></Box>;
  */
 export function ProblemProps({ p, fixed = false }: { p: Problem; fixed?: boolean }) {
   const ground = <><rect x="0" y="120" width="200" height="30" fill={BL.grass} /><path d="M0 120 H200" stroke={BL.grassDeep} strokeWidth="3" /></>;
-  const fix = (x: number, y: number, s: number) => fixed && <g transform={`translate(${x} ${y}) scale(${s})`}><g className="bl-placed"><FixIcon f={FIX_FOR[p]} /></g></g>;
   switch (p) {
     case "high":
-      return <g>{ground}<path d="M120 30 H196" stroke={BL.woodDeep} strokeWidth="7" strokeLinecap="round" /><path d="M128 30 V120" stroke={BL.woodDeep} strokeWidth="5" /><g transform="translate(150 4)"><circle cx="12" cy="12" r="10" fill="#C58A52" {...S} /><circle cx="4" cy="4" r="5" fill="#C58A52" {...S} /><circle cx="20" cy="4" r="5" fill="#C58A52" {...S} /><circle cx="9" cy="11" r="1.6" fill={INK} /><circle cx="15" cy="11" r="1.6" fill={INK} /></g>{fix(98, 60, 0.6)}</g>;
+      // the teddy on a high shelf; fixed: a staircase of blocks standing on the ground under the shelf
+      return <g>{ground}<path d="M120 30 H196" stroke={BL.woodDeep} strokeWidth="7" strokeLinecap="round" /><path d="M190 30 V120" stroke={BL.woodDeep} strokeWidth="5" /><g transform="translate(150 4)"><circle cx="12" cy="12" r="10" fill="#C58A52" {...S} /><circle cx="4" cy="4" r="5" fill="#C58A52" {...S} /><circle cx="20" cy="4" r="5" fill="#C58A52" {...S} /><circle cx="9" cy="11" r="1.6" fill={INK} /><circle cx="15" cy="11" r="1.6" fill={INK} /></g>{fixed && <g className="bl-placed"><rect x="130" y="104" width="54" height="16" rx="2" fill="#FF7A6B" {...S} /><rect x="148" y="88" width="36" height="16" rx="2" fill="#5AB4E8" {...S} /><rect x="166" y="72" width="18" height="16" rx="2" fill="#FFD43B" {...S} /></g>}</g>;
     case "cross":
-      return <g>{ground}<path d="M62 126 Q120 108 178 126 Q120 146 62 126 Z" fill={BL.water} {...S} /><g transform="translate(30 106)"><rect x="0" y="0" width="30" height="13" rx="5" fill="#5AB4E8" {...S} strokeWidth={2.5} /><circle cx="7" cy="15" r="4.5" fill="#4A4F63" /><circle cx="23" cy="15" r="4.5" fill="#4A4F63" /></g>{fix(56, 74, 1.3)}</g>;
+      // fixed: a plank bridge resting on the ground on both sides of the puddle
+      return <g>{ground}<path d="M62 126 Q120 108 178 126 Q120 146 62 126 Z" fill={BL.water} {...S} /><g transform="translate(26 106)"><rect x="0" y="0" width="30" height="13" rx="5" fill="#5AB4E8" {...S} strokeWidth={2.5} /><circle cx="7" cy="15" r="4.5" fill="#4A4F63" /><circle cx="23" cy="15" r="4.5" fill="#4A4F63" /></g>{fixed && <g className="bl-placed"><rect x="54" y="110" width="132" height="10" rx="3" fill={BL.wood} {...S} /><path d="M62 115 q30 -2 60 0 q30 2 56 0" fill="none" stroke={BL.woodDeep} strokeWidth="2" /></g>}</g>;
     case "wet":
-      return <g>{ground}<g className="bl-rain">{[90, 116, 142, 168].map((x, i) => <path key={x} d={`M${x} ${16 + (i % 2) * 12} l-3 10`} stroke={BL.water} strokeWidth="4" strokeLinecap="round" />)}</g><rect x="104" y="84" width="70" height="36" rx="4" fill="#FF9F43" {...S} /><circle cx="122" cy="80" r="8" fill="#FF6B8B" {...S} /><rect x="138" y="72" width="14" height="14" rx="3" fill="#5AB4E8" {...S} />{fix(100, 52, 0.75)}</g>;
-    case "heavy":
-      return <g>{ground}<path d="M120 76 H180 L186 120 H114 Z" fill="#5A6B85" {...S} /><path d="M124 92 H182 M122 106 H184" stroke="#8E9BB0" strokeWidth="4" /><path d="M96 92 L120 96" stroke={INK} strokeWidth="5" strokeLinecap="round" />{fix(118, 70, 0.7)}</g>;
+      // fixed: a waterproof lid on the toy box (the toys are inside)
+      return <g>{ground}<g className="bl-rain">{[90, 116, 142, 168].map((x, i) => <path key={x} d={`M${x} ${16 + (i % 2) * 12} l-3 10`} stroke={BL.water} strokeWidth="4" strokeLinecap="round" />)}</g>{!fixed && <><circle cx="122" cy="80" r="8" fill="#FF6B8B" {...S} /><rect x="138" y="72" width="14" height="14" rx="3" fill="#5AB4E8" {...S} /></>}<rect x="104" y="84" width="70" height="36" rx="4" fill="#FF9F43" {...S} />{fixed && <g className="bl-placed"><rect x="100" y="74" width="78" height="10" rx="3" fill="#9ED8F7" {...S} /><path d="M131 74 q8 -10 16 0" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" /></g>}</g>;
+    case "heavy": {
+      // a crate of blocks dragged along the ground; fixed: the crate rides on wheels that stand on the ground
+      const up = fixed ? 16 : 0;
+      return <g>{ground}<g transform={`translate(0 ${-up})`}><rect x="128" y="66" width="12" height="12" rx="2" fill="#FFD43B" {...S} /><rect x="146" y="62" width="14" height="16" rx="2" fill="#FF7A6B" {...S} /><rect x="164" y="68" width="10" height="10" rx="2" fill="#7BC86C" {...S} /><path d="M120 76 H180 L186 120 H114 Z" fill="#5A6B85" {...S} /><path d="M124 92 H182 M122 106 H184" stroke="#8E9BB0" strokeWidth="4" /></g><path d={`M96 92 L120 ${96 - up}`} stroke={INK} strokeWidth="5" strokeLinecap="round" />{fixed && <g className="bl-placed"><circle cx="130" cy="111" r="9" fill="#4A4F63" {...S} /><circle cx="170" cy="111" r="9" fill="#4A4F63" {...S} /><circle cx="130" cy="111" r="3" fill={BL.metal} /><circle cx="170" cy="111" r="3" fill={BL.metal} /></g>}</g>;
+    }
     case "falls":
       return <g>{ground}<g transform={fixed ? "" : "rotate(14 158 120)"}><rect x={fixed ? 120 : 150} y={fixed ? 104 : 100} width={fixed ? 76 : 16} height={fixed ? 16 : 20} rx="3" fill={fixed ? BL.wood : "#FFD43B"} {...S} /><rect x="136" y="66" width="44" height={fixed ? 38 : 34} rx="3" fill="#FF7A6B" {...S} /><rect x="140" y="34" width="36" height="32" rx="3" fill="#5AB4E8" {...S} /></g></g>;
     case "rolls":
-      return <g>{ground}<path d="M96 70 H190" stroke={BL.woodDeep} strokeWidth="8" strokeLinecap="round" /><path d="M110 70 V120 M180 70 V120" stroke={BL.woodDeep} strokeWidth="6" /><circle cx="180" cy="57" r="12" fill="#FF6B8B" {...S} /><path d="M150 52 h14 M148 60 h12" stroke={INK} strokeWidth="3" strokeLinecap="round" opacity={fixed ? 0 : 1} />{fix(150, 34, 0.5)}</g>;
+      // the ball at the table's edge; fixed: a little wall along the edge, the ball resting against it
+      return <g>{ground}<path d="M96 70 H190" stroke={BL.woodDeep} strokeWidth="8" strokeLinecap="round" /><path d="M110 70 V120 M180 70 V120" stroke={BL.woodDeep} strokeWidth="6" /><circle cx={fixed ? 168 : 180} cy="54" r="12" fill="#FF6B8B" {...S} />{!fixed && <path d="M150 49 h14 M148 57 h12" stroke={INK} strokeWidth="3" strokeLinecap="round" />}{fixed && <g className="bl-placed"><rect x="182" y="50" width="9" height="16" rx="2" fill="#FFD43B" {...S} /></g>}</g>;
     case "step":
-      return <g>{ground}<path d="M130 120 V80 H200 V120 Z" fill="#E8D4A8" {...S} /><g transform="translate(70 100)"><rect x="0" y="0" width="44" height="18" rx="5" fill="#FF7A6B" {...S} strokeWidth={2.5} /><rect x="6" y="-12" width="14" height="12" rx="3" fill="#5AB4E8" {...S} strokeWidth={2} /><circle cx="10" cy="20" r="4.5" fill="#4A4F63" /><circle cx="34" cy="20" r="4.5" fill="#4A4F63" /></g>{fix(112, 72, 0.5)}</g>;
+      // the toy train at a big step; fixed: a ramp from the ground up to the top of the step
+      return <g>{ground}<path d="M130 120 V80 H200 V120 Z" fill="#E8D4A8" {...S} /><g transform={`translate(${fixed ? 36 : 70} 100)`}><rect x="0" y="0" width="44" height="18" rx="5" fill="#FF7A6B" {...S} strokeWidth={2.5} /><rect x="6" y="-12" width="14" height="12" rx="3" fill="#5AB4E8" {...S} strokeWidth={2} /><circle cx="10" cy="20" r="4.5" fill="#4A4F63" /><circle cx="34" cy="20" r="4.5" fill="#4A4F63" /></g>{fixed && <g className="bl-placed"><path d="M84 120 L130 80 L130 120 Z" fill={BL.wood} {...S} /></g>}</g>;
     case "sunny":
-      return <g>{ground}<g className="bl-sun"><circle cx="170" cy="28" r="16" fill="#FFD43B" {...S} />{Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4; return <path key={i} d={`M${170 + Math.cos(a) * 22} ${28 + Math.sin(a) * 22} L${170 + Math.cos(a) * 30} ${28 + Math.sin(a) * 30}`} stroke={INK} strokeWidth="4" strokeLinecap="round" />; })}</g><rect x="20" y="100" width="100" height="10" rx="4" fill={BL.wood} {...S} /><path d="M30 110 V120 M110 110 V120" stroke={BL.woodDeep} strokeWidth="6" strokeLinecap="round" />{fix(10, 26, 1.2)}</g>;
+      // a bench in the hot sun; fixed: a shade roof on posts over the bench
+      return <g>{ground}<g className="bl-sun"><circle cx="170" cy="28" r="16" fill="#FFD43B" {...S} />{Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4; return <path key={i} d={`M${170 + Math.cos(a) * 22} ${28 + Math.sin(a) * 22} L${170 + Math.cos(a) * 30} ${28 + Math.sin(a) * 30}`} stroke={INK} strokeWidth="4" strokeLinecap="round" />; })}</g>{fixed && <g className="bl-placed"><path d="M26 100 V46 M114 100 V46" stroke={BL.woodDeep} strokeWidth="5" strokeLinecap="round" /><path d="M10 48 L70 24 L130 48 Z" fill="#7BC86C" {...S} /></g>}<rect x="20" y="100" width="100" height="10" rx="4" fill={BL.wood} {...S} /><path d="M30 110 V120 M110 110 V120" stroke={BL.woodDeep} strokeWidth="6" strokeLinecap="round" /></g>;
     case "bumpy":
       return <g>{ground}<rect x="100" y="78" width="74" height="24" rx="5" fill="#FF7A6B" {...S} />{fixed ? <><circle cx="114" cy="108" r="11" fill="#4A4F63" {...S} /><circle cx="160" cy="108" r="11" fill="#4A4F63" {...S} /></> : <><rect x="104" y="98" width="20" height="20" fill="#4A4F63" {...S} /><rect x="150" y="98" width="20" height="20" fill="#4A4F63" {...S} /></>}<path d="M100 88 L84 80" stroke={INK} strokeWidth="5" strokeLinecap="round" /></g>;
     case "hard":
-      return <g>{ground}<rect x="40" y="96" width="90" height="24" rx="3" fill="#D9653B" {...S} /><path d="M44 102 H126" stroke="#fff" strokeOpacity="0.35" strokeWidth="3" />{fix(46, 70, 0.8)}</g>;
+      // a hard brick seat; fixed: a soft cushion lying on top of it
+      return <g>{ground}<rect x="40" y="96" width="90" height="24" rx="3" fill="#D9653B" {...S} /><path d="M44 102 H126" stroke="#fff" strokeOpacity="0.35" strokeWidth="3" />{fixed && <g className="bl-placed"><path d="M40 96 Q42 84 85 84 Q128 84 130 96 Z" fill="#A98BE8" {...S} /><path d="M62 91 Q85 95 108 91" fill="none" stroke="#7D62C4" strokeWidth="2.5" strokeLinecap="round" /></g>}</g>;
     case "sags":
       return <g>{ground}<path d="M40 122 Q100 104 160 122 Q100 140 40 122 Z" fill={BL.water} {...S} /><rect x="16" y="82" width="26" height="38" rx="3" fill="#E8D4A8" {...S} /><rect x="158" y="82" width="26" height="38" rx="3" fill="#E8D4A8" {...S} /><path d={fixed ? "M20 80 Q100 80 180 80" : "M20 80 Q100 112 180 80"} fill="none" stroke={INK} strokeWidth="12" strokeLinecap="round" /><path d={fixed ? "M20 80 Q100 80 180 80" : "M20 80 Q100 112 180 80"} fill="none" stroke={BL.wood} strokeWidth="7" strokeLinecap="round" />{fixed && <rect x="90" y="86" width="20" height="34" rx="3" fill="#5AB4E8" {...S} />}</g>;
   }
 }
-const FIX_FOR: Record<Problem, Fix> = { high: "steps", cross: "bridge", wet: "lid", heavy: "wheels", falls: "widebase", rolls: "edge", step: "ramp", sunny: "shade", bumpy: "roundwheels", hard: "cushion", sags: "pillar" };
 /** Where the friend stands in each scene (percent of the scene box: left, bottom, width). */
 export const FRIEND_AT: Record<Problem, { x: number; b: number; w: number }> = {
   high: { x: 32, b: 18, w: 30 }, cross: { x: 4, b: 20, w: 22 }, wet: { x: 14, b: 18, w: 28 }, heavy: { x: 26, b: 18, w: 28 },
-  falls: { x: 16, b: 18, w: 30 }, rolls: { x: 14, b: 18, w: 30 }, step: { x: 6, b: 18, w: 26 }, sunny: { x: 20, b: 22, w: 30 },
-  bumpy: { x: 14, b: 18, w: 30 }, hard: { x: 30, b: 28, w: 30 }, sags: { x: 40, b: 50, w: 22 },
+  falls: { x: 16, b: 18, w: 30 }, rolls: { x: 14, b: 18, w: 30 }, step: { x: 6, b: 18, w: 26 }, sunny: { x: 22, b: 30, w: 26 },
+  bumpy: { x: 14, b: 18, w: 30 }, hard: { x: 30, b: 33, w: 30 }, sags: { x: 0, b: 18, w: 20 },
 };
 
 // ---------------------------------------------------------------- Train Day
@@ -705,7 +773,9 @@ export const WheelArt = ({ w }: { w: Wheel }) => <Box><WheelIcon w={w} /></Box>;
  * The train car, built from the chosen parts (200 × 120): wheels, a roof, a load. `bad` lists rows whose part fails
  * (square wheels go bump-bump, a paper roof sags soggy, the load tips onto the car's padded floor).
  */
-export function TrainCar({ wheel, roof, cargo, bad = [], theme = 0 }: { wheel: Wheel | null; roof: Material | null; cargo: readonly Piece[] | null; bad?: readonly string[]; theme?: number }) {
+export function TrainCar({ wheel, roof, cargo, bad = [], theme = 0, cargoH = 4 }: { wheel: Wheel | null; roof: Material | null; cargo: readonly Piece[] | null; bad?: readonly string[]; theme?: number; cargoH?: number }) {
+  // the load always fits under the roof: the tallest load of the row stands 34 units high at most (car top y 56, roof y 6–20)
+  const cu = Math.min(6.5, 34 / Math.max(cargoH, 1));
   const wheelAt = (cx: number) =>
     wheel === "square" ? <rect x={cx - 11} y="92" width="22" height="22" rx="2" fill="#4A4F63" {...S} />
     : wheel === "triangle" ? <path d={`M${cx} 90 L${cx + 13} 114 H${cx - 13} Z`} fill="#4A4F63" {...S} />
@@ -719,9 +789,9 @@ export function TrainCar({ wheel, roof, cargo, bad = [], theme = 0 }: { wheel: W
         <rect x="30" y="56" width="140" height="36" rx="6" fill="#FF7A6B" stroke={INK} strokeWidth="3" />
         <rect x="38" y="84" width="124" height="6" rx="3" fill="#FFB3A8" />
         <path d="M28 66 H18 M172 66 H182" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-        <path d="M44 56 V30 M156 56 V30" stroke={BL.woodDeep} strokeWidth="4" strokeLinecap="round" />
-        {roof ? <g className="bl-roof" transform="translate(24 2) scale(1.52 0.5)"><MaterialShape m={roof} /></g> : <path d="M40 28 H160" stroke={INK} strokeOpacity="0.35" strokeWidth="4" strokeDasharray="8 6" />}
-        {cargo && <g className="bl-cargo" style={{ transformOrigin: `${100 + (PIECE[cargo[0]!].w * 6.5) / 2}px 56px` }}><StackShape t={cargo} cx={100} y={56} u={6.5} theme={theme} /></g>}
+        <path d="M44 56 V18 M156 56 V18" stroke={BL.woodDeep} strokeWidth="4" strokeLinecap="round" />
+        {roof ? <g transform={fitMaterial(roof, false, [36, 6, 164, 20], "stretch")}><g className="bl-roof"><MaterialShape m={roof} /></g></g> : <path d="M40 14 H160" stroke={INK} strokeOpacity="0.35" strokeWidth="4" strokeDasharray="8 6" />}
+        {cargo && <g className="bl-cargo" style={{ transformOrigin: `${100 + (PIECE[cargo[0]!].w * cu) / 2}px 56px` }}><StackShape t={cargo} cx={100} y={56} u={cu} theme={theme} /></g>}
         <g className="bl-wheels">{wheelAt(60)}{wheelAt(140)}</g>
       </g>
     </svg>

@@ -203,7 +203,8 @@
       "speaker": "brix"
     },
     "bl.prompt.problem.sunny": {
-      "text": "{friend} is sitting on the bench in the hot sun. What's the problem?",
+      "text": "{friend} is sitting on a bench in the hot sun. What's the problem?",
+      "speaker": "brix",
       "vary": {
         "friend": [
           "Bobbo",
@@ -212,11 +213,11 @@
           "Rumble",
           "Zuzu"
         ]
-      },
-      "speaker": "brix"
+      }
     },
     "bl.prompt.problem.bumpy": {
-      "text": "{friend} is riding in a wagon with square wheels. What's the problem?",
+      "text": "{friend} is pulling a wagon with square wheels. What's the problem?",
+      "speaker": "brix",
       "vary": {
         "friend": [
           "Bobbo",
@@ -225,8 +226,7 @@
           "Rumble",
           "Zuzu"
         ]
-      },
-      "speaker": "brix"
+      }
     },
     "bl.prompt.problem.hard": {
       "text": "{friend} is sitting on a brick seat. What's the problem?",
@@ -287,7 +287,7 @@
       "speaker": "brix"
     },
     "bl.prompt.fix.bumpy": {
-      "text": "The wagon ride is too bumpy. Which build fixes it?",
+      "text": "The square wheels go bump, bump. Which build fixes it?",
       "speaker": "brix"
     },
     "bl.prompt.fix.hard": {
@@ -319,7 +319,7 @@
       "speaker": "brix"
     },
     "bl.help.tower": {
-      "text": "The Wobble Board tips a little. Big, flat and wide at the bottom, small on top: that's how towers stay up!",
+      "text": "The Wobble Board tips to one side. Big and wide at the bottom, small on top, stays up!",
       "speaker": "gloop"
     },
     "bl.help.bottom": {
@@ -435,15 +435,15 @@
       "speaker": "brix"
     },
     "bl.hint.bigtop": {
-      "text": "Tumble! Big on top tips over when the board wobbles. Find the tower that's flat and wide at the bottom, and small on top.",
+      "text": "Tumble! Big on top tips over. Find one that's wide at the bottom and small on top.",
       "speaker": "gloop"
     },
     "bl.hint.round": {
-      "text": "Tumble! Round things roll away, so that tower falls. Find the tower that's flat and wide at the bottom, and small on top.",
+      "text": "Tumble! Round things roll away. Find one that's wide at the bottom and small on top.",
       "speaker": "gloop"
     },
     "bl.hint.narrow": {
-      "text": "Tumble! A thin bottom wobbles, so that tall tower falls. Find the tower that's flat and wide at the bottom, and small on top.",
+      "text": "Tumble! A thin bottom wobbles over. Find one that's wide at the bottom and small on top.",
       "speaker": "gloop"
     },
     "bl.hint.bottom.round": {
@@ -459,7 +459,7 @@
       "speaker": "gloop"
     },
     "bl.hint.order.next": {
-      "text": "The biggest block is at the bottom. Good! Now put the next biggest on top of it.",
+      "text": "Good start! Now find the next biggest block.",
       "speaker": "gloop"
     },
     "bl.hint.flat": {
@@ -479,11 +479,11 @@
       "speaker": "gloop"
     },
     "bl.hint.sort.flat": {
-      "text": "That one has flat sides, so it can't roll. Flat things are stackers!",
+      "text": "A flat thing went with the rollers. Flat things stack, so they're stackers!",
       "speaker": "gloop"
     },
     "bl.hint.sort.round": {
-      "text": "That one is round, so it rolls away. Round things are rollers!",
+      "text": "A round thing went with the stackers. Round things roll, so they're rollers!",
       "speaker": "gloop"
     },
     "bl.hint.soak.paper": {
@@ -535,7 +535,7 @@
       "speaker": "gloop"
     },
     "bl.hint.floppy.noodle": {
-      "text": "The noodle flops and breaks. A plank needs something stiff and strong.",
+      "text": "The wiggly noodle flops and breaks. A plank needs something stiff and strong.",
       "speaker": "gloop"
     },
     "bl.hint.big": {
@@ -667,11 +667,11 @@
       "speaker": "gloop"
     },
     "bl.hint.train.wheels.square": {
-      "text": "Bump, bump! Square wheels can't roll. Which wheels are round?",
+      "text": "Bump, bump! Square wheels don't roll smoothly. Which wheels are round?",
       "speaker": "gloop"
     },
     "bl.hint.train.wheels.triangle": {
-      "text": "Clunk! Pointy wheels can't roll. Which wheels are round?",
+      "text": "Clunk, clunk! Pointy wheels don't roll smoothly. Which wheels are round?",
       "speaker": "gloop"
     },
     "bl.hint.train.roof.paper": {
@@ -697,10 +697,6 @@
     "bl.hint.train.cargo.narrow": {
       "text": "The load wobbled over onto the soft floor! A thin bottom tips. Which one is flat and wide at the bottom, and small on top?",
       "speaker": "gloop"
-    },
-    "bl.praise.pick": {
-      "text": "You picked the tower with the big block at the bottom!",
-      "speaker": "brix"
     },
     "bl.praise.pick.plank": {
       "text": "The long plank at the bottom keeps even the tall tower up!",
@@ -766,18 +762,6 @@
       "text": "Stiff and strong. The toy car can cross!",
       "speaker": "brix"
     },
-    "bl.praise.problem": {
-      "text": "You spotted the problem!",
-      "speaker": "brix"
-    },
-    "bl.praise.fix": {
-      "text": "You picked the build that fixes the problem!",
-      "speaker": "brix"
-    },
-    "bl.praise.both": {
-      "text": "You found the problem and fixed it!",
-      "speaker": "brix"
-    },
     "bl.praise.train.tower": {
       "text": "You picked a steady lookout tower. Here comes the train!",
       "speaker": "brix"
@@ -796,6 +780,122 @@
     },
     "bl.praise.model": {
       "text": "You watched Gloop show you, then you did it yourself!",
+      "speaker": "brix"
+    },
+    "bl.hint.plank.bigtop": {
+      "text": "Tumble! Big on top tips over. A long, flat plank holds even a big block up. Find the tower standing on the long plank.",
+      "speaker": "gloop"
+    },
+    "bl.hint.plank.round": {
+      "text": "Tumble! Round things roll away. A long, flat plank holds even a big block up. Find the tower standing on the long plank.",
+      "speaker": "gloop"
+    },
+    "bl.hint.plank.narrow": {
+      "text": "Tumble! A thin bottom wobbles over. A long, flat plank holds even a big block up. Find the tower standing on the long plank.",
+      "speaker": "gloop"
+    },
+    "bl.praise.pick.L": {
+      "text": "You picked the tower with the big block at the bottom!",
+      "speaker": "brix"
+    },
+    "bl.praise.pick.W": {
+      "text": "You picked the tower with the big long block at the bottom!",
+      "speaker": "brix"
+    },
+    "bl.praise.pick.M": {
+      "text": "You picked the tower that's wide at the bottom and small on top!",
+      "speaker": "brix"
+    },
+    "bl.praise.pick.F": {
+      "text": "You picked the tower with the flat box at the bottom!",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.high": {
+      "text": "Yes! The teddy is too high to reach.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.cross": {
+      "text": "Yes! The toy car can't cross the puddle.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.wet": {
+      "text": "Yes! The rain gets the toys wet.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.heavy": {
+      "text": "Yes! The crate is too heavy to drag.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.falls": {
+      "text": "Yes! The tower keeps falling over.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.rolls": {
+      "text": "Yes! The ball rolls off the table.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.step": {
+      "text": "Yes! The step is too big for the toy train.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.sunny": {
+      "text": "Yes! It's too sunny on the bench.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.bumpy": {
+      "text": "Yes! The square wheels make it bumpy.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.hard": {
+      "text": "Yes! The brick seat is too hard.",
+      "speaker": "brix"
+    },
+    "bl.praise.problem.sags": {
+      "text": "Yes! The plank bridge sags in the middle.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.steps": {
+      "text": "Steady steps! Now the teddy is in reach.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.bridge": {
+      "text": "A plank bridge! Now the toy car can cross.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.lid": {
+      "text": "A waterproof lid! Now the toys stay dry.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.wheels": {
+      "text": "Wheels! Now the crate rolls along.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.widebase": {
+      "text": "A wide bottom! Now the tower stays up.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.edge": {
+      "text": "A little wall! Now the ball can't roll off.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.ramp": {
+      "text": "A ramp! Now the toy train rolls up the step.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.shade": {
+      "text": "A shade roof! Now the bench is cool.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.roundwheels": {
+      "text": "Round wheels! Now the ride is smooth.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.cushion": {
+      "text": "A soft cushion! Now the seat is comfy.",
+      "speaker": "brix"
+    },
+    "bl.praise.fix.pillar": {
+      "text": "A block underneath! Now the bridge doesn't sag.",
       "speaker": "brix"
     }
   }

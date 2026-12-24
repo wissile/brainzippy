@@ -115,10 +115,11 @@
 /* ---------- the Wobble Board test ---------- */
 .bl-wobble .bl-tilt, .bl-towerpic .bl-tilt { transform-box: view-box; }
 .bl-wobble .bl-tw, .bl-towerpic .bl-tw { transform-box: view-box; }
-.bl-wobble.is-stays .bl-tilt { animation: bl-tilt 1100ms ease-in-out both; }
-.bl-wobble.is-falls .bl-tilt { animation: bl-tilt 1100ms ease-in-out both; }
+.bl-wobble.is-stays .bl-tilt { animation: bl-tilt 1400ms ease-in-out both; }
+.bl-wobble.is-falls .bl-tilt { animation: bl-tilt 1400ms ease-in-out both; }
 .bl-wobble.is-falls .bl-tw { animation: bl-tumble 1100ms cubic-bezier(0.5, 0, 0.7, 1) 380ms both; }
-@keyframes bl-tilt { 0% { transform: rotate(0); } 35% { transform: rotate(14deg); } 70%, 100% { transform: rotate(0); } }
+/* the drawn tilt is the solver's test angle: tan 0.5 ≈ 26.6° (src/games/block-builders/generator.ts TILT) */
+@keyframes bl-tilt { 0% { transform: rotate(0); } 30%, 55% { transform: rotate(26.6deg); } 90%, 100% { transform: rotate(0); } }
 @keyframes bl-tumble { 0% { transform: rotate(0); } 60% { transform: rotate(80deg); } 100% { transform: translate(16px, 18px) rotate(90deg); } }
 .bl-wobbly { transform-box: view-box; animation: bl-wobble 1.4s ease-in-out infinite; }
 @keyframes bl-wobble { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
@@ -129,7 +130,7 @@
 .mode-slide .bl-thing.anim-rolls { animation: bl-slide-roll 1200ms ease-in both; }
 .bl-thing.anim-slides { animation: bl-slide-down 1200ms ease-in both; }
 .bl-thing.anim-sits { animation: bl-sit 700ms ease-in-out both; }
-.bl-topblock { transform-box: view-box; transform-origin: 100px 62px; }
+.bl-topblock { transform-box: view-box; }
 .bl-topblock.anim-stacks { animation: bl-drop-on 600ms var(--ease-bounce) both; }
 .bl-topblock.anim-rollsoff { animation: bl-slip-off 1100ms ease-in both; }
 @keyframes bl-roll-left { 0% { transform: none; } 100% { transform: translate(-70px, 22px) rotate(-420deg); } }

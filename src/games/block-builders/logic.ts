@@ -124,7 +124,8 @@ export function hintFor(s: ExerciseState): string {
   const v = s.lastAnswer;
   switch (modeOf(ex)) {
     case "pick":
-      return `bl.hint.${towerMiss(typeof v === "string" ? optionArt(ex, v) : undefined)}`;
+      // level 6+: the tower that stays stands on the long plank (even with a big block on it); its own lines say so
+      return `bl.hint.${(ex.params?.n ?? 3) === 4 ? "plank." : ""}${towerMiss(typeof v === "string" ? optionArt(ex, v) : undefined)}`;
     case "bottom":
     case "steady":
       return `bl.hint.bottom.${bottomMiss(ex, v)}`;
@@ -183,8 +184,12 @@ export function praiseFor(ex: Exercise, st?: Pick<ExerciseState, "hintStage">): 
   if (st?.hintStage === 2) return ["bl.praise.model"];
   const a = ex.answer;
   switch (modeOf(ex)) {
-    case "pick":
-      return [(ex.params?.n ?? 3) === 4 ? "bl.praise.pick.plank" : "bl.praise.pick"];
+    case "pick": {
+      if ((ex.params?.n ?? 3) === 4) return ["bl.praise.pick.plank"];
+      // named from the bottom of the tower that stays (every one is big at the bottom and small on top)
+      const bottom = a.kind === "choice" ? towerOf(optionArt(ex, a.correct))[0]! : "L";
+      return [`bl.praise.pick.${bottom === "W" || bottom === "M" || bottom === "F" ? bottom : "L"}`];
+    }
     case "bottom": {
       const right = a.kind === "choice" ? pieceOf(optionArt(ex, a.correct)) : "L";
       return [right === "P" ? "bl.praise.bottom.plank" : right === "W" ? "bl.praise.bottom.long" : "bl.praise.bottom.big"];
@@ -203,11 +208,10 @@ export function praiseFor(ex: Exercise, st?: Pick<ExerciseState, "hintStage">): 
     case "every":
       return [`bl.praise.job.${jobOf(ex)}`];
     case "problem":
-      return ["bl.praise.problem"];
+      return [`bl.praise.problem.${ex.objectKind}`];
     case "fix":
-      return ["bl.praise.fix"];
     case "both":
-      return ["bl.praise.both"];
+      return [`bl.praise.fix.${PROBLEM_TABLE[ex.objectKind as Problem]?.fix ?? "steps"}`];
     case "train": {
       const rows = trainRowsOf(ex);
       return [`bl.praise.train.${rows.includes("cargo") ? "cargo" : rows.includes("roof") ? "roof" : rows[0] === "tower" ? "tower" : "wheels"}`];

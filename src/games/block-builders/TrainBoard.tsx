@@ -91,7 +91,7 @@ export function TrainBoard({ st, act, say, busy }: BoardProps) {
           ) : (
             <span className="bl-train" data-testid="train">
               <span className="bl-engine"><Engine /></span>
-              <span className="bl-car-wrap"><TrainCar wheel={pick("wheels") ? wheelOf(artOf(pick("wheels"))) : null} roof={pick("roof") ? materialOf(artOf(pick("roof"))) : null} cargo={pick("cargo") ? towerOf(artOf(pick("cargo"))) : null} bad={bad} /></span>
+              <span className="bl-car-wrap"><TrainCar wheel={pick("wheels") ? wheelOf(artOf(pick("wheels"))) : null} roof={pick("roof") ? materialOf(artOf(pick("roof"))) : null} cargo={pick("cargo") ? towerOf(artOf(pick("cargo"))) : null} bad={bad} cargoH={rows.includes("cargo") ? fitRow("cargo").h : 4} /></span>
             </span>
           )}
           {towerRes && <ResultBadge ok={towerRes.ok} word={towerRes.word} />}
