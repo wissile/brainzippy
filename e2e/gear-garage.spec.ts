@@ -545,6 +545,8 @@ test("QA captions while muted: the prompt, Dabble's diagnosed hint and the prais
   const ex = await startAt(page, 1, "member");
   if (ex.answer.kind !== "choice") throw new Error("choice");
   const right = ex.answer.correct;
+  // the prompt is on screen while muted (it may be spoken before the caption observer attaches)
+  await expect(page.locator(".prompt-pill, [data-testid='live-caption']").filter({ hasText: /member glows/i }).first()).toBeAttached();
   await press(page, sel("choice", right === "T" ? "C" : "T"));
   await hintShown(page, /Imagine cutting this member/i);
   await answering(page);
@@ -553,8 +555,6 @@ test("QA captions while muted: the prompt, Dabble's diagnosed hint and the prais
   const caps = await page.evaluate(() => (window as unknown as { __caps: string[] }).__caps);
   const heard = (id: string) => caps.some((c) => c.includes(lines[id]!.text.slice(0, 30)));
   for (const id of ["gg.hint.cut", "gg.praise.fixed.truss"]) expect(heard(id), id).toBe(true);
-  // the round opens with Dabble's explanation or the prompt (the prompt text also stays in the prompt pill)
-  expect(heard("gg.prompt.member") || heard("gg.help.truss"), `opening line in ${JSON.stringify(caps.slice(0, 4))}`).toBe(true);
   const muted = await page.evaluate(() => JSON.parse(localStorage.getItem("bz.v1")!).muted);
   expect(muted).toBe(true);
 });
