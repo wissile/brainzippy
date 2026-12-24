@@ -45,7 +45,8 @@ test.describe.configure({ mode: "parallel" });
 /* ------------------------------------------------------------------------------------------------ state + navigation */
 async function setState(page: Page, level: number, round: unknown = null) {
   await page.context().clearCookies();
-  await page.goto("/");
+  // a static file on the app's origin: storage is reachable without booting the whole app first
+  await page.goto("/robots.txt");
   await page.evaluate(({ lv, profile, round }) => {
     localStorage.clear();
     sessionStorage.clear();
@@ -374,10 +375,13 @@ const auditPage = (page: Page, state: string) =>
     return { bad, minPx, model };
   }, state);
 
-for (const vp of VIEWPORTS) {
-  test(`QA layout ${vp.name}: story, tutorial, every inner game and the World Desk (start, helper, after miss, model), outro, reward`, async ({ page }) => {
+// Each viewport runs in two parts (story, tutorial and the first half of the cases; then the rest, the outro and the
+// reward), so CI's workers share the work: one part takes about 4–5 minutes.
+const HALF = Math.ceil(CASES.length / 2);
+for (const vp of VIEWPORTS) for (const part of [1, 2] as const) {
+  test(`QA layout ${vp.name}: story, tutorial, every inner game and the World Desk (start, helper, after miss, model), outro, reward (part ${part} of 2)`, async ({ page }) => {
     desktopOnly();
-    test.setTimeout(2_400_000);
+    test.setTimeout(1_500_000);
     const errors = collectErrors(page);
     await page.setViewportSize(vp);
     const out: Record<string, string[]> = {};
@@ -399,16 +403,18 @@ for (const vp of VIEWPORTS) {
       await tag.evaluate((e) => (e as Element).remove());
       await page.waitForTimeout(100);
     };
-    await setState(page, 0);
-    await page.goto("/play/globe-workshop");
-    await press(page, '[data-testid="story-begin"]');
-    await page.waitForTimeout(900);
-    await check("story", "00-story");
-    await press(page, '[data-testid="story-skip"]');
-    await answering(page);
-    await page.waitForTimeout(1500);
-    await check("tutorial", "01-tutorial");
-    for (const c of CASES) {
+    if (part === 1) {
+      await setState(page, 0);
+      await page.goto("/play/globe-workshop");
+      await press(page, '[data-testid="story-begin"]');
+      await page.waitForTimeout(900);
+      await check("story", "00-story");
+      await press(page, '[data-testid="story-skip"]');
+      await answering(page);
+      await page.waitForTimeout(1500);
+      await check("tutorial", "01-tutorial");
+    }
+    for (const c of part === 1 ? CASES.slice(0, HALF) : CASES.slice(HALF)) {
       const name = tagOf(c);
       const ex = await startAt(page, c.level, c.mode, c.want, 3);
       await page.waitForTimeout(600);
@@ -438,7 +444,7 @@ for (const vp of VIEWPORTS) {
         await check("reward", "91-reward");
       }
     }
-    writeFileSync(`${QA}/layout-${vp.name}.json`, JSON.stringify({ issues: out, model: models }, null, 1));
+    writeFileSync(`${QA}/layout-${vp.name}-part${part}.json`, JSON.stringify({ issues: out, model: models }, null, 1));
     expect.soft(out, `${vp.name} layout issues`).toEqual({});
     expect.soft(errors).toEqual([]);
   });
@@ -490,8 +496,9 @@ const activeIs = (page: Page) => page.evaluate(() => {
 
 const KB_CASES = CASES.filter((c) => !["span-km", "peel-mercator"].includes(tagOf(c)));
 
-for (const vp of [VP["1280x800"]!, VP["390x844"]!, VP["863x360"]!]) {
-  test(`QA keyboard only ${vp.name}: every inner game and the World Desk by Tab/Enter/Space, a miss, the model; focus order and rings`, async ({ page }) => {
+const KB_HALF = Math.ceil(KB_CASES.length / 2);
+for (const vp of [VP["1280x800"]!, VP["390x844"]!, VP["863x360"]!]) for (const part of [1, 2] as const) {
+  test(`QA keyboard only ${vp.name}: every inner game and the World Desk by Tab/Enter/Space, a miss, the model; focus order and rings (part ${part} of 2)`, async ({ page }) => {
     desktopOnly();
     test.setTimeout(2_000_000);
     const errors = collectErrors(page);
@@ -500,7 +507,7 @@ for (const vp of [VP["1280x800"]!, VP["390x844"]!, VP["863x360"]!]) {
     const issues: string[] = [];
     let keyFlip = 0;
     const key = () => (keyFlip++ % 2 ? "Space" : "Enter");
-    for (const c of KB_CASES) {
+    for (const c of part === 1 ? KB_CASES.slice(0, KB_HALF) : KB_CASES.slice(KB_HALF)) {
       const k = tagOf(c);
       const steps: string[] = [];
       const note = (m: string, stops: Stop[], cycle = false) => {
@@ -703,7 +710,7 @@ for (const vp of [VP["1280x800"]!, VP["390x844"]!, VP["863x360"]!]) {
       }
       log[k] = steps;
     }
-    writeFileSync(`${QA}/keyboard-${vp.name}.json`, JSON.stringify({ issues: [...new Set(issues)], log }, null, 1));
+    writeFileSync(`${QA}/keyboard-${vp.name}-part${part}.json`, JSON.stringify({ issues: [...new Set(issues)], log }, null, 1));
     expect.soft([...new Set(issues)]).toEqual([]);
     expect.soft(errors).toEqual([]);
   });
@@ -865,14 +872,15 @@ for (const vp of [VP["1280x800"]!, VP["390x844"]!]) {
 }
 
 /* ------------------------------------------------------------------------------------------------ captions while muted + never punished */
-test("QA captions (muted): every prompt, explanation, hint and model line reaches the live region; misses cost nothing; hints escalate to a model", async ({ page }) => {
+for (const part of [1, 2] as const)
+test(`QA captions (muted): every prompt, explanation, hint and model line reaches the live region; misses cost nothing; hints escalate to a model (part ${part} of 2)`, async ({ page }) => {
   desktopOnly();
-  test.setTimeout(1_200_000);
+  test.setTimeout(900_000);
   await recordCaptions(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   const issues: string[] = [];
   const rows: string[] = [];
-  for (const c of CASES) {
+  for (const c of part === 1 ? CASES.slice(0, HALF) : CASES.slice(HALF)) {
     const k = tagOf(c);
     const ex = await startAt(page, c.level, c.mode, c.want, 3, SEED + 41);
     // the prompt starts a moment after the board answers; Gloop may explain the game first
@@ -903,7 +911,8 @@ test("QA captions (muted): every prompt, explanation, hint and model line reache
     await missTap(page, ex, 2);
     await expect(page.locator(MODEL_SHOWN).first()).toBeVisible({ timeout: 20_000 }).catch(() => issues.push(`${k}: no worked model after the second miss`));
     await answering(page);
-    await page.waitForTimeout(2500);
+    // the model line is captioned as the model appears (waiting for it, not a fixed 2.5 s)
+    await expect.poll(async () => (await captions(page)).some((t) => /^gw\.model/.test(keyOf(t))), { timeout: 6_000 }).toBe(true).catch(() => undefined);
     const afterModel = await captions(page);
     const stage2 = Number(await page.getByTestId("gw-board").getAttribute("data-stage"));
     if (stage2 !== stage0) issues.push(`${k}: a second miss changed the school's map ${stage0} → ${stage2}`);
@@ -932,7 +941,7 @@ test("QA captions (muted): every prompt, explanation, hint and model line reache
     }
   }
   const all = [...new Set(rows)];
-  writeFileSync(`${QA}/captions-items.json`, JSON.stringify({ issues, rows: all }, null, 1));
+  writeFileSync(`${QA}/captions-items-part${part}.json`, JSON.stringify({ issues, rows: all }, null, 1));
   console.log(`CAPTIONS\n${all.join("\n")}`);
   expect.soft(issues).toEqual([]);
 });
