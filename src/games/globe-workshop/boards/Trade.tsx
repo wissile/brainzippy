@@ -63,7 +63,9 @@ function SourceBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
     return {
       id: t.id, letter: letter(t.id), tags: on.map((it) => PART_NAME[it.id as Part]),
       state: model && f.canAct && on.length ? "is-model" : isOk ? "is-ok" : on.length ? "is-filled" : sel ? "is-ready" : "",
-      label: sel ? `Put the ${PART_NAME[sel as Part].toLowerCase()} crate on supplier ${letter(t.id)}` : `Supplier ${letter(t.id)}${on.length ? `: ${on.map((it) => PART_NAME[it.id as Part]).join(", ")}${isOk ? " (checked: right)" : ""}` : ""}. Pick a crate first`,
+      label: model && f.canAct
+        ? `Supplier ${letter(t.id)}${on.length ? `: ${on.map((it) => PART_NAME[it.id as Part]).join(", ")} (worked answer)` : ""}`
+        : sel ? `Put the ${PART_NAME[sel as Part].toLowerCase()} crate on supplier ${letter(t.id)}` : `Supplier ${letter(t.id)}${on.length ? `: ${on.map((it) => PART_NAME[it.id as Part]).join(", ")}${isOk ? " (checked: right)" : ""}` : ""}${isOk ? "" : ". Pick a crate first"}`,
     };
   });
   const focusNext = (just: string) => window.setTimeout(() => {

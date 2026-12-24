@@ -5,7 +5,7 @@ import { PALS, city, cityAt, shownLon } from "../data";
 import { cellText } from "../generator";
 import { cityCoord, fmtTime, fmtUtc, p } from "../logic";
 import { PinMap, type PinSpec } from "./PinMap";
-import { CheckButton, Method, ModelSteps, Stage, flags, focusSoon, useDrag, useKeyboardFlag, useSubmit } from "./shared";
+import { CheckButton, Method, ModelSteps, Stage, flags, focusFirstSoon, focusSoon, useDrag, useKeyboardFlag, useSubmit } from "./shared";
 
 /**
  * World Desk (the finale, an engine closer): the pen-pal exchange card. Rows grow with the level:
@@ -71,7 +71,9 @@ export function DeskBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
     return {
       id: t.id, letter: letter(t.id), tags: [],
       state: model && f.canAct && on.length ? "is-model" : isOk ? "is-ok" : on.length ? "is-filled" : sel ? "is-ready" : "",
-      label: sel ? `Post the letter for ${sel === "pin-a" ? palA : palB} to pin ${letter(t.id)}` : `Pin ${letter(t.id)}${on.length ? `: letter for ${on.map((it) => (it.id === "pin-a" ? palA : palB)).join(", ")}${isOk ? " (checked: right)" : ""}` : ""}. Pick a letter first`,
+      label: model && f.canAct
+        ? `Pin ${letter(t.id)}${on.length ? `: letter for ${on.map((it) => (it.id === "pin-a" ? palA : palB)).join(", ")} (worked answer)` : ""}`
+        : sel ? `Post the letter for ${sel === "pin-a" ? palA : palB} to pin ${letter(t.id)}` : `Pin ${letter(t.id)}${on.length ? `: letter for ${on.map((it) => (it.id === "pin-a" ? palA : palB)).join(", ")}${isOk ? " (checked: right)" : ""}` : ""}${isOk ? "" : ". Pick a letter first"}`,
     };
   });
   const pinOff = (pid: string) => !f.canAct || !!model || items.some((it) => shown[it.id] === pid && locked(it.id)) || (!sel && rows.filter((r) => r.kind === "pin").length > 1);
@@ -79,7 +81,9 @@ export function DeskBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
     const row = sel ?? (rows.filter((r) => r.kind === "pin").length === 1 ? rows.find((r) => r.kind === "pin")!.id : null);
     if (!row) return;
     set(row, pid);
-    if (kb.current) window.setTimeout(() => (document.querySelector<HTMLElement>('.gw-deskrow:not(.is-ok) [data-testid="gw-card"]:not([data-placed])') ?? document.querySelector<HTMLElement>('[data-testid="done"]'))?.focus({ preventScroll: true }), 40);
+    // next: a letter still to post, then the first option of a row not yet chosen, then Send once it is usable (QA: focus
+    // used to land on Send while it was still disabled)
+    if (kb.current) focusFirstSoon(['.gw-deskrow:not(.is-ok) [data-testid="gw-card"]:not([data-placed])', '.gw-deskrow.is-opts:not(.is-ok):not(:has([aria-pressed="true"])) [data-testid="gw-deskopt"]', '[data-testid="done"]', '[data-testid="gw-deskopt"]', '[data-testid="gw-card"]']);
   };
   const info = two ? null : `${palB} is free ${fmtTime(s)}–${fmtTime(s + 2)} in ${B.name} (${fmtUtc(B.utc)}) · Yonder is visiting ${A.name} (${fmtUtc(A.utc)}, ${Math.abs(shownLon(A))}°${shownLon(A) > 0 ? "E" : "W"})`;
   return (

@@ -245,8 +245,12 @@ export function Dial24({ value, r = 70, tone = "navy", window: win = null }: { v
         return <text key={h} x={x} y={y + 5} textAnchor="middle" className="gw-svg-tick">{String(h).padStart(2, "0")}</text>;
       })}
       {value !== null && (() => {
-        const [x, y] = pt(value, r - 18);
-        return <line x1="0" y1="0" x2={x} y2={y} stroke={tone === "brass" ? GW.brass : GW.navy} strokeWidth="5" strokeLinecap="round" />;
+        // the hand stops inside the ring of numerals (it used to cross them: "18" was hidden under it, QA 18); a pointer in
+        // the tick ring, outside the numerals, shows the exact time
+        const c = tone === "brass" ? GW.brass : GW.navy;
+        const [x, y] = pt(value, r - 38);
+        const [px, py] = pt(value, r - 15), [qx, qy] = pt(value, r - 3);
+        return <><line x1="0" y1="0" x2={x} y2={y} stroke={c} strokeWidth="5" strokeLinecap="round" /><line x1={px} y1={py} x2={qx} y2={qy} stroke={c} strokeWidth="5" strokeLinecap="round" /></>;
       })()}
       <circle r="5" fill={INK} />
     </g>
@@ -418,7 +422,15 @@ export function NoBasket() {
 /** Prompt icons per inner game (objectKind), drawn for a small square. */
 export function GwObject({ kind }: { kind: string }) {
   switch (kind) {
-    case "zone": return <svg viewBox="-80 -80 160 160" className="gw-icon" aria-hidden="true"><Dial24 value={14.5} r={74} /></svg>;
+    case "zone": return (
+      // a plain clock face (the full 24-hour dial's numerals were 3 px at icon size, QA 18)
+      <svg viewBox="0 0 64 64" className="gw-icon" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="#FFFDF7" stroke={INK} strokeWidth="4" />
+        <path d="M32 9 V15 M55 32 H49 M32 55 V49 M9 32 H15" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+        <path d="M32 32 L32 18 M32 32 L42 38" stroke={GW.navy} strokeWidth="4" strokeLinecap="round" />
+        <circle cx="32" cy="32" r="3" fill={INK} />
+      </svg>
+    );
     case "peel": return (
       <svg viewBox="0 0 64 64" className="gw-icon" aria-hidden="true">
         {[0, 1, 2, 3].map((i) => <path key={i} d={`M${11 + i * 14} 6 C${19 + i * 14} 22 ${19 + i * 14} 42 ${11 + i * 14} 58 C${3 + i * 14} 42 ${3 + i * 14} 22 ${11 + i * 14} 6 Z`} fill={i % 2 ? GW.land : GW.sea} stroke={INK} strokeWidth="3" />)}

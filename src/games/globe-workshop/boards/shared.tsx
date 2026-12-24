@@ -276,8 +276,9 @@ export function Keypad({ st, act, busy, unit, maxLen = 6, label }: Pick<BoardPro
       if (/^[0-9]$/.test(e.key)) press(e.key);
       else if (e.key === "." || e.key === ",") press(".");
       else if (e.key === "Backspace") press("back");
-      else if (e.key === "Enter" && (tgt?.tagName !== "BUTTON" || tgt.dataset.testid === "key")) {
-        // Enter on a focused digit key means "I'm done typing", not "press this key again"
+      else if (e.key === "Enter" && tgt?.tagName !== "BUTTON") {
+        // Enter submits only when no button has focus; on a focused key it presses that key (a digit types itself) and
+        // on Done it is Done. It never submits a half-typed answer from a digit key (QA: that cost a miss).
         e.preventDefault();
         done();
       }
@@ -397,9 +398,10 @@ export function Ticks({ st, options, ticked, setTicked, label, outLabel, extra }
             data-value={o.id}
             aria-pressed={on}
             aria-label={`${o.text}${extra ? `, ${extra(o).replace(/^1 cr$/, "1 credit").replace(/ cr$/, " credits")}` : ""}${out ? ` (checked: ${outLabel})` : ok ? " (checked: right)" : bad ? ` (checked: ${outLabel})` : ""}`}
-            aria-disabled={!f.canAct || out || !!model} tabIndex={!f.canAct || out || !!model ? -1 : undefined}
+            aria-disabled={!f.canAct || out || ok || !!model} tabIndex={!f.canAct || out || ok || !!model ? -1 : undefined}
             onClick={() => {
-              if (!f.canAct || model || out) return;
+              // a pick checked right after a miss stays ticked and locked (like a sort card that is right)
+              if (!f.canAct || model || out || ok) return;
               audio.play("tap", { gain: 0.3 });
               setTicked((t) => (t.includes(o.id) ? t.filter((x) => x !== o.id) : [...t, o.id]));
             }}

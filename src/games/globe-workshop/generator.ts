@@ -231,7 +231,7 @@ function meridianItem(rng: Rng, id: string, seed: number): Item {
     answer: { kind: "choice", correct: "right", options: rng.shuffle(Object.entries(t.opts).map(([k, s]) => opt(k, s))) },
     params: { m: m("meridian"), v },
     prompt: { line: `gw.prompt.meridian${v}`, text: `${t.q} Spin the globe to look.` },
-    a11yDescription: "A globe on a stand with lines of latitude and longitude every 15 degrees. Drag it, or use the spin buttons, to turn it. Choose the best answer.",
+    a11yDescription: "A globe on a stand with lines of latitude and longitude every 15 degrees. On the globe, the lines of longitude are drawn from the North Pole to the South Pole, where they all meet, and the lines of latitude are drawn as rings around it. Drag the globe, or use the spin buttons, to turn it. Choose the best answer.",
   };
 }
 
@@ -311,7 +311,7 @@ function peelItem(rng: Rng, id: string, seed: number): Item {
     answer: { kind: "choice", correct: "right", options: rng.shuffle(Object.entries(t.opts).map(([k, s]) => opt(k, s))) },
     params: { m: m("peel"), v },
     prompt: { line: `gw.prompt.peel${v}`, text: `${t.q}${v === 0 ? " Try the Flatten slider." : ""}` },
-    a11yDescription: `${v === 1 ? "A Mercator world map with circles of equal real size drawn at the equator, at 40 degrees and at 70 degrees north." : "The globe's map cut into twelve orange-peel strips. A Flatten slider (or its buttons) opens the strips out onto the table."} Choose the best answer.`,
+    a11yDescription: `${v === 1 ? "A Mercator world map with circles of equal real size drawn at the equator, at 40 degrees and at 70 degrees north." : "The globe's map cut into twelve orange-peel strips. A Flatten slider opens the strips out onto the table."} Choose the best answer.`,
   };
 }
 export const TRUESIZE_TEXT: readonly { q: string; opts: Record<string, string> }[] = [
@@ -468,7 +468,7 @@ function closureItem(rng: Rng, id: string, seed: number): Item {
   }
 }
 const regionName = (r: Region) => ({ europe: "Europe", africa: "Africa", southAmerica: "South America", asia: "Asia", australia: "Australia" })[r];
-const routeList = (r: Region, hub: Hub) => (r === "asia" || r === "australia" ? `Pacific sea route, then the ${HUB[hub].rail.toLowerCase()}` : "Atlantic sea route");
+const routeList = (r: Region, hub: Hub) => (r === "asia" || r === "australia" ? `Pacific sea route, then the ${HUB[hub].rail.replace(/^Cross-/, "cross-")}` : "Atlantic sea route");
 export const MADEWHERE_TEXT: readonly { q: string; opts: Record<string, string> }[] = [
   { q: "Zip-9 bikes are sold in a shop in {country}. Where were their parts made?", opts: { right: "Parts were made on several continents", sold: "All in {country}, where the bikes are sold", one: "In one big factory that makes every part" } },
   { q: "The gears supplier has to close for a month. What happens to the bike shop in {country}?", opts: { right: "New bikes run late: no gears, no bikes", far: "Nothing changes: the gears supplier is far away", local: "Only shops near the gears supplier are hit" } },

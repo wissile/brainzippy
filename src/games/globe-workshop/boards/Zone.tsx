@@ -16,6 +16,8 @@ import { MapFrame, Method, ModelSteps, Options, Stage, at, flags, focusSoon, use
  */
 const DW = 400, DH = 236;
 const LEFT = { x: 100, y: 128 }, RIGHT = { x: 300, y: 128 }, R = 78;
+/** The call board's clocks sit a little lower and smaller, under three lines of text each. */
+const CALL_L = { x: 100, y: 142 }, CALL_R = { x: 300, y: 142 }, CALL_R_DIAL = 70;
 const DST = "Standard time · daylight saving left out";
 
 export function ZoneBoard(props: BoardProps) {
@@ -156,12 +158,16 @@ function CallBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       sub="When to call"
       scene={<MapFrame w={DW} h={DH} label={`Two 24-hour clocks. ${tc.name}, ${fmtUtc(tc.utc)}: free from ${fmtTime(s)} to ${fmtTime(s + 2)}, marked on the dial. Yonder, visiting ${fc.name}, ${fmtUtc(fc.utc)}.${reveal ? ` For Yonder that is ${fmtTime(right)} to ${fmtTime(right + 2)}.` : ""} ${DST}.`} svg={<>
         <rect width={DW} height={DH} rx="14" fill="#F7F1E3" />
-        <text x={LEFT.x} y="22" textAnchor="middle" className="gw-svg-strong gw-halo">Yonder in {fc.name}</text>
-        <text x={LEFT.x} y="40" textAnchor="middle" className="gw-svg-small gw-halo">{fmtUtc(fc.utc)}{reveal ? ` · ${fmtTime(right)}` : " · ?"}</text>
-        <text x={RIGHT.x} y="22" textAnchor="middle" className="gw-svg-strong gw-halo">{tc.name}</text>
-        <text x={RIGHT.x} y="40" textAnchor="middle" className="gw-svg-small gw-halo">{fmtUtc(tc.utc)} · free {fmtTime(s)}–{fmtTime(s + 2)}</text>
-        <g transform={`translate(${LEFT.x} ${LEFT.y})`}><Dial24 value={reveal ? right : null} r={R} window={reveal ? [right, right + 2] : null} /></g>
-        <g transform={`translate(${RIGHT.x} ${RIGHT.y})`}><Dial24 value={s} r={R} tone="brass" window={[s, s + 2]} /></g>
+        {/* three short lines per clock (city; who and offset; the window): one long line ran off the picture in the
+            fallback font ("free 18:00–20:0", QA 5) */}
+        <text x={CALL_L.x} y="18" textAnchor="middle" className="gw-svg-strong gw-halo">{fc.name}</text>
+        <text x={CALL_L.x} y="36" textAnchor="middle" className="gw-svg-small gw-halo">Yonder · {fmtUtc(fc.utc)}</text>
+        <text x={CALL_L.x} y="54" textAnchor="middle" className="gw-svg-small gw-halo">{reveal ? `call ${fmtTime(right)}–${fmtTime(right + 2)}` : "call at ?"}</text>
+        <text x={CALL_R.x} y="18" textAnchor="middle" className="gw-svg-strong gw-halo">{tc.name}</text>
+        <text x={CALL_R.x} y="36" textAnchor="middle" className="gw-svg-small gw-halo">{fmtUtc(tc.utc)}</text>
+        <text x={CALL_R.x} y="54" textAnchor="middle" className="gw-svg-small gw-halo">free {fmtTime(s)}–{fmtTime(s + 2)}</text>
+        <g transform={`translate(${CALL_L.x} ${CALL_L.y})`}><Dial24 value={reveal ? right : null} r={CALL_R_DIAL} window={reveal ? [right, right + 2] : null} /></g>
+        <g transform={`translate(${CALL_R.x} ${CALL_R.y})`}><Dial24 value={s} r={CALL_R_DIAL} tone="brass" window={[s, s + 2]} /></g>
         <text x="200" y={DH - 6} textAnchor="middle" className="gw-svg-tick gw-halo">{DST}</text>
       </>} />}
       panel={<>
