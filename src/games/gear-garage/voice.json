@@ -122,7 +122,7 @@
       "speaker": "dabble"
     },
     "gg.prompt.trials1": {
-      "text": "Why does the Pedal-Bot pedal every test run instead of a person?",
+      "text": "Why does the Pedal-Bot pedal every test run instead of Brix?",
       "speaker": "dabble"
     },
     "gg.prompt.trials2": {
@@ -166,7 +166,7 @@
       "speaker": "dabble"
     },
     "gg.prompt.climb": {
-      "text": "The kart stalled on the steep part. Which rear sprocket fixes the climb?",
+      "text": "The kart stalled on the steep part. Which is the smallest rear sprocket that still climbs?",
       "speaker": "brix"
     },
     "gg.prompt.climbFlat": {
@@ -186,7 +186,7 @@
       "speaker": "dabble"
     },
     "gg.help.climb": {
-      "text": "Wheel push equals pedal push times rear teeth, divided by front teeth. Find a sprocket whose push is at least what the steep part needs.",
+      "text": "Wheel push equals pedal push times rear teeth, divided by front teeth. Find the sprockets that push enough, then take the smallest: it's the quickest.",
       "speaker": "dabble"
     },
     "gg.help.climbRules": {
@@ -202,7 +202,7 @@
       "speaker": "dabble"
     },
     "gg.help.truss": {
-      "text": "Tension stretches a member, and compression squeezes it. Imagine cutting the member: do its joints spring apart, or push together?",
+      "text": "Tension stretches a member, and compression squeezes it. Start at a support and balance each joint; the cut test checks your answer.",
       "speaker": "dabble"
     },
     "gg.help.tradeoff": {
@@ -222,7 +222,7 @@
       "speaker": "dabble"
     },
     "gg.help.label": {
-      "text": "Label the members one by one. Use the cut test on each, and remember every joint has to balance.",
+      "text": "Label the members one by one, starting at a support and balancing each joint. The cut test checks each one.",
       "speaker": "dabble"
     },
     "gg.help.data": {
@@ -238,11 +238,11 @@
       "speaker": "dabble"
     },
     "gg.help.flat": {
-      "text": "Flat trusses work the same way: top chords are usually squeezed, bottom chords stretched. Check each member with the cut test.",
+      "text": "Flat trusses work the same way. Each support pushes up half the load; balance joint by joint from a support.",
       "speaker": "dabble"
     },
     "gg.help.zero": {
-      "text": "Some members carry no force. Look for an unloaded joint where two members line up, or a corner with only two members.",
+      "text": "Some members carry no force. Find a joint where every other force lies along one line, even a support pushing straight up. A member sticking out of it carries nothing.",
       "speaker": "dabble"
     },
     "gg.help.rerun": {
@@ -306,11 +306,11 @@
       "speaker": "dabble"
     },
     "gg.hint.tradeoff": {
-      "text": "Speed and turning force trade off. A big driven gear turns slower, with more turning force.",
+      "text": "Speed and turning force trade off. A driven gear that's big compared with its driver turns slower, with more turning force.",
       "speaker": "dabble"
     },
     "gg.hint.tradeoffSpeed": {
-      "text": "Speed and turning force trade off. A small driven gear turns faster, with less turning force.",
+      "text": "Speed and turning force trade off. A driven gear that's small compared with its driver turns faster, with less turning force.",
       "speaker": "dabble"
     },
     "gg.hint.compare": {
@@ -358,7 +358,7 @@
       "speaker": "dabble"
     },
     "gg.hint.label.zero": {
-      "text": "Most labels are right. Look again at the joints with no load: does every member there really carry force?",
+      "text": "Most labels are right. Look for a joint where every other force lies along one line: a member sticking out of it carries no force.",
       "speaker": "dabble"
     },
     "gg.hint.label.cut": {
@@ -366,15 +366,11 @@
       "speaker": "dabble"
     },
     "gg.hint.label.mixed": {
-      "text": "Some labels are off. Use the cut test on each member, and check the unloaded joints for members that carry no force.",
+      "text": "Some labels are off. Balance joint by joint from a support, and look for members sticking out of a line: they carry no force.",
       "speaker": "dabble"
     },
     "gg.hint.zero": {
-      "text": "Look at the joint: two members in a straight line, and nothing else pushing there. The third member carries no force.",
-      "speaker": "dabble"
-    },
-    "gg.hint.zeroPair": {
-      "text": "Look for a corner joint with only two members and no load. Neither member can carry force there.",
+      "text": "Find a joint where every other force lies along one line. A member sticking out of that line has nothing to balance it, so it carries no force.",
       "speaker": "dabble"
     },
     "gg.hint.slope": {
@@ -414,7 +410,7 @@
       "speaker": "dabble"
     },
     "gg.hint.trials.fewer": {
-      "text": "The Pedal-Bot doesn't cut the number of runs. It keeps the rider from being a second change.",
+      "text": "The Pedal-Bot doesn't cut the number of runs. It keeps who pedals from being a second change.",
       "speaker": "dabble"
     },
     "gg.hint.trials.best": {
@@ -518,7 +514,7 @@
       "speaker": "dabble"
     },
     "gg.hint.wrongvar.tires.rider": {
-      "text": "That plan tests the rider, not the tires.",
+      "text": "That plan changes who pedals, not the tires.",
       "speaker": "dabble"
     },
     "gg.hint.wrongvar.sprocket.tires": {
@@ -534,7 +530,7 @@
       "speaker": "dabble"
     },
     "gg.hint.wrongvar.sprocket.rider": {
-      "text": "That plan tests the rider, not the rear sprocket.",
+      "text": "That plan changes who pedals, not the rear sprocket.",
       "speaker": "dabble"
     },
     "gg.hint.wrongvar.sandbags.tires": {
@@ -550,7 +546,7 @@
       "speaker": "dabble"
     },
     "gg.hint.wrongvar.sandbags.rider": {
-      "text": "That plan tests the rider, not the sandbags.",
+      "text": "That plan changes who pedals, not the sandbags.",
       "speaker": "dabble"
     },
     "gg.praise.model": {
@@ -662,7 +658,7 @@
       "speaker": "brix"
     },
     "gg.praise.combine": {
-      "text": "You took the best part from each test.",
+      "text": "You took the best part from each test. Next, test the new kart.",
       "speaker": "brix"
     },
     "gg.praise.total": {
@@ -716,6 +712,22 @@
     "gg.model.table": {
       "text": "The answer is worked out on the table. Check it, then choose.",
       "speaker": "dabble"
+    },
+    "gg.hint.climbFlat": {
+      "text": "It stalls: too little wheel push. Go bigger, but check it's still quick enough on the flat.",
+      "speaker": "dabble"
+    },
+    "gg.hint.smallest": {
+      "text": "It climbs, but a smaller sprocket climbs too, and it's quicker on the flat. Find the smallest one that climbs.",
+      "speaker": "dabble"
+    },
+    "gg.praise.hoist": {
+      "text": "You compared each member before and after the move.",
+      "speaker": "brix"
+    },
+    "gg.praise.labelZero": {
+      "text": "You balanced the joints and spotted the members with no force.",
+      "speaker": "brix"
     }
   }
 }

@@ -4,6 +4,7 @@ import {
   CRITERIA, CRIT_NAME, type Criterion, DESIGN_NAMES, type Design, KING, KIND_WORD, type Kind, type Loads, MODES, type Matrix, type Mode, type Run, TESTED, TEST_VARS, TRUSSES,
   type TestVar, type Truss, VAR_NAME, VAR_VALUES, bestPassing, chainRatio, cmp, compoundRatio, failsWhy, fmtQ, isHalfStep, isTop, isWhole, jointAt, jointWords, kindOf,
   lastTurn, median, memberShape, mul, passes, plain, q, solveTruss, sum, trussIx, val, weighted, TURN_WORD, type Turn, flip, add, kingRole,
+  zeroReason, sweepTruss, isSymmetricLoad, totalLoad,
 } from "./logic";
 
 /**
@@ -180,7 +181,7 @@ export const LETTER = ["A", "B", "C", "D", "E"] as const;
 
 // ------------------------------------------------------------------------------------------------ Gear Bench
 
-/** Tooth counts on the bench (8–60; every gear has the same tooth size, so meshing gears sit T₁ + T₂ apart). */
+/** Tooth counts on the bench (10–48; every gear has the same tooth size, so meshing gears sit T₁ + T₂ apart). */
 export const TEETH = [10, 12, 15, 16, 18, 20, 24, 30, 36, 40, 45, 48] as const;
 export interface Train { teeth: number[]; driver: Turn }
 const trainPool = (n: number) =>
@@ -218,7 +219,7 @@ function crankItem(rng: Rng, s: { n: 2 | 3 | 5 }, id: string, seed: number, ctx:
     ...base(seed, "crank", id),
     answer: { kind: "choice", correct: t.driver, options: rng.shuffle([opt("cw", "Turn the crank clockwise"), opt("ccw", "Turn the crank counterclockwise"), opt("either", `Either way: gear ${last} turns ${TURN_WORD[want]} both ways`)]) },
     params: { m: m("crank"), n: s.n, d: t.driver === "cw" ? 0 : 1, w: want === "cw" ? 0 : 1, ...Object.fromEntries(t.teeth.map((x, i) => [`t${i}`, x])) },
-    prompt: { line: "gg.prompt.crank", text: `Gear ${last} must turn ${TURN_WORD[want]} to lift the kart's flag. Which way should the crank turn gear A?` },
+    prompt: { line: "gg.prompt.crank", text: `Gear ${last} must turn ${TURN_WORD[want]}, as its arrow shows. Which way should the crank turn gear A?` },
     a11yDescription: `${trainA11y(t, true)} An arrow on gear ${last} shows it must turn ${TURN_WORD[want]}.`,
   };
 }
@@ -256,14 +257,13 @@ function turnsItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
 
 /** Three pairs (driver → driven); exactly one has the largest (or smallest) T_out / T_in. */
 interface Trade { pairs: [number, number][]; ask: "force" | "speed" }
-export const TRADE_POOL: Trade[] = buildPool<Trade>("tradeoff", 30, (r) => {
+const TRADE_CANDIDATES: Trade[] = buildPool<Trade>("tradeoff", 400, (r) => {
   // 15–36 teeth and a + b ≤ 54, so each pair fits a third of the bench with readable tooth counts
   const T = TEETH.filter((t) => t >= 15 && t <= 36);
   const pairs: [number, number][] = Array.from({ length: 3 }, () => [r.pick(T), r.pick(T)] as [number, number]);
   if (pairs.some(([a, b]) => a === b || a + b > 54)) return null;
   const ratios = pairs.map(([a, b]) => q(b, a));
   if (ratios.some((x, i) => ratios.some((y, j) => j > i && cmp(x, y) === 0))) return null;
-  // the largest single gear is not always on the right pair (no "biggest gear wins" cue)
   return { pairs, ask: r.chance(0.5) ? "force" : "speed" };
 }, (t) => `${t.pairs.map((x) => x.join("/")).join(",")}:${t.ask}`);
 export const tradeBest = (t: Pick<Trade, "pairs" | "ask">) => {
@@ -271,6 +271,17 @@ export const tradeBest = (t: Pick<Trade, "pairs" | "ask">) => {
   const target = t.ask === "force" ? Math.max(...r) : Math.min(...r);
   return r.indexOf(target);
 };
+/** The pair with the biggest driven gear is not the answer (the ratio decides, not the size). */
+export const tradeTrap = (t: Pick<Trade, "pairs" | "ask">) => {
+  const big = Math.max(...t.pairs.map(([, b]) => b));
+  return !t.pairs.some(([, b], i) => b === big && i === tradeBest(t));
+};
+/** 30 items, half of them force items where the biggest driven gear is a trap (review M2: no "biggest gear wins" cue). */
+export const TRADE_POOL: Trade[] = (() => {
+  const forceTraps = TRADE_CANDIDATES.filter((t) => t.ask === "force" && tradeTrap(t)).slice(0, 10);
+  const rest = TRADE_CANDIDATES.filter((t) => !forceTraps.includes(t)).slice(0, 30 - forceTraps.length);
+  return createRng(hashSeed("gg-pool", "tradeoff-mix")).shuffle([...forceTraps, ...rest]);
+})();
 function tradeoffItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
   const t = TRADE_POOL[dealt(rng, ctx, "tradeoff", TRADE_POOL.length)]!;
   const best = tradeBest(t);
@@ -436,26 +447,8 @@ export function memberWords(t: Truss, id: string): string {
 export const trussA11y = (t: Truss, joints: readonly string[], kN: number) =>
   `${t.name}, pin-jointed, with a pin support at A on the left and a roller at B on the right. Example loads: ${loadText(t, joints, kN)}. Members: ${t.members.map((x) => memberWords(t, x.id)).join("; ")}. In this model, members are joined by pins and loads sit on the joints; the members' own weight is ignored.`;
 
-/** Why a member carries no force, read from one joint (null when no simple joint rule shows it). */
-export function zeroReason(t: Truss, loads: Loads, member: string): { joint: string; rule: "tee" | "pair" } | null {
-  const mb = t.members.find((x) => x.id === member)!;
-  for (const jid of [mb.a, mb.b]) {
-    if (jid === t.pin || jid === t.roller || (loads[jid] ?? 0) !== 0) continue;
-    const at = t.members.filter((x) => x.a === jid || x.b === jid);
-    const dir = (x: typeof mb) => {
-      const o = jointAt(t, x.a === jid ? x.b : x.a), j = jointAt(t, jid);
-      return [Math.sign(o.x - j.x), Math.sign(o.y - j.y), o.x - j.x, o.y - j.y] as const;
-    };
-    if (at.length === 2) return { joint: jid, rule: "pair" };
-    if (at.length === 3) {
-      const others = at.filter((x) => x.id !== member);
-      const [d1, d2] = others.map(dir) as unknown as [readonly number[], readonly number[]];
-      // the other two are collinear (opposite directions): cross product 0, dot < 0
-      if (d1[2]! * d2[3]! - d1[3]! * d2[2]! === 0 && d1[2]! * d2[2]! + d1[3]! * d2[3]! < 0) return { joint: jid, rule: "tee" };
-    }
-  }
-  return null;
-}
+/** Why a member carries no force: the world's one zero rule, read at one joint (logic.ts; null when it doesn't show it). */
+export { zeroReason, sweepTruss, isSymmetricLoad };
 
 interface TCase { tr: number; lc: number; kN: number }
 /** Solutions are linear in the load: each truss + load case is solved once for 1 kN and scaled (unit-tested against a direct solve). */
@@ -488,8 +481,20 @@ function unitCase(tr: number, lc: number) {
   return u;
 }
 const FLAT = ["pratt2", "howe2", "pratt3", "pratt3m", "howe3", "howe3m", "warren"].map(trussIx);
+/**
+ * Only cases a learner can work out (review H1, H2): loads mirror-symmetric (each support pushes up half the total, so
+ * no moments are needed), every member settled joint by joint from a support (`sweepTruss`), and every member with no
+ * force shown by the world's zero rule (`zeroReason`); a zero that holds only by symmetry is never asked.
+ */
+const workable = (x: { tr: number; lc: number }) => {
+  const t = TRUSSES[x.tr]!, c = loadCases(t)[x.lc]!;
+  const loads = loadsOf(t, c.joints, 1);
+  if (!isSymmetricLoad(t, loads) || !sweepTruss(t, loads)) return false;
+  const u = unitCase(x.tr, x.lc);
+  return Object.keys(u.kinds).every((m) => u.kinds[m] !== "Z" || zeroReason(t, loads, m));
+};
 const allCases = (trs: readonly number[]): TCase[] =>
-  trs.flatMap((tr) => loadCases(TRUSSES[tr]!).flatMap((_, lc) => LOADS.map((kN) => ({ tr, lc, kN }))));
+  trs.flatMap((tr) => loadCases(TRUSSES[tr]!).flatMap((_, lc) => (workable({ tr, lc }) ? LOADS.map((kN) => ({ tr, lc, kN })) : [])));
 interface MCase extends TCase { mb: string }
 const memberCases = (trs: readonly number[]): MCase[] =>
   allCases(trs).flatMap((x) => Object.entries(unitCase(x.tr, x.lc).mag).filter(([, f]) => f * x.kN >= 1).map(([mb]) => ({ ...x, mb })));
@@ -505,21 +510,26 @@ const zeros = (x: TCase) => Object.values(unitCase(x.tr, x.lc).kinds).filter((k)
 export const LABEL_POOLS: Record<"king" | "warren" | "any", () => TCase[]> = {
   king: lazy(() => allCases([trussIx("king")]).filter((x) => zeros(x) === 0)),
   warren: lazy(() => allCases([trussIx("warren")]).filter((x) => zeros(x) === 0)),
-  // a few zero members, never a truss where most members do nothing (a load at an end post)
+  // a few zero members (each shown by the zero rule), never a truss where most members do nothing
   any: lazy(() => spread("labelAny", allCases(FLAT).filter((x) => zeros(x) >= 1 && zeros(x) <= Math.floor(TRUSSES[x.tr]!.members.length / 3)), 40)),
 };
 interface ZCase extends TCase { zero: string; others: [string, string] }
+/** One zero member shown by the zero rule among the options (others in the truss may be zero too, but aren't offered). */
 export const ZERO_POOL = lazy((): ZCase[] => spread("zero", allCases([trussIx("king"), ...FLAT]).flatMap((x) => {
   const t = TRUSSES[x.tr]!, u = unitCase(x.tr, x.lc);
-  const loads = loadsOf(t, loadCases(t)[x.lc]!.joints, x.kN);
-  const zs = Object.keys(u.kinds).filter((mb) => u.kinds[mb] === "Z" && zeroReason(t, loads, mb));
+  const zs = Object.keys(u.kinds).filter((mb) => u.kinds[mb] === "Z");
   const live = Object.keys(u.mag).filter((mb) => u.mag[mb]! * x.kN >= 1);
-  // one zero member with a joint rule that shows it; the two other options carry force
-  if (zs.length !== 1 || live.length < 2) return [];
+  if (!zs.length || live.length < 2) return [];
   const r = createRng(hashSeed("gg-zero", x.tr, x.lc, x.kN));
   const others = r.shuffle(live).slice(0, 2) as [string, string];
-  return [{ ...x, zero: zs[0]!, others }];
+  void t;
+  return [{ ...x, zero: r.pick(zs), others }];
 }), 40));
+/** Each support's upward push for the item's symmetric loads (half the total), shown on the board. */
+export const supportPush = (x: TCase) => {
+  const t = TRUSSES[x.tr]!;
+  return totalLoad(loadsOf(t, loadCases(t)[x.lc]!.joints, x.kN)) / 2;
+};
 
 const KIND_OPTS = () => [opt("T", "Tension: it is stretched"), opt("C", "Compression: it is squeezed"), opt("Z", "No force")];
 function memberItem(rng: Rng, flat: boolean, id: string, seed: number, ctx: Ctx): Item {
@@ -643,7 +653,7 @@ function fairItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
 }
 export const TRIALS_TEXT: readonly { q: string; opts: Record<string, string> }[] = [
   { q: "Why does Dabble run each test three times?", opts: { right: "To spot a fluke and get a more reliable result", stronger: "To make the kart stronger each time", biggest: "So we can keep the biggest number" } },
-  { q: "Why does the Pedal-Bot pedal every test run instead of a person?", opts: { right: "It pushes the same way every run, so the rider isn't a second change", harder: "It pedals harder than any person can", fewer: "So the test needs fewer runs" } },
+  { q: "Why does the Pedal-Bot pedal every test run instead of Brix?", opts: { right: "It pushes the same way every run, so who pedals isn't a second change", harder: "It pedals harder than Brix can", fewer: "So the test needs fewer runs" } },
   { q: "Two runs of the same kart gave 40 m and 47 m. What should Dabble do next?", opts: { right: "Run more trials and use the mean", best: "Report 47 m, the better run", first: "Report 40 m, because it came first" } },
 ];
 function trialsItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
@@ -682,22 +692,41 @@ function meanItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
   };
 }
 /** Re-run items: the noted (faulty) trial is the low result; the re-run makes the new sum divisible by 3. */
-interface Rerun { t: number[]; fault: number; x: number }
+/**
+ * Re-run items (review M1): the log note decides, not the size of the result. About half the faults lower the climb
+ * (the noted trial is the lowest), a quarter raise it (the noted trial is the highest) and a quarter could go either way
+ * (the noted trial looks normal), so "re-run the lowest" is not a rule that works; exactly one trial has a note.
+ */
+export const FAULTS = [
+  { text: "the chain slipped off", effect: "low" },
+  { text: "the brake was rubbing", effect: "low" },
+  { text: "the Pedal-Bot's battery was low", effect: "low" },
+  { text: "a sandbag fell off at the start, so the kart was lighter", effect: "high" },
+  { text: "someone gave the kart a push at the start", effect: "high" },
+  { text: "the measuring tape slipped", effect: "either" },
+  { text: "the distance was read from the wrong mark", effect: "either" },
+] as const;
+interface Rerun { t: number[]; fault: number; x: number; note: number }
 export const RERUN_POOL: Rerun[] = buildPool<Rerun>("rerun", 36, (r) => {
   const good = [r.int(38, 60), r.int(38, 60)];
   if (good[0] === good[1] || Math.abs(good[0]! - good[1]!) > 8) return null;
-  const low = Math.min(...good) - r.int(12, 22);
+  const roll = r.next();
+  const effect = roll < 0.5 ? "low" : roll < 0.75 ? "high" : "either";
+  const bad = effect === "low" ? Math.min(...good) - r.int(12, 22) : effect === "high" ? Math.max(...good) + r.int(12, 20) : r.int(Math.min(...good) + 1, Math.max(...good) - 1);
+  if (effect === "either" && (bad <= Math.min(...good) || bad >= Math.max(...good))) return null;
+  const notes = FAULTS.map((f, i) => ({ f, i })).filter((x) => x.f.effect === effect);
+  const note = r.pick(notes).i;
   const fault = r.int(0, 2);
   const t = [...good];
-  t.splice(fault, 0, low);
+  t.splice(fault, 0, bad);
   const x = r.int(Math.min(...good) - 3, Math.max(...good) + 3);
   if ((good[0]! + good[1]! + x) % 3 !== 0 || t.includes(x)) return null;
   const ans = (good[0]! + good[1]! + x) / 3;
   const slips = rerunSlips({ t, fault, x });
   if (slips.some((y) => Math.abs(y.value - ans) < 0.5) || slips.some((y, i) => slips.some((z, j) => j > i && Math.abs(y.value - z.value) < 0.5))) return null;
-  return { t, fault, x };
+  return { t, fault, x, note };
 }, (z) => `${z.t.join(",")}:${z.fault}:${z.x}`);
-export function rerunSlips(z: Rerun): { value: number; why: string }[] {
+export function rerunSlips(z: Pick<Rerun, "t" | "fault" | "x">): { value: number; why: string }[] {
   const good = z.t.filter((_, i) => i !== z.fault);
   return [
     { value: sum(z.t) / 3, why: "old" },
@@ -706,12 +735,11 @@ export function rerunSlips(z: Rerun): { value: number; why: string }[] {
     { value: Math.max(z.x, ...good), why: "max" },
   ];
 }
-export const FAULTS = ["the chain slipped off", "a sandbag fell off at the start", "the Pedal-Bot's battery was low"] as const;
 function rerunItem(rng: Rng, v: number, id: string, seed: number, ctx: Ctx): Item {
   const z = RERUN_POOL[dealt(rng, ctx, "rerun", RERUN_POOL.length)]!;
-  const note = rng.int(0, FAULTS.length - 1);
+  const note = z.note;
   const k = z.fault + 1;
-  const a11yLog = `Trial log, climb distance in meters (example test data): ${z.t.map((x, i) => `trial ${i + 1}, ${x} m${i === z.fault ? `, note: ${FAULTS[note]}` : ""}`).join("; ")}.`;
+  const a11yLog = `Trial log, climb distance in meters (example test data): ${z.t.map((x, i) => `trial ${i + 1}, ${x} m${i === z.fault ? `, note: ${FAULTS[note]!.text}` : ""}`).join("; ")}.`;
   if (v === 0)
     return {
       ...base(seed, "rerun", id),
@@ -934,7 +962,7 @@ function makeClimb(r: Rng, rules: 1 | 2 | 3): Climb | null {
   const stall = usable.filter((s) => climbFails(base, 1, s).length > 0);
   const slow = usable.filter((s) => !stall.includes(s) && climbFails(base, 2, s).includes("flat"));
   const good = usable.filter((s) => climbFails(base, rules >= 2 ? 2 : 1, s).length === 0);
-  if (stall.length < (rules === 1 ? 3 : 2) || !good.length) return null;
+  if (stall.length < 2 || !good.length) return null;
   const pickOut = (xs: readonly number[], not: readonly number[]) => {
     const ys = xs.filter((x) => !not.includes(x));
     return ys.length ? r.pick(ys) : null;
@@ -942,14 +970,13 @@ function makeClimb(r: Rng, rules: 1 | 2 | 3): Climb | null {
   const cheap = () => r.pick([6, 8].filter((x) => x <= left)), dear = () => r.pick([14, 16].filter((x) => x > left));
   let r0: number | null, opts: number[], price: number[];
   if (rules === 1) {
-    // one option climbs; one is smaller than the stalled sprocket; one sits between the stalled sprocket and the answer
-    const ans = r.pick(good);
-    const mids = stall.filter((s) => stall.some((x) => x < s));
-    r0 = pickOut(mids.filter((s) => stall.some((x) => x > s)), []);
-    if (r0 === null) return null;
-    const lo = pickOut(stall.filter((s) => s < r0!), []), hi = pickOut(stall.filter((s) => s > r0!), []);
-    if (lo === null || hi === null) return null;
-    opts = [ans, lo, hi];
+    // 1, 2 or 3 options climb and the answer is the SMALLEST that climbs (the quickest on the flat; review M4), so the
+    // answer is the biggest, the middle or the smallest option about equally often: every wheel push must be worked out
+    const k = r.pick([1, 2, 3]);
+    r0 = r.pick(stall);
+    const goods = r.shuffle(good).slice(0, k), stalls = r.shuffle(stall.filter((x) => x !== r0)).slice(0, 3 - k);
+    if (goods.length < k || stalls.length < 3 - k) return null;
+    opts = [...goods, ...stalls];
     price = opts.map(() => cheap());
   } else {
     if (!slow.length) return null;
@@ -970,6 +997,12 @@ function makeClimb(r: Rng, rules: 1 | 2 | 3): Climb | null {
   const order = r.shuffle([0, 1, 2]);
   return { ...base, r0, opts: order.map((i) => opts[i]!), price: order.map((i) => price[i]!) };
 }
+/** The right option: rule 1, the smallest sprocket that climbs; rules 2–3, the one that meets every rule. */
+export function climbAnswer(c: Climb, rules: 1 | 2 | 3): number {
+  const ok = c.opts.map((o, i) => ({ o, i })).filter(({ o, i }) => climbFails(c, rules, o, c.price[i]).length === 0);
+  if (rules > 1) return ok.length === 1 ? ok[0]!.i : -1;
+  return ok.length ? ok.reduce((a, b) => (b.o < a.o ? b : a)).i : -1;
+}
 export const CLIMB_POOLS: Record<1 | 2 | 3, Climb[]> = {
   1: buildPool("climb1", 40, (r) => makeClimb(r, 1), (c) => JSON.stringify(c)),
   2: buildPool("climb2", 40, (r) => makeClimb(r, 2), (c) => JSON.stringify(c)),
@@ -983,7 +1016,7 @@ export const fmtRmin = (c: Pick<Climb, "rmin">) => fmtQ(q(c.rmin[0], c.rmin[1]))
 function climbItem(rng: Rng, rules: 1 | 2 | 3, id: string, seed: number, ctx: Ctx): Item {
   const pool = CLIMB_POOLS[rules];
   const c = pool[dealt(rng, ctx, `climb${rules}`, pool.length)]!;
-  const right = c.opts.findIndex((o, i) => climbFails(c, rules, o, c.price[i]).length === 0);
+  const right = climbAnswer(c, rules);
   const rulesText = [
     `Wheel push = pedal push × rear teeth ÷ front teeth; the steep part needs a wheel push of at least ${c.need}.`,
     rules >= 2 ? `On the flat, the wheel must turn at least ${fmtRmin(c)} time${fmtRmin(c) === "1" ? "" : "s"} per pedal turn (front ÷ rear).` : "",
@@ -994,7 +1027,7 @@ function climbItem(rng: Rng, rules: 1 | 2 | 3, id: string, seed: number, ctx: Ct
     closer: true,
     answer: { kind: "choice", correct: `o${right}`, options: c.opts.map((o, i) => opt(`o${i}`, rules >= 3 ? `${o}-tooth rear sprocket, $${c.price[i]}` : `${o}-tooth rear sprocket`)) },
     params: { m: m("climb"), rules, f: c.f, tp: c.tp, need: c.need, r0: c.r0, o0: c.opts[0]!, o1: c.opts[1]!, o2: c.opts[2]!, rn: c.rmin[0], rd: c.rmin[1], p0: c.price[0]!, p1: c.price[1]!, p2: c.price[2]!, left: c.left },
-    prompt: { line: rules === 1 ? "gg.prompt.climb" : rules === 2 ? "gg.prompt.climbFlat" : "gg.prompt.climbBudget", text: `Hill Climb Day! The kart stalled on the steep part. Which rear sprocket ${rules === 1 ? "fixes the climb" : "meets every rule"}?` },
+    prompt: { line: rules === 1 ? "gg.prompt.climb" : rules === 2 ? "gg.prompt.climbFlat" : "gg.prompt.climbBudget", text: rules === 1 ? "Hill Climb Day! The kart stalled on the steep part. Which is the smallest rear sprocket that still climbs?" : "Hill Climb Day! The kart stalled on the steep part. Which rear sprocket meets every rule?" },
     a11yDescription: `Lookout Hill, with the kart stopped on the steep part and a wheel chock holding it. Kart log (${GAME_NUMBERS.toLowerCase().replace(".", "")}): front sprocket ${c.f} teeth, rear sprocket ${c.r0} teeth, the Pedal-Bot's pedal push ${c.tp}. ${rulesText}`,
   };
 }

@@ -14,7 +14,7 @@ import { Direction, Keypad, Method, ModelSteps, Options, Stage, flags } from "./
  *   combine  three single-part tests → the kart that combines the best parts (choice)
  */
 const DATA = "Example test data.";
-const VAR_SHORT: Record<string, string> = { tires: "Tires", sprocket: "Rear", sandbags: "Bags", hill: "Hill", rider: "Rider" };
+const VAR_SHORT: Record<string, string> = { tires: "Tires", sprocket: "Rear", sandbags: "Bags", hill: "Hill", rider: "Pedal" };
 const MEASURE_SHORT = ["Climb (m)", "Weight (kg)", "Stop (m)"] as const;
 const SHORT: Record<string, string> = { "24 teeth": "24", "28 teeth": "28", "32 teeth": "32", "Pedal-Bot": "Bot" };
 const cell = (v: string) => <><span className="gg-long">{v}</span><span className="gg-short" aria-hidden="true">{SHORT[v] ?? v}</span></>;
@@ -124,7 +124,7 @@ function LogBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
                 <tr key={i} className={`${i === fault && (f.hinted || rerunMean) ? "is-flag" : ""} ${i === hi ? "is-high" : ""}`}>
                   <th scope="row">{i + 1}</th>
                   <td className="gg-num">{rerunMean && i === fault ? <><s>{x}</s> → <b>{p(ex, "x")}</b><span className="sr-only"> (re-run)</span></> : x}</td>
-                  <td>{i === fault ? FAULTS[p(ex, "note")] : "—"}</td>
+                  <td>{i === fault ? FAULTS[p(ex, "note")]!.text : "—"}</td>
                 </tr>
               ))}
               {reveal && keypad && (

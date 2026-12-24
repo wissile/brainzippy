@@ -2,11 +2,11 @@ import type { Exercise } from "../../engine/types";
 import type { ExerciseState } from "../../engine/session";
 import {
   DESIGN_NAMES, KING, KIND_WORD, type Mode, TEST_VARS, VAR_NAME, CRIT_SHORT, chainRatio, compoundRatio, fmtQ, kindOf, modeOf, mul, p, plain, q, sum, val, weighted,
-  wheelPush, TURN_WORD, gearTurn, type Turn, failsWhy, passes, quickOnFlat, kingRole, trussAt,
+  wheelPush, TURN_WORD, gearTurn, type Turn, failsWhy, passes, quickOnFlat, kingRole, trussAt, type Truss,
 } from "./logic";
 import {
-  FAULTS, IDEAS, LETTER, PART_TESTS, climbFails, climbOf, combineBest, compoundSlips, fmtRmin, forceSlips, hasConstraints, idlerSlips, matrixOf, meanSlips, rafterForce, rerunSlips,
-  trussCase, turnsSlips, zeroReason,
+  FAULTS, IDEAS, LETTER, PART_TESTS, climbAnswer, climbFails, climbOf, combineBest, compoundSlips, fmtRmin, forceSlips, hasConstraints, idlerSlips, matrixOf, meanSlips, rafterForce, rerunSlips,
+  trussCase, turnsSlips, zeroReason, sweepTruss, supportPush,
 } from "./generator";
 
 /**
@@ -122,7 +122,8 @@ export function diagnose(ex: Ex, value: unknown): string | null {
     }
     case "zero": {
       const { t, loads } = trussCase({ tr: P(ex, "tr"), lc: P(ex, "lc"), kN: P(ex, "kN") });
-      return zeroReason(t, loads, right)?.rule === "pair" ? "zeroPair" : "zero";
+      void t; void loads;
+      return "zero";
     }
     case "hoist": return kingRole(v) === "rafter" ? "hoistRafter" : "hoistTie";
     case "fair": {
@@ -152,7 +153,9 @@ export function diagnose(ex: Ex, value: unknown): string | null {
     case "climb": {
       const c = climbOf(ex), i = Number(v.slice(1)), rules = P(ex, "rules") as 1 | 2 | 3;
       const f = climbFails(c, rules, c.opts[i]!, c.price[i])[0];
-      if (f === "climb") return c.opts[i]! < c.r0 ? "hill" : "climb";
+      // with the flat rule in play, "go bigger" alone would point at the too-slow option (review M2)
+      if (f === "climb") return rules > 1 ? "climbFlat" : c.opts[i]! < c.r0 ? "hill" : "climb";
+      if (!f && rules === 1) return "smallest";
       return f ?? null;
     }
     default: return null;
@@ -182,7 +185,9 @@ export function praiseFor(ex: Ex, st?: Pick<ExerciseState, "hintStage" | "attemp
     case "turns": return ["gg.praise.ratio"];
     case "idler": return [P(ex, "v") === 1 ? "gg.praise.idler" : "gg.praise.idlerTurns"];
     case "chain": return [["gg.praise.chain", "gg.praise.chainTurns", "gg.praise.hill"][P(ex, "v")]!];
-    case "label": case "member": case "hoist": return ["gg.praise.cut"];
+    case "member": return ["gg.praise.cut"];
+    case "hoist": return ["gg.praise.hoist"];
+    case "label": return [ex.answer.kind === "match" && Object.values(ex.answer.pairs).includes("Z") ? "gg.praise.labelZero" : "gg.praise.cut"];
     case "pick": return [hasConstraints(matrixOf(ex)) ? "gg.praise.constraint" : "gg.praise.pick"];
     case "climb": return [["gg.praise.climbRule", "gg.praise.climb", "gg.praise.climbBudget"][P(ex, "rules") - 1]!];
     default: return [`gg.praise.${mode}`];
@@ -200,8 +205,12 @@ export function methodFor(ex: Ex): string {
     case "chain": return P(ex, "v") === 2
       ? "A bigger rear sprocket turns the wheel fewer times per pedal turn, with more turning force for the hill."
       : "A chain wraps around both sprockets, so they turn the same way. Wheel turns per pedal turn = front teeth ÷ rear teeth.";
-    case "member": case "label": case "hoist": return "The cut test: imagine cutting the member. Would its joints spring apart (tension) or push together (compression)?";
-    case "zero": return "Look for a joint with no load: two members in a straight line plus one more, or just two members at a corner. The odd one out carries no force.";
+    case "member": return "Start at a support: it pushes up half the load. Balance joint by joint toward the member. Check with the cut test: joints spring apart = tension, push together = compression.";
+    case "label": return P(ex, "set") === 2
+      ? "Start at a support (it pushes up half the load) and balance joint by joint. At a joint where every other force lies along one line, a member sticking out of it carries no force."
+      : "Start at a support: it pushes up half the load. Balance joint by joint. Check each member with the cut test: spring apart = tension, push together = compression.";
+    case "hoist": return "Compare each member before and after. At a joint with no load where the other forces lie along one line, a member sticking out of that line carries no force.";
+    case "zero": return "Find a joint where every other force lies along one line (members, a hanging load, or a support pushing straight up). A member sticking out of that line carries no force.";
     case "force": return "At the apex, the two rafters share the load. Each rafter is 5 long and rises 4, so only 4/5 of its force holds the load up.";
     case "fair": return "Read each plan's two runs. A fair test changes only the thing being tested and keeps everything else the same.";
     case "trials": return "One run can be a fluke. Repeating runs, with everything else kept the same, makes the result more reliable.";
@@ -215,7 +224,7 @@ export function methodFor(ex: Ex): string {
       : "Work out each design's weighted total (score × weight, added up) and pick the highest.";
     case "weights": return "Use the new weight for climbing, work out every weighted total again, and compare.";
     case "climb": return P(ex, "rules") === 1
-      ? "For each sprocket: wheel push = pedal push × rear teeth ÷ front teeth. It climbs if that is at least what the steep part needs."
+      ? "For each sprocket: wheel push = pedal push × rear teeth ÷ front teeth. It climbs if that is at least what the steep part needs. Then take the smallest that climbs."
       : "Check every rule for each sprocket: the climb, the flat speed (front ÷ rear)" + (P(ex, "rules") === 3 ? ", and the price." : ".");
   }
 }
@@ -257,22 +266,21 @@ export function modelSteps(ex: Ex): string[] {
       return [`Front ÷ rear: ${f} ÷ ${r}.`, `= ${fmtQ(chainRatio(f, r))} wheel turns per pedal turn.`];
     }
     case "member": {
-      const { t, sol } = trussCase({ tr: P(ex, "tr"), lc: P(ex, "lc"), kN: P(ex, "kN") });
+      const x = { tr: P(ex, "tr"), lc: P(ex, "lc"), kN: P(ex, "kN") };
+      const { t, sol } = trussCase(x);
       const mb = t.members[P(ex, "mb")]!.id;
       const k = kindOf(sol.force[mb]!);
-      return [`Imagine cutting ${mb}.`, k === "T" ? "Its joints would spring apart: it was holding them together. Tension." : "Its joints would push together: it was holding them apart. Compression."];
+      return [...sweepLines(x, mb), k === "T" ? `So ${mb} is in tension: cut it and its joints would spring apart.` : `So ${mb} is in compression: cut it and its joints would push together.`];
     }
     case "label": {
-      const { t, sol } = trussCase({ tr: P(ex, "tr"), lc: P(ex, "lc"), kN: P(ex, "kN") });
-      return t.members.map((mb) => `${mb.id}: ${KIND_WORD[kindOf(sol.force[mb.id]!)]}.`);
+      const x = { tr: P(ex, "tr"), lc: P(ex, "lc"), kN: P(ex, "kN") };
+      const { t, sol, loads } = trussCase(x);
+      const zs = t.members.filter((m) => kindOf(sol.force[m.id]!) === "Z").map((m) => zeroLine(t, loads, m.id));
+      return [`Each support pushes up ${supportPush(x)} kN. Balance joint by joint from a support: the labels are on the truss.`, ...zs];
     }
     case "zero": {
       const { t, loads } = trussCase({ tr: P(ex, "tr"), lc: P(ex, "lc"), kN: P(ex, "kN") });
-      const z = t.members[P(ex, "z")]!.id;
-      const why = zeroReason(t, loads, z)!;
-      return why.rule === "tee"
-        ? [`Joint ${why.joint} has no load. Two of its members lie in one straight line.`, `Nothing else can balance ${z} there, so ${z} carries no force.`]
-        : [`Joint ${why.joint} has no load and only two members, at an angle.`, `Neither can be balanced by the other, so both carry no force: ${z} is one of them.`];
+      return [zeroLine(t, loads, t.members[P(ex, "z")]!.id), "The other two glowing members are part of the load's path, so they carry force."];
     }
     case "force": {
       const P0 = P(ex, "kN"), F = rafterForce(P0);
@@ -280,7 +288,7 @@ export function modelSteps(ex: Ex): string[] {
     }
     case "hoist": {
       const kN = P(ex, "kN");
-      return [`Hoist at C: the king post's lower joint D has nothing pushing down on it, so CD carries no force.`, `Hoist at D: CD holds the hoist up, ${kN} kN, tension. The rafters stay squeezed and the tie stretched.`];
+      return [`Hoist at C: joint D has no load, and AD and DB lie in one line, so CD sticks out of that line: no force.`, `Hoist at D: CD holds the hoist up, ${kN} kN: tension. The rafters stay squeezed and the tie stretched.`];
     }
     case "fair": {
       const x = TEST_VARS[P(ex, "x")]!;
@@ -294,7 +302,7 @@ export function modelSteps(ex: Ex): string[] {
     }
     case "rerun": {
       const t = [P(ex, "t0"), P(ex, "t1"), P(ex, "t2")], f = P(ex, "f"), x = P(ex, "x");
-      if (P(ex, "v") === 0) return [`Trial ${f + 1}'s note says ${FAULTS[P(ex, "note")]}.`, `Re-run trial ${f + 1}.`];
+      if (P(ex, "v") === 0) return [`Trial ${f + 1}'s note says ${FAULTS[P(ex, "note")]!.text}.`, `Re-run trial ${f + 1}.`];
       const nt = t.map((y, i) => (i === f ? x : y));
       return [`Swap trial ${f + 1}'s ${t[f]} m for its re-run, ${x} m.`, `${nt.join(" + ")} = ${sum(nt)}; ${sum(nt)} ÷ 3 = ${sum(nt) / 3} m.`];
     }
@@ -302,7 +310,7 @@ export function modelSteps(ex: Ex): string[] {
     case "combine": {
       const vals = [0, 1, 2].map((i) => [0, 1, 2].map((d) => P(ex, `v${i}${d}`)));
       const best = combineBest({ vals });
-      return PART_TESTS.map((pt, i) => `${pt.title} (${pt.better === "high" ? "higher" : "lower"} is better): ${DESIGN_NAMES[best[i]!]}, ${vals[i]![best[i]!]}.`);
+      return [...PART_TESTS.map((pt, i) => `${pt.title} (${pt.better === "high" ? "higher" : "lower"} is better): ${DESIGN_NAMES[best[i]!]}, ${vals[i]![best[i]!]}.`), "Then test the new kart: parts can work differently together."];
     }
     case "total": {
       const mx = matrixOf(ex), d = mx.designs[P(ex, "ask")]!;
@@ -324,15 +332,35 @@ export function modelSteps(ex: Ex): string[] {
     }
     case "climb": {
       const c = climbOf(ex), rules = P(ex, "rules") as 1 | 2 | 3;
-      return c.opts.map((o, i) => {
+      const lines = c.opts.map((o, i) => {
         const push = wheelPush(c.tp, c.f, o);
         const parts = [`${c.tp} × ${o} ÷ ${c.f} = ${fmtQ(push)} ${val(push) >= c.need ? "≥" : "<"} ${c.need}`];
         if (rules >= 2) parts.push(`${c.f} ÷ ${o} = ${fmtQ(q(c.f, o))} ${quickOnFlat(c.f, o, q(c.rmin[0], c.rmin[1])) ? "≥" : "<"} ${fmtRmin(c)}`);
         if (rules >= 3) parts.push(`$${c.price[i]} ${c.price[i]! <= c.left ? "≤" : ">"} $${c.left}`);
         return `${o} teeth: ${parts.join("; ")} ${climbFails(c, rules, o, c.price[i]).length ? "✗" : "✓"}`;
       });
+      if (rules === 1) lines.push(`Smallest that climbs: ${c.opts[climbAnswer(c, 1)]} teeth (the quickest on the flat).`);
+      return lines;
     }
   }
+}
+
+/** The zero rule, worded for one member at the joint that shows it (review H1: every zero gets its reason). */
+export function zeroLine(t: Truss, loads: Readonly<Record<string, number>>, m: string): string {
+  const z = zeroReason(t, loads, m)!;
+  const why = { tee: "two members lie in one line", pair: "it has only one other member", support: "the support pushes straight up", load: "the load hangs straight down" }[z.rule];
+  return `${m}: no force. At ${z.joint}, ${why}, so every other force there is ${z.line}; ${m} sticks out of that line, so nothing balances it.`;
+}
+/** Joint by joint from a support, as far as the joint that settles `target` (all members if none). */
+export function sweepLines(x: { tr: number; lc: number; kN: number }, target?: string): string[] {
+  const { t, sol, loads } = trussCase(x);
+  const order = sweepTruss(t, loads) ?? [];
+  const out = [`Each support pushes up ${supportPush(x)} kN (the loads are the same on both sides).`];
+  for (const step of order) {
+    out.push(`Joint ${step.joint}: ${step.members.map((m) => `${m} ${KIND_WORD[kindOf(sol.force[m]!)]}`).join(", ")}.`);
+    if (target && step.members.includes(target)) break;
+  }
+  return out;
 }
 
 /** The spoken line for the worked model; where the board itself shows the filled-in answer, it points at the board. */
@@ -345,11 +373,11 @@ export function modelLineFor(ex: Pick<Exercise, "params">): string {
 export const HINT_KEYS: readonly string[] = [
   "jam", "flip", "count", "either", "invert", "same", "once", "tradeoff", "tradeoffSpeed", "compare", "idler", "idlerDir", "added", "stage",
   "chain", "chainStuck", "invertChain", "hill",
-  "cut", "carries", "label.zero", "label.cut", "label.mixed", "zero", "zeroPair", "slope", "share", "tie", "hoistRafter", "hoistTie",
+  "cut", "carries", "label.zero", "label.cut", "label.mixed", "zero", "slope", "share", "tie", "hoistRafter", "hoistTie",
   "two", ...["tires", "sprocket", "sandbags"].flatMap((x) => TEST_VARS.filter((z) => z !== x).map((z) => `wrongvar.${x}.${z}`)),
   "trials.stronger", "trials.biggest", "trials.harder", "trials.fewer", "trials.best", "trials.first",
   "sum", "max", "min", "median", "note", "rerunOld", "dropped", "keep", "combine", "better",
   "weights", "addWeights", "weighted", "constraint.width", "constraint.cost", "compareTotals", "reweight",
-  "climb", "flat", "budget",
+  "climb", "climbFlat", "smallest", "flat", "budget",
 ];
 export { CRIT_SHORT, KING, trussAt, val };

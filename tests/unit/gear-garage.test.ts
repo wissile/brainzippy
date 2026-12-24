@@ -15,7 +15,7 @@ import { type PlanInput, dayWorlds } from "../../src/daily/planner";
 import { emptyDailyLog } from "../../src/engine/progressSchema";
 import { gearGarage, ggTutorial } from "../../src/games/gear-garage/definition";
 import {
-  BAND, CLIMB_POOLS, COMBINE_POOL, COMPOUND_POOL, FAIR_POOL, GG_MAX_LEVEL, HOIST_POOL, IDEAS, IDLER_POOL, LABEL_POOLS, LEVELS, MATRIX_POOLS, MODE_SKILL, OBJECTIVE, POOL_SLOTS, RERUN_POOL,
+  BAND, CLIMB_POOLS, FAULTS, climbAnswer, isSymmetricLoad, supportPush, sweepTruss, tradeTrap, COMBINE_POOL, COMPOUND_POOL, FAIR_POOL, GG_MAX_LEVEL, HOIST_POOL, IDEAS, IDLER_POOL, LABEL_POOLS, LEVELS, MATRIX_POOLS, MODE_SKILL, OBJECTIVE, POOL_SLOTS, RERUN_POOL,
   TRADE_POOL, TRAINS, TRIALS3, TRIALS_TEXT, TURNS_POOL, ZERO_POOL, CHAIN_POOL, HILL_POOL, MEMBER_KING, MEMBER_FLAT, climbFails, climbOf, combineBest, generateGearGarage, hasConstraints,
   ideaOf, loadCases, loadsOf, matrixOf, poolKey, rafterForce, tradeBest, trussCase, zeroReason,
 } from "../../src/games/gear-garage/generator";
@@ -23,6 +23,7 @@ import {
   FIXED_PRAISE, HINT_KEYS, diagnose, explainFor, explainKey, hintFor, ideasOfItem, keypadSlips, methodFor, modelLineFor, modelSteps, praiseFor,
 } from "../../src/games/gear-garage/hints";
 import {
+  type Q, add, div, mul, neg, sub,
   GAME_OF, KING, type Mode, TEST_VARS, TRUSSES, bestPassing, chainRatio, changed, climbs, compoundRatio, determinate, eq, failsWhy, fmtQ, gameOf, gearTurn, isFair, isZero,
   jointResidual, kindOf, lastTurn, memberLength, modeOf, passes, plain, q, quickOnFlat, solveTruss, torqueRatio, trainRatio, trainRatioByMesh, val, weighted, wheelPush,
 } from "../../src/games/gear-garage/logic";
@@ -129,6 +130,11 @@ describe("exact gear math", () => {
       expect(Math.abs(x.k * (x.a / x.b + x.c / x.d) - ans)).toBeGreaterThan(0.4);
     }
   });
+  it("tradeoff (review M2): the pair with the biggest driven gear is a trap in at least a third of the items; hints speak of the ratio", () => {
+    expect(TRADE_POOL.filter(tradeTrap).length / TRADE_POOL.length).toBeGreaterThanOrEqual(1 / 3);
+    expect(TRADE_POOL.filter((t) => t.ask === "force" && tradeTrap(t)).length).toBeGreaterThanOrEqual(10);
+    for (const k of ["gg.hint.tradeoff", "gg.hint.tradeoffSpeed"]) expect(lines[k]!.text).toMatch(/compared with its driver/);
+  });
   it("tradeoff: no two pairs share a ratio, and exactly one pair is the extreme asked for", () => {
     for (const t of TRADE_POOL) {
       const r = t.pairs.map(([a, b]) => val(q(b, a)));
@@ -183,6 +189,82 @@ describe("exact truss solver (method of joints)", () => {
           const direct = solveTruss(t, loadsOf(t, c.joints, kN)).force, cached = trussCase({ tr, lc, kN }).sol.force;
           for (const m of t.members) expect(eq(direct[m.id]!, cached[m.id]!), `${t.id} ${c.id} ${m.id}`).toBe(true);
         }
+  });
+  it("review H1: the zero rule is sound (whenever it names a member, the solver agrees it is zero), and every zero in a label item has it", () => {
+    for (const [tr, t] of TRUSSES.entries())
+      for (const [lc, c] of loadCases(t).entries()) {
+        const loads = loadsOf(t, c.joints, 8), sol = solveTruss(t, loads);
+        for (const m of t.members) if (zeroReason(t, loads, m.id)) expect(isZero(sol.force[m.id]!), `${t.id} ${c.id} ${m.id}`).toBe(true);
+        void tr;
+      }
+    for (const ex of ofMode("label")) {
+      if (ex.answer.kind !== "match") throw new Error("match");
+      const { t, loads } = trussCase({ tr: P(ex, "tr"), lc: P(ex, "lc"), kN: P(ex, "kN") });
+      const zs = Object.keys(ex.answer.pairs).filter((k) => ex.answer.kind === "match" && ex.answer.pairs[k] === "Z");
+      for (const z of zs) expect(zeroReason(t, loads, z), `${ex.id} ${z}`).not.toBeNull();
+      // the worked model gives each zero member its reason
+      const steps = modelSteps(ex);
+      for (const z of zs) expect(steps.some((s) => s.startsWith(`${z}: no force. At `)), `${ex.id} ${z}`).toBe(true);
+    }
+    expect(ofMode("label").some((e) => e.answer.kind === "match" && Object.values(e.answer.pairs).includes("Z"))).toBe(true);
+    // the symmetry-only zero the review found (Pratt, 3 panels, every top joint loaded: CG) is never asked
+    const p3 = TRUSSES.find((t) => t.id === "pratt3")!;
+    const top = loadsOf(p3, loadCases(p3).find((c) => c.id === "top")!.joints, 8);
+    expect(isZero(solveTruss(p3, top).force.CG!)).toBe(true);
+    expect(zeroReason(p3, top, "CG")).toBeNull();
+  });
+  it("review H2: every truss item has symmetric loads (each support pushes up half the total) and is worked joint by joint from a support, two unknowns at a time; the sweep reproduces the solver", () => {
+    const items = ALL.filter((e) => ["member", "label", "zero"].includes(modeOf(e)));
+    for (const ex of items) {
+      const x = { tr: P(ex, "tr"), lc: P(ex, "lc"), kN: P(ex, "kN") };
+      const { t, loads, sol } = trussCase(x);
+      expect(isSymmetricLoad(t, loads), ex.id).toBe(true);
+      expect(val(sol.reaction.py)).toBe(supportPush(x));
+      expect(val(sol.reaction.ry)).toBe(supportPush(x));
+      const order = sweepTruss(t, loads);
+      expect(order, ex.id).not.toBeNull();
+      // re-solve each joint in sweep order from the knowns alone (two equations, ≤ 2 unknowns) and compare with the solver
+      const known: Record<string, Q> = {};
+      for (const step of order!) {
+        const j = t.joints.find((jj) => jj.id === step.joint)!;
+        let fx = q(0), fy = q(-(loads[j.id] ?? 0));
+        if (j.id === t.pin || j.id === t.roller) fy = add(fy, q(supportPush(x)));
+        const dirOf = (mid: string) => {
+          const mm = t.members.find((m) => m.id === mid)!, o = t.joints.find((jj) => jj.id === (mm.a === j.id ? mm.b : mm.a))!;
+          const L = Math.hypot(o.x - j.x, o.y - j.y);
+          return [q(o.x - j.x, L), q(o.y - j.y, L)] as const;
+        };
+        for (const mm of t.members.filter((m) => (m.a === j.id || m.b === j.id) && m.id in known)) {
+          const [dx, dy] = dirOf(mm.id);
+          fx = add(fx, mul(known[mm.id]!, dx));
+          fy = add(fy, mul(known[mm.id]!, dy));
+        }
+        // unknowns u·d1 + w·d2 = −(fx, fy)
+        const [a, b] = step.members;
+        const [a1, a2] = dirOf(a!);
+        if (!b) {
+          const u = !isZero(a1) ? div(neg(fx), a1) : div(neg(fy), a2);
+          known[a!] = u;
+        } else {
+          const [b1, b2] = dirOf(b);
+          const det = sub(mul(a1, b2), mul(a2, b1));
+          known[a!] = div(sub(mul(neg(fx), b2), mul(neg(fy), b1)), det);
+          known[b] = div(sub(mul(a1, neg(fy)), mul(a2, neg(fx))), det);
+        }
+      }
+      for (const m of t.members) expect(eq(known[m.id]!, sol.force[m.id]!), `${ex.id} ${m.id}`).toBe(true);
+    }
+    // a member item's worked model walks the joints from a support to the asked member
+    for (const ex of ofMode("member")) {
+      const steps = modelSteps(ex), mb = trussCase({ tr: P(ex, "tr"), lc: P(ex, "lc"), kN: P(ex, "kN") }).t.members[P(ex, "mb")]!.id;
+      expect(steps[0]).toMatch(/Each support pushes up \d+ kN/);
+      expect(steps.slice(1, -1).some((s) => s.includes(` ${mb} `) || s.includes(`: ${mb} `))).toBe(true);
+    }
+    // the review's single off-centre cases are gone: no Warren item with the load at C or F alone
+    for (const ex of [...ofMode("member"), ...ofMode("label")]) {
+      const t = TRUSSES[P(ex, "tr")]!;
+      if (t.id === "warren") expect(["C", "F"]).not.toContain(loadCases(t)[P(ex, "lc")]!.id);
+    }
   });
   it("member items: levels 1–4 never ask a zero member (|F| ≥ 1 kN), and the answer is the solver's sign", () => {
     for (const ex of ofMode("member")) {
@@ -240,12 +322,21 @@ describe("test data and decision matrices", () => {
     const differ = ofMode("mean").filter((e) => { const t = [P(e, "t0"), P(e, "t1"), P(e, "t2")].sort((a, b) => a - b); return t[1] !== num(e); }).length;
     expect(differ / ofMode("mean").length).toBeGreaterThanOrEqual(0.5);
   });
-  it("rerun: the noted trial is the low result; the re-run gives a whole new mean; every slip is a different number", () => {
+  it("rerun (review M1): the note decides, not the size; the fault's effect matches the result; whole new mean; distinct slips", () => {
+    const kinds = new Set<string>();
     for (const z of RERUN_POOL) {
-      expect(z.t[z.fault]).toBe(Math.min(...z.t));
+      const effect = FAULTS[z.note]!.effect;
+      kinds.add(effect);
+      if (effect === "low") expect(z.t[z.fault]).toBe(Math.min(...z.t));
+      if (effect === "high") expect(z.t[z.fault]).toBe(Math.max(...z.t));
+      if (effect === "either") { expect(z.t[z.fault]).toBeGreaterThan(Math.min(...z.t)); expect(z.t[z.fault]).toBeLessThan(Math.max(...z.t)); }
       const good = z.t.filter((_, i) => i !== z.fault);
       expect((good[0]! + good[1]! + z.x) % 3).toBe(0);
     }
+    expect([...kinds].sort()).toEqual(["either", "high", "low"]);
+    // "re-run the lowest" works in at most about half the items
+    expect(RERUN_POOL.filter((z) => z.t[z.fault] === Math.min(...z.t)).length / RERUN_POOL.length).toBeLessThanOrEqual(0.65);
+    expect(FAULTS.find((f) => /sandbag/.test(f.text))!.effect).toBe("high"); // a lighter kart climbs farther
     for (const ex of ofMode("rerun").filter((e) => P(e, "v") === 1)) for (const s of keypadSlips(ex)) expect(Math.abs(s.value - num(ex)), `${ex.id} ${s.why}`).toBeGreaterThan(0.4);
   });
   it("combine: each table's best part comes from a different design, with no ties", () => {
@@ -284,11 +375,18 @@ describe("test data and decision matrices", () => {
       if (modeOf(ex) === "weights") expect(ex.answer.kind === "choice" && ex.answer.correct).toBe(`d${bestPassing(matrixOf(ex, "new"), false)}`);
     }
   });
-  it("Hill Climb Day: exactly one option meets every rule at each level's rules; levels 5–6 have one stall, one too slow; level 7 one over budget", () => {
+  it("Hill Climb Day: levels 0–4 the smallest sprocket that climbs (1, 2 or 3 climb, so the answer is not always the biggest); 5–7 exactly one meets every rule", () => {
+    const rank = new Set<number>();
     for (const rules of [1, 2, 3] as const)
       for (const c of CLIMB_POOLS[rules]) {
         const fails = c.opts.map((o, i) => climbFails(c, rules, o, c.price[i]));
-        expect(fails.filter((f) => f.length === 0)).toHaveLength(1);
+        if (rules > 1) expect(fails.filter((f) => f.length === 0)).toHaveLength(1);
+        else {
+          const ok = c.opts.filter((_, i) => fails[i]!.length === 0);
+          expect(ok.length).toBeGreaterThanOrEqual(1);
+          expect(c.opts[climbAnswer(c, 1)]).toBe(Math.min(...ok));
+          rank.add([...c.opts].sort((a, b) => a - b).indexOf(c.opts[climbAnswer(c, 1)]!));
+        }
         expect(climbs(c.tp, c.f, c.r0, c.need)).toBe(false); // the kart really stalled
         // the integer checks agree with the exact rational rules
         c.opts.forEach((o, i) => {
@@ -299,10 +397,12 @@ describe("test data and decision matrices", () => {
         if (rules === 2) expect(fails.map((f) => f.join("+")).sort()).toEqual(["", "climb", "flat"]);
         if (rules === 3) expect(fails.some((f) => f.length === 1 && f[0] === "budget")).toBe(true);
       }
+    expect([...rank].sort()).toEqual([0, 1, 2]); // the answer is the smallest, middle or biggest option
     for (const ex of ofMode("climb")) {
-      const c = climbOf(ex);
+      const c = climbOf(ex), rules = P(ex, "rules") as 1 | 2 | 3;
       const right = ex.answer.kind === "choice" ? Number(ex.answer.correct.slice(1)) : -1;
-      expect(climbFails(c, P(ex, "rules") as 1 | 2 | 3, c.opts[right]!, c.price[right])).toEqual([]);
+      expect(right).toBe(climbAnswer(c, rules));
+      expect(climbFails(c, rules, c.opts[right]!, c.price[right])).toEqual([]);
     }
   });
 });
@@ -542,9 +642,11 @@ describe("diagnosed first-miss hints", () => {
       const c = climbOf(ex), rules = P(ex, "rules") as 1 | 2 | 3;
       for (const o of ex.answer.options) {
         if (o.id === ex.answer.correct) continue;
-        const i = Number(o.id.slice(1)), f = climbFails(c, rules, c.opts[i]!, c.price[i])[0]!;
+        const i = Number(o.id.slice(1)), f = climbFails(c, rules, c.opts[i]!, c.price[i])[0];
         const h = hintFor({ exercise: ex, lastAnswer: o.id });
-        expect(h).toBe(f === "climb" ? (c.opts[i]! < c.r0 ? "gg.hint.hill" : "gg.hint.climb") : `gg.hint.${f}`);
+        if (!f) expect(h).toBe("gg.hint.smallest");
+        else if (f === "climb") expect(h).toBe(rules > 1 ? "gg.hint.climbFlat" : c.opts[i]! < c.r0 ? "gg.hint.hill" : "gg.hint.climb");
+        else expect(h).toBe(`gg.hint.${f}`);
       }
     }
   });

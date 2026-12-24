@@ -284,8 +284,8 @@ export const jointAt = jointOf;
 
 export const TEST_VARS = ["tires", "sprocket", "sandbags", "hill", "rider"] as const;
 export type TestVar = (typeof TEST_VARS)[number];
-export const VAR_NAME: Record<TestVar, string> = { tires: "tires", sprocket: "rear sprocket", sandbags: "sandbags", hill: "hill", rider: "rider" };
-export const VAR_HEAD: Record<TestVar, string> = { tires: "Tires", sprocket: "Rear sprocket", sandbags: "Sandbags", hill: "Hill", rider: "Rider" };
+export const VAR_NAME: Record<TestVar, string> = { tires: "tires", sprocket: "rear sprocket", sandbags: "sandbags", hill: "hill", rider: "pedaling" };
+export const VAR_HEAD: Record<TestVar, string> = { tires: "Tires", sprocket: "Rear sprocket", sandbags: "Sandbags", hill: "Hill", rider: "Pedaling" };
 export const VAR_VALUES: Record<TestVar, readonly string[]> = {
   tires: ["narrow", "wide", "knobby"],
   sprocket: ["24 teeth", "28 teeth", "32 teeth"],
@@ -338,3 +338,74 @@ export function bestPassing(mx: Matrix, useConstraints = true): number {
   return at.length === 1 ? at[0]!.i : -1;
 }
 export const DESIGN_NAMES = ["Sparrow", "Badger", "Otter"] as const;
+
+// ---------------------------------------------------------------- what a 12–14-year-old can work out (review H1, H2)
+
+/** Loads are mirror-symmetric about mid-span (then each support pushes up half the total, no moments needed). */
+export function isSymmetricLoad(t: Truss, loads: Loads): boolean {
+  const span = Math.max(...t.joints.map((j) => j.x));
+  return Object.entries(loads).every(([id, kN]) => {
+    const j = jointOf(t, id);
+    const m = t.joints.find((x) => x.x === span - j.x && x.y === j.y);
+    return !!m && (loads[m.id] ?? 0) === kN;
+  });
+}
+export const totalLoad = (loads: Loads) => Object.values(loads).reduce((s, x) => s + x, 0);
+
+export type ZeroRule = "tee" | "pair" | "support" | "load";
+/**
+ * The one zero-force rule the world teaches: at a joint where every other force (members, a hanging load, a support
+ * that only pushes up because every load hangs straight down) lies along one line, a member that sticks out of that
+ * line has nothing to balance it, so it carries no force. It covers the tee joint, the two-member corner, the lone
+ * level member at a support and the level member at a loaded corner. Returns the joint and the line, or null.
+ */
+export function zeroReason(t: Truss, loads: Loads, member: string): { joint: string; rule: ZeroRule; line: "upright" | "level" | "sloping" } | null {
+  const mb = t.members.find((x) => x.id === member)!;
+  const vec = (jid: string, x: Member) => {
+    const o = jointOf(t, x.a === jid ? x.b : x.a), j = jointOf(t, jid);
+    return [o.x - j.x, o.y - j.y] as const;
+  };
+  const parallel = (a: readonly [number, number], b: readonly [number, number]) => a[0] * b[1] - a[1] * b[0] === 0;
+  for (const jid of [mb.a, mb.b]) {
+    const others: (readonly [number, number])[] = t.members.filter((x) => x.id !== member && (x.a === jid || x.b === jid)).map((x) => vec(jid, x));
+    const nMembers = others.length;
+    const loaded = (loads[jid] ?? 0) !== 0, support = jid === t.pin || jid === t.roller;
+    if (loaded || support) others.push([0, 1]); // straight down / straight up
+    if (!others.length) continue;
+    const d = others[0]!;
+    if (!others.every((o) => parallel(o, d)) || parallel(vec(jid, mb), d)) continue;
+    const rule: ZeroRule = support ? "support" : loaded ? "load" : nMembers === 1 ? "pair" : "tee";
+    return { joint: jid, rule, line: d[0] === 0 ? "upright" : d[1] === 0 ? "level" : "sloping" };
+  }
+  return null;
+}
+
+/**
+ * Work the truss joint by joint, the way a learner can: start from the supports (each pushes up half the total of
+ * symmetric loads), then repeatedly take a joint with at most two unknown members (not in line) and balance it.
+ * Returns the joints in order with the members each one settles, or null if the learner would get stuck.
+ */
+export function sweepTruss(t: Truss, loads: Loads): { joint: string; members: string[] }[] | null {
+  if (!isSymmetricLoad(t, loads)) return null;
+  const known = new Set<string>();
+  const order: { joint: string; members: string[] }[] = [];
+  for (let guard = 0; known.size < t.members.length && guard < 50; guard++) {
+    let progressed = false;
+    for (const j of t.joints) {
+      const unk = t.members.filter((m) => (m.a === j.id || m.b === j.id) && !known.has(m.id));
+      if (!unk.length || unk.length > 2) continue;
+      if (unk.length === 2) {
+        const v = unk.map((m) => {
+          const o = jointOf(t, m.a === j.id ? m.b : m.a);
+          return [o.x - j.x, o.y - j.y] as const;
+        });
+        if (v[0]![0] * v[1]![1] - v[0]![1] * v[1]![0] === 0) continue; // two unknowns in one line can't be split
+      }
+      for (const m of unk) known.add(m.id);
+      order.push({ joint: j.id, members: unk.map((m) => m.id) });
+      progressed = true;
+    }
+    if (!progressed) return null;
+  }
+  return known.size === t.members.length ? order : null;
+}

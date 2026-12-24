@@ -146,6 +146,7 @@ function TradeBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         <text x={W / 2} y={h - 10} textAnchor="middle" className="gg-svg-small gg-halo">Yellow = driver · numbers = teeth</text>
       </>} />}
       panel={<>
+        <p className="gg-foot" data-testid="gg-same-driver">Every driver turns at the same speed, with the same turning force. {IDEAL}</p>
         <Method ex={ex} st={st} />
         {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label={force ? "Most turning force" : "Fastest driven gear"} />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />

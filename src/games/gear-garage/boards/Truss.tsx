@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { audio } from "../../../audio/AudioEngine";
 import type { BoardProps } from "../../../game/boards";
 import { KIND_GLYPH, TrussSvg, trussLayout } from "../art";
-import { memberWords, rafterForce, trussCase, zeroReason } from "../generator";
+import { memberWords, rafterForce, supportPush, trussCase, zeroReason } from "../generator";
 import { KIND_WORD, KING, type Kind, fmtQ, kindOf, modeOf, p } from "../logic";
 import { CheckButton, DataCard, Direction, Frame, Keypad, Method, ModelSteps, Options, Stage, flags, focusFirstSoon, useKeyboardFlag, useSubmit } from "./shared";
 
@@ -30,6 +30,8 @@ export function TrussBoard(props: BoardProps) {
 function caseOfEx(ex: BoardProps["st"]["exercise"]) {
   return trussCase({ tr: p(ex, "tr"), lc: p(ex, "lc"), kN: p(ex, "kN") });
 }
+/** The loads are symmetric, so each support pushes up half the total (review H2: stated, never left to moments). */
+const pushNote = (ex: BoardProps["st"]["exercise"]) => `Each support pushes up ${supportPush({ tr: p(ex, "tr"), lc: p(ex, "lc"), kN: p(ex, "kN") })} kN. `;
 
 /** member and zero: glowing members, options in the panel. */
 function PickBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
@@ -50,9 +52,9 @@ function PickBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       ex={ex}
       progress={progress}
       sub={t.name}
-      scene={<Frame w={L.w} h={L.h} label={`${t.name} with example loads. Glowing: ${asked.join(", ")}.${reveal ? ` ${asked.map((m) => `${m}: ${KIND_WORD[kindOf(sol.force[m]!)]}`).join("; ")}.` : ""}${cutText}${reveal && zr ? ` Joint ${zr.joint} shows it.` : ""}`} svg={<TrussSvg t={t} loads={loads} glow={asked} kinds={kinds} cut={cut} />} />}
+      scene={<Frame w={L.w} h={L.h} label={`${t.name} with example loads. Glowing: ${asked.join(", ")}.${reveal ? ` ${asked.map((m) => `${m}: ${KIND_WORD[kindOf(sol.force[m]!)]}`).join("; ")}.` : ""}${cutText}${reveal && zr ? ` Joint ${zr.joint} shows it.` : ""} ${pushNote(ex)}`} svg={<TrussSvg t={t} loads={loads} glow={asked} kinds={kinds} cut={cut} />} />}
       panel={<>
-        <p className="gg-foot">{NOTE}</p>
+        <p className="gg-foot" data-testid="gg-push">{pushNote(ex)}{NOTE}</p>
         <Method ex={ex} st={st} />
         {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label={zero ? "Carries no force" : `Member ${one} is in`} />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
@@ -92,6 +94,7 @@ function LabelBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       scene={<Frame w={L.w} h={L.h} label={`${t.name} with example loads. Your labels: ${t.members.map((m) => `${m.id} ${shown[m.id] ? KIND_WORD[shown[m.id]!] : "not labelled"}`).join("; ")}.`} svg={<TrussSvg t={t} loads={loads} kinds={shown} />} />}
       panel={<>
         <p className="gg-legend" aria-hidden="true"><b>T</b> tension · <b>C</b> compression · <b>0</b> no force</p>
+        <p className="gg-foot" data-testid="gg-push">{pushNote(ex)}Example loads.</p>
         {wrongCount > 0 && f.canAct && !model && <p className="gg-note" data-testid="gg-wrongcount">{wrongCount === 1 ? "1 label is wrong." : `${wrongCount} labels are wrong.`} Check them with the cut test.</p>}
         <Method ex={ex} st={st} />
         <div className={`gg-members n-${t.members.length}`} role="group" aria-label="Truss members" data-gg-idle="true">
