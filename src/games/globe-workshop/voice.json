@@ -306,7 +306,7 @@
       "speaker": "gloop"
     },
     "gw.hint.plot.ns": {
-      "text": "Right distance, wrong side of the equator. North is up, south is down.",
+      "text": "Right distance, but on the other side of the equator. North is up, south is down.",
       "speaker": "gloop"
     },
     "gw.hint.plot.countLat": {
@@ -318,7 +318,7 @@
       "speaker": "gloop"
     },
     "gw.hint.plot.ew": {
-      "text": "Right distance, wrong side of the prime meridian. East is right, west is left.",
+      "text": "Right distance, but on the other side of the prime meridian. East is right, west is left.",
       "speaker": "gloop"
     },
     "gw.hint.plot.countLon": {
@@ -382,7 +382,7 @@
       "speaker": "gloop"
     },
     "gw.hint.clock.wrongway": {
-      "text": "The clock turned the wrong way. The city with the bigger UTC number is ahead.",
+      "text": "The clock turned in the opposite direction. The city with the bigger UTC number is ahead.",
       "speaker": "gloop"
     },
     "gw.hint.clock.oneOffset": {
@@ -614,19 +614,19 @@
       "speaker": "gloop"
     },
     "gw.hint.source.ns": {
-      "text": "A crate is on the wrong side of the equator. Check north or south first.",
+      "text": "A crate is on the other side of the equator from its supplier. Check north or south first.",
       "speaker": "gloop"
     },
     "gw.hint.source.ew": {
-      "text": "A crate is on the wrong side of the prime meridian. Check east or west.",
+      "text": "A crate is on the other side of the prime meridian from its supplier. Check east or west.",
       "speaker": "gloop"
     },
     "gw.hint.source.both": {
-      "text": "A crate is in the wrong quarter of the map. Check north or south, then east or west.",
+      "text": "A crate is in a different quarter of the map from its supplier. Check north or south, then east or west.",
       "speaker": "gloop"
     },
     "gw.hint.source.near": {
-      "text": "A crate is in the right quarter of the map but on the wrong pin. Count the grid lines for its numbers.",
+      "text": "A crate is in the right quarter of the map but on a different pin. Count the grid lines for its numbers.",
       "speaker": "gloop"
     },
     "gw.hint.closure.wheels": {
@@ -678,23 +678,23 @@
       "speaker": "gloop"
     },
     "gw.hint.desk.pin.ns": {
-      "text": "One letter's pin is on the wrong side of the equator. Check north or south.",
+      "text": "One letter's pin is on the other side of the equator from where it belongs. Check north or south.",
       "speaker": "gloop"
     },
     "gw.hint.desk.pin.ew": {
-      "text": "One letter's pin is on the wrong side of the prime meridian. Check east or west.",
+      "text": "One letter's pin is on the other side of the prime meridian from where it belongs. Check east or west.",
       "speaker": "gloop"
     },
     "gw.hint.desk.pin.both": {
-      "text": "One letter went to the wrong quarter of the map. Check north or south, then east or west.",
+      "text": "One letter went to a different quarter of the map. Check north or south, then east or west.",
       "speaker": "gloop"
     },
     "gw.hint.desk.pin.near": {
-      "text": "One letter is in the right quarter but on the wrong pin. Count the grid lines.",
+      "text": "One letter is in the right quarter but on a different pin. Count the grid lines.",
       "speaker": "gloop"
     },
     "gw.hint.desk.time.wrongway": {
-      "text": "The call time went the wrong way. Compare the UTC numbers: who is ahead?",
+      "text": "The call time went in the opposite direction. Compare the UTC numbers: who is ahead?",
       "speaker": "gloop"
     },
     "gw.hint.desk.time.same": {
