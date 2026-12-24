@@ -392,7 +392,7 @@ test("a whole round by keyboard only (level 8 start: both, sort of five, every, 
 // Every inner game (and every Train Day form): level, kind, which item.
 const CASES: [number, Mode, ((e: Exercise) => boolean)?][] = [
   [1, "pick"], [1, "bottom"], [4, "stack"], [5, "steady"], [4, "rolls"], [4, "slide"], [5, "sort"], [3, "job"], [6, "every"],
-  [3, "problem"], [4, "fix"], [5, "both"], [1, "train"], [2, "train"], [6, "train"],
+  [3, "problem"], [4, "fix"], [7, "both"], [1, "train"], [2, "train"], [6, "train"],
 ];
 test("first miss: the test plays and Gloop's diagnosed hint; second miss models the answer, in every inner game", async ({ page }, info) => {
   test.setTimeout(900_000);
@@ -504,7 +504,7 @@ test("reduced motion: nothing loops on the board, a falling tower only leans (8�
 
 // Every inner game at every viewport: on screen and pressable at the start, while Gloop explains a first miss, after
 // it, and with the worked model after a second miss; text ≥ 12 px throughout.
-const SWEEP: [number, Mode, ((e: Exercise) => boolean)?][] = [[0, "pick"], [0, "bottom"], ...CASES, [7, "both"], [7, "sort"], [7, "train"]];
+const SWEEP: [number, Mode, ((e: Exercise) => boolean)?][] = [[0, "pick"], [0, "bottom"], ...CASES, [7, "pick"], [7, "sort"], [7, "train"]];
 for (const vp of VIEWPORTS) {
   test(`${vp.name}: every control stays on screen and uncovered (5 points) and text ≥ 12 px, before a miss, with the helper, after it and with the model`, async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "viewport set explicitly");
