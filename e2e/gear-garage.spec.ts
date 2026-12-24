@@ -551,7 +551,10 @@ test("QA captions while muted: the prompt, Dabble's diagnosed hint and the prais
   await press(page, sel("choice", right));
   await nextExercise(page, ex.id);
   const caps = await page.evaluate(() => (window as unknown as { __caps: string[] }).__caps);
-  for (const id of ["gg.prompt.member", "gg.hint.cut", "gg.praise.fixed.truss"]) expect(caps.some((c) => c.includes(lines[id]!.text.slice(0, 30))), id).toBe(true);
+  const heard = (id: string) => caps.some((c) => c.includes(lines[id]!.text.slice(0, 30)));
+  for (const id of ["gg.hint.cut", "gg.praise.fixed.truss"]) expect(heard(id), id).toBe(true);
+  // the round opens with Dabble's explanation or the prompt (the prompt text also stays in the prompt pill)
+  expect(heard("gg.prompt.member") || heard("gg.help.truss"), `opening line in ${JSON.stringify(caps.slice(0, 4))}`).toBe(true);
   const muted = await page.evaluate(() => JSON.parse(localStorage.getItem("bz.v1")!).muted);
   expect(muted).toBe(true);
 });
