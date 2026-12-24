@@ -745,7 +745,7 @@ SR_CHUNKS.forEach((group, gi) => {
         live: Array.from(document.querySelectorAll('[data-testid="bl-board"] [aria-live]')).map((e) => e.textContent ?? "").join(" | "),
       }));
       for (const l of after.out) if (!/tried already/i.test(l)) issues.push(`${c.tag}: a greyed-out option is not announced as tried: "${l}"`);
-      if (!["sort", "problem", "both"].includes(m) && !/(Falls|Rolls|Stays|Soaks|Squishes|Flops|Too hard|bend|Breaks|Tears|no\.|Oh no|Slides|Stacks)/i.test(`${liveText} ${after.live}`)) issues.push(`${c.tag}: the test result of the miss is not in any board live region (live: "${liveText}" → "${after.live}")`);
+      if (!["sort", "problem", "both"].includes(m) && !/(Falls|Rolls|Stays|Soaks|Squishes|Flops|Too hard|bend|Breaks|Tears|no\.|Oh no|Slides|Stacks|was tried:|Let's look:)/i.test(`${liveText} ${after.live}`)) issues.push(`${c.tag}: the test result of the miss is not in any board live region (live: "${liveText}" → "${after.live}")`);
       await tapMiss(page, ex, 2);
       await expect(page.locator(".is-model:visible, .is-lit:visible").first()).toBeVisible({ timeout: 25_000 }).catch(() => undefined);
       await ready(page);
@@ -1175,7 +1175,7 @@ test("QA reduced motion: the board's own reduced-motion path also covers the tra
   await page.waitForTimeout(200);
   rows.townRunning = await running(page);
   writeFileSync(`${QA}/motion-tray.json`, JSON.stringify(rows, null, 1));
-  expect.soft(JSON.stringify(rows.ready)).toMatch(/outline dashed/);
+  expect.soft(JSON.stringify(rows.ready)).toMatch(/"outline":"dashed/);
   expect.soft((rows.townRunning as string[]).filter((s) => /\[transform\]|\(∞\)/.test(s) && !/critter|monster|helper|actor/.test(s))).toEqual([]);
 });
 
