@@ -1,7 +1,7 @@
 import type { BoardProps } from "../../game/boards";
 import { CardArt, FixArt, MaterialArt, PieceArt, ThingArt, TowerPic, fitOf } from "./art";
 import {
-  CARD_WORD, FIX_NAME, JOB_SHORT, MATERIAL_NAME, PIECE, THING_NAME, cardOf, fixOf, isBigArt, jobOf, materialOf, modeOf, pieceOf, thingOf, towerOf, towerWords,
+  CARD_WORD, FIX_NAME, JOB_SHORT, MATERIAL_NAME, PIECE, THING_NAME, cardOf, fixOf, isBigArt, jobOf, materialOf, modeOf, pieceOf, thingOf, towerOf, towerWords, wheelOf,
 } from "./generator";
 import { testResult } from "./logic";
 import { Pick, cap, useLastTested, useMissFocus, useReadOut } from "./parts";
@@ -32,6 +32,7 @@ export function nameLineOf(art: string | undefined): string | null {
   if (k === "m") return `bl.name.mat.${materialOf(art)}`;
   if (k === "c") return `bl.name.card.${cardOf(art)}`;
   if (k === "x") return `bl.name.fix.${fixOf(art)}`;
+  if (k === "w") return `bl.name.wheel.${wheelOf(art)}`;
   return null;
 }
 

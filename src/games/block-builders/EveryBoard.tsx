@@ -86,7 +86,7 @@ export function EveryBoard({ st, alongIndex, busy, say }: BoardProps) {
         </div>
       </div>
       <p className="sr-only">{ex.a11yDescription}</p>
-      <p className="sr-only" aria-live="polite">{celebrate ? "Yes! Every one works." : outRes && out ? `The ${MATERIAL_NAME[materialOf(out.art)]} was tried: ${outRes.word}. ${sel.length} chosen.` : `${sel.length} chosen.`}</p>
+      <p className="sr-only" aria-live="polite">{celebrate ? "Yes! Every one works." : outRes && out ? `The ${MATERIAL_NAME[materialOf(out.art)]} was tried: ${outRes.word} ${sel.length} chosen.` : `${sel.length} chosen.`}</p>
     </div>
   );
 }

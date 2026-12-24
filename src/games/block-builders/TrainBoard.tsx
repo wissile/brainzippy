@@ -4,7 +4,7 @@ import type { BoardProps } from "../../game/boards";
 import { Engine, MaterialArt, TowerPic, TrainCar, WheelArt, WobbleBoard, StackShape, fitOf } from "./art";
 import { MATERIAL_NAME, PIECE, materialOf, rowOfId, towerOf, towerWords, trainRowsOf, wheelOf, type Row } from "./generator";
 import { trainPartResult } from "./logic";
-import { Pick, ReadyButton, ResultBadge, useMissFocus, useTrainReadyInTray } from "./parts";
+import { Pick, ReadyButton, ResultBadge, holdHandlers, swallowHold, useMissFocus, useTrainReadyInTray } from "./parts";
 import { focusSoon, useAfterMiss, useCommon, useFocusOnLoad, usePublish, useReadyCue } from "./shared";
 
 /**
@@ -123,7 +123,10 @@ export function TrainBoard({ st, act, say, busy }: BoardProps) {
                     aria-disabled={!canAct || !!model || okRows.includes(row) || st.eliminated.includes(o.id)}
                     tabIndex={!canAct || !!model || okRows.includes(row) || st.eliminated.includes(o.id) ? -1 : 0}
                     aria-label={`${label}${st.eliminated.includes(o.id) && !model ? ". Tried already" : ""}${isModel ? ". Gloop shows it: press Ready" : ""}`}
-                    onClick={() => choose(o.id)}
+                    {...holdHandlers(o.id, say && row !== "cargo" ? () => void say(row === "wheels" ? `bl.name.wheel.${wheelOf(o.art)}` : `bl.name.mat.${materialOf(o.art)}`) : undefined)}
+                    onClick={() => {
+                      if (!swallowHold(o.id)) choose(o.id);
+                    }}
                   >
                     <span className="bl-item-pic">{partPic(row, o.art, fitRow(row))}</span>
                     {on && !ok && !st.eliminated.includes(o.id) && <span className="bl-tick" aria-hidden="true" />}
