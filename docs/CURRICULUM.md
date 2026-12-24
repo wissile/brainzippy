@@ -138,7 +138,7 @@ Unit tests show that a new child can play on day one: Picnic Map for bands 3–5
 - definitions and other facts used in answers;
 - migration history.
 
-Globe Workshop's independent QA review is still owed (D-056). Level detail, hint lines and accuracy notes: `docs/worlds/{picnic-map,postcard-trip,balloon-atlas,globe-workshop}.md`.
+Globe Workshop's independent QA review reported and its findings were fixed before release (D-056). Level detail, hint lines and accuracy notes: `docs/worlds/{picnic-map,postcard-trip,balloon-atlas,globe-workshop}.md`.
 
 ## Next skills (Phase 6 candidates)
 `math.number.numeral-match`, `math.add.within-5` (Puff/Rumble games), `literacy.letters.recognise` (Zuzu), `shapes.2d.identify` (Gloop).

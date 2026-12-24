@@ -79,7 +79,7 @@ function ClockBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
           <g transform={`translate(${LEFT.x} ${LEFT.y})`}><Dial24 value={h} r={R} /></g>
           <g transform={`translate(${RIGHT.x} ${RIGHT.y})`}><Dial24 value={shown} r={R} tone="brass" /></g>
           {/* the hand points into the top half whenever a tag shows (next day: 00–06; day before: 20–23), so the tag never sits on it */}
-          {dayTag && <text x={RIGHT.x} y={RIGHT.y + 30} textAnchor="middle" className="gw-svg-tick gw-halo" data-testid="gw-daytag">{dayTag}</text>}
+          {dayTag && <text x={RIGHT.x} y={RIGHT.y + 20} textAnchor="middle" className="gw-svg-tick gw-halo" data-testid="gw-daytag">{dayTag}</text>}
           <text x="200" y={DH - 6} textAnchor="middle" className="gw-svg-tick gw-halo">{DST}</text>
         </>}>
           <div

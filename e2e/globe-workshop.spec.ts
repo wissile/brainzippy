@@ -393,7 +393,7 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   const wrong = wrap24(2 * P(clock, "h") - clock.answer.value);
   await setClock(page, clock, wrong, "tap");
   await press(page, '[data-testid="done"]');
-  await hintShown(page, /turned the wrong way/i);
+  await hintShown(page, /turned in the opposite direction/i);
   await answering(page);
   await press(page, sel("gw-step", "+1 h"));
   await press(page, '[data-testid="done"]');
@@ -462,7 +462,7 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   if (desk.answer.kind !== "match") throw new Error("match");
   await fillDesk(page, { ...desk.answer.pairs, time: "t-wrongway" }, "tap");
   await press(page, '[data-testid="done"]');
-  await hintShown(page, /call time went the wrong way/i);
+  await hintShown(page, /call time went in the opposite direction/i);
   await answering(page);
   await fillDesk(page, { ...desk.answer.pairs, time: "t-same" }, "tap");
   await press(page, '[data-testid="done"]');
