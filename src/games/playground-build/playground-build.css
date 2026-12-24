@@ -58,8 +58,10 @@
 .pg-board.mode-problem.has-scene, .pg-board.mode-rules.has-scene, .pg-board.mode-rulesSet.has-scene { grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr); }
 @container pg (aspect-ratio > 1.3) { .pg-board.mode-problem.has-scene, .pg-board.mode-rules.has-scene, .pg-board.mode-rulesSet.has-scene { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
 /* plans are the options: the list gets the smaller share */
-.pg-board.mode-pick.has-scene { grid-template-rows: minmax(0, 0.62fr) minmax(0, 1fr); }
-@container pg (aspect-ratio > 1.3) { .pg-board.mode-pick.has-scene { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.4fr); } }
+.pg-board.mode-pick.has-scene { grid-template-rows: auto minmax(0, 1fr); }
+/* stacked (tall boards), the list takes the height its rules need (never cut off) and the plans take the rest */
+.pg-board.mode-pick .pg-scene { container-type: inline-size; }
+@container pg (aspect-ratio > 1.3) { .pg-board.mode-pick.has-scene { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.4fr); } .pg-board.mode-pick .pg-scene { container-type: size; } }
 .pg-board.mode-fix.has-scene { grid-template-rows: minmax(0, 1.6fr) minmax(0, 1fr); }
 @container pg (aspect-ratio > 1.3) { .pg-board.mode-fix.has-scene { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.2fr); } }
 
@@ -82,7 +84,7 @@
 .pg-named { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 4px; }
 .pg-named > svg { width: 100%; height: 100%; }
 .pg-named-words { padding: 2px 10px; border-radius: 10px; background: #fff; border: 2px solid var(--ink); font: 800 0.95rem/1.2 var(--font-display); color: var(--ink); text-align: center; }
-.pg-list-panel { place-items: center stretch; padding-top: 30px; }
+.pg-list-panel { place-items: center stretch; align-content: safe center; padding-top: 30px; }
 .pg-rule-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; }
 .pg-rule-row { display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; border-radius: 12px; background: #fff; border: 2px solid rgba(43, 33, 64, 0.35); min-width: 0; }
 .pg-rule-row .pg-icon { flex: none; width: 38px; height: 38px; }
@@ -108,7 +110,7 @@
   animation: pg-pop-in 360ms var(--ease-bounce, ease-out) both; transition: transform var(--t-fast, 120ms), filter var(--t-med, 240ms);
   touch-action: manipulation;
 }
-.pg-card.shape-row { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 4px 16px 4px 4px; }
+.pg-card.shape-row { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 4px 32px 4px 4px; }
 /* a narrow word card gives all its room to the words (the icon is a repeat of them) */
 @container pgcard (max-width: 190px) { .pg-card.shape-row .pg-card-pic { display: none; } .pg-card.shape-row { padding-left: 10px; } }
 .pg-card:not([aria-disabled="true"]):active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(43, 33, 64, 0.22); }
@@ -119,23 +121,29 @@
 .pg-card.shape-row .pg-card-text { flex: 1; text-align: left; font-size: 1rem; }
 @container pgcard (max-height: 110px) { .pg-card-text { font-size: 0.84rem; line-height: 1.05; } }
 @container pgcard (max-height: 74px) { .pg-card.shape-row .pg-card-text { font-size: 0.84rem; } }
-.pg-card.is-out { filter: grayscale(1); background: #ebe8f0; box-shadow: none; cursor: default; }
-.pg-card.is-out .pg-card-pic { opacity: 0.6; }
+/* greyed out: the picture goes grey and pale, but its test evidence (the ✓/✗ badge, test chips, plank counts) stays
+   at full strength, because the hint points at it */
+.pg-card.is-out { background: #ebe8f0; box-shadow: none; cursor: default; }
+.pg-card.is-out .pg-card-pic, .pg-card.is-out .pg-card-text { filter: grayscale(1); }
+.pg-card.is-out .pg-card-pic > svg, .pg-card.is-out .pg-card-pic > span > svg { opacity: 0.75; }
 .pg-card.is-wrong { animation: nudge 420ms ease-in-out 2; box-shadow: 0 0 0 5px #ff8fb1; }
 .pg-card.is-model { animation: pg-halo 1.1s ease-in-out infinite; box-shadow: 0 0 0 5px #fff, 0 0 18px 7px rgba(255, 212, 59, 0.95); border-color: #b07f00; }
 .pg-card.is-right { box-shadow: 0 0 0 6px #fff, 0 0 24px 10px rgba(255, 212, 59, 0.95); border-color: #b07f00; }
 .pg-card.is-picked { background: #fff6cc; border-color: #b07f00; }
 .pg-card.hot { box-shadow: 0 0 0 5px #fff, 0 0 20px 8px rgba(255, 212, 59, 0.85); }
 .pg-card:focus-visible, .pg-chip-btn:focus-visible, .pg-ready:focus-visible { outline: 5px solid var(--ink); outline-offset: 3px; }
-/* a tested card's result: a ✓ or ✗ with a word (never colour alone) */
-.pg-mark { position: absolute; left: 50%; top: 4px; translate: -50% 0; z-index: 2; max-width: calc(100% - 8px); padding: 1px 8px; border-radius: 12px; border: 2px solid var(--ink); font: 800 0.82rem/1.15 var(--font-display); text-align: center; width: max-content; pointer-events: none; }
-.pg-mark.ok { background: #d8f5c8; } .pg-mark.no { background: #ffe0e0; }
-.pg-mark b { font-size: 0.95rem; }
-/* word cards: the result is a glyph badge on the corner (the word is in the card's name), so it never covers the words */
-.pg-card.shape-row .pg-mark { left: auto; right: -8px; top: -8px; translate: none; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-width: 3px; font-size: 0; }
-.pg-card.shape-row .pg-mark b { font-size: 16px; }
-.pg-tick { position: absolute; right: -8px; top: -8px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 3px solid var(--ink); font: 800 16px/1 var(--font-display); color: var(--ink); }
-.pg-tick.on { background: #8bd96a; }
+/* a tested card's result: a round ✓ or ✗ badge (never colour alone; the words are in the card's accessible name). It
+   sits inside the card, in the picture's top-right corner (picture cards) or in the room kept free at the right of the
+   words (word cards), so it never covers the words, a meter's number or a plank count */
+.pg-mark { position: absolute; right: 3px; top: 3px; z-index: 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 2.5px solid var(--ink); color: var(--ink); pointer-events: none; }
+.pg-mark.ok { background: #8bd96a; } .pg-mark.no { background: #ffb3b3; }
+.pg-mark b { font: 800 15px/1 var(--font-display); }
+.pg-card.shape-row .pg-mark { top: 50%; translate: 0 -50%; }
+/* tap every: "picked" is a square box at the top right; the result (once tested) is the round badge at the bottom
+   right, so a picked broken rule reads ☑ … ✗ and never shows two glyphs in one corner */
+.pg-tick { position: absolute; right: 3px; top: 3px; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: #fff; border: 2.5px solid var(--ink); font: 800 15px/1 var(--font-display); color: var(--ink); pointer-events: none; }
+.pg-tick.on { background: #ffd43b; }
+.pg-card.shape-row:has(.pg-tick) .pg-mark { top: auto; bottom: 3px; translate: none; width: 24px; height: 24px; }
 .pg-icon { width: 100%; height: 100%; }
 
 /* builds with their test row; test cards */
@@ -161,7 +169,7 @@
 .pg-ghost svg { width: 100%; height: 100%; }
 
 /* ---------- tray: Ready, They did the same ---------- */
-.pg-ready { display: flex; flex-direction: column; gap: 0; width: 140px; }
+.pg-ready { display: flex; flex-direction: column; gap: 0; width: 140px; border-color: var(--ink); }
 .pg-ready svg { width: 46px; }
 .pg-ready-word { font: 800 1.3rem/1 var(--font-display); -webkit-text-stroke: 1.5px var(--go-shadow, #1f6b1a); paint-order: stroke fill; }
 .pg-ready.is-model { animation: pg-halo 1.1s ease-in-out infinite; }
@@ -182,7 +190,6 @@
 .pg-story-icon svg, .pg-story-new svg { width: 100%; height: 100%; display: block; }
 .pg-story-new { display: block; width: 100%; aspect-ratio: 400 / 200; }
 .pg-sticker { width: 100%; height: 100%; }
-.pg-sticker-text { font: 800 19px/1 var(--font-display); letter-spacing: 3px; fill: #2b2140; }
 
 /* ---------- keyframes ---------- */
 @keyframes pg-pop-in { from { transform: scale(0.5); opacity: 0; } }
@@ -195,8 +202,8 @@
 @media (prefers-reduced-motion: reduce) {
   .pg-bg .pg-cloud, .pg-card, .pg-card.is-model, .pg-chip-btn.is-model, .pg-ready.is-model, .pg-piece.is-built, .pg-heat path, .pg-rain { animation: none !important; }
   .pg-tilt, .pg-lift .pg-bucket { transition: none !important; }
-  /* a dashed gold outline: different from the solid ink focus ring */
-  .pg-card.is-model, .pg-chip-btn.is-model, .pg-ready.is-model { outline: 6px dashed #b07f00; outline-offset: 4px; }
+  /* the glow stands still and the border turns dashed gold; the outline stays free for the solid ink focus ring */
+  .pg-card.is-model, .pg-chip-btn.is-model, .pg-ready.is-model { border-style: dashed; border-color: #b07f00; }
 }
 
 /* ---------- short landscape (a phone on its side): the tray stands beside the board ---------- */
@@ -224,8 +231,6 @@
   .pg-testday .pg-rule-words { font-size: 0.85rem; }
   .pg-testday .pg-rule-mark { width: 22px; height: 22px; font-size: 13px; }
 }
-/* tap-every cards: the words keep clear of the corner tick */
-.pg-card.shape-row:has(.pg-tick) { padding-right: 26px; }
 /* weak point: the build and its test row on the board; the options are its parts */
 .pg-weak-panel { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 4px; padding: 26px 6px 6px; }
 .pg-weak-build { position: relative; min-height: 0; width: 100%; height: 100%; }

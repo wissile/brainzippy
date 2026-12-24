@@ -351,7 +351,8 @@ export function PlannerSticker() {
         <path d="M34 60 L52 78 L90 38" stroke={PG.ok} strokeWidth="12" strokeLinecap="round" fill="none" />
         <path d="M34 60 L52 78 L90 38" stroke={INK} strokeWidth="4" strokeLinecap="round" fill="none" />
       </g>
-      <text x="120" y="214" textAnchor="middle" className="pg-sticker-text">PLANNER</text>
+      {/* a ribbon, not a word: shown small on the reward screen, letters would fall under 12 px (QA L2) */}
+      <path d="M64 186 H176 L168 198 L176 210 H64 L72 198 Z" fill={PG.ok} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
     </svg>
   );
 }

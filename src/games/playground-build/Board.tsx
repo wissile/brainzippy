@@ -82,7 +82,7 @@ function SameOption({ st, act }: BoardProps) {
         data-testid="choice"
         data-value={SAME}
         aria-disabled={!live}
-        tabIndex={out ? -1 : 0}
+        tabIndex={live ? 0 : -1}
         aria-label={`They did the same${out ? ", greyed out" : isModel ? ", glowing: press this one" : ""}`}
         onClick={() => live && act({ type: "SUBMIT", value: SAME })}
       >
@@ -104,13 +104,14 @@ export function PlaygroundTray(props: BoardProps) {
   const value = ready.exId === ex.id ? ready.value : null;
   const enabled = st.phase === "answering" && value !== null;
   const right = st.phase === "solved" || (st.phase === "feedback" && !!st.feedback?.correct);
+  const model = st.model !== null && st.phase === "answering";
   return (
     <div className="choice-tray">
       <button
         type="button"
-        className={`done-btn pg-ready ${st.model !== null && st.phase === "answering" ? "is-model" : ""} ${right ? "is-right" : ""}`}
+        className={`done-btn pg-ready ${model ? "is-model" : ""} ${right ? "is-right" : ""}`}
         data-testid="done"
-        aria-label="Ready! Check my rules"
+        aria-label={`Ready! Check my rules${model ? ", glowing: press this one" : ""}`}
         aria-disabled={!enabled}
         tabIndex={enabled ? 0 : -1}
         onClick={() => enabled && value !== null && act({ type: "SUBMIT", value })}
