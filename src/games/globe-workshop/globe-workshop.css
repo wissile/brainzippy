@@ -502,7 +502,9 @@
   .mode-pushpull .gw-tray.is-cards { gap: 3px; }
   .mode-pushpull .gw-mcard { font-size: 12px; line-height: 1.08; padding: 1px 6px; min-height: 44px; }
   .mode-pushpull .gw-mcard-n { min-width: 19px; height: 19px; font-size: 12px; margin-top: 0; }
-  .mode-pushpull .gw-panel { padding: 3px 5px; gap: 3px; }
+  .mode-pushpull .gw-panel { padding: 4px 6px; gap: 3px; }
+  /* focus rings drawn over the cards' own border, so the tight panel never clips them (QA keyboard, 863x360) */
+  .mode-pushpull .gw-panel :focus-visible { outline-offset: -2px; }
   .mode-pushpull .gw-check { min-height: 44px; }
 }
 
