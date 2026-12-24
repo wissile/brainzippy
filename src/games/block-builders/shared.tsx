@@ -219,12 +219,24 @@ export function useCommon(st: BoardProps["st"]) {
  * something is speaking (a clue the child just asked for, a hint), it waits until the speech has ended. With `delayMs`
  * it waits for a pause with no new picks (`key` changes on every pick), so tap-every-one items don't nudge a child to
  * check after the first pick.
+ *
+ * `complete` is the board's own state (all places filled), `active` whether Ready can be pressed now. Each press of
+ * Ready (`attempt` changes) disarms the cue until the board has been incomplete again and is completed anew: after a
+ * miss the board is pruned, so the cue never speaks for the stale answer while Ready is disabled or the tray was
+ * cleared (QA M1).
  */
-export function useReadyCue(ready: boolean, speaking: boolean, say?: BoardProps["say"], opts: { line?: string; delayMs?: number; key?: string } = {}) {
+export function useReadyCue(complete: boolean, active: boolean, attempt: number, speaking: boolean, say?: BoardProps["say"], opts: { line?: string; delayMs?: number; key?: string } = {}) {
   const said = useRef(false);
+  const armed = useRef(true);
+  const lastAttempt = useRef(attempt);
   const line = opts.line ?? "bl.check";
   useEffect(() => {
-    if (!ready || said.current || speaking) return;
+    if (attempt !== lastAttempt.current) {
+      lastAttempt.current = attempt;
+      armed.current = false;
+    }
+    if (!complete) armed.current = true;
+    if (!complete || !active || !armed.current || said.current || speaking) return;
     const go = () => {
       if (said.current) return;
       said.current = true;
@@ -236,7 +248,7 @@ export function useReadyCue(ready: boolean, speaking: boolean, say?: BoardProps[
     }
     const t = window.setTimeout(go, opts.delayMs);
     return () => window.clearTimeout(t);
-  }, [ready, speaking, opts.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [complete, active, attempt, speaking, opts.key]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /**

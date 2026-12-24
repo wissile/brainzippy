@@ -66,7 +66,7 @@ export function StackBoard({ st, alongIndex, busy, say }: BoardProps) {
   useFocusOnLoad(st, () => rootRef.current, '[data-testid="block"]');
   const complete = placed.length === order.length;
   usePublish(ex.id, complete ? placed : null);
-  useReadyCue(complete && canAct && !model, speaking, say, { line: "bl.check" });
+  useReadyCue(complete, canAct && !model, st.attempts, speaking, say, { line: "bl.check" });
 
   // what stands on the board: the tower that was just checked while its test plays (a miss), the right tower when
   // it is solved, else what has been placed; during the worked model, only the right blocks at the bottom
@@ -146,7 +146,7 @@ export function StackBoard({ st, alongIndex, busy, say }: BoardProps) {
         </div>
       </div>
       <p className="sr-only">{ex.a11yDescription}</p>
-      <p className="sr-only" aria-live="polite">{`${placed.length} of ${order.length} blocks on the tower.`}</p>
+      <p className="sr-only" aria-live="polite">{res ? `The tower ${res.ok ? "stays up" : "falls onto the soft mat"}. ${res.word}` : `${placed.length} of ${order.length} blocks on the tower.`}</p>
     </div>
   );
 }

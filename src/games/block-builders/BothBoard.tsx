@@ -3,7 +3,8 @@ import { audio } from "../../audio/AudioEngine";
 import type { BoardProps } from "../../game/boards";
 import { CardArt, FRIEND_AT, FixArt, FriendArt, ProblemProps } from "./art";
 import { CARD_WORD, FIX_NAME, cardOf, fixOf, friendOf, problemOf } from "./generator";
-import { Pick, ResultBadge, cap, useMissFocus } from "./parts";
+import { Pick, ResultBadge, cap, useMissFocus, useReadOut } from "./parts";
+import { nameLineOf } from "./PickBoard";
 import { focusSoon, gridFor, useCommon, useSize } from "./shared";
 
 /**
@@ -16,7 +17,7 @@ export function BothBoard({ st, act, say, busy }: BoardProps) {
   const ex = st.exercise;
   if (ex.answer.kind !== "sequence") throw new Error("both needs a sequence answer");
   const { pieces, order } = ex.answer;
-  const { reducedMotion, celebrate, canAct } = useCommon(st);
+  const { reducedMotion, celebrate, canAct, speaking } = useCommon(st);
   const root = useMissFocus(st);
   const [card, setCard] = useState<string | null>(null);
   const [benchRef, bench] = useSize<HTMLDivElement>();
@@ -30,6 +31,8 @@ export function BothBoard({ st, act, say, busy }: BoardProps) {
   }, [st.feedback?.seq]); // eslint-disable-line react-hooks/exhaustive-deps
   const step = celebrate || card ? 2 : 1;
   const list = step === 1 ? cards : fixes;
+  const reading = useReadOut(st, cards.map((c) => c.id), (id) => nameLineOf(cards.find((c) => c.id === id)?.art), speaking, say, step === 1);
+  const hear = (art: string | undefined) => (say && nameLineOf(art) ? () => void say(nameLineOf(art)!) : undefined);
   // the step numbers stand in the bench's left edge: leave them room
   const grid = gridFor(list.length, bench.w - 16 - 2 * 44, bench.h - 16, 190, 12);
   useEffect(() => {
@@ -81,6 +84,8 @@ export function BothBoard({ st, act, say, busy }: BoardProps) {
                 style={{ width: grid.cell, height: grid.cell }}
                 label={`Problem card: ${CARD_WORD[cardOf(o.art)].toLowerCase()}. Choose it`}
                 onPick={() => pickCard(o.id)}
+                onHold={hear(o.art)}
+                reading={reading === o.id}
                 model={!!model && o.id === order[0]}
               >
                 <span className="bl-item-pic"><CardArt p={cardOf(o.art)} /></span>
@@ -95,6 +100,7 @@ export function BothBoard({ st, act, say, busy }: BoardProps) {
                 className="bl-item"
                 style={{ width: grid.cell, height: grid.cell }}
                 label={`${cap(FIX_NAME[fixOf(o.art)])}. Build it`}
+                onHold={hear(o.art)}
                 onPick={() => {
                   busy?.();
                   act({ type: "SUBMIT", value: [card ?? order[0]!, o.id] });

@@ -4,7 +4,7 @@ import {
   CARD_WORD, FIX_NAME, JOB_SHORT, MATERIAL_NAME, PIECE, THING_NAME, cardOf, fixOf, isBigArt, jobOf, materialOf, modeOf, pieceOf, thingOf, towerOf, towerWords,
 } from "./generator";
 import { testResult } from "./logic";
-import { Pick, cap, useLastTested, useMissFocus } from "./parts";
+import { Pick, cap, useLastTested, useMissFocus, useReadOut } from "./parts";
 import { TestScene } from "./Scene";
 import { gridFor, useCommon, useSize } from "./shared";
 
@@ -24,6 +24,17 @@ export function optionLabel(ex: BoardProps["st"]["exercise"], art: string | unde
   return `Option ${i + 1}`;
 }
 
+/** The voice line that names an option (press and hold to hear it). Towers have none: naming one would give away its shape. */
+export function nameLineOf(art: string | undefined): string | null {
+  const k = (art ?? "").split("~")[0];
+  if (k === "p") return `bl.name.piece.${pieceOf(art)}`;
+  if (k === "s") return `bl.name.thing.${thingOf(art)}`;
+  if (k === "m") return `bl.name.mat.${materialOf(art)}`;
+  if (k === "c") return `bl.name.card.${cardOf(art)}`;
+  if (k === "x") return `bl.name.fix.${fixOf(art)}`;
+  return null;
+}
+
 /** An option picture (towers and bottoms drawn at the item's shared scale, so sizes compare). */
 export function OptionPic({ art, fit }: { art: string | undefined; fit?: { h: number; w: number } }) {
   const k = (art ?? "").split("~")[0];
@@ -36,12 +47,12 @@ export function OptionPic({ art, fit }: { art: string | undefined; fit?: { h: nu
   return <PieceArt p="S" />;
 }
 
-export function PickBoard({ st, act }: BoardProps) {
+export function PickBoard({ st, act, say }: BoardProps) {
   const ex = st.exercise;
   if (ex.answer.kind !== "choice") throw new Error("pick needs a choice answer");
   const { options, correct } = ex.answer;
   const mode = modeOf(ex);
-  const { reducedMotion, celebrate } = useCommon(st);
+  const { reducedMotion, celebrate, speaking } = useCommon(st);
   const root = useMissFocus(st);
   const tried = useLastTested(st);
   const [benchRef, bench] = useSize<HTMLDivElement>();
@@ -49,6 +60,8 @@ export function PickBoard({ st, act }: BoardProps) {
   const shown = celebrate ? correct : tried;
   const res = shown ? testResult(ex, shown) : null;
   const card = mode === "problem";
+  const artOf = (id: string) => options.find((o) => o.id === id)?.art;
+  const reading = useReadOut(st, options.map((o) => o.id), (id) => nameLineOf(artOf(id)), speaking, say, card);
   const fit = fitOf(options.filter((o) => (o.art ?? "").startsWith("t~")).map((o) => towerOf(o.art)).concat([["S"]]));
   const groupLabel =
     mode === "pick" ? "Towers: which one stays up?"
@@ -73,6 +86,8 @@ export function PickBoard({ st, act }: BoardProps) {
               className={`bl-item ${card ? "is-card" : ""}`}
               style={{ width: grid.cell, height: grid.cell }}
               label={optionLabel(ex, o.art, i)}
+              onHold={say && nameLineOf(o.art) ? () => void say(nameLineOf(o.art)!) : undefined}
+              reading={reading === o.id}
               attrs={ex.tutorial && o.id === correct ? { "data-bl-tutorial": "" } : {}}
             >
               <span className="bl-item-pic"><OptionPic art={o.art} fit={fit} /></span>
