@@ -108,6 +108,38 @@ Path "Discover nature with Ripple" (library `nature`, "Wild Shore", now ages 3�
 
 **Cross-world prerequisites (D-046 rule).** The intro skill `nature.web.food-eater` (Rock Pool Rangers, 5–8) is a prerequisite of `nature.web.chain` (Reef Rescue, 7–10). Rewild Valley's only outside prerequisite is `nature.web.chain` (`nature.web.decomposers` → `nature.web.chain`), which the daily planner assumes by age for a 12–14 child (its range ends at 10), so a new 13- or 14-year-old can play Rewild Valley on day one; an 11-year-old meets it after Reef Rescue's food chains. All other prerequisites stay inside the world that teaches them (Riverbank Homes takes none; Rock Pool Rangers teaches `nature.habitat.needs` itself). Rewild Valley's climate work only supports MS-ESS3-5 (reading regional temperature records, example data) and its science claims are flagged for expert review before publishing. Level detail, hint lines and accuracy notes: `docs/worlds/{riverbank-homes,rock-pool-rangers,reef-rescue,rewild-valley}.md`.
 
+## Geography journey worlds: Picnic Map, Balloon Atlas, Globe Workshop
+The path "Explore the world with Yonder" (library `geo`, "Postcard Port", now ages 3–14, live since D-056) runs Picnic Map (3–5) → Postcard Trip (5–9) → Balloon Atlas (9–12) → Globe Workshop (12–14).
+
+**Topics.** `geo.map` and `geo.world` stay in packs/library-geo, which also registers Postcard Trip and its six skills. New topics: `geo.place` (packs/picnic-map); `geo.physical` and `geo.culture` (packs/balloon-atlas); `geo.coord`, `geo.projection` and `geo.human` (packs/globe-workshop). Shared ids are declared once, in the lowest-age pack. The topic `geo.place` covers Picnic Map's `geo.place.weather` (3–6) and Balloon Atlas's `geo.place.landmarks` (7–12), and is declared in packs/picnic-map. `geo.world.equator` and `geo.world.continents` stay in packs/library-geo. Balloon Atlas (the Atlas Page, and Landmark Stickers at levels 3–4) and Globe Workshop reuse them without redeclaring.
+
+**New skills:**
+- Picnic Map: `geo.map.position`, `geo.map.view`, `geo.map.route`, `geo.world.land-water`, `geo.place.weather`.
+- Balloon Atlas: `geo.physical.landforms`, `geo.physical.biomes`, `geo.place.landmarks`, `geo.culture.daily-life`.
+- Globe Workshop: `geo.coord.latlong`, `geo.coord.timezones`, `geo.projection.distortion`, `geo.human.migration`, `geo.human.trade`.
+
+The skill table (objectives, ages, prerequisites, misconceptions, National Geography Standards) and the planned → built map are in `docs/curriculum/geography.md` ("Built worlds").
+
+**Mastery.** Mastery uses the Phase 4 rule above (still a hypothesis). The daily planner (D-025) also lets a world unlock a prerequisite once the world reaches its mastery level, floor(maxLevel / 2), counting levels from 0: level 3 in Picnic Map, Balloon Atlas and Globe Workshop (maxLevel 7), level 4 in Postcard Trip (maxLevel 9). No answer is timed.
+
+**Cross-world prerequisites (D-046 rule).** An outside prerequisite is linked only if it can never gate a child who starts the path at that world's ages.
+- Picnic Map takes none.
+- Postcard Trip keeps all its prerequisites inside the world. `geo.map.route` → `geo.map.directions` is not linked, as the Picnic Map content review advised.
+- The planner counts a prerequisite as inside a world when that world also teaches it. Balloon Atlas practises `geo.world.equator` and `geo.world.continents` itself, so its one outside prerequisite is `geo.map.key` (5–8, via `geo.physical.landforms`). The planner assumes it by age for a 9–11 or 12–14 child; this is unit-tested for 12–14.
+- Globe Workshop's outside prerequisites are `geo.world.equator` (7–10, via `geo.coord.latlong`) and `geo.world.continents` (6–9, via `geo.human.migration` and `geo.human.trade`). Both are assumed by age for 12–14.
+- Not linked: `geo.culture.daily-life` → `geo.human.migration`, because Balloon Atlas registers daily life for 7–13 and the link would lock a new 12-year-old (unit-tested). Also not linked: the spec's `math.add.within-100` and `geo.country.capitals`, which are not registered.
+
+Unit tests show that a new child can play on day one: Picnic Map for bands 3–5 and 4–6, Balloon Atlas for 12–14, Globe Workshop for 12–14. Placement (D-047) starts 3–5 at Picnic Map, 6–8 at Postcard Trip, 9–11 at Balloon Atlas and 12–14 at Globe Workshop.
+
+**Standards and review.** The National Geography Standards alignments come from the world docs and are not efficacy claims (D-020). Several claims are still flagged for human and expert review, and the world docs say publication waits for them:
+- cultural lines;
+- Indigenous names and land and landmark ownership;
+- UNESCO references;
+- definitions and other facts used in answers;
+- migration history.
+
+Globe Workshop's independent QA review reported and its findings were fixed before release (D-056). Level detail, hint lines and accuracy notes: `docs/worlds/{picnic-map,postcard-trip,balloon-atlas,globe-workshop}.md`.
+
 ## Next skills (Phase 6 candidates)
 `math.number.numeral-match`, `math.add.within-5` (Puff/Rumble games), `literacy.letters.recognise` (Zuzu), `shapes.2d.identify` (Gloop).
 

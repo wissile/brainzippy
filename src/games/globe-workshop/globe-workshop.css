@@ -1,0 +1,593 @@
+/* Yonder's Globe Workshop — game-scoped styles (.gw-*). Older register (ages 12–14): drafting paper, deep navy, brass
+   and Yonder's warm brown; data-first; functional motion only (transform/opacity), reduced-motion path at the end.
+   Layout follows the Rewild Valley / Coaster Park pattern (controls on the board, tray row collapsed, container
+   queries per screen). */
+
+/* ---------- screen layout: the controls live on the board, so the tray row collapses ---------- */
+.game.play-screen:has(.gw-stage) .board { padding: 4px; }
+.game.play-screen:has(.gw-stage) .tray { display: none; }
+.game.play-screen:has(.gw-stage) .burst { display: none; } /* no confetti at this age */
+.game.play-screen:has(.gw-stage) .game-top > .top-mid { width: auto; min-width: 0; }
+.game.play-screen:has(.gw-stage) .prompt-text { font-size: clamp(0.98rem, 0.9vw + 0.62rem, 1.4rem); line-height: 1.15; }
+@media (orientation: landscape) { .game.play-screen:has(.gw-stage) { grid-template-rows: auto auto minmax(0, 1fr) 0; } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .game.play-screen:has(.gw-stage) { grid-template-rows: auto minmax(0, 1fr) 0; }
+  .game.play-screen:has(.gw-stage) { grid-template-columns: 76px minmax(0, 1fr) auto auto; }
+}
+@media (orientation: portrait) {
+  .game.play-screen:has(.gw-stage) { grid-template-areas: "top top" "prompt prompt" "board board" "mascot mascot"; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .game.play-screen:has(.gw-stage) .mascot-slot { flex-direction: row; align-items: flex-end; justify-content: flex-start; gap: 8px; }
+  .game.play-screen:has(.gw-stage) .mascot-slot .critter { width: auto; height: 7vh; max-height: 7vh; flex: none; }
+  .game.play-screen:has(.gw-stage) .mascot-slot .mascot-bubble { position: static; flex: 1; margin: 0; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .game.play-screen:has(.gw-stage) .mascot-slot .critter { height: 5vh; max-height: 5vh; }
+}
+@media (max-width: 600px), (max-height: 520px) {
+  .game.play-screen:has(.gw-stage) .prompt-text { font-size: 0.95rem; }
+  .game.play-screen:has(.gw-stage) .prompt-caption { font-size: 1.05rem; line-height: 1.12; }
+  .game.play-screen:has(.gw-stage) .prompt-caption[data-len="m"] { font-size: 0.98rem; }
+  .game.play-screen:has(.gw-stage) .prompt-caption[data-len="l"] { font-size: 0.92rem; }
+}
+
+/* the full-screen workshop */
+.gw-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- stage ---------- */
+.gw-stage {
+  --ink: #2b2140;
+  --slate: #22384f;
+  --paper: #f7f1e3;
+  --gold: #ffe08a;
+  --amber: #ffc24d;
+  --ok: #2e7d4f;
+  --bad: #b23a30;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  position: relative; flex: 1; width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: 1280px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 6px;
+  container: gw-stage / size;
+  color: var(--ink); font-family: var(--font-body); -webkit-user-select: none; user-select: none;
+}
+.gw-stage button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gw-stage button[aria-disabled="true"] { cursor: default; }
+.gw-stage :focus-visible { outline: 4px solid #ffd43b; outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+
+.gw-tabrow { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.gw-tab { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px 3px 8px; border-radius: 999px; background: var(--slate); color: #fff; font-weight: 800; font-size: 0.95rem; letter-spacing: 0.02em; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5); }
+.gw-tab-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c, #8ee3c8); box-shadow: 0 0 0 2px #fff; flex: none; }
+.tab-dive { --c: #7cb4f0; } .tab-zone { --c: #f2d27a; } .tab-peel { --c: #f0a24a; } .tab-move { --c: #8ccb5e; } .tab-trade { --c: #e7a3c4; } .tab-desk { --c: #c9952b; }
+.gw-tab-title { white-space: nowrap; }
+.gw-tab-sub { font-weight: 700; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.gw-badge { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 3px; border-radius: 999px; background: rgba(246, 242, 228, 0.95); box-shadow: 0 0 0 2px var(--slate); font-weight: 800; font-size: 0.85rem; color: var(--slate); }
+.gw-badge-map { position: relative; width: 58px; height: 30px; border-radius: 6px; overflow: hidden; display: block; background: #fff; }
+.gw-badge-map .gw-thumb { width: 100%; height: 100%; display: block; }
+.gw-badge-cover { position: absolute; top: 0; right: 0; bottom: 0; background: repeating-linear-gradient(135deg, #e9dfc6 0 4px, #f7f1e3 4px 8px); transition: width 600ms ease; }
+.gw-badge-text { white-space: nowrap; }
+
+.gw-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.gw-scene, .gw-panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.gw-scene { position: relative; flex: 1 1 0; min-height: 90px; align-items: center; justify-content: center; container: gw-scene / size; overflow: hidden; border-radius: 16px; border: 3px solid var(--ink); background: var(--paper); }
+.gw-panel { flex: none; container: gw-panel / inline-size; justify-content: flex-start; padding: 8px 8px 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.94); box-shadow: 0 0 0 2px rgba(43, 33, 64, 0.12); }
+
+@container gw-stage (aspect-ratio > 1.1) {
+  .gw-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr); grid-template-rows: minmax(0, 1fr); }
+  .gw-scene { height: 100%; }
+  .gw-panel { align-self: center; justify-content: safe center; max-height: 100%; overflow: hidden; }
+}
+
+/* the desk card and the sort cards need the wider half */
+@container gw-stage (aspect-ratio > 1.1) { .mode-pushpull .gw-layout { grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr); } }
+/* the wide world map gets the larger share (pair, plot, span, crates, the desk); short landscape keeps two halves */
+@container gw-stage (aspect-ratio > 1.1) and (min-height: 421px) {
+  .mode-pair .gw-layout, .mode-plot .gw-layout, .mode-span .gw-layout { grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr); }
+  .mode-source .gw-layout, .mode-desk .gw-layout { grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr); }
+}
+
+.gw-diagram { display: block; width: 100%; height: 100%; border-radius: 10px; }
+/* a diagram with HTML controls laid over it keeps its aspect ratio inside the scene */
+.gw-mapframe { position: relative; aspect-ratio: var(--ar); width: min(calc(100cqw - 12px), calc((100cqh - 12px) * var(--arn))); max-width: 100%; max-height: 100%; flex: none; }
+.gw-mapframe > .gw-diagram { position: absolute; inset: 0; }
+
+/* svg text (viewBox units; the diagram renders at ≥ 0.8× on the smallest screens) */
+.gw-svg-tick { font: 700 14.5px var(--font-body); fill: #2b3f55; }
+.gw-svg-small { font: 800 15px var(--font-body); fill: #2b3f55; }
+.gw-svg-strong { font: 900 16px var(--font-body); fill: var(--ink); }
+.gw-svg-pill { font: 800 14.5px var(--font-body); fill: var(--ink); }
+.gw-svg-box { font: 800 14.5px var(--font-body); fill: var(--ink); }
+.gw-svg-badge { font: 900 15px var(--font-body); fill: var(--ink); }
+.gw-halo { paint-order: stroke; stroke: #f7f1e3; stroke-width: 4.5px; stroke-linejoin: round; }
+
+/* ---------- panel: data card, options, keypad, cards, ticks, notes, model ---------- */
+.gw-card { margin: 0; padding: 6px 10px; border-radius: 12px; background: #eef5ef; border: 2px solid #9cc4a6; }
+.gw-card-title { margin: 0 0 2px; font-size: 0.75rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: #2d5a43; }
+.gw-card dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px 24px; }
+.gw-card-row { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; line-height: 1.25; }
+.gw-card-row dt { font-weight: 700; color: #2d5a43; }
+.gw-card-row dd { margin: 0; font-weight: 900; font-family: var(--mono); text-align: right; white-space: nowrap; }
+.gw-card-note { margin: 2px 0 0; font-size: 14px; font-weight: 700; color: #3c4a52; }
+
+.gw-options { display: flex; flex-direction: column; gap: 7px; }
+.gw-opt {
+  min-height: 48px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; text-align: left;
+  background: #fff; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 4px 0 rgba(43, 33, 64, 0.22);
+  font-weight: 700; font-size: clamp(15px, 1rem, 18px); line-height: 1.22;
+  transition: transform var(--t-fast), background var(--t-fast);
+}
+.gw-opt:active:not([aria-disabled="true"]) { transform: translateY(2px); box-shadow: 0 2px 0 rgba(43, 33, 64, 0.22); }
+.gw-opt.is-right { background: var(--gold); box-shadow: 0 0 0 3px var(--amber); }
+.gw-opt.is-wrong { animation: gw-nudge 480ms ease-in-out; border-color: var(--bad); }
+.gw-opt.is-out { background: #e9e6ef; border-color: #8a8496; color: #57516a !important; box-shadow: none; text-decoration: line-through 2px #57516a; }
+.gw-opt.is-model { animation: gw-model 1.4s ease-in-out infinite; background: #fff3c9; }
+@keyframes gw-nudge { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-5px); } 65% { transform: translateX(5px); } }
+@keyframes gw-model { 0%, 100% { box-shadow: 0 0 0 3px var(--amber); } 50% { box-shadow: 0 0 0 8px var(--amber); } }
+
+.gw-keyblock { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.gw-display { align-self: center; min-width: 170px; min-height: 52px; padding: 2px 16px; display: flex; align-items: baseline; justify-content: center; gap: 8px; border-radius: 12px; background: var(--slate); color: #fff; border: 3px solid var(--ink); }
+.gw-display-num { font-family: var(--mono); font-weight: 800; font-size: 1.9rem; min-width: 3ch; text-align: right; }
+.gw-display-unit { font-weight: 800; font-size: 1.05rem; opacity: 0.85; }
+.gw-display.is-right { background: #7a5a00; box-shadow: 0 0 0 4px var(--amber); }
+.gw-display.is-wrong { animation: gw-nudge 480ms ease-in-out; }
+.gw-display.is-model { box-shadow: 0 0 0 5px var(--amber); }
+.gw-keypad { align-self: center; display: grid; grid-template-columns: repeat(3, 60px); gap: 7px; }
+.gw-key { height: 48px; border-radius: 12px; border: 3px solid var(--ink); background: #fff; font-family: var(--mono) !important; font-weight: 800 !important; font-size: 1.35rem !important; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.2); }
+.gw-key:active:not([aria-disabled="true"]) { transform: translateY(2px); box-shadow: none; }
+.gw-key[aria-disabled="true"] { opacity: 0.5; }
+.gw-key.is-sym { background: #eef1f6; }
+.gw-key.is-done { grid-column: span 3; background: linear-gradient(var(--go-top), var(--go-bottom)); font-family: var(--font-display) !important; font-size: 1.15rem !important; }
+.gw-key.is-done[aria-disabled="true"] { background: #e6e1d6; }
+.gw-key.is-model { opacity: 1; animation: gw-model 1.4s ease-in-out infinite; }
+.gw-keypad.is-model-on { grid-template-columns: minmax(140px, 200px); justify-content: center; }
+.gw-keypad.is-model-on .gw-key:not(.is-done) { display: none; }
+.gw-keypad.is-model-on .gw-key.is-done { grid-column: auto; }
+
+.gw-check {
+  align-self: center; min-width: 160px; min-height: 52px; padding: 0 22px; display: inline-flex; align-items: center; justify-content: center;
+  border: 3px solid var(--ink); border-radius: 14px; background: linear-gradient(var(--go-top), var(--go-bottom)); box-shadow: 0 5px 0 var(--go-shadow);
+  color: var(--ink) !important; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; white-space: nowrap;
+}
+.gw-check[aria-disabled="true"] { background: #e6e1d6; box-shadow: 0 5px 0 #b9b2a3; color: #4a4458 !important; }
+.gw-check:active:not([aria-disabled="true"]) { transform: translateY(3px); box-shadow: 0 2px 0 var(--go-shadow); }
+.gw-check.is-right { background: var(--gold); box-shadow: 0 0 0 4px var(--amber); }
+.gw-check.is-wrong { animation: gw-nudge 480ms ease-in-out; }
+.gw-check.is-model { animation: gw-model 1.4s ease-in-out infinite; }
+
+/* cards, trays and bins (sorting and energy arrows) */
+.gw-tray { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; min-height: 48px; align-items: center; }
+.gw-tray.is-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-items: stretch; }
+/* two columns of cards only where the panel itself is wide (a narrow side panel keeps one, so card text never squeezes) */
+@container gw-panel (min-width: 540px) { .gw-tray.is-cards.n-4, .gw-tray.is-cards.n-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.gw-tray-empty { margin: 0; font-weight: 700; color: #57516a; text-align: center; }
+.gw-mcard { min-height: 48px; padding: 4px 12px; border-radius: 12px; border: 3px solid var(--ink); background: #fff; font-weight: 800; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.2); touch-action: none; text-align: left; font-size: 15px; line-height: 1.2; }
+.gw-mcard.is-selected { background: #fff3c9 !important; box-shadow: 0 0 0 4px var(--amber); }
+.is-drag { opacity: 0.9; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25) !important; }
+
+.gw-bins { width: calc(100% - 12px); height: calc(100% - 12px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 8px; }
+.gw-bins.n-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@container gw-stage (aspect-ratio > 1.1) { .gw-bins.n-5, .gw-bins.n-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.gw-bin { min-height: 0; min-width: 0; container: gw-bin / size; display: flex; }
+.gw-bin-btn { flex: 1; min-width: 0; min-height: 46px; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; padding: 4px 8px; border-radius: 12px; border: 3px solid var(--ink); border-top: 7px solid var(--bin); background: rgba(246, 242, 228, 0.95); text-align: left; overflow: hidden; }
+.gw-bin-head { display: flex; align-items: center; gap: 7px; font-weight: 900; font-size: 15px; line-height: 1.1; }
+.gw-bin.is-ready .gw-bin-btn:not([aria-disabled="true"]) { box-shadow: 0 0 0 4px var(--amber); background: #fffbea; }
+.gw-bin-swatch { width: 14px; height: 14px; border-radius: 4px; background: var(--bin); border: 2px solid var(--ink); flex: none; }
+.gw-bin-list { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; min-height: 0; }
+.gw-tag { padding: 1px 6px; border-radius: 8px; background: #fff; border: 1.5px solid var(--ink); font-size: 13px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.gw-tag.is-checked { box-shadow: inset 0 0 0 2px var(--ok); }
+/* bins list each card's text; on small screens only its number (each card carries its number and names its bin) */
+.gw-tag-n { display: none; font-family: var(--mono); }
+.gw-mcard-n { flex: none; align-self: flex-start; margin-top: 2px; min-width: 22px; height: 22px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: #e9e4d4; border: 2px solid var(--ink); font-family: var(--mono); font-size: 13px; font-weight: 900; line-height: 1; }
+.gw-tag.is-model { background: #fff3c9; box-shadow: inset 0 0 0 2px var(--amber); }
+/* narrow bins: no swatch (the top border keeps the colour); short bins: the name beside its tags */
+@container gw-bin (max-width: 170px) {
+  .gw-bin-btn { padding: 3px 5px; }
+  .gw-bin-head { font-size: 13.5px; }
+  .gw-bin-swatch { display: none; }
+}
+@container gw-bin (max-height: 84px) {
+  .gw-bin-btn { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 3px 6px; padding: 2px 6px; border-top-width: 5px; }
+  .gw-tag { font-size: 12.5px; padding: 0 5px; }
+}
+.gw-mcard { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gw-mcard-text { flex: 1 1 auto; min-width: 0; }
+.gw-where-tiny { display: none; }
+.gw-mcard-where { flex: none; max-width: 45%; padding: 1px 6px; border-radius: 6px; background: var(--slate); color: #fff; font-size: 12.5px; font-weight: 800; line-height: 1.2; }
+.gw-mcard.is-placed { background: #f1f6ef; }
+.gw-mcard.is-ok { box-shadow: 0 0 0 3px var(--ok); }
+.gw-mcard.is-ok .gw-mcard-where { background: var(--ok); }
+.gw-mcard.is-model { background: #fff3c9; }
+
+/* ticks (direct links, the planner) */
+.gw-tickwrap { display: flex; flex-direction: column; gap: 8px; }
+.gw-ticks { display: flex; flex-direction: column; gap: 6px; }
+.gw-tickwrap.is-plan .gw-ticks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.gw-tick { min-height: 46px; display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 12px; border: 3px solid var(--ink); background: #fff; text-align: left; font-weight: 700; font-size: 15px; line-height: 1.15; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.2); }
+.gw-tick-box { width: 24px; height: 24px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; border: 3px solid var(--ink); font-weight: 900; background: #fff; }
+.gw-tick-text { flex: 1 1 auto; min-width: 0; }
+.gw-tick-side { flex: none; margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.gw-tick-side .gw-tick-ok { margin-left: 0; }
+.gw-tick-extra { flex: none; margin-left: auto; padding: 1px 6px; border-radius: 6px; background: var(--slate); color: #fff; font-size: 0.8rem; font-weight: 900; font-family: var(--mono); }
+.gw-tick.is-on { background: #eef6ff; }
+.gw-tick.is-on .gw-tick-box { background: var(--slate); color: #fff; }
+.gw-tick.is-ok { box-shadow: 0 0 0 3px var(--ok); }
+.gw-tick.is-out { background: #e9e6ef; border-color: #8a8496; color: #57516a !important; box-shadow: none; text-decoration: line-through 2px; }
+/* after a miss: a still-ticked wrong pick shows ✗ and is struck through; a right pick says "✓ right" (QA 3) */
+.gw-tick.is-bad { border-color: var(--bad); border-style: dashed; }
+.gw-tick.is-bad .gw-tick-text { text-decoration: line-through 2px var(--bad); }
+.gw-tick.is-on.is-bad .gw-tick-box { background: #fff; color: var(--bad); border-color: var(--bad); }
+.gw-tick-ok { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 6px; background: var(--ok); color: #fff; font-size: 12.5px; font-weight: 900; white-space: nowrap; }
+.gw-tick.is-model { animation: gw-model 1.4s ease-in-out infinite; }
+.gw-tick.is-right { background: var(--gold); }
+.gw-panel:has(.gw-model) .gw-tick.is-out, .gw-panel:has(.gw-model) .gw-opt.is-out { display: none; }
+/* the worked model replaces the method card; in sorts the filled bins and the cards' badges are the model (QA 1, 2) */
+.gw-panel:has(.gw-model) .gw-method { display: none; }
+.mode-roles .gw-model, .mode-feeds .gw-model, .mode-sortcf .gw-model, .mode-wvc .gw-model { display: none; }
+/* the planner's checklist on the map is its method; the long card would push Run check down */
+.mode-plan .gw-method { display: none; }
+.gw-stage .is-model:focus-visible { outline-color: var(--ink); }
+
+.gw-note { margin: 0; padding: 5px 10px; border-radius: 10px; background: #fff4d6; border: 2px dashed #b07a00; font-weight: 700; font-size: 15px; line-height: 1.3; }
+.gw-method { margin: 0; padding: 5px 10px; border-radius: 10px; background: #e8f4ee; border-left: 5px solid #1c6b53; font-weight: 700; font-size: 15px; line-height: 1.3; }
+.gw-model { margin: 0; padding: 7px 10px; border-radius: 12px; background: #fffbea; border: 3px solid #b07a00; }
+.gw-model-title { margin: 0 0 3px; font-weight: 900; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: #6b4513; }
+.gw-model ol { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 2px; }
+.gw-model li { opacity: 0; transform: translateY(4px); transition: opacity 260ms, transform 260ms; font-weight: 700; font-size: 15px; line-height: 1.28; }
+.gw-model li.is-on { opacity: 1; transform: none; }
+
+.gw-tray-row, .gw-nobasket { display: none; }
+.gw-icon { width: 100%; height: 100%; }
+.gw-sticker { width: 100%; height: auto; }
+
+/* Ripple Effects: the path's slots and the ↑ ↓ = badges (tap, drag or keyboard) */
+.gw-badgepath { display: flex; flex-direction: column; gap: 8px; }
+.gw-slots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.gw-slots.n-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gw-slot { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px 4px 10px; border-radius: 12px; border: 3px dashed var(--ink); background: #f6f2e4; text-align: left; font-weight: 800; font-size: 15px; line-height: 1.15; }
+.gw-slot small { font-weight: 700; font-size: 13px; color: #3c4a52; }
+.gw-slot[aria-disabled="true"] { cursor: default; }
+.gw-slot.is-target { background: #e3f4ff; }
+.gw-slot.is-selected { border-style: solid; box-shadow: 0 0 0 4px var(--amber); }
+.gw-slot.is-filled { border-style: solid; }
+.gw-slot-badge { flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font-weight: 900; font-size: 20px; }
+.gw-slot.is-filled .gw-slot-badge { background: #ffd3ae; }
+.gw-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.gw-chip { touch-action: none; padding: 4px 8px; gap: 6px; }
+.gw-chip-badge { flex: none; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--ink); background: #ffd3ae; font-weight: 900; font-size: 17px; }
+.gw-chip.is-out .gw-chip-badge { background: #e9e6ef; }
+
+/* ---------- Globe Workshop controls ---------- */
+.gw-scene { background: #fbf7ec; }
+.gw-plotwrap, .gw-peelwrap, .gw-globewrap, .gw-deskscene { width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; container: gw-inner / size; }
+.gw-peelwrap .gw-mapframe, .gw-deskscene .gw-mapframe { width: min(calc(100cqw - 12px), calc((100cqh - 64px) * var(--arn))); }
+.gw-deskscene .gw-mapframe { width: min(calc(100cqw - 12px), calc((100cqh - 58px) * var(--arn))); }
+/* the survey flag (drag / arrow keys) */
+.gw-flagbtn { position: absolute; width: 44px; height: 44px; margin: -36px 0 0 -14px; padding: 0; border: 0; border-radius: 50%; background: transparent; touch-action: none; cursor: grab !important; box-shadow: 0 0 0 2px rgba(201, 149, 43, 0.0); }
+.gw-flagbtn:hover:not([aria-disabled="true"]) { box-shadow: 0 0 0 3px rgba(201, 149, 43, 0.55); }
+.gw-flagbtn.is-model { animation: gw-model 1.4s ease-in-out infinite; }
+.gw-compass { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 46px); gap: 4px; justify-content: center; grid-template-areas: ". n ." "w r e" ". s ."; }
+.gw-compass .dir-n { grid-area: n; } .gw-compass .dir-s { grid-area: s; } .gw-compass .dir-e { grid-area: e; } .gw-compass .dir-w { grid-area: w; }
+.gw-compass-rose { grid-area: r; display: flex; align-items: center; justify-content: center; }
+.gw-compass-rose svg { width: 40px; height: 40px; }
+.gw-dir { position: relative; min-width: 44px; min-height: 44px; border-radius: 12px; border: 3px solid var(--ink); background: #fff; font-family: var(--font-display) !important; font-weight: 900 !important; font-size: 1.15rem !important; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.2); }
+.gw-dir[aria-disabled="true"] { background: #e9e6ef; color: #57516a !important; box-shadow: none; }
+.gw-dir-lock { position: absolute; top: 1px; right: 3px; font-size: 12px; color: var(--ok); }
+.gw-target { margin: 0; text-align: center; font-weight: 800; font-size: 15px; line-height: 1.2; }
+.gw-target b { font-family: var(--mono); font-size: 1.1em; }
+.gw-readout { margin: 0; text-align: center; font-weight: 800; font-size: 14px; color: #3c4a52; }
+/* globe spin */
+.gw-globe-svg { height: min(calc(100cqh - 60px), calc(100cqw - 8px)); width: auto; aspect-ratio: 1; flex: none; touch-action: none; cursor: grab; }
+.gw-spin { display: flex; gap: 8px; flex: none; }
+.gw-spinbtn, .gw-stepbtn, .gw-movebtn { min-height: 44px; min-width: 64px; padding: 0 12px; border-radius: 12px; border: 3px solid var(--ink); background: #fff; font-weight: 800; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.2); white-space: nowrap; }
+.gw-stepbtn[aria-disabled="true"] { opacity: 0.5; }
+/* the clock dial (drag / arrow keys) */
+.gw-dialctl { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; touch-action: none; cursor: grab; }
+.gw-dialctl:focus-visible { outline: 4px solid #ffd43b; outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+.gw-dialctl.is-model { animation: gw-model 1.4s ease-in-out infinite; }
+.gw-clockrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; }
+.gw-steps { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.gw-time { font-weight: 800; font-size: 15px; }
+.gw-time b { font-family: var(--mono); font-size: 1.3rem; }
+/* the peel slider */
+.gw-flatten { display: flex; align-items: center; gap: 10px; width: min(calc(100% - 16px), 360px); flex: none; } /* room for its focus ring inside the scene (QA 13) */
+.gw-flatten-label { font-weight: 900; font-size: 15px; }
+.gw-slider { position: relative; flex: 1; height: 44px; border-radius: 22px; background: #e9dfc6; border: 3px solid var(--ink); touch-action: none; cursor: pointer; }
+.gw-slider:focus-visible { outline: 4px solid #ffd43b; outline-offset: 2px; }
+.gw-slider-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 20px; background: #f2d27a; transition: width 120ms; }
+.gw-slider-thumb { position: absolute; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); transition: left 120ms; }
+/* true size */
+.gw-handle { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid var(--ink); background: rgba(255, 255, 255, 0.88); font-size: 20px; font-weight: 900; touch-action: none; cursor: grab !important; }
+.gw-sizerow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: center; }
+.gw-sizerow .gw-card { flex: 1 1 100%; }
+.gw-sizerow .gw-card dl { grid-template-columns: minmax(0, 1fr); } /* one area per line: side by side they overran the card (QA 9) */
+/* map pins (crates, letters) */
+.gw-pinbtn { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid var(--ink); background: rgba(255, 255, 255, 0.92); display: flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 2px 0 rgba(43, 33, 64, 0.25); }
+.gw-pin-letter { font-family: var(--font-display); font-weight: 900; font-size: 1.1rem; }
+.gw-pin-tags { display: none; }
+.gw-pinbtn.is-ready:not([aria-disabled="true"]) { box-shadow: 0 0 0 4px var(--amber); background: #fffbea; }
+.gw-pinbtn.is-filled { background: #dce8f4; border-style: double; border-width: 5px; }
+.gw-pinbtn.is-ok { background: #e3f2e8; box-shadow: 0 0 0 3px var(--ok); }
+.gw-pinbtn.is-ok .gw-pin-letter::after { content: "✓"; font-size: 0.75rem; color: var(--ok); margin-left: 1px; }
+.gw-pinbtn.is-model { background: #fff3c9; animation: gw-model 1.4s ease-in-out infinite; }
+.gw-coord { font-family: var(--mono); font-weight: 800; white-space: nowrap; }
+/* sorting over the journey */
+.gw-sortscene { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; gap: 4px; padding: 6px; }
+.gw-journey { width: 100%; height: 34px; flex: none; display: block; border-radius: 8px; }
+.gw-sortscene .gw-bins { width: 100%; height: auto; flex: 1; min-height: 0; }
+.gw-bin-sub { font-size: 12.5px; font-weight: 700; color: #3c4a52; line-height: 1.1; }
+.gw-tag { font-family: var(--mono); }
+/* letter and history card */
+.gw-letter, .gw-histcard { margin: 8px; padding: 12px 16px; max-width: 560px; max-height: calc(100% - 16px); overflow: hidden; border-radius: 10px; background: #fffdf7; border: 2px solid #c9b98f; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12); }
+.gw-letter-head, .gw-hist-place { margin: 0 0 6px; font-weight: 900; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; color: #7e512f; }
+.gw-letter-body, .gw-hist-text { margin: 0; font-size: clamp(15px, 3.4cqw, 22px); line-height: 1.4; font-weight: 600; }
+.gw-hist-src { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: #3c4a52; }
+/* the World Desk card */
+.gw-desk { display: flex; flex-direction: column; gap: 6px; }
+.gw-deskrow.is-opts { display: flex; flex-direction: column; gap: 3px; }
+.gw-deskrow-label { font-weight: 800; font-size: 14px; line-height: 1.15; }
+.gw-deskrow.is-ok .gw-deskrow-label { color: var(--ok); }
+.gw-deskopts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.gw-deskopt { min-height: 44px; padding: 2px 6px; border-radius: 10px; border: 3px solid var(--ink); background: #fff; font-weight: 800; font-size: 14px; line-height: 1.1; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.2); }
+.gw-deskopt.is-on { background: #dce8f4; box-shadow: 0 0 0 3px var(--slate); }
+.gw-deskopt.is-ok { background: #e3f2e8; box-shadow: 0 0 0 3px var(--ok); }
+.gw-deskopt.is-model { background: #fff3c9; animation: gw-model 1.4s ease-in-out infinite; }
+.gw-deskopt[aria-disabled="true"]:not(.is-on) { opacity: 0.6; }
+.gw-deskopt-mark { margin-right: 4px; }
+.gw-deskinfo { margin: 0; flex: none; padding: 3px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.95); border: 2px solid #c9b98f; font-weight: 700; font-size: 13.5px; line-height: 1.25; text-align: center; max-width: 100%; }
+.gw-mcard-where { flex: none; }
+.gw-crate .gw-mcard-text b, .gw-letterbtn .gw-mcard-text b { font-weight: 900; }
+/* options with pictures (which map) */
+.gw-options.has-art .gw-opt { min-height: 56px; }
+.gw-opt-art { flex: none; width: 64px; height: 40px; display: flex; align-items: center; justify-content: center; }
+.gw-opt-art .gw-thumb { max-width: 100%; max-height: 100%; }
+.gw-given { text-align: center; }
+.gw-thumb, .gw-icon { display: block; }
+
+/* ---------- narrow portrait phones ---------- */
+@container gw-stage (max-width: 560px) {
+  .gw-tab { font-size: 0.85rem; }
+  .gw-tab-sub { display: none; }
+  .gw-layout { gap: 6px; }
+  .gw-panel { padding: 6px; gap: 5px; }
+  .gw-card { padding: 3px 8px; }
+  .gw-card-row { font-size: 13.5px; }
+  .gw-card-note { font-size: 13px; }
+  .gw-keyblock { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .gw-display { min-height: 44px; min-width: 120px; padding: 0 12px; }
+  .gw-display-num { font-size: 1.5rem; }
+  .gw-keypad { align-self: stretch; width: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .gw-keypad .gw-key.is-done { grid-column: span 3; }
+  .gw-key { height: 44px; }
+  .gw-opt { min-height: 44px; padding: 3px 10px; font-size: 14.5px; }
+  .gw-options { gap: 5px; }
+  .gw-tick, .gw-mcard { min-height: 44px; font-size: 14px; padding: 3px 8px; }
+  .gw-tickwrap.is-plan .gw-tick { font-size: 13px; gap: 5px; padding: 2px 5px; }
+  .gw-tickwrap.is-plan .gw-tick-box { width: 20px; height: 20px; border-width: 2px; }
+  .gw-tickwrap.is-plan .gw-tick-extra { font-size: 0.72rem; padding: 0 4px; }
+  .gw-ticks, .gw-tray.is-cards { gap: 5px; }
+  .gw-check { min-height: 46px; }
+  .gw-method, .gw-note { font-size: 13.5px; padding: 3px 8px; }
+  .gw-model { padding: 4px 8px; }
+  .gw-model li { font-size: 13.5px; }
+  .gw-budget { font-size: 13.5px; padding: 2px 8px; }
+  .gw-panel:has(.gw-model) .gw-opt.is-out, .gw-panel:has(.gw-model) .gw-method, .gw-panel:has(.gw-model) .gw-card, .gw-panel:has(.gw-method) .gw-card-note { display: none; }
+  .gw-tag { font-size: 12.5px; padding: 1px 5px; }
+  .gw-tag-n { display: inline; } .gw-tag-t { display: none; }
+  .gw-where-tiny { display: inline; } .gw-where-long { display: none; }
+  .gw-bins { gap: 5px; }
+  .gw-bin-head { font-size: 13.5px; }
+  .gw-checklist { font-size: 12.5px; padding: 3px 7px; }
+  .mode-tenth .gw-panel:has(.gw-method) .gw-card { display: none; } /* the pyramid already shows the givens */
+  .gw-slot { font-size: 13.5px; min-height: 44px; padding: 2px 4px 2px 8px; }
+  .gw-slot small { font-size: 12px; }
+  .gw-slot-badge { width: 30px; height: 30px; font-size: 17px; }
+  .gw-chips { gap: 4px; }
+  .gw-chip { padding: 2px 5px; gap: 4px; font-size: 13.5px; }
+  .gw-chip-badge { width: 24px; height: 24px; font-size: 15px; }
+  /* sorted bins are the worked model here; the step list would only repeat them */
+  .mode-roles .gw-model, .mode-feeds .gw-model, .mode-sortcf .gw-model, .mode-wvc .gw-model, .gw-tray-empty { display: none; }
+  /* in the model the cards' badges and the bins show the answer; the method card would only squeeze the bins */
+  .gw-mcard { padding: 3px 8px; font-size: 13.5px; line-height: 1.15; }
+  .mode-plan .gw-panel:has(.gw-model) .gw-budget { display: none; }
+  /* the letter and the history card: tighter paper on phones. With the method card and the ✓ marks after a miss the
+     scene got shorter and the longest letter (L5, Sofia's) ran ~10 px past its card at 390x844 with CI's fonts */
+  .gw-letter, .gw-histcard { margin: 4px; padding: 7px 11px; max-height: calc(100% - 8px); }
+  .gw-letter-head, .gw-hist-place { margin-bottom: 3px; font-size: 13px; }
+  .gw-letter-body, .gw-hist-text { line-height: 1.3; }
+}
+
+/* ---------- short landscape (phones on their side) ---------- */
+@container gw-stage (aspect-ratio > 1.1) and (max-height: 380px) {
+  .gw-tabrow { display: none; }
+  .gw-layout { gap: 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .gw-diagram { width: min(calc(100cqw - 4px), calc((100cqh - 4px) * 400 / 236)); }
+  .gw-panel { padding: 5px; gap: 4px; }
+  .gw-card { padding: 2px 8px; }
+  .gw-card-title, .gw-card-note { display: none; }
+  .gw-card-row { font-size: 13px; }
+  .gw-opt.is-out { display: none; }
+  .gw-opt { min-height: 44px; padding: 2px 10px; font-size: 13.5px; line-height: 1.15; }
+  .gw-options { gap: 4px; }
+  .gw-keyblock { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .gw-display { min-height: 44px; min-width: 110px; padding: 0 10px; }
+  .gw-display-num { font-size: 1.4rem; }
+  .gw-keypad { align-self: stretch; width: 100%; grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 4px; }
+  .gw-keypad .gw-key.is-done { grid-column: span 2; }
+  .gw-key { height: 44px; font-size: 1.15rem !important; }
+  .gw-check { min-height: 44px; font-size: 1.05rem; }
+  /* the diagnosed hint is captioned in the prompt bar on short screens; the method card would push the controls off */
+  .gw-method { display: none !important; }
+  .gw-panel { padding: 7px; }
+  .gw-tick, .gw-mcard { min-height: 44px; font-size: 13px; padding: 2px 8px; line-height: 1.12; }
+  .gw-ticks, .gw-tray.is-cards { gap: 4px; }
+  .gw-tray.is-cards.n-4, .gw-tray.is-cards.n-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gw-mcard { font-size: 12.5px; padding: 2px 6px; }
+  .gw-tick-box { width: 20px; height: 20px; border-width: 2px; }
+  /* ticks and Check share one grid, so Check takes an empty cell instead of a row of its own */
+  .gw-tickwrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; align-items: stretch; }
+  .gw-tickwrap .gw-ticks, .gw-tickwrap.is-plan .gw-ticks { display: contents; }
+  .gw-tickwrap .gw-check { align-self: center; justify-self: center; min-width: 0; width: 100%; padding: 0 6px; }
+  .gw-tickwrap.is-plan { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gw-tickwrap.is-plan .gw-tick { font-size: 12px; gap: 4px; padding: 1px 4px; line-height: 1.08; }
+  .gw-tickwrap.is-plan .gw-tick-extra { font-size: 0.7rem; padding: 0 3px; }
+  .gw-tickwrap.is-plan .gw-ok-word { display: none; } /* "✓" beside the cost; the box and ring keep the state */
+  .gw-tickwrap.is-plan .gw-tick-ok { padding: 0 4px; font-size: 12px; }
+  .gw-tickwrap.is-plan .gw-check { font-size: 0.95rem; }
+  .gw-budget { font-size: 12.5px; padding: 1px 8px; }
+  .gw-note { font-size: 13px; padding: 2px 8px; line-height: 1.2; }
+  .gw-model { padding: 3px 8px; border-width: 2px; }
+  .gw-model-title { display: none; }
+  .gw-model li { font-size: 12.5px; line-height: 1.18; }
+  .gw-model ol { gap: 1px; }
+  .gw-panel:has(.gw-model) .gw-card, .gw-panel:has(.gw-model) .gw-budget { display: none; }
+  .gw-bins { gap: 5px; }
+  .gw-tag { font-size: 12.5px; padding: 1px 5px; }
+  .gw-tag-n { display: inline; } .gw-tag-t { display: none; }
+  .gw-bin-head { font-size: 13.5px; }
+  .gw-checklist { font-size: 12px; padding: 2px 6px; line-height: 1.2; }
+  .gw-chartwrap { width: min(calc(100cqw - 4px), calc((100cqh - 4px) * 400 / 236)); }
+  .gw-badgepath { gap: 4px; }
+  .gw-slot { min-height: 44px; font-size: 13px; padding: 2px 4px 2px 8px; }
+  .gw-slot small { font-size: 12px; }
+  .gw-slot-badge { width: 28px; height: 28px; font-size: 16px; }
+  .gw-chip { padding: 2px 5px; gap: 4px; }
+  .gw-chip-badge { width: 22px; height: 22px; font-size: 14px; }
+  .mode-roles .gw-model, .mode-feeds .gw-model, .mode-sortcf .gw-model, .mode-wvc .gw-model, .gw-tray-empty { display: none; }
+  .gw-mcard { flex-direction: column; align-items: stretch; gap: 2px; }
+  .gw-mcard-where { align-self: flex-start; max-width: 100%; font-size: 12px; }
+  .mode-plan .gw-layout { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); }
+  /* reasons: the letter needs less width than its five long ticks (L5's last tick went below the panel at 863x360) */
+  .mode-reasons .gw-layout { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); }
+}
+
+/* the desk card on short screens: label beside its options, one row each */
+@container gw-stage (max-height: 420px) {
+  .gw-desk { gap: 4px; }
+  .gw-deskrow.is-opts { flex-direction: row; align-items: center; gap: 6px; }
+  .gw-deskrow-label { flex: 0 0 32%; font-size: 12.5px; line-height: 1.1; }
+  .gw-deskopts { flex: 1; gap: 4px; }
+  .gw-deskopt { font-size: 12.5px; padding: 1px 3px; }
+  .gw-deskinfo { font-size: 12.5px; padding: 1px 6px; }
+  .gw-letter, .gw-histcard { padding: 6px 10px; margin: 4px; }
+  .gw-letter-body, .gw-hist-text { font-size: 14px; line-height: 1.3; }
+  .gw-compass { grid-template-rows: repeat(3, 44px); grid-template-columns: repeat(3, 48px); gap: 2px; }
+  /* with the worked model the flag is already placed (the compass is locked): the steps take the compass's room (QA 10) */
+  .mode-plot .gw-panel:has(.gw-model) .gw-compass { display: none; }
+  .gw-readout { display: none; }
+}
+
+
+/* cards never shrink below their text (the panel's flex column would otherwise squeeze the grid) */
+.gw-tray.is-cards { flex: none; }
+.gw-mcard > * { flex: none; }
+.gw-mcard .gw-mcard-text { flex: 1 1 auto; }
+/* sorting bins: the subtitle and the journey strip give way when the scene is short */
+@container gw-bin (max-height: 96px) { .gw-bin-sub { display: none; } }
+@container gw-scene (max-height: 190px) { .gw-journey { display: none; } }
+/* a short scene (a phone with the method card and the helper) sets the letter a size smaller rather than clip it */
+@container gw-scene (max-height: 240px) { .gw-letter-body, .gw-hist-text { font-size: 14px; line-height: 1.26; } }
+/* where the board itself shows the answer (bins, crates on pins, the filled card), the step list would only squeeze it */
+@container gw-stage (max-width: 560px) { .mode-pushpull .gw-model, .mode-source .gw-model, .mode-desk .gw-model { display: none; } }
+@container gw-stage (max-height: 420px) {
+  .mode-pushpull .gw-model, .mode-source .gw-model, .mode-desk .gw-model { display: none; }
+  .gw-sizerow .gw-card, .gw-panel .gw-note[data-testid="gw-direction"] { display: none; }
+  .gw-movebtn { min-height: 44px; }
+  /* the card's first letter row and Send share a line */
+  .gw-desk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 6px; align-items: center; }
+  .gw-desk > .gw-deskrow { grid-column: 1 / -1; }
+  .gw-desk > .gw-deskrow.is-pin:first-child { grid-column: 1; grid-row: 1; }
+  .gw-desk > .gw-check { grid-column: 2; grid-row: 1; min-width: 0; padding: 0 14px; }
+  .gw-desk.n-pins-2 > .gw-check { grid-column: 1 / -1; grid-row: auto; }
+  /* push/pull: long cards get the wider half and keep their bin badge on the same line */
+  .mode-pushpull .gw-layout { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } /* bins wide enough for "Obstacle" in the fallback font (QA 19) */
+  .mode-pushpull .gw-mcard { flex-direction: row; align-items: center; gap: 4px; }
+  .mode-pushpull .gw-mcard-where { align-self: center; }
+  .mode-pushpull .gw-tray.is-cards { gap: 3px; }
+  .mode-pushpull .gw-mcard { font-size: 12px; line-height: 1.08; padding: 1px 6px; min-height: 44px; }
+  .mode-pushpull .gw-mcard-n { min-width: 19px; height: 19px; font-size: 12px; margin-top: 0; }
+  .mode-pushpull .gw-panel { padding: 4px 6px; gap: 3px; }
+  /* focus rings drawn over the cards' own border, so the tight panel never clips them (QA keyboard, 863x360) */
+  .mode-pushpull .gw-panel :focus-visible { outline-offset: -2px; }
+  .mode-pushpull .gw-check { min-height: 44px; }
+}
+
+/* ---------- phones (QA 1–3, 6–8): the picture keeps a legible size, the panel gives way ----------
+   Every diagram is 400 viewBox units wide with labels of 14.5–16 units, so it must render ≥ ~330 px wide for ≥ 12 px
+   text. At 360 px the side padding left it 310 px (11.2 px text), and after a miss the method card and the ✓ rows
+   squeezed the scene until the World Desk map was a strip (pins clipped, 3 px text). */
+@media (max-width: 400px) {
+  .game.play-screen:has(.gw-stage) { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+  .game.play-screen:has(.gw-stage) .board { padding-left: 2px; padding-right: 2px; }
+}
+@container gw-stage (max-width: 560px) {
+  /* the diagnosed hint stays captioned in the prompt bar (as on short landscape screens) */
+  .gw-method { display: none !important; }
+  /* each picture keeps the height its full-width diagram needs (grid maps are wide and short; clocks, webs and the
+     Mercator map are taller); the panel gets the rest */
+  .gw-scene { border-width: 2px; min-height: min(150px, 30cqh); }
+  .mode-clock .gw-scene, .mode-call .gw-scene, .mode-exception .gw-scene, .mode-closure .gw-scene, .mode-madewhere .gw-scene, .mode-mapjob .gw-scene { min-height: min(206px, 42cqh); }
+  .mode-truesize .gw-scene, .mode-ratio .gw-scene { min-height: min(236px, 46cqh); }
+  .mode-reasons .gw-scene, .mode-history .gw-scene { min-height: min(160px, 32cqh); }
+  .mode-pushpull .gw-scene { min-height: min(120px, 26cqh); }
+  /* the areas are on the map itself; the card would only repeat them */
+  .gw-sizerow .gw-card { display: none; }
+  /* the keypad in two rows: 1–6 and 7–9 . 0 ⌫, then Done */
+  .gw-keypad:not(.is-model-on) { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+  .gw-keypad:not(.is-model-on) .gw-key.is-done { grid-column: span 2; }
+  /* with the worked model the controls it set are locked: the steps take their room */
+  .mode-plot .gw-panel:has(.gw-model) :is(.gw-compass, .gw-readout), .mode-clock .gw-panel:has(.gw-model) .gw-steps { display: none; }
+  .gw-model-title { display: none; }
+  .gw-model li { line-height: 1.2; }
+  /* while the worked model shows, the tab row and the (already used) Move button give their room to the steps */
+  .gw-stage:has(.gw-model) .gw-tabrow, .gw-panel:has(.gw-model) .gw-sizerow { display: none; }
+  .gw-stepbtn { min-width: 0; padding: 0 9px; }
+  .gw-steps { flex-wrap: nowrap; gap: 5px; }
+  /* push/pull: the long cards a size smaller, so five fit with the bins above */
+  .mode-pushpull .gw-mcard { font-size: 13px; line-height: 1.12; padding: 2px 6px; }
+  .mode-pushpull .gw-tray.is-cards { gap: 4px; }
+  .gw-mapframe { width: min(calc(100cqw - 4px), calc((100cqh - 4px) * var(--arn))); }
+  .gw-peelwrap .gw-mapframe { width: min(calc(100cqw - 4px), calc((100cqh - 56px) * var(--arn))); }
+  .gw-deskscene .gw-mapframe { width: min(calc(100cqw - 4px), calc((100cqh - 50px) * var(--arn))); }
+  .mode-peel .gw-scene { min-height: min(256px, 48cqh); }
+  .mode-desk .gw-scene { min-height: min(200px, 42cqh); }
+  /* the World Desk card: each row's label beside its options; Send beside the first letter */
+  .gw-desk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 6px; align-items: center; }
+  .gw-desk > .gw-deskrow { grid-column: 1 / -1; }
+  .gw-desk > .gw-deskrow.is-pin:first-child { grid-column: 1; grid-row: 1; }
+  .gw-desk > .gw-check { grid-column: 2; grid-row: 1; min-width: 0; padding: 0 14px; }
+  .gw-desk.n-pins-2 > .gw-check { grid-column: 1 / -1; grid-row: auto; }
+  .gw-deskrow.is-opts { flex-direction: row; align-items: center; gap: 6px; }
+  .gw-deskrow-label { flex: 0 0 30%; font-size: 12.5px; line-height: 1.1; }
+  .gw-deskopts { flex: 1; gap: 4px; }
+  .gw-deskopt { font-size: 12.5px; padding: 1px 3px; }
+  .gw-deskinfo { font-size: 12.5px; padding: 1px 6px; line-height: 1.2; }
+  /* the supply web's parts are one word each: two columns */
+  .mode-closure .gw-ticks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+}
+/* the narrowest phones: diagram text a touch larger in viewBox units, so it renders ≥ 12 px with room to spare */
+@container gw-stage (max-width: 380px) {
+  /* grid maps and clocks only: the supply web, the strip map and the Mercator footer are set tight already */
+  :is(.game-dive, .game-zone, .game-desk, .mode-source):not(.mode-exception) :is(.gw-svg-tick, .gw-svg-pill, .gw-svg-box, .gw-svg-small) { font-size: 15.5px; }
+}
+
+/* ---------- the helper (Gloop) on large landscape screens ----------
+   The shared helper is fixed to the top-right corner, where its bubble covered the strips badge and ran off the edge
+   with the fallback font (QA, 1280x800). Here it stands at the top of the mascot column instead, above Yonder, clear
+   of the prompt, the tab row and every control (as in Lantern Press). */
+@media (orientation: landscape) and (min-height: 521px) {
+  .game.play-screen:has(.gw-stage) > .helper {
+    position: relative; inset: auto; grid-area: mascot; align-self: start; justify-self: stretch; z-index: 3;
+    flex-direction: column; align-items: center; gap: 6px; margin-top: 6px; min-width: 0;
+    animation-name: helper-pop;
+  }
+  .game.play-screen:has(.gw-stage) > .helper.leaving { animation-name: helper-drop; }
+  .game.play-screen:has(.gw-stage) > .helper .helper-bubble { max-width: 100%; margin-top: 0; }
+  .game.play-screen:has(.gw-stage) > .helper .helper-bubble.tail-right::after { right: auto; top: auto; bottom: -14px; left: 50%; margin: 0 0 0 -11px; transform: rotate(45deg); }
+}
+
+/* ---------- story ---------- */
+.gw-scene-story { background: #e9e2d0; }
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .gw-opt.is-model, .gw-flagbtn.is-model, .gw-dialctl.is-model, .gw-pinbtn.is-model, .gw-deskopt.is-model, .gw-mcard.is-model, .gw-check.is-model, .gw-key.is-model, .gw-tick.is-model, .gw-opt.is-wrong, .gw-display.is-wrong, .gw-check.is-wrong { animation: none !important; }
+  .gw-model li, .gw-opt, .gw-badge-cover, .gw-slider-fill, .gw-slider-thumb { transition: none !important; }
+  .gw-stage .is-model { box-shadow: 0 0 0 4px var(--amber) !important; }
+}

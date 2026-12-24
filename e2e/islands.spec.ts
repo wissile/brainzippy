@@ -11,8 +11,8 @@ import { ONBOARDED, press, reviewDir, seed } from "./helpers";
 const SHOTS = reviewDir("islands-v5");
 const DAY = "2026-11-25";
 const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("bz.v1")!));
-const LIVE = ["english", "pilot", "math", "sci", "cs", "nature"];
-const FOG = ["geo", "money", "sel", "engr", "cyber"];
+const LIVE = ["english", "pilot", "math", "sci", "cs", "nature", "geo"];
+const FOG = ["money", "sel", "engr", "cyber"];
 const VIEWPORTS: [number, number][] = [[390, 844], [915, 412], [863, 360], [1024, 1366], [1280, 800]];
 
 async function start(page: Page, extra: Record<string, unknown> = {}) {
@@ -235,15 +235,15 @@ test("sail home to Monster Island: today's trail; a round started there returns 
 test("a fogged island only shakes and says it is still being built; it is never sailable", async ({ page }) => {
   await start(page, PLAYED);
   await page.goto("/map");
-  await press(page, '[data-testid="path-card-geo"]');
-  await expect(page.getByTestId("ocean-card")).toContainText("Postcard Port");
+  await press(page, '[data-testid="path-card-engr"]');
+  await expect(page.getByTestId("ocean-card")).toContainText("Build Yard");
   await expect(page.getByTestId("ocean-card")).toContainText("This island is still being built. Come back soon!");
   await expect(caption(page)).toHaveText("This island is still being built. Come back soon!");
   await expect(page.getByTestId("ocean-boat-sailing")).toHaveCount(0);
   await expect(page.getByTestId("ocean-card-close")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("ocean-card")).toHaveCount(0);
-  await expect(page.getByTestId("path-card-geo")).toBeFocused();
+  await expect(page.getByTestId("path-card-engr")).toBeFocused();
   await page.waitForTimeout(800);
   await expect(page).toHaveURL(/\/map$/);
   expect((await stored(page)).paths.at).toBe("english");

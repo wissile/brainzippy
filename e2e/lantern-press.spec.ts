@@ -1,9 +1,11 @@
 import { type Page, expect, test } from "@playwright/test";
+import { buildRound } from "../src/engine/round";
 import { ARTICLES, ENOUGH, STRONGEST } from "../src/games/lantern-press/articles";
 import { TUTORIAL_ITEM, optId } from "../src/games/lantern-press/logic";
 import { COMBINE, CONCISE, CONNECTIVES, CUTS, MODIFIERS, ORDERS, PRONOUNS, PURPOSES, SHIFTS } from "../src/games/lantern-press/sentences";
 import { CONNOTE, DEVICE_LABEL, FIG_LINES, WORD_GROUPS } from "../src/games/lantern-press/words";
-import { collectErrors, press, reviewDir, screen, seed, whenReady } from "./helpers";
+import { lanternPress } from "../src/games/lantern-press/definition";
+import { ONBOARDED, collectErrors, press, reviewDir, screen, seed, whenReady } from "./helpers";
 
 /**
  * The Lantern Press: story (boathouse beat + Sarah/Hoot DialogueScene) → rounds by tap, drag and keyboard (REAL Tab
@@ -682,3 +684,116 @@ test("reduced motion: the board holds still and the model is an outline", async 
   mkdirSync(REVIEW, { recursive: true });
   await page.screenshot({ path: `${REVIEW}/reduced-motion-1280x800.png` });
 });
+
+// ================================================================ the tallest boards, pinned (no luck involved)
+/**
+ * Every combine and order item, each pinned by resuming a round whose seed holds it (rounds are random per play, so
+ * the sweeps above meet only some items; CI on main once met "cans", the longest, and Check / the last slip went
+ * 36–56 px below a 390x844 screen after a miss). Each item is checked before a miss, after the first miss (the longest
+ * strategy note: comma splice first) and after the second (worked step; for order every place empty with its ghost
+ * card AND every card back in the tray), at six viewports including the narrow 360x780 and the short 863x360.
+ */
+const TIGHT_VIEWPORTS = [...VIEWPORTS, { name: "360x780", width: 360, height: 780 }, { name: "863x360", width: 863, height: 360 }];
+/** Wrong picks whose first-miss note is longest come first (TAG_RULE in Board.tsx). */
+const LONGEST_RULE_FIRST = ["comma-splice", "wrong-relation", "run-on", "changed-fact", "reversed", "meaning-shift", "info-loss"];
+function pinnedRound(mode: "combine" | "order", itemId: string) {
+  for (let s = 1; s < 5000; s++) {
+    const round = buildRound(lanternPress, { level: 1, seed: s });
+    const ex = round.exercises.find((e) => e.difficulty === 2 && e.id.startsWith(`lp-${mode}-${itemId}-`));
+    if (ex) return { seed: s, ex };
+  }
+  throw new Error(`no seed puts ${mode} ${itemId} in a level-2 round`);
+}
+async function resumeAt(page: Page, seedNo: number, exId: string) {
+  await page.evaluate(({ profile, round }) => {
+    localStorage.clear();
+    localStorage.setItem("bz.v1", JSON.stringify({ muted: true, ageBand: "ages-12-14", profile, progress: { v: 1, stickers: [], roundsCompleted: 1, skills: {}, levels: { "lantern-press": 1 } }, round }));
+    sessionStorage.setItem("seeded", "1");
+  }, { profile: ONBOARDED, round: { v: 1, gameId: "lantern-press", progression: { difficulty: 2, streak: 0, played: [], results: [] }, currentId: exId, savedAt: Date.now(), level: 1, seed: seedNo } });
+  await page.goto("/play/lantern-press");
+  await press(page, '[data-testid="start-game"]');
+  await answering(page);
+  await expect(screen(page)).toHaveAttribute("data-exercise", exId);
+  await helperGone(page);
+}
+/** In-page geometry: every control fully on screen, ≥ 44 px, not overlapping another control or Sarah; no page overflow. */
+async function tightProblems(page: Page, label: string) {
+  const out: string[] = [];
+  for (const vp of TIGHT_VIEWPORTS) {
+    await page.setViewportSize(vp);
+    await page.waitForTimeout(350);
+    const found = await page.evaluate(({ w, h }) => {
+      const p: string[] = [];
+      const de = document.documentElement;
+      if (de.scrollWidth > innerWidth + 1 || de.scrollHeight > innerHeight + 1) p.push(`page overflow ${de.scrollWidth}x${de.scrollHeight}`);
+      const els = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="choice"], [data-testid="slot"], [data-testid="done"], [data-testid="dock"], [data-testid="hear"]')).filter((e) => e.checkVisibility());
+      const boxes = els.map((e) => ({ what: `${e.dataset.testid} ${e.dataset.value ?? e.dataset.slot ?? ""}`, r: e.getBoundingClientRect() }));
+      for (const { what, r } of boxes) {
+        if (Math.min(r.width, r.height) < 43.5) p.push(`${what} tap size ${Math.round(r.width)}x${Math.round(r.height)}`);
+        if (r.left < -1 || r.top < -1 || r.right > w + 1 || r.bottom > h + 1) p.push(`${what} off screen (bottom ${Math.round(r.bottom)}, right ${Math.round(r.right)})`);
+      }
+      const m = document.querySelector(".mascot-slot .critter, .mascot-slot svg")?.getBoundingClientRect();
+      if (m && m.width) boxes.push({ what: "mascot", r: new DOMRect(m.x + m.width * 0.15, m.y + m.height * 0.15, m.width * 0.7, m.height * 0.7) });
+      for (let i = 0; i < boxes.length; i++)
+        for (let j = i + 1; j < boxes.length; j++) {
+          const [a, b] = [boxes[i]!.r, boxes[j]!.r];
+          if (a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2) p.push(`${boxes[i]!.what} overlaps ${boxes[j]!.what}`);
+        }
+      const top = document.querySelector(".lp-top")?.getBoundingClientRect();
+      const lower = document.querySelector(".lp-lower")?.getBoundingClientRect();
+      if (top && lower && top.left < lower.right - 2 && lower.left < top.right - 2 && top.top < lower.bottom - 2 && lower.top < top.bottom - 2) p.push("proof overlaps answers");
+      // text the editor reads stays ≥ 12 px
+      for (const t of Array.from(document.querySelectorAll<HTMLElement>(".lp-stage *")).filter((e) => e.childNodes.length && Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent!.trim()) && e.checkVisibility()))
+        if (parseFloat(getComputedStyle(t).fontSize) < 12) p.push(`text under 12px: ${t.className}`);
+      return p;
+    }, { w: vp.width, h: vp.height });
+    for (const f of found) out.push(`${label} ${vp.name}: ${f}`);
+    if (vp.name !== "1024x1366" && vp.name !== "1280x800") await page.screenshot({ path: `${REVIEW}/pinned-${label}-${vp.name}.png` });
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  return out;
+}
+
+for (const mode of ["combine", "order"] as const) {
+  test(`layout, pinned worst cases: every ${mode} item fits before a miss and after each miss at six viewports`, async ({ page }) => {
+    test.skip(test.info().project.name !== "desktop", "viewports are set explicitly");
+    test.setTimeout(900_000);
+    const errors = collectErrors(page);
+    const { mkdirSync } = await import("node:fs");
+    mkdirSync(REVIEW, { recursive: true });
+    await page.goto("/");
+    const problems: string[] = [];
+    for (const item of mode === "combine" ? COMBINE : ORDERS) {
+      const { seed: s, ex } = pinnedRound(mode, item.id);
+      await resumeAt(page, s, ex.id);
+      problems.push(...(await tightProblems(page, `${mode}-${item.id}-play`)));
+      if (mode === "combine") {
+        const c = COMBINE.find((x) => x.id === item.id)!;
+        const wrong = [...c.distractors].sort((a, b) => LONGEST_RULE_FIRST.indexOf(a.tag) - LONGEST_RULE_FIRST.indexOf(b.tag));
+        await press(page, choice(optId(wrong[0]!.text)));
+        await answering(page);
+        await helperGone(page);
+        await expect(page.getByTestId("rule")).toBeVisible();
+        problems.push(...(await tightProblems(page, `${mode}-${item.id}-miss1`)));
+        await press(page, choice(optId(wrong[1]!.text)));
+      } else {
+        const o = ORDERS.find((x) => x.id === item.id)!;
+        const reversed = await tileIds(page, [...o.cards].reverse());
+        for (const id of reversed) await press(page, choice(id));
+        await press(page, '[data-testid="done"]');
+        await answering(page);
+        await helperGone(page);
+        await expect(page.locator('[data-testid="slot"][data-filled="true"]')).toHaveCount(0);
+        problems.push(...(await tightProblems(page, `${mode}-${item.id}-miss1`)));
+        for (const id of reversed) await press(page, choice(id));
+        await press(page, '[data-testid="done"]');
+      }
+      await answering(page);
+      await expect(page.getByTestId("model-chain")).toBeVisible();
+      await page.waitForTimeout(1500);
+      problems.push(...(await tightProblems(page, `${mode}-${item.id}-miss2`)));
+    }
+    expect(problems).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}

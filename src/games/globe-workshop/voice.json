@@ -1,0 +1,873 @@
+{
+  "lines": {
+    "gw.intro": {
+      "text": "Welcome to my Globe Workshop. The island school needs a flat world map, and I'd love your help.",
+      "speaker": "yonder"
+    },
+    "gw.back": {
+      "text": "Welcome back. The globe's spinning and the World Desk is ready.",
+      "speaker": "yonder"
+    },
+    "gw.story.intro1": {
+      "text": "Yonder's Globe Workshop: maps on the walls, clocks from every time zone, and a big old globe."
+    },
+    "gw.story.intro2": {
+      "text": "The island school wants a flat world map, and they've asked my workshop to make it.",
+      "speaker": "yonder"
+    },
+    "gw.story.intro3": {
+      "text": "Easy! I'll peel the globe and press it flat. Oh. It's splitting.",
+      "speaker": "gloop"
+    },
+    "gw.story.intro4": {
+      "text": "Every flat map stretches the truth somewhere. Let's find out where, and plan some pen-pal letters too.",
+      "speaker": "yonder"
+    },
+    "gw.story.between2": {
+      "text": "Zephy here. The pen-pal letters are packed and ready to fly.",
+      "speaker": "zephy"
+    },
+    "gw.story.between4": {
+      "text": "The map's coming together. Just a few stretched bits left to explain.",
+      "speaker": "gloop"
+    },
+    "gw.story.between6": {
+      "text": "Nearly done. Then we plan today's exchange at the World Desk.",
+      "speaker": "yonder"
+    },
+    "gw.story.outro1": {
+      "text": "The school's new map hangs on the wall: an equal-area map, with a note on what it stretches."
+    },
+    "gw.story.outro2": {
+      "text": "You read coordinates, worked out times, and found what every flat map gets wrong.",
+      "speaker": "yonder"
+    },
+    "gw.story.outro3": {
+      "text": "And every letter reached its pen pal. I checked which way round was shorter.",
+      "speaker": "zephy"
+    },
+    "gw.story.outro4": {
+      "text": "Here's your Globe Maker badge."
+    },
+    "gw.prompt.tutorial": {
+      "text": "Plot the survey flag. Drag it, or use the compass buttons, then press Drop flag.",
+      "speaker": "yonder"
+    },
+    "gw.prompt.pair": {
+      "text": "Read the pin on the map. Which coordinates are right?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.plot": {
+      "text": "Plot the survey flag at the coordinates, then press Drop flag.",
+      "speaker": "yonder"
+    },
+    "gw.prompt.span": {
+      "text": "How many degrees of latitude apart are these two cities?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.km": {
+      "text": "About how many kilometers apart are they, north to south?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.meridian0": {
+      "text": "On the globe, how do lines of longitude run?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.meridian1": {
+      "text": "On the globe, how do lines of latitude run?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.meridian2": {
+      "text": "Where are lines of longitude farthest apart?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.clock": {
+      "text": "Set the pen pal's clock to their local time.",
+      "speaker": "yonder"
+    },
+    "gw.prompt.call": {
+      "text": "When should I call, on my clock?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.exception0": {
+      "text": "How many official time zones does China use?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.exception1": {
+      "text": "What time is it in New Delhi?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.exception2": {
+      "text": "What time is it in Kathmandu?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.exception3": {
+      "text": "Do all places use their own straight fifteen-degree strip?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.peel0": {
+      "text": "What happens when Gloop presses the peel flat?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.peel1": {
+      "text": "Where does a Mercator map stretch places the most?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.peel2": {
+      "text": "What must every flat map of the whole world do?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.truesize0": {
+      "text": "Which is bigger in real life, Greenland or Africa?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.truesize1": {
+      "text": "Why does Greenland look so big on this map?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.ratio0": {
+      "text": "About how many Greenlands would cover Africa?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.ratio1": {
+      "text": "About how many Greenlands would cover Brazil?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.ratio2": {
+      "text": "About how many Greenlands would cover Australia?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.mapjob0": {
+      "text": "Which should the school use for a fair poster of country sizes?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.mapjob1": {
+      "text": "Which lets a sailor steer by one compass bearing?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.mapjob2": {
+      "text": "Which shows the whole Earth with no stretching at all?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.mapjob3": {
+      "text": "Which is best for finding the shortest route with a piece of string?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.pushpull": {
+      "text": "Sort each card: push, pull or obstacle. Then press Check.",
+      "speaker": "yonder"
+    },
+    "gw.prompt.reasons": {
+      "text": "Read the letter. Choose every reason for moving, then press Check.",
+      "speaker": "yonder"
+    },
+    "gw.prompt.history": {
+      "text": "For the people who moved, was this a push, a pull or an obstacle?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.source": {
+      "text": "Drag each crate to the supplier at its coordinates, then press Check.",
+      "speaker": "yonder"
+    },
+    "gw.prompt.closure": {
+      "text": "A route is closed. Choose every part that will be late, then press Check.",
+      "speaker": "yonder"
+    },
+    "gw.prompt.madewhere0": {
+      "text": "Where were the bike's parts made?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.madewhere1": {
+      "text": "What happens to the bike shop?",
+      "speaker": "yonder"
+    },
+    "gw.prompt.desk": {
+      "text": "World Desk time. Fill in the card, then press Send.",
+      "speaker": "yonder"
+    },
+    "gw.help.pair": {
+      "text": "Latitude comes first: how far north or south of the equator. Then longitude: how far east or west of the prime meridian.",
+      "speaker": "gloop"
+    },
+    "gw.help.plot": {
+      "text": "Start where the equator meets the prime meridian. Go north or south for latitude, then east or west for longitude. Each grid line is ten degrees.",
+      "speaker": "gloop"
+    },
+    "gw.help.span": {
+      "text": "Two places on the same side of the equator: subtract their latitudes. On opposite sides: add them, because you cross the equator.",
+      "speaker": "gloop"
+    },
+    "gw.help.km": {
+      "text": "Each degree of latitude is about one hundred and eleven kilometers. Find the degrees first, then multiply.",
+      "speaker": "gloop"
+    },
+    "gw.help.meridian": {
+      "text": "I tried to straighten the globe's lines once. Spin it and follow one line all the way round.",
+      "speaker": "gloop"
+    },
+    "gw.help.clock": {
+      "text": "Every zone has a UTC number. Find the difference: the city with the bigger number is ahead.",
+      "speaker": "gloop"
+    },
+    "gw.help.call": {
+      "text": "To plan a call, turn the pen pal's time into Yonder's time.",
+      "speaker": "gloop"
+    },
+    "gw.help.half": {
+      "text": "Some zones are thirty or even forty-five minutes off a whole hour. Keep the minutes.",
+      "speaker": "gloop"
+    },
+    "gw.help.exception": {
+      "text": "Real time zones aren't neat strips. Countries choose their clocks, and a few use half hours or quarter hours.",
+      "speaker": "gloop"
+    },
+    "gw.help.peel": {
+      "text": "I peeled the globe and tried to press it flat. Try the slider and see what happened.",
+      "speaker": "gloop"
+    },
+    "gw.help.truesize": {
+      "text": "Mercator maps stretch places near the poles. Slide Greenland's outline south and watch its true size.",
+      "speaker": "gloop"
+    },
+    "gw.help.ratio": {
+      "text": "How many times bigger? Divide the big real area by the small one.",
+      "speaker": "gloop"
+    },
+    "gw.help.mapjob": {
+      "text": "Every map is good at one job. Equal-area maps keep sizes fair, Mercator keeps compass bearings straight, and only a globe keeps everything.",
+      "speaker": "gloop"
+    },
+    "gw.help.pushpull": {
+      "text": "Push: a reason to leave the old place. Pull: a reason to go to the new one. Obstacle: something that makes the move harder.",
+      "speaker": "gloop"
+    },
+    "gw.help.reasons": {
+      "text": "People usually move for more than one reason. Read the whole letter.",
+      "speaker": "gloop"
+    },
+    "gw.help.history": {
+      "text": "History works the same way. Ask if it's about the old place, the new place, or the journey.",
+      "speaker": "gloop"
+    },
+    "gw.help.source": {
+      "text": "Each crate has coordinates. Find north or south first, then east or west, and drop it on that pin.",
+      "speaker": "gloop"
+    },
+    "gw.help.closure": {
+      "text": "Follow each part's route. When a route closes, everything on it is late, and so is anything built from those parts.",
+      "speaker": "gloop"
+    },
+    "gw.help.madewhere": {
+      "text": "Most things are made from parts from many places. Follow the arrows.",
+      "speaker": "gloop"
+    },
+    "gw.help.desk": {
+      "text": "This is the World Desk. Post each letter to the pin at its coordinates.",
+      "speaker": "gloop"
+    },
+    "gw.help.deskTime": {
+      "text": "New on the card: a call time. Turn the pen pal's time into Yonder's time.",
+      "speaker": "gloop"
+    },
+    "gw.help.deskRoute": {
+      "text": "New on the card: which way round is shorter? Count the degrees of longitude east and west.",
+      "speaker": "gloop"
+    },
+    "gw.help.deskMap": {
+      "text": "New on the card: pick the map for the job.",
+      "speaker": "gloop"
+    },
+    "gw.help.deskAll": {
+      "text": "This is the World Desk. Check each line of the card, then press Send.",
+      "speaker": "gloop"
+    },
+    "gw.hint.pair.swap": {
+      "text": "Careful: latitude and longitude swapped places. Latitude says how far north or south, and it's never more than 90 degrees.",
+      "speaker": "gloop"
+    },
+    "gw.hint.pair.swapRead": {
+      "text": "Latitude is read up or down from the equator. Which number did you read across?",
+      "speaker": "gloop"
+    },
+    "gw.hint.pair.ns": {
+      "text": "Check north or south: is the pin above the equator or below it?",
+      "speaker": "gloop"
+    },
+    "gw.hint.pair.ew": {
+      "text": "Check east or west: is the pin right of the prime meridian, or left of it?",
+      "speaker": "gloop"
+    },
+    "gw.hint.plot.swap": {
+      "text": "The numbers swapped places. Latitude moves the flag north or south; longitude moves it east or west.",
+      "speaker": "gloop"
+    },
+    "gw.hint.plot.zeroLat": {
+      "text": "The flag hasn't moved north or south yet. Latitude says how far to go from the equator.",
+      "speaker": "gloop"
+    },
+    "gw.hint.plot.ns": {
+      "text": "Right distance, but on the other side of the equator. North is up, south is down.",
+      "speaker": "gloop"
+    },
+    "gw.hint.plot.countLat": {
+      "text": "Count the lines up or down from the equator again. Each one is ten degrees.",
+      "speaker": "gloop"
+    },
+    "gw.hint.plot.zeroLon": {
+      "text": "The flag hasn't moved east or west yet. Longitude says how far to go from the prime meridian.",
+      "speaker": "gloop"
+    },
+    "gw.hint.plot.ew": {
+      "text": "Right distance, but on the other side of the prime meridian. East is right, west is left.",
+      "speaker": "gloop"
+    },
+    "gw.hint.plot.countLon": {
+      "text": "Count the lines across from the prime meridian again. Each one is ten degrees.",
+      "speaker": "gloop"
+    },
+    "gw.hint.span.subtract": {
+      "text": "These two are on opposite sides of the equator, so the trip crosses it. Add the two latitudes.",
+      "speaker": "gloop"
+    },
+    "gw.hint.span.add": {
+      "text": "Both are on the same side of the equator, so you don't cross it. Subtract the smaller latitude from the bigger one.",
+      "speaker": "gloop"
+    },
+    "gw.hint.span.one": {
+      "text": "That's one city's latitude. You need the distance between the two cities.",
+      "speaker": "gloop"
+    },
+    "gw.hint.km.degrees": {
+      "text": "That's the number of degrees. Now turn degrees into kilometers: each degree is about 111 kilometers.",
+      "speaker": "gloop"
+    },
+    "gw.hint.km.subtract": {
+      "text": "These two are on opposite sides of the equator. Add the latitudes first, then multiply by 111.",
+      "speaker": "gloop"
+    },
+    "gw.hint.km.add": {
+      "text": "Both are on the same side of the equator. Subtract the latitudes first, then multiply by 111.",
+      "speaker": "gloop"
+    },
+    "gw.hint.km.hundred": {
+      "text": "Close, but one degree of latitude is about 111 kilometers, not 100.",
+      "speaker": "gloop"
+    },
+    "gw.hint.meridian.parallel": {
+      "text": "On a flat map they can look parallel. On the globe, follow one up to the very top. What happens there?",
+      "speaker": "gloop"
+    },
+    "gw.hint.meridian.swapLon": {
+      "text": "East–west rings are lines of latitude. Lines of longitude are the other set.",
+      "speaker": "gloop"
+    },
+    "gw.hint.meridian.swapLat": {
+      "text": "The lines that meet at the poles are lines of longitude. Lines of latitude are the other set.",
+      "speaker": "gloop"
+    },
+    "gw.hint.meridian.only": {
+      "text": "The equator is the biggest latitude line, but there are many more, north and south of it.",
+      "speaker": "gloop"
+    },
+    "gw.hint.meridian.poles": {
+      "text": "Near the poles the longitude lines crowd together. Spin the globe and look where they spread out.",
+      "speaker": "gloop"
+    },
+    "gw.hint.meridian.same": {
+      "text": "That's true on some flat maps. On the globe, follow the longitude lines to the poles.",
+      "speaker": "gloop"
+    },
+    "gw.hint.clock.same": {
+      "text": "That's still the first city's time. The two cities have different UTC numbers, so their clocks differ.",
+      "speaker": "gloop"
+    },
+    "gw.hint.clock.wrongway": {
+      "text": "The clock turned in the opposite direction. The city with the bigger UTC number is ahead.",
+      "speaker": "gloop"
+    },
+    "gw.hint.clock.oneOffset": {
+      "text": "That adds only one city's UTC number. Use the difference between the two UTC numbers.",
+      "speaker": "gloop"
+    },
+    "gw.hint.clock.dropMinutes": {
+      "text": "Keep the minutes. This zone isn't a whole number of hours from UTC.",
+      "speaker": "gloop"
+    },
+    "gw.hint.clock.count": {
+      "text": "Nearly. Count the hours in the difference again.",
+      "speaker": "gloop"
+    },
+    "gw.hint.call.wrongway": {
+      "text": "That moves the time in the opposite direction. If the pen pal is ahead, Yonder's clock shows an earlier time; if behind, a later one.",
+      "speaker": "gloop"
+    },
+    "gw.hint.call.same": {
+      "text": "That's the pen pal's clock time. Yonder is in another zone, so Yonder's clock shows a different time.",
+      "speaker": "gloop"
+    },
+    "gw.hint.exc.chinaStrips": {
+      "text": "Countries choose their time zones; the strips don't decide. Look at China's two cities on the strip map.",
+      "speaker": "gloop"
+    },
+    "gw.hint.exc.chinaCities": {
+      "text": "Look at China's two cities on the strip map. Do their clocks show different times?",
+      "speaker": "gloop"
+    },
+    "gw.hint.exc.indiaDrop": {
+      "text": "India's offset has minutes too: UTC plus 5 hours and 30 minutes.",
+      "speaker": "gloop"
+    },
+    "gw.hint.exc.nepalDrop": {
+      "text": "Nepal's offset has minutes too: UTC plus 5 hours and 45 minutes.",
+      "speaker": "gloop"
+    },
+    "gw.hint.exc.wrongway": {
+      "text": "A plus offset means ahead of London, so the clock shows a later time.",
+      "speaker": "gloop"
+    },
+    "gw.hint.exc.strips": {
+      "text": "Look at the real clocks row on the strip map. Does every city match its strip?",
+      "speaker": "gloop"
+    },
+    "gw.hint.exc.ownTime": {
+      "text": "Look at Chengdu and Beijing: different strips, yet their clocks match. Who sets the time?",
+      "speaker": "gloop"
+    },
+    "gw.hint.peel.flat": {
+      "text": "Try the Flatten slider and watch the strips near the top and bottom.",
+      "speaker": "gloop"
+    },
+    "gw.hint.peel.harder": {
+      "text": "Pressing harder can't change the shape. Try the slider: what opens near the poles?",
+      "speaker": "gloop"
+    },
+    "gw.hint.peel.equator": {
+      "text": "The circles near the equator stay small. Look at the circles farther north.",
+      "speaker": "gloop"
+    },
+    "gw.hint.peel.none": {
+      "text": "The circles are all the same real size. Do they look the same size on this map?",
+      "speaker": "gloop"
+    },
+    "gw.hint.peel.perfect": {
+      "text": "A curved surface can't lie flat without changing something. Even the most careful map stretches somewhere.",
+      "speaker": "gloop"
+    },
+    "gw.hint.peel.careful": {
+      "text": "Care can't fix it: a curved surface won't lie flat without changing something.",
+      "speaker": "gloop"
+    },
+    "gw.hint.size.greenland": {
+      "text": "The map makes them look alike. Check the real areas, or move Greenland's outline onto Africa.",
+      "speaker": "gloop"
+    },
+    "gw.hint.size.same": {
+      "text": "They only look the same on this map. Move Greenland's true-size outline onto Africa and watch it shrink.",
+      "speaker": "gloop"
+    },
+    "gw.hint.size.real": {
+      "text": "Check the real areas. Are they close?",
+      "speaker": "gloop"
+    },
+    "gw.hint.size.mistake": {
+      "text": "The drawing is right: every Mercator map does this. Look at where Greenland is.",
+      "speaker": "gloop"
+    },
+    "gw.hint.ratio.looks": {
+      "text": "On the Mercator map they look the same. Use the real areas instead.",
+      "speaker": "gloop"
+    },
+    "gw.hint.ratio.subtract": {
+      "text": "That's how much bigger, not how many times. Divide instead.",
+      "speaker": "gloop"
+    },
+    "gw.hint.ratio.multiply": {
+      "text": "Multiplying makes it even bigger. To find how many times, divide.",
+      "speaker": "gloop"
+    },
+    "gw.hint.ratio.flipped": {
+      "text": "Divide the bigger area by the smaller one.",
+      "speaker": "gloop"
+    },
+    "gw.hint.map.poster.globe": {
+      "text": "A globe can't hang flat on a wall. Which flat map keeps sizes fair?",
+      "speaker": "gloop"
+    },
+    "gw.hint.map.poster.mercator": {
+      "text": "Mercator stretches sizes near the poles, so it isn't fair for comparing sizes.",
+      "speaker": "gloop"
+    },
+    "gw.hint.map.sail.globe": {
+      "text": "A sailor needs a flat chart where one straight line keeps one compass bearing.",
+      "speaker": "gloop"
+    },
+    "gw.hint.map.sail.equal": {
+      "text": "Equal-area maps keep sizes fair, but their straight lines don't keep one compass bearing.",
+      "speaker": "gloop"
+    },
+    "gw.hint.map.whole.mercator": {
+      "text": "Mercator stretches sizes toward the poles.",
+      "speaker": "gloop"
+    },
+    "gw.hint.map.whole.equal": {
+      "text": "An equal-area map keeps sizes fair but squashes shapes. Every flat map stretches something.",
+      "speaker": "gloop"
+    },
+    "gw.hint.map.string.mercator": {
+      "text": "On a Mercator map the shortest route usually looks curved. Where would a string show the real shortest route?",
+      "speaker": "gloop"
+    },
+    "gw.hint.map.string.equal": {
+      "text": "Flat maps bend distances, even fair-sized ones. Where would a stretched string show the real shortest route?",
+      "speaker": "gloop"
+    },
+    "gw.hint.pp.pushAsPull": {
+      "text": "One card about the old place is in Pull. A pull is about the new place.",
+      "speaker": "gloop"
+    },
+    "gw.hint.pp.pushAsObstacle": {
+      "text": "One card about life in the old place is in Obstacle. Obstacles make the move itself harder.",
+      "speaker": "gloop"
+    },
+    "gw.hint.pp.pullAsPush": {
+      "text": "One card about the new place is in Push. A push is about the old place.",
+      "speaker": "gloop"
+    },
+    "gw.hint.pp.pullAsObstacle": {
+      "text": "One card about life in the new place is in Obstacle. Obstacles make the move itself harder.",
+      "speaker": "gloop"
+    },
+    "gw.hint.pp.obstacleAsPush": {
+      "text": "One card is about the move itself, not life in the old place: the cost, the paperwork or the journey.",
+      "speaker": "gloop"
+    },
+    "gw.hint.pp.obstacleAsPull": {
+      "text": "One card is about the move itself, not life in the new place: the cost, the paperwork or the journey.",
+      "speaker": "gloop"
+    },
+    "gw.hint.reasons.fact": {
+      "text": "Something you chose is true, but it isn't a reason for moving. Look for the word 'because'.",
+      "speaker": "gloop"
+    },
+    "gw.hint.reasons.one": {
+      "text": "People usually move for more than one reason. Look for every 'because' in the letter.",
+      "speaker": "gloop"
+    },
+    "gw.hint.reasons.missed": {
+      "text": "There's another reason in the letter. Look for every 'because'.",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.machines.pull": {
+      "text": "Where were the farm jobs disappearing: in the place people left, or the place they went to?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.machines.obstacle": {
+      "text": "Obstacles make the journey itself harder. Fewer farm jobs is about life in one of the places. Which one?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.factories.push": {
+      "text": "Where were the new factories: in the place people left, or the place they went to?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.factories.obstacle": {
+      "text": "Obstacles make the journey itself harder. New factories are about life in one of the places. Which one?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.japanHome.pull": {
+      "text": "Was that about life in Japan, the place they left, or in Brazil, where they went?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.japanHome.obstacle": {
+      "text": "Obstacles make the journey itself harder. Only just getting by is about life in one of the places. Which one?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.japanCoffee.push": {
+      "text": "Where were the coffee farms: in the place people left, or the place they went to?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.japanCoffee.obstacle": {
+      "text": "Obstacles make the journey itself harder. The farm work is about one of the places. Which one?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.japanVoyage.push": {
+      "text": "Is a fifty-day voyage about life in Japan, or about the journey itself?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.japanVoyage.pull": {
+      "text": "Is a fifty-day voyage about life in Brazil, or about the journey itself?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.caribbeanJobs.push": {
+      "text": "Where were the jobs: in the place people left, or the place they went to?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.caribbeanJobs.obstacle": {
+      "text": "Obstacles make the journey itself harder. The jobs are about one of the places. Which one?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.caribbeanWork.pull": {
+      "text": "Where were jobs too few: in the place people left, or the place they went to?",
+      "speaker": "gloop"
+    },
+    "gw.hint.hist.caribbeanWork.obstacle": {
+      "text": "Obstacles make the journey itself harder. Too few jobs is about life in one of the places. Which one?",
+      "speaker": "gloop"
+    },
+    "gw.hint.source.ns": {
+      "text": "A crate is on the other side of the equator from its supplier. Check north or south first.",
+      "speaker": "gloop"
+    },
+    "gw.hint.source.ew": {
+      "text": "A crate is on the other side of the prime meridian from its supplier. Check east or west.",
+      "speaker": "gloop"
+    },
+    "gw.hint.source.both": {
+      "text": "A crate is in a different quarter of the map from its supplier. Check north or south, then east or west.",
+      "speaker": "gloop"
+    },
+    "gw.hint.source.near": {
+      "text": "A crate is in the right quarter of the map but on a different pin. Count the grid lines for its numbers.",
+      "speaker": "gloop"
+    },
+    "gw.hint.closure.wheels": {
+      "text": "Look at how the wheels are made: they need spokes. Where do the spokes travel?",
+      "speaker": "gloop"
+    },
+    "gw.hint.closure.wheelsDirect": {
+      "text": "The wheels make the last part of their trip by sea. Follow the wheels' own line to the factory.",
+      "speaker": "gloop"
+    },
+    "gw.hint.closure.wheelsRail": {
+      "text": "Follow the spokes and the wheels. Does either journey use the rail line?",
+      "speaker": "gloop"
+    },
+    "gw.hint.closure.other": {
+      "text": "One part you chose never uses the closed route. Follow its line.",
+      "speaker": "gloop"
+    },
+    "gw.hint.closure.otherRail": {
+      "text": "One part you chose never uses the rail line. Follow its line to the factory.",
+      "speaker": "gloop"
+    },
+    "gw.hint.closure.one": {
+      "text": "More than one part uses that route. Follow every line through it.",
+      "speaker": "gloop"
+    },
+    "gw.hint.closure.missed": {
+      "text": "Another part uses the closed route. Follow every line through it.",
+      "speaker": "gloop"
+    },
+    "gw.hint.closure.missedRail": {
+      "text": "Parts that cross the Pacific ride the rail line too. Follow those lines to the factory.",
+      "speaker": "gloop"
+    },
+    "gw.hint.made.sold": {
+      "text": "Follow the arrows from the factory back to the suppliers. Are they all in the factory's country?",
+      "speaker": "gloop"
+    },
+    "gw.hint.made.one": {
+      "text": "Follow the arrows back from the factory. Do all the parts start in one place?",
+      "speaker": "gloop"
+    },
+    "gw.hint.made.far": {
+      "text": "Distance doesn't stop a problem traveling. Follow the gears' arrow to the shop.",
+      "speaker": "gloop"
+    },
+    "gw.hint.made.local": {
+      "text": "Follow the gears' arrow: it runs to the factory, and the factory sends bikes to every shop.",
+      "speaker": "gloop"
+    },
+    "gw.hint.desk.pin.ns": {
+      "text": "One letter's pin is on the other side of the equator from where it belongs. Check north or south.",
+      "speaker": "gloop"
+    },
+    "gw.hint.desk.pin.ew": {
+      "text": "One letter's pin is on the other side of the prime meridian from where it belongs. Check east or west.",
+      "speaker": "gloop"
+    },
+    "gw.hint.desk.pin.both": {
+      "text": "One letter went to a different quarter of the map. Check north or south, then east or west.",
+      "speaker": "gloop"
+    },
+    "gw.hint.desk.pin.near": {
+      "text": "One letter is in the right quarter but on a different pin. Count the grid lines.",
+      "speaker": "gloop"
+    },
+    "gw.hint.desk.time.wrongway": {
+      "text": "The call time went in the opposite direction. Compare the UTC numbers: who is ahead?",
+      "speaker": "gloop"
+    },
+    "gw.hint.desk.time.same": {
+      "text": "That's the pen pal's own clock time. Yonder's clock shows a different time.",
+      "speaker": "gloop"
+    },
+    "gw.hint.desk.route.long": {
+      "text": "Count the degrees both ways round, east and west. Which is fewer?",
+      "speaker": "gloop"
+    },
+    "gw.hint.desk.route.same": {
+      "text": "The two ways round are the same only when they're 180 degrees apart. Count east and west.",
+      "speaker": "gloop"
+    },
+    "gw.hint.desk.map.poster.globe": {
+      "text": "A globe can't hang flat on a wall. Which flat map keeps sizes fair?",
+      "speaker": "gloop"
+    },
+    "gw.hint.desk.map.poster.mercator": {
+      "text": "Mercator stretches sizes near the poles, so it's unfair for comparing sizes.",
+      "speaker": "gloop"
+    },
+    "gw.hint.desk.map.sail.globe": {
+      "text": "A sailor needs a flat chart where one straight line keeps one compass bearing.",
+      "speaker": "gloop"
+    },
+    "gw.hint.desk.map.sail.equal": {
+      "text": "On an equal-area map, a straight line doesn't keep one compass bearing.",
+      "speaker": "gloop"
+    },
+    "gw.praise.pair": {
+      "text": "You read latitude first, then longitude.",
+      "speaker": "yonder"
+    },
+    "gw.praise.plot": {
+      "text": "You placed the flag on its latitude and longitude.",
+      "speaker": "yonder"
+    },
+    "gw.praise.spanAdd": {
+      "text": "You added across the equator.",
+      "speaker": "yonder"
+    },
+    "gw.praise.spanSub": {
+      "text": "You subtracted on one side of the equator.",
+      "speaker": "yonder"
+    },
+    "gw.praise.km": {
+      "text": "You found the degrees, then turned them into kilometers.",
+      "speaker": "yonder"
+    },
+    "gw.praise.meridian": {
+      "text": "You followed the lines on the globe.",
+      "speaker": "yonder"
+    },
+    "gw.praise.clock": {
+      "text": "You found the difference and turned the clock the right way.",
+      "speaker": "yonder"
+    },
+    "gw.praise.call": {
+      "text": "You turned the pen pal's time into my time.",
+      "speaker": "yonder"
+    },
+    "gw.praise.half": {
+      "text": "You kept the minutes in the time difference.",
+      "speaker": "yonder"
+    },
+    "gw.praise.exception": {
+      "text": "You checked the real time zones.",
+      "speaker": "yonder"
+    },
+    "gw.praise.peel": {
+      "text": "You looked at what flattening really does.",
+      "speaker": "yonder"
+    },
+    "gw.praise.truesize": {
+      "text": "You trusted the real areas over the picture.",
+      "speaker": "yonder"
+    },
+    "gw.praise.ratio": {
+      "text": "You divided the real areas.",
+      "speaker": "yonder"
+    },
+    "gw.praise.mapjob": {
+      "text": "You matched the map to the job.",
+      "speaker": "yonder"
+    },
+    "gw.praise.pushpull": {
+      "text": "You checked which place each card was about.",
+      "speaker": "yonder"
+    },
+    "gw.praise.reasons": {
+      "text": "You found every 'because'.",
+      "speaker": "yonder"
+    },
+    "gw.praise.history": {
+      "text": "You asked which place the factor was about.",
+      "speaker": "yonder"
+    },
+    "gw.praise.source": {
+      "text": "You read each crate's coordinates.",
+      "speaker": "yonder"
+    },
+    "gw.praise.closure": {
+      "text": "You followed every route, step by step.",
+      "speaker": "yonder"
+    },
+    "gw.praise.madewhere": {
+      "text": "You followed the arrows back to the suppliers.",
+      "speaker": "yonder"
+    },
+    "gw.praise.desk": {
+      "text": "You checked every line of the card.",
+      "speaker": "yonder"
+    },
+    "gw.praise.model": {
+      "text": "You followed the worked steps and checked them.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.dive": {
+      "text": "You used the hint and fixed the coordinates.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.span": {
+      "text": "You used the hint and checked the latitudes again.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.lines": {
+      "text": "You used the hint and followed the lines again.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.zone": {
+      "text": "You used the hint and fixed the time.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.real": {
+      "text": "You used the hint and checked the real zones.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.peel": {
+      "text": "You used the hint and looked again.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.move": {
+      "text": "You used the hint and sorted it out.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.crates": {
+      "text": "You used the hint and read the coordinates again.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.trade": {
+      "text": "You used the hint and followed the routes again.",
+      "speaker": "yonder"
+    },
+    "gw.praise.fixed.desk": {
+      "text": "You used the hint and fixed the card.",
+      "speaker": "yonder"
+    },
+    "gw.retry": {
+      "text": "Let's look again.",
+      "speaker": "yonder"
+    },
+    "gw.model": {
+      "text": "Here's how Gloop works it out. Check each step, then confirm.",
+      "speaker": "gloop"
+    },
+    "gw.idle": {
+      "text": "Take your time. Look at the map, then answer.",
+      "speaker": "yonder"
+    },
+    "gw.model.board": {
+      "text": "Here's the answer, filled in on the board. Check it, then confirm.",
+      "speaker": "gloop"
+    }
+  }
+}

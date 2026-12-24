@@ -16,13 +16,13 @@ const pack: ContentPack = {
       kidTitle: "Postcard Port",
       host: "yonder",
       theme: { main: "#A8714A", soft: "#F5EAE2", deep: "#6B4024" },
-      ages: [5, 14],
+      ages: [3, 14],
       pitch: "Travel the world with Yonder.",
       description: "Maps, continents, places and the ways people live around the world, aligned with the National Geography Standards. Maps in the games are for learning, not navigation.",
       status: "live",
       order: 6,
       // D-034: the library as a path for every age; live once ages 3–14 all have a world (docs/PATHS.md)
-      path: { title: "Explore the world with {host}", line: "path.geo.title", live: false, soon: true },
+      path: { title: "Explore the world with {host}", line: "path.geo.title", live: true }, // live since D-056: worlds cover ages 3–14
     },
   ],
   topics: [
