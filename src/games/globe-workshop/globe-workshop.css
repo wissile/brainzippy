@@ -286,7 +286,7 @@
 .gw-time { font-weight: 800; font-size: 15px; }
 .gw-time b { font-family: var(--mono); font-size: 1.3rem; }
 /* the peel slider */
-.gw-flatten { display: flex; align-items: center; gap: 10px; width: min(100%, 360px); flex: none; }
+.gw-flatten { display: flex; align-items: center; gap: 10px; width: min(calc(100% - 16px), 360px); flex: none; } /* room for its focus ring inside the scene (QA 13) */
 .gw-flatten-label { font-weight: 900; font-size: 15px; }
 .gw-slider { position: relative; flex: 1; height: 44px; border-radius: 22px; background: #e9dfc6; border: 3px solid var(--ink); touch-action: none; cursor: pointer; }
 .gw-slider:focus-visible { outline: 4px solid #ffd43b; outline-offset: 2px; }
@@ -498,9 +498,47 @@
   .mode-pushpull .gw-mcard-where { align-self: center; }
   .mode-pushpull .gw-tray.is-cards { gap: 3px; }
   .mode-pushpull .gw-mcard { font-size: 12px; line-height: 1.08; padding: 1px 6px; min-height: 44px; }
-  .mode-pushpull .gw-mcard-n { min-width: 18px; height: 18px; font-size: 11.5px; margin-top: 0; }
+  .mode-pushpull .gw-mcard-n { min-width: 19px; height: 19px; font-size: 12px; margin-top: 0; }
   .mode-pushpull .gw-panel { padding: 3px 5px; gap: 3px; }
   .mode-pushpull .gw-check { min-height: 44px; }
+}
+
+/* ---------- phones (QA 1–3, 6–8): the picture keeps a legible size, the panel gives way ----------
+   Every diagram is 400 viewBox units wide with labels of 14.5–16 units, so it must render ≥ ~330 px wide for ≥ 12 px
+   text. At 360 px the side padding left it 310 px (11.2 px text), and after a miss the method card and the ✓ rows
+   squeezed the scene until the World Desk map was a strip (pins clipped, 3 px text). */
+@media (max-width: 400px) {
+  .game.play-screen:has(.gw-stage) { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+  .game.play-screen:has(.gw-stage) .board { padding-left: 2px; padding-right: 2px; }
+}
+@container gw-stage (max-width: 560px) {
+  /* the diagnosed hint stays captioned in the prompt bar (as on short landscape screens) */
+  .gw-method { display: none !important; }
+  .gw-scene { border-width: 2px; min-height: min(214px, 44cqh); }
+  .gw-mapframe { width: min(calc(100cqw - 4px), calc((100cqh - 4px) * var(--arn))); }
+  .gw-peelwrap .gw-mapframe { width: min(calc(100cqw - 4px), calc((100cqh - 56px) * var(--arn))); }
+  .gw-deskscene .gw-mapframe { width: min(calc(100cqw - 4px), calc((100cqh - 50px) * var(--arn))); }
+  .mode-peel .gw-scene, .mode-truesize .gw-scene, .mode-ratio .gw-scene { min-height: min(262px, 50cqh); }
+  .mode-desk .gw-scene { min-height: min(200px, 42cqh); }
+  /* the World Desk card: each row's label beside its options; Send beside the first letter */
+  .gw-desk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 6px; align-items: center; }
+  .gw-desk > .gw-deskrow { grid-column: 1 / -1; }
+  .gw-desk > .gw-deskrow.is-pin:first-child { grid-column: 1; grid-row: 1; }
+  .gw-desk > .gw-check { grid-column: 2; grid-row: 1; min-width: 0; padding: 0 14px; }
+  .gw-desk.n-pins-2 > .gw-check { grid-column: 1 / -1; grid-row: auto; }
+  .gw-deskrow.is-opts { flex-direction: row; align-items: center; gap: 6px; }
+  .gw-deskrow-label { flex: 0 0 30%; font-size: 12.5px; line-height: 1.1; }
+  .gw-deskopts { flex: 1; gap: 4px; }
+  .gw-deskopt { font-size: 12.5px; padding: 1px 3px; }
+  .gw-deskinfo { font-size: 12.5px; padding: 1px 6px; line-height: 1.2; }
+  /* the supply web's parts are one word each: two columns */
+  .mode-closure .gw-ticks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+}
+/* the narrowest phones: diagram text a touch larger in viewBox units, so it renders ≥ 12 px with room to spare */
+@container gw-stage (max-width: 380px) {
+  .gw-svg-tick, .gw-svg-pill, .gw-svg-box { font-size: 15.5px; }
+  .gw-svg-small, .gw-svg-badge { font-size: 15.5px; }
+  .gw-svg-strong { font-size: 16.5px; }
 }
 
 /* ---------- story ---------- */

@@ -85,8 +85,37 @@ function MapBadge({ progress }: { progress: BoardProps["progress"] }) {
   );
 }
 
+/** The last input's modality, kept across boards (a board's own useKeyboardFlag starts over when a new board mounts). */
+let lastInputKeyboard = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("keydown", (e) => { if (e.key === "Tab" || e.key === "Enter" || e.key === " " || e.key.startsWith("Arrow")) lastInputKeyboard = true; }, true);
+  window.addEventListener("pointerdown", () => { lastInputKeyboard = false; }, true);
+}
+/**
+ * A new board for a keyboard user: when focus has nowhere to be (it fell to the page after Start, or after the last
+ * board's confirmed model unmounted), it goes to the board's first usable control once the board accepts answers.
+ */
+function useFocusNewBoard(id: string) {
+  useEffect(() => {
+    let tries = 0;
+    let t = 0;
+    const tick = () => {
+      const a = document.activeElement as HTMLElement | null;
+      const lost = !a || a === document.body || !document.contains(a);
+      if (!lastInputKeyboard || !lost || tries++ > 80) return;
+      const board = document.querySelector('[data-testid="gw-board"]');
+      const first = Array.from(board?.querySelectorAll<HTMLElement>('button, [role="slider"], [tabindex="0"]') ?? []).find((e) => e.getAttribute("aria-disabled") !== "true" && e.tabIndex >= 0 && !e.closest('[aria-hidden="true"]') && e.getClientRects().length > 0);
+      if (first) first.focus({ preventScroll: true });
+      else t = window.setTimeout(tick, 150);
+    };
+    t = window.setTimeout(tick, 80);
+    return () => window.clearTimeout(t);
+  }, [id]);
+}
+
 /** The stage: inner-game tab, the scene (diagram) and the panel (controls). */
 export function Stage({ ex, progress, scene, panel, sub, extra }: { ex: Exercise; progress: BoardProps["progress"]; scene: React.ReactNode; panel: React.ReactNode; sub?: string; extra?: Record<string, string | number> }) {
+  useFocusNewBoard(ex.id);
   const game: Game = gameOf(ex);
   const mode = modeOf(ex);
   const data = Object.fromEntries(Object.entries(extra ?? {}).map(([k, val]) => [`data-${k}`, val]));
