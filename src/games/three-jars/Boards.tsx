@@ -719,7 +719,8 @@ function Chart({ s, unit, coin, weeks, numbered, lit, name, small }: { s: Saver;
   const step = s.rate;
   const units = Math.round(top / step);
   const goalPct = (s.goal / top) * 100;
-  const icon = unit === "coins" || step < 100 ? <CoinBody c={unit === "coins" ? coin : 10} /> : <NoteBody />;
+  // one coin a week counts jumps, not values: those coins show their emblem face
+  const icon = unit === "coins" ? <CoinBody c={coin} face="emblem" /> : step < 100 ? <CoinBody c={10} /> : <NoteBody />;
   const vb = unit === "money" && step >= 100 ? "0 0 160 80" : "0 0 100 100";
   const start = s.start > 0;
   const cols = Array.from({ length: weeks + (start ? 1 : 0) }, (_, i) => (start ? i : i + 1));

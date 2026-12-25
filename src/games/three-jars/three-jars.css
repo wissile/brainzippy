@@ -217,16 +217,18 @@
 /* goal chart */
 .tj-chart-scene { background: #f3fbff; }
 .tj-chart { width: 100%; height: 100%; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 2px; padding: 6px 8px 4px; min-height: 0; }
-.tj-chart-name { font: 800 0.95rem/1.1 var(--font-display); color: var(--ink); }
+.tj-chart-name { grid-row: 1; font: 800 0.95rem/1.1 var(--font-display); color: var(--ink); }
+.tj-chart > .tj-chart-area { grid-row: 2; }
+.tj-chart > .tj-chart-weeks { grid-row: 3; }
 .tj-chart-area { position: relative; display: grid; gap: 3px; align-items: end; min-height: 0; border-left: 3px solid var(--ink); border-bottom: 3px solid var(--ink); padding: 0 2px; }
 .tj-goal-line { position: absolute; left: 0; right: 0; border-top: 4px dashed #c0392b; z-index: 2; pointer-events: none; }
-.tj-goal-tag { position: absolute; right: 2px; bottom: 2px; display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); font: 800 0.8rem/1.3 var(--font-display); color: var(--ink); white-space: nowrap; }
+.tj-goal-tag { position: absolute; left: 4px; bottom: 3px; display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); font: 800 0.8rem/1.3 var(--font-display); color: var(--ink); white-space: nowrap; }
 .tj-goal-kite { width: 16px; height: 16px; display: inline-block; }
 .tj-goal-kite svg { width: 100%; height: 100%; }
 .tj-col { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: center; border-radius: 6px 6px 0 0; }
 .tj-col.is-lit { background: rgba(255, 212, 59, 0.35); }
 .tj-stack { width: 100%; display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; }
-.tj-stack-item { width: 100%; max-width: 40px; min-height: 0; display: block; }
+.tj-stack-item { width: 100%; max-width: 58px; min-height: 0; display: block; }
 .tj-chart-weeks { display: grid; gap: 3px; padding: 0 2px; }
 .tj-week { text-align: center; font: 800 0.8rem/1.3 var(--font-display); color: var(--ink); min-height: 1.3em; }
 .tj-race { width: 100%; height: 100%; display: grid; grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr); gap: 4px; }
@@ -256,9 +258,9 @@
 .tj-story-stall { width: 100%; height: auto; display: block; }
 .tj-story-jar { position: relative; display: block; width: 100%; aspect-ratio: 100 / 120; }
 .tj-story-jar > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tj-story-jar-in { position: absolute; left: 12%; right: 12%; bottom: 8%; display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 1px; }
+.tj-story-jar-in { position: absolute; left: 12%; right: 12%; bottom: 8%; max-height: 46%; overflow: hidden; display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 1px; }
 .tj-story-jar-in svg { width: 26%; aspect-ratio: 1; }
-.tj-story-jar-icon { position: absolute; left: 30%; top: 30%; width: 40%; aspect-ratio: 1; }
+.tj-story-jar-icon { position: absolute; left: 32%; top: 22%; width: 36%; aspect-ratio: 1; }
 .tj-story-jar-icon svg { width: 100%; height: 100%; }
 .tj-sticker { width: 100%; height: 100%; }
 

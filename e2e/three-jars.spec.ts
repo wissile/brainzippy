@@ -415,7 +415,8 @@ test("keyboard: a new board focuses its first usable control; after a miss focus
   const m = await startAt(page, 6, "match");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Shift+Tab");
-  const first = (m.answer as { items: { id: string }[] }).items[0]!.id;
+  if (m.answer.kind !== "match") throw new Error("match");
+  const first = m.answer.items[0]!.id;
   await page.locator(sel("item", first)).focus();
   await page.keyboard.press("Enter");
   await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid"))).toBe("target");
