@@ -653,11 +653,25 @@ export function FriendArt({ friend, state = "idle", size = "100%" }: { friend: F
   }
 }
 
+/** The friend's toy bunny (feet at x, y): small enough that only the toy, never the friend, goes up the steps. */
+function toyBunny(x: number, y: number, s: number) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx="-4.5" cy="-24" rx="3.5" ry="9" fill="#F3D9E6" {...S} strokeWidth={2.5} />
+      <ellipse cx="4.5" cy="-24" rx="3.5" ry="9" fill="#F3D9E6" {...S} strokeWidth={2.5} />
+      <circle cx="0" cy="-9" r="9" fill="#F3D9E6" {...S} strokeWidth={2.5} />
+      <circle cx="-3" cy="-10" r="1.4" fill={INK} />
+      <circle cx="3" cy="-10" r="1.4" fill={INK} />
+      <circle cx="0" cy="-6.5" r="1.3" fill="#FF8FA3" />
+    </g>
+  );
+}
+
 /** Card icons (problem cards): a picture of the problem itself; the one-word label is HTML beside it (for grown-ups). */
 export function CardIcon({ p }: { p: Problem }) {
   switch (p) {
     case "high":
-      return <g><path d="M18 30 H82" stroke={BL.woodDeep} strokeWidth="6" strokeLinecap="round" /><circle cx="64" cy="20" r="8" fill="#C58A52" {...S} /><path d="M40 86 V46 M30 56 L40 44 L50 56" fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></g>;
+      return <g><path d="M8 86 H92" stroke={INK} strokeWidth="4" strokeLinecap="round" /><rect x="56" y="38" width="34" height="48" rx="3" fill={BL.wood} {...S} /><path d="M50 30 L73 14 L96 30 Z" fill="#FF7A6B" {...S} />{toyBunny(26, 86, 1)}<path d="M44 74 V44 M36 52 L44 42 L52 52" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></g>;
     case "cross":
       return <g><path d="M10 70 Q50 56 90 70 Q50 86 10 70 Z" fill={BL.water} {...S} /><rect x="8" y="46" width="26" height="12" rx="4" fill="#5AB4E8" {...S} /><path d="M60 34 l14 14 M74 34 l-14 14" stroke="#E5484D" strokeWidth="6" strokeLinecap="round" /></g>;
     case "wet":
@@ -720,8 +734,8 @@ export function ProblemProps({ p, fixed = false }: { p: Problem; fixed?: boolean
   const ground = <><rect x="0" y="120" width="200" height="30" fill={BL.grass} /><path d="M0 120 H200" stroke={BL.grassDeep} strokeWidth="3" /></>;
   switch (p) {
     case "high":
-      // the teddy on a high shelf; fixed: a staircase of blocks standing on the ground under the shelf
-      return <g>{ground}<path d="M120 30 H196" stroke={BL.woodDeep} strokeWidth="7" strokeLinecap="round" /><path d="M190 30 V120" stroke={BL.woodDeep} strokeWidth="5" /><g transform="translate(150 4)"><circle cx="12" cy="12" r="10" fill="#C58A52" {...S} /><circle cx="4" cy="4" r="5" fill="#C58A52" {...S} /><circle cx="20" cy="4" r="5" fill="#C58A52" {...S} /><circle cx="9" cy="11" r="1.6" fill={INK} /><circle cx="15" cy="11" r="1.6" fill={INK} /></g>{fixed && <g className="bl-placed"><rect x="130" y="104" width="54" height="16" rx="2" fill="#FF7A6B" {...S} /><rect x="148" y="88" width="36" height="16" rx="2" fill="#5AB4E8" {...S} /><rect x="166" y="72" width="18" height="16" rx="2" fill="#FFD43B" {...S} /></g>}</g>;
+      // a toy bunny on the grass below the play-house porch; fixed: block steps from the grass up to the porch, the bunny on top
+      return <g>{ground}<rect x="126" y="80" width="70" height="40" fill={BL.wood} {...S} /><path d="M130 92 H192 M130 106 H192" stroke={BL.woodDeep} strokeWidth="2" /><rect x="150" y="44" width="42" height="36" rx="2" fill="#FFF3D6" {...S} /><path d="M146 46 L171 24 L196 46 Z" fill="#FF7A6B" {...S} /><rect x="164" y="58" width="14" height="22" rx="2" fill="#5AB4E8" {...S} />{fixed ? toyBunny(138, 80, 1) : toyBunny(108, 120, 1)}{fixed && <g className="bl-placed"><rect x="84" y="107" width="42" height="13" rx="2" fill="#FF7A6B" {...S} /><rect x="98" y="94" width="28" height="13" rx="2" fill="#5AB4E8" {...S} /><rect x="112" y="81" width="14" height="13" rx="2" fill="#FFD43B" {...S} /></g>}</g>;
     case "cross":
       // fixed: a plank bridge resting on the ground on both sides of the puddle
       return <g>{ground}<path d="M62 126 Q120 108 178 126 Q120 146 62 126 Z" fill={BL.water} {...S} /><g transform="translate(26 106)"><rect x="0" y="0" width="30" height="13" rx="5" fill="#5AB4E8" {...S} strokeWidth={2.5} /><circle cx="7" cy="15" r="4.5" fill="#4A4F63" /><circle cx="23" cy="15" r="4.5" fill="#4A4F63" /></g>{fixed && <g className="bl-placed"><rect x="54" y="110" width="132" height="10" rx="3" fill={BL.wood} {...S} /><path d="M62 115 q30 -2 60 0 q30 2 56 0" fill="none" stroke={BL.woodDeep} strokeWidth="2" /></g>}</g>;
@@ -755,7 +769,7 @@ export function ProblemProps({ p, fixed = false }: { p: Problem; fixed?: boolean
 }
 /** Where the friend stands in each scene (percent of the scene box: left, bottom, width). */
 export const FRIEND_AT: Record<Problem, { x: number; b: number; w: number }> = {
-  high: { x: 32, b: 18, w: 30 }, cross: { x: 4, b: 20, w: 22 }, wet: { x: 14, b: 18, w: 28 }, heavy: { x: 26, b: 18, w: 28 },
+  high: { x: 2, b: 18, w: 28 }, cross: { x: 4, b: 20, w: 22 }, wet: { x: 14, b: 18, w: 28 }, heavy: { x: 26, b: 18, w: 28 },
   falls: { x: 16, b: 18, w: 30 }, rolls: { x: 14, b: 18, w: 30 }, step: { x: 6, b: 18, w: 26 }, sunny: { x: 22, b: 30, w: 26 },
   bumpy: { x: 14, b: 18, w: 30 }, hard: { x: 30, b: 33, w: 30 }, sags: { x: 0, b: 18, w: 20 },
 };

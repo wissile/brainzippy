@@ -112,7 +112,7 @@
       "speaker": "brix"
     },
     "bl.prompt.problem.high": {
-      "text": "{friend} wants the teddy on the top shelf. What's the problem?",
+      "text": "{friend}'s toy bunny wants to get up on the play-house porch. What's the problem?",
       "vary": {
         "friend": [
           "Bobbo",
@@ -255,7 +255,7 @@
       "speaker": "brix"
     },
     "bl.prompt.fix.high": {
-      "text": "The teddy is too high to reach. Which build fixes it?",
+      "text": "The porch is too high for the toy bunny. Which build fixes it?",
       "speaker": "brix"
     },
     "bl.prompt.fix.cross": {
@@ -567,7 +567,7 @@
       "speaker": "gloop"
     },
     "bl.hint.card.high": {
-      "text": "That card says too high. Is something up out of reach? Look again!",
+      "text": "That card says too high. Is something too high to get up onto? Look again!",
       "speaker": "gloop"
     },
     "bl.hint.card.cross": {
@@ -611,7 +611,7 @@
       "speaker": "gloop"
     },
     "bl.hint.fix.steps": {
-      "text": "Steps help you reach up high. Is that the problem here?",
+      "text": "Steps help a toy get up onto something high. Is that the problem here?",
       "speaker": "gloop"
     },
     "bl.hint.fix.bridge": {
@@ -811,7 +811,7 @@
       "speaker": "brix"
     },
     "bl.praise.problem.high": {
-      "text": "Yes! The teddy is too high to reach.",
+      "text": "Yes! The porch is too high for the toy bunny.",
       "speaker": "brix"
     },
     "bl.praise.problem.cross": {
@@ -855,7 +855,7 @@
       "speaker": "brix"
     },
     "bl.praise.fix.steps": {
-      "text": "Steady steps! Now the teddy is in reach.",
+      "text": "Steady steps! Now the toy bunny can hop up to the porch.",
       "speaker": "brix"
     },
     "bl.praise.fix.bridge": {

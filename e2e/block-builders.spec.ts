@@ -393,6 +393,8 @@ test("a whole round by keyboard only (level 8 start: both, sort of five, every, 
 const CASES: [number, Mode, ((e: Exercise) => boolean)?][] = [
   [1, "pick"], [1, "bottom"], [4, "stack"], [5, "steady"], [4, "rolls"], [4, "slide"], [5, "sort"], [3, "job"], [6, "every"],
   [3, "problem"], [4, "fix"], [7, "both"], [1, "train"], [3, "train"], [6, "train"],
+  // "Too high" (the toy bunny below the play-house porch; safety review 2026-12-25)
+  [3, "problem", (e) => e.id.includes("-high-")], [4, "fix", (e) => e.id.includes("-high-")],
 ];
 test("first miss: the test plays and Gloop's diagnosed hint; second miss models the answer, in every inner game", async ({ page }, info) => {
   test.setTimeout(900_000);

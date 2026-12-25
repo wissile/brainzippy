@@ -307,7 +307,7 @@ export const FIX_NAME: Record<Fix, string> = {
  * offered with it); `noCard` lists problem cards that could fairly describe the scene too (never shown with it).
  */
 export const PROBLEM_TABLE: Record<Problem, { fix: Fix; noFix: readonly Fix[]; noCard: readonly Problem[]; scene: string }> = {
-  high: { fix: "steps", noFix: ["ramp", "bridge", "pillar", "widebase"], noCard: ["step"], scene: "is reaching for a teddy on a high shelf" },
+  high: { fix: "steps", noFix: ["ramp", "bridge", "pillar", "widebase"], noCard: ["step"], scene: "has a toy bunny that can't get up onto the play-house porch" },
   cross: { fix: "bridge", noFix: ["steps", "ramp", "pillar"], noCard: ["wet", "sags", "step"], scene: "has a toy car stopped at a big puddle" },
   wet: { fix: "lid", noFix: ["shade"], noCard: ["cross"], scene: "has an open toy box with rain falling into it" },
   heavy: { fix: "wheels", noFix: ["roundwheels", "ramp"], noCard: ["bumpy", "step"], scene: "is tugging a big, heavy crate along the ground" },
@@ -714,7 +714,7 @@ export function everyExercise(level: number, rng: Rng, index: number, band?: Gen
 // ---------------------------------------------------------------- Fix-It Friends · problem / fix / both
 
 export const PROBLEM_STORY: Record<Problem, string> = {
-  high: "{friend} wants the teddy on the top shelf.",
+  high: "{friend}'s toy bunny wants to get up on the play-house porch.",
   cross: "{friend}'s toy car wants to get to the other side.",
   wet: "It's raining on {friend}'s toy box.",
   heavy: "{friend} wants to move a big crate of blocks.",
@@ -727,7 +727,7 @@ export const PROBLEM_STORY: Record<Problem, string> = {
   sags: "{friend} made a long plank bridge.",
 };
 export const FIX_PROMPT: Record<Problem, string> = {
-  high: "The teddy is too high to reach. Which build fixes it?",
+  high: "The porch is too high for the toy bunny. Which build fixes it?",
   cross: "The toy car can't cross the puddle. Which build fixes it?",
   wet: "The rain makes the toys wet. Which build fixes it?",
   heavy: "The crate is too heavy to drag. Which build fixes it?",
