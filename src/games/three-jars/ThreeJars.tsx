@@ -64,12 +64,13 @@ const skin: GameSkin = {
     explainLine: "tj.help.value",
     explainFor: (ex: Exercise) => voiced(explainFor(ex)),
     explainKey: innerGameKey,
-    hintLine: "tj.retry",
+    hintLine: "tj.hint.show",
     hintFor: (s: ExerciseState) => voiced(hintFor(s)),
   },
   praise: ["tj.praise.match"],
   praiseFor,
-  hintVoice: { "retry.1": "tj.retry", "hint.show": "tj.hint.show", "hint.model": "tj.retry", "hint.modelTap": "tj.model.tap", "hint.countAlong": "tj.retry" },
+  // "Let's look together." fits every form's worked model (content review M5: not "count it" for coins, bags or jars)
+  hintVoice: { "retry.1": "tj.hint.show", "hint.show": "tj.hint.show", "hint.model": "tj.hint.show", "hint.modelTap": "tj.model.tap", "hint.countAlong": "tj.hint.show" },
   // the worked model's last line names the control to press: Ready, the glowing card or amount, or the glowing coin
   hintVoiceFor: (ex, id) => (id === "hint.modelTap" ? modelTapFor(ex) : undefined),
   alongSteps: alongStepsFor,

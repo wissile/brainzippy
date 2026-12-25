@@ -46,7 +46,7 @@ const pack: ContentPack = {
       topic: "money.coins",
       ages: [5, 8],
       prerequisites: ["money.coins.value"],
-      objective: "Count a collection of coins by value, skip-counting by ones, fives, tens and twenty-fives, biggest coins first.",
+      objective: "Count a collection of coins by value, skip-counting by ones, fives, tens and twenty-fives, starting with the coins worth the most.",
     },
     {
       id: "money.spend.afford",
@@ -80,12 +80,12 @@ const pack: ContentPack = {
       topic: "money.save",
       skills: ["money.coins.value", "money.coins.count", "money.spend.afford", "money.spend.needs-wants", "money.save.jars", "money.save.goal"],
       ages: [5, 8],
-      maxLevel: 9,
+      maxLevel: 16,
       title: "Budge's Three Jars",
       gameType: "money game",
       blurb: "Help Bobbo count his coins and fill his Save, Spend and Share jars with Budge!",
       parentDescription:
-        "Bobbo helped at a market stall and earned some coins, and Budge gives him three jars: Save, Spend and Share. Six small games for 5- to 8-year-olds: tell what each US coin is worth (the small dime is worth more than the bigger nickel); count a jar of coins by value, biggest coins first; check whether there is enough money for a toy, exactly enough or not enough, and how much more is needed; sort what a trip needs from fun extras (fun extras are fine, they just come after the needs); split coins into Save, Spend and Share jars by a picture plan; and count the weeks on a chart until Bobbo can buy his kite. The coins are drawn with the real coins' relative sizes, colors and edges, but with our own pictures, so compare them with real coins together. Everything is spoken and captioned, and nothing is timed; a wrong answer brings a hint about that mistake, and a second shows the answer. Game numbers: real prices and pocket money vary. No real money, purchases or product recommendations.",
+        "Bobbo helped at a market stand and earned some coins, and Budge gives him three jars: Save, Spend and Share. Six small games for 5- to 8-year-olds: tell what each US coin is worth (the small dime is worth more than the bigger nickel); count a jar of coins by value, starting with the coins worth the most; check whether there is enough money for a toy, exactly enough or not enough, and how much more is needed; sort what a trip needs from fun extras (fun extras are fine, they just come after the needs); split coins into Save, Spend and Share jars by a picture plan; and count the weeks on a chart until Bobbo can buy his kite. The coins are drawn with the real coins' relative sizes, colors and edges, but with our own pictures, so compare them with real coins together. Everything is spoken and captioned, and nothing is timed; a wrong answer brings a hint about that mistake, and a second shows the answer. Game numbers: real prices and allowances vary. No real money, purchases or product recommendations.",
       characters: ["budge", "rumble", "puff", "bobbo"],
       load: () => import("../../../games/three-jars/ThreeJars"),
       loadDefinition: () => import("../../../games/three-jars/definition").then((m) => m.threeJars),

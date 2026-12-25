@@ -56,6 +56,17 @@ function Emblem({ e, fill }: { e: (typeof COIN)[Coin]["emblem"]; fill: string })
   }
 }
 
+/** A notched outline: 48 small ridges round the rim. */
+const REEDED = (() => {
+  const n = 96;
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    const r = i % 2 === 0 ? 46 : 43.6;
+    return `${(50 + Math.cos(a) * r).toFixed(2)} ${(50 + Math.sin(a) * r).toFixed(2)}`;
+  });
+  return `M${pts.join(" L")} Z`;
+})();
+
 /** The coin's body as a <g> in a 100×100 box (used by HouseCoin and inside other drawings). */
 export function CoinBody({ c, face = "value" }: { c: Coin; face?: "emblem" | "value" }) {
   const info = COIN[c];
@@ -68,7 +79,8 @@ export function CoinBody({ c, face = "value" }: { c: Coin; face?: "emblem" | "va
   return (
     <g>
       <circle cx="50" cy="53" r="45" fill={INK} opacity="0.16" />
-      <circle cx="50" cy="50" r="45" fill={fill} stroke={INK} strokeWidth="4.5" />
+      {/* a ridged (reeded) edge shows on the outline itself, as on a real dime or quarter (content review L5) */}
+      {ridged ? <path d={REEDED} fill={fill} stroke={INK} strokeWidth="3.5" strokeLinejoin="round" /> : <circle cx="50" cy="50" r="45" fill={fill} stroke={INK} strokeWidth="4.5" />}
       {ridged ? (
         <g stroke={dark} strokeWidth="2.6" strokeLinecap="round">
           {Array.from({ length: 40 }, (_, i) => {
@@ -209,6 +221,7 @@ const Backpack = () => (<g {...S}><path d="M38 24 Q38 12 50 12 Q62 12 62 24" fil
 const LunchBox = () => (<g {...S}><path d="M38 30 Q38 18 50 18 Q62 18 62 30" fill="none" /><rect x="14" y="30" width="72" height="54" rx="10" fill="#FF6B6B" /><path d="M14 50 H86" /><rect x="44" y="44" width="12" height="12" rx="3" fill="#FFD43B" /></g>);
 const Basket = () => (<g {...S}><path d="M24 44 Q50 6 76 44" fill="none" strokeWidth="5" /><circle cx="40" cy="40" r="9" fill="#FF6B6B" /><circle cx="60" cy="38" r="8" fill="#6BCB77" /><path d="M14 44 H86 L76 86 H24 Z" fill="#D9A25E" /><path d="M20 58 H80 M24 72 H76 M38 44 L40 86 M50 44 V86 M62 44 L60 86" stroke="#9A6234" strokeWidth="3" /><path d="M14 44 H86 L76 86 H24 Z" fill="none" /></g>);
 const Blanket = () => (<g {...S}><path d="M12 40 L72 28 L88 62 L28 76 Z" fill="#fff" /><path d="M27 37 L43 73 M42 34 L58 70 M57 31 L73 66 M18 54 L80 43" stroke="#FF6B6B" strokeWidth="6" /><path d="M12 40 L72 28 L88 62 L28 76 Z" fill="none" /></g>);
+const Sneakers = () => (<g {...S}><path d="M10 74 V54 Q10 44 20 44 H34 Q40 58 58 62 Q84 64 90 72 V78 H10 Z" fill="#FFFFFF" /><path d="M10 72 H90" strokeWidth="5" /><path d="M30 50 L38 46 M36 56 L44 52" stroke="#4D96FF" strokeWidth="4" /><path d="M10 78 H90 V84 H10 Z" fill="#4D96FF" /></g>);
 const Shoes = () => (<g {...S}><path d="M10 70 V50 Q10 42 18 42 H28 Q34 52 46 56 Q54 58 56 66 V74 H10 Z" fill="#FF9F43" /><path d="M46 82 V60 Q46 52 54 52 H64 Q70 62 82 66 Q90 68 92 76 V82 Z" fill="#4D96FF" /><path d="M24 50 L30 46 M60 60 L66 56" /></g>);
 const MapArt = () => (<g {...S}><path d="M12 22 L36 14 L64 22 L88 14 V78 L64 86 L36 78 L12 86 Z" fill="#FFF3D6" /><path d="M36 14 V78 M64 22 V86" /><path d="M22 66 Q36 46 48 58 T74 40" fill="none" stroke="#FF6B6B" strokeWidth="4" strokeDasharray="5 6" /><path d="M70 32 L80 42 M80 32 L70 42" stroke="#FF6B6B" strokeWidth="4" /></g>);
 const Kite = () => (<g {...S}><path d="M50 8 L80 40 L50 76 L20 40 Z" fill="#FFD43B" /><path d="M50 8 V76 M20 40 H80" strokeWidth="3" /><path d="M50 76 Q40 84 50 90 Q60 96 52 98" fill="none" strokeWidth="3" /></g>);
@@ -218,7 +231,7 @@ const ART: Record<string, () => React.JSX.Element> = {
   guitar: Guitar, comic: Comic, glow: Glow, beachball: BeachBall, bucket: Bucket, boat: Boat, duck: Duck, wand: Wand, car: Car,
   ball: Ball, partyhat: PartyHat, binoculars: Binoculars, kazoo: Kazoo, yoyo: YoYo, jumprope: JumpRope, drum: Drum, top: Top, pinwheel: Pinwheel,
   jacket: Jacket, sleepingbag: SleepingBag, bottle: Bottle, flashlight: Flashlight, sunhat: SunHat, sunscreen: Sunscreen, raincoat: Raincoat,
-  boots: Boots, backpack: Backpack, lunchbox: LunchBox, basket: Basket, blanket: Blanket, shoes: Shoes, map: MapArt, kite: Kite, stickers: Stickers,
+  boots: Boots, backpack: Backpack, lunchbox: LunchBox, basket: Basket, blanket: Blanket, shoes: Shoes, sneakers: Sneakers, map: MapArt, kite: Kite, stickers: Stickers,
 };
 export const hasArt = (id: string) => id in ART;
 export function ThingArt({ id }: { id: ThingId | ToyId | string }) {

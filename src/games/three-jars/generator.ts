@@ -1,7 +1,7 @@
 import type { AnswerOption, Exercise, ExerciseGenerator, GeneratorBand } from "../../engine/types";
 import { createRng, hashSeed, type Rng } from "../../engine/rng";
 import {
-  BIG_FIRST, COIN, COINS, HALVES, JAR_WORD, PLANS, THINGS, TOYS, TOY_IDS, TRIPS, TRIP_IDS,
+  BIG_FIRST, COIN, COINS, EQUAL_PLAN, HALVES, JAR_WORD, PLANS, UNEQUAL_PLANS, THINGS, TOYS, TOY_IDS, TRIPS, TRIP_IDS,
   count, fmt, jarKey, jarOf, jarParams, jarWords, jarsOf, kinds, lookWords, partsOf, planWords, split, value, weeksTo, words,
   type Coin, type Jar, type JarName, type Plan, type Saver, type ThingId, type ToyId, type TripId,
 } from "./model";
@@ -9,21 +9,28 @@ import {
 /**
  * Budge's Three Jars — procedural exercises. PURE: same (level, rng, index, band) → same exercise.
  * Six inner games on Budge's burrow shelf (docs/curriculum/money.md J2): Coin Detective (value, most, match), Count the
- * Jar (same kind, mixed), Toy Fair (buy, enough, how much more), Camping Trip (needs and fun extras), Split the Jars
+ * Jar (same kind, mixed), Toy Fair (buy, enough, how much more), Packing Time (needs and fun extras), Split the Jars
  * (halves, an unequal plan) and the Goal Chart finale. Each exercise names its form in `params.mode`. Index 0–6 of a
  * band hold the level's forms (newest first); index 7 is the Goal Chart (`closer`). Every amount is integer cents.
  *
- *   Lv  new idea (one)                                  the band's seven slots                                    · Goal Chart
- *   0   tutorial: penny 1¢ and nickel 5¢                value goal value goal value goal value                    · coins, count jumps
- *   1   the small dime is worth more                    most value goal most value most value                     · coins
- *   2   count a jar of one coin kind                    same value most same most value same                      · coins
- *   3   which toy can he buy                            buy same most buy goal same most                          · 10¢ a week
- *   4   needs vs fun extras for a trip                  sort buy same sort most buy sort                          · 10¢ a week
- *   5   split in halves                                 halves sort buy halves same most halves                   · 10¢ a week
- *   6   the quarter; dimes to $1                        match value same buy match halves sort                    · $1 a week
- *   7   count mixed coins, biggest first                mixed match buy mixed sort halves mixed                   · $1 a week
- *   8   enough, exactly or not, and how much more       enough more mixed sort (halves|match) more enough         · $1 a week
- *   9   an unequal plan; head start or two savers       plan (value|most|match) mixed plan (buy|enough|more) sort plan · head start | two savers
+ *   Lv  new idea (one; content review M2)          the band's seven slots                                     · Goal Chart
+ *   0   tutorial: penny 1¢ and nickel 5¢               value goal value goal value goal value                     · coins (numbered)
+ *   1   the small dime is worth more                   most value goal most value most value                      · coins
+ *   2   count a jar of one coin kind                   same value most same most value same                       · coins
+ *   3   which toy can he buy                           buy same most buy goal same most                           · coins
+ *   4   10¢ a week                                     goal buy same most goal same buy                           · 10¢ a week
+ *   5   needs vs fun extras for a trip                 sort buy same sort most buy sort                           · 10¢ a week
+ *   6   split in halves                                halves sort buy halves same most halves                    · 10¢ a week
+ *   7   three equal jars (Share appears)               plan halves sort plan buy same plan                        · 10¢ a week
+ *   8   the quarter                                    match value most match sort (halves|plan) value            · 10¢ a week
+ *   9   dimes, up to $1                                same buy (halves|plan) same match sort buy                 · 10¢ a week
+ *   10  $1 a week (the toy note)                       goal same match buy goal sort (halves|plan)                · $1 a week
+ *   11  count mixed coins, worth-the-most first        mixed match buy mixed sort (halves|plan) mixed             · $1 a week
+ *   12  enough, exactly enough or not enough           enough mixed buy enough sort (halves|plan) enough          · $1 a week
+ *   13  how much more                                  more enough mixed more sort match more                     · $1 a week
+ *   14  unequal plans (2 : 1 : 1, 3 : 1 : 1)            plan (value|most|match) mixed plan (buy|enough|more) sort plan · $1 a week
+ *   15  a head start                                   as level 14                                                · head start
+ *   16  two savers                                     as level 14                                                · head start | two savers
  *
  * No repeats in a round: a round plan (one per round seed, `roundPlan`) deals every bank (coins, jars, toys, trips,
  * splits, goals) level by level, slot by slot, always taking the entry used longest ago, so items close together in
@@ -54,7 +61,7 @@ export const GAME_OF: Record<Form, Game> = {
   goal: "goal-chart",
 };
 export const GAME_TITLE: Record<Game, string> = {
-  "coin-detective": "Coin Detective", "count-jar": "Count the Jar", "toy-fair": "Toy Fair", camping: "Camping Trip", "split-jars": "Split the Jars", "goal-chart": "Goal Chart",
+  "coin-detective": "Coin Detective", "count-jar": "Count the Jar", "toy-fair": "Toy Fair", camping: "Packing Time", "split-jars": "Split the Jars", "goal-chart": "Goal Chart",
 };
 export const SKILL_OF: Record<Form, string> = {
   value: SKILL.value, most: SKILL.value, match: SKILL.value,
@@ -68,17 +75,25 @@ export const SKILL_OF: Record<Form, string> = {
 // ---------------------------------------------------------------- levels
 
 export type Slot = Form | readonly Form[];
+const TOP: readonly Slot[] = ["plan", ["value", "most", "match"], "mixed", "plan", ["buy", "enough", "more"], "sort", "plan"];
 export const TJ_LEVELS: readonly (readonly Slot[])[] = [
   ["value", "goal", "value", "goal", "value", "goal", "value"],
   ["most", "value", "goal", "most", "value", "most", "value"],
   ["same", "value", "most", "same", "most", "value", "same"],
   ["buy", "same", "most", "buy", "goal", "same", "most"],
+  ["goal", "buy", "same", "most", "goal", "same", "buy"],
   ["sort", "buy", "same", "sort", "most", "buy", "sort"],
   ["halves", "sort", "buy", "halves", "same", "most", "halves"],
-  ["match", "value", "same", "buy", "match", "halves", "sort"],
-  ["mixed", "match", "buy", "mixed", "sort", "halves", "mixed"],
-  ["enough", "more", "mixed", "sort", ["halves", "match"], "more", "enough"],
-  ["plan", ["value", "most", "match"], "mixed", "plan", ["buy", "enough", "more"], "sort", "plan"],
+  ["plan", "halves", "sort", "plan", "buy", "same", "plan"],
+  ["match", "value", "most", "match", "sort", ["halves", "plan"], "value"],
+  ["same", "buy", ["halves", "plan"], "same", "match", "sort", "buy"],
+  ["goal", "same", "match", "buy", "goal", "sort", ["halves", "plan"]],
+  ["mixed", "match", "buy", "mixed", "sort", ["halves", "plan"], "mixed"],
+  ["enough", "mixed", "buy", "enough", "sort", ["halves", "plan"], "enough"],
+  ["more", "enough", "mixed", "more", "sort", "match", "more"],
+  TOP,
+  TOP,
+  TOP,
 ];
 export const TJ_MAX_LEVEL = TJ_LEVELS.length - 1;
 /** Items per round (roundLength); the last index of every band is the Goal Chart. */
@@ -102,13 +117,18 @@ export const INTRO: Record<Form, number> = Object.fromEntries(FORMS.map((f) => [
 export const NEW_VARIETY = "new";
 export const varietyOf = (f: Form, level: number): string => (INTRO[f] === level ? NEW_VARIETY : f);
 
-/** What each level allows (money.md J2.4). */
-export const valueCoins = (lv: number): Coin[] => (lv === 0 ? [1, 5] : lv < 6 ? [1, 5, 10] : [...COINS]);
-/** One-kind jars (Count the Jar · same, Toy Fair · buy before level 7, Split the Jars). Dimes from level 6. */
-export const oneKindCoins = (lv: number): Coin[] => (lv < 6 ? [1, 5] : [1, 5, 10]);
+/** The levels that bring in an idea a form keeps using (one new idea per level). */
+export const QUARTER_LEVEL = 8;
+export const DIME_JAR_LEVEL = 9;
+export const MIXED_LEVEL = 11;
+export const UNEQUAL_LEVEL = 14;
+/** What each level allows (money.md J2.4, re-paced in the content review M2). */
+export const valueCoins = (lv: number): Coin[] => (lv === 0 ? [1, 5] : lv < QUARTER_LEVEL ? [1, 5, 10] : [...COINS]);
+/** One-kind jars (Count the Jar · same, Toy Fair · buy before mixed jars, Split the Jars). Dimes from level 9. */
+export const oneKindCoins = (lv: number): Coin[] => (lv < DIME_JAR_LEVEL ? [1, 5] : [1, 5, 10]);
 export type GoalKind = "coins" | "dimes" | "dollars" | "start" | "race";
-/** The Goal Chart's band: one coin a week (0–2), 10¢ a week (3–5), $1 a week (6–8), a head start or two savers (9). */
-export const goalKindsOf = (lv: number): GoalKind[] => (lv <= 2 ? ["coins"] : lv <= 5 ? ["dimes"] : lv <= 8 ? ["dollars"] : ["start", "race"]);
+/** The Goal Chart's band: one penny a week (0–3), 10¢ a week (4–9), $1 a week (10–14), a head start (15), or two savers (16). */
+export const goalKindsOf = (lv: number): GoalKind[] => (lv <= 3 ? ["coins"] : lv <= 9 ? ["dimes"] : lv <= 14 ? ["dollars"] : lv === 15 ? ["start"] : ["start", "race"]);
 
 // ---------------------------------------------------------------- banks
 
@@ -116,7 +136,7 @@ export const goalKindsOf = (lv: number): GoalKind[] => (lv <= 2 ? ["coins"] : lv
 export const ONE_KIND: readonly Jar[] = ([1, 5, 10] as Coin[]).flatMap((c) => Array.from({ length: 9 }, (_, i) => jarOf({ [c]: i + 2 })));
 /**
  * Every mixed jar the world uses: at least two kinds, 3–10 coins, at most 5 pennies; dimes, nickels and pennies up to
- * 99¢ (levels 7–8), or with 1–3 quarters up to $1.00 (level 9).
+ * 99¢, or with 1–3 quarters up to $1.00 (from level 11).
  */
 function mixedJars(): Jar[] {
   const out: Jar[] = [];
@@ -134,14 +154,15 @@ function mixedJars(): Jar[] {
 }
 export const MIXED: readonly Jar[] = mixedJars();
 export const hasQuarter = (j: Jar) => j[25] > 0;
-/** Halves (levels 5–8): an even number (4–10) of one kind; pennies or nickels, dimes too from level 6. */
+/** Halves (from level 6): an even number (4–10) of one kind; pennies or nickels, dimes too from level 9. */
 export interface HalfSetup { coin: Coin; n: number }
 export const HALF_SETUPS: readonly HalfSetup[] = ([1, 5, 10] as Coin[]).flatMap((coin) => [4, 6, 8, 10].map((n) => ({ coin, n })));
-/** Plans (level 9): 2 : 1 : 1, 1 : 1 : 1 or 3 : 1 : 1 with k coins of one kind per part (at most 10 coins). */
+/** Plans: 1 : 1 : 1 from level 7, then 2 : 1 : 1 or 3 : 1 : 1 from level 14, with k coins of one kind per part (at most 10 coins). */
 export interface PlanSetup { plan: number; coin: Coin; k: number }
 export const PLAN_SETUPS: readonly PlanSetup[] = PLANS.flatMap((p, plan) => ([1, 5, 10] as Coin[]).flatMap((coin) => [1, 2, 3].filter((k) => k * partsOf(p) <= 10).map((k) => ({ plan, coin, k }))));
 /** Goals by band. Coins: 3–10 coins (spec 3–6, widened so a round never repeats a goal) at one coin a week. Dimes: 20–60¢ at 10¢. Dollars: $3–$10 at $1. */
 export const COIN_GOALS: readonly number[] = [3, 4, 5, 6, 7, 8, 9, 10];
+export { EQUAL_PLAN, UNEQUAL_PLANS };
 export const DIME_GOALS: readonly number[] = [20, 30, 40, 50, 60];
 export const DOLLAR_GOALS: readonly number[] = [300, 400, 500, 600, 700, 800, 900, 1000];
 /** Head starts: $2–$4 saved, $1 a week, 2–8 weeks to a goal of at most $10 (so G ÷ R is never w ± 1). */
@@ -159,8 +180,9 @@ function races(): Race[] {
     for (const a of savers(goal))
       for (const b of savers(goal)) {
         if (a.start === b.start && a.rate === b.rate) continue;
-        // the race is worth reading only when the two differ in both head start and rate (or the answer is obvious)
-        if (a.start === b.start || a.rate === b.rate) continue;
+        // the race is worth reading only when one has the bigger head start and the other saves more each week: neither
+        // alone decides (no saver has both, content review L3)
+        if ((a.start - b.start) * (a.rate - b.rate) >= 0) continue;
         out.push({ a, b });
       }
   return out;
@@ -173,7 +195,7 @@ export const RACES: readonly Race[] = races();
 export interface Deal {
   form: Form;
   coin?: Coin;
-  /** Coin Detective · value before level 6: [coin, then the three cards in order]. */
+  /** Coin Detective · value before the quarter: [coin, then the three cards in order]. */
   cards?: readonly number[];
   /** Coin Detective · most: the three coins, and whether it asks for the least. */
   set?: readonly Coin[];
@@ -196,21 +218,21 @@ export interface Deal {
 }
 
 /** Least-recently-used dealing: the entry used longest ago (never used first), ties in the round's shuffle order. */
-/** Coin Detective · value before level 6: a coin and the order of the 1¢, 5¢ and 10¢ cards (every order). */
+/** Coin Detective · value before the quarter (level 8): a coin and the order of the 1¢, 5¢ and 10¢ cards (every order). */
 export interface ValueCards { coin: Coin; cards: readonly number[] }
 const perms = (xs: readonly number[]): number[][] => (xs.length <= 1 ? [[...xs]] : xs.flatMap((x, i) => perms([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p])));
 export const VALUE_CARDS: readonly ValueCards[] = ([1, 5, 10] as Coin[]).flatMap((coin) => perms([1, 5, 10]).map((cards) => ({ coin, cards: [coin, ...cards] })));
 export const TUTORIAL_CARDS = [1, 1, 5, 10] as const;
-/** From level 6: a coin and two other values (5¢ always with the dime), in every order. */
+/** From level 8: a coin and two other values (5¢ always with the dime), in every order. */
 export const VALUE_CARDS_Q: readonly ValueCards[] = COINS.flatMap((coin) => {
   const rest = COINS.filter((v) => v !== coin);
   const pairs = coin === 10 ? [[5, 1], [5, 25]] : [[rest[0]!, rest[1]!], [rest[0]!, rest[2]!], [rest[1]!, rest[2]!]];
   return pairs.flatMap((pr) => perms([coin, ...pr]).map((cards) => ({ coin, cards: [coin, ...cards] })));
 });
-/** Coin Detective · most: three coins in every order (and, at level 9, most or least). */
+/** Coin Detective · most: three coins in every order (the quarter sets from level 14). J2.4's "the least" variant is left out (one new idea per level, content review M2). */
 export interface MostCards { coins: readonly Coin[]; least: boolean }
 export const MOST_EARLY: readonly MostCards[] = perms([1, 5, 10]).map((p) => ({ coins: p as Coin[], least: false }));
-export const MOST_LATE: readonly MostCards[] = [[1, 5, 10], [1, 10, 25], [5, 10, 25]].flatMap((set) => perms(set).flatMap((p) => [false, true].map((least) => ({ coins: p as Coin[], least }))));
+export const MOST_LATE: readonly MostCards[] = [[1, 5, 10], [1, 10, 25], [5, 10, 25]].flatMap((set) => perms(set).map((p) => ({ coins: p as Coin[], least: false })));
 /** Coin Detective · match: the four coins in every order. */
 export const MATCH_ORDERS: readonly (readonly Coin[])[] = perms([...COINS]) as Coin[][];
 class Bank<T> {
@@ -270,8 +292,9 @@ export function roundPlan(seed: number): Deal[][] {
   const startGoals = new Bank<Saver>(START_GOALS, (s) => `${s.start}-${s.goal}`, rng);
   const raceBank = new Bank<Race>(RACES, (r) => `${r.a.start}.${r.a.rate}.${r.b.start}.${r.b.rate}.${r.a.goal}`, rng);
   // turning counters: positions, outcomes, asked jars and "exactly the jar" tags rotate through the round
-  const turn = { pos: rng.int(0, 2), outcome: rng.int(0, 2), exact: rng.int(0, 2), half: rng.int(0, 1), plan: rng.int(0, 4), goalCoin: rng.int(0, 2) };
+  const turn = { pos: rng.int(0, 2), outcome: rng.int(0, 2), exact: rng.int(0, 2), half: rng.int(0, 1), plan: rng.int(0, 4), equal: rng.int(0, 2) };
   const ASK_PLAN: readonly JarName[] = ["save", "spend", "save", "share", "save"];
+  const ASK_EQUAL: readonly JarName[] = ["share", "save", "spend"];
   const plan: Deal[][] = [];
   for (let lv = 0; lv <= TJ_MAX_LEVEL; lv++) {
     const row: Deal[] = [];
@@ -281,7 +304,7 @@ export function roundPlan(seed: number): Deal[][] {
       const d: Deal = { form, pos: turn.pos++ % 3 };
       switch (form) {
         case "value":
-          if (lv < 6) {
+          if (lv < QUARTER_LEVEL) {
             const v = valueCards.deal(at, (e) => valueCoins(lv).includes(e.coin));
             d.coin = v.coin;
             d.cards = v.cards;
@@ -292,7 +315,7 @@ export function roundPlan(seed: number): Deal[][] {
           }
           break;
         case "most": {
-          const m = lv < 9 ? mostEarly.deal(at) : mostLate.deal(at);
+          const m = lv < UNEQUAL_LEVEL ? mostEarly.deal(at) : mostLate.deal(at);
           d.set = m.coins;
           d.least = m.least;
           break;
@@ -304,14 +327,15 @@ export function roundPlan(seed: number): Deal[][] {
           d.jar = jars1.deal(at, (j) => oneKindCoins(lv).includes(kinds(j)[0]!));
           break;
         case "mixed":
-          d.jar = mixed.deal(at, (j) => (lv >= 9 ? hasQuarter(j) : !hasQuarter(j)));
+          d.jar = mixed.deal(at);
           break;
         case "buy":
         case "enough":
         case "more": {
-          // Toy Fair jars: one kind before level 7 (counted at level 2), mixed from level 7; 10–80¢ so tags stay under $1
-          const fair = (j: Jar) => value(j) <= 80 && (form === "buy" || value(j) >= 15);
-          d.jar = lv < 7 ? jars1.deal(at, (j) => oneKindCoins(lv).includes(kinds(j)[0]!) && fair(j)) : mixed.deal(at, (j) => fair(j) && (lv >= 9 || !hasQuarter(j)));
+          // Toy Fair jars: one kind before mixed jars (counted at level 2), mixed from level 11; 5–80¢ so no toy costs
+          // 1–4¢ and tags stay at most $1
+          const fair = (j: Jar) => value(j) <= 80 && value(j) >= (form === "buy" ? 5 : 15);
+          d.jar = lv < MIXED_LEVEL ? jars1.deal(at, (j) => oneKindCoins(lv).includes(kinds(j)[0]!) && fair(j)) : mixed.deal(at, fair);
           const n = form === "buy" ? 3 : 1;
           const got: ToyId[] = [];
           for (let k = 0; k < n; k++) got.push(toys.deal(at, () => true, got));
@@ -328,19 +352,20 @@ export function roundPlan(seed: number): Deal[][] {
           d.ask = turn.half++ % 2 === 0 ? "save" : "spend";
           break;
         case "plan":
-          d.plan = plans.deal(at);
-          d.ask = ASK_PLAN[turn.plan++ % ASK_PLAN.length];
+          // three equal parts until level 14 (Share appears and stays equal), then the unequal plans
+          d.plan = plans.deal(at, (p) => (lv < UNEQUAL_LEVEL ? p.plan === EQUAL_PLAN : UNEQUAL_PLANS.includes(p.plan)) && oneKindCoins(lv).includes(p.coin));
+          d.ask = lv < UNEQUAL_LEVEL ? ASK_EQUAL[turn.equal++ % ASK_EQUAL.length] : ASK_PLAN[turn.plan++ % ASK_PLAN.length];
           break;
         case "goal": {
           const kindsHere = goalKindsOf(lv);
-          // level 9 has one Goal Chart (the finale): a head start or two savers, by the round seed
+          // level 16 has one Goal Chart (the finale): a head start or two savers, by the round seed
           const gk = kindsHere.length === 1 ? kindsHere[0]! : kindsHere[hashSeed(seed, "tj-goal", i) % kindsHere.length]!;
           d.goalKind = gk;
           if (gk === "coins") {
             const g = coinGoals.deal(at);
             d.goal = { start: 0, rate: 1, goal: g };
-            const looks = valueCoins(Math.min(lv, 2));
-            d.goalCoin = looks[turn.goalCoin++ % looks.length];
+            // one penny a week: the count of coins is also their value, so nothing clashes with Count the Jar (M3)
+            d.goalCoin = 1;
           } else if (gk === "dimes") d.goal = { start: 0, rate: 10, goal: dimeGoals.deal(at) };
           else if (gk === "dollars") d.goal = { start: 0, rate: 100, goal: dollarGoals.deal(at) };
           else if (gk === "start") d.goal = startGoals.deal(at);
@@ -390,8 +415,8 @@ export function valueExercise(level: number, rng: Rng, index: number, band?: Gen
   const lv = clampLevel(level);
   const d = dealOf(lv, index, band);
   const c: Coin = tutorial ? 1 : d.coin ?? 1;
-  // before the quarter (level 6) the cards are always 1¢, 5¢ and 10¢; from level 6 two others, with 5¢ whenever it's a dime
-  const others: number[] = lv < 6 ? [1, 5, 10].filter((v) => v !== c) : c === 10 ? [5, rng.pick([1, 25])] : rng.shuffle(COINS.filter((v) => v !== c)).slice(0, 2);
+  // before the quarter (level 8) the cards are always 1¢, 5¢ and 10¢; then two others, with 5¢ whenever it's a dime
+  const others: number[] = lv < QUARTER_LEVEL ? [1, 5, 10].filter((v) => v !== c) : c === 10 ? [5, rng.pick([1, 25])] : rng.shuffle(COINS.filter((v) => v !== c)).slice(0, 2);
   const vals = tutorial ? [1, 5, 10] : d.cards ? d.cards.slice(1) : placeAt(rng, c as number, others, d.pos ?? 0);
   const options = vals.map(valueCard);
   return {
@@ -406,23 +431,21 @@ export function valueExercise(level: number, rng: Rng, index: number, band?: Gen
   };
 }
 
-/** Coin Detective · most (or least, level 9): three different coins (emblem face). */
+/** Coin Detective · most: three different coins (emblem face). */
 export function mostExercise(level: number, rng: Rng, index: number, band?: GeneratorBand): Gen {
   const lv = clampLevel(level);
   const d = dealOf(lv, index, band);
-  const set = d.set ?? [1, 5, 10];
-  const least = !!d.least;
-  const right = least ? Math.min(...set) as Coin : Math.max(...set) as Coin;
-  const coins = [...set];
+  const coins = [...(d.set ?? [1, 5, 10])];
+  const right = Math.max(...coins) as Coin;
   const options = coins.map(coinOption);
   return {
     ...base(rng, "most", lv, index),
-    objective: least ? "Compare three coins by value and find the one worth the least" : "Compare three coins by value and find the one worth the most",
+    objective: "Compare three coins by value and find the one worth the most",
     answer: { kind: "choice", correct: `c${right}`, options },
     objectKind: "coin",
-    params: { mode: modeOf("most"), least: least ? 1 : 0 },
-    prompt: least ? promptOf("tj.prompt.least", "Which coin is worth the least?") : promptOf("tj.prompt.most", "Which coin is worth the most?"),
-    a11yDescription: `Three coins. ${coins.map((c, i) => `Coin ${i + 1}: ${lookWords(c)}.`).join(" ")} Choose the coin worth the ${least ? "least" : "most"}.`,
+    params: { mode: modeOf("most"), least: 0 },
+    prompt: promptOf("tj.prompt.most", "Which coin is worth the most?"),
+    a11yDescription: `Three coins. ${coins.map((c, i) => `Coin ${i + 1}: ${lookWords(c)}.`).join(" ")} Choose the coin worth the most.`,
   };
 }
 
@@ -494,7 +517,7 @@ export function countExercise(level: number, rng: Rng, index: number, mixed: boo
   const choices = countChoices(rng, j, mixed);
   return {
     ...base(rng, f, lv, index),
-    objective: mixed ? "Count a mixed collection of coins by value, biggest coins first" : `Count a jar of ${COIN[kinds(j)[0]!].plural} by value (skip-count by ${kinds(j)[0]!}s)`,
+    objective: mixed ? "Count a mixed collection of coins by value, starting with the coins worth the most" : `Count a jar of ${COIN[kinds(j)[0]!].plural} by value (skip-count by ${kinds(j)[0]!}s)`,
     answer: { kind: "number", value: v, choices },
     objectKind: "jar",
     params: { mode: modeOf(f), ...jarParams(j) },
@@ -587,14 +610,14 @@ export function moreExercise(level: number, rng: Rng, index: number, band?: Gene
   };
 }
 
-// ---------------------------------------------------------------- Camping Trip
+// ---------------------------------------------------------------- Packing Time (game id camping)
 
 export const BINS: readonly AnswerOption[] = [
   { id: "need", text: "Need for the trip", say: "tj.say.bin.need" },
   { id: "fun", text: "Fun extra", say: "tj.say.bin.fun" },
 ];
 export const thingOption = (t: ThingId): AnswerOption => ({ id: t, art: `thing~${t}`, text: THINGS[t].replace(/^./, (s) => s.toUpperCase()), say: `tj.say.thing.${t}` });
-/** Camping Trip: 2 needs and 2 fun extras from one trip's row (never an excluded thing), into two bags. */
+/** Packing Time: 2 needs and 2 fun extras from one trip's row (never an excluded thing), into two bags. */
 export function sortExercise(level: number, rng: Rng, index: number, band?: GeneratorBand): Gen {
   const lv = clampLevel(level);
   const trip = dealOf(lv, index, band).trip ?? "beach";
@@ -706,7 +729,7 @@ export function goalExercise(level: number, rng: Rng, index: number, band?: Gene
     objective: gk === "start" ? "Count the weeks to a saving goal from a head start (what is already saved counts)" : "Count the weeks to a saving goal on a chart: the same amount each week adds up",
     answer: { kind: "number", value: w, choices },
     objectKind: "chart",
-    params: { mode: modeOf("goal"), gk: GOAL_KINDS.indexOf(gk), g: s.goal, as: s.start, ar: s.rate, coin },
+    params: { mode: modeOf("goal"), gk: GOAL_KINDS.indexOf(gk), g: s.goal, as: s.start, ar: s.rate, coin, num: lv === 0 ? 1 : 0 },
     prompt,
     a11yDescription: `A saving chart. ${s.start ? `Bobbo already has ${words(s.start)}. ` : ""}Each column is a week, and Bobbo adds ${gk === "coins" ? `one ${COIN[coin].name}` : words(s.rate)} each week. The goal line is at ${amountWords(gk, s.goal)}. Three choices: ${choices.map(weeksText).join(", ")}. Choose how many weeks until Bobbo reaches the goal.`,
   };

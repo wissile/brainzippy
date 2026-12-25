@@ -121,6 +121,8 @@ const coinsFor = (ex: Exercise, cents: number) => cents / splitOf(ex).coin;
 /** Put things on targets (match, sort) the given way, then press Ready. */
 async function placeAll(page: Page, pairs: Record<string, string>, way: Way) {
   for (const [item, target] of Object.entries(pairs)) {
+    // things checked right after a miss stay locked in place (no longer in the pool)
+    if ((await page.locator(sel("item", item)).count()) === 0) continue;
     if (way === "drag") await dragTo(page, sel("item", item), sel("target", target));
     else {
       await activate(page, sel("item", item), way);
@@ -172,6 +174,16 @@ function wrongValue(ex: Exercise, n: 1 | 2): AnswerValue {
 async function missOnce(page: Page, ex: Exercise, n: 1 | 2) {
   const a = ex.answer;
   const v = wrongValue(ex, n);
+  if (a.kind === "match" && n === 2) {
+    // the second miss: the first thing still in the pool goes on another wrong target, the rest on their own
+    const free: string[] = [];
+    for (const it of a.items) if ((await page.locator(sel("item", it.id)).count()) > 0) free.push(it.id);
+    const first = free[0]!;
+    const wrong = a.targets.map((t) => t.id).filter((t) => t !== a.pairs[first]);
+    const used = (wrongValue(ex, 1) as Record<string, string>)[first];
+    const pairs = { ...a.pairs, [first]: wrong.find((t) => t !== used) ?? wrong[0]! };
+    return placeAll(page, Object.fromEntries(free.map((id) => [id, pairs[id]!])), "tap");
+  }
   if (a.kind === "match") return placeAll(page, v as Record<string, string>, "tap");
   if (a.kind === "number" && !a.choices) return fillJar(page, coinsFor(ex, v as number), "tap");
   return press(page, sel("choice", v as string | number));
@@ -332,7 +344,7 @@ test("a whole round from the tutorial by tap: pointing hand, the Save jar fills 
   expect(errors).toEqual([]);
 });
 
-test("a whole round by keyboard only (level 6 start: halves, sort, buy, the quarter, match, mixed, Goal Chart)", async ({ page }) => {
+test("a whole round by keyboard only (level 6 start: sort, buy, count, halves, three equal jars, Goal Chart)", async ({ page }) => {
   test.setTimeout(300_000);
   const errors = collectErrors(page);
   await setState(page, 5);
@@ -344,7 +356,7 @@ test("a whole round by keyboard only (level 6 start: halves, sort, buy, the quar
   expect(errors).toEqual([]);
 });
 
-test("a whole round with drag (level 7 start: coins onto value cards, things into bags, coins into the jar); tap on touch screens", async ({ page }) => {
+test("a whole round with drag (level 7 start: coins into the jars, things into bags); tap on touch screens", async ({ page }) => {
   test.setTimeout(300_000);
   const errors = collectErrors(page);
   await setState(page, 6);
@@ -354,7 +366,7 @@ test("a whole round with drag (level 7 start: coins onto value cards, things int
   expect(forms.at(-1)).toBe("goal");
   expect(forms.some((f) => DRAGGABLE.includes(f))).toBe(true);
   // and every draggable form on its own
-  for (const [level, form] of [[6, "match"], [4, "sort"], [5, "halves"], [9, "plan"]] as const) {
+  for (const [level, form] of [[8, "match"], [5, "sort"], [6, "halves"], [7, "plan"]] as const) {
     const ex = await startAt(page, level, form);
     await solve(page, "drag", ex);
     await nextExercise(page, ex.id);
@@ -363,10 +375,10 @@ test("a whole round with drag (level 7 start: coins onto value cards, things int
 });
 
 const ALL_FORMS: [number, Form, string?][] = [
-  [0, "value"], [1, "most"], [6, "match"], [2, "same"], [7, "mixed"], [3, "buy"], [8, "enough"], [8, "more"], [4, "sort"], [5, "halves"], [9, "plan"],
-  [0, "goal", "coins"], [3, "goal", "dimes"], [6, "goal", "dollars"], [9, "goal", "start"], [9, "goal", "race"],
+  [0, "value"], [1, "most"], [8, "match"], [2, "same"], [11, "mixed"], [3, "buy"], [12, "enough"], [13, "more"], [5, "sort"], [6, "halves"], [7, "plan", "equal"], [14, "plan", "unequal"],
+  [0, "goal", "coins"], [4, "goal", "dimes"], [10, "goal", "dollars"], [15, "goal", "start"], [16, "goal", "race"],
 ];
-const pickKind = (gk?: string) => (e: Exercise) => !gk || goalKindOf(e) === gk;
+const pickKind = (tag?: string) => (e: Exercise) => !tag || (formOf(e) === "plan" ? (tag === "unequal") === splitOf(e).plan.save > 1 : goalKindOf(e) === tag);
 
 test("first miss brings the diagnosed hint (captioned while muted), second miss shows the worked model, in every inner game", async ({ page }, info) => {
   test.setTimeout(900_000);
@@ -412,7 +424,7 @@ test("keyboard: a new board focuses its first usable control; after a miss focus
   await ready(page);
   await expect.poll(() => page.evaluate(() => { const a = document.activeElement; return !!a && a !== document.body && a.getAttribute("aria-disabled") !== "true"; }), { timeout: 10_000 }).toBe(true);
   // a placing board: Tab lands on the coins, Enter picks one up, Enter on a card places it, Backspace takes it back
-  const m = await startAt(page, 6, "match");
+  const m = await startAt(page, 8, "match");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Shift+Tab");
   if (m.answer.kind !== "match") throw new Error("match");
@@ -451,7 +463,7 @@ test("reduced motion: nothing loops on the board, the coin's value face fades in
 
 test("captions while muted: the prompt, then Budge reads the cards (pre-readers); Hear it again reads them again", async ({ page }) => {
   test.setTimeout(120_000);
-  await startAt(page, 4, "sort");
+  await startAt(page, 5, "sort");
   // after the prompt, Budge reads the bags and the things (captioned)
   await expect.poll(async () => (await page.getByTestId("live-caption").textContent()) ?? "", { timeout: 20_000 }).toMatch(/^(Need for the trip|Fun extra)$/);
   await press(page, '[data-testid="replay"]');

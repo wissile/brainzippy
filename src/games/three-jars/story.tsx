@@ -9,14 +9,14 @@ import type { JarName } from "./model";
 import { saveStore } from "./shared";
 
 /**
- * "Bobbo's three jars" (docs/curriculum/money.md J2.2). Bobbo helped at a market stall all week and earned some coins
+ * "Bobbo's three jars" (docs/curriculum/money.md J2.2). Bobbo helped at a market stand all week and earned some coins
  * (work is shown as ordinary and good). He wants a sticker book now, a big kite later, and to help the island's animal
  * shelter (fictional). Budge gives him three see-through jars, Rumble helps him plan and Puff counts coins. The outro
  * shows the Save jar the round filled (one coin per solved item) and the kite flying over Market Square.
  */
 const scene = (children: React.ReactNode, extra = "") => <div className={`scene tj-story ${extra}`}><BurrowBackground />{children}</div>;
 
-/** The market stall where Bobbo helped (an awning and a table of fruit). */
+/** The market stand where Bobbo helped (an awning and a table of fruit). */
 const Stall = () => (
   <svg viewBox="0 0 200 160" aria-hidden="true" className="tj-story-stall">
     <path d="M10 40 H190 L176 70 H24 Z" fill="#FF9F43" stroke="#2B2140" strokeWidth="6" strokeLinejoin="round" />
@@ -98,7 +98,10 @@ export const threeJarsOutro: StoryBeat[] = [
     </>, "is-outside"),
   },
   {
-    line: "tj.story.outro2",
+    // "followed the plan for every jar" only after a round that split coins into jars (content review M5)
+    get line() {
+      return outroLine(saveStore.get().forms);
+    },
     camera: "close",
     sfx: "complete",
     scene: ({ speaking }) => scene(<>
@@ -120,6 +123,9 @@ export const threeJarsOutro: StoryBeat[] = [
     </>),
   },
 ];
+
+/** The outro's second line, from the forms solved this round. */
+export const outroLine = (forms: readonly string[]): string => (forms.some((f) => f === "halves" || f === "plan") ? "tj.story.outro2" : "tj.story.outro2b");
 
 /** Lines between items, spoken by the runner after the praise (items 2, 4 and 6). */
 export const threeJarsBetween: Record<number, { line: string }> = {

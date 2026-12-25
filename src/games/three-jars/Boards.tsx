@@ -11,7 +11,7 @@ import {
 } from "./generator";
 import { rightCount } from "./logic";
 import {
-  COIN, JAR_WORD, TOYS, TRIPS, centsLine, chartWeeks, coinList, coinWords, fmt, jarFromParams, jarWords, jarsOf, kinds, lookWords, runningTotals, savedAfter, value, weeksTo, words,
+  COIN, JAR_WORD, TOYS, TRIPS, centsLine, chartUnit, chartWeeks, raceTop, unitsFor, coinList, coinWords, fmt, jarFromParams, jarWords, jarsOf, kinds, lookWords, runningTotals, savedAfter, value, weeksTo, words,
   type Coin, type Jar, type JarName, type Saver,
 } from "./model";
 import { Ghost, type ReadItem, focusSel, modelSlice, useAfterMiss, useCommon, useDrag, useMissFocus, usePublish, useReadLabels, useReadyCue, useSize } from "./shared";
@@ -63,11 +63,20 @@ export function ValueBoard(props: P) {
   const { canAct, celebrate, locked } = useCommon(st);
   useReadLabels(st, opts.flatMap(sayOf), !canAct || st.attempts > 0);
   const c = coinOf(ex);
-  const flipped = celebrate || locked || st.eliminated.length > 0;
+  // the coin turns over only when it's right or in the worked model (a first miss must not give the answer, M1)
+  const flipped = celebrate || locked;
   const right = correctOf(ex);
+  // after a miss: the coin whose value was said, beside this one at true scale, so colour, edge and emblem can be compared
+  const said = !flipped && typeof st.eliminated.at(-1) === "string" ? valueOfId(st.eliminated.at(-1) as string) : null;
+  const named = said !== null && isCoinValue(said) ? said : null;
   return (
-    <Layout props={props} form="value" sceneClass="tj-coin-stage" live={flipped ? `The coin turns over: ${coinWords(c)}.` : ""} scene={
-      <span className="tj-magnifier"><FlipCoin c={c} flipped={flipped} size={0.92} /></span>
+    <Layout props={props} form="value" sceneClass="tj-coin-stage" live={flipped ? `The coin turns over: ${coinWords(c)}.` : named ? `Compare: ${words(named)} is the ${COIN[named].name}, ${lookWords(named)}. This coin is ${lookWords(c)}.` : ""} scene={
+      named ? (
+        <span className="tj-compare" data-testid="compare">
+          <span className="tj-compare-coin"><span className="tj-compare-pic"><FlipCoin c={c} flipped={false} size={1} /></span><span className="tj-compare-word">This coin</span></span>
+          <span className="tj-compare-coin is-named"><span className="tj-compare-pic"><FlipCoin c={named} flipped={false} size={1} /></span><span className="tj-compare-word">{`${named}¢ is this one`}</span></span>
+        </span>
+      ) : <span className="tj-magnifier"><FlipCoin c={c} flipped={flipped} size={0.92} /></span>
     }>
       {(descId) => (
         <ChoiceCards st={st} act={props.act} spec={{
@@ -81,6 +90,8 @@ export function ValueBoard(props: P) {
     </Layout>
   );
 }
+
+const isCoinValue = (v: number): v is Coin => v === 1 || v === 5 || v === 10 || v === 25;
 
 export function MostBoard(props: P) {
   const { st } = props;
@@ -174,8 +185,9 @@ export function MatchBoard(props: P) {
   usePublish(ex.id, model ? model : complete ? assign : null);
   useReadyCue(complete && !model, st.phase === "answering", st.attempts, speaking, props.say);
   useReadLabels(st, a.targets.flatMap(sayOf), !act2 || selected !== null || Object.keys(assign).length > 0 || st.attempts > 0);
-  // after a miss the coins that went back show their value face (the coin checks the answer)
-  const flipped = (id: string) => celebrate || !!model || okLocked.includes(id) || st.attempts > 0;
+  // the coins checked right stay on their cards and show their value; the rest keep their emblem face until the
+  // worked model (a first miss must not give the answers away, M1)
+  const flipped = (id: string) => celebrate || !!model || okLocked.includes(id);
   const [poolRef, pool] = useSize<HTMLDivElement>();
   const [cardsRef, cards] = useSize<HTMLDivElement>();
   const coinBox = Math.max(64, Math.min(130, Math.floor(Math.min((pool.w - 30) / 4, pool.h - 8))));
@@ -260,7 +272,7 @@ export { SPARE };
 
 // ---------------------------------------------------------------- Count the Jar
 
-/** The jar's coins, stacked by kind (biggest value first), at true relative sizes. */
+/** The jar's coins, stacked by kind (the coins worth the most first), at true relative sizes. */
 function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, liveTouch }: { jar: Jar; face?: "emblem" | "value"; lit?: number; touched?: readonly number[]; onTouch?: (i: number) => void; running?: readonly number[]; liveTouch?: boolean }) {
   const list = coinList(jar);
   const [ref, box] = useSize<HTMLDivElement>();
@@ -318,7 +330,7 @@ export function CountBoard(props: P) {
   const touchTotals = touched.reduce<number[]>((acc, i) => [...acc, (acc.at(-1) ?? 0) + coinList(jar)[i]!], []);
   const showTrack = st.attempts > 0 && !locked;
   const modelShown = locked || (st.phase === "feedback" && st.feedback?.correct === false && st.attempts >= 2);
-  // Puff counts biggest coin first in the worked model: each step lights a coin and says the running total
+  // Puff counts the coins worth the most first in the worked model: each step lights a coin and says the running total
   const said = useRef(-1);
   useEffect(() => {
     if (!modelShown || st.phase !== "feedback" || alongIndex < 0 || alongIndex === said.current) return;
@@ -384,7 +396,8 @@ export function BuyBoard(props: P) {
   const jar = jarFromParams(ex.params);
   const T = value(jar);
   const { canAct, celebrate, locked } = useCommon(st);
-  useReadLabels(st, opts.flatMap(sayOf), !canAct || st.attempts > 0);
+  // pre-readers hear each toy's name and then its price (content review L1)
+  useReadLabels(st, opts.flatMap((o) => { const l = centsLine(toyOfOption(o).price); return [...sayOf(o), ...(l ? [{ id: o.id, line: l.line, vars: l.vars }] : [])]; }), !canAct || st.attempts > 0);
   const right = correctOf(ex);
   const tried = typeof st.lastAnswer === "string" ? st.lastAnswer : null;
   const barFor = locked || celebrate ? right : st.attempts > 0 ? tried : null;
@@ -408,6 +421,16 @@ export function BuyBoard(props: P) {
 }
 
 const OUT_SIGN: Record<Outcome, string> = { some: ">", exact: "=", short: "<" };
+/** "jar > price": a little jar, the sign and a price tag, so it's clear which side is which (content review L2). */
+function Compare({ o }: { o: Outcome }) {
+  return (
+    <span className="tj-cmp" aria-hidden="true">
+      <span className="tj-cmp-jar"><GlassJar jar="spend" /></span>
+      <b>{OUT_SIGN[o]}</b>
+      <span className="tj-cmp-tag"><svg viewBox="0 0 60 40"><path d="M12 4 H56 V36 H12 L2 20 Z" fill="#fff8e4" stroke="#2b2140" strokeWidth="4" strokeLinejoin="round" /><circle cx="13" cy="20" r="3" fill="#2b2140" /></svg></span>
+    </span>
+  );
+}
 export function EnoughBoard(props: P) {
   const { st } = props;
   const ex = st.exercise;
@@ -430,7 +453,7 @@ export function EnoughBoard(props: P) {
       {(descId) => (
         <ChoiceCards st={st} act={props.act} spec={{
           options: opts, label: "Is there enough? Choose a card", aspect: 1.5, maxH: 130, showText: true, describedBy: descId,
-          render: (o) => <span className="tj-sign-pic" aria-hidden="true">{OUT_SIGN[o.id as Outcome]}</span>,
+          render: (o) => <Compare o={o.id as Outcome} />,
           describe: (o) => OUTCOME_TEXT[o.id as Outcome],
           result: (o) => (o.id === correctOf(ex) ? { ok: true, word: "yes" } : { ok: false, word: "no" }),
         }} />
@@ -462,7 +485,7 @@ export function MoreBoard(props: P) {
   );
 }
 
-// ---------------------------------------------------------------- Camping Trip
+// ---------------------------------------------------------------- Packing Time
 
 export function SortBoard(props: P) {
   const { st, alongIndex, say } = props;
@@ -714,14 +737,15 @@ export function SplitBoard(props: P) {
 // ---------------------------------------------------------------- Goal Chart
 
 /** One saver's chart: a column per week, coins (or toy notes) stacking up, and the goal line with the kite. */
-function Chart({ s, unit, coin, weeks, numbered, lit, name, small }: { s: Saver; unit: "coins" | "money"; coin: Coin; weeks: number; numbered: boolean; lit: number; name?: string; small?: boolean }) {
-  const top = Math.max(s.goal, savedAfter(s, weeks));
-  const step = s.rate;
-  const units = Math.round(top / step);
+function Chart({ s, unit, coin, weeks, numbered, lit, name, small, top: sharedTop }: { s: Saver; unit: "coins" | "money"; coin: Coin; weeks: number; numbered: boolean; lit: number; name?: string; small?: boolean; top?: number }) {
+  // one drawn coin or $1 note per unit, so the picture counts true; two savers share one scale (content review H2)
+  const per = unit === "coins" ? 1 : chartUnit(s.rate);
+  const top = sharedTop ?? Math.max(s.goal, savedAfter(s, weeks));
+  const units = unitsFor(top, per);
   const goalPct = (s.goal / top) * 100;
-  // one coin a week counts jumps, not values: those coins show their emblem face
-  const icon = unit === "coins" ? <CoinBody c={coin} face="emblem" /> : step < 100 ? <CoinBody c={10} /> : <NoteBody />;
-  const vb = unit === "money" && step >= 100 ? "0 0 160 80" : "0 0 100 100";
+  // one penny a week counts jumps, not values: those coins show their emblem face
+  const icon = unit === "coins" ? <CoinBody c={coin} face="emblem" /> : per < 100 ? <CoinBody c={10} /> : <NoteBody />;
+  const vb = unit === "money" && per >= 100 ? "0 0 160 80" : "0 0 100 100";
   const start = s.start > 0;
   const cols = Array.from({ length: weeks + (start ? 1 : 0) }, (_, i) => (start ? i : i + 1));
   return (
@@ -731,13 +755,13 @@ function Chart({ s, unit, coin, weeks, numbered, lit, name, small }: { s: Saver;
         <span className="tj-goal-line" style={{ bottom: `${goalPct}%` }}><span className="tj-goal-tag"><span className="tj-goal-kite"><KiteIcon /></span>{`Goal ${amountText(unit === "coins" ? "coins" : "dollars", s.goal)}`}</span></span>
         {cols.map((w) => {
           const have = savedAfter(s, w);
-          const n = Math.round(have / step);
+          const n = unitsFor(have, per);
           const reached = have >= s.goal;
           return (
             <span key={w} className={`tj-col ${w <= lit ? "is-lit" : ""} ${reached ? "reached" : ""}`} data-week={w}>
               <span className="tj-stack" style={{ height: `${(have / top) * 100}%` }}>
                 {Array.from({ length: n }, (_, i) => (
-                  <svg key={i} className="tj-stack-item" viewBox={vb} style={{ height: `${100 / Math.max(n, 1)}%` }} aria-hidden="true" preserveAspectRatio="xMidYMid meet">{icon}</svg>
+                  <svg key={i} className="tj-stack-item" data-unit={per} viewBox={vb} style={{ height: `${100 / Math.max(n, 1)}%` }} aria-hidden="true" preserveAspectRatio="xMidYMid meet">{icon}</svg>
                 ))}
               </span>
             </span>
@@ -757,7 +781,8 @@ export function GoalBoard(props: P) {
   const ex = st.exercise;
   const gk = goalKindOf(ex);
   const { canAct, celebrate, locked } = useCommon(st);
-  const numbered = st.attempts > 0 || celebrate;
+  // the tutorial level numbers its columns from the start, so the finale is plain counting (M2)
+  const numbered = st.attempts > 0 || celebrate || (ex.params?.num ?? 0) === 1;
   const lit = locked ? (st.phase === "answering" ? 99 : alongIndex + 1) : -1;
   const unit = gk === "coins" ? "coins" : "money";
   const coin = (ex.params?.coin ?? 1) as Coin;
@@ -786,8 +811,8 @@ function RaceBoard({ props, a, b, weeks, numbered, lit, opts, canAct }: { props:
   return (
     <Layout props={props} form="race" sceneClass="tj-chart-scene" scene={
       <div className="tj-race">
-        <Chart s={a} unit="money" coin={1} weeks={weeks} numbered={numbered} lit={lit} name="Bobbo" small />
-        <Chart s={b} unit="money" coin={1} weeks={weeks} numbered={numbered} lit={lit} name="Rumble" small />
+        <Chart s={a} unit="money" coin={1} weeks={weeks} numbered={numbered} lit={lit} name="Bobbo" small top={raceTop(a, b, weeks)} />
+        <Chart s={b} unit="money" coin={1} weeks={weeks} numbered={numbered} lit={lit} name="Rumble" small top={raceTop(a, b, weeks)} />
       </div>
     }>
       {(descId) => (

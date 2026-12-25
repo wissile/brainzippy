@@ -25,11 +25,11 @@ export function ThreeJarsBoard(props: BoardProps) {
   const root = useRef<HTMLDivElement>(null);
   // a new round starts with an empty Save jar (the store outlives rounds)
   useEffect(() => {
-    if (progress.done === 0 && saved.done > 0 && saved.lastEx !== ex.id) saveStore.set({ done: 0, lastEx: "" });
+    if (progress.done === 0 && saved.done > 0 && saved.lastEx !== ex.id) saveStore.set({ done: 0, lastEx: "", forms: [] });
   }, [ex.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (celebrate) addSaved(ex.id);
-  }, [celebrate, ex.id]);
+    if (celebrate) addSaved(ex.id, form);
+  }, [celebrate, ex.id, form]);
   // every new board focuses its first usable control for keyboard users (after the runner's own focus move)
   useEffect(() => {
     const t = window.setTimeout(() => {

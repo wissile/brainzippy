@@ -1,10 +1,10 @@
 import type { ExerciseState } from "../../engine/session";
 import type { AnswerValue, Exercise } from "../../engine/types";
 import {
-  OUTCOMES, SPARE, coinOf, coinOfId, countMiss, formOf, goalKindOf, isLeast, saverOf, splitOf, toyOfOption, valueOfId,
+  OUTCOMES, SPARE, coinOf, coinOfId, countMiss, formOf, goalKindOf, saverOf, splitOf, toyOfOption, valueOfId,
   type Form, type GoalKind, type Outcome,
 } from "./generator";
-import { JARS, coinList, jarFromParams, value, weeksTo, type Coin, type JarName } from "./model";
+import { COIN, JARS, coinList, isCoin, jarFromParams, value, weeksTo, type Coin, type JarName } from "./model";
 
 /**
  * What Puff (coins and counting), Budge (buying and needs) and Rumble (jars and goals) say, chosen per form, plus the
@@ -32,8 +32,14 @@ export const EXPLAIN: Record<Form, string> = {
   halves: "tj.help.halves", plan: "tj.help.jars",
   goal: "tj.help.goal",
 };
-const GOAL_EXPLAIN: Record<GoalKind, string> = { coins: "tj.help.goal", dimes: "tj.help.goal", dollars: "tj.help.goal", start: "tj.help.start", race: "tj.help.race" };
-export const explainFor = (ex: Exercise): string => (formOf(ex) === "goal" ? GOAL_EXPLAIN[goalKindOf(ex)] : EXPLAIN[formOf(ex)]);
+/** Each Goal Chart kind has its own first-appearance line, so a new weekly amount is always explained (M2). */
+const GOAL_EXPLAIN: Record<GoalKind, string> = { coins: "tj.help.goal", dimes: "tj.help.goal.dimes", dollars: "tj.help.goal.dollars", start: "tj.help.start", race: "tj.help.race" };
+export function explainFor(ex: Exercise): string {
+  if (formOf(ex) === "goal") return GOAL_EXPLAIN[goalKindOf(ex)];
+  // the tutorial level shows only the penny and the nickel, so its explanation names only those two (M2)
+  if (formOf(ex) === "value" && ex.difficulty === 1) return "tj.help.value.start";
+  return EXPLAIN[formOf(ex)];
+}
 
 // ---------------------------------------------------------------- diagnosis (wrong answer → misconception)
 
@@ -47,10 +53,21 @@ export function firstWrongMatch(ex: Exercise, v: AnswerValue | null): { coin: Co
   }
   return null;
 }
-/** A coin's value answered as another value: the size trap (the dime as 5¢, the nickel as 10¢), else "that value is X's". */
-const valueLine = (coin: Coin, said: number): string => ((coin === 10 && said === 5) || (coin === 5 && said === 10) ? "tj.hint.size" : `tj.hint.is.${said}`);
+/**
+ * A coin answered as another coin's value: the line names the coin whose value was said and points at the ONE feature
+ * that really differs between it and the coin shown (content review H4), never size on a lone coin unless the emblem
+ * says it too:
+ *   penny vs a silver coin → colour · nickel vs dime or quarter → edge · dime vs quarter → emblem (and size).
+ */
+export type Cue = "silver" | "copper" | "ridged" | "smooth" | "star" | "sun";
+export function cueFor(shown: Coin, said: Coin): Cue {
+  if (COIN[shown].metal !== COIN[said].metal) return COIN[shown].metal === "copper" ? "copper" : "silver";
+  if (COIN[shown].edge !== COIN[said].edge) return COIN[shown].edge;
+  return COIN[shown].emblem === "star" ? "star" : "sun";
+}
+export const valueLine = (coin: Coin, said: number): string => (isCoin(said) ? `tj.hint.is.${said}.${cueFor(coin, said)}` : "tj.hint.is.50");
 
-/** The first item put in the wrong bag (Camping Trip): a fun extra in Need, or a need in Fun extra. */
+/** The first item put in the wrong bag (Packing Time): a fun extra in Need, or a need in Fun extra. */
 export function firstWrongSort(ex: Exercise, v: AnswerValue | null): "fun" | "need" | null {
   if (ex.answer.kind !== "match" || !v || typeof v !== "object" || Array.isArray(v)) return null;
   const given = v as Record<string, string>;
@@ -75,18 +92,17 @@ export function enoughMiss(T: number, p: number, picked: Outcome): "compare" | "
 }
 
 /** Split the Jars: what the amount put in the asked jar shows. */
-export type SplitMiss = "never" | "equal" | `which.${JarName}` | "few" | "many";
+export type SplitMiss = `all.${JarName}` | "equal" | `which.${JarName}` | "few" | "many";
 export function splitMiss(ex: Exercise, put: number): SplitMiss {
   const s = splitOf(ex);
   const total = s.n * s.coin;
   const ans = s.parts[s.ask];
-  if (put === total) return "never";
+  // every coin in the asked jar: the line depends on the jar (content review H3)
+  if (put === total) return `all.${s.ask}`;
   const onePart = ans / s.plan[s.ask];
   if (formOf(ex) === "plan") {
     if (s.plan[s.ask] > 1 && put === onePart) return "equal";
     for (const j of JARS) if (j !== s.ask && s.plan[j] > 0 && s.parts[j] !== ans && put === s.parts[j]) return `which.${j}`;
-    const jars = JARS.filter((j) => s.plan[j] > 0).length;
-    if (s.n % jars === 0 && put === (s.n / jars) * s.coin && put !== ans) return "equal";
   }
   return put < ans ? "few" : "many";
 }
@@ -107,7 +123,6 @@ export function hintFor(s: Pick<ExerciseState, "exercise" | "lastAnswer">): stri
     case "most": {
       const picked = coinOfId(asString(v));
       const right = coinOfId(correctOf(ex));
-      if (isLeast(ex)) return `tj.hint.least.${picked}`;
       return right === 10 && picked === 5 ? "tj.hint.size" : `tj.hint.most.${picked}`;
     }
     case "match": {
@@ -139,8 +154,21 @@ export function hintFor(s: Pick<ExerciseState, "exercise" | "lastAnswer">): stri
       return `tj.hint.${m}`;
     }
     case "goal":
-      return goalKindOf(ex) === "race" ? "tj.hint.race" : `tj.hint.${goalMiss(ex, asNumber(v) ?? 0)}`;
+      return goalKindOf(ex) === "race" ? `tj.hint.${raceMiss(ex, asString(v))}` : `tj.hint.${goalMiss(ex, asNumber(v) ?? 0)}`;
   }
+}
+
+/**
+ * Two savers: picked the one with the bigger head start (who saves less each week), the one who saves more each week
+ * (with the smaller head start), "Same week" when one is first, or a name when they tie (content review L3).
+ */
+export function raceMiss(ex: Exercise, picked: string): "race.start" | "race.rate" | "race.same" | "race" {
+  const right = correctOf(ex);
+  if (right === "same") return "race.same";
+  if (picked === "same") return "race";
+  const me = saverOf(ex, picked === "bobbo" ? "a" : "b");
+  const other = saverOf(ex, picked === "bobbo" ? "b" : "a");
+  return me.start > other.start ? "race.start" : "race.rate";
 }
 
 /** Who says a line (the helper on screen matches the voice): Puff for coins and counting, Budge for buying and needs, Rumble for jars and goals. */
@@ -173,7 +201,7 @@ export function modelTapFor(ex: Exercise): string {
 
 /**
  * Steps of the worked model: the coins flip one by one (value, most), each coin goes on its card (match), Puff counts
- * every coin biggest first (counting), the jar and price bars (Toy Fair), each thing goes in its bag (sort), each part
+ * every coin, the coins worth the most first (counting), the jar and price bars (Toy Fair), each thing goes in its bag (sort), each part
  * of the plan fills (split), and Rumble jumps week by week (goal).
  */
 export function alongStepsFor(ex: Exercise): number {
@@ -242,7 +270,6 @@ export function praiseFor(ex: Exercise, st?: Pick<ExerciseState, "attempts">): s
     case "value":
       return [coinOf(ex) === 10 ? "tj.praise.size" : `tj.praise.value.${coinOf(ex)}`];
     case "most": {
-      if (isLeast(ex)) return ["tj.praise.least"];
       return [coinOfId(correctOf(ex)) === 10 ? "tj.praise.size" : "tj.praise.most"];
     }
     case "match":
@@ -253,7 +280,7 @@ export function praiseFor(ex: Exercise, st?: Pick<ExerciseState, "attempts">): s
       return [`tj.praise.skip.${c}`];
     }
     case "mixed":
-      return ["tj.praise.biggest"];
+      return ["tj.praise.worthmost"];
     case "buy":
     case "enough":
       return ["tj.praise.afford"];

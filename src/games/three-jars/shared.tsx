@@ -36,11 +36,11 @@ export const readyStore = store<ReadyState>({ exId: "", value: null });
  * Bobbo's Save jar, coin by coin: one coin per solved item this round (a progress strip, never a timer). The outro
  * shows the jar the round filled.
  */
-export interface SaveState { done: number; lastEx: string }
-export const saveStore = store<SaveState>({ done: 0, lastEx: "" });
-export const addSaved = (exId: string) => {
+export interface SaveState { done: number; lastEx: string; /** forms solved this round (the outro's words match them) */ forms: readonly string[] }
+export const saveStore = store<SaveState>({ done: 0, lastEx: "", forms: [] });
+export const addSaved = (exId: string, form = "") => {
   const b = saveStore.get();
-  if (b.lastEx !== exId) saveStore.set({ done: Math.min(8, b.done + 1), lastEx: exId });
+  if (b.lastEx !== exId) saveStore.set({ done: Math.min(8, b.done + 1), lastEx: exId, forms: [...b.forms, form] });
 };
 /** Who is helping right now (the helper on screen matches the voice), and whether the helper is showing. */
 export type HelperWho = "puff" | "budge" | "rumble";
@@ -48,7 +48,7 @@ export const helperStore = store<{ who: HelperWho; active: boolean }>({ who: "ru
 /** Fresh stores for a fresh world mount (the tray is not remounted per exercise; the boards are). */
 export const resetStores = () => {
   readyStore.set({ exId: "", value: null });
-  saveStore.set({ done: 0, lastEx: "" });
+  saveStore.set({ done: 0, lastEx: "", forms: [] });
   helperStore.set({ who: "rumble", active: false });
 };
 

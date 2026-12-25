@@ -15,19 +15,20 @@ import { lintExercise, validateAnswer } from "../../src/engine/validation";
 import { shouldExplain } from "../../src/game/explainRule";
 import { threeJars, threeJarsTutorial } from "../../src/games/three-jars/definition";
 import {
-  BAND, FORMS, GAME_OF, HALF_SETUPS, INTRO, MIXED, NEW_VARIETY, ONE_KIND, PLAN_SETUPS, RACES, SKILL, SPARE, START_GOALS, TJ_LEVELS, TJ_MAX_LEVEL,
+  BAND, DIME_JAR_LEVEL, EQUAL_PLAN, FORMS, GAME_OF, HALF_SETUPS, INTRO, MIXED, MIXED_LEVEL, NEW_VARIETY, ONE_KIND, PLAN_SETUPS, QUARTER_LEVEL, RACES, SKILL, SPARE, START_GOALS, TJ_LEVELS, TJ_MAX_LEVEL, UNEQUAL_LEVEL,
   candidatesAt, coinOf, coinOfId, countMiss, formOf, formsOfLevel, generateThreeJars, goalKindOf, isLeast, oneKindCoins, outcomeOf, roundPlan, saverOf,
   splitOf, toyOfOption, tripOf, valueCoins, valueOfId, varietyOf, type Form,
 } from "../../src/games/three-jars/generator";
 import {
-  EXPLAIN, alongStepsFor, explainFor, firstWrongMatch, hintFor, idleFor, innerGameKey, modelTapFor, praiseFor, rightCount, splitMiss, whoSays,
+  EXPLAIN, alongStepsFor, cueFor, explainFor, firstWrongMatch, hintFor, idleFor, innerGameKey, modelTapFor, praiseFor, raceMiss, rightCount, splitMiss, valueLine, whoSays,
 } from "../../src/games/three-jars/logic";
 import {
-  COIN, COINS, THINGS, TOY_IDS, TRIPS, TRIP_IDS, binOf, centsLine, coinList, coinPx, count, fmt, jarFromParams, kinds, race, runningTotals, split, value, weeksTo, words,
+  COIN, COINS, THINGS, TOY_IDS, TRIPS, TRIP_IDS, binOf, centsLine, chartUnit, chartWeeks, coinList, coinPx, count, fmt, jarFromParams, kinds, race, raceTop, runningTotals, savedAfter, split, unitsFor, value, weeksTo, words,
   type Coin,
 } from "../../src/games/three-jars/model";
 import { fitGrid, stillInPlay } from "../../src/games/three-jars/shared";
 import voice from "../../src/games/three-jars/voice.json";
+import { outroLine } from "../../src/games/three-jars/story";
 
 const SEEDS = Array.from({ length: 50 }, (_, i) => i * 7919 + 13);
 const all: Exercise[] = [];
@@ -121,8 +122,8 @@ describe("Three Jars: registry, skills and day one", () => {
 });
 
 describe("Three Jars: levels, generator and determinism", () => {
-  it("10 levels (maxLevel 9), one authored tutorial at difficulty 1 (a penny: 1¢, 5¢, 10¢) that lints", () => {
-    expect(threeJars.progression).toEqual({ roundLength: 8, maxLevel: 9, stepUpAfter: 3, stepDownAtAttempts: 3 });
+  it("17 levels (maxLevel 16), one authored tutorial at difficulty 1 (a penny: 1¢, 5¢, 10¢) that lints", () => {
+    expect(threeJars.progression).toEqual({ roundLength: 8, maxLevel: 16, stepUpAfter: 3, stepDownAtAttempts: 3 });
     expect(threeJars.exercises).toEqual([threeJarsTutorial]);
     expect(threeJarsTutorial.tutorial).toBe(true);
     expect(threeJarsTutorial.difficulty).toBe(1);
@@ -132,26 +133,35 @@ describe("Three Jars: levels, generator and determinism", () => {
     expect(ch(threeJarsTutorial).correct).toBe("v1");
   });
 
-  it("the level table: one new idea per level, every slot 7 is the Goal Chart, level 0 is penny, nickel and coin goals only", () => {
-    expect(TJ_LEVELS).toHaveLength(10);
+  it("the level table: one new idea per level (content review M2), every slot 7 is the Goal Chart, level 0 is penny, nickel and penny goals only", () => {
+    expect(TJ_LEVELS).toHaveLength(17);
     for (let l = 0; l <= TJ_MAX_LEVEL; l++) expect(candidatesAt(l, 7)).toEqual(["goal"]);
     expect(formsOfLevel(0).sort()).toEqual(["goal", "value"]);
-    expect(INTRO).toEqual({ value: 0, goal: 0, most: 1, same: 2, buy: 3, sort: 4, halves: 5, match: 6, mixed: 7, enough: 8, more: 8, plan: 9 });
+    expect(INTRO).toEqual({ value: 0, goal: 0, most: 1, same: 2, buy: 3, sort: 5, halves: 6, plan: 7, match: 8, mixed: 11, enough: 12, more: 13 });
+    // each level brings exactly one new thing: a new form, or one of these (quarter 8, dimes in jars 9, 10¢ a week 4,
+    // $1 a week 10, unequal plans 14, head start 15, two savers 16)
+    const extra: Record<number, string> = { 4: "dimes a week", 9: "dime jars", 10: "dollars a week", 14: "unequal plans", 15: "head start", 16: "two savers" };
+    for (let l = 1; l <= TJ_MAX_LEVEL; l++) {
+      const newForms = formsOfLevel(l).filter((f) => INTRO[f] === l);
+      expect(newForms.length + (extra[l] ? 1 : 0), `level ${l}: ${newForms.join(",")} ${extra[l] ?? ""}`).toBe(1);
+    }
     for (const ex of all.filter((e) => levelOf(e) === 0)) {
       if (formOf(ex) === "value") expect([1, 5]).toContain(coinOf(ex));
-      if (formOf(ex) === "goal") expect(goalKindOf(ex)).toBe("coins");
+      if (formOf(ex) === "goal") { expect(goalKindOf(ex)).toBe("coins"); expect(ex.params!.num).toBe(1); }
     }
-    // quarters never before level 6, mixed counts never before level 7
     for (const ex of all) {
       const lv = levelOf(ex);
       const j = jarOfEx(ex);
-      if (lv < 6) {
+      if (lv < QUARTER_LEVEL) {
         expect(j[25], ex.id).toBe(0);
         if (formOf(ex) === "value" || formOf(ex) === "most") expect(JSON.stringify(ex.answer), ex.id).not.toMatch(/c25|v25/);
         expect(formOf(ex)).not.toBe("match");
       }
-      if (lv < 7) expect(formOf(ex)).not.toBe("mixed");
-      if (["same", "buy", "halves"].includes(formOf(ex)) && lv < 7) for (const c of kinds(j)) expect(oneKindCoins(lv), ex.id).toContain(c);
+      if (lv < MIXED_LEVEL) { expect(formOf(ex)).not.toBe("mixed"); expect(kinds(j).length, ex.id).toBeLessThanOrEqual(1); }
+      if (lv < DIME_JAR_LEVEL) expect(j[10], ex.id).toBe(0);
+      if (formOf(ex) === "halves" || formOf(ex) === "plan") if (lv < DIME_JAR_LEVEL) expect(splitOf(ex).coin).not.toBe(10);
+      if (formOf(ex) === "goal" && goalKindOf(ex) === "coins") expect(coinOf(ex), ex.id).toBe(1);
+      if (formOf(ex) === "most") expect(isLeast(ex)).toBe(false);
     }
   });
 
@@ -174,7 +184,7 @@ describe("Three Jars: levels, generator and determinism", () => {
     const b = generateThreeJars(5, createRng(7), 3, { seed: 11, round: 42 });
     expect(a).toEqual(b);
     expect(roundPlan(42)).toBe(roundPlan(42));
-    expect(generateThreeJars(99, createRng(1), 0).id).toContain("-l9n0");
+    expect(generateThreeJars(99, createRng(1), 0).id).toContain("-l16n0");
   });
 
   it("a played round (every pattern) never repeats a form more than four times and always ends with the Goal Chart", () => {
@@ -256,13 +266,13 @@ describe("Three Jars: the solver proves exactly one right answer for every item"
     for (const [f, s] of pos) expect(s.size, f).toBe(3);
   });
 
-  it("Coin Detective · value: the card is the coin's value; 1¢, 5¢, 10¢ before level 6; 5¢ is always offered with the dime", () => {
+  it("Coin Detective · value: the card is the coin's value; 1¢, 5¢, 10¢ before level 8; 5¢ is always offered with the dime", () => {
     for (const ex of byForm("value")) {
       const a = ch(ex);
       expect(valueOfId(a.correct)).toBe(coinOf(ex));
       const vals = a.options.map((o) => valueOfId(o.id));
       expect(vals.filter((v) => v === coinOf(ex))).toHaveLength(1);
-      if (levelOf(ex) < 6) expect([...vals].sort((x, y) => x - y)).toEqual([1, 5, 10]);
+      if (levelOf(ex) < QUARTER_LEVEL) expect([...vals].sort((x, y) => x - y)).toEqual([1, 5, 10]);
       if (coinOf(ex) === 10) expect(vals).toContain(5);
       for (const v of vals) expect(COINS).toContain(v);
       expect(valueCoins(levelOf(ex))).toContain(coinOf(ex));
@@ -270,18 +280,16 @@ describe("Three Jars: the solver proves exactly one right answer for every item"
     expect(new Set(byForm("value").map(coinOf))).toEqual(new Set([1, 5, 10, 25]));
   });
 
-  it("Coin Detective · most / least: three different coins and one right; the dime is right with a bigger coin worth less; the quarter only from level 6, with a dime", () => {
+  it("Coin Detective · most: three different coins and one right; the dime is right with a bigger coin worth less; the quarter only from level 14, with a dime", () => {
     for (const ex of byForm("most")) {
       const a = ch(ex);
       const cs = a.options.map((o) => coinOfId(o.id));
       expect(new Set(cs).size).toBe(3);
       const right = coinOfId(a.correct);
-      expect(right).toBe(isLeast(ex) ? Math.min(...cs) : Math.max(...cs));
-      if (right === 10 && !isLeast(ex)) expect(cs.some((c) => c < 10 && COIN[c].mm > COIN[10].mm)).toBe(true);
-      if (right === 25) { expect(levelOf(ex)).toBeGreaterThanOrEqual(6); expect(cs).toContain(10); }
-      if (isLeast(ex)) { expect(levelOf(ex)).toBe(9); expect(cs).toContain(10); }
+      expect(right).toBe(Math.max(...cs));
+      if (right === 10) expect(cs.some((c) => c < 10 && COIN[c].mm > COIN[10].mm)).toBe(true);
+      if (right === 25) { expect(levelOf(ex)).toBeGreaterThanOrEqual(UNEQUAL_LEVEL); expect(cs).toContain(10); }
     }
-    expect(byForm("most").some(isLeast)).toBe(true);
   });
 
   it("Coin Detective · match: four coins, five value cards, and the spare 50¢ card matches no coin", () => {
@@ -323,6 +331,7 @@ describe("Three Jars: the solver proves exactly one right answer for every item"
       if (prices.includes(T)) exact++;
       if (jarOfEx(ex)[1] === 0) for (const p of prices) expect(p % 5, ex.id).toBe(0);
       for (const p of prices) expect(p >= 1 && p <= 100).toBe(true);
+      expect(T, ex.id).toBeGreaterThanOrEqual(5);
       expect(new Set(opts.map((o) => toyOfOption(o).toy)).size).toBe(3);
     }
     expect(exact / byForm("buy").length).toBeGreaterThanOrEqual(1 / 3 - 0.02);
@@ -367,9 +376,10 @@ describe("Three Jars: the solver proves exactly one right answer for every item"
     for (const t of TRIP_IDS) for (const x of TRIPS[t].needs) expect(TRIPS[t].extras).not.toContain(x);
   });
 
-  it("Split the Jars: T is a whole number of parts of whole coins; the asked jar's cents are its part; the equal split is never right in 2:1:1 or 3:1:1", () => {
+  it("Split the Jars: T is a whole number of parts of whole coins; the asked jar's cents are its part; 1 : 1 : 1 from level 7 (Share asked), unequal from 14; the equal split is never right in 2:1:1 or 3:1:1", () => {
     let save = 0;
-    let plans = 0;
+    let unequal = 0;
+    let shareEqual = 0;
     for (const ex of [...byForm("halves"), ...byForm("plan")]) {
       const s = splitOf(ex);
       const parts = s.plan.save + s.plan.spend + s.plan.share;
@@ -379,15 +389,20 @@ describe("Three Jars: the solver proves exactly one right answer for every item"
       expect(num(ex).value).toBe(s.parts[s.ask]);
       expect(s.parts.save + s.parts.spend + s.parts.share).toBe(s.n * s.coin);
       expect(validateAnswer(ex.answer, s.parts[s.ask]).correct).toBe(true);
-      if (formOf(ex) === "halves") { expect(s.plan).toEqual({ save: 1, spend: 1, share: 0 }); expect(s.n % 2).toBe(0); expect(s.ask).not.toBe("share"); }
-      else {
-        plans++;
+      if (formOf(ex) === "halves") { expect(s.plan).toEqual({ save: 1, spend: 1, share: 0 }); expect(s.n % 2).toBe(0); expect(s.ask).not.toBe("share"); continue; }
+      expect(s.plan.share).toBe(1);
+      const equal = s.plan.save === 1;
+      expect(equal, ex.id).toBe(levelOf(ex) < UNEQUAL_LEVEL);
+      if (equal && s.ask === "share") shareEqual++;
+      if (!equal) {
+        unequal++;
         if (s.ask === "save") save++;
-        expect(s.plan.share).toBe(1);
-        if (s.plan.save > 1) expect(s.n % 3 !== 0 || (s.n / 3) * s.coin !== s.parts[s.ask]).toBe(true);
+        expect(s.n % 3 !== 0 || (s.n / 3) * s.coin !== s.parts[s.ask]).toBe(true);
       }
     }
-    expect(save / plans).toBeGreaterThanOrEqual(0.4);
+    expect(save / unequal).toBeGreaterThanOrEqual(0.4);
+    expect(shareEqual).toBeGreaterThan(0);
+    expect(PLAN_SETUPS.some((p) => p.plan === EQUAL_PLAN)).toBe(true);
   });
 
   it("Goal Chart: whole weeks (2–10) from the rate, goal and head start; head-start items offer G ÷ R; two-saver races have one result", () => {
@@ -411,10 +426,36 @@ describe("Three Jars: the solver proves exactly one right answer for every item"
       if (gk === "start") expect(choices(ex)).toContain(s.goal / s.rate);
       else expect([...choices(ex)].sort((x, y) => x - y)).toEqual([w - 1, w, w + 1]);
       const lv = levelOf(ex);
-      expect(gk).toBe(lv <= 2 ? "coins" : lv <= 5 ? "dimes" : lv <= 8 ? "dollars" : gk);
+      expect(gk).toBe(lv <= 3 ? "coins" : lv <= 9 ? "dimes" : lv <= 14 ? "dollars" : gk);
       if (gk === "dimes") expect(s.goal).toBeLessThanOrEqual(60);
     }
     expect(outcomes).toEqual(new Set(["bobbo", "rumble", "same"]));
+  });
+
+  it("H2: every chart draws one coin, dime or $1 note per unit, true for every week; both race charts share one scale; no race is decided by one saver having both the bigger head start and the bigger weekly amount", () => {
+    for (const r of RACES) {
+      expect((r.a.start - r.b.start) * (r.a.rate - r.b.rate)).toBeLessThan(0);
+      const weeks = Math.min(10, Math.max(weeksTo(r.a), weeksTo(r.b)) + 1);
+      const top = raceTop(r.a, r.b, weeks);
+      expect(top).toBeGreaterThanOrEqual(Math.max(savedAfter(r.a, weeks), savedAfter(r.b, weeks)));
+      for (const s of [r.a, r.b]) for (let w = 0; w <= weeks; w++) {
+        const n = unitsFor(savedAfter(s, w), chartUnit(s.rate));
+        expect(Number.isInteger(n), `${JSON.stringify(s)} w${w}`).toBe(true);
+        expect(n * 100).toBe(savedAfter(s, w));
+      }
+    }
+    for (const ex of byForm("goal")) {
+      const gk = goalKindOf(ex);
+      if (gk === "race") continue;
+      const s = saverOf(ex);
+      const unit = gk === "coins" ? 1 : chartUnit(s.rate);
+      for (let w = 0; w <= chartWeeks(weeksTo(s)); w++) {
+        const n = unitsFor(savedAfter(s, w), unit);
+        expect(Number.isInteger(n)).toBe(true);
+        if (gk === "dollars" || gk === "start") expect(n * 100).toBe(savedAfter(s, w));
+        if (gk === "dimes") expect(n * 10).toBe(savedAfter(s, w));
+      }
+    }
   });
 
   it("money helpers: ¢ under $1, $x.yy from $1; words; the counting voice covers 1–100", () => {
@@ -452,9 +493,9 @@ describe("Three Jars: hints, praise and words", () => {
       seen.add(line);
     }
     // the misconceptions of J2.5 are all reachable
-    for (const id of ["tj.hint.size", "tj.hint.coins", "tj.hint.mixed", "tj.hint.afford", "tj.hint.compare", "tj.hint.short", "tj.hint.price", "tj.hint.jar", "tj.hint.fun", "tj.hint.need", "tj.hint.weeks", "tj.hint.start", "tj.hint.race", "tj.hint.is.1", "tj.hint.is.5", "tj.hint.is.10", "tj.hint.skip.5", "tj.hint.skip.10"]) expect(seen.has(id), id).toBe(true);
-    // the dime called 5¢ is the size trap; a nickel picked as "worth the most" over a dime too
-    expect(hintFor({ exercise: find("value", (e) => coinOf(e) === 10), lastAnswer: "v5" })).toBe("tj.hint.size");
+    for (const id of ["tj.hint.size", "tj.hint.coins", "tj.hint.mixed", "tj.hint.afford", "tj.hint.compare", "tj.hint.short", "tj.hint.price", "tj.hint.jar", "tj.hint.fun", "tj.hint.need", "tj.hint.weeks", "tj.hint.start", "tj.hint.is.1.silver", "tj.hint.is.5.copper", "tj.hint.is.10.copper", "tj.hint.is.5.ridged", "tj.hint.is.10.smooth", "tj.hint.skip.5", "tj.hint.skip.10"]) expect(seen.has(id), id).toBe(true);
+    // a nickel picked as "worth the most" over a dime is the size trap
+    expect(hintFor({ exercise: find("value", (e) => coinOf(e) === 10), lastAnswer: "v5" })).toBe("tj.hint.is.5.ridged");
     expect(hintFor({ exercise: find("most", (e) => !isLeast(e) && ch(e).correct === "c10"), lastAnswer: "c5" })).toBe("tj.hint.size");
     // counting the coins instead of their value
     const nick = find("same", (e) => jarOfEx(e)[5] > 0);
@@ -465,10 +506,51 @@ describe("Three Jars: hints, praise and words", () => {
     expect(hintFor({ exercise: more, lastAnswer: value(jarOfEx(more)) })).toBe("tj.hint.jar");
   });
 
+  it("H3: all the coins in the asked jar gets that jar's own line (Save, Spend or Share)", () => {
+    for (const jar of ["save", "spend", "share"] as const) {
+      const ex = find("plan", (e) => splitOf(e).ask === jar) ?? find("halves", (e) => splitOf(e).ask === jar);
+      expect(ex, jar).toBeDefined();
+      const s = splitOf(ex);
+      const line = hintFor({ exercise: ex, lastAnswer: s.n * s.coin });
+      expect(line).toBe(`tj.hint.all.${jar}`);
+      expect(VOICE_LINES[line], line).toBeDefined();
+    }
+    expect(text("tj.hint.all.spend")).not.toMatch(/never spending/);
+    expect(text("tj.hint.all.save")).toMatch(/never spending/);
+  });
+
+  it("H4: a coin named as another coin's value: the cue is the one feature that differs between the two coins, and no line points at a lone coin's size alone", () => {
+    for (const shown of COINS) for (const said of COINS) {
+      if (shown === said) continue;
+      const cue = cueFor(shown, said);
+      const differs = { copper: COIN[shown].metal !== COIN[said].metal, silver: COIN[shown].metal !== COIN[said].metal, ridged: COIN[shown].edge !== COIN[said].edge, smooth: COIN[shown].edge !== COIN[said].edge, star: COIN[shown].emblem !== COIN[said].emblem, sun: COIN[shown].emblem !== COIN[said].emblem }[cue];
+      expect(differs, `${shown} said ${said}: ${cue}`).toBe(true);
+      // the cue describes the coin SHOWN ("This coin is copper / has ridges / has a star")
+      if (cue === "copper" || cue === "silver") expect(COIN[shown].metal).toBe(cue);
+      if (cue === "ridged" || cue === "smooth") expect(COIN[shown].edge).toBe(cue);
+      if (cue === "star" || cue === "sun") expect(COIN[shown].emblem).toBe(cue);
+      const line = valueLine(shown, said);
+      expect(VOICE_LINES[line], line).toBeDefined();
+      expect(text(line)).toMatch(/This coin/);
+    }
+    // the review's example: a penny named as 5¢ is about colour, never the (shared) smooth edge
+    expect(valueLine(1, 5)).toBe("tj.hint.is.5.copper");
+    for (const id of Object.keys(lines).filter((k) => k.startsWith("tj.hint.is."))) expect(text(id), id).not.toMatch(/Look at this coin's size/);
+  });
+
+  it("L3: two-saver misses are diagnosed (head start, weekly amount, the same week)", () => {
+    const tie = find("goal", (e) => goalKindOf(e) === "race" && ch(e).correct === "same");
+    expect(raceMiss(tie, "bobbo")).toBe("race.same");
+    const win = find("goal", (e) => goalKindOf(e) === "race" && ch(e).correct !== "same");
+    const loser = ch(win).correct === "bobbo" ? "rumble" : "bobbo";
+    expect(["race.start", "race.rate"]).toContain(raceMiss(win, loser));
+    expect(raceMiss(win, "same")).toBe("race");
+  });
+
   it("Split the Jars diagnosis: all of it (never spending), one part for Save (equal split), Save's part for Spend (which jar), else too few / too many", () => {
     const plan = find("plan", (e) => splitOf(e).ask === "save" && splitOf(e).plan.save > 1);
     const s = splitOf(plan);
-    expect(splitMiss(plan, s.n * s.coin)).toBe("never");
+    expect(splitMiss(plan, s.n * s.coin)).toBe("all.save");
     expect(splitMiss(plan, s.parts.save / s.plan.save)).toBe("equal");
     const sp = find("plan", (e) => splitOf(e).ask === "spend" && splitOf(e).plan.save > 1);
     expect(splitMiss(sp, splitOf(sp).parts.save)).toBe("which.save");
@@ -476,7 +558,7 @@ describe("Three Jars: hints, praise and words", () => {
     const h = splitOf(half);
     expect(hintFor({ exercise: half, lastAnswer: h.parts[h.ask] - h.coin })).toBe("tj.hint.half.few");
     expect(hintFor({ exercise: half, lastAnswer: h.parts[h.ask] + h.coin })).toBe("tj.hint.half.many");
-    expect(hintFor({ exercise: half, lastAnswer: h.n * h.coin })).toBe("tj.hint.never");
+    expect(hintFor({ exercise: half, lastAnswer: h.n * h.coin })).toBe(`tj.hint.all.${h.ask}`);
   });
 
   it("match and sort: the first misplaced coin names its card's value; a fun extra in Need and a need in Fun get their own lines; the state line counts the right ones", () => {
@@ -485,7 +567,7 @@ describe("Three Jars: hints, praise and words", () => {
     const dime = "c10";
     const wrong = { ...a.pairs, [dime]: "v5", c5: "v10" };
     expect(firstWrongMatch(m, wrong)).toEqual({ coin: a.items.find((i) => i.id === dime || i.id === "c5")!.id === dime ? 10 : 5, card: a.items.find((i) => i.id === dime || i.id === "c5")!.id === dime ? 5 : 10 });
-    expect(hintFor({ exercise: m, lastAnswer: wrong })).toBe("tj.hint.size");
+    expect(hintFor({ exercise: m, lastAnswer: wrong })).toMatch(/^tj\.hint\.is\.(5\.ridged|10\.smooth)$/);
     expect(hintFor({ exercise: m, lastAnswer: { ...a.pairs, c25: "v50" } })).toBe("tj.hint.is.50");
     const s = find("sort");
     const sa = mt(s);
@@ -524,7 +606,9 @@ describe("Three Jars: hints, praise and words", () => {
   });
 
   it("each form is explained the first time it appears, by the character whose idea it is (Puff coins, Budge buying and needs, Rumble jars and goals)", () => {
-    for (const ex of all) expect(explainFor(ex)).toBe(formOf(ex) === "goal" ? explainFor(ex) : EXPLAIN[formOf(ex)]);
+    for (const ex of all) if (formOf(ex) !== "goal") expect(explainFor(ex)).toBe(formOf(ex) === "value" && ex.difficulty === 1 ? "tj.help.value.start" : EXPLAIN[formOf(ex)]);
+    // the tutorial level names only the penny and the nickel (M2)
+    expect(text("tj.help.value.start")).not.toMatch(/dime|quarter/);
     for (const id of new Set(all.map(explainFor))) {
       expect(lines[id], id).toBeDefined();
       expect(lines[id]!.speaker, id).toBe(whoSays(id));
@@ -543,12 +627,13 @@ describe("Three Jars: hints, praise and words", () => {
       for (const id of praiseFor(ex, { attempts: 1 })) expect(VOICE_LINES[id], id).toBeDefined();
     }
     expect(praiseFor(find("same", (e) => jarOfEx(e)[5] > 0))).toEqual(["tj.praise.skip.5"]);
+    expect(praiseFor(find("mixed"))).toEqual(["tj.praise.worthmost"]);
     for (const [id, l] of Object.entries(lines)) if (id.startsWith("tj.praise")) expect(l.text.toLowerCase(), id).not.toMatch(/smart|genius|clever|brilliant|fast|quick|so good/);
     expect(text("tj.praise.again")).toMatch(/hint/i);
   });
 
   it("every line the world can say exists, its variables are pre-rendered, the prompt pill says what the voice says, lines are short and have known speakers", () => {
-    const ids = new Set<string>(["tj.ready", "tj.back", "tj.retry", "tj.idle", "tj.check", "tj.hint.show", "tj.praise.again", "tj.cent", "tj.cents", "tj.dollar", "tj.say.week1", "tj.say.weeks", "tj.hint.sort.right"]);
+    const ids = new Set<string>(["tj.ready", "tj.back", "tj.idle", "tj.check", "tj.hint.show", "tj.praise.again", "tj.cent", "tj.cents", "tj.dollar", "tj.say.week1", "tj.say.weeks", "tj.hint.sort.right"]);
     for (const ex of [threeJarsTutorial, ...all]) {
       const vars = { ...ex.prompt?.vars, kind: ex.objectKind };
       ids.add(ex.prompt!.line);
@@ -577,6 +662,20 @@ describe("Three Jars: hints, praise and words", () => {
     for (const t of TRIP_IDS) expect(lines[`tj.prompt.trip.${t}`], t).toBeDefined();
     for (const id of TOY_IDS) expect(lines[`tj.say.toy.${id}`], id).toBeDefined();
     for (const id of Object.keys(THINGS)) expect(lines[`tj.say.thing.${id}`], id).toBeDefined();
+  });
+
+  it("M5: the outro says 'followed the plan for every jar' only after a round that split coins", () => {
+    expect(outroLine(["value", "goal"])).toBe("tj.story.outro2b");
+    expect(outroLine(["halves", "goal"])).toBe("tj.story.outro2");
+    expect(VOICE_LINES["tj.story.outro2b"]).toBeDefined();
+  });
+
+  it("M4, M8: every need passes 'could the trip work without it?' (arguable things excluded) and the words are US English", () => {
+    expect(TRIPS.picnic.needs).not.toContain("blanket");
+    expect(TRIPS.hike.needs).not.toContain("map");
+    expect(TRIPS.school.needs).not.toContain("lunchbox");
+    for (const t of TRIP_IDS) expect(TRIPS[t].needs.length).toBeGreaterThanOrEqual(2);
+    for (const [id, l] of Object.entries(lines)) expect(l.text, id).not.toMatch(/spade|pocket money|market stall|Biggest coins|biggest coins first/i);
   });
 
   it("game numbers are labelled as game numbers, the coins are said to be our own drawings, and no real money is involved", () => {
