@@ -22,10 +22,6 @@ const pack: ContentPack = {
     { id: "money.credit", subject: "money", title: "Borrowing and credit", description: "The cost of borrowing, interest from an APR, payment plans and credit records (concepts)." },
     { id: "money.invest", subject: "money", title: "Risk and return", description: "Steady and bumpy growth, why past results promise nothing, and why spreading out lowers risk (concepts)." },
     { id: "money.risk", subject: "money", title: "Insurance and scams", description: "Insurance as many people sharing a rare cost, premiums, deductibles and claims, and spotting too-good offers." },
-    // ---- TEMPORARY STUB (remove when packs/pretend-shop and packs/month-planner merge; they declare these, §J5) ----
-    { id: "money.save", subject: "money", title: "Saving and interest", description: "Saving a little at a time, saving goals, and interest: simple then compound." },
-    { id: "money.budget", subject: "money", title: "Budgeting", description: "Budgets where planned spending fits the income, and opportunity cost." },
-    // ---- END TEMPORARY STUB ----
   ],
   skills: [
     {
@@ -76,24 +72,6 @@ const pack: ContentPack = {
       prerequisites: ["cyber.scam.clues"],
       objective: "Spot the red flags of a too-good-to-be-true money offer (big promises with no risk, a rush, a crowd, a stranger, a secret, a strange way to pay) and choose to tell a trusted adult.",
     },
-    // ---- TEMPORARY STUB (remove when packs/month-planner merges; it declares these, §J5) ----
-    {
-      id: "money.save.simple-interest",
-      title: "Simple interest",
-      topic: "money.save",
-      ages: [10, 12],
-      prerequisites: [],
-      objective: "Compute simple interest: the starting amount × the rate × the years.",
-    },
-    {
-      id: "money.budget.plan",
-      title: "Making a budget",
-      topic: "money.budget",
-      ages: [9, 12],
-      prerequisites: [],
-      objective: "Build a budget where planned spending is no more than income, and name the opportunity cost.",
-    },
-    // ---- END TEMPORARY STUB ----
   ],
   worlds: [
     {

@@ -1,7 +1,8 @@
 import type { ContentPack } from "../../types";
 
 /**
- * Money library (Market Square). Plan: docs/curriculum/money.md. Live with its first world, Budge's Lemonade Stand.
+ * Money library (Market Square). Plan: docs/curriculum/money.md. Live with its first world, Budge's Lemonade Stand; the
+ * journey (path) is live since D-058 with Pretend Shop (3–5), Three Jars (5–8), Month Planner (9–12) and Orchard of Choices (12–14).
  * Host declared in packs/library-hosts (art: src/characters/library); referenced here by id only.
  * Metadata only — game code and data load lazily.
  */
@@ -21,7 +22,7 @@ const pack: ContentPack = {
       status: "live",
       order: 7,
       // D-034: the library as a path for every age; live once ages 3–14 all have a world (docs/PATHS.md)
-      path: { title: "Learn about money with {host}", line: "path.money.title", live: false, soon: true },
+      path: { title: "Learn about money with {host}", line: "path.money.title", live: true }, // live since D-058: worlds cover ages 3–14
     },
   ],
   topics: [

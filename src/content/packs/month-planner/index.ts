@@ -20,11 +20,6 @@ const pack: ContentPack = {
   topics: [
     { id: "money.earn", subject: "money", title: "Earning income", description: "Pay from hours worked and an hourly rate, and take-home pay after deductions." },
     { id: "money.budget", subject: "money", title: "Budgeting", description: "Monthly plans that pay savings first, never spend more than the pay, keep an emergency fund and name what a choice gives up." },
-    // ---- TEMPORARY stub (remove at integration): these two topics are declared by packs/pretend-shop (§J5), which is
-    // being built in parallel. They are here only so this pack's skills resolve on its own branch.
-    { id: "money.spend", subject: "money", title: "Spending choices", description: "Needs and fun extras, comparing prices and better value." },
-    { id: "money.save", subject: "money", title: "Saving and interest", description: "Saving a little at a time, saving goals, interest and keeping savings safe." },
-    // ---- end TEMPORARY stub
   ],
   skills: [
     {
@@ -67,11 +62,6 @@ const pack: ContentPack = {
       prerequisites: ["money.save.goal"],
       objective: "Explain why people keep savings in insured banks and credit unions: deposits are protected, up to a limit, even if the bank closes, and they can earn interest; cash at home is not protected by deposit insurance.",
     },
-    // ---- TEMPORARY stub (remove at integration): declared by packs/pretend-shop (needs-wants) and packs/three-jars
-    // (save.goal) per §J5, both built in parallel. Same ids, ages and topics as §J5, so the prerequisites above resolve.
-    { id: "money.spend.needs-wants", title: "Needs and fun extras", topic: "money.spend", ages: [4, 9], prerequisites: [], objective: "Sort things into needs and fun extras and explain a choice." },
-    { id: "money.save.goal", title: "Saving for a goal", topic: "money.save", ages: [5, 8], prerequisites: [], objective: "Work out how long it takes to reach a saving goal." },
-    // ---- end TEMPORARY stub
   ],
   worlds: [
     {

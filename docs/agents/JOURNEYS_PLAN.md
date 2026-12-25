@@ -14,7 +14,7 @@ social-emotional,engineering,cyber,CHARACTERS,ROADMAP,TEEN_TRACK}.md`, the 8 exi
 | Coding (`cs`, Toggle) | toybox-robots 3–5 | — | garden-path 5–10 | firefly-festival 10–12 | arcade-workshop 12–14 | 3 |
 | Nature (`nature`, Ripple) | riverbank-homes 3–5 | rock-pool-rangers 5–8 | reef-rescue 8–12 | — | rewild-valley 11–14 | 3 |
 | Geography (`geo`, Yonder) | picnic-map 3–5 | — | postcard-trip 5–9 | balloon-atlas 9–12 | globe-workshop 12–14 | 3 |
-| Money (`money`, Budge) | pretend-shop 3–5 | three-jars 5–7 | lemonade-stand 7–10 | budget-island 10–12 | orchard-of-choices 12–14 | 4 |
+| Money (`money`, Budge) | pretend-shop 3–5 | three-jars 5–8 | lemonade-stand 7–10 | month-planner 9–12 | orchard-of-choices 12–14 | 4 |
 | Feelings (`sel`, Snug) | friendship-picnic 3–5 | feelings-garden 4–7 (existing) · two-sides-bridge 7–9 | — | treehouse-talks 9–12 | summit-camp 12–14 | 4 |
 | Engineering (`engr`, Brix) | block-yard 3–5 | playground-build 5–8 | budget-bridge 8–12 | — | rover-workshop 12–14 | 3 |
 | Online safety (`cyber`, Fenn) | ask-first-treehouse 3–5 | secret-keeper-club 5–8 | message-mystery 7–11 | — | byteberry-newsroom 11–14 | 3 |
@@ -313,9 +313,10 @@ mechanisms, sensors and fair tests (rover-workshop). Every world ends in a test,
 - **Hands off:** Teen Lab engineering (Ohm's law, trusses). → prereq `engr.design.iterate` (existing) for `engr.test.fair`.
 
 ## 6. Money — "Learn about money with Budge"
+Built and live since D-058. The detailed spec is `docs/curriculum/money.md` (J0–J6), and each world doc lists where the built world departs from the sketch below.
 Ladder: money buys things, play pennies (pretend-shop) → coin values, choices, three jars (three-jars) → pay, change, profit
-(lemonade-stand) → budget a month (budget-island) → growth, credit, risk (orchard-of-choices → Teen Lab Interest & Loans Desk).
-House rules everywhere: play money, stylised coins (not US Mint replicas; 18 U.S.C. § 504 counsel check), no brands, banks, apps,
+(lemonade-stand) → budget a month (month-planner) → growth, credit, risk (orchard-of-choices → Teen Lab Interest & Loans Desk).
+House rules everywhere: play money, stylised coins (not US Mint replicas; counsel check on 18 U.S.C. §§ 489 and 504 and the Hobby Protection Act), no brands, banks, apps,
 products or crypto, no random rewards, no shaming of wants or families' money.
 
 ### M1 `pretend-shop` · Budge's Pretend Shop · ages 3–5 · prefix `ps`
@@ -333,7 +334,7 @@ products or crypto, no random rewards, no shaming of wants or families' money.
 - **Engaging:** the child runs the till, customers smile and wave, and the shop shelf empties as toys are sold.
 - **Hands off:** coins and saving → three-jars.
 
-### M2 `three-jars` · Budge's Three Jars · ages 5–7 · prefix `tj`
+### M2 `three-jars` · Budge's Three Jars · ages 5–8 · prefix `tj`
 - **Cast:** host Budge; helper Rumble (patient saver); cameo Puff (counts in fives and tens), Bobbo (birthday money).
 - **Story:** Bobbo got birthday money and wants a kite now, a bike later and to help the island animal shelter (fictional): three jars.
 - **Inner games:** (1) **Coin Detective** — name the coin and its value (`choice`, `match`) · `money.coins.value` (new, 5–7).
@@ -348,7 +349,7 @@ products or crypto, no random rewards, no shaming of wants or families' money.
 - **Engaging:** three see-through jars fill live; Bobbo's kite and bike appear when goals are met.
 - **Hands off:** coin values → lemonade-stand's pay and change. → prereq `money.coins.value` for `money.coins.pay` (replace or add to `math.add.within-20`).
 
-### M3 `budget-island` · Budge's Budget Island · ages 10–12 · prefix `bu`
+### M3 `month-planner` · Budge's Month Planner (sketched as "Budget Island") · ages 9–12 · prefix `bu`
 - **Cast:** host Budge; helper Hoot (seed-bank keeper); cameo Brix (storm repair).
 - **Story:** Budge runs the island hut for a month: payday on day 1, bills all month, a storm surprise and a dream to save for.
 - **Inner games:** (1) **Payday** — hours × rate; take-home after a flat "deductions" amount (concept) (`number`) · `money.earn.wages` (spec).
