@@ -62,7 +62,7 @@ export function SeedBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
             <table className="mp-table mp-card-table" data-testid="mp-seedcard">
               <caption>Seed bank card</caption>
               <tbody>
-                <tr><th scope="row">Money saved</th><td className="mp-num">{fmt(Pp)}</td></tr>
+                <tr><th scope="row"><span className="mp-long">Money saved</span><span className="mp-short" aria-hidden="true">Saved</span></th><td className="mp-num">{fmt(Pp)}</td></tr>
                 <tr><th scope="row">Rate</th><td className="mp-num">{r}% a year</td></tr>
                 <tr><th scope="row">Years</th><td className="mp-num">{t}</td></tr>
               </tbody>

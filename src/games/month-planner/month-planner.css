@@ -200,6 +200,7 @@
 .mp-shelf thead th { vertical-align: bottom; }
 .mp-pile { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; max-width: 76px; margin: 0 auto 2px; }
 .mp-pack-name { display: block; font-size: 13.5px; }
+.mp-short { display: none; }
 .mp-tag { display: inline-block; padding: 1px 8px; border-radius: 6px; background: #fffbea; border: 2px solid #b9791a; }
 .mp-onerow td[data-shown="on"] { background: #fff3c9; }
 .mp-salesign { display: block; margin: 0 auto 2px; width: max-content; padding: 0 8px; border-radius: 6px; background: #c8553d; color: #fff; font-weight: 900; font-size: 14px; }
@@ -299,7 +300,22 @@
   .mp-jar { width: min(80px, 26cqw); }
   .mp-rulebanner { font-size: 13px; }
   .mp-jobs td:last-child { font-size: 12.5px; min-width: 90px; }
-  .mp-pile { max-width: 60px; }
+  .mp-pile { max-width: 52px; }
+  /* calendars: compact cells and short labels (the long ones stay for screen readers); the weekly table only where a change edits it */
+  .mp-week-word { display: none; }
+  .mode-surprise .mp-weekly, .mode-leftover .mp-weekly, .mode-where .mp-weekly, .mp-repair { display: none; }
+  /* Seed Bank: the two tables side by side, the plant (decoration) gives way */
+  .mp-sheet-seed .mp-plant { display: none; }
+  .mp-seedcards { flex-wrap: nowrap; gap: 4px; }
+  .mp-seedcards .mp-card-table { min-width: 0; }
+
+  /* three packs on a phone: pack names wrap under their count and the row labels are short (the long ones stay for
+     screen readers), so the shelf fits 360 px */
+  .mp-shelf th, .mp-shelf td { white-space: normal; padding: 2px 4px; }
+  .mp-shelf .mp-pack-name { max-width: 72px; margin: 0 auto; line-height: 1.1; }
+  .mp-stage .mp-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mp-stage .mp-short { display: inline; }
+  .mp-tag { padding: 1px 4px; }
   .mp-bars { gap: 2px; }
   .mp-bar-row { font-size: 13px; gap: 5px; }
   .mp-bars-cap { font-size: 12.5px; }
@@ -361,6 +377,17 @@
   .mp-rulebanner { font-size: 12.5px; padding: 1px 8px; }
   .mp-monthnote { font-size: 12px; padding: 1px 6px; }
   .mp-pile { display: none; }
+  /* calendars: compact cells and short labels (the long ones stay for screen readers); the weekly table only where a change edits it */
+  .mp-week-word { display: none; }
+  .mode-surprise .mp-weekly, .mode-leftover .mp-weekly, .mode-where .mp-weekly, .mp-repair { display: none; }
+  /* Seed Bank: the two tables side by side, the plant (decoration) gives way */
+  .mp-sheet-seed .mp-plant { display: none; }
+  .mp-seedcards { flex-wrap: nowrap; gap: 4px; }
+  .mp-seedcards .mp-card-table { min-width: 0; }
+  .mp-shelf th, .mp-shelf td { white-space: normal; padding: 1px 4px; }
+  .mp-shelf .mp-pack-name { max-width: 80px; margin: 0 auto; line-height: 1.1; }
+  .mp-stage .mp-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mp-stage .mp-short { display: inline; }
   .mp-bars-cap { display: none; }
   .mp-bar-row { font-size: 12.5px; }
   .mp-split { font-size: 12.5px; gap: 3px; }

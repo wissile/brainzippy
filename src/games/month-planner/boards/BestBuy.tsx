@@ -35,13 +35,13 @@ export function BestBuyBoard({ st, act, alongIndex, busy, progress }: BoardProps
               <thead>
                 <tr>
                   <th scope="col"><span className="sr-only">Pack</span></th>
-                  {s.packs.map((pk, k) => <th key={k} scope="col"><Pile item={s.item} n={pk.count} /><span className="mp-pack-name">{pk.count} {itemName(s.item, pk.count)}</span></th>)}
+                  {s.packs.map((pk, k) => <th key={k} scope="col"><Pile item={s.item} n={pk.count} /><span className="mp-pack-name"><b>{pk.count}</b> {itemName(s.item, pk.count)}</span></th>)}
                 </tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Price tag</th>{s.packs.map((pk, k) => <td key={k} className="mp-num"><span className="mp-tag">{fmt(pk.price)}</span></td>)}</tr>
+                <tr><th scope="row"><span className="mp-long">Price tag</span><span className="mp-short" aria-hidden="true">Tag</span></th>{s.packs.map((pk, k) => <td key={k} className="mp-num"><span className="mp-tag">{fmt(pk.price)}</span></td>)}</tr>
                 <tr className="mp-onerow" data-testid="mp-onerow">
-                  <th scope="row">Price for one</th>
+                  <th scope="row"><span className="mp-long">Price for one</span><span className="mp-short" aria-hidden="true">For one</span></th>
                   {s.packs.map((pk, k) => <td key={k} className="mp-num" data-shown={shown(k) ? "on" : "off"}>{shown(k) ? fmt(unitPrice(pk.price, pk.count)) : "?"}</td>)}
                 </tr>
               </tbody>
