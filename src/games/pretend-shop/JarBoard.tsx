@@ -75,7 +75,6 @@ export function JarBoard({ st, act, alongIndex, say }: BoardProps) {
             </span>
           ))}
         </div>}
-        <p className="sr-only" aria-live="polite">{celebrate ? `One penny a day: the jar is full after ${empty === 1 ? "1 day" : `${empty} days`}.` : ""}</p>
       </div>
       <div className="ps-bench ps-cards" ref={cardsRef}>
         <div className="ps-grid is-cards" style={{ gridTemplateColumns: `repeat(${cardGrid.cols}, ${cardGrid.cell}px)`, ["--card" as string]: `${cardGrid.cell}px` }} role="group" aria-label="How many more days? Number cards">

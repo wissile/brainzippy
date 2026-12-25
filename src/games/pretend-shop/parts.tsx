@@ -13,30 +13,56 @@ import { counterStore, focusSoon, readyStore, useAfterMiss, useCommon } from "./
  */
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** A press held for HOLD_MS says the name instead of choosing (the click that ends the hold is swallowed). One press at a time. */
-export const HOLD_MS = 500;
+/**
+ * A press held for HOLD_MS says the name instead of choosing (the click that ends the hold is swallowed). One press at a
+ * time. The keyboard has the same gesture (QA M1): hold Space on a focused option to hear it; a short Space press or
+ * Enter chooses as usual. After a hold the option gets a short blue "heard" ring, so a child learns the difference.
+ * 700 ms (QA L6: young children's ordinary presses can be slow).
+ */
+export const HOLD_MS = 700;
 let holdTimer: number | null = null;
 let heldBy: string | null = null;
+let spaceDown: string | null = null;
 const clearHold = () => {
   if (holdTimer !== null) window.clearTimeout(holdTimer);
   holdTimer = null;
 };
+const heard = (el: HTMLElement | null) => {
+  if (!el) return;
+  el.classList.add("is-heard");
+  window.setTimeout(() => el.classList.remove("is-heard"), 1200);
+};
 export function holdHandlers(id: string, onHold?: () => void) {
   if (!onHold) return {};
+  const start = (el: HTMLElement | null) => {
+    heldBy = null;
+    clearHold();
+    holdTimer = window.setTimeout(() => {
+      holdTimer = null;
+      heldBy = id;
+      heard(el);
+      onHold();
+    }, HOLD_MS);
+  };
   return {
-    onPointerDown: () => {
-      heldBy = null;
-      clearHold();
-      holdTimer = window.setTimeout(() => {
-        holdTimer = null;
-        heldBy = id;
-        onHold();
-      }, HOLD_MS);
-    },
+    onPointerDown: (e?: React.PointerEvent<HTMLElement>) => start((e?.currentTarget as HTMLElement | undefined) ?? null),
     onPointerUp: clearHold,
     onPointerLeave: clearHold,
     onPointerCancel: clearHold,
     onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+    onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+      if (e.key !== " " || e.repeat) {
+        if (e.key === " ") e.preventDefault(); // auto-repeat while held: no extra activations
+        return;
+      }
+      spaceDown = id;
+      start(e.currentTarget);
+    },
+    onKeyUp: (e: React.KeyboardEvent<HTMLElement>) => {
+      if (e.key !== " ") return;
+      if (spaceDown === id) clearHold();
+      spaceDown = null;
+    },
   };
 }
 /** True (once) when this click ends a hold on `id`: the press said the name, so it doesn't choose. */

@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { audio } from "../../audio/AudioEngine";
 import { Gloop, Hoot, Rumble, Zuzu } from "../../characters/Crew";
 import { Bobbo } from "../../characters/Bobbo";
 import type { MascotState } from "../../engine/types";
 import type { BoardProps } from "../../game/boards";
-import { createRng } from "../../engine/rng";
 import { CoinArt, PurseArt, TillArt } from "./art";
 import { FRIEND_NAME, friendOf, layoutOf, modeOf, nOf, type Friend } from "./generator";
+import { countPlacement } from "./layout";
 import { NumberFace, Pick, useMissFocus } from "./parts";
 import { focusSel, gridFor, touchStore, useCommon, useFocusOnLoad, useSize } from "./shared";
 
@@ -47,25 +47,22 @@ export function CountBoard({ st, act, alongIndex, busy, say }: BoardProps) {
   const [cardsRef, cards] = useSize<HTMLDivElement>();
   const cardGrid = gridFor(3, cards.w - 16, cards.h - 16, 150, 12);
 
-  // where each penny sits (in % of the field); scattered pennies keep to a 4 × 3 grid of cells so 64 px pennies never overlap
-  const spots = useMemo(() => {
-    const r = createRng(ex.seed);
-    if (layout === "scatter") {
-      const cells = r.shuffle(Array.from({ length: 12 }, (_, i) => i)).slice(0, n);
-      return cells.map((c) => ({ x: 12.5 + (c % 4) * 25 + (r.next() - 0.5) * 6, y: 16.7 + Math.floor(c / 4) * 33.3 + (r.next() - 0.5) * 6 }));
-    }
-    const rows = layout === "rows" ? 2 : 1;
-    const per = Math.ceil(n / rows);
-    return Array.from({ length: n }, (_, i) => {
-      const row = Math.floor(i / per);
-      const inRow = row === rows - 1 ? n - per * (rows - 1) : per;
-      const col = i - row * per;
-      return { x: ((col + 0.5) / inRow) * 100, y: rows === 1 ? 50 : 28 + row * 44 };
-    });
-  }, [ex.seed, layout, n]);
-  const cols = layout === "scatter" ? 4 : Math.ceil(n / (layout === "rows" ? 2 : 1));
-  const rows = layout === "scatter" ? 3 : layout === "rows" ? 2 : 1;
-  const size = Math.max(64, Math.min(96, Math.floor(Math.min((field.w - 8) / cols - 8, (field.h - 8) / rows - 8))));
+  // where each penny sits: its own cell of a grid sized from the real field, so pennies never overlap; reading order (QA H3, M3)
+  const place = useMemo(() => countPlacement(n, layout, field.w, field.h, ex.seed), [n, layout, field.w, field.h, ex.seed]);
+  const size = place.size;
+  // keyboard: the runner focuses the first number card on load; on a counting board the first thing to do is touch a
+  // penny, so focus moves to the first penny (only when focus is on one of this board's cards, i.e. a keyboard user; QA M2)
+  const startFocus = useRef("");
+  useEffect(() => {
+    if (st.phase !== "answering" || startFocus.current === ex.id) return;
+    startFocus.current = ex.id;
+    const timers = [90, 250, 600, 1200].map((ms) => window.setTimeout(() => {
+      const a = document.activeElement as HTMLElement | null;
+      if (!a || a.dataset.testid !== "choice" || !root.current?.contains(a) || order.length) return;
+      root.current.querySelector<HTMLElement>('[data-testid="count"]:not([aria-disabled="true"])')?.focus({ preventScroll: true });
+    }, ms));
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [ex.id, st.phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const touch = (i: number, keyboard: boolean) => {
     if (!canAct || modelling || order.includes(i)) return;
@@ -92,7 +89,7 @@ export function CountBoard({ st, act, alongIndex, busy, say }: BoardProps) {
         )}
         <div className="ps-count-field" ref={fieldRef} data-ps-idle="">
           {mode === "purse" && <span className="ps-count-purse" aria-hidden="true"><PurseArt /></span>}
-          {spots.map((p, i) => {
+          {place.spots.map((p, i) => {
             const k = order.indexOf(i);
             const modelK = counting ? (i <= alongIndex ? i + 1 : 0) : modelling ? i + 1 : 0;
             const num = modelling ? modelK : k >= 0 ? k + 1 : 0;
@@ -102,7 +99,7 @@ export function CountBoard({ st, act, alongIndex, busy, say }: BoardProps) {
                 key={i}
                 type="button"
                 className={`ps-countpenny ${done ? "is-touched" : ""} ${modelling && modelK ? "is-model" : ""}`}
-                style={{ left: `${p.x}%`, top: `${p.y}%`, width: size, height: size }}
+                style={{ left: p.x, top: p.y, width: size, height: size }}
                 data-testid="count"
                 data-value={i}
                 data-touched={done ? "true" : "false"}

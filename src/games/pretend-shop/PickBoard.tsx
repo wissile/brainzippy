@@ -85,7 +85,6 @@ export function PickBoard({ st, act, say }: BoardProps) {
           </div>
         </div>
         <p className="sr-only">{ex.a11yDescription}</p>
-        <p className="sr-only" aria-live="polite">{won ? `Yes! That's the ${targetCoin(ex)}.` : ""}</p>
       </div>
     );
   }
@@ -161,7 +160,8 @@ export function PickBoard({ st, act, say }: BoardProps) {
       </div>
       <p className="sr-only">{ex.a11yDescription}</p>
       <p className="sr-only" aria-live="polite">
-        {won ? `Yes! ${cap(optionLabel(won.art, 0).split(".")[0]!.replace(/^Coin 1: /, ""))}.` : tried && mode === "buy" ? `Not enough pennies for the ${TOY_NAME[toyOf(tried)]}: ${priceOf(tried)} dots, ${ex.params?.k ?? 0} pennies.` : ""}
+        {/* no "Yes!" here: the praise caption says it (two polite regions at once could drop one; QA L5) */}
+        {!won && tried && mode === "buy" ? `Not enough pennies for the ${TOY_NAME[toyOf(tried)]}: ${priceOf(tried)} dots, ${ex.params?.k ?? 0} pennies.` : ""}
       </p>
     </div>
   );

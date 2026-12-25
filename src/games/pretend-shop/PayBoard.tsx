@@ -67,13 +67,15 @@ export function PayBoard({ st, act, alongIndex, busy, say }: BoardProps) {
   });
 
   const [purseRef, purseBox] = useSize<HTMLDivElement>();
-  const grid = gridFor(purse, purseBox.w - 14, purseBox.h - 14, 92, 6);
+  // on short landscape screens Pay sits in the purse grid, two cells wide, after the pennies (QA H1)
+  const fit = gridFor(purse + (inTray ? 0 : 2), purseBox.w - 10, purseBox.h - 10, 92, inTray ? 6 : 4);
+  const grid = !inTray && fit.cols < 2 ? { cols: 2, cell: fit.cell } : fit;
   const missed = st.hintStage >= 1 && model === null && st.phase === "answering";
   const left = purse - shown;
   const extra = Math.max(0, shown - n);
   const dotsLabel = n === 1 ? "1 dot" : `${n} dots`;
   return (
-    <div ref={root} className={`ps-board mode-pay ${inTray ? "" : "has-side"} ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="ps-board" data-mode="pay" data-count={shown}>
+    <div ref={root} className={`ps-board mode-pay ${inTray ? "" : "pay-in-purse"} ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="ps-board" data-mode="pay" data-count={shown}>
       <div className="ps-scene ps-counter-scene">
         <div className="ps-pay-toy">
           <span className="ps-pay-toyart" aria-hidden="true"><ToyArt toy={toy} /></span>
@@ -155,9 +157,13 @@ export function PayBoard({ st, act, alongIndex, busy, say }: BoardProps) {
               </button>
             );
           })}
+          {!inTray && (
+            <span className="ps-purse-pay" style={{ gridColumn: "span 2", height: grid.cell }}>
+              <PayButton st={st} act={act} />
+            </span>
+          )}
         </div>
       </div>
-      {!inTray && <div className="ps-side"><PayButton st={st} act={act} /></div>}
       <p className="sr-only">{ex.a11yDescription}</p>
     </div>
   );

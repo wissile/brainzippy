@@ -23,6 +23,7 @@ import {
   alongSayFor, alongStepsFor, countMiss, explainFor, hintFor, idleFor, innerGameKey, jarMiss, meetsJob, modelTapFor, packMiss, payMiss, praiseFor, rightAnswers, sortMiss, usesReady, usesTray,
 } from "../../src/games/pretend-shop/logic";
 import pack from "../../src/content/packs/pretend-shop";
+import { coinGridBox, coinGridCols, countPlacement, gridFor } from "../../src/games/pretend-shop/layout";
 
 type ChoiceA = Extract<Answer, { kind: "choice" }>;
 type MatchA = Extract<Answer, { kind: "match" }>;
@@ -647,5 +648,53 @@ describe("Pretend Shop: registry, pack and daily plan", () => {
     for (const t of TOYS) expect(VOICE_LINES[`ps.name.${t}`], t).toBeDefined();
     for (const t of [...NEEDS, ...EXTRAS]) expect(VOICE_LINES[`ps.name.${t}`], t).toBeDefined();
     for (const c of COINS) expect(text(`ps.look.${c}`), c).not.toMatch(new RegExp(c));
+  });
+});
+
+describe("Pretend Shop: layout maths (QA H1–H3, L1, M3)", () => {
+  it("gridFor: the 10-penny purse plus Pay (two cells) fits at 64 px in the purse box of an 863×360 phone on its side; a narrow phone gets 4 × 3, not 5 × 2 spilling off the side", () => {
+    // purse box at 863×360 ≈ 340 × 217 px inside its border (board 678 × 225; purse column ≥ 296 px), 4 px gaps
+    const g = gridFor(12, 330, 207, 92, 4);
+    expect(g.cell).toBeGreaterThanOrEqual(64);
+    expect(g.cols * g.cell + (g.cols - 1) * 4).toBeLessThanOrEqual(330);
+    expect(Math.ceil(12 / g.cols) * g.cell + (Math.ceil(12 / g.cols) - 1) * 4).toBeLessThanOrEqual(207 + 1);
+    const narrow = gridFor(10, 306, 236, 92, 6);
+    expect(narrow.cols).toBeLessThanOrEqual(4);
+    expect(narrow.cell).toBeGreaterThanOrEqual(64);
+  });
+
+  it("coinGridCols: six coins (even three quarters) fit the bench of an 863×360 phone at their real sizes with a 64 px dime", () => {
+    const px = (c: "penny" | "nickel" | "dime" | "quarter") => Math.round(64 * coinScale(c));
+    for (const coins of [["quarter", "quarter", "quarter", "nickel", "penny", "dime"], ["dime", "penny", "dime", "nickel", "nickel", "quarter"], ["quarter", "nickel", "quarter", "nickel", "penny", "dime"]] as const) {
+      const sizes = coins.map(px);
+      const { cols, fits } = coinGridCols(sizes, 300, 195, 8);
+      expect(fits, coins.join(",")).toBe(true);
+      const box = coinGridBox(sizes, cols, 8);
+      expect(box.w).toBeLessThanOrEqual(300);
+      expect(box.h).toBeLessThanOrEqual(195);
+    }
+  });
+
+  it("countPlacement: pennies never overlap (circles, 2 px slack), stay in the field, are ≥ 64 px and come in reading order, at every field size the six viewports give", () => {
+    const fields: [number, number][] = [[454, 199], [440, 150], [316, 260], [300, 200], [340, 300], [520, 420], [780, 600], [380, 230]];
+    for (const [w, h] of fields) for (const kind of ["row", "rows", "scatter"] as const) for (let n = 2; n <= 10; n++) for (const seed of [1, 7, 99, 12345]) {
+      const p = countPlacement(n, kind, w, h, seed);
+      const tag = `${kind} n${n} ${w}×${h} s${seed}`;
+      expect(p.spots, tag).toHaveLength(n);
+      expect(p.size, tag).toBeGreaterThanOrEqual(64);
+      for (let i = 0; i < n; i++) {
+        const a = p.spots[i]!;
+        expect(a.x - p.size / 2, tag).toBeGreaterThanOrEqual(-0.5);
+        expect(a.x + p.size / 2, tag).toBeLessThanOrEqual(w + 0.5);
+        expect(a.y - p.size / 2, tag).toBeGreaterThanOrEqual(-0.5);
+        expect(a.y + p.size / 2, tag).toBeLessThanOrEqual(h + 0.5);
+        for (let j = i + 1; j < n; j++) {
+          const b = p.spots[j]!;
+          expect(Math.hypot(a.x - b.x, a.y - b.y), `${tag} ${i}/${j}`).toBeGreaterThanOrEqual(p.size + 2);
+        }
+        // reading order: row by row, left to right (cell indices increase)
+        if (i > 0) expect(p.cells[i]!, tag).toBeGreaterThan(p.cells[i - 1]!);
+      }
+    }
   });
 });

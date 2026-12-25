@@ -73,26 +73,8 @@ export function useSize<T extends HTMLElement>(): [React.RefObject<T | null>, { 
   return [ref, size];
 }
 
-/**
- * Largest square cell for `n` items in a w×h zone; never below `min` (the 64 px tap target for under-7s). When no
- * arrangement fits `min` both ways, the one that overflows least is chosen (so a narrow phone gets 4 × 3 pennies rather
- * than 5 × 2 spilling off the side).
- */
-export function gridFor(n: number, w: number, h: number, max = 140, gap = 8, min = 64): { cols: number; cell: number } {
-  let best = { cols: 1, cell: 0 };
-  let leastOver = { cols: 1, over: Infinity };
-  for (let cols = 1; cols <= Math.max(1, n); cols++) {
-    const rows = Math.ceil(n / cols);
-    const cell = Math.min((w - gap * (cols - 1)) / cols, (h - gap * (rows - 1)) / rows, max);
-    if (cell >= best.cell - 0.5) best = { cols, cell };
-    const over = Math.max(min * cols + gap * (cols - 1) - w, min * rows + gap * (rows - 1) - h, 0);
-    // overflowing sideways is worse than downwards (the bench can't scroll either way, but width also pushes off screen)
-    const score = Math.max(min * cols + gap * (cols - 1) - w, 0) * 2 + Math.max(min * rows + gap * (rows - 1) - h, 0);
-    if (over > 0 && score < leastOver.over) leastOver = { cols, over: score };
-  }
-  if (best.cell >= min - 0.5) return { cols: best.cols, cell: Math.floor(best.cell) };
-  return { cols: leastOver.cols, cell: min };
-}
+/** Grid fitting lives in ./layout (pure, unit-tested). */
+export { gridFor } from "./layout";
 
 export interface Drag {
   id: string;

@@ -505,7 +505,7 @@ test("keyboard: Enter on a penny moves one penny (never pays), Backspace takes i
   await nextExercise(page, j.id);
 });
 
-test("reduced motion: nothing loops on the board, the jar is full at once, the model is a dashed outline", async ({ page }, info) => {
+test("reduced motion: nothing loops on the board, the jar is full at once, the model is a dashed ring and still shows the focus ring", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one project is enough for a CSS media path");
   test.setTimeout(240_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -518,9 +518,12 @@ test("reduced motion: nothing loops on the board, the jar is full at once, the m
   await answering(page);
   await page.waitForTimeout(600);
   const glow = page.locator('[data-testid="choice"].is-model');
-  const st = await glow.evaluate((e) => { const c = getComputedStyle(e); return { outline: c.outlineStyle, anim: c.animationName }; });
-  expect(st.outline).toBe("dashed");
+  // the model's still cue is a dashed ring (::after), leaving the outline free for the keyboard focus ring (QA M5)
+  const st = await glow.evaluate((e) => { const c = getComputedStyle(e); return { ring: getComputedStyle(e, "::after").borderTopStyle, anim: c.animationName }; });
+  expect(st.ring).toBe("dashed");
   expect(st.anim).toBe("none");
+  await glow.focus();
+  expect(await glow.evaluate((e) => getComputedStyle(e).outlineStyle)).toBe("solid");
   const loops = await page.evaluate(() => document.getAnimations().filter((a) => {
     const t = (a.effect as KeyframeEffect | null)?.target as Element | null;
     return a.playState === "running" && a.effect?.getComputedTiming().iterations === Infinity && !!t?.closest(".ps-wrap, .ps-tray");
