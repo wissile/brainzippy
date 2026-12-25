@@ -15,7 +15,7 @@ const pack: ContentPack = {
       kidTitle: "Market Square",
       host: "budge",
       theme: { main: "#E9A93B", soft: "#FCF1DC", deep: "#7A5310" },
-      ages: [7, 14],
+      ages: [3, 14],
       pitch: "Count coins and make plans with Budge.",
       description: "US coins and bills, needs and wants, saving goals and smart choices, aligned with the National Standards for Personal Financial Education. No real money, purchases or product recommendations.",
       status: "live",
