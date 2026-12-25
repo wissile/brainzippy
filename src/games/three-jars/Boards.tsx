@@ -759,9 +759,9 @@ function Chart({ s, unit, coin, weeks, numbered, lit, name, small, top: sharedTo
           const reached = have >= s.goal;
           return (
             <span key={w} className={`tj-col ${w <= lit ? "is-lit" : ""} ${reached ? "reached" : ""}`} data-week={w}>
-              <span className="tj-stack" style={{ height: `${(have / top) * 100}%` }}>
+              <span className="tj-stack" style={{ height: `${(have / top) * 100}%`, gridTemplateRows: `repeat(${Math.max(n, 1)}, minmax(0, 1fr))` }}>
                 {Array.from({ length: n }, (_, i) => (
-                  <svg key={i} className="tj-stack-item" data-unit={per} viewBox={vb} style={{ height: `${100 / Math.max(n, 1)}%` }} aria-hidden="true" preserveAspectRatio="xMidYMid meet">{icon}</svg>
+                  <svg key={i} className="tj-stack-item" data-unit={per} viewBox={vb} aria-hidden="true" preserveAspectRatio="xMidYMid meet">{icon}</svg>
                 ))}
               </span>
             </span>
