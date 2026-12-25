@@ -488,3 +488,31 @@
   .oc-wide .oc-bar { width: 8px; height: 36px; }
   .oc-wide .oc-bar::after { width: 8px; height: calc(var(--h, 0) * 18px); }
 }
+/* the frost board's plots: three trees in one cell, wrapping on narrow boards */
+.oc-plotcell { white-space: normal !important; }
+.oc-plotcell .oc-treehead { margin-right: 8px; }
+@container oc-stage (max-width: 560px) {
+  .oc-rowtabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .oc-rowtab { line-height: 1.1; }
+  .oc-badge-word { display: none; }
+  .oc-plotcell .oc-treehead { margin-right: 4px; }
+  .oc-plots th, .oc-plots td { padding: 2px 4px; }
+}
+@container oc-stage (max-width: 560px) {
+  /* the tab title and the "Simplified model" label are never cut off: the row wraps instead */
+  .oc-tabrow { flex-wrap: wrap; row-gap: 3px; }
+  .oc-simple { flex: none; overflow: visible; }
+  .oc-tab { flex: 0 1 auto; }
+  .oc-tab-title { white-space: nowrap; }
+}
+@container oc-stage (max-width: 560px) {
+  /* the filled-in plan rows are the model on phones; the step list stays for screen readers (visually hidden) */
+  .mode-plan .oc-model { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* after a miss the picture gives way to the numbers */
+  .oc-stage:has(.oc-method) .oc-bikeart, .oc-stage:has(.oc-model) .oc-bikeart { display: none; }
+  .oc-statement th { white-space: normal; }
+  .mode-bumpy .oc-panel:has(.oc-method) ~ * .oc-foot, .mode-bumpy .oc-scene .oc-foot { display: none; }
+}
+@container oc-stage (aspect-ratio > 1.1) and (max-height: 380px) {
+  .mode-plan .oc-model { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

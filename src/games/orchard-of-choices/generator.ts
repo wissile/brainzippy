@@ -505,7 +505,7 @@ function bumpyItem(rng: Rng, v: 0 | 1 | 2, id: string, seed: number, ctx: Ctx): 
       answer: { kind: "choice", correct: `s${w.worst}`, options: rng.shuffle([w.worst, w.best, w.other].map((i) => opt(`s${i}`, `Season ${i + 1}`))) },
       params: { m: m("bumpy"), s: s.n, v, k: KINDS.indexOf(w.k) },
       prompt: { line: "oc.prompt.worst", text: `Story ${s.n}: which season was ${KIND_NAME[w.k]}'s worst?` },
-      a11yDescription: `${storyA11y(s, true)} ${TREE_NOTE}`,
+      a11yDescription: `${storyA11y(s, false)} ${TREE_NOTE}`,
     };
   }
   return {

@@ -70,7 +70,7 @@ function ChecklistBadge({ progress }: { progress: BoardProps["progress"] }) {
       <span className="oc-badge-dots" aria-hidden="true">
         {Array.from({ length: pr.total }, (_, i) => <span key={i} className={`oc-badge-dot ${i < done ? "is-on" : ""}`}>{i < done ? "✓" : ""}</span>)}
       </span>
-      <span className="oc-badge-text">{done}/{pr.total} checks</span>
+      <span className="oc-badge-text">{done}/{pr.total}<span className="oc-badge-word"> checks</span></span>
     </span>
   );
 }

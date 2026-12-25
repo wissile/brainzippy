@@ -30,7 +30,7 @@ export function ClubBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
             <tr><th scope="row">Broken shelters a year (records)</th><td className="oc-num">{k}</td></tr>
             <tr><th scope="row">Repair cost each</th><td className="oc-num">{fmtW(C)}</td></tr>
             {(f.hinted || reveal) && <tr className="is-flag"><th scope="row">The club's yearly cost</th><td className="oc-num">{fmtW(k * C)}</td></tr>}
-            {(f.hinted || reveal) && <tr className="is-flag"><th scope="row">Shared by</th><td className="oc-num">{n} families: {reveal ? `${fmtD(premiumExact(k, C, n)!)} each` : "? each"}</td></tr>}
+            {(f.hinted || reveal) && <tr className="is-flag"><th scope="row">Each family's share</th><td className="oc-num">{reveal ? fmtD(premiumExact(k, C, n)!) : <><span aria-hidden="true">?</span><span className="sr-only">not yet worked out</span></>}</td></tr>}
           </tbody>
         </table>
       </div>

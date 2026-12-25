@@ -82,7 +82,8 @@ function SeasonsBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const v = p(ex, "v");
   const s = storyAt(p(ex, "s"));
   const reveal = f.solved || f.modelOn;
-  const totals = mode === "future" || v === 0 ? "show" : v === 1 ? (reveal ? "show" : "ask") : "show";
+  // totals only where the question needs them (the highest total; the future items' "ended highest")
+  const totals = mode === "future" ? "show" : v === 1 ? (reveal ? "show" : "ask") : "none";
   const marks = mode === "bumpy" && v === 2 && (f.hinted || reveal);
   const k = v === 0 ? worstOf(s).k : gapTree(s);
   // after a miss, screen readers get the same marks the chart shows (never before: best and worst are the working)
@@ -135,10 +136,10 @@ function FrostBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
           </table>
           <table className="oc-table oc-plots" data-testid="oc-plots">
             <caption>Whose orchard dropped less?</caption>
-            <thead><tr><th scope="col">Orchard</th><th scope="col">Plot 1</th><th scope="col">Plot 2</th><th scope="col">Plot 3</th><th scope="col">Season {fr + 1}</th></tr></thead>
+            <thead><tr><th scope="col">Orchard</th><th scope="col">Its three plots</th><th scope="col">Season {fr + 1}</th></tr></thead>
             <tbody>
-              <tr className={f.hinted ? "is-flag" : ""}><th scope="row">{one}</th>{[0, 1, 2].map((i) => <td key={i}><span className="oc-treehead"><TreeIcon kind={hit} frost /><span>{KIND_SHORT[hit]}</span></span></td>)}{sumCell(d.rumble)}</tr>
-              <tr className={f.hinted ? "is-flag" : ""}><th scope="row">{mixer}</th>{KINDS.map((k) => <td key={k}><span className="oc-treehead"><TreeIcon kind={k} frost={k === hit} /><span>{KIND_SHORT[k]}</span></span></td>)}{sumCell(d.budge)}</tr>
+              <tr className={f.hinted ? "is-flag" : ""}><th scope="row">{one}</th><td className="oc-plotcell">{[0, 1, 2].map((i) => <span key={i} className="oc-treehead"><TreeIcon kind={hit} frost /><span>{KIND_SHORT[hit]}</span></span>)}</td>{sumCell(d.rumble)}</tr>
+              <tr className={f.hinted ? "is-flag" : ""}><th scope="row">{mixer}</th><td className="oc-plotcell">{KINDS.map((k) => <span key={k} className="oc-treehead"><TreeIcon kind={k} frost={k === hit} /><span>{KIND_SHORT[k]}</span></span>)}</td>{sumCell(d.budge)}</tr>
             </tbody>
           </table>
         </div>
