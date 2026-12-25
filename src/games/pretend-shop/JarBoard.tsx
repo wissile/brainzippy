@@ -3,7 +3,7 @@ import type { BoardProps } from "../../game/boards";
 import { CoinArt } from "./art";
 import { jarOf } from "./generator";
 import { NumberFace, Pick, useMissFocus } from "./parts";
-import { useCommon, useFocusOnLoad } from "./shared";
+import { gridFor, useCommon, useFocusOnLoad, useSize } from "./shared";
 
 /**
  * Saving Jar: Budge's jar has m penny spaces with a star at the top; f already hold a penny (from the bottom up), the
@@ -21,6 +21,8 @@ export function JarBoard({ st, act, alongIndex, say }: BoardProps) {
   const { reducedMotion, celebrate } = useCommon(st);
   const root = useMissFocus(st);
   useFocusOnLoad(st, () => root.current, '[data-testid="choice"]');
+  const [cardsRef, cards] = useSize<HTMLDivElement>();
+  const cardGrid = gridFor(3, cards.w - 16, cards.h - 16, 150, 12);
   const modelling = st.model !== null;
   const counting = modelling && st.phase === "feedback";
   // after a right answer the empty spaces fill one per day (one every 0.6 s)
@@ -75,10 +77,10 @@ export function JarBoard({ st, act, alongIndex, say }: BoardProps) {
         </div>}
         <p className="sr-only" aria-live="polite">{celebrate ? `One penny a day: the jar is full after ${empty === 1 ? "1 day" : `${empty} days`}.` : ""}</p>
       </div>
-      <div className="ps-bench ps-cards">
-        <div className="ps-grid is-cards" role="group" aria-label="How many more days? Number cards">
+      <div className="ps-bench ps-cards" ref={cardsRef}>
+        <div className="ps-grid is-cards" style={{ gridTemplateColumns: `repeat(${cardGrid.cols}, ${cardGrid.cell}px)`, ["--card" as string]: `${cardGrid.cell}px` }} role="group" aria-label="How many more days? Number cards">
           {choices.map((c) => (
-            <Pick key={c} st={st} act={act} id={c} className="ps-card" label={`${c}. Choose ${c}`} modelOn={!counting} onHold={say ? () => void say(`number.${c}`) : undefined}>
+            <Pick key={c} st={st} act={act} id={c} className="ps-card" style={{ width: cardGrid.cell, height: cardGrid.cell }} label={`${c}. Choose ${c}`} modelOn={!counting} onHold={say ? () => void say(`number.${c}`) : undefined}>
               <NumberFace n={c} />
             </Pick>
           ))}

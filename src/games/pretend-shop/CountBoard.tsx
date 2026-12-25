@@ -8,7 +8,7 @@ import { createRng } from "../../engine/rng";
 import { CoinArt, PurseArt, TillArt } from "./art";
 import { FRIEND_NAME, friendOf, layoutOf, modeOf, nOf, type Friend } from "./generator";
 import { NumberFace, Pick, useMissFocus } from "./parts";
-import { focusSel, touchStore, useCommon, useFocusOnLoad, useSize } from "./shared";
+import { focusSel, gridFor, touchStore, useCommon, useFocusOnLoad, useSize } from "./shared";
 
 /**
  * Counting pennies: a friend's open purse (level 0) and Closing Time (the finale: the till tipped onto the counter).
@@ -44,6 +44,8 @@ export function CountBoard({ st, act, alongIndex, busy, say }: BoardProps) {
   const counting = modelling && st.phase === "feedback";
   const cardsOn = !modelling || st.phase === "answering";
   const [fieldRef, field] = useSize<HTMLDivElement>();
+  const [cardsRef, cards] = useSize<HTMLDivElement>();
+  const cardGrid = gridFor(3, cards.w - 16, cards.h - 16, 150, 12);
 
   // where each penny sits (in % of the field); scattered pennies keep to a 4 × 3 grid of cells so 64 px pennies never overlap
   const spots = useMemo(() => {
@@ -76,7 +78,7 @@ export function CountBoard({ st, act, alongIndex, busy, say }: BoardProps) {
   };
   const scene = mode === "purse"
     ? `${FRIEND_NAME[friend]}'s purse is open on the counter.`
-    : "Closing time: the till is tipped onto the counter.";
+    : "Closing time: the pennies from the cash register are tipped onto the counter.";
   const Friend = FRIEND_ART[friend];
   return (
     <div ref={root} className={`ps-board mode-count is-${mode} layout-${layout} ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="ps-board" data-mode={mode} data-touched={order.length}>
@@ -84,12 +86,12 @@ export function CountBoard({ st, act, alongIndex, busy, say }: BoardProps) {
         {mode === "purse" ? (
           <>
             <span className="ps-count-friend" aria-hidden="true"><Friend size="100%" state={celebrate ? "celebrating" : "idle"} /></span>
-            <span className="ps-count-purse" aria-hidden="true"><PurseArt /></span>
           </>
         ) : (
           <span className="ps-count-till" aria-hidden="true"><TillArt /></span>
         )}
         <div className="ps-count-field" ref={fieldRef} data-ps-idle="">
+          {mode === "purse" && <span className="ps-count-purse" aria-hidden="true"><PurseArt /></span>}
           {spots.map((p, i) => {
             const k = order.indexOf(i);
             const modelK = counting ? (i <= alongIndex ? i + 1 : 0) : modelling ? i + 1 : 0;
@@ -117,15 +119,15 @@ export function CountBoard({ st, act, alongIndex, busy, say }: BoardProps) {
         </div>
         <p className="sr-only" aria-live="polite">{order.length ? `${order.length} counted.` : ""}</p>
       </div>
-      <div className="ps-bench ps-cards">
-        <div className="ps-grid is-cards" role="group" aria-label="How many pennies? Number cards">
+      <div className="ps-bench ps-cards" ref={cardsRef}>
+        <div className="ps-grid is-cards" style={{ gridTemplateColumns: `repeat(${cardGrid.cols}, ${cardGrid.cell}px)`, ["--card" as string]: `${cardGrid.cell}px` }} role="group" aria-label="How many pennies? Number cards">
           {choices.map((c) => (
             <Pick
               key={c}
               st={st}
               act={act}
               id={c}
-              className="ps-card"
+              className="ps-card" style={{ width: cardGrid.cell, height: cardGrid.cell }}
               label={`${c}. Choose ${c}`}
               modelOn={cardsOn}
               onHold={say ? () => void say(`number.${c}`) : undefined}

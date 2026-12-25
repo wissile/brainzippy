@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { audio } from "../../audio/AudioEngine";
 import type { BoardProps } from "../../game/boards";
-import { BagArt, CoinArt, CoinOutline, ThingArt } from "./art";
-import { BAG_NAME, THING_NAME, bagOf, coinOf, coinScale, lookWords, modeOf, slotWords, thingOf, withArticle, type Coin } from "./generator";
-import { cap, holdHandlers, swallowHold, useReadOut } from "./parts";
+import { Bobbo } from "../../characters/Bobbo";
+import { BagArt, CoinArt, CoinOutline, SituationScene, ThingArt } from "./art";
+import { BAG_NAME, THING_NAME, bagOf, coinOf, coinScale, lookWords, modeOf, packSceneOf, slotWords, thingOf, withArticle, type Coin } from "./generator";
+import { ReadyButton, cap, holdHandlers, swallowHold, useButtonInTray, useReadOut } from "./parts";
 import { Ghost, focusSel, focusSoon, gridFor, modelSlice, useAfterMiss, useCommon, useDrag, useFocusOnLoad, usePublish, useReadyCue, useSize } from "./shared";
 
 /**
@@ -20,13 +21,14 @@ import { Ghost, focusSel, focusSoon, gridFor, modelSlice, useAfterMiss, useCommo
 const itemName = (art: string | undefined) => ((art ?? "").startsWith("c~") ? `a ${lookWords(coinOf(art))} coin` : withArticle(thingOf(art)));
 const placeName = (art: string | undefined) => ((art ?? "").startsWith("c~") ? slotWords(coinOf(art)) : `the ${BAG_NAME[bagOf(art)]} bag`);
 
-export function SortBoard({ st, alongIndex, busy, say }: BoardProps) {
+export function SortBoard({ st, act, alongIndex, busy, say }: BoardProps) {
   const ex = st.exercise;
   if (ex.answer.kind !== "match") throw new Error("sort needs a match answer");
   const { items, targets } = ex.answer;
   const mode = modeOf(ex);
   const coins = mode === "sort";
   const { reducedMotion, speaking, canAct, celebrate, wrong, locked } = useCommon(st);
+  const inTray = useButtonInTray();
   const rootRef = useRef<HTMLDivElement>(null);
   const nextFocus = useRef(0);
   useEffect(() => () => window.clearTimeout(nextFocus.current), []);
@@ -84,16 +86,33 @@ export function SortBoard({ st, alongIndex, busy, say }: BoardProps) {
   const sumScale = items.reduce((s, it) => s + (coins ? coinScale(coinOf(it.art)) : 1), 0);
   const perRow = Math.ceil(items.length / (bench.w / Math.max(1, bench.h) < 1.6 ? 2 : 1));
   const dimeFromBench = Math.min((bench.w - 20 - 10 * perRow) / Math.max(1, (sumScale * perRow) / items.length), (bench.h - 20) / (maxScale * Math.ceil(items.length / perRow)) - 10);
-  const placeCols = targets.length === 4 && places.w / Math.max(1, places.h) < 1.4 ? 2 : targets.length;
-  const placeRows = Math.ceil(targets.length / placeCols);
-  const dimeFromPlaces = Math.min((places.w - 12 * placeCols) / placeCols, (places.h - 12 * placeRows) / placeRows) / (maxScale * 1.25);
+  // the till's places in one row, or 2 × 2 when that gives the coins more room (a quarter must fit its place)
+  const placeFit = (cols: number) => {
+    const rows = Math.ceil(targets.length / cols);
+    return Math.min((places.w - 16 - 10 * (cols - 1)) / cols, (places.h - 16 - 10 * (rows - 1)) / rows) / (maxScale * 1.18);
+  };
+  const placeCols = targets.length === 4 && placeFit(2) > placeFit(4) ? 2 : targets.length;
+  const dimeFromPlaces = placeFit(placeCols);
   const dime = Math.max(64, Math.min(104, Math.floor(Math.min(dimeFromBench, dimeFromPlaces))));
-  const grid = gridFor(items.length, bench.w - 12, bench.h - 12, 150, 10, 80);
+  const grid = gridFor(items.length, bench.w - 12, bench.h - 12, 150, 10, 64);
   const coinPx = (c: Coin) => Math.round(dime * coinScale(c));
+  // pack: the situation is drawn beside the bags (wide boxes) or above them (tall boxes), so the job is on screen
+  const packWide = places.w / Math.max(1, places.h) > 1.4;
+  const placesStyle: React.CSSProperties = coins
+    ? { gridTemplateColumns: `repeat(${placeCols}, minmax(0, 1fr))` }
+    : packWide
+      ? { gridTemplateColumns: "minmax(0, 1.15fr) repeat(2, minmax(0, 1fr))" }
+      : { gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gridTemplateRows: "minmax(0, 0.85fr) minmax(0, 1fr)" };
 
   return (
-    <div ref={rootRef} className={`ps-board mode-sortboard mode-${mode} n-${targets.length} ${celebrate ? "is-celebrating" : ""} ${wrong ? "is-wrong" : ""} ${reducedMotion ? "still" : ""}`} data-testid="ps-board" data-mode={mode} data-dime={dime}>
-      <div className={`ps-places ${coins ? "is-till" : "is-bags"}`} ref={placesRef} role="group" aria-label={coins ? "Budge's till" : "Two bags: Need it and Fun extra"} style={{ gridTemplateColumns: `repeat(${placeCols}, minmax(0, 1fr))` }}>
+    <div ref={rootRef} className={`ps-board mode-sortboard mode-${mode} ${inTray ? "" : "has-side"} n-${targets.length} ${celebrate ? "is-celebrating" : ""} ${wrong ? "is-wrong" : ""} ${reducedMotion ? "still" : ""}`} data-testid="ps-board" data-mode={mode} data-dime={dime}>
+      <div className={`ps-places ${coins ? "is-till" : "is-bags"}`} ref={placesRef} role="group" aria-label={coins ? "Budge's cash register" : "Two bags: Need it and Fun extra"} style={placesStyle}>
+        {!coins && (
+          <div className={`ps-pack-scene ${packWide ? "is-side" : "is-top"}`} data-testid="situation" data-sit={packSceneOf(ex)} aria-hidden="true">
+            <span className="ps-sit-bg"><SituationScene sit={packSceneOf(ex)} /></span>
+            <span className="ps-sit-bobbo"><Bobbo state={celebrate ? "celebrating" : "thinking"} size="100%" /></span>
+          </div>
+        )}
         {targets.map((t) => {
           const inside = items.filter((it) => shown[it.id] === t.id);
           const canTakeBack = live && inside.some((it) => !okLocked.includes(it.id));
@@ -111,7 +130,7 @@ export function SortBoard({ st, alongIndex, busy, say }: BoardProps) {
               aria-disabled={!live}
               tabIndex={pressable ? 0 : -1}
               aria-label={`${cap(pName)}, ${inside.length ? `with ${inside.map((it) => `${itemName(it.art)}${okLocked.includes(it.id) ? " (checked)" : ""}`).join(", ")}` : "empty"}.${selected && live ? " Press to put it here" : canTakeBack ? " Press to take the last one back" : ""}`}
-              {...holdHandlers(`place-${t.id}`, !coins && say ? () => void say(`ps.name.bag.${t.id}`) : undefined)}
+              {...holdHandlers(`place-${t.id}`, say ? () => void say(coins ? `ps.look.${t.id}` : `ps.name.bag.${t.id}`) : undefined)}
               onClick={(e) => {
                 if (ignoreClick(e) || swallowHold(`place-${t.id}`)) return;
                 if (selected) place(selected, t.id, e.detail === 0);
@@ -183,6 +202,7 @@ export function SortBoard({ st, alongIndex, busy, say }: BoardProps) {
           })}
         </div>
       </div>
+      {!inTray && <div className="ps-side"><ReadyButton st={st} act={act} /></div>}
       <p className="sr-only">{ex.a11yDescription}</p>
       <p className="sr-only" aria-live="polite">{targets.map((t) => `${cap(placeName(t.art))}: ${items.filter((it) => shown[it.id] === t.id).map((it) => itemName(it.art)).join(", ") || "empty"}.`).join(" ")}</p>
       <Ghost drag={drag} size={dragged && coins ? coinPx(coinOf(dragged.art)) : grid.cell}>{dragged && (coins ? <CoinArt coin={coinOf(dragged.art)} /> : <ThingArt thing={thingOf(dragged.art)} />)}</Ghost>

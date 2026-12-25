@@ -62,6 +62,8 @@ const subjectOf = (ex: Exercise): string => {
   if (m === "jar") return `jar:${jarOf(ex).m}-${jarOf(ex).f}`;
   if (m === "need") return `sit:${situationOf(ex)}`;
   if (m === "pack") return `sit:${packSceneOf(ex)}`;
+  // counting items are about their count and layout (a friend's purse and Closing Time alike), not the friend
+  if (m === "purse" || m === "count") return `count:${nOf(ex)}:${layoutOf(ex)}`;
   return `${m}:${ex.id.replace(/-l\d+n\d+$/, "")}`;
 };
 
@@ -80,13 +82,13 @@ describe("Pretend Shop: levels, generator and determinism", () => {
     expect(pack.worlds![0]!.maxLevel).toBe(PS_MAX_LEVEL);
   });
 
-  it("level 0 is Penny Pay at 1–3 and counting at 3–5 only; each level unlocks at most one new inner game, its newest kind first", () => {
+  it("level 0 is Penny Pay at 1–3 and counting (a friend's 2–4 pennies, Closing Time 3–5) only; each level unlocks at most one new inner game, its newest kind first", () => {
     expect([...gamesAt(0)].sort()).toEqual(["closing-time", "penny-pay"]);
     for (const ex of all.filter((e) => levelOf(e) === 0)) {
       expect(["pay", "purse", "count"], ex.id).toContain(modeOf(ex));
       if (modeOf(ex) === "pay") expect(nOf(ex), ex.id).toBeLessThanOrEqual(3);
-      else expect(nOf(ex), ex.id).toBeGreaterThanOrEqual(3);
-      if (modeOf(ex) !== "pay") expect(nOf(ex), ex.id).toBeLessThanOrEqual(5);
+      else expect(nOf(ex), ex.id).toBeGreaterThanOrEqual(modeOf(ex) === "purse" ? 2 : 5);
+      if (modeOf(ex) !== "pay") expect(nOf(ex), ex.id).toBeLessThanOrEqual(modeOf(ex) === "purse" ? 4 : 5);
     }
     const kindsBefore = new Set<string>(all.filter((e) => levelOf(e) === 0).map((e) => innerGameKey(e)));
     for (let l = 1; l <= PS_MAX_LEVEL; l++) {
@@ -177,7 +179,8 @@ describe("Pretend Shop: levels, generator and determinism", () => {
         p = { ...p, played: [...p.played, ex.id] };
         p = applyResult(p, { exerciseId: ex.id, skillId: ex.skillId, difficulty: ex.difficulty, attempts, firstTry: attempts === 1, hintsShown: attempts - 1 }, pretendShop.progression);
       }
-      const subj = played.map(subjectOf);
+      // across levels a friend's purse may repeat a count with another friend (only 2–4 exist; within a band never)
+      const subj = played.map((e) => (modeOf(e) === "purse" ? `purse:${friendOf(e)}:${nOf(e)}` : subjectOf(e)));
       expect(new Set(subj).size, `L${level} s${seed} p${pattern}: ${subj.join(",")}`).toBe(subj.length);
     }
   });
@@ -191,6 +194,9 @@ describe("Pretend Shop: levels, generator and determinism", () => {
     expect(SITUATIONS).toHaveLength(12);
     expect(EXTRAS).toHaveLength(12);
     for (const s of SITUATIONS) expect(extrasFor(s).length, s).toBeGreaterThanOrEqual(9);
+    // review L4/L5: no glitter jar beside the water bottle; no sun hat sold as a toy (it is a need)
+    expect(SITUATION.thirsty.excluded).toContain("glitterjar");
+    expect(TOYS).not.toContain("sunhat" as never);
     expect(JAR_SETUPS.length).toBe(13);
     for (const s of JAR_SETUPS) expect(s.m - s.f).toBeGreaterThanOrEqual(1);
     for (const s of JAR_SETUPS) expect(s.m - s.f).toBeLessThanOrEqual(4);
@@ -229,6 +235,8 @@ describe("Pretend Shop: every item has exactly one right answer (the checker)", 
         expect(new Set(a.choices).size, ex.id).toBe(3);
         expect([...a.choices].sort((x, y) => x - y), ex.id).toEqual([...a.choices]);
         expect(Math.min(...a.choices), ex.id).toBeGreaterThanOrEqual(1);
+        // review H1: number cards are 1–10, so every card's dots match its numeral
+        expect(Math.max(...a.choices), ex.id).toBeLessThanOrEqual(10);
       }
     }
   });
@@ -242,6 +250,8 @@ describe("Pretend Shop: every item has exactly one right answer (the checker)", 
       if (m === "sort" || m === "name") expect(coins.length, ex.id).toBe(arts.length);
       else expect(coins, ex.id).toEqual([]);
       if (m === "pay" || m === "purse" || m === "count") expect(ex.objectKind, ex.id).toBe("penny");
+      // review H2: the prompt icon never shows a coin a name item asks for
+      if (m === "name") expect(ex.objectKind, ex.id).toBe("coins");
     }
   });
 
@@ -360,16 +370,25 @@ describe("Pretend Shop: every item has exactly one right answer (the checker)", 
     for (const s of SITUATIONS) expect(meetsJob(s)[0]).toBe(SITUATION[s].need);
   });
 
-  it("Closing Time: 3–5 in a row (levels 0–1), 3–7 in a row (2–4), 5–10 in two rows (5–6), 5–10 scattered (7)", () => {
+  it("Closing Time: 5 in a row (levels 0–1), 5–7 in a row (2–4), 5–10 in two rows (5–6), 5–10 scattered (7); a friend's purse 2–4", () => {
     for (const ex of byMode("count")) {
       const l = levelOf(ex);
       const n = nOf(ex);
-      const [lo, hi, lay] = l <= 1 ? [3, 5, "row"] : l <= 4 ? [3, 7, "row"] : l <= 6 ? [5, 10, "rows"] : [5, 10, "scatter"];
+      const [lo, hi, lay] = l <= 1 ? [5, 5, "row"] : l <= 4 ? [5, 7, "row"] : l <= 6 ? [5, 10, "rows"] : [5, 10, "scatter"];
       expect(n, ex.id).toBeGreaterThanOrEqual(lo as number);
       expect(n, ex.id).toBeLessThanOrEqual(hi as number);
       expect(layoutOf(ex), ex.id).toBe(lay);
     }
-    for (const ex of byMode("purse")) expect(levelOf(ex)).toBe(0);
+    for (const ex of byMode("purse")) expect(levelOf(ex)).toBeLessThanOrEqual(1);
+    // review M3/M4: two or three purse items a band, and Closing Time never repeats a purse's count
+    for (const seed of SEEDS) for (const l of [0, 1]) {
+      const band = generateBand(pretendShop, l, seed, BAND);
+      const purses = band.filter((e) => modeOf(e) === "purse").map(nOf);
+      expect(purses.length, `L${l}`).toBeLessThanOrEqual(3);
+      expect(new Set(purses).size, `L${l} s${seed}`).toBe(purses.length);
+      expect(purses, `L${l} s${seed}`).not.toContain(nOf(band.find((e) => modeOf(e) === "count")!));
+      expect(band.filter((e) => modeOf(e) === "sort").length, `L${l}`).toBeLessThanOrEqual(3);
+    }
   });
 });
 
@@ -409,8 +428,17 @@ describe("Pretend Shop: diagnosed hints, explanations and praise", () => {
     }
   });
 
-  it("coins: a name miss gets that coin's line; a sort miss the line for the first coin put in another coin's place (two-coin lines name only the penny and the quarter)", () => {
-    for (const ex of byMode("name")) for (const w of wrongsFor(ex)) expect(hintFor(missWith(ex, w))).toBe(`ps.hint.${targetCoin(ex)}`);
+  it("coins: a name miss gets the line for the asked coin and the coin picked (it describes the picked coin's look and names only the asked coin); a sort miss the line for the first coin put in another coin's place (two-coin lines name only the penny and the quarter)", () => {
+    for (const ex of byMode("name")) for (const w of wrongsFor(ex)) {
+      const picked = coinOf(choiceOf(ex).options.find((o) => o.id === w)!.art);
+      expect(hintFor(missWith(ex, w))).toBe(`ps.hint.name.${targetCoin(ex)}.${picked}`);
+    }
+    for (const t of COINS) for (const p of COINS) {
+      if (t === p) continue;
+      const line = text(`ps.hint.name.${t}.${p}`);
+      expect(line, `${t}.${p}`).toMatch(new RegExp(`The ${t}`));
+      for (const o of COINS.filter((c) => c !== t)) expect(line, `${t}.${p} names ${o}`).not.toMatch(new RegExp(`\\b${o}`));
+    }
     for (const ex of byMode("sort").slice(0, 300)) {
       const m = matchOf(ex);
       const first = m.items[0]!;
@@ -420,10 +448,8 @@ describe("Pretend Shop: diagnosed hints, explanations and praise", () => {
       expect(hintFor(missWith(ex, value))).toBe(`ps.hint.sort${sortKindsOf(ex)}.${coinOf(first.art)}`);
     }
     for (const c of ["penny", "quarter"]) expect(text(`ps.hint.sort2.${c}`)).not.toMatch(/nickel|dime/);
-    // a name hint mentions only coins on the board: the asked coin and its confusable one, which is always dealt
-    expect(text("ps.hint.penny")).toMatch(/dime/);
-    expect(text("ps.hint.quarter")).toMatch(/nickel/);
-    for (const c of ["nickel", "dime"]) for (const o of COINS.filter((x) => x !== c)) if (o !== "penny" && o !== "quarter") expect(text(`ps.hint.${c}`)).not.toMatch(new RegExp(o));
+    // review M7: the penny is copper-colored (it is copper-plated zinc), not "the only copper coin"
+    expect(text("ps.hint.sort4.penny")).toMatch(/only copper-colored coin/);
   });
 
   it("buying and needs: a dearer toy → 'more dots than pennies'; a fun extra → that situation's line, which never calls an extra bad; pack misses name the bag", () => {
@@ -475,7 +501,18 @@ describe("Pretend Shop: diagnosed hints, explanations and praise", () => {
     for (const id of ["ps.check", "ps.hint.show", "ps.hint.payTap", "ps.hint.readyTap", "ps.hint.cardTap", "ps.hint.yourTurn", "ps.retry", "ps.idle"]) expect(VOICE_LINES[id], id).toBeDefined();
   });
 
-  it("praise uses the round's state: just enough vs some left over; the coin named; the situation's job; after the model, following it", () => {
+  it("praise uses the round's state: the dots and pennies, the count, the empty spaces, the coins sorted, just enough vs some left over, the coin named, the situation's job; after the model, following it", () => {
+    for (const ex of all) {
+      for (const id of praiseFor(ex)) {
+        const vary = VOICE_LINES[id]!.vary;
+        // the runner passes the item's params and the number answer: every variant the item needs is rendered
+        if (vary?.n) expect(vary.n, `${ex.id} ${id}`).toContain(ex.answer.kind === "number" ? ex.answer.value : nOf(ex));
+      }
+    }
+    for (const ex of byMode("pay")) expect(praiseFor(ex)).toEqual([nOf(ex) === 1 ? "ps.praise.pay.one" : "ps.praise.pay"]);
+    for (const ex of byMode("pack")) expect(praiseFor(ex)).toEqual([`ps.praise.pack.${packSceneOf(ex)}`]);
+    expect(renderLine("ps.praise.pay", { n: 4 })).toBe("4 dots, 4 pennies: one penny for each dot!");
+    expect(renderLine("ps.praise.save", { n: 3 })).toMatch(/^3 empty spaces, so 3 more days/);
     for (const ex of byMode("buy")) expect(praiseFor(ex)).toEqual([ex.params!.price === ex.params!.k ? "ps.praise.enough.exact" : "ps.praise.enough.left"]);
     for (const ex of byMode("name")) expect(praiseFor(ex)).toEqual([`ps.praise.name.${targetCoin(ex)}`]);
     for (const ex of byMode("need")) expect(praiseFor(ex)).toEqual([`ps.praise.need.${situationOf(ex)}`]);
@@ -496,7 +533,7 @@ describe("Pretend Shop: diagnosed hints, explanations and praise", () => {
       for (const [k, values] of Object.entries(vary)) expect(values, `${ex.id} ${k}`).toContain(ex.prompt!.vars![k]);
     }
     for (const ex of byMode("buy")) expect(ex.prompt!.text).toContain(FRIEND_NAME[friendOf(ex)]);
-    for (const [id, line] of Object.entries(VOICE_LINES)) if (id.startsWith("ps.")) expect(line.text, id).not.toMatch(/colour|favourite|nappy|plaster|torch|jumper|wellies|cosy|grey/i);
+    for (const [id, line] of Object.entries(VOICE_LINES)) if (id.startsWith("ps.")) expect(line.text, id).not.toMatch(/colour|favourite|nappy|plaster|torch|jumper|wellies|cosy|grey|\btill\b/i);
     for (const [id, line] of Object.entries(VOICE_LINES)) if (id.startsWith("ps.")) expect(line.text, id).not.toMatch(/press Ready|tap Ready/i);
     for (const f of FRIENDS) expect(VOICE_LINES["ps.prompt.buy"]!.vary!.friend).toContain(FRIEND_NAME[f]);
   });

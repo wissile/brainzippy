@@ -91,6 +91,9 @@ export function PickBoard({ st, act, say }: BoardProps) {
   }
 
   const grid = gridFor(options.length, bench.w - 16, bench.h - 16, 190, 12, mode === "buy" ? 96 : 80);
+  // toy cards are taller than wide where there is room: the picture keeps its size above the tag
+  const rows = Math.ceil(options.length / grid.cols);
+  const cardH = mode === "buy" ? Math.max(grid.cell, Math.min(Math.round(grid.cell * 1.5), Math.floor((bench.h - 16 - 12 * (rows - 1)) / rows))) : grid.cell;
   let scene: React.ReactNode;
   let groupLabel: string;
   if (mode === "buy") {
@@ -144,7 +147,7 @@ export function PickBoard({ st, act, say }: BoardProps) {
               act={act}
               id={o.id}
               className={`ps-item ${mode === "buy" ? "is-toy" : "is-thing"}`}
-              style={{ width: grid.cell, height: grid.cell }}
+              style={{ width: grid.cell, height: cardH }}
               label={optionLabel(o.art, i)}
               onHold={hold(o.art)}
               reading={reading === o.id}

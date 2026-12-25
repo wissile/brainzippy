@@ -1,7 +1,7 @@
 import { Budge } from "../../characters/library/Budge";
 import { CREW, INK } from "../../characters/palette";
 import type { MascotState } from "../../engine/types";
-import type { Bag, Coin, Situation, Thing, Toy } from "./generator";
+import { PACK_SCENES, type Bag, type Coin, type PackScene, type Situation, type Thing, type Toy } from "./generator";
 
 /**
  * Budge's Pretend Shop — original SVG art (creative-director rules: round chunky shapes, ink outline #2B2140, flat
@@ -77,13 +77,20 @@ function Emblem({ coin, color }: { coin: Coin; color: string }) {
   }
 }
 
+/** A reeded edge: a finely toothed outline (60 small ridges). */
+const TOOTHED = Array.from({ length: 120 }, (_, i) => {
+  const a = (i / 120) * Math.PI * 2;
+  const r = i % 2 ? 43.6 : 46;
+  return `${i ? "L" : "M"}${(50 + Math.cos(a) * r).toFixed(2)} ${(50 + Math.sin(a) * r).toFixed(2)}`;
+}).join(" ") + " Z";
+
 /** One play coin, emblem face (viewBox 100×100; the board sizes it by its real relative diameter). */
 export function CoinArt({ coin }: { coin: Coin }) {
   const s = COIN_STYLE[coin];
   return (
     <svg viewBox="0 0 100 100" className={`ps-coin-art is-${coin}`} aria-hidden="true">
       <circle cx="50" cy="53" r="45" fill={INK} opacity="0.16" />
-      <circle cx="50" cy="50" r="45" fill={s.fill} stroke={INK} strokeWidth="4" />
+      {s.reeded ? <path d={TOOTHED} fill={s.fill} stroke={INK} strokeWidth="3" strokeLinejoin="round" /> : <circle cx="50" cy="50" r="45" fill={s.fill} stroke={INK} strokeWidth="4" />}
       {s.reeded ? (
         <g stroke={s.dark} strokeWidth="2.6" strokeLinecap="round">
           {Array.from({ length: 44 }, (_, i) => {
@@ -101,15 +108,31 @@ export function CoinArt({ coin }: { coin: Coin }) {
   );
 }
 
-/** The outline of a coin in its till place: a dashed ring in the coin's colour family, at the coin's size. */
+/**
+ * The outline of a coin in its till place: its size, its colour family and its edge (a toothed ring for a reeded coin,
+ * a smooth ring for a plain one). No emblem: the emblems don't exist on real coins, so sorting must use the physical
+ * cues that carry over (content review H3).
+ */
 export function CoinOutline({ coin }: { coin: Coin }) {
   const s = COIN_STYLE[coin];
   return (
     <svg viewBox="0 0 100 100" className="ps-coin-outline" aria-hidden="true">
-      <circle cx="50" cy="50" r="44" fill={s.light} opacity="0.75" />
-      <circle cx="50" cy="50" r="44" fill="none" stroke={s.dark} strokeWidth="5" strokeDasharray="9 7" />
-      {s.reeded && <circle cx="50" cy="50" r="36" fill="none" stroke={s.dark} strokeWidth="3" strokeDasharray="1.5 4" />}
-      <g opacity="0.5"><Emblem coin={coin} color={s.dark} /></g>
+      {s.reeded ? <path d={TOOTHED} fill={s.light} stroke={s.dark} strokeWidth="3.5" /> : <circle cx="50" cy="50" r="45" fill={s.light} stroke={s.dark} strokeWidth="4" />}
+      <circle cx="50" cy="50" r="34" fill={s.fill} opacity="0.35" />
+      <circle cx="50" cy="50" r="34" fill="none" stroke={s.dark} strokeWidth="3" strokeDasharray="7 6" />
+    </svg>
+  );
+}
+
+/** A plain coin shape (no colour family, emblem or edge): the prompt icon for "Which one is the …?". */
+export function PlainCoins() {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <g fill="#fff" stroke={INK} strokeWidth="4">
+        <circle cx="38" cy="56" r="26" strokeDasharray="6 5" />
+        <circle cx="62" cy="44" r="26" />
+      </g>
+      <path d="M57 38 Q62 30 70 36 Q72 44 63 48 L63 54 M63 60 L63 62" fill="none" stroke={INK} strokeWidth="4.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -141,8 +164,8 @@ export function ToyShape({ toy }: { toy: Toy }) {
         <g {...st}>
           <path d="M50 10 L78 40 L50 74 L22 40 Z" fill={CREW.puff} />
           <path d="M50 10 L50 74 M22 40 L78 40" fill="none" strokeWidth="3" />
-          <path d="M50 74 Q44 84 52 90 Q60 96 54 100" fill="none" strokeWidth="3" />
-          <path d="M44 82 l8 -4 l0 8 z M50 92 l8 -4 l0 8 z" fill={CREW.sparkle} strokeWidth="2.5" />
+          <path d="M50 74 Q44 82 52 87 Q58 91 54 95" fill="none" strokeWidth="3" />
+          <path d="M44 80 l8 -4 l0 8 z M50 88 l8 -4 l0 8 z" fill={CREW.sparkle} strokeWidth="2.5" />
         </g>
       );
     case "teddy":
@@ -246,12 +269,13 @@ export function ToyShape({ toy }: { toy: Toy }) {
           <path d="M60 40 L80 40 M60 50 L78 50 M60 60 L80 60" fill="none" strokeWidth="3" />
         </g>
       );
-    case "sunhat":
+    case "rope":
       return (
         <g {...st}>
-          <ellipse cx="50" cy="64" rx="42" ry="16" fill="#F6D78B" />
-          <path d="M28 62 Q28 30 50 30 Q72 30 72 62 Z" fill="#F6D78B" />
-          <path d="M29 54 Q50 60 71 54 L71 60 Q50 66 29 60 Z" fill="#FF7A6B" strokeWidth="3" />
+          <path d="M26 30 Q10 70 50 84 Q90 70 74 30" fill="none" strokeWidth="7" stroke={CREW.zuzu} />
+          <path d="M26 30 Q10 70 50 84 Q90 70 74 30" fill="none" strokeWidth="2" />
+          <rect x="18" y="8" width="14" height="26" rx="6" fill="#FF7A6B" />
+          <rect x="68" y="8" width="14" height="26" rx="6" fill="#FF7A6B" />
         </g>
       );
     case "train":
@@ -292,7 +316,7 @@ export function ToyShape({ toy }: { toy: Toy }) {
 
 // ---------------------------------------------------------------- Picnic Packing things (needs and fun extras)
 
-const TOY_THINGS: Partial<Record<Thing, Toy>> = { car: "car", wand: "wand", kite: "kite", drum: "drum", boat: "boat", top: "top", teddy: "teddy", sunhat: "sunhat" };
+const TOY_THINGS: Partial<Record<Thing, Toy>> = { car: "car", wand: "wand", kite: "kite", drum: "drum", boat: "boat", top: "top", teddy: "teddy" };
 
 export function ThingArt({ thing }: { thing: Thing }) {
   const toy = TOY_THINGS[thing];
@@ -304,6 +328,14 @@ export function ThingArt({ thing }: { thing: Thing }) {
 }
 function ThingShape({ thing }: { thing: Thing }) {
   switch (thing) {
+    case "sunhat":
+      return (
+        <g {...st}>
+          <ellipse cx="50" cy="64" rx="42" ry="16" fill="#F6D78B" />
+          <path d="M28 62 Q28 30 50 30 Q72 30 72 62 Z" fill="#F6D78B" />
+          <path d="M29 54 Q50 60 71 54 L71 60 Q50 66 29 60 Z" fill="#FF7A6B" strokeWidth="3" />
+        </g>
+      );
     case "raincoat":
       return (
         <g {...st}>
@@ -406,7 +438,7 @@ function ThingShape({ thing }: { thing: Thing }) {
         <g {...st}>
           <ellipse cx="50" cy="40" rx="26" ry="30" fill="#FF7A6B" />
           <path d="M46 70 L54 70 L50 76 Z" fill="#FF7A6B" strokeWidth="3" />
-          <path d="M50 76 Q42 86 52 92 Q58 96 50 100" fill="none" strokeWidth="3" />
+          <path d="M50 76 Q42 84 52 89 Q57 92 51 96" fill="none" strokeWidth="3" />
           <path d="M36 28 Q38 20 46 18" fill="none" stroke="#fff" strokeWidth="5" />
         </g>
       );
@@ -582,9 +614,19 @@ export function ShopBackground() {
  * half carries the clue (rain clouds, an empty plate, a close-up of a scraped knee with a grown-up's hand beside it...).
  * Nothing unsafe: no child alone in water, no climbing, no flames; the dark tent has the moon outside.
  */
-export function SituationScene({ sit }: { sit: Situation }) {
+export function SituationScene({ sit }: { sit: Situation | "rainmud" }) {
+  if (sit === "rainmud")
+    return (
+      <svg viewBox="0 0 200 150" className="ps-sit-art is-rainmud" aria-hidden="true">
+        <rect width="200" height="150" fill="#AFC3D6" />
+        <rect y="108" width="200" height="42" fill="#B9D98F" />
+        <path d="M0 108 L200 108" stroke={INK} strokeWidth="3" />
+        <SituationProps sit="rain" />
+        <SituationProps sit="muddy" />
+      </svg>
+    );
   const sky = sit === "dark" ? "#2F3A7A" : sit === "cold" ? "#DCEFFF" : sit === "rain" ? "#AFC3D6" : sit === "sunny" ? "#FFE9A8" : "#CFEAFF";
-  const ground = sit === "muddy" ? "#B9D98F" : sit === "cold" ? "#F4FAFF" : "#BFE6A8";
+  const ground = sit === "muddy" ? "#B9D98F" : sit === "cold" ? "#F4FAFF" : sit === "dark" ? "#2C4A3A" : "#BFE6A8";
   const indoors = sit === "clean" || sit === "teeth" || sit === "wet" || sit === "sleepy";
   return (
     <svg viewBox="0 0 200 150" className={`ps-sit-art is-${sit}`} aria-hidden="true">
@@ -725,9 +767,10 @@ function SituationProps({ sit }: { sit: Situation }) {
         <g {...st} strokeWidth="3">
           <path d="M100 0 L200 0 L200 150 L100 150 Z" fill="#1E2552" stroke="none" />
           <path d="M100 150 L150 20 L200 150" fill="none" stroke="#5A64A8" strokeWidth="4" />
-          <circle cx="150" cy="50" r="10" fill="#FFF3A6" />
-          <circle cx="155" cy="46" r="9" fill="#1E2552" stroke="none" />
-          {[[120, 30], [182, 24], [176, 80], [120, 96]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.5" fill="#FFF3A6" stroke="none" />)}
+          {/* outside the tent, top left: the moon and stars */}
+          <circle cx="44" cy="26" r="11" fill="#FFF3A6" />
+          <circle cx="50" cy="22" r="10" fill="#2F3A7A" stroke="none" />
+          {[[20, 16], [78, 14], [70, 40], [12, 44]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.5" fill="#FFF3A6" stroke="none" />)}
         </g>
       );
     case "sleepy":
@@ -761,6 +804,8 @@ export function NoBasket() {
 }
 /** Prompt icons (the runner's ObjectArt). */
 export function ShopObject({ kind }: { kind: string }) {
+  if (kind === "coins") return <PlainCoins />;
+  if ((PACK_SCENES as readonly string[]).includes(kind)) return <SituationScene sit={kind as PackScene} />;
   if (kind === "penny" || kind === "nickel" || kind === "dime" || kind === "quarter") return <CoinArt coin={kind} />;
   if (kind === "till") return <TillArt />;
   if (kind === "jar") return <MiniJar />;

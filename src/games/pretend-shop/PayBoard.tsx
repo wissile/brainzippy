@@ -3,7 +3,7 @@ import { audio } from "../../audio/AudioEngine";
 import type { BoardProps } from "../../game/boards";
 import { CoinArt, ToyArt } from "./art";
 import { TOY_NAME, nOf, toyOfEx } from "./generator";
-import { DotTag, ResultBadge, swallowHold } from "./parts";
+import { DotTag, PayButton, ResultBadge, swallowHold, useButtonInTray } from "./parts";
 import { counterStore, focusSel, gridFor, rescueFocus, useCommon, useFocusOnLoad, useSize } from "./shared";
 
 /**
@@ -16,12 +16,13 @@ import { counterStore, focusSel, gridFor, rescueFocus, useCommon, useFocusOnLoad
  *  - second miss (model): Puff puts one penny on each dot, counting aloud; the child presses the glowing Pay
  * The counter count lives in `counterStore`, so the tray's Pay always submits what is drawn.
  */
-export function PayBoard({ st, alongIndex, busy, say }: BoardProps) {
+export function PayBoard({ st, act, alongIndex, busy, say }: BoardProps) {
   const ex = st.exercise;
   const n = nOf(ex);
   const purse = ex.params?.purse ?? n + 3;
   const toy = toyOfEx(ex);
   const { reducedMotion, canAct, celebrate } = useCommon(st);
+  const inTray = useButtonInTray();
   const root = useRef<HTMLDivElement>(null);
   const c = useSyncExternalStore(counterStore.subscribe, counterStore.get, counterStore.get);
   const placed = c.exId === ex.id ? c.count : 0;
@@ -66,13 +67,13 @@ export function PayBoard({ st, alongIndex, busy, say }: BoardProps) {
   });
 
   const [purseRef, purseBox] = useSize<HTMLDivElement>();
-  const grid = gridFor(purse, purseBox.w - 24, purseBox.h - 24, 92, 10);
+  const grid = gridFor(purse, purseBox.w - 14, purseBox.h - 14, 92, 6);
   const missed = st.hintStage >= 1 && model === null && st.phase === "answering";
   const left = purse - shown;
   const extra = Math.max(0, shown - n);
   const dotsLabel = n === 1 ? "1 dot" : `${n} dots`;
   return (
-    <div ref={root} className={`ps-board mode-pay ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="ps-board" data-mode="pay" data-count={shown}>
+    <div ref={root} className={`ps-board mode-pay ${inTray ? "" : "has-side"} ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="ps-board" data-mode="pay" data-count={shown}>
       <div className="ps-scene ps-counter-scene">
         <div className="ps-pay-toy">
           <span className="ps-pay-toyart" aria-hidden="true"><ToyArt toy={toy} /></span>
@@ -155,6 +156,7 @@ export function PayBoard({ st, alongIndex, busy, say }: BoardProps) {
           })}
         </div>
       </div>
+      {!inTray && <div className="ps-side"><PayButton st={st} act={act} /></div>}
       <p className="sr-only">{ex.a11yDescription}</p>
     </div>
   );

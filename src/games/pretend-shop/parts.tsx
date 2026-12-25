@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { IconCheck } from "../../ui/icons";
 import type { BoardProps } from "../../game/boards";
+import { useMediaQuery } from "../../game/useMediaQuery";
 import { CoinArt } from "./art";
 import { counterStore, focusSoon, readyStore, useAfterMiss, useCommon } from "./shared";
 
@@ -243,3 +244,11 @@ export function NumberFace({ n }: { n: number }) {
     </span>
   );
 }
+
+/**
+ * Where Pay and Ready sit. On short landscape screens (phones on their side) the tray is a row of its own under the
+ * board, which leaves the board too short for two rows of coins; there the button moves onto the board, beside the
+ * purse or the coins, and the empty tray gives its height to the board (as Block Builders' train car does).
+ */
+export const BUTTON_IN_TRAY = "(orientation: portrait), (min-height: 521px)";
+export const useButtonInTray = () => useMediaQuery(BUTTON_IN_TRAY);

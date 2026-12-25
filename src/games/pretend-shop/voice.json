@@ -75,7 +75,7 @@
       "speaker": "budge"
     },
     "ps.prompt.sort": {
-      "text": "Put each coin in its own place in the till.",
+      "text": "Put each coin in its own place in the cash register.",
       "speaker": "budge"
     },
     "ps.prompt.name.penny": {
@@ -134,7 +134,7 @@
       "speaker": "budge"
     },
     "ps.prompt.need.sunny": {
-      "text": "The sun is very bright. What do we need to shade our eyes?",
+      "text": "The sun is very bright. What do we need to keep the sun out of our eyes?",
       "speaker": "budge"
     },
     "ps.prompt.need.muddy": {
@@ -218,7 +218,7 @@
       "speaker": "budge"
     },
     "ps.prompt.count": {
-      "text": "Closing time! How many pennies are in the till?",
+      "text": "Closing time! How many pennies are in the cash register?",
       "speaker": "budge"
     },
     "ps.help.pay": {
@@ -230,7 +230,7 @@
       "speaker": "puff"
     },
     "ps.help.coins": {
-      "text": "Coins look different. Look at the color, the size and the edge. Tap a coin, then tap its place in the till.",
+      "text": "Coins look different. Look at the color, the size and the edge. Tap a coin, then tap its place in the cash register.",
       "speaker": "puff"
     },
     "ps.help.coins4": {
@@ -262,7 +262,7 @@
       "speaker": "puff"
     },
     "ps.help.count": {
-      "text": "Closing time! Let's count the pennies in the till. Touch each one once.",
+      "text": "Closing time! Let's count the pennies from the cash register. Touch each one once.",
       "speaker": "puff"
     },
     "ps.hint.fewer": {
@@ -277,32 +277,16 @@
       "text": "That toy has more dots than there are pennies in the purse. Find a toy with a penny for every dot.",
       "speaker": "puff"
     },
-    "ps.hint.penny": {
-      "text": "The penny is copper, a warm brown. The dime is silver, and it's the tiniest coin.",
-      "speaker": "puff"
-    },
-    "ps.hint.quarter": {
-      "text": "The quarter is the biggest coin, with little ridges on its edge. The nickel's edge is smooth.",
-      "speaker": "puff"
-    },
-    "ps.hint.nickel": {
-      "text": "The nickel is silver with a smooth edge. It's bigger than a penny, and smaller than a quarter.",
-      "speaker": "puff"
-    },
-    "ps.hint.dime": {
-      "text": "The dime is the tiniest coin. It's silver, with ridges on its edge.",
-      "speaker": "puff"
-    },
     "ps.hint.sort2.penny": {
-      "text": "The penny is copper, a warm brown, and smaller than the quarter. Find its place in the till!",
+      "text": "The penny is copper, a warm brown, and smaller than the quarter. Find its place in the cash register!",
       "speaker": "puff"
     },
     "ps.hint.sort2.quarter": {
-      "text": "The quarter is big and silver, with ridges on its edge. Find its place in the till!",
+      "text": "The quarter is big and silver, with ridges on its edge. Find its place in the cash register!",
       "speaker": "puff"
     },
     "ps.hint.sort4.penny": {
-      "text": "The penny is the only copper coin, a warm brown. The other coins are silver.",
+      "text": "The penny is the only copper-colored coin, a warm brown. The other coins are silver.",
       "speaker": "puff"
     },
     "ps.hint.sort4.quarter": {
@@ -346,7 +330,7 @@
       "speaker": "puff"
     },
     "ps.hint.need.sunny": {
-      "text": "That's a fun extra, and fun extras are nice! But what shades our eyes from the bright sun?",
+      "text": "That's a fun extra, and fun extras are nice! But what keeps the bright sun out of our eyes?",
       "speaker": "puff"
     },
     "ps.hint.need.muddy": {
@@ -394,7 +378,7 @@
       "speaker": "puff"
     },
     "ps.hint.pack.need.sunny": {
-      "text": "Something we need is in the fun-extra bag. Which one shades our eyes? It goes in the backpack.",
+      "text": "Something we need is in the fun-extra bag. Which one keeps the sun out of our eyes? It goes in the backpack.",
       "speaker": "puff"
     },
     "ps.hint.pack.need.muddy": {
@@ -442,11 +426,11 @@
       "speaker": "puff"
     },
     "ps.hint.count.touch": {
-      "text": "Let's touch each penny in the till once. The last number we say tells how many!",
+      "text": "Let's touch each penny from the cash register once. The last number we say tells how many!",
       "speaker": "puff"
     },
     "ps.hint.count.last": {
-      "text": "You touched every penny in the till. The number on the last one tells how many!",
+      "text": "You touched every penny from the cash register. The number on the last one tells how many!",
       "speaker": "puff"
     },
     "ps.hint.show": {
@@ -506,7 +490,7 @@
       "speaker": "budge"
     },
     "ps.model.need.sunny": {
-      "text": "To shade our eyes, we need a sun hat. Tap the glowing one!",
+      "text": "To keep the sun out of our eyes, we need a sun hat. Tap the glowing one!",
       "speaker": "budge"
     },
     "ps.model.need.muddy": {
@@ -538,27 +522,34 @@
       "speaker": "budge"
     },
     "ps.retry": {
-      "text": "Let's count it together.",
-      "speaker": "budge"
-    },
-    "ps.praise.pay.1": {
-      "text": "One penny for each dot. Just right!",
-      "speaker": "budge"
-    },
-    "ps.praise.pay.2": {
-      "text": "You put a penny on every dot!",
+      "text": "Let's look again together.",
       "speaker": "budge"
     },
     "ps.praise.purse": {
-      "text": "You touched each penny once and counted them all!",
+      "text": "{n} pennies in the purse. You counted every one!",
+      "vary": {
+        "n": [
+          2,
+          3,
+          4
+        ]
+      },
       "speaker": "budge"
     },
     "ps.praise.count": {
-      "text": "You counted every penny in the till!",
-      "speaker": "budge"
-    },
-    "ps.praise.sort": {
-      "text": "You looked at the color, the size and the edge. Every coin is in its place!",
+      "text": "{n} pennies from the cash register. You counted every one!",
+      "vary": {
+        "n": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
       "speaker": "budge"
     },
     "ps.praise.name.penny": {
@@ -586,7 +577,14 @@
       "speaker": "budge"
     },
     "ps.praise.save": {
-      "text": "One penny a day. You counted the days!",
+      "text": "{n} empty spaces, so {n} more days. One penny a day fills the jar!",
+      "vary": {
+        "n": [
+          2,
+          3,
+          4
+        ]
+      },
       "speaker": "budge"
     },
     "ps.praise.need.rain": {
@@ -606,7 +604,7 @@
       "speaker": "budge"
     },
     "ps.praise.need.sunny": {
-      "text": "You thought about the job! A sun hat shades our eyes.",
+      "text": "You thought about the job! A sun hat keeps the sun out of our eyes.",
       "speaker": "budge"
     },
     "ps.praise.need.muddy": {
@@ -637,10 +635,6 @@
       "text": "You thought about the job! A towel dries wet paws.",
       "speaker": "budge"
     },
-    "ps.praise.pack": {
-      "text": "You thought about each one: what we need, and what's a fun extra!",
-      "speaker": "budge"
-    },
     "ps.praise.model": {
       "text": "You watched Puff show you, then you did it yourself!",
       "speaker": "budge"
@@ -654,7 +648,7 @@
       "speaker": "budge"
     },
     "ps.idle.sort": {
-      "text": "Tap a coin, then tap its place in the till.",
+      "text": "Tap a coin, then tap its place in the cash register.",
       "speaker": "budge"
     },
     "ps.idle.pack": {
@@ -715,10 +709,6 @@
     },
     "ps.name.book": {
       "text": "A picture book.",
-      "speaker": "budge"
-    },
-    "ps.name.sunhat": {
-      "text": "A sun hat.",
       "speaker": "budge"
     },
     "ps.name.train": {
@@ -850,6 +840,145 @@
           5
         ]
       },
+      "speaker": "budge"
+    },
+    "ps.hint.name.penny.quarter": {
+      "text": "That coin is big and silver. The penny is copper, a warm brown.",
+      "speaker": "puff"
+    },
+    "ps.hint.name.penny.dime": {
+      "text": "That coin is tiny and silver. The penny is copper, a warm brown.",
+      "speaker": "puff"
+    },
+    "ps.hint.name.penny.nickel": {
+      "text": "That coin is silver. The penny is copper, a warm brown.",
+      "speaker": "puff"
+    },
+    "ps.hint.name.quarter.penny": {
+      "text": "That coin is copper brown. The quarter is the biggest coin.",
+      "speaker": "puff"
+    },
+    "ps.hint.name.quarter.dime": {
+      "text": "That coin has ridges too, but it's tiny. The quarter is the biggest coin.",
+      "speaker": "puff"
+    },
+    "ps.hint.name.quarter.nickel": {
+      "text": "That coin is big and silver too, but its edge is smooth. The quarter is the biggest coin, with ridges on its edge.",
+      "speaker": "puff"
+    },
+    "ps.hint.name.dime.penny": {
+      "text": "That coin is copper brown. The dime is the tiniest coin.",
+      "speaker": "puff"
+    },
+    "ps.hint.name.dime.quarter": {
+      "text": "That coin has ridges too, but it's the biggest. The dime is the tiniest coin.",
+      "speaker": "puff"
+    },
+    "ps.hint.name.dime.nickel": {
+      "text": "That coin has a smooth edge. The dime is the tiniest coin, with ridges on its edge.",
+      "speaker": "puff"
+    },
+    "ps.hint.name.nickel.penny": {
+      "text": "That coin is copper brown. The nickel is silver, with a smooth edge.",
+      "speaker": "puff"
+    },
+    "ps.hint.name.nickel.quarter": {
+      "text": "That coin has ridges on its edge. The nickel is silver, with a smooth edge, and a little smaller.",
+      "speaker": "puff"
+    },
+    "ps.hint.name.nickel.dime": {
+      "text": "That coin is tiny, with ridges on its edge. The nickel is silver, with a smooth edge, and bigger.",
+      "speaker": "puff"
+    },
+    "ps.praise.pay": {
+      "text": "{n} dots, {n} pennies: one penny for each dot!",
+      "vary": {
+        "n": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "speaker": "budge"
+    },
+    "ps.praise.pay.one": {
+      "text": "1 dot, 1 penny: one penny for the dot!",
+      "speaker": "budge"
+    },
+    "ps.praise.save.one": {
+      "text": "1 empty space, so 1 more day. One penny a day fills the jar!",
+      "speaker": "budge"
+    },
+    "ps.praise.sort2": {
+      "text": "Copper pennies here, big silver quarters there. Every coin is in its place!",
+      "speaker": "budge"
+    },
+    "ps.praise.sort4": {
+      "text": "You looked at the color, the size and the edge. Every coin is in its place!",
+      "speaker": "budge"
+    },
+    "ps.praise.pack.rain": {
+      "text": "You thought about the job! The raincoat goes in the backpack, and the fun extras go in the party bag.",
+      "speaker": "budge"
+    },
+    "ps.praise.pack.cold": {
+      "text": "You thought about the job! The warm hat goes in the backpack, and the fun extras go in the party bag.",
+      "speaker": "budge"
+    },
+    "ps.praise.pack.thirsty": {
+      "text": "You thought about the job! The water bottle goes in the backpack, and the fun extras go in the party bag.",
+      "speaker": "budge"
+    },
+    "ps.praise.pack.hungry": {
+      "text": "You thought about the job! The apple goes in the backpack, and the fun extras go in the party bag.",
+      "speaker": "budge"
+    },
+    "ps.praise.pack.sunny": {
+      "text": "You thought about the job! The sun hat goes in the backpack, and the fun extras go in the party bag.",
+      "speaker": "budge"
+    },
+    "ps.praise.pack.muddy": {
+      "text": "You thought about the job! The rain boots go in the backpack, and the fun extras go in the party bag.",
+      "speaker": "budge"
+    },
+    "ps.praise.pack.clean": {
+      "text": "You thought about the job! The soap goes in the backpack, and the fun extras go in the party bag.",
+      "speaker": "budge"
+    },
+    "ps.praise.pack.teeth": {
+      "text": "You thought about the job! The toothbrush goes in the backpack, and the fun extras go in the party bag.",
+      "speaker": "budge"
+    },
+    "ps.praise.pack.knee": {
+      "text": "You thought about the job! The bandage goes in the backpack, and the fun extras go in the party bag.",
+      "speaker": "budge"
+    },
+    "ps.praise.pack.dark": {
+      "text": "You thought about the job! The flashlight goes in the backpack, and the fun extras go in the party bag.",
+      "speaker": "budge"
+    },
+    "ps.praise.pack.sleepy": {
+      "text": "You thought about the job! The pillow goes in the backpack, and the fun extras go in the party bag.",
+      "speaker": "budge"
+    },
+    "ps.praise.pack.wet": {
+      "text": "You thought about the job! The towel goes in the backpack, and the fun extras go in the party bag.",
+      "speaker": "budge"
+    },
+    "ps.praise.pack.rainmud": {
+      "text": "You thought about the job! The raincoat and the rain boots go in the backpack, and the fun extras go in the party bag.",
+      "speaker": "budge"
+    },
+    "ps.name.sunhat": {
+      "text": "A sun hat.",
+      "speaker": "budge"
+    },
+    "ps.name.rope": {
+      "text": "A jump rope.",
       "speaker": "budge"
     }
   }

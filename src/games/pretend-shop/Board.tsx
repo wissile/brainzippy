@@ -4,7 +4,7 @@ import { CountBoard } from "./CountBoard";
 import { TOY_NAME, modeOf, type Toy } from "./generator";
 import { JarBoard } from "./JarBoard";
 import { PayBoard } from "./PayBoard";
-import { PayButton, ReadyButton } from "./parts";
+import { PayButton, ReadyButton, useButtonInTray } from "./parts";
 import { PickBoard } from "./PickBoard";
 import { SortBoard } from "./SortBoard";
 import "./pretend-shop.css";
@@ -60,6 +60,8 @@ export function ShopBoard(props: BoardProps) {
 /** The tray: Pay for Penny Pay, the green Ready for the sorts; one-pick and number-card kinds answer on the board. */
 export function ShopTray(props: BoardProps) {
   const mode = modeOf(props.st.exercise);
+  const inTray = useButtonInTray();
+  if (!inTray) return <div className="choice-tray placeholder" aria-hidden="true" />;
   if (mode === "pay") return <div className="choice-tray ps-tray"><PayButton st={props.st} act={props.act} /></div>;
   if (mode === "sort" || mode === "pack") return <div className="choice-tray ps-tray"><ReadyButton st={props.st} act={props.act} /></div>;
   return <div className="choice-tray placeholder" aria-hidden="true" />;

@@ -9,8 +9,8 @@ import { createRng, type Rng } from "../../engine/rng";
  * Spec: docs/curriculum/money.md §J1. Rationale, the level table and the review flags: docs/worlds/pretend-shop.md.
  *
  *   Lv  new idea                          Penny Pay       Coin Sort               What Can We Buy?  Saving Jar  Picnic Packing  Closing Time
- *   0   tutorial: one penny per dot       pay 1–3 · purse —                       —                 —           —               3–5 in a row
- *   1   coins look different              pay 1–5         sort penny / quarter    —                 —           —               3–5 in a row
+ *   0   tutorial: one penny per dot       pay 1–3 · purse 2–4 —                       —                 —           —               5 in a row
+ *   1   coins look different              pay 1–5 · purse sort penny / quarter    —                 —           —               3–5 in a row
  *   2   enough pennies to buy             pay 1–5         sort                    k 2–5             —           —               3–7 in a row
  *   3   saving fills a jar                pay 1–5         sort                    k 2–5             m 3–5       —               3–7 in a row
  *   4   coin names                        pay 1–5         name penny / quarter    k 2–5             m 3–6       —               3–7 in a row
@@ -50,17 +50,17 @@ export const GAME_TITLE: Record<InnerGame, string> = {
   "coin-sort": "Coin Sort",
   "what-can-we-buy": "What Can We Buy?",
   "saving-jar": "Saving Jar",
-  "picnic-packing": "Picnic Packing",
+  "picnic-packing": "What Do We Need?",
   "closing-time": "Closing Time",
 };
 
 // ---------------------------------------------------------------- toys (16, original, no brands; a toy's size is never linked to its price)
 
-export type Toy = "ball" | "kite" | "teddy" | "drum" | "boat" | "crayons" | "blocks" | "puzzle" | "car" | "yoyo" | "wand" | "book" | "sunhat" | "train" | "xylophone" | "top";
-export const TOYS: readonly Toy[] = ["ball", "kite", "teddy", "drum", "boat", "crayons", "blocks", "puzzle", "car", "yoyo", "wand", "book", "sunhat", "train", "xylophone", "top"];
+export type Toy = "ball" | "kite" | "teddy" | "drum" | "boat" | "crayons" | "blocks" | "puzzle" | "car" | "yoyo" | "wand" | "book" | "rope" | "train" | "xylophone" | "top";
+export const TOYS: readonly Toy[] = ["ball", "kite", "teddy", "drum", "boat", "crayons", "blocks", "puzzle", "car", "yoyo", "wand", "book", "rope", "train", "xylophone", "top"];
 export const TOY_NAME: Record<Toy, string> = {
   ball: "ball", kite: "kite", teddy: "teddy bear", drum: "drum", boat: "toy boat", crayons: "crayons", blocks: "blocks", puzzle: "puzzle",
-  car: "toy car", yoyo: "yo-yo", wand: "bubble wand", book: "picture book", sunhat: "sun hat", train: "toy train", xylophone: "xylophone", top: "spinning top",
+  car: "toy car", yoyo: "yo-yo", wand: "bubble wand", book: "picture book", rope: "jump rope", train: "toy train", xylophone: "xylophone", top: "spinning top",
 };
 /** The tutorial toy (level 0's authored item): never paid for or bought again at levels 0–2. */
 export const TUTORIAL_TOY: Toy = "ball";
@@ -129,15 +129,15 @@ export const SITUATIONS: readonly Situation[] = ["rain", "cold", "thirsty", "hun
  */
 export const SITUATION: Record<Situation, { need: Thing; excluded: readonly Thing[]; say: string; job: string; scene: string }> = {
   rain: { need: "raincoat", excluded: ["partyhat", "crown"], say: "It's raining at the picnic", job: "stay dry", scene: "It's raining at the picnic. Bobbo stands under the rain clouds." },
-  cold: { need: "warmhat", excluded: ["partyhat", "crown"], say: "It's a cold day", job: "stay warm", scene: "It's a cold, frosty day. Bobbo shivers in the cold." },
-  thirsty: { need: "waterbottle", excluded: [], say: "Bobbo is thirsty", job: "drink", scene: "Bobbo is thirsty after playing. His cup is empty." },
+  cold: { need: "warmhat", excluded: ["partyhat", "crown"], say: "It's a cold day", job: "stay warm", scene: "It's a cold, frosty day, with snowflakes falling around Bobbo." },
+  thirsty: { need: "waterbottle", excluded: ["glitterjar"], say: "Bobbo is thirsty", job: "drink", scene: "Bobbo is thirsty after playing. His cup is empty." },
   hungry: { need: "apple", excluded: [], say: "Bobbo is hungry", job: "eat", scene: "Bobbo is hungry. His tummy rumbles and his plate is empty." },
-  sunny: { need: "sunhat", excluded: ["partyhat", "crown"], say: "The sun is very bright", job: "shade our eyes", scene: "The sun is very bright. Bobbo squints in the sunshine." },
+  sunny: { need: "sunhat", excluded: ["partyhat", "crown"], say: "The sun is very bright", job: "keep the sun out of our eyes", scene: "The sun is very bright over Bobbo." },
   muddy: { need: "boots", excluded: [], say: "The path is muddy", job: "keep our feet dry", scene: "The path is wet and muddy. Bobbo stands at the edge of a big muddy puddle." },
   clean: { need: "soap", excluded: ["wand"], say: "Bobbo's paws are muddy", job: "get them clean", scene: "Bobbo's paws are muddy. He stands at the sink to wash them." },
-  teeth: { need: "toothbrush", excluded: [], say: "It's bedtime", job: "brush our teeth", scene: "It's bedtime. Bobbo stands at the sink in his pajamas, ready to brush his teeth." },
+  teeth: { need: "toothbrush", excluded: [], say: "It's bedtime", job: "brush our teeth", scene: "It's bedtime, with the moon in the window. Bobbo stands at the sink, ready to brush his teeth." },
   knee: { need: "bandage", excluded: ["stickers"], say: "Bobbo scraped his knee", job: "cover it", scene: "Bobbo scraped his knee. A grown-up's hand is there to help." },
-  dark: { need: "flashlight", excluded: ["glitterjar"], say: "It's dark in the tent", job: "see", scene: "It's dark in the tent. Bobbo peeks out under the moon and stars." },
+  dark: { need: "flashlight", excluded: ["glitterjar"], say: "It's dark in the tent", job: "see", scene: "It's dark in the tent at night. The moon and stars are out." },
   sleepy: { need: "pillow", excluded: ["teddy"], say: "Bobbo is sleepy", job: "sleep", scene: "Bobbo is sleepy. He yawns beside his bed." },
   wet: { need: "towel", excluded: [], say: "Bobbo washed his paws", job: "dry them", scene: "Bobbo washed his paws. They are dripping wet at the sink." },
 };
@@ -179,11 +179,11 @@ interface Level {
   jarMax: 5 | 6;
   count: { min: number; max: number; layout: CountLayout };
 }
-const BASE = { payMax: 5, sort: { kinds: 2, n: 4 }, name: { kinds: 2 }, jarMax: 6, count: { min: 3, max: 7, layout: "row" } } as const;
+const BASE = { payMax: 5, sort: { kinds: 2, n: 4 }, name: { kinds: 2 }, jarMax: 6, count: { min: 5, max: 7, layout: "row" } } as const;
 export const PS_LEVELS: readonly Level[] = [
   // level 0: the tutorial (a ball with 2 dots), then Penny Pay and counting a friend's pennies only
-  { ...BASE, kinds: ["purse", "pay"], payMax: 3, count: { min: 3, max: 5, layout: "row" } },
-  { ...BASE, kinds: ["sort", "pay"], count: { min: 3, max: 5, layout: "row" } },
+  { ...BASE, kinds: ["purse", "pay", "pay"], payMax: 3, count: { min: 5, max: 5, layout: "row" } },
+  { ...BASE, kinds: ["sort", "pay", "purse"], count: { min: 5, max: 5, layout: "row" } },
   { ...BASE, kinds: ["buy", "pay", "sort"] },
   { ...BASE, kinds: ["jar", "buy", "pay", "sort"], sort: { kinds: 2, n: 5 }, jarMax: 5 },
   { ...BASE, kinds: ["name", "jar", "buy", "pay"], sort: { kinds: 2, n: 5 } },
@@ -279,7 +279,7 @@ export function bandPlan(level: number, band: GeneratorBand): BandPlan {
     buyK,
     exact: [0, 1, 2].map((k) => (k + exactStart) % 2 === 0),
     friends: rotate(friends, level * 2),
-    purseN: b.shuffle([3, 4, 5]),
+    purseN: b.shuffle([2, 3, 4]),
     jars: jarRound(roundSeed)[level]!,
     situations: rotate(sit, level * 2),
     packs,
@@ -390,11 +390,12 @@ export function payExercise(level: number, rng: Rng, index: number, band?: Gener
   };
 }
 
-// ---------------------------------------------------------------- Penny Pay · purse (level 0: count a friend's pennies)
+// ---------------------------------------------------------------- Penny Pay · purse (levels 0–1: count a friend's 2–4 pennies)
 
-/** The three number cards around n (always ≥ 1, ascending; which one is right varies). */
+/** The three number cards around n (always 1–10, so every card's dots match its numeral; ascending; which one is right varies). */
+export const MAX_CARD = 10;
 function countChoices(rng: Rng, n: number): number[] {
-  const starts = [n - 2, n - 1, n].filter((s) => s >= 1);
+  const starts = [n - 2, n - 1, n].filter((s) => s >= 1 && s + 2 <= MAX_CARD);
   const s = rng.pick(starts);
   return [s, s + 1, s + 2];
 }
@@ -434,12 +435,12 @@ export function sortExercise(level: number, rng: Rng, index: number, band?: Gene
     ...base(rng, "sort"),
     id: `ps-sort-${spec.kinds}-${coins.map((c) => c[0]).join("")}-l${level}n${index}`,
     skillId: SKILL.identify,
-    objective: spec.kinds === 2 ? "Tell the penny and the quarter apart by color, size and edge, and sort them into the till" : "Tell the four US coins apart by color, size and edge, and sort them into the till",
+    objective: spec.kinds === 2 ? "Tell the penny and the quarter apart by color, size and edge, and sort them into the cash register" : "Tell the four US coins apart by color, size and edge, and sort them into the cash register",
     answer: { kind: "match", pairs, items, targets },
     objectKind: "till",
     params: { mode: MODES.indexOf("sort"), kinds: spec.kinds, n: spec.n },
-    prompt: { line: "ps.prompt.sort", text: "Put each coin in its own place in the till." },
-    a11yDescription: `${spec.n} play coins to sort: ${coins.map((c, i) => `coin ${i + 1}, ${lookWords(c)}`).join("; ")}. The till has ${slots.length} places, each with the outline of one kind of coin: ${slots.map(slotWords).join("; ")}. Put each coin in its place, then press Ready.`,
+    prompt: { line: "ps.prompt.sort", text: "Put each coin in its own place in the cash register." },
+    a11yDescription: `${spec.n} play coins to sort: ${coins.map((c, i) => `coin ${i + 1}, ${lookWords(c)}`).join("; ")}. The cash register has ${slots.length} places, each with the outline of one kind of coin: ${slots.map(slotWords).join("; ")}. Put each coin in its place, then press Ready.`,
   };
 }
 
@@ -459,7 +460,8 @@ export function nameExercise(level: number, rng: Rng, index: number, band?: Gene
     skillId: SKILL.identify,
     objective: "Name a US coin from its color, size and edge: penny, nickel, dime or quarter",
     answer: { kind: "choice", correct, options },
-    objectKind: target,
+    // a neutral icon (a plain coin outline): the prompt pill must never show the coin being asked for
+    objectKind: "coins",
     params: { mode: MODES.indexOf("name"), target: COINS.indexOf(target), kinds: PS_LEVELS[level]!.name.kinds },
     prompt: { line: `ps.prompt.name.${target}`, text: `Which one is the ${target}?` },
     a11yDescription: `Three play coins, drawn at their real sizes compared with each other: ${coins.map((c, i) => `coin ${i + 1}, ${lookWords(c)}`).join("; ")}. Choose the ${target}.`,
@@ -568,6 +570,7 @@ export function packExercise(level: number, rng: Rng, index: number, band?: Gene
 
 export function countExercise(level: number, rng: Rng, index: number): Gen {
   const spec = PS_LEVELS[level]!.count;
+  // Closing Time counts from 5, a friend's purse 2–4: no counting item repeats in a round (content review M3)
   const n = rng.int(spec.min, spec.max);
   const choices = countChoices(rng, n);
   const where = spec.layout === "row" ? "in a row" : spec.layout === "rows" ? "in two rows" : "all over the counter";
@@ -575,14 +578,14 @@ export function countExercise(level: number, rng: Rng, index: number): Gen {
     ...base(rng, "count"),
     id: `ps-count-${n}-${spec.layout}-l${level}n${index}`,
     skillId: SKILL.exchange,
-    objective: "Count the pennies in the till at closing time, touching each one once",
+    objective: "Count the pennies from the cash register at closing time, touching each one once",
     answer: { kind: "number", value: n, choices },
     objectKind: "penny",
     layout: spec.layout === "row" ? "row" : "scatter",
     closer: true,
     params: { mode: MODES.indexOf("count"), n, layout: COUNT_LAYOUTS.indexOf(spec.layout) },
-    prompt: { line: "ps.prompt.count", text: "Closing time! How many pennies are in the till?" },
-    a11yDescription: `Closing time. Budge tips the till onto the counter: ${plural(n, "play penny", "play pennies")} ${where}. Touch each penny once to count it, then choose the number: ${choices.join(", ")}.`,
+    prompt: { line: "ps.prompt.count", text: "Closing time! How many pennies are in the cash register?" },
+    a11yDescription: `Closing time. Budge tips the cash register's pennies onto the counter: ${plural(n, "play penny", "play pennies")} ${where}. Touch each penny once to count it, then choose the number: ${choices.join(", ")}.`,
   };
 }
 

@@ -33,6 +33,15 @@ export function jarMiss(ex: Exercise, value: AnswerValue | null): "full" | "all"
 export function countMiss(ex: Exercise, touched: number | undefined): "touch" | "last" {
   return (touched ?? 0) >= nOf(ex) ? "last" : "touch";
 }
+/**
+ * Coin Sort · name: the coin picked instead of the one asked for. The clue says how the picked coin looks (never its
+ * name, so a nickel or dime is never named before level 6 teaches it) and one look only the asked coin has.
+ */
+export function namePicked(ex: Exercise, value: AnswerValue | null): Coin {
+  const a = ex.answer;
+  const o = a.kind === "choice" ? a.options.find((x) => x.id === value) ?? a.options.find((x) => x.id !== a.correct) : undefined;
+  return coinOf(o?.art);
+}
 /** Coin Sort · sort: the first coin in a place that isn't its own (the clue is about that coin). */
 export function sortMiss(ex: Exercise, value: AnswerValue | null): Coin {
   const a = ex.answer;
@@ -87,7 +96,7 @@ export function hintFor(s: Pick<ExerciseState, "exercise" | "lastAnswer">, touch
     case "sort":
       return `ps.hint.sort${sortKindsOf(ex)}.${sortMiss(ex, v)}`;
     case "name":
-      return `ps.hint.${targetCoin(ex)}`;
+      return `ps.hint.name.${targetCoin(ex)}.${namePicked(ex, v)}`;
     case "buy":
       return "ps.hint.enough";
     case "jar":
@@ -108,13 +117,13 @@ export function praiseFor(ex: Exercise, st?: Pick<ExerciseState, "hintStage">): 
   if (st?.hintStage === 2) return ["ps.praise.model"];
   switch (modeOf(ex)) {
     case "pay":
-      return ["ps.praise.pay.1", "ps.praise.pay.2"];
+      return [nOf(ex) === 1 ? "ps.praise.pay.one" : "ps.praise.pay"];
     case "purse":
       return ["ps.praise.purse"];
     case "count":
       return ["ps.praise.count"];
     case "sort":
-      return ["ps.praise.sort"];
+      return [sortKindsOf(ex) === 2 ? "ps.praise.sort2" : "ps.praise.sort4"];
     case "name":
       return [`ps.praise.name.${targetCoin(ex)}`];
     case "buy": {
@@ -122,11 +131,11 @@ export function praiseFor(ex: Exercise, st?: Pick<ExerciseState, "hintStage">): 
       return [(ex.params?.price ?? 0) === k ? "ps.praise.enough.exact" : "ps.praise.enough.left"];
     }
     case "jar":
-      return ["ps.praise.save"];
+      return [jarOf(ex).m - jarOf(ex).f === 1 ? "ps.praise.save.one" : "ps.praise.save"];
     case "need":
       return [`ps.praise.need.${situationOf(ex)}`];
     case "pack":
-      return ["ps.praise.pack"];
+      return [`ps.praise.pack.${packSceneOf(ex)}`];
   }
 }
 
