@@ -225,9 +225,8 @@ export function MatchBoard(props: P) {
                 else takeBack(t.id);
               }}
             >
-              <span className="tj-slot-word" aria-hidden="true">{t.text}</span>
+              <span className="tj-slot-word" aria-hidden="true">{isOk && <b className="tj-slot-ok">✓</b>}{t.text}</span>
               <span className="tj-slot-in" aria-hidden="true">{inside ? <FlipCoin c={coinOfId(inside.id)} flipped={flipped(inside.id)} size={0.95} /> : <span className="tj-slot-ring" />}</span>
-              {isOk && <span className="tj-mark ok tj-slot-mark" aria-hidden="true"><b>✓</b></span>}
             </button>
           );
         })}
@@ -282,6 +281,9 @@ function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, li
   const rows = Math.ceil(n / cols);
   const cell = Math.floor(Math.min((box.w - 6 * (cols - 1)) / cols, (box.h - 6 * (rows - 1)) / rows, 110));
   const size = onTouch ? Math.max(64, cell) : Math.max(28, cell);
+  // too small for a readable numeral (≥ 12 px on the dime): the coins stand in stacks by kind instead, each stack's top
+  // coin showing its value and a "× n" tag (money.md J2.3: coins in a jar are drawn as stacks by kind)
+  if (!onTouch && cell < MIN_COIN_CELL && lit < 0) return <KindStacks jar={jar} face={face} />;
   return (
     <div className="tj-jar-coins" ref={ref} style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)` }}>
       {list.map((c, i) => {
@@ -305,6 +307,26 @@ function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, li
         }
         return <span key={i} className={`tj-jc ${on ? "is-lit" : ""}`} style={{ width: size, height: size }} aria-hidden="true">{coin}</span>;
       })}
+    </div>
+  );
+}
+
+/** The smallest jar cell whose dime still shows its numeral at ≥ 12 px (numeral 36/100 of the coin, dime 0.74 of the cell). */
+const MIN_COIN_CELL = 46;
+function KindStacks({ jar, face }: { jar: Jar; face: "emblem" | "value" }) {
+  const list = kinds(jar);
+  return (
+    <div className="tj-kind-stacks" data-testid="kind-stacks">
+      {list.map((c) => (
+        <span key={c} className="tj-kind">
+          <span className="tj-kind-pile">
+            {Array.from({ length: jar[c] }, (_, i) => (
+              <span key={i} className="tj-kind-coin" style={{ width: `${coinScale(c) * 100}%`, bottom: `${i * 9}px`, zIndex: i }}><HouseCoin c={c} face={i === jar[c] - 1 ? face : "plain"} /></span>
+            ))}
+          </span>
+          <span className="tj-kind-n">{`× ${jar[c]}`}</span>
+        </span>
+      ))}
     </div>
   );
 }
@@ -676,10 +698,7 @@ export function SplitBoard(props: P) {
   const pileCount = s.n - (locked || celebrate ? inJars : inJar.length);
   const pileIds = locked || celebrate ? Array.from({ length: pileCount }, (_, i) => i) : Array.from({ length: s.n }, (_, i) => i).filter((i) => !inJar.includes(i));
   const modelReady = locked && st.phase === "answering";
-  const [pileRef, pile] = useSize<HTMLDivElement>();
-  const cols = Math.max(1, Math.min(pileIds.length || 1, Math.floor((pile.w + 8) / 72)));
-  const rows = Math.max(1, Math.ceil((pileIds.length || 1) / cols));
-  const box = Math.max(64, Math.min(96, Math.floor(Math.min((pile.w - 8 * (cols - 1)) / cols, (pile.h - 8 * (rows - 1)) / rows))));
+  const box = 96;
   const dragged = drag.drag ? Number(drag.drag.id) : null;
   return (
     <div ref={root} className={`tj-board mode-split ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="tj-board" data-mode="split" onKeyDown={(e) => { if (e.key === "Backspace") { e.preventDefault(); takeBack(); } }}>
@@ -694,7 +713,7 @@ export function SplitBoard(props: P) {
             <>
               <span className="tj-jar-glass"><GlassJar jar={j} lines={s.plan[j]} /></span>
               <span className="tj-jar-label"><span className="tj-jar-icon"><JarIcon jar={j} /></span>{JAR_WORD[j]}</span>
-              <span className="tj-jar-pile">{Array.from({ length: n }, (_, i) => <span key={i} className="tj-jar-coin" style={{ width: `${coinScale(s.coin) * 34}%` }}><HouseCoin c={s.coin} /></span>)}</span>
+              <span className="tj-jar-pile">{Array.from({ length: n }, (_, i) => <span key={i} className="tj-jar-coin" style={{ width: `${coinScale(s.coin) * 34}%` }}><HouseCoin c={s.coin} face="plain" /></span>)}</span>
               <span className="tj-jar-sum">{fmt(n * s.coin)}</span>
             </>
           );
@@ -708,25 +727,33 @@ export function SplitBoard(props: P) {
           );
         })}
       </div>
-      <div className="tj-pool tj-split-pile" ref={pileRef} role="group" aria-label={`Bobbo's coins: ${pileIds.length} left`} data-tj-idle="">
-        {pileIds.map((i, pos) => {
-          const glow = modelReady && pos === 0;
+      <div className="tj-pool tj-split-pile" role="group" aria-label="Bobbo's coins" data-tj-idle="">
+        {/* one pile: each press (or drag) moves one coin into the asked jar; in the worked model the pile glows for the
+            asked jar's last coin. One big button fits every screen, however many coins are left. */}
+        {pileIds.length > 0 && (() => {
+          const glow = modelReady;
           const pressable = glow || live;
+          const left = pileIds.length;
           return (
-            <button key={i} type="button" className={`tj-item tj-coin-btn ${glow ? "is-model" : ""} ${dragged === i ? "ghosted" : ""}`} style={{ width: box, height: box }}
-              data-testid="item" data-value={i}
+            <button type="button" className={`tj-item tj-pile-btn ${glow ? "is-model" : ""} ${drag.drag ? "ghosted" : ""}`}
+              data-testid="item" data-value="pile"
               aria-disabled={!pressable} tabIndex={pressable ? 0 : -1}
-              aria-label={`${coinWords(s.coin)}. ${glow ? `Press to put the last coin in the ${JAR_WORD[s.ask]} jar, glowing: press this one` : `Press to put it in the ${JAR_WORD[s.ask]} jar`}`}
-              onPointerDown={(e) => !glow && drag.start(e, String(i))}
+              aria-label={`Bobbo's coins: ${left} ${left === 1 ? COIN[s.coin].name : COIN[s.coin].plural} left, ${COIN[s.coin].name === "penny" ? "1 cent" : `${s.coin} cents`} each. ${glow ? `Press to put the last coin in the ${JAR_WORD[s.ask]} jar, glowing: press this one` : `Press to put one in the ${JAR_WORD[s.ask]} jar`}`}
+              onPointerDown={(e) => !glow && drag.start(e, String(pileIds[0]))}
               onClick={(e) => {
                 if (drag.ignoreClick(e)) return;
                 if (glow) return act({ type: "SUBMIT", value: s.parts[s.ask] });
-                put(i, e.detail === 0);
+                put(pileIds[0]!, e.detail === 0);
               }}>
-              <span className="tj-pile-coin" style={{ width: `${coinScale(s.coin) * 100}%` }}><HouseCoin c={s.coin} /></span>
+              <span className="tj-pile-stack" aria-hidden="true">
+                {Array.from({ length: Math.min(left, 6) }, (_, k) => (
+                  <span key={k} className="tj-pile-coin" style={{ width: `${coinScale(s.coin) * 74}%`, bottom: `${k * 7}%`, zIndex: k }}><HouseCoin c={s.coin} face={k === Math.min(left, 6) - 1 ? "value" : "plain"} /></span>
+                ))}
+              </span>
+              <span className="tj-pile-n" aria-hidden="true">{`× ${left} left`}</span>
             </button>
           );
-        })}
+        })()}
       </div>
       <p className="sr-only" aria-live="polite">{`${JAR_WORD[s.ask]} jar: ${words(inJar.length * s.coin)}.`}</p>
       <Ghost drag={drag.drag} w={box} h={box}>{dragged !== null && <HouseCoin c={s.coin} />}</Ghost>
@@ -744,7 +771,8 @@ function Chart({ s, unit, coin, weeks, numbered, lit, name, small, top: sharedTo
   const units = unitsFor(top, per);
   const goalPct = (s.goal / top) * 100;
   // one penny a week counts jumps, not values: those coins show their emblem face
-  const icon = unit === "coins" ? <CoinBody c={coin} face="emblem" /> : per < 100 ? <CoinBody c={10} /> : <NoteBody />;
+  // stacked coins and notes are small: no words on them (the goal tag and the week numbers carry the amounts)
+  const icon = unit === "coins" ? <CoinBody c={coin} face="emblem" /> : per < 100 ? <CoinBody c={10} face="plain" /> : <NoteBody plain />;
   const vb = unit === "money" && per >= 100 ? "0 0 160 80" : "0 0 100 100";
   const start = s.start > 0;
   const cols = Array.from({ length: weeks + (start ? 1 : 0) }, (_, i) => (start ? i : i + 1));

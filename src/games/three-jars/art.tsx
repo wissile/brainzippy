@@ -68,7 +68,7 @@ const REEDED = (() => {
 })();
 
 /** The coin's body as a <g> in a 100×100 box (used by HouseCoin and inside other drawings). */
-export function CoinBody({ c, face = "value" }: { c: Coin; face?: "emblem" | "value" }) {
+export function CoinBody({ c, face = "value" }: { c: Coin; face?: "emblem" | "value" | "plain" }) {
   const info = COIN[c];
   const copper = info.metal === "copper";
   const fill = copper ? TJ.copper : TJ.silver;
@@ -92,11 +92,12 @@ export function CoinBody({ c, face = "value" }: { c: Coin; face?: "emblem" | "va
         <circle cx="50" cy="50" r="39.5" fill="none" stroke={dark} strokeWidth="3" />
       )}
       <circle cx="50" cy="50" r="34" fill={light} stroke={dark} strokeWidth="2.5" />
+      {/* "plain": a coin too small to carry readable words or an emblem (decorative piles; the amount is printed beside) */}
       {face === "emblem" ? (
         <Emblem e={info.emblem} fill={dark} />
-      ) : (
-        <text className="tj-coin-n" x="50" y={label.length > 2 ? 61 : 63} textAnchor="middle" fontFamily={FONT} fontWeight="800" fontSize={label.length > 2 ? 30 : 34} fill={INK}>{label}</text>
-      )}
+      ) : face === "value" ? (
+        <text className="tj-coin-n" x="50" y={label.length > 2 ? 62 : 64} textAnchor="middle" fontFamily={FONT} fontWeight="800" fontSize={label.length > 2 ? 36 : 42} fill={INK}>{label}</text>
+      ) : null}
       <path d="M24 34 A30 30 0 0 1 40 19" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.65" />
     </g>
   );
@@ -107,7 +108,7 @@ export function CoinBody({ c, face = "value" }: { c: Coin; face?: "emblem" | "va
  * value face (numeral and ¢). Copper penny; silver nickel, dime and quarter; smooth edge on the penny and nickel,
  * ridged edge on the dime and quarter.
  */
-export function HouseCoin({ c, face = "value" }: { c: Coin; face?: "emblem" | "value" }) {
+export function HouseCoin({ c, face = "value" }: { c: Coin; face?: "emblem" | "value" | "plain" }) {
   return (
     <svg viewBox="0 0 100 100" className={`tj-coin tj-c${c} face-${face}`} aria-hidden="true">
       <CoinBody c={c} face={face} />
@@ -123,7 +124,16 @@ export function ToyNote() {
     </svg>
   );
 }
-export function NoteBody() {
+export function NoteBody({ plain = false }: { plain?: boolean }) {
+  if (plain) {
+    // a note in a chart stack: too small for words, so it keeps its shape, colour and jar emblem only
+    return (
+      <g>
+        <rect x="4" y="4" width="152" height="68" rx="14" fill={TJ.note} stroke={INK} strokeWidth="6" />
+        <path d="M68 26 H92 V30 Q98 34 98 44 V56 Q98 62 92 62 H68 Q62 62 62 56 V44 Q62 34 68 30 Z" fill={TJ.glass} stroke={INK} strokeWidth="4" />
+      </g>
+    );
+  }
   return (
     <g>
       <rect x="4" y="8" width="152" height="68" rx="14" fill={INK} opacity="0.16" />

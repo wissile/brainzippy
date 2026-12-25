@@ -93,7 +93,7 @@ function NumberTray({ st, act }: BoardProps) {
   useReadLabels(stEl, reads, !canAct || st.attempts > 0);
   if (ex.answer.kind !== "number") return null;
   const value = ex.answer.value;
-  const label = (c: number) => (goal ? weeksText(c) : fmt(c));
+  const label = (c: number) => (goal ? String(c) : fmt(c));
   return (
     <div ref={root} className="choice-tray tj-numbers" role="group" aria-label={goal ? "How many weeks? Choose a card" : "How much? Choose an amount"}>
       {list.map((c) => {
@@ -115,6 +115,7 @@ function NumberTray({ st, act }: BoardProps) {
           >
             {out && <span className="tj-num-x" aria-hidden="true">✗</span>}
             <span className="tj-num-n">{label(c)}</span>
+            {goal && <span className="tj-num-u">{c === 1 ? "week" : "weeks"}</span>}
           </button>
         );
       })}
