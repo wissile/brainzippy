@@ -89,6 +89,17 @@ export function PayBoard({ st, act, alongIndex, busy, say }: BoardProps) {
           >
             <DotTag n={n} />
           </button>
+          <button
+            type="button"
+            className="ps-undo"
+            data-testid="undo"
+            aria-label="Take a penny back to the purse"
+            aria-disabled={!live || placed <= 0}
+            tabIndex={live && placed > 0 ? 0 : -1}
+            onClick={(e) => takeBack(e.detail === 0)}
+          >
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 14 L8 24 L18 34 M8 24 L30 24 Q40 24 40 34" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
         </div>
         <div className="ps-counter" data-testid="counter" data-dots={n} data-on={Math.min(shown, n)} data-extra={extra} data-ps-idle="">
           <div className="ps-spots">
@@ -115,17 +126,7 @@ export function PayBoard({ st, act, alongIndex, busy, say }: BoardProps) {
               ))}
             </div>
           )}
-          <button
-            type="button"
-            className="ps-undo"
-            data-testid="undo"
-            aria-label="Take a penny back to the purse"
-            aria-disabled={!live || placed <= 0}
-            tabIndex={live && placed > 0 ? 0 : -1}
-            onClick={(e) => takeBack(e.detail === 0)}
-          >
-            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 14 L8 24 L18 34 M8 24 L30 24 Q40 24 40 34" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
+
         </div>
         <p className="sr-only" aria-live="polite">{`${shown === 1 ? "1 penny" : `${shown} pennies`} on the counter for ${dotsLabel}${extra ? `, ${extra === 1 ? "1 penny has" : `${extra} pennies have`} no dot` : ""}.`}</p>
       </div>
