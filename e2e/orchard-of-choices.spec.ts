@@ -333,7 +333,7 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   // year 2: the simple-interest value → "paid on year 1's interest too"; the interest splits; the model fills the keypad
   const yr = await startAt(page, 0, "year", (e) => P(e, "t") === 2);
   await typeValue(page, simpleExact(P(yr, "P"), P(yr, "r"), 2)! / 100, "tap");
-  await hintShown(page, /paid on year 1's interest too/i);
+  await hintShown(page, /interest earned before too/i);
   await answering(page);
   await expect(page.getByTestId("oc-method")).toContainText("Year by year");
   await expect(page.getByTestId("oc-split")).toBeVisible();
