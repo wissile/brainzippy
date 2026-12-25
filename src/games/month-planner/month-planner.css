@@ -1,0 +1,375 @@
+/* Budge's Month Planner — game-scoped styles (.mp-*). Ages 9–12: paper, wood and Market Square mustard with sea teal;
+   data on cards and real tables; functional motion only (transform/opacity), reduced-motion path at the end. The screen
+   layout follows the Gear Garage pattern (controls on the board, tray row collapsed, container queries per screen). */
+
+/* ---------- screen layout: the controls live on the board, so the tray row collapses ---------- */
+.game.play-screen:has(.mp-stage) .board { padding: 4px; }
+.game.play-screen:has(.mp-stage) .tray { display: none; }
+.game.play-screen:has(.mp-stage) .burst { display: none; } /* no confetti at this age */
+.game.play-screen:has(.mp-stage) .game-top > .top-mid { width: auto; min-width: 0; }
+.game.play-screen:has(.mp-stage) .prompt-text { font-size: clamp(0.98rem, 0.9vw + 0.62rem, 1.35rem); line-height: 1.15; }
+@media (orientation: landscape) { .game.play-screen:has(.mp-stage) { grid-template-rows: auto auto minmax(0, 1fr) 0; } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .game.play-screen:has(.mp-stage) { grid-template-rows: auto minmax(0, 1fr) 0; }
+  .game.play-screen:has(.mp-stage) { grid-template-columns: 76px minmax(0, 1fr) auto auto; }
+}
+@media (orientation: portrait) {
+  .game.play-screen:has(.mp-stage) { grid-template-areas: "top top" "prompt prompt" "board board" "mascot mascot"; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .game.play-screen:has(.mp-stage) .mascot-slot { flex-direction: row; align-items: flex-end; justify-content: flex-start; gap: 8px; }
+  .game.play-screen:has(.mp-stage) .mascot-slot .critter { width: auto; height: 7vh; max-height: 7vh; flex: none; }
+  .game.play-screen:has(.mp-stage) .mascot-slot .mascot-bubble { position: static; flex: 1; margin: 0; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .game.play-screen:has(.mp-stage) .mascot-slot .critter { height: 5vh; max-height: 5vh; }
+}
+/* phones: the caption shown in the prompt pill is stacked over the prompt in one grid cell, so a long hint grows the
+   pill instead of spilling out of its bubble (fallback font) */
+@media (orientation: portrait) and (max-width: 699px), (max-height: 520px) and (orientation: landscape) {
+  .game.play-screen:has(.mp-stage) .prompt-pill.captioning .prompt-text-cell { display: grid; align-items: center; }
+  .game.play-screen:has(.mp-stage) .prompt-pill.captioning .prompt-text-cell > * { grid-area: 1 / 1; }
+  .game.play-screen:has(.mp-stage) .prompt-caption { position: relative; inset: auto; align-self: stretch; }
+}
+@media (max-width: 600px), (max-height: 520px) {
+  .game.play-screen:has(.mp-stage) .prompt-text { font-size: 0.95rem; }
+  .game.play-screen:has(.mp-stage) .prompt-caption { font-size: 1.05rem; line-height: 1.12; }
+  .game.play-screen:has(.mp-stage) .prompt-caption[data-len="m"] { font-size: 0.98rem; }
+  .game.play-screen:has(.mp-stage) .prompt-caption[data-len="l"] { font-size: 0.82rem; }
+}
+.mp-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mp-mascot-away { visibility: hidden; }
+
+/* ---------- stage ---------- */
+.mp-stage {
+  --ink: #2b2140;
+  --teal: #1f5f63;
+  --paper: #fffdf6;
+  --gold: #ffe08a;
+  --amber: #ffc24d;
+  --ok: #2e7d4f;
+  --bad: #b23a30;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  position: relative; flex: 1; width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: 1280px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 6px;
+  container: mp-stage / size;
+  color: var(--ink); font-family: var(--font-body); -webkit-user-select: none; user-select: none;
+}
+.mp-stage button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mp-stage button[aria-disabled="true"] { cursor: default; }
+.mp-stage :focus-visible { outline: 4px solid #ffd43b; outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+
+.mp-tabrow { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.mp-tab { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px 3px 8px; border-radius: 999px; background: var(--teal); color: #fff; font-weight: 800; font-size: 0.95rem; letter-spacing: 0.02em; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5); }
+.mp-tab-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--dot, #e9a93b); box-shadow: 0 0 0 2px #fff; flex: none; }
+.tab-payday { --dot: #e9a93b; } .tab-envelopes { --dot: #f8e3d7; } .tab-bestbuy { --dot: #c8553d; } .tab-storm { --dot: #7cc6d6; } .tab-choice { --dot: #e7a3a0; } .tab-seed { --dot: #6baf5b; } .tab-review { --dot: #ffe08a; }
+.mp-tab-title { white-space: nowrap; }
+.mp-tab-sub { font-weight: 700; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* the badge sits beside the tab in the row (never over words) */
+.mp-badge { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 6px; border-radius: 999px; background: rgba(255, 253, 246, 0.95); box-shadow: 0 0 0 2px var(--teal); font-weight: 800; font-size: 0.85rem; color: var(--teal); }
+.mp-badge-dots { display: inline-flex; gap: 2px; }
+.mp-badge-dot { width: 17px; height: 17px; border-radius: 4px; border: 2px solid var(--teal); background: #fff; font-size: 12px; line-height: 13px; font-weight: 900; text-align: center; color: #fff; overflow: hidden; }
+.mp-badge-dot.is-on { background: var(--teal); }
+.mp-badge-text { white-space: nowrap; }
+
+.mp-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.mp-scene, .mp-panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.mp-scene { position: relative; flex: 1 1 0; min-height: 90px; align-items: center; justify-content: center; container: mp-scene / size; overflow: hidden; border-radius: 16px; border: 3px solid var(--ink); background: #fbf6ea; }
+.mp-panel { flex: none; container: mp-panel / inline-size; justify-content: flex-start; padding: 8px 8px 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 2px rgba(43, 33, 64, 0.12); }
+
+@container mp-stage (aspect-ratio > 1.1) {
+  .mp-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr); grid-template-rows: minmax(0, 1fr); }
+  .mp-scene { height: 100%; }
+  .mp-panel { align-self: center; justify-content: safe center; max-height: 100%; overflow: hidden; }
+  .mp-layout:has(.mp-keypad) { grid-template-columns: minmax(0, 1.05fr) minmax(330px, 0.95fr); }
+}
+
+/* ---------- panel: cards, options, keypad, notes, model ---------- */
+.mp-qcard { margin: 0; padding: 4px 10px; border-radius: 10px; background: #f2f6ee; border: 2px solid #a9c69a; font-weight: 700; font-size: 14.5px; line-height: 1.25; }
+.mp-note { margin: 0; padding: 4px 10px; border-radius: 10px; background: #fff4d6; border: 2px dashed #9a6b00; font-weight: 700; font-size: 13.5px; line-height: 1.25; max-width: 560px; }
+
+.mp-options { display: flex; flex-direction: column; gap: 7px; }
+.mp-options.cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mp-opt {
+  min-height: 48px; padding: 6px 12px 6px 8px; display: flex; align-items: center; gap: 6px; text-align: left;
+  background: #fff; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 4px 0 rgba(43, 33, 64, 0.22);
+  font-weight: 700; font-size: clamp(15px, 1rem, 18px); line-height: 1.2;
+  transition: transform var(--t-fast), background var(--t-fast);
+}
+.mp-options.cols-3 .mp-opt { justify-content: center; text-align: center; padding: 4px 6px; }
+.mp-opt-mark { flex: none; width: 1em; font-weight: 900; text-align: center; }
+.mp-options.cols-3 .mp-opt-mark:empty { display: none; }
+.mp-opt:active:not([aria-disabled="true"]) { transform: translateY(2px); box-shadow: 0 2px 0 rgba(43, 33, 64, 0.22); }
+.mp-opt.is-right { background: var(--gold); box-shadow: 0 0 0 3px var(--amber); }
+.mp-opt.is-wrong { animation: mp-nudge 480ms ease-in-out; border-color: var(--bad); }
+.mp-opt.is-out { background: #e9e6ef; border-color: #8a8496; color: #57516a !important; box-shadow: none; text-decoration: line-through 2px #57516a; }
+.mp-opt.is-model { animation: mp-model 1.4s ease-in-out infinite; background: #fff3c9; }
+@keyframes mp-nudge { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-5px); } 65% { transform: translateX(5px); } }
+@keyframes mp-model { 0%, 100% { box-shadow: 0 0 0 3px var(--amber); } 50% { box-shadow: 0 0 0 8px var(--amber); } }
+.mode-fund .mp-opt, .game-review .mp-opt { touch-action: none; }
+
+.mp-keyblock { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.mp-display { align-self: center; min-width: 170px; min-height: 52px; padding: 2px 16px; display: flex; align-items: baseline; justify-content: center; gap: 4px; border-radius: 12px; background: var(--teal); color: #fff; border: 3px solid var(--ink); }
+.mp-display-sign { font-weight: 900; font-size: 1.5rem; }
+.mp-display-num { font-family: var(--mono); font-weight: 800; font-size: 1.9rem; min-width: 3ch; text-align: right; }
+.mp-display-cents { margin-left: 6px; font-weight: 800; font-size: 1rem; opacity: 0.9; white-space: nowrap; }
+.mp-display.is-right { background: #7a5a00; box-shadow: 0 0 0 4px var(--amber); }
+.mp-display.is-wrong { animation: mp-nudge 480ms ease-in-out; }
+.mp-display.is-model { box-shadow: 0 0 0 5px var(--amber); }
+.mp-keypad { align-self: center; display: grid; grid-template-columns: repeat(3, 60px); gap: 7px; }
+.mp-key { height: 48px; border-radius: 12px; border: 3px solid var(--ink); background: #fff; font-family: var(--mono) !important; font-weight: 800 !important; font-size: 1.35rem !important; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.2); }
+.mp-key:active:not([aria-disabled="true"]) { transform: translateY(2px); box-shadow: none; }
+.mp-key[aria-disabled="true"] { opacity: 0.5; }
+.mp-key.is-sym { background: #eef1f6; }
+.mp-key.is-done { grid-column: span 3; background: linear-gradient(var(--go-top), var(--go-bottom)); font-family: var(--font-display) !important; font-size: 1.15rem !important; }
+.mp-key.is-done[aria-disabled="true"] { background: #e6e1d6; }
+.mp-key.is-model { opacity: 1; animation: mp-model 1.4s ease-in-out infinite; }
+.mp-keypad.is-model-on { grid-template-columns: minmax(140px, 200px); justify-content: center; }
+.mp-keypad.is-model-on .mp-key:not(.is-done) { display: none; }
+.mp-keypad.is-model-on .mp-key.is-done { grid-column: auto; }
+
+.mp-method .mp-dir { font-weight: 900; color: #5a2a12; }
+.mp-method { margin: 0; padding: 5px 10px; border-radius: 10px; background: #e6f2f2; border-left: 5px solid var(--teal); font-weight: 700; font-size: 15px; line-height: 1.3; }
+.mp-model { margin: 0; padding: 7px 10px; border-radius: 12px; background: #fffbea; border: 3px solid #b07a00; }
+.mp-model-title { margin: 0 0 3px; font-weight: 900; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: #6b4513; }
+.mp-model ol { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 2px; }
+.mp-model li { opacity: 0; transform: translateY(4px); transition: opacity 260ms, transform 260ms; font-weight: 700; font-size: 15px; line-height: 1.28; }
+.mp-model li.is-on { opacity: 1; transform: none; }
+.mp-panel:has(.mp-model) .mp-method, .mp-panel:has(.mp-model) .mp-opt.is-out, .mp-panel:has(.mp-model) .mp-qcard { display: none; }
+.mp-stage .is-model:focus-visible { outline-color: var(--ink); }
+.mp-tray-row, .mp-nobasket { display: none; }
+.mp-icon { width: 100%; height: 100%; display: block; }
+.mp-sticker { width: 100%; height: auto; }
+
+/* ---------- scene: sheets, tables, cards ---------- */
+.mp-sheet { width: 100%; height: 100%; padding: 8px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; align-items: center; gap: 8px; overflow: hidden; }
+.mp-table { border-collapse: separate; border-spacing: 0; background: #fff; border: 2px solid var(--ink); border-radius: 10px; font-size: 15px; line-height: 1.2; }
+.mp-table caption { caption-side: top; text-align: left; padding: 0 4px 3px; font-weight: 900; font-size: 14px; color: var(--teal); }
+.mp-table caption small, .mp-paybar small { font-weight: 700; font-size: 12.5px; color: #4a4458; }
+.mp-table th, .mp-table td { padding: 3px 9px; border-bottom: 1px solid #e3dccb; text-align: left; white-space: nowrap; }
+.mp-table thead th { background: #f3ead6; font-weight: 900; font-size: 14px; }
+.mp-table th[scope="row"] { font-weight: 800; background: #fbf7ee; }
+.mp-table tr:last-child > * { border-bottom: 0; }
+.mp-num { font-family: var(--mono); font-weight: 800; text-align: right !important; }
+.mp-totalrow > * { background: #eef6ee !important; font-weight: 900; }
+.mp-card-table { min-width: min(100%, 280px); font-size: 16px; }
+.mp-card-table td, .mp-card-table th { padding: 5px 12px; }
+.mp-paybar { margin: 0; width: 100%; text-align: center; font-weight: 800; font-size: 15px; }
+.mp-paybar b { font-family: var(--mono); }
+
+/* Payday: hour rows and dollar chips */
+.mp-hours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; width: min(100%, 560px); }
+.mp-hours.n-2, .mp-hours.n-3, .mp-hours.n-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mp-hour { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 2px; border-radius: 8px; background: #fff; border: 2px solid #c9b98f; }
+.mp-hour-n { font-weight: 800; font-size: 12.5px; color: #4a4458; white-space: nowrap; }
+.mp-chip { padding: 0 6px; border-radius: 999px; background: #fdecc0; border: 2px solid #b9791a; font-family: var(--mono); font-weight: 900; font-size: 13px; white-space: nowrap; }
+.mp-split { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; font-weight: 800; font-size: 15px; }
+.mp-split-whole { font-family: var(--mono); }
+.mp-split-part { padding: 2px 10px; border-radius: 8px; border: 2px solid var(--ink); background: #fff; }
+.mp-split-part.is-take { background: #eef6ee; border-style: dashed; }
+.mp-split-part.is-out { background: #f8e3d7; }
+
+/* Envelope Planner */
+.mp-plans th, .mp-plans td { padding: 3px 10px; }
+.mp-envs { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; width: min(100%, 620px); }
+.mp-env { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 3px 5px; border-radius: 10px; background: var(--tone, #fff); border: 2px solid var(--ink); text-align: center; }
+.mp-env.is-first { box-shadow: inset 0 0 0 3px #b9791a; }
+.mp-env.is-ask { border-style: dashed; }
+.mp-env-icon { width: 38px; height: 26px; }
+.mp-env-name { font-weight: 900; font-size: 13.5px; }
+.mp-env-first { font-weight: 800; font-size: 12px; color: #6b4513; }
+.mp-env-amt { font-family: var(--mono); font-weight: 900; font-size: 14px; }
+.mp-ledger { font-size: 14.5px; }
+.mp-bars { width: min(100%, 460px); display: flex; flex-direction: column; gap: 4px; }
+.mp-bars-cap { margin: 0; font-weight: 700; font-size: 13.5px; }
+.mp-bar-row { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+.mp-bar-label { white-space: nowrap; }
+.mp-bar-track { height: 16px; border-radius: 8px; background: #efe9dc; border: 2px solid var(--ink); overflow: hidden; }
+.mp-bar-fill { display: block; height: 100%; }
+.mp-bar-fill.tone-pay { background: #6baf5b; }
+.mp-bar-fill.tone-over { background: repeating-linear-gradient(45deg, #c8553d 0 6px, #e08a74 6px 12px); } /* striped, not colour alone */
+.mp-bar-num { font-family: var(--mono); white-space: nowrap; }
+
+/* Best Buy */
+.mp-shelf th, .mp-shelf td { text-align: center; }
+.mp-shelf thead th { vertical-align: bottom; }
+.mp-pile { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; max-width: 76px; margin: 0 auto 2px; }
+.mp-pack-name { display: block; font-size: 13.5px; }
+.mp-tag { display: inline-block; padding: 1px 8px; border-radius: 6px; background: #fffbea; border: 2px solid #b9791a; }
+.mp-onerow td[data-shown="on"] { background: #fff3c9; }
+.mp-salesign { display: block; margin: 0 auto 2px; width: max-content; padding: 0 8px; border-radius: 6px; background: #c8553d; color: #fff; font-weight: 900; font-size: 14px; }
+.mp-regsign { display: block; margin: 0 auto 2px; width: max-content; padding: 0 8px; border-radius: 6px; background: #e4f1ef; border: 2px solid #1f5f63; font-weight: 900; font-size: 13px; }
+
+/* Storm Surprise and Opportunity Cost */
+.mp-bill { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px; border-radius: 12px; }
+.mp-window { width: 120px; height: auto; display: block; }
+.mp-bill-tag { margin: 0; padding: 2px 10px; border-radius: 8px; background: #fff; border: 2px solid var(--ink); font-weight: 800; font-size: 14.5px; white-space: nowrap; }
+.mp-bill-tag b { font-family: var(--mono); }
+.mp-fixed { color: var(--ok); font-weight: 900; }
+.mp-jobs td:last-child { white-space: normal; min-width: 110px; font-size: 13.5px; }
+.mp-things { margin: 0; padding: 0; list-style: none; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.mp-thingcard { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 150px; padding: 6px 6px 8px; border-radius: 12px; background: #fff; border: 2px solid var(--ink); text-align: center; }
+.mp-thingcard.is-chosen { box-shadow: 0 0 0 3px #b9791a; }
+.mp-thing { width: 46px; height: 58px; }
+.mp-thing-name { font-weight: 800; font-size: 14px; line-height: 1.15; }
+.mp-chosen { font-weight: 900; font-size: 12.5px; color: #6b4513; }
+
+/* Seed Bank */
+.mp-plant { width: 92px; height: auto; flex: none; }
+.mp-seedcards { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: flex-start; }
+.mp-years tr[data-shown="on"] > * { background: #eef6ee; }
+.mp-bank-art { width: min(220px, 60cqw); height: auto; }
+.mp-sheet-bank { flex-direction: column; flex-wrap: nowrap; }
+
+/* Month-End Review: the calendar strip */
+.mp-sheet-review { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+.mp-cal { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: min(100%, 640px); }
+.mp-week { display: flex; flex-direction: column; gap: 1px; padding: 4px 6px; border-radius: 10px; background: #fff; border: 2px solid var(--ink); font-size: 13.5px; line-height: 1.2; }
+.mp-week-n { font-weight: 900; font-size: 14px; color: var(--teal); }
+.mp-week-l { font-weight: 700; }
+.mp-week-r { font-weight: 900; font-family: var(--mono); font-size: 13px; }
+.mp-week.is-ok { background: #eef6ee; }
+.mp-week.is-out { background: #fbe9e4; border-style: dashed; border-color: var(--bad); }
+.mp-week.is-after { background: #f2eef0; border-style: dotted; }
+.mp-weekly th, .mp-weekly td { text-align: center; padding: 2px 10px; }
+.mp-endnote, .mp-rules, .mp-repair { margin: 0; font-weight: 800; font-size: 13.5px; text-align: center; line-height: 1.25; max-width: 600px; }
+.mp-rules { padding: 3px 10px; border-radius: 10px; background: #fffbea; border: 2px solid #b9791a; }
+.mp-repair { padding: 2px 10px; border-radius: 8px; background: #fbe9e4; border: 2px dashed var(--bad); }
+
+/* ---------- narrow portrait phones ---------- */
+@container mp-stage (max-width: 560px) {
+  .mp-tab { font-size: 0.85rem; }
+  .mp-tab-sub { display: none; }
+  .mp-badge-dots { display: none; }
+  .mp-layout { gap: 6px; }
+  .mp-panel { padding: 6px; gap: 5px; }
+  .mp-qcard, .mp-note { font-size: 13px; padding: 3px 8px; }
+  .mp-keyblock { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .mp-display { min-height: 44px; min-width: 120px; padding: 0 12px; }
+  .mp-display-num { font-size: 1.5rem; }
+  /* two rows of seven keys (each ≥ 44 px wide at 360 px), so the scene keeps its room */
+  .mp-keypad { align-self: stretch; width: 100%; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px 2px; }
+  .mp-panel:has(.mp-keypad) { padding-inline: 4px; }
+  .mp-stage .mp-keypad .mp-key:focus-visible { outline-offset: -1px; }
+  .mp-keypad .mp-key.is-done { grid-column: span 2; }
+  .mp-keypad.is-model-on { grid-template-columns: minmax(140px, 200px); justify-content: center; }
+  .mp-key { height: 44px; }
+  .mp-opt { min-height: 44px; padding: 3px 10px 3px 6px; font-size: 14.5px; }
+  .mp-options { gap: 5px; }
+  .mp-method { font-size: 13px; line-height: 1.25; padding: 3px 8px; }
+  .mp-model { padding: 4px 8px; }
+  .mp-model li { font-size: 13.5px; }
+  /* after a miss the method card gives way first (the diagnosed hint is in the prompt bar), so the tables keep ≥ 12 px */
+  .mp-panel:has(.mp-method) .mp-qcard, .mp-panel:has(.mp-method) .mp-opt.is-out { display: none; }
+  .mp-panel:has(.mp-model) .mp-model-title { display: none; }
+  .mp-table { font-size: 13px; }
+  .mp-table th, .mp-table td { padding: 2px 6px; }
+  .mp-table thead th { font-size: 12.5px; }
+  .mp-table caption { font-size: 13px; white-space: normal; }
+  .mp-card-table { font-size: 14px; }
+  .mp-card-table td, .mp-card-table th { padding: 3px 8px; }
+  .mp-sheet { padding: 4px; gap: 5px; }
+  .mp-hours { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+  .mp-hour { padding: 1px; }
+  .mp-envs { gap: 3px; }
+  .mp-env-icon { width: 30px; height: 20px; }
+  .mp-env-name { font-size: 12.5px; }
+  .mp-env-amt { font-size: 12.5px; }
+  /* the ledger carries every envelope, so the envelope cards give way to it after a miss */
+  .mp-sheet:has(.mp-ledger) .mp-envs { display: none; }
+  .mp-cal { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .mp-week { padding: 2px 6px; font-size: 12.5px; }
+  .mp-week-n { font-size: 13px; }
+  .mp-week-r { font-size: 12.5px; }
+  .mp-endnote, .mp-rules, .mp-repair, .mp-paybar { font-size: 12.5px; }
+  .mp-window { width: 84px; }
+  .mp-thingcard { width: 130px; padding: 4px; }
+  .mp-thing { width: 38px; height: 48px; }
+  .mp-plant { width: 64px; }
+  .mp-bank-art { width: min(160px, 50cqw); }
+  .mp-jobs td:last-child { font-size: 12.5px; min-width: 90px; }
+  .mp-pile { max-width: 60px; }
+  .mp-bars { gap: 2px; }
+  .mp-bar-row { font-size: 13px; gap: 5px; }
+  .mp-bars-cap { font-size: 12.5px; }
+  .mp-split { font-size: 13.5px; }
+}
+
+/* ---------- short landscape (phones on their side) ---------- */
+@container mp-stage (aspect-ratio > 1.1) and (max-height: 380px) {
+  .mp-tabrow { display: none; }
+  .mp-layout { gap: 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .mp-layout:has(.mp-keypad) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .mp-panel { padding: 5px; gap: 4px; }
+  .mp-qcard { display: none; }
+  .mp-note { font-size: 12px; padding: 2px 8px; line-height: 1.15; }
+  .mp-opt.is-out { display: none; }
+  .mp-opt { min-height: 44px; padding: 2px 10px 2px 6px; font-size: 13.5px; line-height: 1.15; }
+  .mp-options { gap: 4px; }
+  .mp-keyblock { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .mp-display { min-height: 44px; min-width: 110px; padding: 0 10px; }
+  .mp-display-num { font-size: 1.4rem; }
+  .mp-keypad { align-self: stretch; width: 100%; grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 4px; }
+  .mp-keypad .mp-key.is-done { grid-column: span 2; }
+  .mp-keypad.is-model-on { grid-template-columns: minmax(140px, 200px); justify-content: center; }
+  .mp-key { height: 44px; font-size: 1.15rem !important; }
+  /* the diagnosed hint is captioned in the prompt bar on short screens; the method card would push the controls off */
+  .mp-method { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mp-model { padding: 3px 8px; border-width: 2px; }
+  .mp-model-title { display: none; }
+  .mp-model li { font-size: 12.5px; line-height: 1.18; }
+  .mp-model ol { gap: 1px; }
+  .mp-table { font-size: 12.5px; }
+  .mp-table th, .mp-table td { padding: 1px 6px; }
+  .mp-table thead th { font-size: 12px; }
+  .mp-table caption { font-size: 12.5px; padding-bottom: 1px; }
+  .mp-card-table { font-size: 13.5px; }
+  .mp-card-table td, .mp-card-table th { padding: 2px 8px; }
+  .mp-sheet { padding: 3px; gap: 4px; }
+  .mp-hours { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+  .mp-hour { padding: 1px; }
+  .mp-chip { font-size: 12px; }
+  .mp-hour-n { font-size: 12px; }
+  .mp-env-icon { display: none; }
+  .mp-env { padding: 2px; }
+  .mp-env-name, .mp-env-amt { font-size: 12.5px; }
+  .mp-sheet:has(.mp-ledger) .mp-envs { display: none; }
+  .mp-ledger th, .mp-ledger td { padding: 0 6px; }
+  .mp-cal { gap: 4px; }
+  .mp-week { padding: 2px 4px; font-size: 12px; }
+  .mp-week-n { font-size: 12.5px; }
+  .mp-week-r { font-size: 12px; }
+  .mp-endnote, .mp-rules, .mp-repair, .mp-paybar { font-size: 12px; padding-block: 1px; }
+  .mp-window { width: 70px; }
+  .mp-bill { flex-direction: row; padding: 2px; }
+  .mp-thingcard { width: 120px; padding: 3px; }
+  .mp-thing { width: 32px; height: 40px; }
+  .mp-plant { width: 52px; }
+  .mp-bank-art { width: min(130px, 40cqw); }
+  .mp-pile { display: none; }
+  .mp-bars-cap { display: none; }
+  .mp-bar-row { font-size: 12.5px; }
+  .mp-split { font-size: 12.5px; gap: 3px; }
+  .mp-jobs td:last-child { font-size: 12px; min-width: 80px; }
+}
+
+/* ---------- the helper on large landscape screens: at the top of the mascot column, clear of the prompt and controls ---------- */
+@media (orientation: landscape) and (min-height: 521px) {
+  .game.play-screen:has(.mp-stage) > .helper {
+    position: relative; inset: auto; grid-area: mascot; align-self: start; justify-self: stretch; z-index: 3;
+    flex-direction: column; align-items: center; gap: 6px; margin-top: 6px; min-width: 0;
+    animation-name: helper-pop;
+  }
+  .game.play-screen:has(.mp-stage) > .helper.leaving { animation-name: helper-drop; }
+  .game.play-screen:has(.mp-stage) > .helper .helper-bubble { max-width: 100%; margin-top: 0; }
+  .game.play-screen:has(.mp-stage) > .helper .helper-bubble.tail-right::after { right: auto; top: auto; bottom: -14px; left: 50%; margin: 0 0 0 -11px; transform: rotate(45deg); }
+}
+
+/* ---------- story ---------- */
+.mp-scene-story { background: #f3e6cc; }
+
+/* ---------- reduced motion: no loops, no transforms; bars, envelopes and the calendar are simply in their end state ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .mp-opt.is-model, .mp-key.is-model, .mp-opt.is-wrong, .mp-display.is-wrong { animation: none !important; }
+  .mp-model li, .mp-opt { transition: none !important; }
+  .mp-model li { transform: none !important; }
+  .mp-stage .is-model { box-shadow: 0 0 0 4px var(--amber) !important; }
+}
