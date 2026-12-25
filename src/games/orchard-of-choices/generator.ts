@@ -5,7 +5,7 @@ import {
 } from "./data";
 import {
   APRS, KINDS, KIND_NAME, type Kind, MODES, type Mode, type Plots, borrowCost, claimPays, dollars, fmt, fmtW, gap, growExact, growRounded, monthInterestExact,
-  premiumExact, signed, simpleExact, storePath, sum, walk, type Walk,
+  premiumExact, signed, simpleExact, sum, walk, type Walk,
 } from "./logic";
 
 /**
@@ -146,10 +146,10 @@ export function poolKey(s: Slot): string {
 export const POOL_SLOTS: Record<string, string[]> = {};
 LEVELS.forEach((l, lv) => l.slots.forEach((s, i) => (POOL_SLOTS[poolKey(s)] ??= []).push(`${lv}:${i}`)));
 interface Ctx { lv: number; index: number; band?: GeneratorBand }
-function dealt(rng: Rng, ctx: Ctx, key: string, n: number): number {
+function dealt(rng: Rng, ctx: Ctx, key: string, n: number, shuffleKey = key): number {
   const k = (POOL_SLOTS[key] ?? []).indexOf(`${ctx.lv}:${ctx.index % BAND}`);
   if (ctx.band?.round === undefined || k < 0) return rng.int(0, n - 1);
-  return createRng(hashSeed(ctx.band.round, "oc", key)).shuffle(Array.from({ length: n }, (_, i) => i))[k % n]!;
+  return createRng(hashSeed(ctx.band.round, "oc", shuffleKey)).shuffle(Array.from({ length: n }, (_, i) => i))[k % n]!;
 }
 /** A fixed pool built once from a fixed seed: `make` proposes a candidate (or null); duplicates (by `key`) are skipped. */
 function buildPool<T>(name: string, size: number, make: (r: Rng) => T | null, key: (t: T) => string): T[] {
@@ -282,24 +282,28 @@ export function earlyMoreSlips(e: Early): { value: number; why: string }[] {
   return [{ value: t.rumble[10]!, why: "more" }, { value: t.bobbo[10]!, why: "more" }, { value: 0, why: "early" }];
 }
 const ROUNDING = "Balances are rounded to the nearest cent each year.";
+/** Who starts early: Rumble (sw 0) or Bobbo (sw 1). The early saver's column comes first. */
+export const SAVERS = [["Rumble", "Bobbo"], ["Bobbo", "Rumble"]] as const;
 function earlyItem(rng: Rng, mode: "early" | "earlyMore", id: string, seed: number, ctx: Ctx): Item {
   const e = EARLY_POOL[dealt(rng, ctx, "early", EARLY_POOL.length)]!;
   const t = earlyTable(e);
-  const rows = (upTo: number) => Array.from({ length: upTo + 1 }, (_, y) => `Year ${y}: Rumble ${fmt(t.rumble[y]!)}, Bobbo ${t.bobbo[y] === null ? "not started" : fmt(t.bobbo[y]!)}`).join(". ");
-  const intro = `A ten-year table. ${GAME_RATE} Rumble puts ${fmtW(e.D)} in at year 0; Bobbo puts the same ${fmtW(e.D)} in at year 5. Both earn ${e.r}% a year, added once a year. ${ROUNDING}`;
+  const sw = rng.chance(0.5) ? 1 : 0;
+  const [first, late] = SAVERS[sw]!;
+  const rows = (upTo: number) => Array.from({ length: upTo + 1 }, (_, y) => `Year ${y}: ${first} ${fmt(t.rumble[y]!)}, ${late} ${t.bobbo[y] === null ? "not started" : fmt(t.bobbo[y]!)}`).join(". ");
+  const intro = `A ten-year table. ${GAME_RATE} ${first} puts ${fmtW(e.D)} in at year 0; ${late} puts the same ${fmtW(e.D)} in at year 5. Both earn ${e.r}% a year, added once a year. ${ROUNDING}`;
   if (mode === "early")
     return {
       ...base(seed, "early", id),
-      answer: { kind: "choice", correct: "rumble", options: rng.shuffle([opt("rumble", "Rumble"), opt("bobbo", "Bobbo"), opt("same", "They'll have the same")]) },
-      params: { m: m("early"), D: e.D, r: e.r },
-      prompt: { line: "oc.prompt.early", text: `Same deposit, same ${e.r}% rate: Rumble starts at year 0, Bobbo at year 5. Who will have more at year 10?` },
+      answer: { kind: "choice", correct: sw ? "bobbo" : "rumble", options: rng.shuffle([opt("rumble", "Rumble"), opt("bobbo", "Bobbo"), opt("same", "They'll have the same")]) },
+      params: { m: m("early"), D: e.D, r: e.r, sw },
+      prompt: { line: "oc.prompt.early", text: `Same deposit, same ${e.r}% rate: ${first} starts at year 0, ${late} at year 5. Who will have more at year 10?` },
       a11yDescription: `${intro} The table is filled in up to year 5. ${rows(5)}. Years 6 to 10 are blank.`,
     };
   return {
     ...base(seed, "earlyMore", id),
     answer: money(earlyGap(e)),
-    params: { m: m("earlyMore"), D: e.D, r: e.r },
-    prompt: { line: "oc.prompt.howmuch", text: `Rumble started at year 0, Bobbo at year 5, with ${fmtW(e.D)} each. How much more does Rumble have at year 10?` },
+    params: { m: m("earlyMore"), D: e.D, r: e.r, sw },
+    prompt: { line: "oc.prompt.howmuch", text: `${first} started at year 0, ${late} at year 5, with ${fmtW(e.D)} each. How much more does ${first} have at year 10?` },
     a11yDescription: `${intro} ${rows(10)}. ${TYPE}`,
   };
 }
@@ -309,12 +313,23 @@ function earlyItem(rng: Rng, mode: "early" | "earlyMore", id: string, seed: numb
 export const LOAN_NOTE = "Simplified: interest is charged once a month on the month's starting balance. Real cards usually use a daily rate.";
 export interface Loan { B: number; M: number; n: number }
 export const costSlips = (x: Loan) => [{ value: x.n * x.M, why: "paid" }, { value: x.B, why: "free" }, { value: x.M, why: "free" }];
-/** ≥ 30 loans: borrow $100–$600, pay whole dollars for 3–12 months; the cost is 5–25 % of the loan; slips differ by ≥ $1. */
+/**
+ * The APR (percent a year, monthly compounding) that makes n equal payments of M repay B: the standard annuity rate,
+ * found by bisection. Used only to keep the cost items realistic (unit-tested: every item 10–36 % APR).
+ */
+export function impliedApr(B: number, M: number, n: number): number {
+  const pv = (i: number) => (i === 0 ? M * n : (M * (1 - (1 + i) ** -n)) / i);
+  let lo = 0, hi = 1;
+  for (let k = 0; k < 80; k++) { const mid = (lo + hi) / 2; if (pv(mid) > B) lo = mid; else hi = mid; }
+  return ((lo + hi) / 2) * 1200;
+}
+/** ≥ 30 loans: borrow $100–$600, pay whole dollars for 3–12 months; the implied APR is 10–36 %; slips differ by ≥ $1. */
 export const COST_POOL: Loan[] = buildPool<Loan>("cost", 36, (r) => {
   const B = r.int(5, 30) * 2000, n = r.int(3, 12);
-  const M = Math.ceil((B * (1 + r.int(5, 25) / 100)) / n / 100) * 100;
+  const M = Math.ceil((B * (1 + r.int(2, 18) / 100)) / n / 100) * 100;
   const cost = borrowCost(B, M, n);
-  if (cost < 500 || cost > 0.3 * B) return null;
+  const apr = impliedApr(B, M, n);
+  if (cost < 500 || apr < 10 || apr > 36) return null;
   if (costSlips({ B, M, n }).some((s) => Math.abs(s.value - cost) < 100)) return null;
   return { B, M, n };
 }, (x) => `${x.B}-${x.M}-${x.n}`);
@@ -392,22 +407,26 @@ function plansItem(rng: Rng, mode: "plans" | "plansMore", id: string, seed: numb
     a11yDescription: `${desc} ${TYPE}`,
   };
 }
-/** L11: a payment below the month's interest, so the balance grows. */
+/** L11: a payment near the month's interest: below it (the balance grows), equal (it stays the same) or just above (paid off slowly). */
 export interface Grow { B: number; apr: number; pay: number }
-export const GROWS_POOL: Grow[] = buildPool<Grow>("grows", 14, (r) => {
-  const B = r.int(6, 18) * 5000, apr = r.pick([18, 24] as const);
+export const growsAnswer = (x: Grow): "grows" | "same" | "slow" => {
+  const i = monthInterestExact(x.B, x.apr)!;
+  return x.pay < i ? "grows" : x.pay === i ? "same" : "slow";
+};
+const growRows = (want: "grows" | "same" | "slow", size: number) => buildPool<Grow>(`grows-${want}`, size, (r) => {
+  const B = r.int(6, 18) * 5000, apr = r.pick([12, 18, 24] as const);
   const i = monthInterestExact(B, apr);
-  if (i === null || i < 450) return null;
-  // a payment that looks sensible (at least half the month's interest) but is below it
-  const pay = r.int(Math.ceil(i / 200), Math.floor((i - 1) / 100)) * 100;
-  if (pay >= i || pay < 200) return null;
+  if (i === null || i < 450 || i % 100 !== 0) return null;
+  // a payment within a few dollars of the month's interest, so the two must be compared
+  const pay = want === "same" ? i : want === "grows" ? i - r.int(1, 3) * 100 : i + r.int(1, 3) * 100;
   return { B, apr, pay };
 }, (x) => `${x.B}-${x.apr}-${x.pay}`);
+export const GROWS_POOL: Grow[] = (() => { const a = growRows("grows", 6), b = growRows("same", 4), c = growRows("slow", 4); return spread("grows", [...a, ...b, ...c]); })();
 function growsItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
   const x = GROWS_POOL[dealt(rng, ctx, "grows", GROWS_POOL.length)]!;
   return {
     ...base(seed, "grows", id),
-    answer: { kind: "choice", correct: "grows", options: rng.shuffle([opt("grows", "It grows"), opt("slow", "It's paid off slowly"), opt("same", "It stays the same")]) },
+    answer: { kind: "choice", correct: growsAnswer(x), options: rng.shuffle([opt("grows", "It grows"), opt("slow", "It's paid off slowly"), opt("same", "It stays the same")]) },
     params: { m: m("grows"), B: x.B, apr: x.apr, pay: x.pay },
     prompt: { line: "oc.prompt.grows", text: `Balance ${fmtW(x.B)} at ${x.apr}% APR, and the payment is ${fmtW(x.pay)} a month. What happens to this balance?` },
     a11yDescription: `A bike-loan statement. ${GAME_RATE} Balance: ${fmtW(x.B)}. APR: ${x.apr}%. Payment: ${fmtW(x.pay)} a month. ${LOAN_NOTE}`,
@@ -441,6 +460,23 @@ export function bumpyAnswer(s: Story, v: 0 | 1): Kind {
   const score = (k: Kind) => (v === 0 ? gap(s[k]) : sum(s[k]));
   return [...KINDS].sort((a, b) => score(b) - score(a))[0]!;
 }
+/**
+ * v0 asks which season was a tree's worst (its answer varies with the story; the tree's worst season is unique, and
+ * the options are its worst season, a best season (the first, if two tie) and its second-lowest season).
+ */
+export function worstOf(s: Story): { k: Kind; worst: number; best: number; other: number } {
+  const pickK: Kind = s.hit ?? (s.n % 2 ? "apple" : "cherry");
+  for (const k of [pickK, "cherry", "apple"] as Kind[]) {
+    const xs = s[k];
+    const lo = Math.min(...xs), hi = Math.max(...xs);
+    if (xs.filter((v) => v === lo).length !== 1) continue;
+    const worst = xs.indexOf(lo), best = xs.indexOf(hi);
+    // another season: the tree's second-lowest one, so the item is about reading the lowest number
+    const other = xs.map((v, i) => ({ v, i })).filter((x) => x.i !== worst && x.i !== best).sort((a, b) => a.v - b.v || a.i - b.i)[0]!.i;
+    return { k, worst, best, other };
+  }
+  throw new Error(`story ${s.n}: no tree with a unique worst and best season`);
+}
 /** v2 asks one tree's gap (best − worst); the tree is Middle Apple or Bumpy Cherry (Pear's gap is tiny), by story. */
 export const gapTree = (s: Story): Kind => (s.n % 2 ? "cherry" : "apple");
 /** Typical slips for a gap: the worst season's sign dropped (best − |worst|), or the best season alone. */
@@ -462,22 +498,41 @@ function bumpyItem(rng: Rng, v: 0 | 1 | 2, id: string, seed: number, ctx: Ctx): 
       a11yDescription: `${storyA11y(s, false)} ${TREE_NOTE} Type the gap in baskets, then press Done.`,
     };
   }
+  if (v === 0) {
+    const w = worstOf(s);
+    return {
+      ...base(seed, "bumpy", id),
+      answer: { kind: "choice", correct: `s${w.worst}`, options: rng.shuffle([w.worst, w.best, w.other].map((i) => opt(`s${i}`, `Season ${i + 1}`))) },
+      params: { m: m("bumpy"), s: s.n, v, k: KINDS.indexOf(w.k) },
+      prompt: { line: "oc.prompt.worst", text: `Story ${s.n}: which season was ${KIND_NAME[w.k]}'s worst?` },
+      a11yDescription: `${storyA11y(s, true)} ${TREE_NOTE}`,
+    };
+  }
   return {
     ...base(seed, "bumpy", id),
-    answer: { kind: "choice", correct: bumpyAnswer(s, v), options: rng.shuffle(KINDS.map((k) => opt(k, KIND_NAME[k]))) },
+    answer: { kind: "choice", correct: bumpyAnswer(s, 1), options: rng.shuffle(KINDS.map((k) => opt(k, KIND_NAME[k]))) },
     params: { m: m("bumpy"), s: s.n, v },
-    prompt: v === 0
-      ? { line: "oc.prompt.bumpy", text: `Story ${s.n}: ten seasons in the orchard. Which tree had the biggest ups and downs?` }
-      : { line: "oc.prompt.total", text: `Story ${s.n}: ten seasons in the orchard. Which tree had the highest total in this story?` },
-    a11yDescription: `${storyA11y(s, v === 0)} ${TREE_NOTE}`,
+    prompt: { line: "oc.prompt.total", text: `Story ${s.n}: ten seasons in the orchard. Which tree had the highest total in this story?` },
+    a11yDescription: `${storyA11y(s, false)} ${TREE_NOTE}`,
   };
 }
+/** Does a future item's wording fit a story? */
+export function futureFits(it: ConceptItem, s: Story): boolean {
+  switch (it.fit) {
+    case "cherryTop": return bumpyAnswer(s, 1) === "cherry";
+    case "appleTop": return bumpyAnswer(s, 1) === "apple";
+    case "pearTop": return bumpyAnswer(s, 1) === "pear";
+    case "frost": return s.frost !== null;
+    case "noFrost": return s.frost === null;
+    default: return true;
+  }
+}
 function futureItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
-  const v = dealt(rng, ctx, "futureQ", FUTURE_ITEMS.length);
+  // the story comes from the stories pool (so it never repeats a bumpy item's story); the wording is dealt among those that fit it
+  const s = storyAt(STORY_POOL[dealt(rng, ctx, "stories", STORY_POOL.length)]!);
+  const fits = FUTURE_ITEMS.map((it, i) => ({ it, i })).filter((x) => futureFits(x.it, s));
+  const v = fits[dealt(rng, ctx, "stories", 64, "futureQ") % fits.length]!.i;
   const it = FUTURE_ITEMS[v]!;
-  // the story shown fits the question: Cherry grew the most (wording 0), or Apple had no frost (wording 1)
-  const fits = STORIES.filter((s) => (v === 0 ? bumpyAnswer(s, 1) === "cherry" : s.hit !== "apple"));
-  const s = fits[dealt(rng, ctx, "stories", fits.length) % fits.length]!;
   return {
     ...base(seed, "future", id),
     answer: { kind: "choice", correct: "right", options: conceptOptions(rng, it) },
@@ -492,15 +547,20 @@ export function frostDrop(s: Story): { rumble: number; budge: number } {
   const f = s.frost!, k = s.hit!;
   return { rumble: 3 * s[k][f]!, budge: KINDS.reduce((t, x) => t + s[x][f]!, 0) };
 }
+/** Who planted one kind: Rumble (sw 0) or Budge (sw 1); the other planted one of each. */
+export const PLANTERS = [["Rumble", "Budge"], ["Budge", "Rumble"]] as const;
 function frostItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
   const s = storyAt(FROST_POOL[dealt(rng, ctx, "frost", FROST_POOL.length)]!);
   const k = s.hit!, f = s.frost!;
+  const sw = rng.chance(0.5) ? 1 : 0;
+  const [one, mixer] = PLANTERS[sw]!;
+  const id1 = one.toLowerCase(), id2 = mixer.toLowerCase();
   return {
     ...base(seed, "frost", id),
-    answer: { kind: "choice", correct: "budge", options: rng.shuffle([opt("rumble", `Rumble: three ${KIND_NAME[k]} plots`), opt("budge", "Budge: one plot of each"), opt("same", "They dropped the same")]) },
-    params: { m: m("frost"), s: s.n },
-    prompt: { line: "oc.prompt.spread", text: `A frost in season ${f + 1}. Rumble planted three ${KIND_NAME[k]} plots; Budge planted one of each. Whose harvest dropped less in the frost season?` },
-    a11yDescription: `The frost season of story ${s.n} (pre-written). Change per plot in season ${f + 1}: ${KINDS.map((x) => `${KIND_NAME[x]} ${signed(s[x][f]!)}`).join(", ")}. Rumble's orchard: three ${KIND_NAME[k]} plots. Budge's orchard: one Steady Pear, one Middle Apple and one Bumpy Cherry plot. ${TREE_NOTE}`,
+    answer: { kind: "choice", correct: id2, options: rng.shuffle([opt(id1, `${one}: three ${KIND_NAME[k]} plots`), opt(id2, `${mixer}: one plot of each`), opt("same", "They dropped the same")]) },
+    params: { m: m("frost"), s: s.n, sw },
+    prompt: { line: "oc.prompt.spread", text: `A frost in season ${f + 1}. ${one} planted three ${KIND_NAME[k]} plots; ${mixer} planted one of each. Whose harvest dropped less in the frost season?` },
+    a11yDescription: `The frost season of story ${s.n} (pre-written). Change per plot in season ${f + 1}: ${KINDS.map((x) => `${KIND_NAME[x]} ${signed(s[x][f]!)}`).join(", ")}. ${one}'s orchard: three ${KIND_NAME[k]} plots. ${mixer}'s orchard: one Steady Pear, one Middle Apple and one Bumpy Cherry plot. ${TREE_NOTE}`,
   };
 }
 function whyItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
@@ -588,6 +648,8 @@ export const CARD_POOL: Card[] = buildPool<Card>("cards", 16, (r) => {
 }, (c) => c.phrases.map((x) => `${x.flag ? "f" : "n"}${x.i}`).sort().join(","));
 export const phraseText = (x: { flag: boolean; i: number }) => (x.flag ? FLAG_PHRASES[x.i]!.text : NEUTRAL_PHRASES[x.i]!);
 export const cardOf = (ex: Pick<Exercise, "params">): Card => CARD_POOL[ex.params?.c ?? 0]!;
+/** The red-flag kind of an option id ("p2") on an item's card. */
+export const phraseKind = (ex: Pick<Exercise, "params">, id: string) => { const x = cardOf(ex).phrases[Number(id.slice(1))]!; return x.flag ? FLAG_PHRASES[x.i]!.kind : "ordinary"; };
 function flagsItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
   const ci = dealt(rng, ctx, "flags", CARD_POOL.length);
   const c = CARD_POOL[ci]!;
@@ -599,7 +661,7 @@ function flagsItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
       options: c.phrases.map((x, j) => opt(`p${j}`, phraseText(x))),
     },
     params: { m: m("flags"), c: ci },
-    prompt: { line: "oc.prompt.flags", text: "A message for Budge from someone she doesn't know. Tap every red flag, then press Check." },
+    prompt: { line: "oc.prompt.flags", text: "A message for Budge. Tap every red flag, then press Check." },
     a11yDescription: `A made-up message card with five parts: ${c.phrases.map((x, j) => `part ${j + 1}, “${phraseText(x)}”`).join("; ")}. Mark every part that is a red flag, then press Check.`,
   };
 }
@@ -668,7 +730,13 @@ export const BIKE_POOL: BikeRow[] = (() => {
   const a = bikeRows("save"), b = bikeRows("borrow"), c = bikeRows("later");
   return spread("bike", a.flatMap((x, i) => [x, b[i]!, c[i]!]));
 })();
-/** Mix row: three mixes; exactly one ends at or above the goal in the middle story AND never falls below the floor in any story shown. */
+/**
+ * Mix row: three mixes of three plots and three pre-written stories (sunny, middle, frost). Rule: the mix's total in the
+ * middle story reaches the goal AND in no story does it lose more than the limit in one season. Exactly one mix passes.
+ * The pool is dealt with quotas (unit-tested): the frost story decides in ≥ 8 rows, the right mix has two or three
+ * Cherry plots in ≥ 6 rows, the middle story varies, and no mix is always right or always wrong. The lesson is matching
+ * a mix to the goal and the limit, not "avoid the bumpy tree".
+ */
 export const MIXES: readonly { name: string; plots: Plots }[] = [
   { name: "Three Bumpy Cherry plots", plots: [0, 0, 3] },
   { name: "Three Steady Pear plots", plots: [3, 0, 0] },
@@ -677,29 +745,51 @@ export const MIXES: readonly { name: string; plots: Plots }[] = [
   { name: "Two Pear plots and one Cherry", plots: [2, 0, 1] },
   { name: "Three Middle Apple plots", plots: [0, 3, 0] },
 ];
-export const MIX_START = 40;
-export interface MixRow { sunny: number; middle: number; frost: number; mixes: readonly [number, number, number]; goal: number; floor: number }
+export const MIX_STORIES = ["sunny", "middle", "frost"] as const;
+export type MixStory = (typeof MIX_STORIES)[number];
+export interface MixRow { sunny: number; middle: number; frost: number; mixes: readonly [number, number, number]; goal: number; limit: number }
+const seasonSums = (plots: Plots, n: number) => { const s0 = seasonsOf(storyAt(n)); return s0.pear.map((_, i) => KINDS.reduce((t, k, j) => t + plots[j]! * s0[k][i]!, 0)); };
+/** A mix's total in the middle story and its worst single season in each story (sunny, middle, frost). */
 export function mixStats(x: Pick<MixRow, "sunny" | "middle" | "frost">, mix: number) {
-  const path = (n: number) => storePath(MIX_START, MIXES[mix]!.plots, seasonsOf(storyAt(n)));
-  const mid = path(x.middle);
-  return { end: mid[10]!, low: [path(x.sunny), mid, path(x.frost)].map((pp) => Math.min(...pp)) as [number, number, number] };
+  const pl = MIXES[mix]!.plots;
+  return { total: sum(seasonSums(pl, x.middle)), worst: [x.sunny, x.middle, x.frost].map((n) => Math.min(...seasonSums(pl, n))) as [number, number, number] };
 }
-export const mixPasses = (x: MixRow, mix: number) => { const s = mixStats(x, mix); return s.end >= x.goal && Math.min(...s.low) >= x.floor; };
-export const MIX_POOL: MixRow[] = buildPool<MixRow>("mixrow", 24, (r) => {
-  const plain = STORIES.filter((s) => s.frost === null), frost = STORIES.filter((s) => s.frost !== null && s.hit === "cherry");
-  const sunny = r.pick(plain.filter((s) => bumpyAnswer(s, 1) === "cherry")).n, middle = r.pick(plain).n, fr = r.pick(frost).n;
+/** Why a mix misses the rule: the story where it loses most beyond the limit (checked first), else the goal; null if it passes. */
+export function mixMiss(x: MixRow, mix: number): { rule: "limit"; story: MixStory } | { rule: "goal" } | null {
+  const st = mixStats(x, mix);
+  const over = st.worst.map((w, i) => ({ w, i })).filter((o) => o.w < -x.limit).sort((p0, q0) => p0.w - q0.w);
+  if (over.length) return { rule: "limit", story: MIX_STORIES[over[0]!.i]! };
+  return st.total < x.goal ? { rule: "goal" } : null;
+}
+export const mixPasses = (x: MixRow, mix: number) => mixMiss(x, mix) === null;
+const mixCandidate = (r: Rng): MixRow | null => {
+  const plain = STORIES.filter((s0) => s0.frost === null), frost = STORIES.filter((s0) => s0.frost !== null && s0.hit === "cherry");
+  const sunny = r.pick(plain.filter((s0) => bumpyAnswer(s0, 1) === "cherry")).n, middle = r.pick(plain).n, fr = r.pick(frost).n;
   if (sunny === middle) return null;
   const mixes = r.shuffle(MIXES.map((_, i) => i)).slice(0, 3) as [number, number, number];
-  const st = mixes.map((i) => mixStats({ sunny, middle, frost: fr }, i));
-  const goal = r.int(5, 20) * 10, floor = r.int(0, 6) * 5;
-  const pass = st.map((s) => s.end >= goal && Math.min(...s.low) >= floor);
+  const x0 = { sunny, middle, frost: fr };
+  const st = mixes.map((i) => mixStats(x0, i));
+  const goal = r.int(10, 45) * 5, limit = r.int(1, 9) * 5;
+  const row: MixRow = { ...x0, mixes, goal, limit };
+  const pass = mixes.map((i) => mixPasses(row, i));
   if (pass.filter(Boolean).length !== 1) return null;
-  // each failing mix fails clearly (by ≥ 3 baskets on a rule), and at least one fails only the floor rule
-  const clear = st.every((s, i) => pass[i] || s.end <= goal - 3 || Math.min(...s.low) <= floor - 3);
-  if (!clear) return null;
-  if (!st.some((s, i) => !pass[i] && s.end >= goal && Math.min(...s.low) < floor)) return null;
-  return { sunny, middle, frost: fr, mixes, goal, floor };
-}, (x) => JSON.stringify(x));
+  // each failing mix fails clearly: by ≥ 3 baskets on the rule it breaks
+  const clear = st.every((s0, i) => pass[i] || Math.min(...s0.worst) <= -limit - 3 || (Math.min(...s0.worst) >= -limit && s0.total <= goal - 3));
+  // the right mix passes with a little room too (≥ 2 baskets on each rule)
+  const ok = st.every((s0, i) => !pass[i] || (s0.total >= goal + 2 && Math.min(...s0.worst) >= -limit + 2));
+  return clear && ok ? row : null;
+};
+/** The frost story decides a row when a mix reaches the goal and breaks the limit only in the frost story. */
+export const frostDecides = (x: MixRow) => x.mixes.some((i) => { const st = mixStats(x, i), mm = mixMiss(x, i); return st.total >= x.goal && mm?.rule === "limit" && st.worst[0] >= -x.limit && st.worst[1] >= -x.limit; });
+export const rightMix = (x: MixRow) => x.mixes.find((i) => mixPasses(x, i))!;
+const cherryHeavy = (i: number) => MIXES[i]!.plots[2]! >= 2;
+const mixRows = (name: string, size: number, want: (x: MixRow) => boolean) => buildPool<MixRow>(name, size, (r) => { const x = mixCandidate(r); return x && want(x) ? x : null; }, (x) => JSON.stringify(x));
+export const MIX_POOL: MixRow[] = (() => {
+  const a = mixRows("mix-cherry", 8, (x) => cherryHeavy(rightMix(x)));
+  const b = mixRows("mix-frost", 8, (x) => frostDecides(x) && !cherryHeavy(rightMix(x)));
+  const c = mixRows("mix-other", 8, (x) => !frostDecides(x) && !cherryHeavy(rightMix(x)));
+  return spread("mixrow", a.flatMap((x, i) => [x, b[i]!, c[i]!]));
+})();
 /** Storm row: one club within the premium budget keeps the fund above the floor; a deluxe club is over budget; no club falls below. */
 export interface StormRow { F: number; R: number; L: number; b: number; p: number; D: number; p2: number; D2: number }
 export const stormValues = (x: StormRow) => ({ join: x.F - x.p - x.D, deluxe: x.F - x.p2 - x.D2, no: x.F - x.R });
@@ -722,7 +812,7 @@ export function rowAnswer(row: Row, ex: Pick<Exercise, "params">): string {
   switch (row) {
     case "save": return "now";
     case "bike": return bikeAnswer(BIKE_POOL[P("bk")]!);
-    case "mix": { const x = MIX_POOL[P("mx")]!; return String(x.mixes.findIndex((i) => mixPasses(x, i))); }
+    case "mix": { const x = MIX_POOL[P("mx")]!; return String(x.mixes.indexOf(rightMix(x))); }
     case "storm": return "join";
     case "offer": return "tell";
   }
@@ -762,7 +852,7 @@ export function rowOptionText(ex: Pick<Exercise, "params">, row: Row, o: string)
     case "save": { const x = SAVE_POOL[P("sv")]!; return o === "now" ? `Start now at ${x.r}%` : o === "late" ? `Start in year 5 at ${x.r}%` : "Keep it in a jar (0%)"; }
     case "bike": return o === "save" ? "Save first, then buy" : o === "borrow" ? "Borrow now and pay monthly" : "Pay later, with a fee";
     case "mix": return MIXES[MIX_POOL[P("mx")]!.mixes[Number(o)]!]!.name;
-    case "storm": { const x = STORM_POOL[P("sr")]!; return o === "join" ? `Join: ${fmtW(x.p)} a year` : o === "deluxe" ? `Deluxe club: ${fmtW(x.p2)} a year` : "Don't join"; }
+    case "storm": { const x = STORM_POOL[P("sr")]!; return o === "join" ? `Join: ${fmtW(x.p)} for the year` : o === "deluxe" ? `Deluxe club: ${fmtW(x.p2)} for the year` : "Don't join"; }
     case "offer": return o === "tell" ? "Don't reply. Tell a trusted adult" : o === "proof" ? "Reply to ask for proof" : "Try it with a little money";
   }
 }
@@ -781,11 +871,11 @@ export function rowA11y(ex: Pick<Exercise, "params">, row: Row): string {
     case "mix": {
       const x = MIX_POOL[P("mx")]!;
       const st = x.mixes.map((i) => ({ i, ...mixStats(x, i) }));
-      return `The orchard store starts at ${MIX_START} baskets. Goal: at least ${x.goal} baskets at the end of the middle story. Floor: never below ${x.floor} baskets in the sunny, middle or frost story. ${st.map((s) => `${MIXES[s.i]!.name}: ends at ${s.end} in the middle story; lowest points ${s.low.join(", ")} (sunny, middle, frost)`).join(". ")}. Rule: meet the goal and stay above the floor.`;
+      return `Goal: a total of at least ${x.goal} baskets in the middle story (story ${x.middle}). Limit: never lose more than ${x.limit} baskets in one season, in the sunny (story ${x.sunny}), middle or frost (story ${x.frost}) story. ${st.map((s0) => `${MIXES[s0.i]!.name}: middle-story total ${s0.total}; worst seasons ${s0.worst.map(signed).join(", ")} (sunny, middle, frost)`).join(". ")}. Rule: reach the goal and stay within the limit.`;
     }
     case "storm": {
       const x = STORM_POOL[P("sr")]!;
-      return `In the storm story a shelter repair costs ${fmtW(x.R)}. The fund has ${fmtW(x.F)} before the storm and must stay at or above ${fmtW(x.L)}. The plan has ${fmtW(x.b)} a year for a premium. Join: ${fmtW(x.p)} a year, deductible ${fmtW(x.D)}. Deluxe club: ${fmtW(x.p2)} a year, deductible ${fmtW(x.D2)}. Not joining: Budge pays the whole repair. Rule: stay above the floor, with the premium inside the budget.`;
+      return `In the storm story a shelter repair costs ${fmtW(x.R)}. The fund has ${fmtW(x.F)} before the storm and must stay at or above ${fmtW(x.L)}. The plan has ${fmtW(x.b)} for the storm year's premium. Join: ${fmtW(x.p)} for the year, deductible ${fmtW(x.D)}. Deluxe club: ${fmtW(x.p2)} for the year, deductible ${fmtW(x.D2)}. Not joining: Budge pays the whole repair. Rule: after the storm year's premium and the repair, stay at or above the floor, with the premium inside the budget.`;
     }
     case "offer": return `${PLAN_OFFERS[P("of")]!} Rule: keep the plan safe.`;
   }

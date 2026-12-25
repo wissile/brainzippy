@@ -1,7 +1,7 @@
 import type { BoardProps } from "../../../game/boards";
 import { TreeIcon } from "../art";
 import type { Story } from "../data";
-import { TREE_NOTE, frostDrop, gapTree, storyAt } from "../generator";
+import { PLANTERS, TREE_NOTE, frostDrop, gapTree, storyAt, worstOf } from "../generator";
 import { KINDS, KIND_NAME, KIND_SHORT, type Kind, gap, modeOf, p, signed, sum } from "../logic";
 import { Keypad, Method, ModelSteps, Options, Stage, flags } from "./shared";
 
@@ -82,21 +82,22 @@ function SeasonsBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const v = p(ex, "v");
   const s = storyAt(p(ex, "s"));
   const reveal = f.solved || f.modelOn;
-  const totals = mode === "future" ? "show" : v === 1 ? (reveal ? "show" : "ask") : "show";
-  const marks = mode === "bumpy" && v !== 1 && (f.hinted || reveal);
-  const k = gapTree(s);
+  const totals = mode === "future" || v === 0 ? "show" : v === 1 ? (reveal ? "show" : "ask") : "show";
+  const marks = mode === "bumpy" && v === 2 && (f.hinted || reveal);
+  const k = v === 0 ? worstOf(s).k : gapTree(s);
   // after a miss, screen readers get the same marks the chart shows (never before: best and worst are the working)
   const summary = marks ? KINDS.map((x) => `${KIND_NAME[x]}: best season ${signed(Math.max(...s[x]))}, worst ${signed(Math.min(...s[x]))}`).join("; ") : "";
   return (
     <Stage
       ex={ex}
       progress={progress}
-      sub={mode === "future" ? "The past is no promise" : v === 2 ? "Best minus worst" : v === 1 ? "The highest total" : "Ups and downs"}
+      sub={mode === "future" ? "The past is no promise" : v === 2 ? "Best minus worst" : v === 1 ? "The highest total" : "Reading the chart"}
       scene={
         <div className="oc-sheet oc-chart">
           <SeasonTable s={s} totals={totals} marks={marks} />
           {summary && <p className="sr-only" data-testid="oc-chart-summary">{summary}</p>}
-          {reveal && mode === "bumpy" && v !== 1 && <p className="oc-foot">Gaps (best − worst): {KINDS.map((x) => `${KIND_SHORT[x]} ${gap(s[x])}`).join(" · ")}</p>}
+          {reveal && mode === "bumpy" && v === 2 && <p className="oc-foot">Gaps (best − worst): {KINDS.map((x) => `${KIND_SHORT[x]} ${gap(s[x])}`).join(" · ")}</p>}
+          {(f.hinted || reveal) && mode === "bumpy" && v === 0 && <p className="oc-foot" data-testid="oc-rowhint">Look along the {KIND_NAME[k]} row for the lowest number.</p>}
         </div>
       }
       panel={<>
@@ -104,7 +105,7 @@ function SeasonsBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         <Method ex={ex} st={st} />
         {ex.answer.kind === "numeric"
           ? <Keypad st={st} act={act} busy={busy} unit="baskets" label={`Type ${KIND_NAME[k]}'s gap in baskets`} />
-          : ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label={mode === "future" ? "Answer" : "Tree"} />}
+          : ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label={mode === "future" ? "Answer" : v === 0 ? `${KIND_NAME[k]}'s worst season` : "Tree"} cols={v === 0 ? 3 : undefined} />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}
     />
@@ -118,6 +119,7 @@ function FrostBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const fr = s.frost!, hit = s.hit!;
   const d = frostDrop(s);
   const reveal = f.solved || f.modelOn;
+  const [one, mixer] = PLANTERS[p(ex, "sw")]!;
   const sumCell = (n: number) => (reveal ? <td className="oc-num oc-total">{signed(n)}</td> : <td className="oc-num is-ask"><span aria-hidden="true">?</span><span className="sr-only">not yet added up</span></td>);
   return (
     <Stage
@@ -135,8 +137,8 @@ function FrostBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
             <caption>Whose orchard dropped less?</caption>
             <thead><tr><th scope="col">Orchard</th><th scope="col">Plot 1</th><th scope="col">Plot 2</th><th scope="col">Plot 3</th><th scope="col">Season {fr + 1}</th></tr></thead>
             <tbody>
-              <tr className={f.hinted ? "is-flag" : ""}><th scope="row">Rumble</th>{[0, 1, 2].map((i) => <td key={i}><span className="oc-treehead"><TreeIcon kind={hit} frost /><span>{KIND_SHORT[hit]}</span></span></td>)}{sumCell(d.rumble)}</tr>
-              <tr className={f.hinted ? "is-flag" : ""}><th scope="row">Budge</th>{KINDS.map((k) => <td key={k}><span className="oc-treehead"><TreeIcon kind={k} frost={k === hit} /><span>{KIND_SHORT[k]}</span></span></td>)}{sumCell(d.budge)}</tr>
+              <tr className={f.hinted ? "is-flag" : ""}><th scope="row">{one}</th>{[0, 1, 2].map((i) => <td key={i}><span className="oc-treehead"><TreeIcon kind={hit} frost /><span>{KIND_SHORT[hit]}</span></span></td>)}{sumCell(d.rumble)}</tr>
+              <tr className={f.hinted ? "is-flag" : ""}><th scope="row">{mixer}</th>{KINDS.map((k) => <td key={k}><span className="oc-treehead"><TreeIcon kind={k} frost={k === hit} /><span>{KIND_SHORT[k]}</span></span></td>)}{sumCell(d.budge)}</tr>
             </tbody>
           </table>
         </div>

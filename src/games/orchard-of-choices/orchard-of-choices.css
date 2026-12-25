@@ -212,9 +212,7 @@
   .oc-model { padding: 4px 8px; }
   .oc-model li { font-size: 13.5px; }
   .oc-panel:has(.oc-model) .oc-card, .oc-panel:has(.oc-model) .oc-qcard, .oc-panel:has(.oc-method) .oc-card-note { display: none; }
-     scene's text alternative), so the diagram keeps the room its labels need (≥ 12 px) */
   /* after a miss on phones: the method card takes the room of the model's assumptions and of the ruled-out options */
-     stays for screen readers */
   .oc-table { font-size: 13px; }
   .oc-table th, .oc-table td { padding: 2px 5px; }
   .oc-table thead th { font-size: 12.5px; }
@@ -264,9 +262,8 @@
   .oc-clip-q { font-size: 14px; }
 }
 
-   The shared helper is fixed to the top-right corner, where its bubble covered the givens card and the checklist chip
-   (and ran off the edge with the fallback font; QA, 1280x800). Here it stands at the top of the mascot column instead,
-   above Brix, clear of the prompt, the tab row and every control. */
+/* ---------- the helper (Rumble or Fenn) on large landscape screens: at the top of the mascot column (as in Gear
+   Garage), not in the fixed top-right corner where its bubble covered the givens card and the checklist chip. */
 @media (orientation: landscape) and (min-height: 521px) {
   .game.play-screen:has(.oc-stage) > .helper {
     position: relative; inset: auto; grid-area: mascot; align-self: start; justify-self: stretch; z-index: 3;
@@ -458,3 +455,33 @@
 }
 .oc-dropzone { width: 100%; display: flex; flex-direction: column; align-items: center; border-radius: 12px; }
 .mode-plan .oc-opt { touch-action: none; }
+
+/* big scenes (tablets, desktops): the tables and the chart grow to use the room (text stays ≥ 12 px everywhere) */
+@container oc-scene (min-width: 520px) and (min-height: 420px) {
+  .oc-years, .oc-statement, .oc-plans { font-size: 19px; }
+  .oc-years td, .oc-years th, .oc-statement td, .oc-statement th, .oc-plans td, .oc-plans th { padding: 7px 14px; }
+  .oc-early { font-size: 17px; }
+  .oc-early td, .oc-early th { padding: 3px 14px; }
+  .oc-table caption { font-size: 16px; }
+  .oc-seasons { font-size: 16px; }
+  .oc-seasons th, .oc-seasons td { padding: 6px 5px; }
+  .oc-bar { width: 8px; height: 36px; }
+  .oc-bar::after { width: 8px; height: calc(var(--h, 0) * 18px); }
+  .oc-treeicon { width: 28px; height: 34px; }
+  .oc-split { font-size: 16px; }
+  .oc-foot { font-size: 14.5px; }
+  .oc-phrase { font-size: 17px; min-height: 52px; }
+  .oc-message-head { font-size: 14px; }
+  .oc-clip-q { font-size: 21px; }
+  .oc-bikeart, .oc-noteart { width: min(220px, 34cqw); }
+  .oc-mixtable { font-size: 15px; }
+  .oc-rowcard-head { font-size: 15px; }
+  .oc-barval { font-size: 14px; }
+  .oc-barlab { font-size: 13.5px; }
+}
+@container oc-scene (min-width: 700px) and (min-height: 560px) {
+  .oc-years, .oc-statement, .oc-plans { font-size: 22px; }
+  .oc-seasons { font-size: 18px; }
+  .oc-bar { height: 44px; }
+  .oc-bar::after { height: calc(var(--h, 0) * 22px); }
+}

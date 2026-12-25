@@ -2,9 +2,9 @@ import type { Exercise } from "../../engine/types";
 import type { ExerciseState } from "../../engine/session";
 import { FUTURE_ITEMS, RECORD_ITEMS, WASTED_ITEMS, WHY_ITEMS } from "./data";
 import {
-  BIKE_POOL, CARD_POOL, COMPARE_POOL, IDEAS, KIND_NAME, MIXES, MIX_POOL, MIX_START, ROWS, type Row, SAVE_POOL, STORM_POOL, bikeAnswer, bikeValues, claimSlips, compareSlips, costSlips,
-  earlyMoreSlips, earlyTable, frostDrop, gapSlips, gapTree, interestSlips, mixPasses, mixStats, monthSlips, plansMoreSlips, plansWalks, premiumSlips, rowAnswer, rowsOf, saveValues,
-  storyAt, stormValues, yearSlips,
+  BIKE_POOL, CARD_POOL, COMPARE_POOL, IDEAS, KIND_NAME, MIXES, MIX_POOL, PLANTERS, ROWS, type Row, SAVERS, SAVE_POOL, STORM_POOL, bikeAnswer, bikeValues, claimSlips, compareSlips, costSlips,
+  earlyMoreSlips, earlyTable, frostDrop, gapSlips, gapTree, growsAnswer, interestSlips, mixMiss, mixStats, monthSlips, phraseKind, plansMoreSlips, plansWalks, premiumSlips, rightMix, rowAnswer, rowsOf, saveValues,
+  storyAt, stormValues, worstOf, yearSlips,
 } from "./generator";
 import {
   KINDS, type Mode, borrowCost, claimPays, fmt, fmtD, fmtW, gameOf, gap, growExact, modeOf, monthInterestExact, p, premiumExact, signed, simpleExact, sum, toCents,
@@ -44,7 +44,7 @@ export const IDEA_LINE: Record<string, string> = {
   compound: "oc.help.compound", early: "oc.help.early", borrow: "oc.help.borrow", apr: "oc.help.apr", minimum: "oc.help.minimum", record: "oc.help.record",
   risk: "oc.help.risk", spread: "oc.help.mix", premium: "oc.help.insure", claim: "oc.help.claim", flags: "oc.help.scam",
 };
-const MODE_LINE: Partial<Record<Mode, string>> = { grows: "oc.help.grows", claim: "oc.help.claim", plan: "oc.help.plan" };
+const MODE_LINE: Partial<Record<Mode, string>> = { grows: "oc.help.grows", claim: "oc.help.claimUnder", plan: "oc.help.plan" };
 /** GameRunner `helper.explainKey`: each inner game the first time it appears in a round, and each idea new at the item's level. */
 export function explainKey(ex: Ex): string {
   const fresh = IDEAS[P(ex, "lv")] ?? [];
@@ -99,8 +99,9 @@ function rowWhy(ex: Ex, row: Row, pick: string): string {
       return pick === "save" ? "deadline" : bikeValues(x).saveMonth <= x.d ? "saveFirst" : "cost";
     }
     case "mix": {
-      const x = MIX_POOL[P(ex, "mx")]!, s = mixStats(x, x.mixes[Number(pick)] ?? 0);
-      return s.end < x.goal ? "mixgoal" : "floor";
+      // the limit is checked first, and the hint names the story where the mix breaks it (matching the row card)
+      const x = MIX_POOL[P(ex, "mx")]!, mm = mixMiss(x, x.mixes[Number(pick)] ?? 0);
+      return mm?.rule === "limit" ? `floor.${mm.story}` : "mixgoal";
     }
     case "storm": return pick === "deluxe" ? "budget" : "storm";
     case "offer": return "reply";
@@ -120,20 +121,26 @@ export function diagnose(ex: Ex, value: unknown): string | null {
   if (a.kind === "set") {
     const picked = Array.isArray(value) ? (value as string[]) : [];
     if (picked.some((id) => !a.correct.includes(id))) return "neutral";
-    return picked.length < a.correct.length ? "flags" : null;
+    // name the kind of the first red flag still missed (a promise, a rush, a crowd, a stranger, a secret, a strange way to pay)
+    const missed = a.correct.find((id) => !picked.includes(id));
+    return missed ? `flags.${phraseKind(ex, missed)}` : null;
   }
   if (a.kind === "match") return planMiss(ex, value)?.why ?? null;
   const v = typeof value === "string" ? value : "";
   if (a.kind !== "choice" || v === a.correct) return null;
-  if (mode === "plan") return planMiss(ex, { save: v })?.why ?? null;
   switch (mode) {
     case "early": return "early";
     case "plans": return "minimum";
-    case "grows": return "grow";
+    case "grows": return { grows: "grow", same: "equal", slow: "shrink" }[growsAnswer({ B: P(ex, "B"), apr: P(ex, "apr"), pay: P(ex, "pay") })];
     case "record": return RECORD_ITEMS[P(ex, "v")]!.wrong[Number(v.slice(1))]?.hint ?? "score";
-    case "bumpy": return P(ex, "v") === 0 ? "spread" : "total";
+    case "bumpy": {
+      if (P(ex, "v") === 1) return "total";
+      const w = worstOf(storyAt(P(ex, "s")));
+      return v === `s${w.best}` ? "bestworst" : "lowest";
+    }
     case "future": return FUTURE_ITEMS[P(ex, "v")]!.wrong[Number(v.slice(1))]?.hint ?? "past";
     case "frost": return "basket";
+    case "plan": return planMiss(ex, { save: v })?.why ?? null;
     case "why": return WHY_ITEMS[P(ex, "v")]!.wrong[Number(v.slice(1))]?.hint ?? "mix";
     case "wasted": return WASTED_ITEMS[P(ex, "v")]!.wrong[Number(v.slice(1))]?.hint ?? "wasted";
     case "act": return "reply";
@@ -149,17 +156,19 @@ export function hintFor(st: Pick<ExerciseState, "exercise" | "lastAnswer">): str
 
 /** After a fix, the praise names what was fixed, in that inner game's own words. */
 export const FIXED_PRAISE: Record<ReturnType<typeof gameOf>, string> = { leaves: "leaves", bike: "bike", mix: "mix", club: "club", offer: "offer", plan: "plan" };
+/** Concept items (no numbers to re-check) get their own "you thought again" line. */
+const CONCEPT_MODES: readonly Mode[] = ["record", "future", "why", "wasted", "act"];
 /** Praise the process the item needed (never speed or ability), chosen from the item and the state. */
 export function praiseFor(ex: Ex, st?: Pick<ExerciseState, "hintStage" | "attempts">): string[] {
   if (st?.hintStage === 2) return ["oc.praise.model"];
-  if (st && st.attempts > 1) return [`oc.praise.fixed.${FIXED_PRAISE[gameOf(ex)]}`];
+  if (st && st.attempts > 1) return [CONCEPT_MODES.includes(modeOf(ex)) ? "oc.praise.fixed.concept" : `oc.praise.fixed.${FIXED_PRAISE[gameOf(ex)]}`];
   const mode = modeOf(ex);
   switch (mode) {
     case "interest": return ["oc.praise.interest"];
     case "year": return [P(ex, "t") >= 2 ? "oc.praise.compound" : "oc.praise.interest"];
     case "earlyMore": return ["oc.praise.early"];
     case "plans": case "plansMore": return ["oc.praise.minimum"];
-    case "bumpy": return [P(ex, "v") === 1 ? "oc.praise.total" : "oc.praise.spread"];
+    case "bumpy": return [["oc.praise.worst", "oc.praise.total", "oc.praise.spread"][P(ex, "v")]!];
     case "frost": return ["oc.praise.mix"];
     case "claim": return [P(ex, "under") ? "oc.praise.under" : "oc.praise.claim"];
     default: return [`oc.praise.${mode}`];
@@ -172,17 +181,19 @@ export function methodFor(ex: Ex): string {
     case "interest": return "This year's interest = the rate × the balance at the START of this year (last year's end balance).";
     case "year": return "Year by year: interest = rate × the year's starting balance; the end balance = start + interest. Next year starts from that end balance.";
     case "compare": return "Simple interest is paid on the starting amount only. Compound interest is added each year and earns interest too. Work out both year-end balances, then subtract.";
-    case "early": return "Same deposit, same rate. Look at year 5: Rumble's money has already grown, and from then on both grow at the same rate.";
-    case "earlyMore": return "Read both balances in the year-10 row, then subtract: Rumble's minus Bobbo's.";
+    case "early": return "Same deposit, same rate. Look at year 5: the early saver's money has already grown, and from then on both grow at the same rate.";
+    case "earlyMore": return "Read both balances in the year-10 row, then subtract: the early saver's minus the late saver's.";
     case "cost": return "Total paid back = payment × number of months. The cost of borrowing = total paid back − what was borrowed.";
     case "month": return "The APR is a yearly rate. In this model one month's rate is the APR ÷ 12. Interest = balance × that monthly rate.";
     case "plans": return "Compare the TOTAL paid, not the monthly payment. A smaller payment takes more months, and interest is added every month.";
     case "plansMore": return "Find each plan's total interest in the table. Take the faster plan's interest away from the slower plan's.";
-    case "grows": return "Work out one month's interest (APR ÷ 12 × the balance). Compare it with the payment: is the payment bigger or smaller?";
+    case "grows": return "Work out one month's interest (APR ÷ 12 × the balance). Compare it with the payment: smaller, the same, or bigger?";
     case "record": return "When you're an adult, a credit record is a history of paying back what you borrowed. A credit score is a prediction of paying back on time.";
     case "bumpy": return P(ex, "v") === 1
       ? "A total is the ten seasons added up (a loss takes baskets away). Add each tree's row, then compare."
-      : "Ups and downs = the gap between a tree's best and worst season: best − worst. Subtracting a loss adds it.";
+      : P(ex, "v") === 0
+        ? "The worst season is the biggest loss: the lowest number in the tree's row (a minus number is a loss)."
+        : "Ups and downs = the gap between a tree's best and worst season: best − worst. Subtracting a loss adds it.";
     case "future": return "The table shows what happened. It can't promise what happens next, good or bad.";
     case "frost": return "Add each orchard's three plots in the frost season. Compare the drops: which is smaller?";
     case "why": return "When one kind has a bad season, a mix still has the other kinds. It lowers the damage, but a mix can still lose.";
@@ -191,7 +202,7 @@ export function methodFor(ex: Ex): string {
     case "claim": return P(ex, "under")
       ? "Budge pays up to the deductible first. If the repair costs no more than the deductible, the club pays nothing."
       : "Budge pays the deductible first. The club pays the rest: repair − deductible.";
-    case "flags": return "A red flag is a big promise with no risk, a rush, a crowd, a stranger out of nowhere, a secret, or a strange way to pay. Ordinary news isn't one.";
+    case "flags": return "A red flag is a big promise with no risk, a rush, \"everyone's joining\", a stranger out of nowhere, a secret, or a strange way to pay. Ordinary news isn't one.";
     case "act": return "Too good to be true? Stop. Don't reply, don't pay, don't share details, and tell a trusted adult.";
     case "plan": return "Check each row against its own rule. A row only counts when it meets its rule.";
   }
@@ -216,9 +227,10 @@ export function modelSteps(ex: Ex): string[] {
     }
     case "early": case "earlyMore": {
       const e = { D: P(ex, "D"), r: P(ex, "r") }, t = earlyTable(e);
+      const [first, late] = SAVERS[P(ex, "sw")]!;
       return mode === "early"
-        ? [`Year 5: Rumble has ${fmtD(t.rumble[5]!)}; Bobbo starts with ${fmtD(e.D)}.`, "From year 5 both grow at the same rate, and Rumble's bigger balance earns more each year.", "So Rumble has more at year 10."]
-        : [`Year 10: Rumble ${fmtD(t.rumble[10]!)}, Bobbo ${fmtD(t.bobbo[10]!)}.`, `${fmtD(t.rumble[10]!)} − ${fmtD(t.bobbo[10]!)} = ${fmtD(t.rumble[10]! - t.bobbo[10]!)}.`];
+        ? [`Year 5: ${first} has ${fmtD(t.rumble[5]!)}; ${late} starts with ${fmtD(e.D)}.`, `From year 5 both grow at the same rate, and ${first}'s bigger balance earns more each year.`, `So ${first} has more at year 10.`]
+        : [`Year 10: ${first} ${fmtD(t.rumble[10]!)}, ${late} ${fmtD(t.bobbo[10]!)}.`, `${fmtD(t.rumble[10]!)} − ${fmtD(t.bobbo[10]!)} = ${fmtD(t.rumble[10]! - t.bobbo[10]!)}.`];
     }
     case "cost": {
       const B = P(ex, "B"), M = P(ex, "M"), n = P(ex, "n");
@@ -238,7 +250,10 @@ export function modelSteps(ex: Ex): string[] {
     }
     case "grows": {
       const B = P(ex, "B"), apr = P(ex, "apr"), pay = P(ex, "pay"), i = monthInterestExact(B, apr)!;
-      return [`This month's interest: ${apr / 12}% of ${fmtW(B)} = ${fmtD(i)}.`, `The payment, ${fmtW(pay)}, is smaller than ${fmtD(i)}.`, `So the balance grows: ${fmtW(B)} + ${fmtD(i)} − ${fmtW(pay)} = ${fmtD(B + i - pay)}.`];
+      const g = growsAnswer({ B, apr, pay });
+      const cmp = g === "grows" ? "smaller than" : g === "same" ? "exactly" : "a little more than";
+      const end = g === "grows" ? "So the balance grows" : g === "same" ? "So the balance stays the same" : "So the balance goes down, slowly";
+      return [`This month's interest: ${apr / 12}% of ${fmtW(B)} = ${fmtD(i)}.`, `The payment, ${fmtW(pay)}, is ${cmp} ${fmtD(i)}.`, `${end}: ${fmtW(B)} + ${fmtD(i)} − ${fmtW(pay)} = ${fmtD(B + i - pay)}.`];
     }
     case "record": return [RECORD_ITEMS[P(ex, "v")]!.right + "."];
     case "future": return [FUTURE_ITEMS[P(ex, "v")]!.right + "."];
@@ -250,12 +265,17 @@ export function modelSteps(ex: Ex): string[] {
         const k = gapTree(s);
         return [`${KIND_NAME[k]}: best ${signed(Math.max(...s[k]))}, worst ${signed(Math.min(...s[k]))}.`, `${Math.max(...s[k])} − (${signed(Math.min(...s[k]))}) = ${gap(s[k])} baskets.`];
       }
+      if (v === 0) {
+        const w = worstOf(s);
+        return [`${KIND_NAME[w.k]}'s seasons: ${s[w.k].map(signed).join(", ")}.`, `The lowest is ${signed(s[w.k][w.worst]!)}, in season ${w.worst + 1}: its worst season.`];
+      }
       if (v === 1) return [`Totals: ${KINDS.map((k) => `${KIND_NAME[k]} ${signed(sum(s[k]))}`).join(", ")}.`, `${KIND_NAME[[...KINDS].sort((a, b) => sum(s[b]) - sum(s[a]))[0]!]} has the highest total in this story.`];
-      return [`Gaps (best − worst): ${KINDS.map((k) => `${KIND_NAME[k]} ${gap(s[k])}`).join(", ")}.`, "Bumpy Cherry has the biggest ups and downs."];
+      return [`Gaps (best − worst): ${KINDS.map((k) => `${KIND_NAME[k]} ${gap(s[k])}`).join(", ")}.`];
     }
     case "frost": {
       const s = storyAt(P(ex, "s")), f = s.frost!, k = s.hit!, d = frostDrop(s);
-      return [`Rumble: 3 × (${signed(s[k][f]!)}) = ${signed(d.rumble)}.`, `Budge: ${KINDS.map((x) => `(${signed(s[x][f]!)})`).join(" + ")} = ${signed(d.budge)}.`, "Budge's mix dropped less."];
+      const [one, mixer] = PLANTERS[P(ex, "sw")]!;
+      return [`${one}: 3 × (${signed(s[k][f]!)}) = ${signed(d.rumble)}.`, `${mixer}: ${KINDS.map((x) => `(${signed(s[x][f]!)})`).join(" + ")} = ${signed(d.budge)}.`, `${mixer}'s mix dropped less.`];
     }
     case "premium": {
       const n = P(ex, "n"), k = P(ex, "k"), C = P(ex, "C");
@@ -284,7 +304,7 @@ export function rowModel(ex: Ex, row: Row): string {
       const x = BIKE_POOL[P(ex, "bk")]!, v = bikeValues(x), a = bikeAnswer(x);
       return a === "save" ? `saving reaches ${fmtW(x.X)} in month ${v.saveMonth} ≤ ${x.d}, with no interest.` : `saving is too late (month ${v.saveMonth} > ${x.d}); ${a === "borrow" ? `borrowing ${fmt(v.borrowTotal)} < paying later ${fmt(v.laterTotal)}` : `paying later ${fmt(v.laterTotal)} < borrowing ${fmt(v.borrowTotal)}`}.`;
     }
-    case "mix": { const x = MIX_POOL[P(ex, "mx")]!, i = x.mixes.find((j) => mixPasses(x, j))!, s = mixStats(x, i); return `${MIXES[i]!.name}: ends at ${s.end} ≥ ${x.goal} and never below ${x.floor} (lowest ${Math.min(...s.low)}).`; }
+    case "mix": { const x = MIX_POOL[P(ex, "mx")]!, i = rightMix(x), s = mixStats(x, i); return `${MIXES[i]!.name}: total ${s.total} ≥ ${x.goal}, and its worst season loses ${-Math.min(...s.worst)} ≤ ${x.limit}.`; }
     case "storm": { const x = STORM_POOL[P(ex, "sr")]!, v = stormValues(x); return `join: ${fmtW(x.F)} − ${fmtW(x.p)} − ${fmtW(x.D)} = ${fmtW(v.join)} ≥ ${fmtW(x.L)}, and ${fmtW(x.p)} fits the budget.`; }
     case "offer": return "don't reply; tell a trusted adult.";
   }
@@ -299,10 +319,10 @@ export function modelLineFor(ex: Pick<Exercise, "params" | "answer">): string {
 /** Every hint key `diagnose` can return (for tests and voice coverage). */
 export const HINT_KEYS: readonly string[] = [
   "same", "base", "again", "balance", "notBalance", "diff", "early", "more",
-  "paid", "free", "apr", "minimum", "gap", "grow", "score", "habit", "report",
-  "spread", "sign", "total", "past", "basket", "mix",
-  "share", "divide", "wasted", "deductible", "claim", "under",
-  "flags", "neutral", "reply",
-  "goal", "deadline", "saveFirst", "cost", "mixgoal", "floor", "storm", "budget",
+  "paid", "free", "apr", "minimum", "gap", "grow", "equal", "shrink", "score", "habit", "report", "afford", "rate",
+  "spread", "sign", "total", "bestworst", "lowest", "past", "basket", "mix",
+  "share", "divide", "wasted", "before", "deductible", "claim", "under",
+  "flags.promise", "flags.rush", "flags.crowd", "flags.stranger", "flags.pay", "flags.secret", "neutral", "reply",
+  "goal", "deadline", "saveFirst", "cost", "mixgoal", "floor.sunny", "floor.middle", "floor.frost", "storm", "budget",
 ];
-export { COMPARE_POOL, MIX_START, ROWS, sum, fmt };
+export { COMPARE_POOL, ROWS, sum, fmt };

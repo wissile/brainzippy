@@ -16,9 +16,9 @@ import { emptyDailyLog } from "../../src/engine/progressSchema";
 import { ocTutorial, orchardOfChoices } from "../../src/games/orchard-of-choices/definition";
 import { ACT_ITEMS, FLAG_PHRASES, FUTURE_ITEMS, NEUTRAL_PHRASES, PLAN_OFFERS, RECORD_ITEMS, STORIES, WASTED_ITEMS, WHY_ITEMS } from "../../src/games/orchard-of-choices/data";
 import {
-  BAND, BIKE_POOL, CARD_POOL, CLAIM_POOL, CLAIM_UNDER_POOL, COMPARE_POOL, COST_POOL, EARLY_POOL, FROST_POOL, GROWS_POOL, GROWTH_POOL, IDEAS, LEVELS, MIXES, MIX_POOL, MIX_START, MODE_SKILL,
-  MONTH_POOL, OBJECTIVE, OC_MAX_LEVEL, PLANS_POOL, POOL_SLOTS, PREMIUM_POOL, ROWS, ROW_OPTS, SAVE_POOL, SIMPLIFIED, STORM_POOL, bikeAnswer, bikeValues, bumpyAnswer, earlyTable, frostDrop,
-  generateOrchard, ideaOf, mixPasses, mixStats, plansWalks, poolKey, rowAnswer, rowOptionText, rowsOf, saveValues, skillOf, stormOk, storyAt, type Row,
+  BAND, BIKE_POOL, CARD_POOL, CLAIM_POOL, CLAIM_UNDER_POOL, COMPARE_POOL, COST_POOL, EARLY_POOL, FROST_POOL, GROWS_POOL, GROWTH_POOL, IDEAS, LEVELS, MIXES, MIX_POOL, MIX_STORIES, MODE_SKILL,
+  MONTH_POOL, OBJECTIVE, OC_MAX_LEVEL, PLANS_POOL, POOL_SLOTS, PREMIUM_POOL, ROWS, ROW_OPTS, SAVE_POOL, SIMPLIFIED, STORM_POOL, bikeAnswer, bikeValues, bumpyAnswer, earlyTable, frostDecides, frostDrop,
+  futureFits, generateOrchard, growsAnswer, ideaOf, impliedApr, mixMiss, mixPasses, mixStats, plansWalks, poolKey, rightMix, rowAnswer, rowOptionText, rowsOf, saveValues, skillOf, stormOk, storyAt, worstOf, type Row,
 } from "../../src/games/orchard-of-choices/generator";
 import { FIXED_PRAISE, HINT_KEYS, diagnose, explainFor, explainKey, hintFor, ideasOfItem, keypadSlips, methodFor, modelLineFor, modelSteps, planMiss, praiseFor } from "../../src/games/orchard-of-choices/hints";
 import {
@@ -141,18 +141,22 @@ describe("money math in integer cents (J6 goldens)", () => {
 });
 
 describe("pre-written orchard stories (J4.3c)", () => {
-  it("≥ 16 stories, ≥ 6 with a frost; Pear never drops, Apple dips 1–3 times, Cherry loses 2–4 seasons", () => {
+  it("≥ 16 stories, ≥ 6 with a frost; Pear dips at most once (by 1) and does in ≥ 3 stories, Apple dips 1–3 times, Cherry loses 2–4 seasons", () => {
     expect(STORIES.length).toBeGreaterThanOrEqual(16);
     expect(STORIES.filter((s) => s.frost !== null).length).toBeGreaterThanOrEqual(6);
     for (const s of STORIES) {
       expect(s.pear.length + s.apple.length + s.cherry.length).toBe(30);
-      expect(Math.min(...s.pear), `story ${s.n}`).toBeGreaterThan(0);
+      expect(Math.min(...s.pear), `story ${s.n}`).toBeGreaterThanOrEqual(-1);
+      expect(s.pear.filter((v) => v < 0).length, `story ${s.n}`).toBeLessThanOrEqual(1);
       const neg = (x: readonly number[]) => x.filter((v) => v < 0).length;
       expect(neg(s.apple)).toBeGreaterThanOrEqual(1);
       expect(neg(s.apple)).toBeLessThanOrEqual(3);
       expect(neg(s.cherry)).toBeGreaterThanOrEqual(2);
       expect(neg(s.cherry)).toBeLessThanOrEqual(4);
     }
+    // "No tree is a sure thing" (oc.help.risk) is true of the data: even Steady Pear has a losing season somewhere
+    expect(STORIES.filter((s) => Math.min(...s.pear) < 0).length).toBeGreaterThanOrEqual(3);
+    expect(lines["oc.help.risk"]!.text).toMatch(/No tree is a sure thing/);
   });
   it("ups and downs: Pear < Apple < Cherry by ≥ 3; totals all differ by ≥ 3; Cherry ends below Pear in ≥ 4 stories and highest in most", () => {
     for (const s of STORIES) {
@@ -230,7 +234,11 @@ describe("level table, rounds and pools", () => {
     expect(CARD_POOL.length).toBeGreaterThanOrEqual(12);
     expect(FLAG_PHRASES.length).toBeGreaterThanOrEqual(10);
     expect(NEUTRAL_PHRASES.length).toBeGreaterThanOrEqual(10);
-    expect(RECORD_ITEMS).toHaveLength(10);
+    expect(RECORD_ITEMS.length).toBeGreaterThanOrEqual(10);
+    // review M9: concept pools big enough that a round never repeats a wording, dealt from real pool keys
+    for (const pool of [FUTURE_ITEMS, WHY_ITEMS, WASTED_ITEMS, ACT_ITEMS]) expect(pool.length).toBeGreaterThanOrEqual(6);
+    for (const k of ["why", "wasted", "act", "record", "stories"]) expect(POOL_SLOTS[k], k).toBeDefined();
+    for (const s of STORIES) expect(FUTURE_ITEMS.some((it) => futureFits(it, s)), `story ${s.n}`).toBe(true);
     for (const pool of [SAVE_POOL, BIKE_POOL, MIX_POOL, STORM_POOL]) expect(pool.length).toBeGreaterThanOrEqual(20);
   });
   it("no repeated pool pick within a round, across every band the round builds", () => {
@@ -239,6 +247,9 @@ describe("level table, rounds and pools", () => {
         const round = buildRound(orchardOfChoices, { level, seed });
         const keys = round.exercises.filter((e) => !e.tutorial && modeOf(e) !== "plan").map((e) => `${modeOf(e)}|${JSON.stringify({ ...e.params, lv: 0, aFast: 0 })}`);
         expect(keys.filter((k, i) => keys.indexOf(k) !== i), `seed ${seed} L${level}`).toEqual([]);
+        // review L10: the bumpy and future items of a round never show the same story
+        const stories = round.exercises.filter((e) => modeOf(e) === "bumpy" || modeOf(e) === "future").map((e) => P(e, "s"));
+        expect(stories.filter((n, i) => stories.indexOf(n) !== i), `seed ${seed} L${level} stories`).toEqual([]);
       }
   });
   it("the Ten-Year Plan ends every round at every pace; at most 4 items of a mode per round; an all-first-try round reaches level + 3", () => {
@@ -327,7 +338,7 @@ describe("generator: determinism, lint and exactly one right answer (12 levels �
         case "early": {
           const t = earlyTable({ D: P(ex, "D"), r: P(ex, "r") });
           expect(t.rumble[10]! - t.bobbo[10]!, ex.id).toBeGreaterThanOrEqual(1_000);
-          expect(a.correct).toBe("rumble");
+          expect(a.correct).toBe(P(ex, "sw") ? "bobbo" : "rumble");
           break;
         }
         case "plans": {
@@ -337,14 +348,23 @@ describe("generator: determinism, lint and exactly one right answer (12 levels �
           expect(a.correct).toBe(P(ex, "aFast") ? "a" : "b");
           break;
         }
-        case "grows": expect(P(ex, "pay"), ex.id).toBeLessThan(monthInterestExact(P(ex, "B"), P(ex, "apr"))!); break;
-        case "bumpy": {
-          const s = storyAt(P(ex, "s")), v = P(ex, "v") as 0 | 1;
-          const score = (k: (typeof KINDS)[number]) => (v === 0 ? gap(s[k]) : sum(s[k]));
-          expect(KINDS.filter((k) => score(k) === Math.max(...KINDS.map(score))), ex.id).toEqual([a.correct]);
+        case "grows": {
+          const i = monthInterestExact(P(ex, "B"), P(ex, "apr"))!, pay = P(ex, "pay");
+          expect(a.correct, ex.id).toBe(pay < i ? "grows" : pay === i ? "same" : "slow");
           break;
         }
-        case "frost": { const d = frostDrop(storyAt(P(ex, "s"))); expect(d.budge).toBeGreaterThan(d.rumble); expect(a.correct).toBe("budge"); break; }
+        case "bumpy": {
+          const s = storyAt(P(ex, "s"));
+          if (P(ex, "v") === 0) {
+            const k = KINDS[P(ex, "k")]!, lo = Math.min(...s[k]);
+            expect(s[k].filter((v) => v === lo)).toHaveLength(1);
+            expect(a.correct, ex.id).toBe(`s${s[k].indexOf(lo)}`);
+            break;
+          }
+          expect(KINDS.filter((k) => sum(s[k]) === Math.max(...KINDS.map((x) => sum(s[x])))), ex.id).toEqual([a.correct]);
+          break;
+        }
+        case "frost": { const d = frostDrop(storyAt(P(ex, "s"))); expect(d.budge).toBeGreaterThan(d.rumble); expect(a.correct).toBe(P(ex, "sw") ? "rumble" : "budge"); break; }
         default: expect(a.options.filter((o) => o.id === a.correct)).toHaveLength(1);
       }
     }
@@ -368,10 +388,7 @@ describe("generator: determinism, lint and exactly one right answer (12 levels �
       expect(Math.abs(v.borrowTotal - v.laterTotal)).toBeGreaterThanOrEqual(500);
     }
     expect(Object.values(bikes).every((n) => n >= 6), JSON.stringify(bikes)).toBe(true);
-    for (const x of MIX_POOL) {
-      expect(x.mixes.filter((i) => mixPasses(x, i))).toHaveLength(1);
-      for (const i of x.mixes) expect(mixStats(x, i).low.every((l) => l <= MIX_START)).toBe(true);
-    }
+    for (const x of MIX_POOL) expect(x.mixes.filter((i) => mixPasses(x, i))).toHaveLength(1);
     for (const x of STORM_POOL) expect((["join", "deluxe", "no"] as const).filter((o) => stormOk(x, o))).toEqual(["join"]);
     for (const ex of ofMode("plan")) {
       expect(ex.closer).toBe(true);
@@ -384,6 +401,57 @@ describe("generator: determinism, lint and exactly one right answer (12 levels �
       for (const row of rowsOf(ex)) expect(ex.answer.pairs[row]).toBe(`${row}.${rowAnswer(row, ex)}`);
     }
     expect(ROWS).toHaveLength(5);
+  });
+  it("review H2: the finale's mix rows vary — the middle story, which story decides, and which mix is right", () => {
+    expect(new Set(MIX_POOL.map((x) => x.middle)).size).toBeGreaterThanOrEqual(3);
+    expect(MIX_POOL.filter(frostDecides).length).toBeGreaterThanOrEqual(MIX_POOL.length / 3);
+    expect(MIX_POOL.filter((x) => MIXES[rightMix(x)]!.plots[2]! >= 2).length).toBeGreaterThanOrEqual(6);
+    expect(MIX_POOL.filter((x) => MIXES[rightMix(x)]!.plots[2]! === 0).length).toBeGreaterThanOrEqual(1);
+    for (const [i] of MIXES.entries()) {
+      const shown = MIX_POOL.filter((x) => x.mixes.includes(i));
+      if (shown.length < 3) continue;
+      const right = shown.filter((x) => rightMix(x) === i).length;
+      expect(right, `${MIXES[i]!.name} always right`).toBeLessThan(shown.length);
+      expect(right, `${MIXES[i]!.name} never right`).toBeGreaterThan(0);
+    }
+    const binding = new Set(MIX_POOL.flatMap((x) => x.mixes.map((i) => mixMiss(x, i)).flatMap((mm) => (mm?.rule === "limit" ? [mm.story] : []))));
+    expect([...binding].sort()).toEqual([...MIX_STORIES].filter((s) => binding.has(s)).sort());
+    expect(binding.has("frost")).toBe(true);
+  });
+  it("review H1: every mix-row hint and result tells the truth about the row card (mixStats)", () => {
+    for (const ex of ofMode("plan").filter((e) => P(e, "rows") >= 3)) {
+      if (ex.answer.kind !== "match") throw new Error("match");
+      const x = MIX_POOL[P(ex, "mx")]!;
+      for (const [j, i] of x.mixes.entries()) {
+        if (mixPasses(x, i)) continue;
+        const why = planMiss(ex, { ...ex.answer.pairs, mix: `mix.${j}` })!.why;
+        const st = mixStats(x, i);
+        if (why === "mixgoal") {
+          expect(Math.min(...st.worst), `${ex.id} ${MIXES[i]!.name}`).toBeGreaterThanOrEqual(-x.limit);
+          expect(st.total).toBeLessThan(x.goal);
+        } else {
+          const story = why.split(".")[1]!;
+          expect(MIX_STORIES).toContain(story);
+          expect(st.worst[MIX_STORIES.indexOf(story as (typeof MIX_STORIES)[number])]!, `${ex.id} ${why}`).toBeLessThan(-x.limit);
+          expect(lines[`oc.hint.${why}`]!.text).toContain(`the ${story} story`);
+        }
+      }
+    }
+    expect(lines["oc.hint.mixgoal"]!.text).toMatch(/within the limit/);
+  });
+  it("review M7: every cost-of-borrowing item implies a realistic APR (10–36%)", () => {
+    for (const x of COST_POOL) {
+      const apr = impliedApr(x.B, x.M, x.n);
+      expect(apr, JSON.stringify(x)).toBeGreaterThanOrEqual(10);
+      expect(apr, JSON.stringify(x)).toBeLessThanOrEqual(36);
+    }
+    expect(impliedApr(30_000, 2_750, 12)).toBeCloseTo(17.9, 0);
+  });
+  it("review L7: answers vary — early and frost swap roles; grows has all three outcomes", () => {
+    expect(new Set(ofMode("early").map((e) => (e.answer.kind === "choice" ? e.answer.correct : "")))).toEqual(new Set(["rumble", "bobbo"]));
+    expect(new Set(ofMode("frost").map((e) => (e.answer.kind === "choice" ? e.answer.correct : "")))).toEqual(new Set(["rumble", "budge"]));
+    expect(new Set(GROWS_POOL.map(growsAnswer))).toEqual(new Set(["grows", "same", "slow"]));
+    for (const s of STORIES) expect(() => worstOf(s)).not.toThrow();
   });
   it("number answers are whole cents (or whole baskets), ≤ $9,999.99, and never equal a diagnosed wrong value", () => {
     for (const ex of ALL.filter((e) => e.answer.kind === "numeric")) {
@@ -438,19 +506,27 @@ describe("diagnosed first-miss hints", () => {
     expect(hintFor({ exercise: cl, lastAnswer: P(cl, "R") / 100 })).toBe("oc.hint.deductible");
     const un = ofMode("claim").find((e) => P(e, "under"))!;
     expect(hintFor({ exercise: un, lastAnswer: 12 })).toBe("oc.hint.under");
+    expect(explainFor(un)).toBe("oc.help.claimUnder");
+    expect(lines["oc.hint.under"]!.text).toMatch(/no more than the deductible/);
     const pr = ofMode("premium")[0]!;
     expect(hintFor({ exercise: pr, lastAnswer: P(pr, "C") / 100 })).toBe("oc.hint.share");
   });
-  it("flags: a neutral phrase marked → neutral; some flags missed → flags (Fenn)", () => {
+  it("flags: a neutral phrase marked → neutral; a missed flag → the hint for that flag's kind (Fenn); all six kinds are named", () => {
     for (const ex of ofMode("flags").slice(0, 30)) {
       if (ex.answer.kind !== "set") throw new Error("set");
       const flagIds = ex.answer.correct, neutral = ex.answer.options.map((o) => o.id).find((id) => !flagIds.includes(id))!;
       expect(flagIds.length).toBeGreaterThanOrEqual(2);
       expect(flagIds.length).toBeLessThanOrEqual(3);
       expect(hintFor({ exercise: ex, lastAnswer: [...flagIds, neutral] })).toBe("oc.hint.neutral");
-      expect(hintFor({ exercise: ex, lastAnswer: flagIds.slice(1) })).toBe("oc.hint.flags");
+      const missed = flagIds[0]!, kind = FLAG_PHRASES[CARD_POOL[P(ex, "c")]!.phrases[Number(missed.slice(1))]!.i]!.kind;
+      expect(hintFor({ exercise: ex, lastAnswer: flagIds.slice(1) })).toBe(`oc.hint.flags.${kind}`);
     }
-    for (const k of ["flags", "neutral", "reply"]) expect(lines[`oc.hint.${k}`]!.speaker).toBe("fenn");
+    for (const k of ["promise", "rush", "crowd", "stranger", "pay", "secret"]) expect(lines[`oc.hint.flags.${k}`]!.speaker).toBe("fenn");
+    for (const k of ["neutral", "reply"]) expect(lines[`oc.hint.${k}`]!.speaker).toBe("fenn");
+    for (const id of ["oc.hint.neutral", "oc.help.scam"]) for (const word of [/promise|no risk/, /rush/, /everyone's joining/, /stranger/, /secret/, /strange way to pay/]) expect(lines[id]!.text, `${id} ${word}`).toMatch(word);
+    // review M2: no attachment-like "ordinary" phrase, and no sender framing in the prompt
+    expect(NEUTRAL_PHRASES.join(" ")).not.toMatch(/picture|photo|file|attach/i);
+    for (const ex of ofMode("flags")) expect(ex.prompt!.text).not.toMatch(/doesn't know|stranger/);
   });
   it("finale: the first row that misses its rule gets that row's hint, for every wrong option of every row", () => {
     for (const ex of ofMode("plan").filter((e) => P(e, "rows") > 1).slice(0, 120)) {
@@ -514,6 +590,7 @@ describe("explanations, praise and worked models", () => {
         if (c > 0) expect(d, ex.id).not.toMatch(new RegExp(`\\${fmt(c)}(?![0-9,])`));
       }
       if (modeOf(ex) === "bumpy" && P(ex, "v") === 1) expect(d, ex.id).not.toMatch(/total/i);
+      if (modeOf(ex) === "bumpy" && P(ex, "v") === 0) expect(d, ex.id).not.toMatch(/worst|lowest|best/i);
       if (modeOf(ex) === "frost") { const fd = frostDrop(storyAt(P(ex, "s"))); expect(d).not.toContain(`${fd.rumble}`); }
       if (modeOf(ex) === "early") expect(d, ex.id).not.toMatch(/Year 10:/);
     }
@@ -530,7 +607,8 @@ describe("story, voice, labelling and safety", () => {
     expect(Object.keys(ocBetween)).toEqual(["2", "4", "6"]);
     for (const b of [...ocIntro, ...ocOutro, ...Object.values(ocBetween)]) expect(lines[b.line], b.line).toBeDefined();
     expect(lines["oc.story.intro1"]!.text).toBe("Budge is planning the village orchard for the next ten years.");
-    expect(lines["oc.story.outro2"]!.text).toBe("You checked the numbers, spread the risk and questioned the offer.");
+    // review M4 (deviation from the spec's line): replying to an offer is a wrong answer, so the outro never says "questioned"
+    expect(lines["oc.story.outro2"]!.text).toBe("You checked the numbers, spread the risk and told a trusted adult about the offer.");
     expect(lines["oc.story.outro3"]!.text).toBe("Here's your Orchard Planner sticker!");
   });
   it("every prompt line exists; lines are prefixed oc., short, never praise ability or speed; speakers are in the cast", () => {
@@ -579,6 +657,8 @@ describe("story, voice, labelling and safety", () => {
     expect(rowOptionText({ params: { sv: 0, bk: 0, mx: 0, sr: 0, of: 0 } }, "offer", "tell")).toMatch(/trusted adult/);
     const offerBoard = readFileSync("src/games/orchard-of-choices/boards/Offer.tsx", "utf8");
     expect(offerBoard).toContain("Tell a trusted adult.");
+    // review M5: the act board's header doesn't give the answer away
+    expect(offerBoard).not.toMatch(/sub="Tell a trusted adult"/);
     // the learner never types on an offer: flags are a set of toggles, act is a choice
     for (const ex of [...ofMode("flags"), ...ofMode("act")]) expect(["set", "choice"]).toContain(ex.answer.kind);
   });

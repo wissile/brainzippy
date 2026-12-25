@@ -1,5 +1,5 @@
 import type { BoardProps } from "../../../game/boards";
-import { earlyTable } from "../generator";
+import { SAVERS, earlyTable } from "../generator";
 import { fmtD, fmtW, growExact, modeOf, p, simpleExact } from "../logic";
 import { Cell, DataCard, Keypad, Method, ModelSteps, Options, Stage, flags } from "./shared";
 
@@ -116,6 +116,7 @@ function EarlyBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const t = earlyTable(e);
   const reveal = f.solved || f.modelOn;
   const hidden = (y: number) => mode === "early" && y > 5 && !reveal;
+  const [first, late] = SAVERS[p(ex, "sw")]!;
   return (
     <Stage
       ex={ex}
@@ -125,7 +126,7 @@ function EarlyBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         <div className="oc-sheet">
           <table className="oc-table oc-early" data-testid="oc-table">
             <caption>{fmtW(e.D)} each at {e.r}% a year · rounded to the cent each year</caption>
-            <thead><tr><th scope="col">Year</th><th scope="col">Rumble</th><th scope="col">Bobbo</th></tr></thead>
+            <thead><tr><th scope="col">Year</th><th scope="col">{first}</th><th scope="col">{late}</th></tr></thead>
             <tbody>
               {t.rumble.map((rv, y) => (
                 <tr key={y} className={`${y === 5 && f.hinted ? "is-flag" : ""} ${y === 10 && (f.hinted || reveal) && mode === "earlyMore" ? "is-flag" : ""}`}>
@@ -139,10 +140,10 @@ function EarlyBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         </div>
       }
       panel={<>
-        <DataCard rows={[["Rumble puts in", `${fmtW(e.D)} at year 0`], ["Bobbo puts in", `${fmtW(e.D)} at year 5`], ["Rate", `${e.r}% a year (game rate)`]]} />
+        <DataCard rows={[[`${first} puts in`, `${fmtW(e.D)} at year 0`], [`${late} puts in`, `${fmtW(e.D)} at year 5`], ["Rate", `${e.r}% a year (game rate)`]]} />
         <Method ex={ex} st={st} />
         {ex.answer.kind === "numeric"
-          ? <Keypad st={st} act={act} busy={busy} unit="$" label="Type how much more Rumble has at year 10, in dollars and cents" />
+          ? <Keypad st={st} act={act} busy={busy} unit="$" label={`Type how much more ${first} has at year 10, in dollars and cents`} />
           : ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="At year 10" cols={3} />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}

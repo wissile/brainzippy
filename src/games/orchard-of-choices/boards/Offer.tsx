@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { audio } from "../../../audio/AudioEngine";
 import type { BoardProps } from "../../../game/boards";
 import { MessageArt } from "../art";
-import { FLAG_PHRASES } from "../data";
+import { ACT_PHRASE, FLAG_PHRASES } from "../data";
 import { cardOf, phraseText } from "../generator";
 import { modeOf, p } from "../logic";
 import { CheckButton, Method, ModelSteps, Options, Stage, flags, useFocusAfterMiss, useSubmit } from "./shared";
@@ -92,16 +92,15 @@ function FlagsBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   );
 }
 
-/** The message each "act" item is about (one red-flag phrase, shown on Budge's notice board). */
-const ACT_PHRASE = [6, 2, 4] as const;
 function ActBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const ex = st.exercise;
+  const f = flags(st);
   const v = p(ex, "v");
   return (
     <Stage
       ex={ex}
       progress={progress}
-      sub="Tell a trusted adult"
+      sub="A too-good offer"
       scene={
         <div className="oc-sheet oc-offer">
           <div className="oc-message" data-testid="oc-message">
@@ -111,6 +110,8 @@ function ActBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         </div>
       }
       panel={<>
+        {/* the safety card comes after the answer (or with the hint), so the header never gives the answer away */}
+        {(f.solved || f.hinted) && <p className="oc-qcard" data-testid="oc-safety">Never reply to, pay or share details with an offer like this. Tell a trusted adult.</p>}
         <Method ex={ex} st={st} />
         {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Budge should" />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />

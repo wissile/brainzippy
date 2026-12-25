@@ -1,6 +1,6 @@
 import type { BoardProps } from "../../../game/boards";
 import { BikeArt, NotebookArt } from "../art";
-import { LOAN_NOTE, plansWalks } from "../generator";
+import { LOAN_NOTE, impliedApr, plansWalks } from "../generator";
 import { fmt, fmtD, fmtW, modeOf, p } from "../logic";
 import { Keypad, Method, ModelSteps, Options, Stage, flags } from "./shared";
 
@@ -42,6 +42,7 @@ function LoanBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
             <caption>{mode === "cost" ? "Pay-later card · game numbers" : "Bike-loan statement · game numbers"}</caption>
             <tbody>{rows.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td className="oc-num">{v}</td></tr>)}</tbody>
           </table>
+          {mode === "cost" && <p className="oc-foot">That works out to about {Math.round(impliedApr(B, M, n))}% APR (game numbers).</p>}
           {mode === "cost" && (
             <p className={`oc-chips ${f.hinted ? "is-flag" : ""}`} data-testid="oc-chips" role="img" aria-label={`${n} payments of ${fmtW(M)}`}>
               {Array.from({ length: n }, (_, i) => <span key={i} className="oc-chip" aria-hidden="true">{fmtW(M)}</span>)}
@@ -78,7 +79,7 @@ function PlansBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       scene={
         <div className="oc-sheet">
           <table className="oc-table oc-plans" data-testid="oc-table">
-            <caption>{fmtW(x.B)} bike loan at {x.apr}% APR · the solver's month-by-month totals</caption>
+            <caption>{fmtW(x.B)} bike loan at {x.apr}% APR · worked out month by month</caption>
             <thead><tr><th scope="col"><span className="sr-only">Row</span></th><th scope="col">Plan A</th><th scope="col">Plan B</th></tr></thead>
             <tbody>
               <tr><th scope="row">Pays a month</th>{cols.map((c, i) => <td key={i} className="oc-num">{fmtW(c.pay)}</td>)}</tr>

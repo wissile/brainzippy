@@ -3,10 +3,10 @@ import { audio } from "../../../audio/AudioEngine";
 import type { BoardProps } from "../../../game/boards";
 import { PLAN_OFFERS } from "../data";
 import {
-  BIKE_POOL, MIXES, MIX_POOL, MIX_START, ROW_TITLE, type Row, SAVE_POOL, STORM_POOL, bikeValues, mixStats, rowOptionText, rowOrder, rowsOf, saveValues, stormValues,
+  BIKE_POOL, MIXES, MIX_POOL, ROW_TITLE, type Row, SAVE_POOL, STORM_POOL, bikeValues, mixMiss, mixStats, rowOptionText, rowOrder, rowsOf, saveValues, stormValues,
 } from "../generator";
 import { planMiss, rowModel } from "../hints";
-import { fmt, fmtW, p } from "../logic";
+import { fmt, fmtW, p, signed } from "../logic";
 import { CheckButton, Method, ModelSteps, Options, Stage, flags, focusFirstSoon, useDrag, useKeyboardFlag, useSubmit } from "./shared";
 
 /**
@@ -171,8 +171,8 @@ function RowsPlan({ st, act, alongIndex, busy, progress }: BoardProps) {
 const RULE: Record<Row, string> = {
   save: "reach the goal by year 10.",
   bike: "meet the deadline at the lowest total cost.",
-  mix: "meet the goal in the middle story and never fall below the floor.",
-  storm: "stay above the floor, with the premium inside the budget.",
+  mix: "reach the goal in the middle story, and never lose more than the limit in one season, in any story.",
+  storm: "after the storm year's premium and the repair, stay at or above the floor, with the premium inside the budget.",
   offer: "keep the plan safe.",
 };
 /** What the chosen (wrong) option does, in the row's own terms (the "result on the chart"). */
@@ -186,7 +186,11 @@ function rowResult(ex: BoardProps["st"]["exercise"], row: Row, id: string): stri
       if (o === "save") return `Saving reaches the price in month ${v.saveMonth}, after the month-${x.d} deadline.`;
       return v.saveMonth <= x.d ? `Saving first meets the deadline and costs only ${fmtW(x.X)}.` : `This way costs ${fmt(o === "borrow" ? v.borrowTotal : v.laterTotal)}; the other way costs less.`;
     }
-    case "mix": { const x = MIX_POOL[P("mx")]!, s = mixStats(x, x.mixes[Number(o)]!); return s.end < x.goal ? `Ends at ${s.end} in the middle story: short of the ${x.goal}-basket goal.` : `Falls to ${Math.min(...s.low)} in a story: below the ${x.floor}-basket floor.`; }
+    case "mix": {
+      const x = MIX_POOL[P("mx")]!, i = x.mixes[Number(o)]!, st = mixStats(x, i), mm = mixMiss(x, i);
+      if (mm?.rule === "limit") { const j = ["sunny", "middle", "frost"].indexOf(mm.story); return `In the ${mm.story} story it loses ${-st.worst[j]!} baskets in one season: more than the ${x.limit}-basket limit.`; }
+      return `Its middle-story total is ${st.total}: short of the ${x.goal}-basket goal.`;
+    }
     case "storm": { const x = STORM_POOL[P("sr")]!, v = stormValues(x); return o === "deluxe" ? `${fmtW(x.p2)} a year is more than the ${fmtW(x.b)} budget.` : `The repair leaves ${fmtW(v.no)}: below the ${fmtW(x.L)} floor.`; }
     case "offer": return "The offer is flagged: replying or paying puts the plan at risk.";
   }
@@ -230,13 +234,13 @@ function RowCard({ ex, row }: { ex: BoardProps["st"]["exercise"]; row: Row }) {
       return (
         <div className="oc-rowcard" data-testid="oc-rowcard">
           <table className="oc-table oc-mixtable">
-            <caption>Store starts at {MIX_START} baskets · goal ≥ {x.goal} · floor {x.floor}</caption>
-            <thead><tr><th scope="col">Mix</th><th scope="col">End (middle)</th><th scope="col">Lowest: sunny</th><th scope="col">middle</th><th scope="col">frost</th></tr></thead>
+            <caption>Goal: total ≥ {x.goal} (middle story) · limit: lose no more than {x.limit} in a season</caption>
+            <thead><tr><th scope="col">Mix</th><th scope="col">Total (middle)</th><th scope="col">Worst season: sunny</th><th scope="col">middle</th><th scope="col">frost</th></tr></thead>
             <tbody>
-              {x.mixes.map((i) => { const s = mixStats(x, i); return <tr key={i}><th scope="row">{MIXES[i]!.name}</th><td className="oc-num">{s.end}</td>{s.low.map((l, j) => <td key={j} className="oc-num">{l}</td>)}</tr>; })}
+              {x.mixes.map((i) => { const s = mixStats(x, i); return <tr key={i}><th scope="row">{MIXES[i]!.name}</th><td className="oc-num">{s.total}</td>{s.worst.map((l, j) => <td key={j} className="oc-num">{signed(l)}</td>)}</tr>; })}
             </tbody>
           </table>
-          <p className="oc-foot">Stories {x.sunny} (sunny), {x.middle} (middle) and {x.frost} (frost), pre-written.</p>
+          <p className="oc-foot">Baskets per season for three plots. Stories {x.sunny} (sunny), {x.middle} (middle) and {x.frost} (frost ❄), pre-written.</p>
         </div>
       );
     }
@@ -247,9 +251,9 @@ function RowCard({ ex, row }: { ex: BoardProps["st"]["exercise"]; row: Row }) {
           <table className="oc-table oc-statement">
             <caption>Storm story · repair {fmtW(x.R)} · fund {fmtW(x.F)} · floor {fmtW(x.L)}</caption>
             <tbody>
-              <tr><th scope="row">Premium budget</th><td>{fmtW(x.b)} a year</td></tr>
-              <tr><th scope="row">Join</th><td>{fmtW(x.p)} a year, deductible {fmtW(x.D)}</td></tr>
-              <tr><th scope="row">Deluxe club</th><td>{fmtW(x.p2)} a year, deductible {fmtW(x.D2)}</td></tr>
+              <tr><th scope="row">Premium budget</th><td>{fmtW(x.b)} for the storm year</td></tr>
+              <tr><th scope="row">Join</th><td>{fmtW(x.p)} for the year, deductible {fmtW(x.D)}</td></tr>
+              <tr><th scope="row">Deluxe club</th><td>{fmtW(x.p2)} for the year, deductible {fmtW(x.D2)}</td></tr>
               <tr><th scope="row">Don't join</th><td>Budge pays the whole repair</td></tr>
             </tbody>
           </table>

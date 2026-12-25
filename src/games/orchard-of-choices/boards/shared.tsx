@@ -276,13 +276,13 @@ export function useDrag(onDrop: (id: string, target: string) => void, enabled: b
 /** The check button for multi-part answers. */
 export function CheckButton({ st, ready, onPress, label, text }: { st: ExerciseState; ready: boolean; onPress: () => void; label: string; text: string }) {
   const f = flags(st);
-  const model = f.modelOn && f.canAct;
+  const model = f.modelOn && f.canAct && ready;
   return (
     <button
       type="button"
       className={`oc-check ${f.solved ? "is-right" : ""} ${f.wrongNow ? "is-wrong" : ""} ${model ? "is-model" : ""}`}
       data-testid="done"
-      aria-label={`${label}${model && ready ? " (worked answer)" : ""}`}
+      aria-label={`${label}${model ? " (worked answer)" : ""}`}
       aria-disabled={!f.canAct || !ready} tabIndex={!f.canAct || !ready ? -1 : undefined}
       onClick={() => {
         if (!f.canAct || !ready) return;
