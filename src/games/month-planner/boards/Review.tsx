@@ -42,7 +42,7 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
       scene={
         <div className="mp-sheet mp-sheet-review" data-drop="calendar">
           <p className="mp-paybar" data-testid="mp-money">
-            {mode === "enough" ? <>Pay: <b>{fmt(P("pay"))}</b></> : <>Pay <b>{fmt(x.pay)}</b>{x.save > 0 && <> · Save <b>{fmt(x.save)}</b> first</>}{x.em > 0 && <> · Emergency <b>{fmt(x.em)}</b></>} · for the weeks: <b>{fmt(money)}</b></>}
+            {mode === "enough" ? <>Pay: <b>{fmt(P("pay"))}</b></> : <>Pay <b>{fmt(x.pay)}</b>{x.save > 0 && <> · Save <b>{fmt(x.save)}</b> first</>}{x.em > 0 && <> · Emergency <b>{fmt(x.em)}</b></>}{(x.save > 0 || x.em > 0) && <> · for the weeks: <b>{fmt(money)}</b></>}</>}
             {" "}<small>(game numbers)</small>
           </p>
           {mode !== "enough" && (

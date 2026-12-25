@@ -374,7 +374,8 @@ export function Bars({ rows, max, testid, caption }: { rows: readonly { label: s
         <div key={r.label} className="mp-bar-row">
           <span className="mp-bar-label">{r.label}</span>
           <span className="mp-bar-track" aria-hidden="true"><span className={`mp-bar-fill tone-${r.tone}`} style={{ width: `${Math.max(2, Math.min(100, (r.value / max) * 100))}%` }} /></span>
-          <span className="mp-bar-num">{fmt(r.value)}{r.mark ? ` ${r.mark}` : ""}</span>
+          <span className="mp-bar-num">{fmt(r.value)}</span>
+          {r.mark && <span className="mp-bar-mark">{r.mark}</span>}
         </div>
       ))}
     </div>

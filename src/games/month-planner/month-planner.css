@@ -194,6 +194,7 @@
 .mp-bar-fill.tone-pay { background: #6baf5b; }
 .mp-bar-fill.tone-over { background: repeating-linear-gradient(45deg, #c8553d 0 6px, #e08a74 6px 12px); } /* striped, not colour alone */
 .mp-bar-num { font-family: var(--mono); white-space: nowrap; }
+.mp-bar-mark { grid-column: 1 / -1; justify-self: end; font-weight: 900; font-size: 13.5px; margin-top: -2px; }
 
 /* Best Buy */
 .mp-shelf th, .mp-shelf td { text-align: center; }
@@ -271,7 +272,7 @@
   .mp-method { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .mp-bars-cap { display: none; }
   /* with the worked model showing, the rules line and the model's first step (the money line, already on the board) give way */
-  .mp-stage:has(.mp-model) .mp-rules, .mode-fix .mp-model li:first-child { display: none; }
+  .mp-stage:has(.mp-model) .mp-rules, .mp-stage:has(.mp-model) .mp-endnote, .mode-fix .mp-model li:first-child { display: none; }
   .mp-model { padding: 4px 8px; }
   .mp-model li { font-size: 13.5px; }
   /* after a miss the method card gives way first (the diagnosed hint is in the prompt bar), so the tables keep ≥ 12 px */
