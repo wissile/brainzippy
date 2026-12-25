@@ -269,7 +269,9 @@
 @media (max-width: 520px) { .tj-numbers { gap: 6px; padding-inline: 2px; } .tj-numbers .tj-num { flex: 0 1 86px; width: 86px; min-width: 66px; } .tj-numbers .tj-num-n { font-size: 1.35rem; } }
 @media (max-height: 520px) and (orientation: landscape) {
   .tj-ready { width: 116px; height: 84px; }
-  .tj-numbers .tj-num { width: 104px; height: 84px; }
+  .tj-numbers .tj-num { width: 104px; height: 70px; gap: 0; }
+  .tj-numbers .tj-num-n { font-size: 1.3rem; }
+  .game.play-screen:has(.tj-wrap) .tray > .tj-numbers { gap: 6px; }
 }
 
 /* ---------- story ---------- */
@@ -325,3 +327,7 @@
 .tj-pile-stack .tj-pile-coin { position: absolute; left: 50%; translate: -50% 0; display: block; aspect-ratio: 1; }
 .tj-pile-n { justify-self: center; padding: 0 8px; border-radius: 999px; background: #fff3d6; border: 2px solid var(--ink); font: 800 0.9rem/1.3 var(--font-display); color: var(--ink); white-space: nowrap; }
 .tj-slot-ok { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 3px; border-radius: 50%; background: #c9f0b5; border: 2px solid var(--ink); font-size: 0.8rem; vertical-align: middle; }
+
+/* touch-to-count (after a miss): the 64 px coins use the whole jar, the glass fades behind them */
+.tj-jar-panel.is-touch .tj-jar-inside { padding: 4px; }
+.tj-jar-panel.is-touch .tj-jar-glass { opacity: 0.35; }

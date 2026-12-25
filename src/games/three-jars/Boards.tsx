@@ -340,9 +340,9 @@ function KindStacks({ jar, face }: { jar: Jar; face: "emblem" | "value" }) {
   );
 }
 
-function JarPanel({ jar, children, label }: { jar: Jar; children: React.ReactNode; label?: string }) {
+function JarPanel({ jar, children, label, touch = false }: { jar: Jar; children: React.ReactNode; label?: string; touch?: boolean }) {
   return (
-    <div className="tj-jar-panel" data-tj-idle="">
+    <div className={`tj-jar-panel ${touch ? "is-touch" : ""}`} data-tj-idle="">
       <span className="tj-jar-glass" aria-hidden="true"><GlassJar jar="spend" /></span>
       <div className="tj-jar-inside">{children}</div>
       {label && <span className="tj-jar-tag" aria-hidden="true">{label}</span>}
@@ -384,7 +384,7 @@ export function CountBoard(props: P) {
     <Layout props={props} form="count" live={celebrate ? `${words(value(jar))} in the jar.` : showTrack && touched.length ? `${words(touchTotals.at(-1) ?? 0)} so far.` : ""}>
       {() => (
         <div className="tj-count">
-          <JarPanel jar={jar}>
+          <JarPanel jar={jar} touch={showTrack}>
             <JarCoins jar={jar} lit={lit} running={showTrack ? touchTotals : running} touched={showTrack ? touched : undefined} onTouch={showTrack ? onTouch : undefined} liveTouch={canAct && showTrack} />
           </JarPanel>
           {showTrack && (
