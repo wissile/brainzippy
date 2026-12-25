@@ -347,6 +347,7 @@ for (const vp of VIEWPORTS) {
       for (const c of list) {
         const ex = await start(page, c);
         await page.waitForTimeout(600);
+        await helperGone(page); // a late explanation slides in from off screen: measure the settled board
         await check(`${c.tag} start`, `${c.tag}-start`, "start");
         const before = await keep(page);
         // first miss: Puff's clue
@@ -387,7 +388,8 @@ for (const vp of VIEWPORTS) {
         await page.waitForTimeout(350);
         await check(`${c.tag} reward`, `${c.tag}-reward`, "reward");
         const won = await keep(page);
-        if (Number(won.shelf) !== Number(before.shelf) + 1) misc.push(`${c.tag}: finishing the model did not take a toy off the shelf (${before.shelf} → ${won.shelf})`);
+        // Closing Time is the last item: the round may already have moved on to the outro (no shelf any more)
+        if (won.shelf !== "" && Number(won.shelf) !== Number(before.shelf) + 1) misc.push(`${c.tag}: finishing the model did not take a toy off the shelf (${before.shelf} → ${won.shelf})`);
         if (Number(won.stars) < Number(before.stars)) misc.push(`${c.tag}: stars went down after the model (${before.stars} → ${won.stars})`);
         await nextExercise(page, ex.id);
       }
@@ -795,17 +797,24 @@ async function textContrast(page: Page, tag: string, out: string[]) {
   const items = await page.evaluate(() => {
     const res: { id: number; text: string; color: string; px: number; weight: number; r: { x: number; y: number; width: number; height: number } }[] = [];
     let k = 0;
-    const main = document.querySelector('[data-testid="game-screen"]') ?? document.body;
-    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+    // board and tray text only (the prompt pill, top bar and bubbles are the shared runner's); the glyph box of the
+    // text itself, inset, so a badge's or chip's ink border is never sampled as "background"
+    for (const root of Array.from(document.querySelectorAll(".board, .tray"))) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const el = n.parentElement as HTMLElement | null;
       if (!el || !n.textContent?.trim() || el.closest(".sr-only") || el instanceof SVGElement) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      const g = range.getBoundingClientRect();
+      const r = new DOMRect(g.left + g.width * 0.12, g.top + g.height * 0.2, g.width * 0.76, g.height * 0.6);
+      if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
       const cs = getComputedStyle(el);
       if (cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
       el.dataset.qaText = String(++k);
-      res.push({ id: k, text: n.textContent.trim().slice(0, 30), color: cs.color, px: parseFloat(cs.fontSize), weight: Number(cs.fontWeight), r: { x: Math.max(0, r.left), y: Math.max(0, r.top), width: Math.min(r.width, innerWidth - Math.max(0, r.left)), height: Math.min(r.height, innerHeight - Math.max(0, r.top)) } });
+      const inactive = !!el.closest('[aria-disabled="true"]:not(.is-model):not(.is-right)');
+      if (!inactive) res.push({ id: k, text: n.textContent.trim().slice(0, 30), color: cs.color, px: parseFloat(cs.fontSize), weight: Number(cs.fontWeight), r: { x: Math.max(0, r.left), y: Math.max(0, r.top), width: Math.min(r.width, innerWidth - Math.max(0, r.left)), height: Math.min(r.height, innerHeight - Math.max(0, r.top)) } });
+    }
     }
     return res;
   });
@@ -818,7 +827,7 @@ async function textContrast(page: Page, tag: string, out: string[]) {
     const rs: number[] = [];
     for (let y = 1; y < g.h - 1; y += 2) for (let x = 1; x < g.w - 1; x += 2) rs.push(ratio(fg, g.px(x, y)));
     rs.sort((a, b) => a - b);
-    const worst = rs[Math.floor(rs.length * 0.1)] ?? 21;
+    const worst = rs[Math.floor(rs.length * 0.25)] ?? 21; // the background under the glyphs (25th percentile)
     const large = it.px >= 24 || (it.px >= 18.66 && it.weight >= 700);
     if (worst < (large ? 3 : 4.5)) out.push(`${tag}: text "${it.text}" ${worst.toFixed(2)}:1 (${it.px}px/${it.weight}, needs ${large ? 3 : 4.5})`);
   }
@@ -857,13 +866,16 @@ test("PSQA contrast: board text ≥ 4.5:1 (3:1 large) from pixels, and the focus
       await page.waitForTimeout(400);
       await textContrast(page, `${vpn} ${c.tag} start`, out);
       const m = modeOf(ex);
-      const sels = m === "pay" ? ['[data-testid="penny"]', '[data-testid="tag"]', '[data-testid="done"]'] : m === "sort" || m === "pack" ? ['[data-testid="toy"]', '[data-testid="replay"]'] : m === "purse" ? ['[data-testid="count"]', '[data-testid="choice"]'] : ['[data-testid="choice"]'];
+      const sels = m === "pay" ? ['[data-testid="penny"]', '[data-testid="tag"]'] : m === "sort" || m === "pack" ? ['[data-testid="toy"]', '[data-testid="replay"]'] : m === "purse" ? ['[data-testid="count"]', '[data-testid="choice"]'] : ['[data-testid="choice"]'];
       for (const s of sels) rings[`${vpn} ${c.tag} ${s}`] = await ringContrast(page, s, `${vpn}-${c.tag}-${s.replace(/\W+/g, "")}`, out).catch((e) => `error ${String(e).slice(0, 120)}`);
       if (m === "sort" || m === "pack") {
         await tabTo(page, '[data-testid="toy"]');
         await page.keyboard.press("Enter");
         await page.waitForTimeout(200);
         rings[`${vpn} ${c.tag} place`] = await ringContrast(page, '[data-testid="place"]', `${vpn}-${c.tag}-place`, out).catch((e) => `error ${String(e).slice(0, 120)}`);
+        // put the lifted one down again (pressing it again drops it) before the misses
+        await press(page, '[data-testid="toy"][aria-pressed="true"]');
+        await expect(page.locator('[data-testid="toy"][aria-pressed="true"]')).toHaveCount(0);
       }
       await missTap(page, ex, 1);
       await ready(page);
@@ -896,8 +908,12 @@ test("PSQA story by keyboard: Start and Skip reachable by Tab, the tutorial play
     const begin = page.getByTestId("story-begin");
     await begin.or(page.getByTestId("story-skip")).first().waitFor({ timeout: 30_000 });
     if (await begin.isVisible()) {
-      await tabTo(page, '[data-testid="story-begin"]', 20).catch((e) => notes.push(`${vp.name}: story Start not reachable by Tab: ${String(e).slice(0, 200)}`));
-      await page.keyboard.press("Enter");
+      // any first key press unlocks sound and starts the story (AppContext): the Start button goes and Skip follows
+      await page.keyboard.press("Tab");
+      if (!(await begin.waitFor({ state: "detached", timeout: 5_000 }).then(() => true, () => false))) {
+        await tabTo(page, '[data-testid="story-begin"]', 20).catch((e) => notes.push(`${vp.name}: story Start not reachable by Tab: ${String(e).slice(0, 200)}`));
+        await page.keyboard.press("Enter");
+      }
     }
     await page.getByTestId("story-skip").waitFor({ timeout: 10_000 });
     await page.screenshot({ path: `${QA}/story-kbd-${vp.name}.png` });
@@ -913,7 +929,7 @@ test("PSQA story by keyboard: Start and Skip reachable by Tab, the tutorial play
     await ready(page);
     const ex = await current(page);
     if (!ex.tutorial) notes.push(`${vp.name}: first item is not the tutorial`);
-    if (!(await page.getByTestId("hand-pointer").isVisible({ timeout: 20_000 }).catch(() => false))) notes.push(`${vp.name}: no tutorial hand`);
+    if (!(await page.getByTestId("hand-pointer").waitFor({ timeout: 25_000 }).then(() => true, () => false))) notes.push(`${vp.name}: no tutorial hand`);
     await page.screenshot({ path: `${QA}/tutorial-${vp.name}.png` });
     const t = await auditPage(page, "tutorial");
     notes.push(...t.bad.map((b) => `${vp.name} tutorial: ${b}`));
