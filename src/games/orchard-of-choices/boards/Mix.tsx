@@ -87,17 +87,18 @@ function SeasonsBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const marks = mode === "bumpy" && v === 2 && (f.hinted || reveal);
   const k = v === 0 ? worstOf(s).k : gapTree(s);
   // after a miss, screen readers get the same marks the chart shows (never before: best and worst are the working)
-  const summary = marks ? KINDS.map((x) => `${KIND_NAME[x]}: best season ${signed(Math.max(...s[x]))}, worst ${signed(Math.min(...s[x]))}`).join("; ") : "";
+  const shownKinds = v === 2 && mode === "bumpy" ? [k] : KINDS;
+  const summary = marks ? shownKinds.map((x) => `${KIND_NAME[x]}: best season ${signed(Math.max(...s[x]))}, worst ${signed(Math.min(...s[x]))}`).join("; ") : "";
   return (
     <Stage
       ex={ex}
       progress={progress}
       sub={mode === "future" ? "The past is no promise" : v === 2 ? "Best minus worst" : v === 1 ? "The highest total" : "Reading the chart"}
       scene={
-        <div className="oc-sheet oc-chart">
-          <SeasonTable s={s} totals={totals} marks={marks} />
+        <div className={`oc-sheet oc-chart ${shownKinds.length === 1 ? "is-one" : ""}`}>
+          <SeasonTable s={s} totals={totals} marks={marks} kinds={shownKinds} />
           {summary && <p className="sr-only" data-testid="oc-chart-summary">{summary}</p>}
-          {reveal && mode === "bumpy" && v === 2 && <p className="oc-foot">Gaps (best − worst): {KINDS.map((x) => `${KIND_SHORT[x]} ${gap(s[x])}`).join(" · ")}</p>}
+          {reveal && mode === "bumpy" && v === 2 && <p className="oc-foot">{KIND_SHORT[k]}: best − worst = {gap(s[k])} baskets</p>}
           {(f.hinted || reveal) && mode === "bumpy" && v === 0 && <p className="oc-foot" data-testid="oc-rowhint">Look along the {KIND_NAME[k]} row for the lowest number.</p>}
         </div>
       }

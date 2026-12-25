@@ -495,7 +495,7 @@ function bumpyItem(rng: Rng, v: 0 | 1 | 2, id: string, seed: number, ctx: Ctx): 
       answer: { kind: "numeric", value: gap(s[k]), tolerance: 0.01, unit: "baskets" },
       params: { m: m("bumpy"), s: s.n, v, k: KINDS.indexOf(k) },
       prompt: { line: "oc.prompt.gap", text: `Story ${s.n}: what is ${KIND_NAME[k]}'s gap between its best and worst season, in baskets?` },
-      a11yDescription: `${storyA11y(s, false)} ${TREE_NOTE} Type the gap in baskets, then press Done.`,
+      a11yDescription: `Story ${s.n}: baskets each ${KIND_NAME[k]} plot gained or lost in each of ten seasons (pre-written): ${seasonText(s, k)}. ${TREE_NOTE} Type the gap in baskets, then press Done.`,
     };
   }
   if (v === 0) {
