@@ -140,7 +140,11 @@
 .mp-sticker { width: 100%; height: auto; }
 
 /* ---------- scene: sheets, tables, cards ---------- */
-.mp-sheet { width: 100%; height: 100%; padding: 8px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; align-items: center; gap: 8px; overflow: hidden; }
+/* roomy scenes (desktop, tablet) draw their cards and tables larger: the whole sheet is zoomed, and its box is divided
+   by the same factor so it still fills the scene exactly (phones keep 1) */
+@container mp-scene (min-width: 500px) and (min-height: 430px) { .mp-sheet { --z: 1.2; } }
+@container mp-scene (min-width: 660px) and (min-height: 560px) { .mp-sheet { --z: 1.4; } }
+.mp-sheet { zoom: var(--z, 1); width: calc(100% / var(--z, 1)); height: calc(100% / var(--z, 1)); flex: none; padding: 8px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; align-items: center; gap: 8px; overflow: hidden; }
 .mp-table { border-collapse: separate; border-spacing: 0; background: #fff; border: 2px solid var(--ink); border-radius: 10px; font-size: 15px; line-height: 1.2; }
 .mp-table caption { caption-side: top; text-align: left; padding: 0 4px 3px; font-weight: 900; font-size: 14px; color: var(--teal); }
 .mp-table caption small, .mp-paybar small { font-weight: 700; font-size: 12.5px; color: #4a4458; }

@@ -47,8 +47,8 @@ export function HutBackground() {
       {/* the desk with envelopes, a notepad and Budge's pencil */}
       <rect x="0" y="600" width="1600" height="300" fill={MP.wood} />
       <rect x="0" y="600" width="1600" height="26" fill={MP.woodDeep} />
-      <g transform="translate(260 660)">
-        {[0, 1, 2, 3].map((i) => <g key={i} transform={`translate(${i * 150} ${i % 2 ? 14 : 0}) rotate(${(i - 1.5) * 4})`}><EnvelopeShape w={130} h={86} tone={[MP.cream, "#E4F1EF", "#F8E3D7", "#EEF6EE"][i]!} /></g>)}
+      <g transform="translate(90 670)">
+        {[0, 1, 2, 3].map((i) => <g key={i} transform={`translate(${i * 112} ${i % 2 ? 14 : 0}) rotate(${(i - 1.5) * 4})`}><EnvelopeShape w={100} h={66} tone={[MP.cream, "#E4F1EF", "#F8E3D7", "#EEF6EE"][i]!} /></g>)}
       </g>
       <g transform="translate(1040 650) rotate(-6)">
         <rect width="240" height="170" rx="10" fill={MP.paper} {...S} strokeWidth="6" />

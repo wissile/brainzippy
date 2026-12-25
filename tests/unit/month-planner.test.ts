@@ -213,7 +213,7 @@ describe("generator constraints (levels 0–9 × 50 seeds), every answer solver-
   });
   it("Opportunity cost: the Fun envelope holds exactly the price, so 'nothing' is never true; the two things differ", () => {
     for (const x of OPP_POOL) expect(x.a).not.toBe(x.b);
-    for (const ex of ofMode("oppcost")) expect(ex.prompt!.text).toMatch(new RegExp(`Fun has \\${fmt(P(ex, "pr"))}\\.`));
+    for (const ex of ofMode("oppcost")) expect(ex.prompt!.text).toMatch(new RegExp(`Budge has \\${fmt(P(ex, "pr"))} for fun\\.`));
   });
   it("Seed Bank: P $100–$1,000 in $100 steps, r ∈ {2, 3, 4, 5} % (or the first level-8 item's 10 %), t 1–4, whole-dollar interest; slips all different", () => {
     for (const x of [...SEED_POOL, ...SEED10_POOL]) {

@@ -481,7 +481,7 @@ function oppItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
     ...base(seed, "oppcost", id),
     answer: { kind: "choice", correct: "other", options: rng.shuffle([opt("other", `The ${B}`), opt("chosen", `The ${A}`), opt("nothing", "Nothing: she still has money")]) },
     params: { m: m("oppcost"), a: x.a, b: x.b, pr: x.price },
-    prompt: { line: "bu.prompt.choice", text: `Fun has ${fmt(x.price)}. The ${A} and the ${B} each cost ${fmt(x.price)}. Budge chooses the ${A}. What is the opportunity cost?` },
+    prompt: { line: "bu.prompt.choice", text: `Budge has ${fmt(x.price)} for fun. The ${A} and the ${B} each cost ${fmt(x.price)}. She chooses the ${A}. What is the opportunity cost?` },
     a11yDescription: `Budge's Fun envelope holds ${fmt(x.price)}. Two price tags: the ${A}, ${fmt(x.price)}; the ${B}, ${fmt(x.price)}. Budge chooses the ${A}. Game prices.`,
   };
 }
