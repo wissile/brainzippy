@@ -35,7 +35,7 @@ export const mpIntro: StoryBeat[] = [
     camera: "close",
     scene: ({ speaking }) => hut(<>
       <Actor x={34} y={92} w={20}><Hoot state="greeting" talking={speaking} size="100%" /></Actor>
-      <Actor x={70} y={86} w={28}><svg viewBox="-120 -165 240 178" aria-hidden="true"><SeedBankHouse /></svg></Actor>
+      <Actor x={70} y={86} w={28}><svg viewBox="-120 -200 240 213" aria-hidden="true"><SeedBankHouse /></svg></Actor>
     </>),
   },
   {

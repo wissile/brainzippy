@@ -47,7 +47,7 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
           </p>
           {mode !== "enough" && (
             <table className="mp-table mp-weekly" data-testid="mp-weekly">
-              <caption>Spending each week{which === "works" || which === "small" ? " (with the change)" : ""}</caption>
+              <caption>Spending each week{mode === "fix" && (which === "works" || (which === "small" && P("once") === 0)) ? " (with the change)" : ""}</caption>
               <thead><tr>{WEEKLY.map((n) => <th key={n} scope="col">{n}</th>)}</tr></thead>
               <tbody><tr>{x.weekly.map((v, i) => <td key={i} className="mp-num">{fmt(v - (mode === "fix" && which !== null && which !== "other" && i === P("tg") ? (which === "works" ? P("wk") : P("sm")) : 0))}</td>)}</tr></tbody>
             </table>

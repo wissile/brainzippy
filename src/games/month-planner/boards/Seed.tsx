@@ -18,7 +18,7 @@ export function SeedBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   if (mode === "payer" || mode === "bank") {
     const item = mode === "bank" ? BANK_ITEMS[P("q")] : undefined;
     const scene = item?.scene ?? "bank";
-    const bank = <svg className="mp-bank-art" viewBox="-120 -165 240 178" aria-hidden="true"><SeedBankHouse /></svg>;
+    const bank = <svg className="mp-bank-art" viewBox="-120 -200 240 213" aria-hidden="true"><SeedBankHouse /></svg>;
     return (
       <Stage
         ex={ex}
@@ -27,7 +27,7 @@ export function SeedBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         scene={
           <div className={`mp-sheet mp-sheet-bank scene-${scene}`} data-scene={scene}>
             <div className="mp-bank-row">
-              {scene === "cu" ? <svg className="mp-bank-art" viewBox="-120 -165 240 178" aria-hidden="true"><CreditUnionHouse /></svg> : scene === "jar" ? <JarArt empty /> : scene === "jarbank" ? <><JarArt />{bank}</> : bank}
+              {scene === "cu" ? <svg className="mp-bank-art" viewBox="-120 -200 240 213" aria-hidden="true"><CreditUnionHouse /></svg> : scene === "jar" ? <JarArt empty /> : scene === "jarbank" ? <><JarArt />{bank}</> : bank}
             </div>
             {scene === "accounts" && (
               <table className="mp-table mp-card-table" data-testid="mp-accounts">

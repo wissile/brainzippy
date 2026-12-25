@@ -216,7 +216,7 @@ export function MpObject({ kind }: { kind: string }) {
     case "envelopes": return <svg viewBox="-4 -4 68 48" className="mp-icon" aria-hidden="true"><EnvelopeShape w={60} h={40} /></svg>;
     case "bestbuy": return <svg viewBox="0 0 32 34" className="mp-icon" aria-hidden="true"><circle cx="16" cy="19" r="11" fill={MP.red} {...S} strokeWidth="2.5" /></svg>;
     case "storm": return <svg viewBox="0 0 220 180" className="mp-icon" aria-hidden="true"><rect x="10" y="10" width="200" height="160" rx="10" fill={MP.glass} {...S} strokeWidth="9" /></svg>;
-    case "seed": return <svg viewBox="-115 -160 230 172" className="mp-icon" aria-hidden="true"><SeedBankHouse /></svg>;
+    case "seed": return <svg viewBox="-120 -200 240 213" className="mp-icon" aria-hidden="true"><SeedBankHouse /></svg>;
     default: return <TimeCardIcon />;
   }
 }
