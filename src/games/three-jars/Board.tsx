@@ -95,7 +95,7 @@ function NumberTray({ st, act }: BoardProps) {
   const value = ex.answer.value;
   const label = (c: number) => (goal ? weeksText(c) : fmt(c));
   return (
-    <div ref={root} className="choice-tray tj-numbers" role="group" aria-label={goal ? "How many weeks? Choose a card" : "How much? Choose an amount"} data-tj-idle="">
+    <div ref={root} className="choice-tray tj-numbers" role="group" aria-label={goal ? "How many weeks? Choose a card" : "How much? Choose an amount"}>
       {list.map((c) => {
         const out = st.eliminated.includes(c);
         const isModel = st.model === c && !celebrate;

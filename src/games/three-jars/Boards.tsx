@@ -179,8 +179,11 @@ export function MatchBoard(props: P) {
   const [poolRef, pool] = useSize<HTMLDivElement>();
   const [cardsRef, cards] = useSize<HTMLDivElement>();
   const coinBox = Math.max(64, Math.min(130, Math.floor(Math.min((pool.w - 30) / 4, pool.h - 8))));
-  const cardW = Math.max(64, Math.min(150, Math.floor((cards.w - 40) / 5)));
-  const cardH = Math.max(64, Math.min(170, Math.floor(cards.h - 6)));
+  // five value cards in a row, or 3 + 2 when the row is too narrow for 64 px cards
+  const slotCols = (cards.w - 32) / 5 >= 64 ? 5 : 3;
+  const slotRows = Math.ceil(5 / slotCols);
+  const cardW = Math.max(64, Math.min(150, Math.floor((cards.w - 8 * (slotCols - 1) - 4) / slotCols)));
+  const cardH = Math.max(64, Math.min(170, Math.floor((cards.h - 8 * (slotRows - 1) - 4) / slotRows)));
   const free = a.items.filter((it) => shown[it.id] === undefined);
   const firstFree = free[0]?.id;
   const dragged = drag.drag ? a.items.find((o) => o.id === drag.drag!.id) : undefined;
@@ -296,7 +299,7 @@ function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, li
 
 function JarPanel({ jar, children, label }: { jar: Jar; children: React.ReactNode; label?: string }) {
   return (
-    <div className="tj-jar-panel">
+    <div className="tj-jar-panel" data-tj-idle="">
       <span className="tj-jar-glass" aria-hidden="true"><GlassJar jar="spend" /></span>
       <div className="tj-jar-inside">{children}</div>
       {label && <span className="tj-jar-tag" aria-hidden="true">{label}</span>}
