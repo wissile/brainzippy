@@ -312,7 +312,7 @@ function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, li
 }
 
 /** The smallest jar cell whose dime still shows its numeral at ≥ 12 px (numeral 36/100 of the coin, dime 0.74 of the cell). */
-const MIN_COIN_CELL = 46;
+const MIN_COIN_CELL = 54;
 function KindStacks({ jar, face }: { jar: Jar; face: "emblem" | "value" }) {
   const list = kinds(jar);
   return (
