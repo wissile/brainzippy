@@ -73,6 +73,7 @@ export const EXERCISE_PREFIX: Record<string, string> = {
   "pretend-shop": "ps",
   "three-jars": "tj",
   "month-planner": "bu",
+  "orchard-of-choices": "oc",
 };
 
 /**
