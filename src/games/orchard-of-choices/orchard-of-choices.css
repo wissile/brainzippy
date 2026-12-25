@@ -539,3 +539,28 @@
      bar; the card stays for screen readers) */
   .game-mix .oc-method, .game-plan .oc-method { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+.oc-rowtab .oc-short { display: none; }
+@container oc-stage (aspect-ratio > 1.1) and (max-height: 380px) {
+  .oc-rowtab .oc-long { display: none; }
+  .oc-rowtab .oc-short { display: inline; }
+  .oc-rowtab { font-size: 13px; }
+}
+@container oc-stage (aspect-ratio > 1.1) and (max-height: 380px) {
+  /* flags: two columns of phrases */
+  .oc-phrases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+  .oc-message { padding: 4px; gap: 2px; }
+  /* orchard boards: the scene takes more of the width; the chart is the wide table (numbers only: the bars and tree
+     icons are decoration and give way) */
+  .game-mix .oc-layout { grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.8fr) !important; }
+  .oc-wide { display: table !important; }
+  .oc-tall { display: none !important; }
+  .oc-wide .oc-bar, .oc-seasons .oc-treeicon, .oc-frost .oc-treeicon { display: none; }
+  .oc-wide { font-size: 12px; }
+  .oc-wide th, .oc-wide td { padding: 1px 2px; }
+  .oc-season-v { min-width: 0; }
+  .oc-seasons caption, .oc-frostkinds caption, .oc-plots caption { font-size: 12px; padding-bottom: 0; white-space: normal; }
+  .oc-frost { gap: 3px; }
+  .oc-frost .oc-table td, .oc-frost .oc-table th { padding: 0 5px; }
+  .oc-plotcell .oc-treehead { margin-right: 5px; }
+  .game-mix .oc-opt { font-size: 13px; }
+}

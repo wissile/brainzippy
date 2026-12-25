@@ -121,7 +121,8 @@ function RowsPlan({ st, act, alongIndex, busy, progress }: BoardProps) {
                     onClick={() => { audio.play("tap", { gain: 0.3 }); setOpen(r); }}
                   >
                     <span className="oc-rowtab-mark" aria-hidden="true">{ok || (f.solved && pick[r]) ? "✓" : bad ? "✗" : pick[r] ? "●" : "○"}</span>
-                    <span className="oc-rowtab-text">{ROW_TITLE[r]}</span>
+                    <span className="oc-rowtab-text oc-long" aria-hidden="true">{ROW_TITLE[r]}</span>
+                    <span className="oc-rowtab-text oc-short" aria-hidden="true">{ROW_SHORT[r]}</span>
                   </button>
                 );
               })}
@@ -168,6 +169,8 @@ function RowsPlan({ st, act, alongIndex, busy, progress }: BoardProps) {
   );
 }
 
+/** Short tab labels for small boards (the button's aria-label always has the full row name). */
+const ROW_SHORT: Record<Row, string> = { save: "Save", bike: "Bike", mix: "Mix", storm: "Storm", offer: "Offer" };
 const RULE: Record<Row, string> = {
   save: "reach the goal by year 10.",
   bike: "meet the deadline at the lowest total cost.",
