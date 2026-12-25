@@ -6,9 +6,8 @@ import { GameRunner, type GameSkin } from "../../game/GameRunner";
 import { BudgeMascot, HutBackground, MonthPlannerSticker, MpObject, NoBasket } from "./art";
 import { MonthPlannerBoard, MonthPlannerTray } from "./Board";
 import { monthPlanner } from "./definition";
-import { explainFor, explainKey, hintFor, modelLineFor, modelSteps, praiseFor } from "./hints";
+import { type Who, explainFor, explainKey, helperFor, hintFor, modelLineFor, modelSteps, praiseFor } from "./hints";
 import { mpStory } from "./story";
-import voice from "./voice.json";
 
 /**
  * The helper who speaks a line is the line's speaker (docs/curriculum/money.md §J3.5): Budge for pay, budgets and
@@ -16,12 +15,6 @@ import voice from "./voice.json";
  * helper, so the choice is made there (`speak`). While Budge herself is the helper, the host mascot steps aside, so
  * two Budges never share the screen.
  */
-type Who = "hoot" | "brix" | "budge";
-const SPEAKER = voice.lines as Record<string, { speaker?: string }>;
-export const helperFor = (line: string | undefined): Who => {
-  const s = line ? SPEAKER[line]?.speaker : undefined;
-  return s === "brix" || s === "budge" ? s : "hoot";
-};
 const NAME: Record<Who, string> = { hoot: "Hoot", brix: "Brix", budge: "Budge" };
 let next: Who = "hoot";
 let active: Who | null = null;

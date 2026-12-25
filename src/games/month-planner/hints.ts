@@ -7,6 +7,7 @@ import {
   BANK_ITEMS, IDEAS, PLAN_NAME, TARGET_NAME, WEEKLY, available, biggest, fitsOf, fixOf, grossSlips, interestSlips, leftSlips, lowestTag, monthOf, saleOf, shelfOf, shortSlips,
   surpriseOf, surpriseWalk, takehomeSlips, totalSlips, weeklyAfter, weeklyOf, availableAfter,
 } from "./generator";
+import voice from "./voice.json";
 
 /**
  * Helpers (Budge for pay, budgets and prices; Brix for the storm; Hoot for interest and banks), praise and worked
@@ -263,3 +264,11 @@ export { WEEKLY, interestByYear };
 
 /** The spoken line for the worked model. */
 export const modelLineFor = (ex: Pick<Exercise, "params">) => (modeOf(ex) === "fits" || modeOf(ex) === "unit" ? "bu.model.table" : "bu.model");
+
+/** Who speaks a helper line (its voice-line speaker): Budge, Brix or Hoot; the helper drawn on screen follows it. */
+export type Who = "hoot" | "brix" | "budge";
+const SPEAKER = voice.lines as Record<string, { speaker?: string }>;
+export const helperFor = (line: string | undefined): Who => {
+  const s = line ? SPEAKER[line]?.speaker : undefined;
+  return s === "brix" || s === "budge" ? s : "hoot";
+};
