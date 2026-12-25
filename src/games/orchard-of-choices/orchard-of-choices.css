@@ -1,0 +1,458 @@
+/* Budge's Orchard of Choices — game-scoped styles (.oc-*). Older register (ages 12–14): orchard greens with Budge's mustard;
+   data-first; functional motion only (transform/opacity), reduced-motion path at the end. The screen layout
+   follows the Globe Workshop pattern (controls on the board, tray row collapsed, container queries per screen). */
+
+/* ---------- screen layout: the controls live on the board, so the tray row collapses ---------- */
+.game.play-screen:has(.oc-stage) .board { padding: 4px; }
+.game.play-screen:has(.oc-stage) .tray { display: none; }
+.game.play-screen:has(.oc-stage) .burst { display: none; } /* no confetti at this age */
+.game.play-screen:has(.oc-stage) .game-top > .top-mid { width: auto; min-width: 0; }
+.game.play-screen:has(.oc-stage) .prompt-text { font-size: clamp(0.98rem, 0.9vw + 0.62rem, 1.35rem); line-height: 1.15; }
+@media (orientation: landscape) { .game.play-screen:has(.oc-stage) { grid-template-rows: auto auto minmax(0, 1fr) 0; } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .game.play-screen:has(.oc-stage) { grid-template-rows: auto minmax(0, 1fr) 0; }
+  .game.play-screen:has(.oc-stage) { grid-template-columns: 76px minmax(0, 1fr) auto auto; }
+}
+@media (orientation: portrait) {
+  .game.play-screen:has(.oc-stage) { grid-template-areas: "top top" "prompt prompt" "board board" "mascot mascot"; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .game.play-screen:has(.oc-stage) .mascot-slot { flex-direction: row; align-items: flex-end; justify-content: flex-start; gap: 8px; }
+  .game.play-screen:has(.oc-stage) .mascot-slot .critter { width: auto; height: 7vh; max-height: 7vh; flex: none; }
+  .game.play-screen:has(.oc-stage) .mascot-slot .mascot-bubble { position: static; flex: 1; margin: 0; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .game.play-screen:has(.oc-stage) .mascot-slot .critter { height: 5vh; max-height: 5vh; }
+}
+/* phones: the caption shown in the prompt pill (shared GameRunner) is stacked over the prompt in one grid cell, so a long
+@media (orientation: portrait) and (max-width: 699px), (max-height: 520px) and (orientation: landscape) {
+  .game.play-screen:has(.oc-stage) .prompt-pill.captioning .prompt-text-cell { display: grid; align-items: center; }
+  .game.play-screen:has(.oc-stage) .prompt-pill.captioning .prompt-text-cell > * { grid-area: 1 / 1; }
+  .game.play-screen:has(.oc-stage) .prompt-caption { position: relative; inset: auto; align-self: stretch; }
+}
+@media (max-width: 600px), (max-height: 520px) {
+  .game.play-screen:has(.oc-stage) .prompt-text { font-size: 0.95rem; }
+  .game.play-screen:has(.oc-stage) .prompt-caption { font-size: 1.05rem; line-height: 1.12; }
+  .game.play-screen:has(.oc-stage) .prompt-caption[data-len="m"] { font-size: 0.98rem; }
+  .game.play-screen:has(.oc-stage) .prompt-caption[data-len="l"] { font-size: 0.82rem; }
+}
+
+.oc-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- stage ---------- */
+.oc-stage {
+  --ink: #2b2140;
+  --navy: #2b5a3c;
+  --paper: #f7f4e8;
+  --gold: #ffe08a;
+  --amber: #ffc24d;
+  --ok: #2e7d4f;
+  --bad: #b23a30;
+  --t: #2f6db0;
+  --c: #c0532b;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  position: relative; flex: 1; width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: 1280px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 6px;
+  container: oc-stage / size;
+  color: var(--ink); font-family: var(--font-body); -webkit-user-select: none; user-select: none;
+}
+.oc-stage button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.oc-stage button[aria-disabled="true"] { cursor: default; }
+.oc-stage :focus-visible { outline: 4px solid #ffd43b; outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+
+.oc-tabrow { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.oc-tab { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px 3px 8px; border-radius: 999px; background: var(--navy); color: #fff; font-weight: 800; font-size: 0.95rem; letter-spacing: 0.02em; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5); }
+.oc-tab-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--dot, #ffd43b); box-shadow: 0 0 0 2px #fff; flex: none; }
+.oc-tab-title { white-space: nowrap; }
+.oc-tab-sub { font-weight: 700; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.oc-badge { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 6px; border-radius: 999px; background: rgba(246, 243, 234, 0.95); box-shadow: 0 0 0 2px var(--navy); font-weight: 800; font-size: 0.85rem; color: var(--navy); }
+.oc-badge-dots { display: inline-flex; gap: 2px; }
+.oc-badge-dot { width: 17px; height: 17px; border-radius: 4px; border: 2px solid var(--navy); background: #fff; font-size: 12px; line-height: 13px; font-weight: 900; text-align: center; color: #fff; overflow: hidden; }
+.oc-badge-dot.is-on { background: var(--navy); }
+.oc-badge-text { white-space: nowrap; }
+
+.oc-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.oc-scene, .oc-panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.oc-scene { position: relative; flex: 1 1 0; min-height: 90px; align-items: center; justify-content: center; container: oc-scene / size; overflow: hidden; border-radius: 16px; border: 3px solid var(--ink); background: #fbf9f2; }
+.oc-panel { flex: none; container: oc-panel / inline-size; justify-content: flex-start; padding: 8px 8px 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 2px rgba(43, 33, 64, 0.12); }
+
+@container oc-stage (aspect-ratio > 1.1) {
+  .oc-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr); grid-template-rows: minmax(0, 1fr); }
+  .oc-scene { height: 100%; }
+  .oc-panel { align-self: center; justify-content: safe center; max-height: 100%; overflow: hidden; }
+}
+/* tables need the wider half */
+@container oc-stage (aspect-ratio > 1.1) {
+}
+
+
+
+
+/* ---------- panel: cards, options, keypad, members, notes, model ---------- */
+.oc-card { margin: 0; padding: 6px 10px; border-radius: 12px; background: #eef2f7; border: 2px solid #9fb2c8; }
+.oc-card-title { margin: 0 0 2px; font-size: 0.75rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: #2f4a66; }
+.oc-card dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
+.oc-card-row { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; line-height: 1.25; }
+.oc-card-row dt { font-weight: 700; color: #2f4a66; }
+.oc-card-row dd { margin: 0; font-weight: 900; font-family: var(--mono); text-align: right; }
+.oc-foot { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.2; color: #3c4a52; text-align: center; }
+.oc-card-note { margin: 2px 0 0; font-size: 13.5px; font-weight: 700; color: #3c4a52; }
+.oc-qcard { margin: 0; padding: 4px 10px; border-radius: 10px; background: #f2f6ee; border: 2px solid #a9c69a; font-weight: 700; font-size: 14.5px; line-height: 1.25; }
+
+.oc-options { display: flex; flex-direction: column; gap: 7px; }
+.oc-options.cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.oc-opt {
+  min-height: 48px; padding: 6px 12px 6px 8px; display: flex; align-items: center; gap: 6px; text-align: left;
+  background: #fff; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 4px 0 rgba(43, 33, 64, 0.22);
+  font-weight: 700; font-size: clamp(15px, 1rem, 18px); line-height: 1.2;
+  transition: transform var(--t-fast), background var(--t-fast);
+}
+.oc-options.cols-3 .oc-opt { justify-content: center; text-align: center; padding: 4px 6px; }
+.oc-opt-mark { flex: none; width: 1em; font-weight: 900; text-align: center; }
+.oc-options.cols-3 .oc-opt-mark:empty { display: none; }
+.oc-opt:active:not([aria-disabled="true"]) { transform: translateY(2px); box-shadow: 0 2px 0 rgba(43, 33, 64, 0.22); }
+.oc-opt.is-right { background: var(--gold); box-shadow: 0 0 0 3px var(--amber); }
+.oc-opt.is-wrong { animation: oc-nudge 480ms ease-in-out; border-color: var(--bad); }
+.oc-opt.is-out { background: #e9e6ef; border-color: #8a8496; color: #57516a !important; box-shadow: none; text-decoration: line-through 2px #57516a; }
+.oc-opt.is-model { animation: oc-model 1.4s ease-in-out infinite; background: #fff3c9; }
+@keyframes oc-nudge { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-5px); } 65% { transform: translateX(5px); } }
+@keyframes oc-model { 0%, 100% { box-shadow: 0 0 0 3px var(--amber); } 50% { box-shadow: 0 0 0 8px var(--amber); } }
+
+.oc-keyblock { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.oc-display { align-self: center; min-width: 170px; min-height: 52px; padding: 2px 16px; display: flex; align-items: baseline; justify-content: center; gap: 8px; border-radius: 12px; background: var(--navy); color: #fff; border: 3px solid var(--ink); }
+.oc-display-num { font-family: var(--mono); font-weight: 800; font-size: 1.9rem; min-width: 3ch; text-align: right; }
+.oc-display-unit { font-weight: 800; font-size: 1.05rem; opacity: 0.85; }
+.oc-display.is-right { background: #7a5a00; box-shadow: 0 0 0 4px var(--amber); }
+.oc-display.is-wrong { animation: oc-nudge 480ms ease-in-out; }
+.oc-display.is-model { box-shadow: 0 0 0 5px var(--amber); }
+.oc-keypad { align-self: center; display: grid; grid-template-columns: repeat(3, 60px); gap: 7px; }
+.oc-keypad.has-frac { grid-template-columns: repeat(4, 56px); }
+.oc-key { height: 48px; border-radius: 12px; border: 3px solid var(--ink); background: #fff; font-family: var(--mono) !important; font-weight: 800 !important; font-size: 1.35rem !important; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.2); }
+.oc-key:active:not([aria-disabled="true"]) { transform: translateY(2px); box-shadow: none; }
+.oc-key[aria-disabled="true"] { opacity: 0.5; }
+.oc-key.is-sym { background: #eef1f6; }
+.oc-key.is-done { grid-column: span 3; background: linear-gradient(var(--go-top), var(--go-bottom)); font-family: var(--font-display) !important; font-size: 1.15rem !important; }
+.oc-keypad.has-frac .oc-key.is-done { grid-column: span 3; }
+.oc-key.is-done[aria-disabled="true"] { background: #e6e1d6; }
+.oc-key.is-model { opacity: 1; animation: oc-model 1.4s ease-in-out infinite; }
+.oc-keypad.is-model-on { grid-template-columns: minmax(140px, 200px); justify-content: center; }
+.oc-keypad.is-model-on .oc-key:not(.is-done) { display: none; }
+.oc-keypad.is-model-on .oc-key.is-done { grid-column: auto; }
+
+.oc-check {
+  align-self: center; min-width: 160px; min-height: 52px; padding: 0 22px; display: inline-flex; align-items: center; justify-content: center;
+  border: 3px solid var(--ink); border-radius: 14px; background: linear-gradient(var(--go-top), var(--go-bottom)); box-shadow: 0 5px 0 var(--go-shadow);
+  color: var(--ink) !important; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; white-space: nowrap;
+}
+.oc-check[aria-disabled="true"] { background: #e6e1d6; box-shadow: 0 5px 0 #b9b2a3; color: #4a4458 !important; }
+.oc-check:active:not([aria-disabled="true"]) { transform: translateY(3px); box-shadow: 0 2px 0 var(--go-shadow); }
+.oc-check.is-right { background: var(--gold); box-shadow: 0 0 0 4px var(--amber); }
+.oc-check.is-wrong { animation: oc-nudge 480ms ease-in-out; }
+.oc-check.is-model { animation: oc-model 1.4s ease-in-out infinite; }
+
+
+.oc-note { margin: 0; padding: 5px 10px; border-radius: 10px; background: #fff4d6; border: 2px dashed #b07a00; font-weight: 700; font-size: 15px; line-height: 1.3; }
+.oc-method .oc-dir { font-weight: 900; color: #5a2a12; }
+.oc-method { margin: 0; padding: 5px 10px; border-radius: 10px; background: #e8f0f6; border-left: 5px solid #2f6db0; font-weight: 700; font-size: 15px; line-height: 1.3; }
+.oc-model { margin: 0; padding: 7px 10px; border-radius: 12px; background: #fffbea; border: 3px solid #b07a00; }
+.oc-model-title { margin: 0 0 3px; font-weight: 900; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: #6b4513; }
+.oc-model ol { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 2px; }
+.oc-model li { opacity: 0; transform: translateY(4px); transition: opacity 260ms, transform 260ms; font-weight: 700; font-size: 15px; line-height: 1.28; }
+.oc-model li.is-on { opacity: 1; transform: none; }
+.oc-panel:has(.oc-model) .oc-method, .oc-panel:has(.oc-model) .oc-opt.is-out { display: none; }
+.oc-stage .is-model:focus-visible { outline-color: var(--ink); }
+
+.oc-tray-row, .oc-nobasket { display: none; }
+.oc-icon { width: 100%; height: 100%; display: block; }
+.oc-sticker { width: 100%; height: auto; }
+
+/* ---------- tables (Test Track, Design Review) ---------- */
+.oc-sheet { width: 100%; height: 100%; padding: 8px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; overflow: hidden; }
+.oc-table { border-collapse: separate; border-spacing: 0; background: #fff; border: 2px solid var(--ink); border-radius: 10px; font-size: 14.5px; line-height: 1.2; }
+.oc-table caption { caption-side: top; text-align: left; padding: 0 4px 3px; font-weight: 900; font-size: 14px; color: var(--navy); }
+.oc-table caption small { font-weight: 700; font-size: 13px; }
+.oc-table th, .oc-table td { padding: 3px 8px; border-bottom: 1px solid #d9dfe6; text-align: left; white-space: nowrap; }
+.oc-table thead th { background: #e4ebf3; font-weight: 900; font-size: 13.5px; }
+.oc-table th[scope="row"] { font-weight: 800; background: #f6f8fb; }
+.oc-table tr:last-child > * { border-bottom: 0; }
+.oc-num { font-family: var(--mono); font-weight: 800; text-align: right !important; }
+.oc-short { display: none; }
+/* on small screens the long label stays for screen readers (visually hidden); the short one is shown, aria-hidden */
+.oc-table th, .oc-table td { position: relative; }
+.oc-clip { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: center; max-width: 560px; margin: 0 auto; }
+.oc-clip-head { margin: 0; font-weight: 900; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; color: #6b4513; }
+.oc-clip-list { margin: 0; padding: 8px 10px 8px 28px; border-radius: 10px; background: #fff; border: 2px solid #c9b98f; font-weight: 700; font-size: 15px; line-height: 1.35; }
+.oc-clip-q { margin: 0; font-weight: 800; font-size: clamp(15px, 3.4cqw, 20px); line-height: 1.3; }
+
+
+/* ---------- narrow portrait phones ---------- */
+@container oc-stage (max-width: 560px) {
+  .oc-tab { font-size: 0.85rem; }
+  .oc-tab-sub { display: none; }
+  .oc-badge-dots { display: none; }
+  .oc-layout { gap: 6px; }
+  .oc-panel { padding: 6px; gap: 5px; }
+  .oc-card { padding: 3px 8px; }
+  .oc-card-row { font-size: 13.5px; }
+  .oc-card-note, .oc-qcard { font-size: 13px; }
+  .oc-keyblock { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .oc-display { min-height: 44px; min-width: 120px; padding: 0 12px; }
+  .oc-display-num { font-size: 1.5rem; }
+  /* two rows of seven keys (each ≥ 44 px wide at 360 px), so the diagram keeps its room */
+  .oc-keypad, .oc-keypad.has-frac { align-self: stretch; width: 100%; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px 2px; }
+  .oc-panel:has(.oc-keypad) { padding-inline: 4px; }
+  .oc-stage .oc-keypad .oc-key:focus-visible { outline-offset: -1px; } /* the ring stays inside the narrow panel */
+  .oc-keypad .oc-key.is-done { grid-column: span 2; }
+  .oc-keypad.has-frac .oc-key.is-done { grid-column: span 1; padding: 0; font-size: 0.95rem !important; }
+  .oc-keypad.is-model-on, .oc-keypad.has-frac.is-model-on { grid-template-columns: minmax(140px, 200px); justify-content: center; }
+  .oc-keypad.is-model-on .oc-key.is-done { font-size: 1.15rem !important; }
+  .oc-key { height: 44px; }
+  .oc-opt { min-height: 44px; padding: 3px 10px 3px 6px; font-size: 14.5px; }
+  .oc-options { gap: 5px; }
+  .oc-check { min-height: 46px; }
+  .oc-method, .oc-note { font-size: 13px; line-height: 1.25; padding: 3px 8px; }
+  .oc-model { padding: 4px 8px; }
+  .oc-model li { font-size: 13.5px; }
+  .oc-panel:has(.oc-model) .oc-card, .oc-panel:has(.oc-model) .oc-qcard, .oc-panel:has(.oc-method) .oc-card-note { display: none; }
+     scene's text alternative), so the diagram keeps the room its labels need (≥ 12 px) */
+  /* after a miss on phones: the method card takes the room of the model's assumptions and of the ruled-out options */
+     stays for screen readers */
+  .oc-table { font-size: 13px; }
+  .oc-table th, .oc-table td { padding: 2px 5px; }
+  .oc-table thead th { font-size: 12.5px; }
+  .oc-table caption { font-size: 13px; }
+  .oc-sheet { padding: 4px; gap: 5px; }
+  .oc-table { font-size: 12px; line-height: 1.15; }
+  .oc-table th, .oc-table td { padding: 1px 4px; }
+  .oc-table thead th, .oc-table caption { font-size: 12px; }
+}
+
+/* ---------- short landscape (phones on their side) ---------- */
+@container oc-stage (aspect-ratio > 1.1) and (max-height: 380px) {
+  .oc-tabrow { display: none; }
+  .oc-layout { gap: 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .oc-panel { padding: 5px; gap: 4px; }
+  .oc-card { padding: 2px 8px; }
+  .oc-card-title, .oc-card-note { display: none; }
+  .oc-card-row { font-size: 13px; }
+  .oc-layout:has(.oc-keypad) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  .oc-foot { font-size: 12px; }
+  .oc-qcard { display: none; }
+  .oc-opt.is-out { display: none; }
+  .oc-opt { min-height: 44px; padding: 2px 10px 2px 6px; font-size: 13.5px; line-height: 1.15; }
+  .oc-options { gap: 4px; }
+  .oc-keyblock { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .oc-display { min-height: 44px; min-width: 110px; padding: 0 10px; }
+  .oc-display-num { font-size: 1.4rem; }
+  .oc-keypad, .oc-keypad.has-frac { align-self: stretch; width: 100%; grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 4px; }
+  .oc-keypad .oc-key.is-done { grid-column: span 2; }
+  .oc-keypad.has-frac .oc-key.is-done { grid-column: span 1; }
+  .oc-key { height: 44px; font-size: 1.15rem !important; }
+  .oc-check { min-height: 44px; font-size: 1.05rem; }
+  /* the diagnosed hint is captioned in the prompt bar on short screens; the method card would push the controls off */
+  .oc-method { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .oc-note { font-size: 13px; padding: 2px 8px; line-height: 1.2; }
+  .oc-model { padding: 3px 8px; border-width: 2px; }
+  .oc-model-title { display: none; }
+  .oc-model li { font-size: 12.5px; line-height: 1.18; }
+  .oc-model ol { gap: 1px; }
+  .oc-panel:has(.oc-model) .oc-card { display: none; }
+  .oc-table { font-size: 12.5px; }
+  .oc-table th, .oc-table td { padding: 1px 5px; }
+  .oc-table thead th { font-size: 12px; }
+  .oc-table caption { font-size: 12.5px; padding-bottom: 1px; }
+  .oc-sheet { padding: 3px; gap: 4px; }
+  .oc-clip-list { font-size: 13px; padding: 4px 8px 4px 24px; }
+  .oc-clip-q { font-size: 14px; }
+}
+
+   The shared helper is fixed to the top-right corner, where its bubble covered the givens card and the checklist chip
+   (and ran off the edge with the fallback font; QA, 1280x800). Here it stands at the top of the mascot column instead,
+   above Brix, clear of the prompt, the tab row and every control. */
+@media (orientation: landscape) and (min-height: 521px) {
+  .game.play-screen:has(.oc-stage) > .helper {
+    position: relative; inset: auto; grid-area: mascot; align-self: start; justify-self: stretch; z-index: 3;
+    flex-direction: column; align-items: center; gap: 6px; margin-top: 6px; min-width: 0;
+    animation-name: helper-pop;
+  }
+  .game.play-screen:has(.oc-stage) > .helper.leaving { animation-name: helper-drop; }
+  .game.play-screen:has(.oc-stage) > .helper .helper-bubble { max-width: 100%; margin-top: 0; }
+  .game.play-screen:has(.oc-stage) > .helper .helper-bubble.tail-right::after { right: auto; top: auto; bottom: -14px; left: 50%; margin: 0 0 0 -11px; transform: rotate(45deg); }
+}
+
+/* ---------- story ---------- */
+.oc-scene-story { background: #d9dfe6; }
+.oc-scene-hill { background: #ddebf5; }
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .oc-opt.is-model, .oc-check.is-model, .oc-key.is-model, .oc-opt.is-wrong, .oc-display.is-wrong, .oc-check.is-wrong { animation: none !important; }
+  .oc-model li, .oc-opt { transition: none !important; }
+  .oc-stage .is-model { box-shadow: 0 0 0 4px var(--amber) !important; }
+}
+.oc-table small { font-size: 12px; }
+
+/* ========================================================== Orchard of Choices: its own boards ========================== */
+.oc-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.oc-scene-story { background: #e7f2ea; }
+.tab-leaves { --dot: #8ccb5e; } .tab-bike { --dot: #ffd43b; } .tab-mix { --dot: #f28b7d; } .tab-club { --dot: #f0b45a; } .tab-offer { --dot: #b9b2ff; } .tab-plan { --dot: #e9a93b; }
+.oc-simple { flex: 0 1 auto; min-width: 0; padding: 2px 10px; border-radius: 999px; background: #fff8e6; border: 2px dashed #7a5310; color: #5a3d0b; font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oc-tabrow { gap: 6px; }
+.oc-art { width: 100%; height: 100%; display: block; }
+.oc-treeicon { width: 20px; height: 24px; flex: none; display: inline-block; vertical-align: middle; }
+.oc-treehead { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.oc-bigtree { flex-direction: column; gap: 2px; font-weight: 800; font-size: 14px; }
+.oc-bigtree .oc-treeicon { width: 64px; height: 76px; }
+.oc-trees { margin: 0; display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+
+/* tables: asked cells, flagged rows (a ▸ marker and a left bar, not fill alone) */
+.oc-table .is-ask { background: #fff3c9; font-weight: 900; text-align: center !important; }
+.oc-table tr.is-flag > * { background: #fff3c9; }
+.oc-table tr.is-flag > th[scope="row"] { box-shadow: inset 5px 0 0 #9a6200; }
+.oc-askmark { color: #7a5310; }
+.oc-dim { color: #6b6578; }
+.oc-years, .oc-statement { font-size: 15.5px; }
+.oc-years td, .oc-years th { padding: 4px 10px; }
+.oc-early { font-size: 14px; }
+.oc-early td, .oc-early th { padding: 1px 10px; }
+.oc-statement td { white-space: normal; }
+.oc-split { margin: 0; max-width: 520px; padding: 5px 10px; border-radius: 10px; background: #fff4d6; border: 2px dashed #b07a00; font-weight: 700; font-size: 14px; line-height: 1.3; }
+.oc-foot { margin: 0; flex-basis: 100%; font-size: 13px; font-weight: 700; line-height: 1.25; color: #3c4a52; text-align: center; }
+.oc-sheet { flex-direction: column; flex-wrap: nowrap; align-items: center; }
+.oc-loan { flex-direction: row; flex-wrap: wrap; align-content: center; }
+.oc-bikeart, .oc-noteart { width: min(150px, 30cqw); aspect-ratio: 5 / 3; flex: none; }
+.oc-noteart { width: min(120px, 26cqw); align-self: center; }
+.oc-chips { margin: 0; flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.oc-chips .oc-chip { padding: 2px 7px; border-radius: 8px; background: #eef6ee; border: 2px solid #4e9a4b; font-family: var(--mono); font-weight: 800; font-size: 13px; }
+.oc-chips.is-flag .oc-chip { background: #fff3c9; border-style: dashed; }
+.oc-display-unit { order: 0; }
+.oc-display .oc-display-num { min-width: 2ch; }
+
+/* the season chart: a real table with a small up/down bar beside every number (wide or tall, by the scene's width) */
+.oc-chart { justify-content: center; }
+.oc-seasons { font-size: 13.5px; }
+.oc-seasons th, .oc-seasons td { padding: 2px 4px; }
+.oc-seasons thead th { text-align: center; }
+.oc-seasons .is-frost { background: #e3f1fa !important; }
+.oc-season { white-space: nowrap; }
+.oc-season-v { display: inline-block; min-width: 2.4ch; }
+.oc-bar { display: inline-block; position: relative; width: 6px; height: 22px; margin-right: 3px; vertical-align: middle; }
+.oc-bar::before { content: ""; position: absolute; left: -1px; right: -1px; top: 50%; border-top: 1.5px solid #8a8496; }
+.oc-bar::after { content: ""; position: absolute; left: 0; width: 6px; height: calc(var(--h, 0) * 11px); border-radius: 1px; }
+.oc-bar.is-up::after { bottom: 50%; background: #4e9a4b; }
+.oc-bar.is-down::after { top: 50%; background: repeating-linear-gradient(45deg, #a8214a 0 2px, #f4c7d3 2px 4px); }
+.oc-season.is-best, .oc-season.is-worst { background: #fff3c9; box-shadow: inset 0 0 0 2px #9a6200; }
+.oc-bw { margin-left: 1px; font-size: 12px; color: #5a3d0b; }
+.oc-total { background: #f2f6ee; }
+.oc-tall { display: none; }
+@container oc-scene (max-width: 520px) {
+  .oc-wide { display: none; }
+  .oc-tall { display: table; }
+}
+.oc-tall th, .oc-tall td { padding: 0 8px; }
+.oc-tall .oc-bar { height: 17px; }
+.oc-tall .oc-totalrow > * { background: #f2f6ee; }
+.oc-frost { gap: 10px; }
+.oc-plots td { padding: 3px 6px; }
+
+/* Too-Good Offer: phrases are toggle buttons; a flag still missed after a check gets a dotted underline */
+.oc-offer { justify-content: center; }
+.oc-message { width: min(100%, 560px); padding: 8px 10px; border-radius: 14px; background: #fff; border: 3px solid var(--ink); box-shadow: 0 4px 0 rgba(43, 33, 64, 0.18); display: flex; flex-direction: column; gap: 6px; }
+.oc-message-head { margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 13px; color: #4a4458; }
+.oc-msgicon { width: 34px; height: 26px; flex: none; }
+.oc-phrases { display: flex; flex-direction: column; gap: 5px; }
+.oc-phrase { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 10px; border: 2px solid #c9c3d6; background: #faf9fc; text-align: left; font-weight: 700; font-size: 15px; line-height: 1.25; }
+.oc-phrase.is-static { margin: 0; min-height: 0; border-style: dashed; font-size: 16px; }
+.oc-phrase-mark { flex: none; width: 1.1em; font-weight: 900; text-align: center; }
+.oc-phrase.is-on { background: #fff3c9; border: 3px solid #9a6200; }
+.oc-phrase.is-out { background: #e9e6ef; color: #57516a; text-decoration: line-through 2px #57516a; }
+.oc-phrase.is-missed .oc-phrase-text { text-decoration: underline dotted 3px #7a5310; text-underline-offset: 4px; }
+.oc-phrase.is-model { animation: oc-model 1.4s ease-in-out infinite; }
+.oc-phrase.is-right { background: var(--gold); }
+.oc-panel > .oc-check { margin-top: 2px; }
+
+/* the Ten-Year Plan: row tabs (the plan board), the open row's card, a year-10 bar chart with its numbers on it */
+.oc-planwrap { justify-content: flex-start; gap: 6px; }
+.oc-rowtabs { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 5px; }
+.oc-rowtab { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 2px 6px; border-radius: 10px; border: 2px solid var(--ink); background: #fff; font-weight: 800; font-size: 14px; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.18); }
+.oc-rowtab.is-open { background: #e8f3e1; border-width: 3px; box-shadow: inset 0 -4px 0 #2b5a3c; }
+.oc-rowtab.is-right { background: var(--gold); }
+.oc-rowtab.is-missed { border-style: dashed; }
+.oc-rowtab-mark { font-weight: 900; }
+.oc-rowcard { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.oc-rowcard-head { margin: 0; font-weight: 800; font-size: 13.5px; text-align: center; }
+.oc-barchart { position: relative; width: min(100%, 420px); height: clamp(90px, 42cqh, 220px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: end; padding: 18px 8px 0; border-bottom: 3px solid var(--ink); }
+.oc-barcol { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
+.oc-barfill { position: relative; display: block; background: #9ccb7a; border: 2px solid var(--ink); border-bottom: 0; border-radius: 6px 6px 0 0; min-height: 4px; }
+.oc-barcol:nth-child(3) .oc-barfill { background: #f0d08a; }
+.oc-barcol:nth-child(4) .oc-barfill { background: repeating-linear-gradient(45deg, #d9d4e6 0 4px, #fff 4px 8px); }
+.oc-barval { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding-bottom: 1px; font-family: var(--mono); font-weight: 800; font-size: 12.5px; white-space: nowrap; }
+.oc-barlab { position: absolute; top: 100%; left: 0; right: 0; text-align: center; font-weight: 800; font-size: 12px; line-height: 1.1; padding-top: 3px; }
+.oc-barchart { margin-bottom: 30px; }
+.oc-goal { position: absolute; left: 0; right: 0; border-top: 3px dashed #7a5310; z-index: 1; pointer-events: none; }
+.oc-goal > span { position: absolute; right: 0; bottom: 2px; padding: 0 4px; background: rgba(255, 253, 246, 0.92); font-weight: 900; font-size: 12px; color: #5a3d0b; }
+.oc-mixtable { font-size: 13.5px; }
+.oc-mixtable th[scope="row"] { white-space: normal; max-width: 170px; }
+.oc-rowresult { margin: 0; padding: 4px 10px; border-radius: 10px; background: #fdecea; border: 2px dashed #b23a30; font-weight: 800; font-size: 14px; line-height: 1.25; }
+.oc-rowopt.is-on { background: #e8f3e1; border-width: 4px; }
+
+/* the claim bar: Budge's part and the club's part, words written in each part */
+.oc-claimbar { flex-basis: 100%; display: flex; gap: 3px; padding: 4px; max-width: 460px; }
+.oc-claimpart { min-width: 0; flex-basis: 0; display: flex; align-items: center; justify-content: center; min-height: 34px; border-radius: 8px; border: 2px solid var(--ink); font-weight: 800; font-size: 13px; text-align: center; line-height: 1.15; padding: 2px 4px; }
+.oc-claimpart.is-own { background: repeating-linear-gradient(45deg, #fbe4d9 0 5px, #fff 5px 10px); min-width: 100px; }
+.oc-claimpart.is-club { background: #e8f3e1; min-width: 110px; }
+
+/* keypad without a decimal point (baskets) */
+.oc-keypad.no-dot .oc-key[data-value="0"] { grid-column: 2; }
+
+@container oc-stage (max-width: 560px) {
+  .oc-simple { font-size: 12px; padding: 1px 6px; }
+  .oc-years, .oc-statement { font-size: 13.5px; }
+  .oc-years td, .oc-years th { padding: 2px 6px; }
+  .oc-early { font-size: 12.5px; }
+  .oc-early td, .oc-early th { padding: 0 6px; }
+  .oc-split { font-size: 12.5px; padding: 3px 8px; }
+  .oc-foot { font-size: 12px; }
+  .oc-phrase { font-size: 13.5px; padding: 2px 8px; }
+  .oc-message { padding: 6px; gap: 4px; }
+  .oc-rowtab { font-size: 12.5px; padding: 1px 4px; }
+  .oc-rowtabs { grid-template-columns: repeat(auto-fit, minmax(66px, 1fr)); gap: 3px; }
+  .oc-mixtable { font-size: 12px; }
+  .oc-mixtable th[scope="row"] { max-width: 110px; }
+  .oc-seasons { font-size: 12.5px; }
+  .oc-bikeart { width: min(110px, 28cqw); }
+  .oc-panel:has(.oc-method) .oc-qcard { display: none; }
+  .oc-panel:has(.oc-method) .oc-card { display: none; }
+  .oc-keypad.no-dot .oc-key[data-value="0"] { grid-column: auto; }
+}
+@container oc-stage (aspect-ratio > 1.1) and (max-height: 380px) {
+  .oc-years, .oc-statement { font-size: 13px; }
+  .oc-years td, .oc-years th { padding: 1px 6px; }
+  .oc-early { font-size: 12px; line-height: 1.1; }
+  .oc-early td, .oc-early th { padding: 0 6px; }
+  .oc-early caption { font-size: 12px; padding-bottom: 0; }
+  .oc-split { font-size: 12.5px; padding: 2px 8px; }
+  .oc-foot { font-size: 12px; }
+  .oc-seasons { font-size: 12px; }
+  .oc-seasons th, .oc-seasons td { padding: 0 3px; }
+  .oc-bar { height: 16px; }
+  .oc-phrase { min-height: 44px; font-size: 13px; padding: 1px 8px; line-height: 1.15; }
+  .oc-phrases { gap: 3px; }
+  .oc-message-head { display: none; }
+  .oc-bikeart, .oc-noteart { display: none; }
+  .oc-rowtab { font-size: 12.5px; }
+  .oc-rowcard-head { font-size: 12px; }
+  .oc-barchart { height: clamp(60px, 30cqh, 140px); margin-bottom: 26px; }
+  .oc-mixtable { font-size: 12px; }
+  .oc-mixtable th, .oc-mixtable td { padding: 0 4px; }
+  .oc-rowresult { font-size: 12.5px; padding: 2px 8px; }
+  /* the tab row stays (it carries the "Simplified model" label), one line and compact */
+  .oc-tabrow { display: flex; }
+  .oc-tab { font-size: 0.8rem; padding: 1px 10px 1px 6px; }
+  .oc-tab-sub, .oc-badge-dots { display: none; }
+  .oc-badge { font-size: 0.75rem; padding: 0 8px; }
+  .oc-simple { font-size: 12px; padding: 0 6px; }
+  .oc-chips .oc-chip { font-size: 12px; padding: 0 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oc-phrase.is-model { animation: none !important; }
+  .oc-stage *, .oc-scene-story * { transition: none !important; }
+}
