@@ -7,7 +7,7 @@ import {
 } from "../generator";
 import { planMiss, rowModel } from "../hints";
 import { fmt, fmtW, p } from "../logic";
-import { CheckButton, Method, ModelSteps, Options, Stage, flags, focusFirstSoon, useKeyboardFlag, useSubmit } from "./shared";
+import { CheckButton, Method, ModelSteps, Options, Stage, flags, focusFirstSoon, useDrag, useKeyboardFlag, useSubmit } from "./shared";
 
 /**
  * The Ten-Year Plan (the finale, an engine closer): one row per job, each with exactly one right option by its stated
@@ -34,7 +34,7 @@ function OneRowPlan({ st, act, alongIndex, busy, progress }: BoardProps) {
       sub="Savings row"
       extra={{ open: "save" }}
       scene={
-        <div className="oc-sheet oc-planwrap">
+        <div className="oc-sheet oc-planwrap" data-drop="row">
           <RowCard ex={ex} row="save" />
           {miss && f.hinted && <p className="oc-rowresult" data-testid="oc-rowresult"><b aria-hidden="true">✗ </b>{rowResult(ex, "save", miss)}</p>}
         </div>
@@ -42,7 +42,7 @@ function OneRowPlan({ st, act, alongIndex, busy, progress }: BoardProps) {
       panel={<>
         <p className="oc-qcard" data-testid="oc-rule"><b>{ROW_TITLE.save}:</b> {RULE.save}</p>
         <Method ex={ex} st={st} />
-        {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Savings plan" />}
+        {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Savings plan" dropTarget="row" />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}
     />
@@ -90,6 +90,8 @@ function RowsPlan({ st, act, alongIndex, busy, progress }: BoardProps) {
       if (kb.current) focusFirstSoon([`[data-row="${after}"] .oc-rowopt:not([aria-disabled="true"])`]);
     } else if (kb.current) focusFirstSoon(['[data-testid="done"]']);
   };
+  // optional drag: drop an option on the open row's card to choose it (tap and keyboard always work)
+  const drag = useDrag((id, target) => target === "row" && choose(id.split(".")[0] as Row, id), f.canAct);
   const ready = rows.every((r) => !!pick[r]);
   const miss = st.attempts > 0 && !model ? planMiss(ex, st.lastAnswer) : null;
   const shown = rows.includes(open) ? open : rows[0]!;
@@ -125,7 +127,7 @@ function RowsPlan({ st, act, alongIndex, busy, progress }: BoardProps) {
               })}
             </div>
           )}
-          <RowCard ex={ex} row={shown} />
+          <div className="oc-dropzone" data-drop="row" data-testid="oc-dropzone"><RowCard ex={ex} row={shown} /></div>
           {miss && miss.row === shown && <p className="oc-rowresult" data-testid="oc-rowresult"><b aria-hidden="true">✗ </b>{rowResult(ex, miss.row, (st.lastAnswer as Record<string, string>)[miss.row]!)}</p>}
         </div>
       }
@@ -149,7 +151,9 @@ function RowsPlan({ st, act, alongIndex, busy, progress }: BoardProps) {
                 aria-pressed={on}
                 aria-label={`${ROW_TITLE[shown]}: ${rowOptionText(ex, shown, o)}${isOut ? " (checked: not this one)" : on ? " (chosen)" : ""}`}
                 aria-disabled={dis} tabIndex={dis ? -1 : undefined}
-                onClick={() => choose(shown, id)}
+                {...(!dis ? drag.handlers(id) : {})}
+                style={drag.style(id)}
+                onClick={() => !drag.wasDrag() && choose(shown, id)}
               >
                 <span className="oc-opt-mark" aria-hidden="true">{isOut ? "✗" : on ? "●" : "○"}</span>
                 <span className="oc-opt-text">{rowOptionText(ex, shown, o)}</span>

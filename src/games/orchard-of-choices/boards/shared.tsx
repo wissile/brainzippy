@@ -181,9 +181,15 @@ export function ModelSteps({ ex, st, alongIndex }: { ex: Exercise; st: ExerciseS
 }
 
 /** Answer options (choice): tap or Enter/Space. A ruled-out option shows ✗ and a struck-through label, not colour alone. */
-export function Options({ st, act, busy, options, label = "Choose", cols }: Pick<BoardProps, "st" | "act" | "busy"> & { options: readonly AnswerOption[]; label?: string; cols?: number }) {
+export function Options({ st, act, busy, options, label = "Choose", cols, dropTarget }: Pick<BoardProps, "st" | "act" | "busy"> & { options: readonly AnswerOption[]; label?: string; cols?: number; dropTarget?: string }) {
   const f = flags(st);
   const submit = useSubmit({ st, act, busy });
+  // optional drag (tap and keyboard always work): drop an option on the scene's `data-drop` target to choose it
+  const drag = useDrag((id, target) => {
+    if (target !== dropTarget || !f.canAct || st.eliminated.includes(id)) return;
+    audio.play("drop", { gain: 0.4 });
+    submit(id);
+  }, !!dropTarget && f.canAct);
   useFocusAfterMiss(st, ['.oc-opt.is-model', '.oc-opt:not([aria-disabled="true"])']);
   const a = st.exercise.answer;
   const right = a.kind === "choice" ? [a.correct, ...(a.also ?? [])] : [];
@@ -205,8 +211,10 @@ export function Options({ st, act, busy, options, label = "Choose", cols }: Pick
             data-value={o.id}
             aria-label={`${label}: ${o.text}${state}`}
             aria-disabled={!f.canAct || out} tabIndex={!f.canAct || out ? -1 : undefined}
+            {...(dropTarget && !out ? drag.handlers(o.id) : {})}
+            style={drag.style(o.id)}
             onClick={() => {
-              if (!f.canAct || out) return;
+              if (!f.canAct || out || drag.wasDrag()) return;
               audio.play("tap", { gain: 0.4 });
               submit(o.id);
             }}
@@ -218,6 +226,51 @@ export function Options({ st, act, busy, options, label = "Choose", cols }: Pick
       })}
     </div>
   );
+}
+
+/**
+ * Pointer drag for options (tap and keyboard alternatives always exist). Calls onDrop with the `data-drop` value of the
+ * element under the pointer, if any. A short move (< 8 px) counts as a tap, handled by onClick instead.
+ */
+export function useDrag(onDrop: (id: string, target: string) => void, enabled: boolean) {
+  const [drag, setDrag] = useState<{ id: string; dx: number; dy: number } | null>(null);
+  const start = useRef<{ id: string; x: number; y: number; moved: boolean } | null>(null);
+  const suppress = useRef(false);
+  const handlers = (id: string) => ({
+    onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+      if (!enabled || e.button !== 0) return;
+      start.current = { id, x: e.clientX, y: e.clientY, moved: false };
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
+      const s0 = start.current;
+      if (!s0) return;
+      const dx = e.clientX - s0.x, dy = e.clientY - s0.y;
+      if (!s0.moved && Math.hypot(dx, dy) < 8) return;
+      s0.moved = true;
+      setDrag({ id: s0.id, dx, dy });
+    },
+    onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
+      const s0 = start.current;
+      start.current = null;
+      if (!s0 || !s0.moved) return;
+      suppress.current = true;
+      window.setTimeout(() => (suppress.current = false), 0);
+      setDrag(null);
+      const el = e.currentTarget;
+      const prev = el.style.pointerEvents;
+      el.style.pointerEvents = "none";
+      const hit = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest<HTMLElement>("[data-drop]");
+      el.style.pointerEvents = prev;
+      if (hit?.dataset.drop) onDrop(s0.id, hit.dataset.drop);
+    },
+    onPointerCancel: () => {
+      start.current = null;
+      setDrag(null);
+    },
+  });
+  const style = (id: string): React.CSSProperties | undefined => (drag?.id === id ? { transform: `translate(${drag.dx}px, ${drag.dy}px)`, zIndex: 5, position: "relative", touchAction: "none" } : undefined);
+  return { handlers, style, wasDrag: () => suppress.current };
 }
 
 /** The check button for multi-part answers. */

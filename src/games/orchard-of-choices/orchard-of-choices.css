@@ -456,3 +456,5 @@
   .oc-phrase.is-model { animation: none !important; }
   .oc-stage *, .oc-scene-story * { transition: none !important; }
 }
+.oc-dropzone { width: 100%; display: flex; flex-direction: column; align-items: center; border-radius: 12px; }
+.mode-plan .oc-opt { touch-action: none; }
