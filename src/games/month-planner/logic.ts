@@ -5,7 +5,7 @@ import type { Exercise } from "../../engine/types";
  * cents: amounts, plans, unit prices, calendars and interest. Typed answers are dollars (the board converts with
  * `toCents`), and every check compares cents exactly.
  * Inner games and their modes (each item's mode is `params.m`, an index into MODES):
- *   payday     Payday              gross · takehome
+ *   payday     Payday              hours (the hours drawn as dollar chips) · gross (the time card only) · takehome
  *   envelopes  Envelope Planner    fits · left
  *   bestbuy    Best Buy            unit (2 or 3 sizes) · sale
  *   storm      Storm Surprise      fund · short
@@ -14,7 +14,7 @@ import type { Exercise } from "../../engine/types";
  *   review     Month-End Review    enough · fix · leftover · surprise · where (the finale, an engine closer)
  */
 export const MODES = [
-  "gross", "takehome",
+  "hours", "gross", "takehome",
   "fits", "left",
   "unit", "sale",
   "fund", "short",
@@ -25,7 +25,7 @@ export const MODES = [
 export type Mode = (typeof MODES)[number];
 export type Game = "payday" | "envelopes" | "bestbuy" | "storm" | "choice" | "seed" | "review";
 export const GAME_OF: Record<Mode, Game> = {
-  gross: "payday", takehome: "payday",
+  hours: "payday", gross: "payday", takehome: "payday",
   fits: "envelopes", left: "envelopes",
   unit: "bestbuy", sale: "bestbuy",
   fund: "storm", short: "storm",

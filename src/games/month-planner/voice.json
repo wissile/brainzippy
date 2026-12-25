@@ -28,8 +28,8 @@
       "speaker": "budge"
     },
     "bu.story.between4": {
-      "text": "A storm is coming! Is there money for surprises?",
-      "speaker": "brix"
+      "text": "Halfway to payday!",
+      "speaker": "budge"
     },
     "bu.story.between6": {
       "text": "Nearly the end of the month.",
@@ -39,7 +39,7 @@
       "text": "Payday again, and the plan worked!"
     },
     "bu.story.outro2": {
-      "text": "You planned every dollar, compared prices and kept money for surprises.",
+      "text": "You checked every number carefully, all the way to payday.",
       "speaker": "budge"
     },
     "bu.story.outro3": {
@@ -66,11 +66,11 @@
       "speaker": "budge"
     },
     "bu.prompt.unit": {
-      "text": "Which is the better value: the lowest price for one?",
+      "text": "Which pack is the better value: the lowest price for one? Or do they cost the same for one?",
       "speaker": "budge"
     },
     "bu.prompt.unit3": {
-      "text": "Three sizes on the shelf. Which is the better value: the lowest price for one?",
+      "text": "Three sizes on the shelf. Which pack is the better value: the lowest price for one?",
       "speaker": "budge"
     },
     "bu.prompt.sale": {
@@ -98,7 +98,7 @@
       "speaker": "hoot"
     },
     "bu.prompt.payer": {
-      "text": "Who pays the interest on Budge's savings?",
+      "text": "Who pays the interest on these savings?",
       "speaker": "hoot"
     },
     "bu.prompt.bank.closes": {
@@ -110,7 +110,7 @@
       "speaker": "hoot"
     },
     "bu.prompt.bank.creditunion": {
-      "text": "Bobbo saves 200 dollars at an insured credit union. Is it protected by deposit insurance?",
+      "text": "Bobbo saves 200 dollars at a federally insured credit union. Is it protected by deposit insurance?",
       "speaker": "hoot"
     },
     "bu.prompt.bank.limit": {
@@ -134,7 +134,7 @@
       "speaker": "hoot"
     },
     "bu.prompt.bank.cucloses": {
-      "text": "Rumble saves 150 dollars at an insured credit union. If it closed, what would happen to his savings?",
+      "text": "Rumble saves 150 dollars at a federally insured credit union. If it closed, what would happen to his savings?",
       "speaker": "hoot"
     },
     "bu.prompt.bank.lostjar": {
@@ -146,7 +146,7 @@
       "speaker": "budge"
     },
     "bu.prompt.fix": {
-      "text": "The money runs out before payday. Which change makes it last?",
+      "text": "The money runs out before payday. Which change makes it last, and keeps savings saved?",
       "speaker": "budge"
     },
     "bu.prompt.leftover": {
@@ -154,7 +154,7 @@
       "speaker": "budge"
     },
     "bu.prompt.surprise": {
-      "text": "A storm! How should Budge pay for the repair, so the money lasts until payday?",
+      "text": "A storm! How should Budge pay for the repair, so the money lasts until payday and savings stay saved?",
       "speaker": "budge"
     },
     "bu.prompt.where": {
@@ -210,7 +210,7 @@
       "speaker": "hoot"
     },
     "bu.help.banks": {
-      "text": "In the US, money deposited in insured banks and credit unions is protected by federal deposit insurance, up to a limit, even if the bank closes. The FDIC insures banks, and the NCUA insures credit unions.",
+      "text": "In the US, deposit insurance protects money deposited in insured banks and credit unions, up to a limit, even if one closes. The FDIC insures deposits at FDIC-insured banks, and the NCUA at federally insured credit unions.",
       "speaker": "hoot"
     },
     "bu.hint.add": {
@@ -322,7 +322,7 @@
       "speaker": "hoot"
     },
     "bu.hint.insured": {
-      "text": "Deposits at an insured bank or credit union are protected, up to a limit, even if it closes.",
+      "text": "Deposits at an insured bank, or a federally insured credit union, are protected, up to a limit, even if it closes.",
       "speaker": "hoot"
     },
     "bu.hint.jar": {
@@ -330,11 +330,11 @@
       "speaker": "hoot"
     },
     "bu.hint.cu": {
-      "text": "Credit unions can be insured too. Money deposited in an insured credit union is protected, up to a limit.",
+      "text": "Credit unions can be insured too. Money deposited in a federally insured credit union is protected, up to a limit.",
       "speaker": "hoot"
     },
     "bu.hint.limit": {
-      "text": "Deposit insurance covers deposits up to a limit, and that limit is far more than Budge's savings.",
+      "text": "Deposit insurance covers deposits up to a limit, and that limit is far more than these savings.",
       "speaker": "hoot"
     },
     "bu.hint.stillhers": {
@@ -397,7 +397,7 @@
       "speaker": "budge"
     },
     "bu.praise.plan": {
-      "text": "The plan lasts all month!",
+      "text": "You walked the calendar and found the way that covers every week.",
       "speaker": "budge"
     },
     "bu.praise.fits": {
@@ -421,7 +421,7 @@
       "speaker": "budge"
     },
     "bu.praise.banks": {
-      "text": "You used what deposit insurance protects, and what it doesn't.",
+      "text": "You used what you know about keeping savings at a bank.",
       "speaker": "budge"
     },
     "bu.praise.enough": {
@@ -483,6 +483,26 @@
     "bu.model.table": {
       "text": "The working is on the table. Check it, then choose.",
       "speaker": "budge"
+    },
+    "bu.prompt.hours": {
+      "text": "Each row is one hour's pay. How much did Budge earn?",
+      "speaker": "budge"
+    },
+    "bu.prompt.fix2": {
+      "text": "The money runs out before payday. Which change makes it last?",
+      "speaker": "budge"
+    },
+    "bu.hint.rulefund": {
+      "text": "Budge's rule is that savings stay saved. Which envelope is kept for surprises?",
+      "speaker": "brix"
+    },
+    "bu.hint.shop": {
+      "text": "Money Budge didn't spend never went to the shop. It's still hers, to save or use next month.",
+      "speaker": "budge"
+    },
+    "bu.hint.where": {
+      "text": "Leftover money doesn't disappear. Where would it be protected, and earn interest?",
+      "speaker": "hoot"
     }
   }
 }

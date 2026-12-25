@@ -1,6 +1,6 @@
 import type { BoardProps } from "../../../game/boards";
 import { WEEKLY, calendarFor } from "../hints";
-import { monthOf } from "../generator";
+import { MONTH_MODEL, monthOf } from "../generator";
 import { fmt, modeOf } from "../logic";
 import { Method, ModelSteps, Options, Stage, flags } from "./shared";
 
@@ -27,10 +27,10 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
   const cal = calendarFor(ex, which);
   const x = monthOf(ex);
   const rp = P("rp"), rw = P("rw");
-  const showWalk = mode !== "enough" || f.reveal;
+  const showWalk = (mode !== "enough" || f.reveal) && !cal.rule;
   const repairOnCalendar = mode === "surprise" && which !== "fund";
   const extraOf = (w: number) => (repairOnCalendar && w === rw ? (which === "small" ? rp - P("cut") : rp) : 0);
-  const caption = mode === "enough" ? "Calendar: four weeks to payday" : which === null ? "Calendar: the plan now" : which === right ? "Calendar: with the worked change" : "Calendar: with that change";
+  const caption = mode === "enough" ? "Calendar: four weeks to payday" : which === null || cal.rule ? "Calendar: the plan now" : which === right ? "Calendar: with the worked change" : "Calendar: with that change";
   const money = mode === "enough" ? P("pay") : cal.weeks[0]!.start;
   const sub = { enough: "Enough until payday?", fix: "Fix the plan", leftover: "Month's end", surprise: "A surprise cost", where: "Month's end" }[mode as "enough"] ?? "";
   return (
@@ -38,7 +38,7 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
       ex={ex}
       progress={progress}
       sub={sub}
-      extra={{ runs: cal.runsOut, which: which ?? "now" }}
+      extra={{ runs: cal.runsOut, which: which ?? "now", rule: cal.rule ? "broken" : "kept" }}
       scene={
         <div className="mp-sheet mp-sheet-review" data-drop="calendar">
           <p className="mp-paybar" data-testid="mp-money">
@@ -52,6 +52,8 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
               <tbody><tr>{x.weekly.map((v, i) => <td key={i} className="mp-num">{fmt(v - (mode === "fix" && which !== null && which !== "other" && i === P("tg") ? (which === "works" ? P("wk") : P("sm")) : 0))}</td>)}</tr></tbody>
             </table>
           )}
+          {mode === "fix" && which === "small" && P("once") > 0 && <p className="mp-repair" data-testid="mp-once">Week 4 only: {fmt(P("once"))} less</p>}
+          {cal.rule && <p className="mp-rulebanner" data-testid="mp-rulebanner">✗ That change breaks Budge's rule: savings stay saved.</p>}
           <ol className="mp-cal" data-testid="mp-calendar" aria-label={caption}>
             {cal.weeks.map((w) => {
               const extra = extraOf(w.week);
@@ -59,7 +61,7 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
               return (
                 <li key={w.week} className={`mp-week is-${state}`} data-week={w.week} data-state={state}>
                   <span className="mp-week-n">Week {w.week}</span>
-                  {mode === "enough" && !showWalk ? <span className="mp-week-l">Spends {fmt(P("wk"))}</span> : (
+                  {!showWalk ? <span className="mp-week-l">Spends {fmt(mode === "enough" ? P("wk") : w.cost)}</span> : (
                     <>
                       <span className="mp-week-l">{state === "ok" ? "Spends" : "Needs"} {fmt(w.cost)}{extra > 0 && <> (with the repair)</>}</span>
                       <span className="mp-week-r">{state === "ok" ? <>✓ {fmt(w.left)} left</> : state === "out" ? <>✗ only {fmt(w.start)}</> : <>✗ nothing left</>}</span>
@@ -70,6 +72,7 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
             })}
           </ol>
           {cal.runsOut === 0 && showWalk && mode !== "enough" && <p className="mp-endnote" data-testid="mp-end">Payday again: {fmt(cal.end)} left over.</p>}
+          <p className="mp-note mp-monthnote" data-testid="mp-monthmodel">{MONTH_MODEL}</p>
           {(mode === "fix" && P("l2") === 0) || mode === "surprise" ? <p className="mp-rules" data-testid="mp-rules">Budge's rules: plan no more than the pay · savings first · savings stay saved{mode === "surprise" ? " · surprises come from the Emergency envelope" : ""}.</p> : null}
           {mode === "surprise" && <p className="mp-repair" data-testid="mp-repair">Week {rw}: window repair {fmt(rp)}</p>}
         </div>

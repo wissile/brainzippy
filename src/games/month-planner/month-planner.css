@@ -222,6 +222,10 @@
 .mp-years tr[data-shown="on"] > * { background: #eef6ee; }
 .mp-bank-art { width: min(220px, 60cqw); height: auto; }
 .mp-sheet-bank { flex-direction: column; flex-wrap: nowrap; }
+.mp-bank-row { display: flex; align-items: flex-end; justify-content: center; gap: 12px; }
+.mp-jar { width: min(110px, 30cqw); height: auto; }
+.mp-rulebanner { margin: 0; padding: 3px 10px; border-radius: 10px; background: #fbe9e4; border: 2px dashed var(--bad); font-weight: 900; font-size: 14px; text-align: center; }
+.mp-monthnote { font-size: 12.5px; padding: 2px 8px; }
 
 /* Month-End Review: the calendar strip */
 .mp-sheet-review { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
@@ -289,6 +293,8 @@
   .mp-thing { width: 38px; height: 48px; }
   .mp-plant { width: 64px; }
   .mp-bank-art { width: min(160px, 50cqw); }
+  .mp-jar { width: min(80px, 26cqw); }
+  .mp-rulebanner { font-size: 13px; }
   .mp-jobs td:last-child { font-size: 12.5px; min-width: 90px; }
   .mp-pile { max-width: 60px; }
   .mp-bars { gap: 2px; }
@@ -348,6 +354,9 @@
   .mp-thing { width: 32px; height: 40px; }
   .mp-plant { width: 52px; }
   .mp-bank-art { width: min(130px, 40cqw); }
+  .mp-jar { width: 64px; }
+  .mp-rulebanner { font-size: 12.5px; padding: 1px 8px; }
+  .mp-monthnote { font-size: 12px; padding: 1px 6px; }
   .mp-pile { display: none; }
   .mp-bars-cap { display: none; }
   .mp-bar-row { font-size: 12.5px; }

@@ -4,8 +4,8 @@ import {
   type Game, type Mode, fmt, gameOf, interestByYear, itemName, modeOf, p, simpleInterest, sumOf, thingName, toCents, unitPrice, walkMonth,
 } from "./logic";
 import {
-  BANK_ITEMS, IDEAS, PLAN_NAME, TARGET_NAME, WEEKLY, available, biggest, fitsOf, fixOf, grossSlips, interestSlips, leftSlips, lowestTag, monthOf, saleOf, shelfOf, shortSlips,
-  surpriseOf, surpriseWalk, takehomeSlips, totalSlips, weeklyAfter, weeklyOf, availableAfter,
+  BANK_ITEMS, IDEAS, PLAN_NAME, SAVERS, TARGET_NAME, WEEKLY, available, biggest, breaksRule, fitsOf, fixOf, fixWalk, grossSlips, interestSlips, leftSlips, lowestTag, monthOf,
+  saleOf, shelfOf, shortSlips, surpriseOf, surpriseWalk, takehomeSlips, totalSlips, weeklyOf,
 } from "./generator";
 import voice from "./voice.json";
 
@@ -25,9 +25,10 @@ export function ideasOfItem(ex: Ex): string[] {
   const lv = P(ex, "lv");
   switch (mode) {
     case "fits": return P(ex, "sv") === 1 ? ["fits", "savefirst"] : ["fits"];
-    case "fix": return P(ex, "l2") === 1 ? ["fix"] : ["fix", "savefirst"];
+    case "fix": return P(ex, "l2") === 1 ? ["fits"] : ["fits", "savefirst"];
+    case "hours": return ["gross"];
     case "left": return ["savefirst"];
-    case "unit": return P(ex, "n") === 3 ? ["unit", "unit3"] : ["unit"];
+    case "unit": return ["unit"];
     case "fund": case "short": case "surprise": return ["emergency"];
     case "interest": case "total": case "payer": return ["interest"];
     case "bank": case "where": return ["banks"];
@@ -37,10 +38,10 @@ export function ideasOfItem(ex: Ex): string[] {
 /** Help line id per idea (the spec's names, J3.7, plus the finale's calendar lines). */
 export const IDEA_LINE: Record<string, string> = {
   gross: "bu.help.hours", enough: "bu.help.calendar", takehome: "bu.help.pay", fits: "bu.help.budget", fix: "bu.help.fix", savefirst: "bu.help.save",
-  leftover: "bu.help.monthend", unit: "bu.help.unit", unit3: "bu.help.unit", sale: "bu.help.sale", emergency: "bu.help.emergency", oppcost: "bu.help.choice",
+  leftover: "bu.help.monthend", unit: "bu.help.unit", sale: "bu.help.sale", emergency: "bu.help.emergency", oppcost: "bu.help.choice",
   interest: "bu.help.interest", banks: "bu.help.banks",
 };
-const IDEA_ORDER = ["gross", "enough", "takehome", "fits", "fix", "savefirst", "leftover", "unit", "unit3", "sale", "emergency", "oppcost", "interest", "banks"];
+const IDEA_ORDER = ["gross", "enough", "takehome", "fits", "fix", "savefirst", "leftover", "unit", "sale", "emergency", "oppcost", "interest", "banks"];
 /** GameRunner `helper.explainKey`: each inner game the first time it appears in a round, and each idea new at the item's level (once per game). */
 export function explainKey(ex: Ex): string {
   const fresh = IDEAS[P(ex, "lv")] ?? [];
@@ -49,6 +50,8 @@ export function explainKey(ex: Ex): string {
 }
 /** Explanation line: the idea new at the item's level (the latest one if several), else the item's own most specific idea. */
 export function explainFor(ex: Ex): string {
+  // the fix finale always explains the calendar walk (its idea is level 2's "no more than the pay")
+  if (modeOf(ex) === "fix") return "bu.help.fix";
   const ideas = ideasOfItem(ex);
   const fresh = IDEAS[P(ex, "lv")] ?? [];
   const isNew = ideas.filter((i) => fresh.includes(i)).sort((a, b) => IDEA_ORDER.indexOf(b) - IDEA_ORDER.indexOf(a));
@@ -65,7 +68,7 @@ export function explainFor(ex: Ex): string {
 export function keypadSlips(ex: Pick<Exercise, "params">): { value: number; why: string }[] {
   const c = (xs: { value: number; why: string }[]) => xs.map((x) => ({ value: x.value / 100, why: x.why }));
   switch (modeOf(ex)) {
-    case "gross": return grossSlips({ h: P(ex, "h"), r: P(ex, "r") / 100 }).map((x) => ({ value: x.value, why: x.why }));
+    case "gross": case "hours": return grossSlips({ h: P(ex, "h"), r: P(ex, "r") / 100 }).map((x) => ({ value: x.value, why: x.why }));
     case "takehome": return c(takehomeSlips({ g: P(ex, "g"), d: P(ex, "d") }));
     case "left": return c(leftSlips({ pay: P(ex, "pay"), s: P(ex, "s"), home: P(ex, "home"), food: P(ex, "food"), boat: P(ex, "boat") }));
     case "short": return c(shortSlips({ repair: P(ex, "rp"), em: P(ex, "em") }));
@@ -89,6 +92,7 @@ export function diagnose(ex: Ex, value: unknown): string | null {
     case "unit": {
       if (v === "same") return "same";
       const s = shelfOf(ex), k = Number(v.slice(1));
+      if (a.correct === "same") return "unit"; // an exact tie: both prices for one match
       return k === biggest(s) ? "bigger" : k === lowestTag(s) ? "tag" : "unit";
     }
     case "sale": return v === "sale" ? "sale" : v === "regular" ? "regular" : "same";
@@ -98,9 +102,10 @@ export function diagnose(ex: Ex, value: unknown): string | null {
     case "bank": return BANK_ITEMS[P(ex, "q")]?.hint[v] ?? null;
     case "enough": return "weeks";
     case "fix": return v === "small" ? "short" : P(ex, "l2") === 1 ? "more" : "rule";
-    case "leftover": return "leftover";
-    case "surprise": return v === "small" ? "short" : "rule";
-    case "where": return v === "jar" ? "jar" : "leftover";
+    case "leftover": return v === "shop" ? "shop" : "leftover";
+    // the right answer here is an envelope, not a change in the spending, so the savings line points at the fund
+    case "surprise": return v === "small" ? "short" : "rulefund";
+    case "where": return v === "jar" ? "jar" : "where";
     default: return null;
   }
 }
@@ -115,7 +120,7 @@ export function hintFor(st: Pick<ExerciseState, "exercise" | "lastAnswer">): str
 export const HINT_KEYS: readonly string[] = [
   "add", "hour", "gross", "deduct", "donly", "over", "savefirst", "spent", "missed", "leftover", "bigger", "tag", "unit", "sale", "regular", "same",
   "food", "goal", "gap", "chosen", "nothing", "years", "total", "percent", "addback", "payer", "nobody", "insured", "jar", "cu", "limit", "stillhers",
-  "accounts", "short", "rule", "more", "weeks",
+  "accounts", "short", "rule", "rulefund", "more", "weeks", "shop", "where",
 ];
 
 /** After a fix, the praise names what was fixed, in that inner game's own words. */
@@ -126,7 +131,7 @@ export function praiseFor(ex: Ex, st?: Pick<ExerciseState, "hintStage" | "attemp
   if (st && st.attempts > 1) return [`bu.praise.fixed.${FIXED_PRAISE[gameOf(ex)]}`];
   const mode: Mode = modeOf(ex);
   const line: Record<Mode, string> = {
-    gross: "bu.praise.multiply", takehome: "bu.praise.takehome", fits: "bu.praise.fits", left: "bu.praise.savefirst", unit: "bu.praise.unit", sale: "bu.praise.sale",
+    hours: "bu.praise.multiply", gross: "bu.praise.multiply", takehome: "bu.praise.takehome", fits: "bu.praise.fits", left: "bu.praise.savefirst", unit: "bu.praise.unit", sale: "bu.praise.sale",
     fund: "bu.praise.fund", short: "bu.praise.gap", oppcost: "bu.praise.cost", interest: "bu.praise.interest", total: "bu.praise.total", payer: "bu.praise.payer",
     bank: "bu.praise.banks", enough: "bu.praise.enough", fix: "bu.praise.plan", leftover: "bu.praise.leftover", surprise: "bu.praise.plan", where: "bu.praise.where",
   };
@@ -136,7 +141,7 @@ export function praiseFor(ex: Ex, st?: Pick<ExerciseState, "hintStage" | "attemp
 /** The method card shown on the board after a first miss. */
 export function methodFor(ex: Ex): string {
   switch (modeOf(ex)) {
-    case "gross": return "Every hour earns the same pay. Hours worked × pay for one hour = pay.";
+    case "gross": case "hours": return "Every hour earns the same pay. Hours worked × pay for one hour = pay.";
     case "takehome": return "Deductions come out of the pay. Take-home pay = pay before deductions − deductions.";
     case "fits": return "Add up each plan's envelopes. A plan fits when its total is no more than the pay.";
     case "left": return "Savings come out first. Then take away Home, Food and Boat. What's left goes to Fun.";
@@ -151,8 +156,8 @@ export function methodFor(ex: Ex): string {
     case "bank": return "Deposits at insured banks and credit unions are protected, up to a limit, even if the bank closes. Cash at home isn't.";
     case "enough": return "Add up all four weeks (4 × each week's spending). Then compare the total with the pay.";
     case "fix": return P(ex, "l2") === 1
-      ? "For each change, work out the new spending for 4 weeks and compare it with the pay. Only one makes every week covered."
-      : "Savings stay saved. For each change, work out 4 weeks of spending and compare it with the money after savings.";
+      ? "For each change, add up the 4 weeks' spending with the change and compare it with the pay. Only one covers every week."
+      : "Savings stay saved. For each change to the spending, add up the 4 weeks with the change and compare it with the money after savings.";
     case "leftover": return "Money left at the end of the month doesn't vanish. It's still Budge's.";
     case "surprise": return "Surprises come from the Emergency envelope. The Save envelope stays saved, and a small cut may not cover the repair.";
     case "where": return "A jar at home earns no interest, and leftover money doesn't disappear. Insured savings are protected and earn interest.";
@@ -163,7 +168,7 @@ export function methodFor(ex: Ex): string {
 export function modelSteps(ex: Ex): string[] {
   const mode: Mode = modeOf(ex);
   switch (mode) {
-    case "gross": {
+    case "gross": case "hours": {
       const h = P(ex, "h"), r = P(ex, "r");
       return [`${h} hours, ${fmt(r)} for each hour.`, `${h} × ${fmt(r)} = ${fmt(h * r)}.`];
     }
@@ -203,7 +208,10 @@ export function modelSteps(ex: Ex): string[] {
       if (mode === "total") out.push(`${fmt(Pp)} + ${fmt(I)} = ${fmt(Pp + I)}.`);
       return out;
     }
-    case "payer": return ["Budge's money is kept at the bank.", "So the bank pays Budge interest."];
+    case "payer": {
+      const n = SAVERS[P(ex, "v")]?.name ?? "Budge";
+      return [`${n}'s money is kept at the bank.`, `So the bank pays ${n} interest.`];
+    }
     case "bank": {
       const b = BANK_ITEMS[P(ex, "q")]!;
       return ["Deposits at insured banks and credit unions are protected, up to a limit.", `So: ${b.options.find(([i]) => i === b.correct)![1]}.`];
@@ -216,14 +224,12 @@ export function modelSteps(ex: Ex): string[] {
     case "fix": {
       const x = fixOf(ex);
       const A = available(x);
-      const line = (c: "works" | "small" | "other") => {
-        const W = weeklyAfter(x, c), A2 = availableAfter(x, c);
-        return `4 × ${fmt(W)} = ${fmt(4 * W)} ${4 * W <= A2 ? "≤" : ">"} ${fmt(A2)}`;
-      };
+      const sum4 = (c: "works" | "small" | "other") => sumOf(fixWalk(x, c).weeks.map((w) => w.cost));
+      const line = (c: "works" | "small" | "other") => `${fmt(sum4(c))} ${sum4(c) <= A ? "≤" : ">"} ${fmt(A)}`;
       const out = [x.save ? `Money after savings: ${fmt(x.pay)} − ${fmt(x.save)} = ${fmt(A)}.` : `Money for the month: ${fmt(A)}.`];
-      out.push(`Cut ${TARGET_NAME[x.target]} by ${fmt(x.small)}: ${line("small")} ✗`);
-      out.push(x.level2 ? `Spend more: ${line("other")} ✗` : "Use the savings: breaks \"savings stay saved\" ✗");
-      out.push(`Cut ${TARGET_NAME[x.target]} by ${fmt(x.works)}: ${line("works")} ✓`);
+      out.push(x.once ? `${fmt(x.once)} less in week 4 only: 4 weeks cost ${line("small")} ✗` : `Cut ${TARGET_NAME[x.target]} by ${fmt(x.small)} a week: 4 weeks cost ${line("small")} ✗`);
+      out.push(x.level2 ? `Spend more: 4 weeks cost ${line("other")} ✗` : "Use the savings: breaks \"savings stay saved\" ✗");
+      out.push(`Cut ${TARGET_NAME[x.target]} by ${fmt(x.works)} a week: 4 weeks cost ${line("works")} ✓`);
       return out;
     }
     case "leftover": return [`${fmt(P(ex, "end"))} is left after week 4.`, "It's still Budge's: she can save it or use it next month."];
@@ -240,25 +246,28 @@ export function modelSteps(ex: Ex): string[] {
   }
 }
 
-/** The calendar walk the board shows (current plan, or after a chosen change), for every finale mode. */
-export function calendarFor(ex: Ex, choice: string | null = null) {
+/**
+ * The calendar the board shows: the plan now, or the walk with a chosen change. A change that breaks Budge's rule
+ * (using the savings) is never walked: the board shows the rule instead (`rule: true`), so a ✓ week never appears for it.
+ */
+export function calendarFor(ex: Ex, choice: string | null = null): ReturnType<typeof walkMonth> & { rule: boolean } {
   const mode = modeOf(ex);
   const x = monthOf(ex);
-  if (mode === "enough") {
-    const pay = P(ex, "pay"), w = P(ex, "wk");
-    return walkMonth(pay, w);
-  }
+  const plain = (w: ReturnType<typeof walkMonth>, rule = false) => ({ ...w, rule });
+  if (mode === "enough") return plain(walkMonth(P(ex, "pay"), P(ex, "wk")));
   if (mode === "fix") {
     const f = fixOf(ex);
-    if (choice === "works" || choice === "small" || choice === "other") return walkMonth(availableAfter(f, choice), weeklyAfter(f, choice));
-    return walkMonth(available(f), weeklyOf(f));
+    if (choice === "works" || choice === "small" || choice === "other") return breaksRule(f, choice) ? plain(walkMonth(available(f), weeklyOf(f)), true) : plain(fixWalk(f, choice));
+    return plain(walkMonth(available(f), weeklyOf(f)));
   }
   if (mode === "surprise") {
     const s = surpriseOf(ex);
-    if (choice === "fund" || choice === "save" || choice === "small") return surpriseWalk(s, choice);
-    return walkMonth(available(s), weeklyOf(s), { week: s.week, amount: s.repair });
+    const now = walkMonth(available(s), weeklyOf(s), { week: s.week, amount: s.repair });
+    if (choice === "save") return plain(now, true);
+    if (choice === "fund" || choice === "small") return plain(surpriseWalk(s, choice));
+    return plain(now);
   }
-  return walkMonth(available(x), weeklyOf(x));
+  return plain(walkMonth(available(x), weeklyOf(x)));
 }
 export { WEEKLY, interestByYear };
 

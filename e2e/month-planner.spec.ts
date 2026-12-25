@@ -75,7 +75,7 @@ async function current(page: Page): Promise<Exercise> {
   await answering(page);
   const id = (await screen(page).getAttribute("data-exercise"))!;
   const r = await page.evaluate(() => JSON.parse(localStorage.getItem("bz.v1")!).round as { level: number; seed: number });
-  const ex = id === "bu-tutorial-gross" ? monthPlanner.exercises[0] : buildRound(monthPlanner, { level: r.level, seed: r.seed }).exercises.find((e) => e.id === id);
+  const ex = id === "bu-tutorial-hours" ? monthPlanner.exercises[0] : buildRound(monthPlanner, { level: r.level, seed: r.seed }).exercises.find((e) => e.id === id);
   if (!ex) throw new Error(`exercise ${id} not in the rebuilt round`);
   return ex;
 }
@@ -218,7 +218,7 @@ test("a whole round by tap: story, tutorial hand, the month fills, the Month-End
   await page.waitForTimeout(700);
   await shot("01-story");
   await press(page, '[data-testid="story-skip"]');
-  expect(await screen(page).getAttribute("data-exercise")).toBe("bu-tutorial-gross");
+  expect(await screen(page).getAttribute("data-exercise")).toBe("bu-tutorial-hours");
   await answering(page);
   await expect(page.getByTestId("hand-pointer")).toBeVisible({ timeout: 25_000 });
   await expect(page.getByTestId("mp-hours")).toHaveAttribute("data-chips", "on");
@@ -372,7 +372,7 @@ test("misses: a diagnosed hint and the board's check on the first, the worked mo
   await nextExercise(page, l.id);
 
   // unit: the biggest pack when it isn't best → "Bigger isn't always better"; the price for one under that pack only
-  const u = await startAt(page, 5, "unit", (e) => biggest(shelfOf(e)) !== bestPack(shelfOf(e).packs));
+  const u = await startAt(page, 7, "unit", (e) => bestPack(shelfOf(e).packs) >= 0 && biggest(shelfOf(e)) !== bestPack(shelfOf(e).packs));
   const big = biggest(shelfOf(u));
   await press(page, sel("choice", `k${big}`));
   await hintShown(page, /Bigger isn't always better value/i);
@@ -395,6 +395,28 @@ test("misses: a diagnosed hint and the board's check on the first, the worked mo
   await press(page, '[data-testid="done"]');
   await nextExercise(page, i.id);
 
+  // one year at 10 %: the first miss shows the working, not the value (review M2)
+  const ten = await startAt(page, 8, "interest", (e) => P(e, "r") === 10);
+  await missOnce(page, ten, 1);
+  await answering(page);
+  await expect(page.locator('[data-testid="mp-years"] tr[data-shown="on"] td')).toContainText("× 10 ÷ 100 = ?");
+  await expect(page.locator('[data-testid="mp-years"]')).not.toContainText(`$${ten.answer.kind === "numeric" ? ten.answer.value : 0}.00`);
+  await solve(page, "tap", ten);
+  await nextExercise(page, ten.id);
+
+  // a rule-breaking change is never walked: the rule banner shows, not four ✓ weeks (review H1)
+  const rb = await startAt(page, 5, "fix");
+  await expect(page.locator(".prompt-pill")).toContainText("keeps savings saved");
+  await press(page, sel("choice", "other"));
+  await hintShown(page, /savings stay saved/i);
+  await answering(page);
+  await expect(page.getByTestId("mp-rulebanner")).toBeVisible();
+  await expect(page.locator('[data-testid="mp-calendar"] [data-state="ok"]')).toHaveCount(0);
+  await expect(page.getByTestId("mp-end")).toHaveCount(0);
+  await shot("12-rule-fix");
+  await solve(page, "tap", rb);
+  await expect(page.getByTestId("outro")).toBeVisible({ timeout: 30_000 });
+
   // the finale: a change that's too small → "still runs out in week"; the calendar walks that change
   const fx = await startAt(page, 4, "fix");
   await press(page, sel("choice", "small"));
@@ -413,14 +435,14 @@ test("misses: a diagnosed hint and the board's check on the first, the worked mo
 });
 
 const CASES: { level: number; mode: Mode; want?: (e: Exercise) => boolean }[] = [
-  { level: 0, mode: "gross" }, { level: 0, mode: "enough" }, { level: 1, mode: "takehome" }, { level: 2, mode: "fits" }, { level: 2, mode: "fix" },
+  { level: 0, mode: "hours" }, { level: 0, mode: "gross" }, { level: 0, mode: "enough" }, { level: 1, mode: "takehome" }, { level: 2, mode: "fits" }, { level: 2, mode: "fix" },
   { level: 3, mode: "left" }, { level: 3, mode: "fits" }, { level: 3, mode: "leftover" }, { level: 4, mode: "unit" }, { level: 4, mode: "fix" },
-  { level: 5, mode: "sale" }, { level: 5, mode: "unit" }, { level: 6, mode: "fund" }, { level: 6, mode: "short" }, { level: 6, mode: "surprise" },
+  { level: 5, mode: "sale" }, { level: 7, mode: "unit" }, { level: 6, mode: "fund" }, { level: 6, mode: "short" }, { level: 6, mode: "surprise" },
   { level: 7, mode: "oppcost" }, { level: 8, mode: "interest", want: (e) => P(e, "r") === 10 }, { level: 8, mode: "total" }, { level: 8, mode: "payer" },
   { level: 9, mode: "bank" }, { level: 9, mode: "where" },
 ];
 /** One per board layout for the six-viewport sweep (keeps the shard short). */
-const LAYOUT_CASES = [0, 1, 2, 3, 4, 5, 7, 11, 10, 12, 13, 14, 15, 17, 19, 20].map((i) => CASES[i]!);
+const LAYOUT_CASES = [0, 2, 3, 4, 5, 6, 8, 12, 11, 13, 14, 15, 16, 18, 20, 21].map((i) => CASES[i]!);
 
 test("every inner game and mode plays by tap and keyboard", async ({ page }, info) => {
   test.setTimeout(900_000);
@@ -524,7 +546,7 @@ test("QA reduced motion: nothing on the board loops", async ({ page }, info) => 
     return `${(a as CSSAnimation).animationName ?? "anim"} on ${t ? `${t.tagName.toLowerCase()}.${String(t.getAttribute("class") ?? "").split(" ")[0]}` : "?"}`;
   }));
   const found: string[] = [];
-  for (const [level, mode] of [[0, "gross"], [2, "fits"], [6, "surprise"]] as const) {
+  for (const [level, mode] of [[0, "hours"], [2, "fits"], [6, "surprise"]] as const) {
     const ex = await startAt(page, level, mode);
     await missOnce(page, ex, 1);
     await answering(page);

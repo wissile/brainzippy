@@ -1,6 +1,6 @@
 import type { BoardProps } from "../../../game/boards";
-import { InterestPlant, SeedBankHouse } from "../art";
-import { INTEREST_MODEL, TEN_PERCENT } from "../generator";
+import { CreditUnionHouse, InterestPlant, JarArt, SeedBankHouse } from "../art";
+import { BANK_ITEMS, INTEREST_MODEL, TEN_PERCENT } from "../generator";
 import { fmt, modeOf, simpleInterest } from "../logic";
 import { Method, ModelSteps, MoneyKeypad, Note, Options, Stage, flags } from "./shared";
 
@@ -16,15 +16,26 @@ export function SeedBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const mode = modeOf(ex);
   const P = (k: string) => ex.params?.[k] ?? 0;
   if (mode === "payer" || mode === "bank") {
+    const item = mode === "bank" ? BANK_ITEMS[P("q")] : undefined;
+    const scene = item?.scene ?? "bank";
+    const bank = <svg className="mp-bank-art" viewBox="-120 -165 240 178" aria-hidden="true"><SeedBankHouse /></svg>;
     return (
       <Stage
         ex={ex}
         progress={progress}
         sub={mode === "payer" ? "Who pays interest?" : "Deposit insurance"}
         scene={
-          <div className="mp-sheet mp-sheet-bank">
-            <svg className="mp-bank-art" viewBox="-120 -165 240 178" aria-hidden="true"><SeedBankHouse /></svg>
-            <Note testid="mp-banknote">Hoot's seed bank is an insured bank in the game.</Note>
+          <div className={`mp-sheet mp-sheet-bank scene-${scene}`} data-scene={scene}>
+            <div className="mp-bank-row">
+              {scene === "cu" ? <svg className="mp-bank-art" viewBox="-120 -165 240 178" aria-hidden="true"><CreditUnionHouse /></svg> : scene === "jar" ? <JarArt empty /> : scene === "jarbank" ? <><JarArt />{bank}</> : bank}
+            </div>
+            {scene === "accounts" && (
+              <table className="mp-table mp-card-table" data-testid="mp-accounts">
+                <caption>Budge's accounts at one insured bank</caption>
+                <tbody><tr><th scope="row">Savings</th><td className="mp-num">$300.00</td></tr><tr><th scope="row">Checking</th><td className="mp-num">$100.00</td></tr></tbody>
+              </table>
+            )}
+            <Note testid="mp-banknote">{scene === "cu" ? "A federally insured credit union (in the game)." : scene === "jar" ? "A jar of cash at home." : scene === "jarbank" ? "A jar at home, and Hoot's seed bank: an insured bank in the game." : "Hoot's seed bank is an insured bank in the game."}</Note>
           </div>
         }
         panel={<>
@@ -38,6 +49,7 @@ export function SeedBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const Pp = P("P"), r = P("r"), t = P("t");
   const y = simpleInterest(Pp, r, 1);
   const rows = f.reveal ? t : f.hinted ? 1 : 0;
+  const oneYear = t === 1;
   return (
     <Stage
       ex={ex}
@@ -59,7 +71,13 @@ export function SeedBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
               <caption>Interest each year</caption>
               <thead><tr><th scope="col">Year</th><th scope="col">Interest</th></tr></thead>
               <tbody>
-                {Array.from({ length: t }, (_, i) => <tr key={i} data-shown={i < rows ? "on" : "off"}><th scope="row">Year {i + 1}</th><td className="mp-num">{i < rows ? fmt(y) : "?"}</td></tr>)}
+                {Array.from({ length: t }, (_, i) => (
+                  <tr key={i} data-shown={i < rows ? "on" : "off"}>
+                    <th scope="row">Year {i + 1}</th>
+                    {/* with one year, year 1's interest is the answer: the first miss shows the working, the model the value */}
+                    <td className="mp-num">{i < rows ? (oneYear && !f.reveal ? `${fmt(Pp)} × ${r} ÷ 100 = ?` : fmt(y)) : "?"}</td>
+                  </tr>
+                ))}
                 {mode === "total" && <tr className="mp-totalrow"><th scope="row">Total</th><td className="mp-num">{f.reveal ? fmt(Pp + y * t) : "?"}</td></tr>}
               </tbody>
             </table>

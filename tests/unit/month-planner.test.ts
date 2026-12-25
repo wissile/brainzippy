@@ -16,7 +16,7 @@ import { emptyDailyLog } from "../../src/engine/progressSchema";
 import { monthPlanner, mpTutorial } from "../../src/games/month-planner/definition";
 import {
   BAND, BANK_ITEMS, DEDUCTIONS_MODEL, ENOUGH_POOL, END_POOLS, FIX_POOLS, FITS_POOLS, IDEAS, INTEREST_MODEL, LEFT_POOL, LEVELS, MODE_SKILL, MP_MAX_LEVEL, OBJECTIVE, OPP_POOL,
-  POOL_SLOTS, SALE_POOL, SEED10_POOL, SEED_POOL, SHELF_POOLS, SHORT_POOL, STUB_POOL, SURPRISE_POOL, FUND_POOL, WAGE_POOL, available, biggest, coversWith, enoughOutcome,
+  POOL_SLOTS, SALE_POOL, SEED10_POOL, SEED_POOL, SHELF_POOLS, SHORT_POOL, STUB_POOL, SURPRISE_POOL, FUND_POOL, WAGE_POOL, MONTH_MODEL, SAVERS, available, biggest, coversWith, enoughOutcome,
   fitsOf, fixOf, generateMonthPlanner, ideaOf, lastsWith, leftOf, lowestTag, monthOf, poolKey, saleOf, shelfOf, surpriseLasts, surpriseOf, surpriseWalk, weeklyOf,
 } from "../../src/games/month-planner/generator";
 import {
@@ -75,11 +75,11 @@ describe("registry and definition", () => {
       expect(dayWorlds(input).open, `band ${band}`).toContain("month-planner");
     }
   });
-  it("has 10 levels and exactly one tutorial (3 hours at $5.00, the hours drawn as dollar chips)", () => {
+  it("has 10 levels and exactly one tutorial (3 hours at $8.00, the hours drawn as dollar chips)", () => {
     expect(MP_MAX_LEVEL + 1).toBe(10);
     expect(monthPlanner.exercises.filter((e) => e.tutorial)).toHaveLength(1);
-    expect(cents(mpTutorial)).toBe(1500);
-    expect(P(mpTutorial, "tut")).toBe(1);
+    expect(cents(mpTutorial)).toBe(2400);
+    expect(modeOf(mpTutorial)).toBe("hours");
     expect(lintExercise(mpTutorial)).toEqual([]);
   });
 });
@@ -132,11 +132,11 @@ describe("exact money (integer cents) and the spec's worked examples", () => {
 });
 
 describe("generator constraints (levels 0–9 × 50 seeds), every answer solver-checked", () => {
-  it("Payday · gross: hours 2–12, rate $5–$15 whole dollars, gross ≤ $180; h + r and (h ± 1)·r all differ from h·r", () => {
-    for (const ex of ofMode("gross")) {
+  it("Payday · hours and gross: hours 2–12, rate $8–$15 whole dollars (never below the federal minimum), gross ≤ $180; h + r and (h ± 1)·r all differ from h·r", () => {
+    for (const ex of [...ofMode("gross"), ...ofMode("hours")]) {
       const h = P(ex, "h"), r = P(ex, "r");
       expect(h).toBeGreaterThanOrEqual(2); expect(h).toBeLessThanOrEqual(12);
-      expect(r % D).toBe(0); expect(r).toBeGreaterThanOrEqual(5 * D); expect(r).toBeLessThanOrEqual(15 * D);
+      expect(r % D).toBe(0); expect(r).toBeGreaterThanOrEqual(8 * D); expect(r).toBeLessThanOrEqual(15 * D);
       expect(cents(ex)).toBe(h * r);
       expect(h * r).toBeLessThanOrEqual(180 * D);
     }
@@ -182,9 +182,12 @@ describe("generator constraints (levels 0–9 × 50 seeds), every answer solver-
       for (const s of keypadSlips(ex)) { const c = toCents(s.value); if (byWhy.has(c)) expect(byWhy.get(c)).toBe(s.why); byWhy.set(c, s.why); }
     }
   });
-  it("Best Buy · unit: a unique lowest price for one, ≥ 5¢ below the next; the biggest pack isn't best in ≥ 50 %; with 3 sizes the lowest tag isn't best in ≥ 50 %", () => {
+  it("Best Buy · unit: a unique lowest price for one, ≥ 5¢ below the next (or, in about 1 in 6 two-size items, an exact tie, so 'the same' is sometimes right); the biggest pack isn't best in ≥ 50 %; with 3 sizes the lowest tag isn't best in ≥ 50 %", () => {
+    const ties = SHELF_POOLS.unit2.filter((s) => bestPack(s.packs) < 0);
+    expect(ties.length / SHELF_POOLS.unit2.length).toBeCloseTo(1 / 6, 1);
+    for (const s of ties) expect(unitPrice(s.packs[0]!.price, s.packs[0]!.count)).toBe(unitPrice(s.packs[1]!.price, s.packs[1]!.count));
     for (const n of [2, 3] as const) {
-      const pool = SHELF_POOLS[`unit${n}`];
+      const pool = SHELF_POOLS[`unit${n}`].filter((s) => bestPack(s.packs) >= 0);
       const notBig: boolean[] = [], notTag: boolean[] = [];
       for (const s of pool) {
         const best = bestPack(s.packs);
@@ -198,7 +201,7 @@ describe("generator constraints (levels 0–9 × 50 seeds), every answer solver-
       expect(share(notBig), `unit${n}`).toBeGreaterThanOrEqual(0.5);
       if (n === 3) expect(share(notTag)).toBeGreaterThanOrEqual(0.5);
     }
-    for (const ex of ofMode("unit")) expect(ex.answer.kind === "choice" && ex.answer.correct).toBe(`k${bestPack(shelfOf(ex).packs)}`);
+    for (const ex of ofMode("unit")) { const b = bestPack(shelfOf(ex).packs); expect(ex.answer.kind === "choice" && ex.answer.correct).toBe(b < 0 ? "same" : `k${b}`); }
   });
   it("Best Buy · sale: exact sale price for one; sale / regular / the same about a third each, a ≥ 5¢ gap when they differ", () => {
     const out = SALE_POOL.map((s) => saleOutcome(s.k, s.x, s.u));
@@ -237,7 +240,7 @@ describe("generator constraints (levels 0–9 × 50 seeds), every answer solver-
       expect(b.options).toHaveLength(3);
       for (const [id] of b.options) if (id !== b.correct) expect(b.hint[id], `${b.id} ${id}`).toBeDefined();
     }
-    expect(lines["bu.help.banks"]!.text).toMatch(/FDIC insures banks, and the NCUA insures credit unions/);
+    expect(lines["bu.help.banks"]!.text).toMatch(/FDIC insures deposits at FDIC-insured banks, and the NCUA at federally insured credit unions/);
     for (const [id, l] of Object.entries(lines)) if (id !== "bu.help.banks") expect(l.text, id).not.toMatch(/FDIC|NCUA/);
   });
   it("Month-End Review · enough: the three outcomes are balanced", () => {
@@ -257,10 +260,35 @@ describe("generator constraints (levels 0–9 × 50 seeds), every answer solver-
       if (ex.answer.kind !== "choice") throw new Error("choice");
       for (const o of ex.answer.options) expect(o.text!.toLowerCase(), ex.id).not.toMatch(/home|food/);
       expect(calendarFor(ex, "works").runsOut).toBe(0);
+      expect(ex.prompt!.text.includes("keeps savings saved"), ex.id).toBe(P(ex, "l2") === 0);
       expect(calendarFor(ex, "small").runsOut).toBe(P(ex, "w"));
       expect(calendarFor(ex).runsOut).toBe(P(ex, "now"));
       expect([2, 3, 4]).toContain(P(ex, "w"));
     }
+  });
+  it("review H1: every wrong option of a fix or surprise item shows a week that runs out, or the 'breaks Budge's rule' banner (never four ✓ weeks)", () => {
+    for (const ex of [...ofMode("fix"), ...ofMode("surprise")]) {
+      if (ex.answer.kind !== "choice") throw new Error("choice");
+      for (const o of ex.answer.options) {
+        const c = calendarFor(ex, o.id);
+        if (o.id === ex.answer.correct) { expect(c.runsOut, ex.id).toBe(0); expect(c.rule).toBe(false); }
+        else expect(c.runsOut > 0 || c.rule, `${ex.id} ${o.id}`).toBe(true);
+      }
+      // the rule is in the question wherever an option breaks it
+      if (modeOf(ex) === "surprise" || P(ex, "l2") === 0) expect(ex.prompt!.text).toMatch(/savings (stay saved|saved)/);
+    }
+  });
+  it("review M1: the fix finale needs the calendar: the option with the biggest number is right in only some items", () => {
+    const biggestRight = ofMode("fix").map((ex) => {
+      if (ex.answer.kind !== "choice") throw new Error("choice");
+      const cut = (id: string) => (id === "works" ? P(ex, "wk") : P(ex, "once") || P(ex, "sm"));
+      return cut("works") > cut("small");
+    });
+    expect(share(biggestRight)).toBeGreaterThan(0.25);
+    expect(share(biggestRight)).toBeLessThan(0.75);
+    const pools = [...FIX_POOLS.fix0, ...FIX_POOLS.fix1];
+    expect(share(pools.map((x) => x.once > 0))).toBeCloseTo(0.5, 1);
+    for (const x of pools) if (x.once) { expect(x.once).toBeGreaterThan(x.works); expect(x.once).toBeLessThan(4 * weeklyOf(x) - available(x)); }
   });
   it("Month-End Review · surprise: the fund keeps every week covered; the small cut still runs out; the savings would break Rule 3", () => {
     for (const x of SURPRISE_POOL) {
@@ -311,15 +339,16 @@ describe("level table, rounds and pools", () => {
       for (const [m, c] of counts) expect(c, `L${lv} ${m}`).toBeLessThanOrEqual(lv === 0 ? 4 : 3);
       if (lv >= 1) expect(new Set(l.slots.slice(0, -1).map((s) => GAME_OF[s.mode])).size).toBeGreaterThanOrEqual(2);
     });
-    expect(new Set(LEVELS[0]!.slots.map((s) => s.mode))).toEqual(new Set(["gross", "enough"]));
+    expect(new Set(LEVELS[0]!.slots.slice(0, -1).map((s) => s.mode))).toEqual(new Set(["hours", "gross"]));
     // the finale per level band (§J3.4)
     expect(LEVELS.map((l) => l.slots[BAND - 1]!.mode)).toEqual(["enough", "enough", "fix", "leftover", "fix", "fix", "surprise", "surprise", "surprise", "where"]);
   });
-  it("one new idea per level (two where the level table pairs them), each used, and only ideas already introduced are practised", () => {
+  it("one new idea per level, except levels 0 and 3 where the finale form adds its own (closer only); each used, and only ideas already introduced are practised", () => {
     const seen = new Set<string>();
     LEVELS.forEach((l, lv) => {
       const fresh = IDEAS[lv]!;
-      expect(fresh.length).toBeLessThanOrEqual(2);
+      expect(fresh.length, `L${lv}`).toBe(lv === 0 || lv === 3 ? 2 : 1);
+      if (fresh.length === 2) expect(l.slots.slice(0, -1).flatMap(ideaOf), `L${lv}`).not.toContain(fresh[1]); // the second idea is the closer only
       for (const i of fresh) seen.add(i);
       const used = new Set(l.slots.flatMap(ideaOf));
       for (const i of fresh) expect(used.has(i), `L${lv} uses ${i}`).toBe(true);
@@ -335,11 +364,31 @@ describe("level table, rounds and pools", () => {
       for (let level = 0; level <= MP_MAX_LEVEL; level++)
         generateBand(monthPlanner, level, seed, BAND).forEach((ex, i) => expect(ideasOfItem(ex).sort(), ex.id).toEqual(ideaOf(LEVELS[level]!.slots[i]!).sort()));
   });
+  it("review M3: story lines claim nothing a round may not have had (no storm, prices or surprises in between or outro lines)", () => {
+    for (const b of [...Object.values(mpBetween), ...mpOutro]) expect(lines[b.line]!.text, b.line).not.toMatch(/storm|price|surprise|interest|bank/i);
+  });
+  it("review M7: every calendar item says the 4-week month is a simplified model", () => {
+    for (const ex of ALL.filter((e) => gameOf(e) === "review")) expect(ex.a11yDescription, ex.id).toContain(MONTH_MODEL);
+  });
+  it("review M8: every bank item has its own scene and text alternative, naming who and what the item names", () => {
+    expect(new Set(BANK_ITEMS.map((b) => b.a11y)).size).toBe(BANK_ITEMS.length);
+    for (const b of BANK_ITEMS) {
+      for (const who of ["Bobbo", "Rumble"]) if (b.text.includes(who)) expect(b.a11y, b.id).toContain(who);
+      if (/jar/.test(b.text)) expect(b.a11y, b.id).toMatch(/jar/);
+      if (/credit union/.test(b.text) && b.id !== "why") { expect(b.scene).toBe("cu"); expect(b.text).toMatch(/federally insured credit union/); }
+    }
+    for (const ex of ofMode("bank")) expect(ex.a11yDescription).toBe(BANK_ITEMS[P(ex, "q")]!.a11y);
+    expect(lines["bu.hint.limit"]!.text).not.toMatch(/Budge/);
+  });
+  it("review L12: 'who pays the interest' has a saver per variant", () => {
+    expect(SAVERS).toHaveLength(3);
+    for (const ex of ofMode("payer")) expect(ex.prompt!.text).toContain(SAVERS[P(ex, "v")]!.name);
+  });
   it("every pool is at least as big as the slots that draw from it; spec pool sizes (≥ 40 wages, ≥ 30 plans, ≥ 30 shelves, ≥ 30 interest, 10 bank items, ≥ 20 calendars)", () => {
     const size: Record<string, number> = {
       gross: WAGE_POOL.length, takehome: STUB_POOL.length, fits0: FITS_POOLS.fits0.length, fits1: FITS_POOLS.fits1.length, left: LEFT_POOL.length,
       unit2: SHELF_POOLS.unit2.length, unit3: SHELF_POOLS.unit3.length, sale: SALE_POOL.length, fund: FUND_POOL.length, short: SHORT_POOL.length, oppcost: OPP_POOL.length,
-      seed: SEED_POOL.length, seed10: SEED10_POOL.length, payer: 1, bank: BANK_ITEMS.length, enough: ENOUGH_POOL.length, fix0: FIX_POOLS.fix0.length, fix1: FIX_POOLS.fix1.length,
+      seed: SEED_POOL.length, seed10: SEED10_POOL.length, payer: SAVERS.length, bank: BANK_ITEMS.length, enough: ENOUGH_POOL.length, fix0: FIX_POOLS.fix0.length, fix1: FIX_POOLS.fix1.length,
       leftover: END_POOLS.leftover.length, where: END_POOLS.where.length, surprise: SURPRISE_POOL.length,
     };
     for (const [k, slots] of Object.entries(POOL_SLOTS)) expect(size[k], k).toBeGreaterThanOrEqual(slots.length);
@@ -487,7 +536,7 @@ describe("diagnosed first-miss hints", () => {
       for (const s of keypadSlips(ex)) expect(diagnose(ex, Math.round(s.value * 100) / 100), `${ex.id} ${s.why}`).toBe(s.why);
   });
   it("the spec's misconceptions get their own lines", () => {
-    const g = ofMode("gross")[0]!, h = P(g, "h"), r = P(g, "r") / D;
+    const g = ofMode("hours")[0]!, h = P(g, "h"), r = P(g, "r") / D;
     expect(hintFor({ exercise: g, lastAnswer: h + r })).toBe("bu.hint.add");
     expect(hintFor({ exercise: g, lastAnswer: (h + 1) * r })).toBe("bu.hint.hour");
     const t = ofMode("takehome")[0]!;
@@ -498,6 +547,7 @@ describe("diagnosed first-miss hints", () => {
     expect(hintFor({ exercise: l, lastAnswer: (P(l, "pay") - cents(l)) / D })).toBe("bu.hint.spent");
     for (const ex of ofMode("unit").slice(0, 60)) {
       const s = shelfOf(ex), best = bestPack(s.packs);
+      if (best < 0) { expect(hintFor({ exercise: ex, lastAnswer: "k0" })).toBe("bu.hint.unit"); continue; }
       if (biggest(s) !== best) expect(hintFor({ exercise: ex, lastAnswer: `k${biggest(s)}` })).toBe("bu.hint.bigger");
       else if (lowestTag(s) !== best) expect(hintFor({ exercise: ex, lastAnswer: `k${lowestTag(s)}` })).toBe("bu.hint.tag");
     }
@@ -518,6 +568,11 @@ describe("diagnosed first-miss hints", () => {
     expect(hintFor({ exercise: payer, lastAnswer: "budge" })).toBe("bu.hint.payer");
     const fix = ofMode("fix").find((e) => P(e, "l2") === 0)!;
     expect(hintFor({ exercise: fix, lastAnswer: "other" })).toBe("bu.hint.rule");
+    // review H2: in the surprise finale the right answer is an envelope, so the savings line points at the fund
+    for (const ex of ofMode("surprise")) expect(hintFor({ exercise: ex, lastAnswer: "save" })).toBe("bu.hint.rulefund");
+    expect(lines["bu.hint.rulefund"]!.text).not.toMatch(/spend|change/i);
+    expect(hintFor({ exercise: ofMode("where")[0]!, lastAnswer: "spend" })).toBe("bu.hint.where");
+    expect(hintFor({ exercise: ofMode("leftover")[0]!, lastAnswer: "shop" })).toBe("bu.hint.shop");
     expect(hintFor({ exercise: fix, lastAnswer: "small" })).toBe("bu.hint.short");
     const left = ofMode("leftover")[0]!;
     expect(hintFor({ exercise: left, lastAnswer: "vanish" })).toBe("bu.hint.leftover");
@@ -537,7 +592,7 @@ describe("diagnosed first-miss hints", () => {
   });
   it("the helper on screen is the line's speaker: Budge for pay, budgets and prices; Brix for the storm; Hoot for interest and banks", () => {
     for (const k of ["add", "hour", "gross", "over", "savefirst", "bigger", "tag", "sale", "chosen", "nothing", "short", "rule"]) expect(helperFor(`bu.hint.${k}`), k).toBe("budge");
-    for (const k of ["food", "goal", "gap"]) expect(helperFor(`bu.hint.${k}`), k).toBe("brix");
+    for (const k of ["food", "goal", "gap", "rulefund"]) expect(helperFor(`bu.hint.${k}`), k).toBe("brix");
     for (const k of ["years", "total", "percent", "addback", "payer", "insured", "jar"]) expect(helperFor(`bu.hint.${k}`), k).toBe("hoot");
     expect(helperFor("bu.help.emergency")).toBe("brix");
     expect(helperFor("bu.help.interest")).toBe("hoot");
@@ -557,7 +612,7 @@ describe("explanations, praise and worked models", () => {
     }
   });
   it("praise uses the state: the worked model, a fix after a hint, or the item's method on a first try", () => {
-    const ex = ofMode("gross")[0]!;
+    const ex = ofMode("hours")[0]!;
     expect(praiseFor(ex, { hintStage: 2, attempts: 3 })).toEqual(["bu.praise.model"]);
     expect(praiseFor(ex, { hintStage: 1, attempts: 2 })).toEqual(["bu.praise.fixed.payday"]);
     expect(praiseFor(ex, { hintStage: 0, attempts: 1 })).toEqual(["bu.praise.multiply"]);
@@ -567,6 +622,7 @@ describe("explanations, praise and worked models", () => {
     for (const ex of ALL.filter((e) => e.answer.kind === "numeric")) expect(modelSteps(ex).at(-1)!, ex.id).toContain(fmt(cents(ex)));
     for (const ex of ofMode("fits")) expect(modelSteps(ex).at(-1)).toContain(`Plan ${"ABC"[fitsOf(ex).right]}`);
     for (const ex of ofMode("fix")) expect(modelSteps(ex).at(-1)).toMatch(/✓$/);
+    for (const ex of ofMode("fix")) expect(modelSteps(ex).filter((l) => l.endsWith("✓"))).toHaveLength(1);
   });
   it("screen-reader text carries the givens but never the hidden answer", () => {
     for (const ex of ALL) {
@@ -593,6 +649,7 @@ describe("story, voice and labelling", () => {
     for (const b of [...mpIntro, ...mpOutro, ...Object.values(mpBetween)]) expect(lines[b.line], b.line).toBeDefined();
     expect(lines["bu.story.intro1"]!.text).toBe("It's payday at the Seaside Hut, and Budge has a whole month to plan.");
     expect(lines["bu.story.between2"]!.text).toBe("Every dollar has a job.");
+    expect(lines["bu.story.between4"]!.text).toBe("Halfway to payday!");
     expect(lines["bu.story.outro3"]!.text).toBe("Here's your Month Planner sticker!");
   });
   it("every prompt line exists; lines are prefixed bu., short, never praise ability or speed; speakers are in the cast", () => {
@@ -601,7 +658,7 @@ describe("story, voice and labelling", () => {
     const speakers = (cast as { speakers: Record<string, unknown> }).speakers;
     for (const [id, l] of Object.entries(lines)) {
       expect(id.startsWith("bu.")).toBe(true);
-      expect(l.text.length, id).toBeLessThanOrEqual(id === "bu.help.banks" ? 220 : 170);
+      expect(l.text.length, id).toBeLessThanOrEqual(id === "bu.help.banks" ? 240 : 170);
       expect(l.text.toLowerCase(), id).not.toMatch(/\b(smart|clever|genius|brilliant|quick learner|speedy|fast)\b/);
       if (l.speaker) expect(speakers[l.speaker], `${id}: ${l.speaker}`).toBeDefined();
     }

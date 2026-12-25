@@ -65,6 +65,7 @@ export function StormBoard({ st, act, alongIndex, busy, progress }: BoardProps) 
               <tr className="mp-totalrow"><th scope="row">More needed</th><td className="mp-num">{f.reveal ? fmt(rp - em) : "?"}</td></tr>
             </tbody>
           </table>
+          {f.solved && <p className="mp-endnote" data-testid="mp-covered">Budge covers the {fmt(rp - em)} more from her Fun envelope this month.</p>}
           {f.hinted && !f.reveal && (
             <Bars testid="mp-gapbars" max={rp} caption="The gap is the part of the repair the fund doesn't reach." rows={[{ label: "Repair", value: rp, tone: "over" }, { label: "Fund", value: em, tone: "pay", mark: "+ ? more" }]} />
           )}
@@ -81,7 +82,7 @@ export function StormBoard({ st, act, alongIndex, busy, progress }: BoardProps) 
 
 /**
  * Opportunity Cost (money.budget.plan). The Fun envelope holds exactly the price of one thing; two things cost that
- * much; Budge chooses one. Marked with a word ("Budge chooses this"), never colour alone.
+ * much; Budge chooses one. Marked with words ("▲ Budge's choice", not a ✓, which means "correct" elsewhere), never colour alone.
  */
 export function ChoiceBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
   const ex = st.exercise;
@@ -102,7 +103,7 @@ export function ChoiceBoard({ st, act, alongIndex, busy, progress }: BoardProps)
                 <ThingIcon thing={t} />
                 <span className="mp-thing-name">The {thingName(t)}</span>
                 <span className="mp-tag">{fmt(price)}</span>
-                {i === 0 && <span className="mp-chosen">✓ Budge chooses this</span>}
+                {i === 0 && <span className="mp-chosen">▲ Budge's choice</span>}
               </li>
             ))}
           </ul>

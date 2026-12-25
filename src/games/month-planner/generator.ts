@@ -13,14 +13,14 @@ import {
  * more than 4 of the 7 slots at level 0, 3 after.
  *
  *   Lv  new idea                                         Month-End Review
- *   0   tutorial: hours × rate                           enough?
+ *   0   tutorial: hours × rate (chips, then the card)     enough? (closer only)
  *   1   take-home pay after deductions                   enough?
- *   2   a plan can't spend more than the pay             fix one envelope
+ *   2   a plan can't spend more than the pay             fix one envelope (closer only)
  *   3   savings first                                    + the leftover row
  *   4   unit price (2 sizes)                             fix
- *   5   a sale that isn't better (3 sizes)               fix
+ *   5   a sale that isn't better                         fix
  *   6   the emergency fund                               + a surprise
- *   7   opportunity cost                                 + a surprise
+ *   7   opportunity cost (3 sizes on the shelf as practice) + a surprise
  *   8   simple interest                                  + a surprise
  *   9   insured banks and credit unions                  + where the leftover goes
  *
@@ -35,7 +35,7 @@ export const SKILL = {
   banks: "money.save.banks",
 } as const;
 export const MODE_SKILL: Record<Mode, string> = {
-  gross: SKILL.wages, takehome: SKILL.wages, enough: SKILL.wages,
+  hours: SKILL.wages, gross: SKILL.wages, takehome: SKILL.wages, enough: SKILL.wages,
   fits: SKILL.budget, left: SKILL.budget, fund: SKILL.budget, short: SKILL.budget, oppcost: SKILL.budget, fix: SKILL.budget, leftover: SKILL.budget, surprise: SKILL.budget,
   unit: SKILL.compare, sale: SKILL.compare,
   interest: SKILL.interest, total: SKILL.interest, payer: SKILL.interest,
@@ -43,6 +43,7 @@ export const MODE_SKILL: Record<Mode, string> = {
 };
 /** Grown-up objective per mode: constant text, never the item's answer (unit-tested). */
 export const OBJECTIVE: Record<Mode, string> = {
+  hours: "Work out gross pay from equal rows of hourly pay: hours worked times the hourly rate",
   gross: "Work out gross pay as hours worked times the hourly rate",
   takehome: "Work out take-home pay as gross pay minus deductions",
   fits: "Choose the budget plan whose envelopes add up to no more than the pay",
@@ -73,10 +74,10 @@ export type Slot =
 export const IDEAS: readonly (readonly string[])[] = [
   ["gross", "enough"],
   ["takehome"],
-  ["fits", "fix"],
+  ["fits"],
   ["savefirst", "leftover"],
   ["unit"],
-  ["sale", "unit3"],
+  ["sale"],
   ["emergency"],
   ["oppcost"],
   ["interest"],
@@ -85,9 +86,11 @@ export const IDEAS: readonly (readonly string[])[] = [
 export function ideaOf(s: Slot): string[] {
   switch (s.mode) {
     case "fits": return s.save ? ["fits", "savefirst"] : ["fits"];
-    case "fix": return s.save ? ["fix", "savefirst"] : ["fix"];
+    // the fix finale applies level 2's idea (a plan can't spend more than the pay) across the calendar
+    case "fix": return s.save ? ["fits", "savefirst"] : ["fits"];
     case "left": return ["savefirst"];
-    case "unit": return s.n === 3 ? ["unit", "unit3"] : ["unit"];
+    case "unit": return ["unit"]; // 3 sizes is harder practice of the same idea (from level 7)
+    case "hours": return ["gross"];
     case "fund": case "short": case "surprise": return ["emergency"];
     case "interest": case "total": case "payer": return ["interest"];
     case "bank": case "where": return ["banks"];
@@ -98,14 +101,14 @@ export function ideaOf(s: Slot): string[] {
 const S = <M extends Slot["mode"]>(mode: M, extra: object = {}) => ({ mode, ...extra }) as Slot;
 export interface LevelSpec { label: string; slots: readonly Slot[] }
 export const LEVELS: readonly LevelSpec[] = [
-  { label: "Payday: hours times the pay for one hour; is the pay enough for the month?", slots: [S("gross"), S("enough"), S("gross"), S("gross"), S("enough"), S("gross"), S("enough"), S("enough")] },
+  { label: "Payday: hours times the pay for one hour; is the pay enough for the month?", slots: [S("hours"), S("gross"), S("hours"), S("gross"), S("hours"), S("gross"), S("hours"), S("enough")] },
   { label: "Take-home pay: deductions come out of the pay", slots: [S("takehome"), S("gross"), S("takehome"), S("enough"), S("takehome"), S("gross"), S("enough"), S("enough")] },
-  { label: "Envelope Planner opens: a plan can't spend more than the pay", slots: [S("fits", { save: false }), S("takehome"), S("fits", { save: false }), S("fix", { save: false }), S("takehome"), S("fits", { save: false }), S("takehome"), S("fix", { save: false })] },
+  { label: "Envelope Planner opens: a plan can't spend more than the pay", slots: [S("fits", { save: false }), S("takehome"), S("fits", { save: false }), S("gross"), S("takehome"), S("fits", { save: false }), S("takehome"), S("fix", { save: false })] },
   { label: "Savings first: the Save envelope gets $1 of every $10; leftover money is still Budge's", slots: [S("left"), S("fits", { save: true }), S("left"), S("takehome"), S("fits", { save: true }), S("left"), S("takehome"), S("leftover")] },
   { label: "Best Buy opens: the price for one (2 sizes)", slots: [S("unit", { n: 2 }), S("left"), S("unit", { n: 2 }), S("left"), S("unit", { n: 2 }), S("left"), S("leftover"), S("fix", { save: true })] },
-  { label: "A sale that isn't a better deal; 3 sizes on the shelf", slots: [S("sale"), S("unit", { n: 3 }), S("left"), S("sale"), S("unit", { n: 3 }), S("sale"), S("left"), S("fix", { save: true })] },
+  { label: "A sale that isn't a better deal", slots: [S("sale"), S("unit", { n: 2 }), S("left"), S("sale"), S("unit", { n: 2 }), S("sale"), S("left"), S("fix", { save: true })] },
   { label: "Storm Surprise: the emergency fund", slots: [S("fund"), S("short"), S("sale"), S("left"), S("fund"), S("short"), S("sale"), S("surprise")] },
-  { label: "Opportunity cost: what Budge gives up", slots: [S("oppcost"), S("unit", { n: 3 }), S("left"), S("oppcost"), S("unit", { n: 3 }), S("left"), S("oppcost"), S("surprise")] },
+  { label: "Opportunity cost: what Budge gives up (3 sizes on the shelf)", slots: [S("oppcost"), S("unit", { n: 3 }), S("left"), S("oppcost"), S("unit", { n: 3 }), S("left"), S("oppcost"), S("surprise")] },
   { label: "Seed Bank opens: simple interest", slots: [S("interest", { ten: true }), S("total"), S("payer"), S("interest", { ten: false }), S("left"), S("sale"), S("fund"), S("surprise")] },
   { label: "Insured banks and credit unions", slots: [S("bank"), S("interest", { ten: false }), S("takehome"), S("bank"), S("left"), S("unit", { n: 3 }), S("short"), S("where")] },
 ];
@@ -126,6 +129,7 @@ export function poolKey(s: Slot): string {
     case "unit": return `unit${s.n}`;
     case "interest": return s.ten ? "seed10" : "seed";
     case "total": return "seed";
+    case "hours": return "gross";
     default: return s.mode;
   }
 }
@@ -162,7 +166,7 @@ const base = (seed: number, mode: Mode, id: string) => ({
   objectKind: GAME_KIND[mode], variety: GAME_KIND[mode],
 });
 const GAME_KIND: Record<Mode, string> = {
-  gross: "payday", takehome: "payday", fits: "envelopes", left: "envelopes", unit: "bestbuy", sale: "bestbuy", fund: "storm", short: "storm", oppcost: "choice",
+  hours: "payday", gross: "payday", takehome: "payday", fits: "envelopes", left: "envelopes", unit: "bestbuy", sale: "bestbuy", fund: "storm", short: "storm", oppcost: "choice",
   interest: "seed", total: "seed", payer: "seed", bank: "seed", enough: "review", fix: "review", leftover: "review", surprise: "review", where: "review",
 };
 /** A typed money answer: dollars (whole here), checked to the cent. */
@@ -187,22 +191,24 @@ export function grossSlips(w: Wage): { value: number; why: string }[] {
 }
 const distinctFrom = (answer: number, slips: readonly { value: number; why: string }[]) =>
   slips.every((x) => x.value !== answer && x.value > 0) && slips.every((x, i) => slips.every((y, j) => j <= i || x.value !== y.value || x.why === y.why));
-/** Hours 2–12, rate $5–$15 (whole dollars, game numbers), gross ≤ $180. The tutorial's pair (3 h × $5) is kept out. */
+/** Hours 2–12, rate $8–$15 (whole dollars, game numbers, none below the US federal minimum of $7.25), gross ≤ $180. The tutorial's pair (3 h × $8) is kept out. */
 export const WAGE_POOL: Wage[] = buildPool<Wage>("wage", 48, (r) => {
-  const w = { h: r.int(2, 12), r: r.int(5, 15) * D };
-  if (w.h * w.r > 180 * D || (w.h === 3 && w.r === 5 * D)) return null;
+  const w = { h: r.int(2, 12), r: r.int(8, 15) * D };
+  if (w.h * w.r > 180 * D || (w.h === 3 && w.r === 8 * D)) return null;
   if (!distinctFrom(w.h * w.r, grossSlips({ h: w.h, r: w.r / D }).map((s) => ({ ...s, value: s.value * D })))) return null;
   return w;
 }, (w) => `${w.h}x${w.r}`);
 const grossA11y = (w: Wage) =>
   `Budge's time card from the Seaside Hut: ${w.h} hours worked, ${fmt(w.r)} for each hour. Game numbers. Type how much she earned in dollars, then press Done.`;
-function grossItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
+function grossItem(rng: Rng, mode: "gross" | "hours", id: string, seed: number, ctx: Ctx): Item {
   const w = WAGE_POOL[dealt(rng, ctx, "gross", WAGE_POOL.length)]!;
   return {
-    ...base(seed, "gross", id),
+    ...base(seed, mode, id),
     answer: money(w.h * w.r),
-    params: { m: m("gross"), h: w.h, r: w.r },
-    prompt: { line: "bu.prompt.gross", text: `Budge worked ${w.h} hours at ${fmt(w.r)} an hour. How much did she earn?` },
+    params: { m: m(mode), h: w.h, r: w.r },
+    prompt: mode === "hours"
+      ? { line: "bu.prompt.hours", text: `Budge worked ${w.h} hours at ${fmt(w.r)} an hour. Each row is one hour's pay. How much did she earn?` }
+      : { line: "bu.prompt.gross", text: `Budge worked ${w.h} hours at ${fmt(w.r)} an hour. How much did she earn?` },
     a11yDescription: grossA11y(w),
   };
 }
@@ -217,7 +223,7 @@ export function takehomeSlips(s: Stub): { value: number; why: string }[] {
 }
 /** Gross $40–$180 from a wage pair; deductions D whole dollars, about 10–20 % of gross. */
 export const STUB_POOL: Stub[] = buildPool<Stub>("stub", 44, (r) => {
-  const h = r.int(4, 12), rate = r.int(5, 15);
+  const h = r.int(4, 12), rate = r.int(8, 15);
   const g = h * rate;
   if (g < 40 || g > 180) return null;
   const lo = Math.ceil(g * 0.1), hi = Math.floor(g * 0.2);
@@ -363,6 +369,11 @@ export const COUNTS = [2, 3, 4, 5, 6, 8, 10, 12] as const;
 function makeShelf(r: Rng, n: 2 | 3, i: number): Shelf | null {
   const counts = r.shuffle([...COUNTS]).slice(0, n).sort((a, b) => a - b);
   const units = counts.map(() => r.int(20, 99));
+  // 2 sizes: every sixth item is an exact tie, so "They cost the same for one" is sometimes right
+  if (n === 2 && i % 6 === 5) {
+    const tie = counts.map((c) => ({ count: c, price: c * units[0]! }));
+    return { item: r.int(0, SHELF.length - 1), packs: tie };
+  }
   const packs = counts.map((c, k) => ({ count: c, price: c * units[k]! }));
   const best = bestPack(packs);
   if (best !== i % n || unitGap(packs) < 5) return null;
@@ -392,9 +403,9 @@ function unitItem(rng: Rng, n: 2 | 3, id: string, seed: number, ctx: Ctx): Item 
   s.packs.forEach((pk, k) => { params[`c${k}`] = pk.count; params[`p${k}`] = pk.price; });
   return {
     ...base(seed, "unit", id),
-    answer: { kind: "choice", correct: `k${best}`, options: opts },
+    answer: { kind: "choice", correct: best < 0 ? "same" : `k${best}`, options: opts },
     params,
-    prompt: { line: n === 2 ? "bu.prompt.unit" : "bu.prompt.unit3", text: `Which is the better value: the lowest price for one ${SHELF[s.item]!.one}?` },
+    prompt: { line: n === 2 ? "bu.prompt.unit" : "bu.prompt.unit3", text: n === 2 ? `Which pack is the better value (the lowest price for one ${SHELF[s.item]!.one}), or do they cost the same for one?` : `Which pack is the better value (the lowest price for one ${SHELF[s.item]!.one})?` },
     a11yDescription: `The market shelf: ${s.packs.map((pk) => packText(s, pk)).join("; ")}. Game prices.`,
   };
 }
@@ -479,7 +490,7 @@ function oppItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
   const A = thingName(x.a), B = thingName(x.b);
   return {
     ...base(seed, "oppcost", id),
-    answer: { kind: "choice", correct: "other", options: rng.shuffle([opt("other", `The ${B}`), opt("chosen", `The ${A}`), opt("nothing", "Nothing: she still has money")]) },
+    answer: { kind: "choice", correct: "other", options: rng.shuffle([opt("other", `The ${B}`), opt("chosen", `The ${A}`), opt("nothing", "Nothing: choosing is free")]) },
     params: { m: m("oppcost"), a: x.a, b: x.b, pr: x.price },
     prompt: { line: "bu.prompt.choice", text: `Budge has ${fmt(x.price)} for fun. The ${A} and the ${B} each cost ${fmt(x.price)}. She chooses the ${A}. What is the opportunity cost?` },
     a11yDescription: `Budge's Fun envelope holds ${fmt(x.price)}. Two price tags: the ${A}, ${fmt(x.price)}; the ${B}, ${fmt(x.price)}. Budge chooses the ${A}. Game prices.`,
@@ -528,34 +539,41 @@ function seedItem(rng: Rng, mode: "interest" | "total", ten: boolean, id: string
     a11yDescription: `${seedA11y(x)} Type the ${mode === "interest" ? "interest" : "total"} in dollars, then press Done.`,
   };
 }
-function payerItem(rng: Rng, id: string, seed: number): Item {
+/** "Who pays the interest?" with three savers (so a repeated level isn't the same item every round). */
+export const SAVERS = [{ name: "Budge", her: "her" }, { name: "Bobbo", her: "his" }, { name: "Rumble", her: "his" }] as const;
+function payerItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
+  const v = dealt(rng, ctx, "payer", SAVERS.length);
+  const sv = SAVERS[v]!;
   return {
     ...base(seed, "payer", id),
-    answer: { kind: "choice", correct: "bank", options: rng.shuffle([opt("bank", "The bank pays Budge"), opt("budge", "Budge pays the bank"), opt("nobody", "Nobody: it just appears")]) },
-    params: { m: m("payer") },
-    prompt: { line: "bu.prompt.payer", text: "Budge keeps her savings in Hoot's seed bank. Who pays the interest on Budge's savings?" },
-    a11yDescription: "Hoot's seed bank, a little round building with a leaf sign, where Budge keeps her savings account. Savings there earn interest each year.",
+    answer: { kind: "choice", correct: "bank", options: rng.shuffle([opt("bank", `The bank pays ${sv.name}`), opt("budge", `${sv.name} pays the bank`), opt("nobody", "Nobody: it just appears")]) },
+    params: { m: m("payer"), v },
+    prompt: { line: "bu.prompt.payer", text: `${sv.name} keeps ${sv.her} savings in Hoot's seed bank. Who pays the interest on ${sv.name}'s savings?` },
+    a11yDescription: `Hoot's seed bank, a little round building with a leaf sign, where ${sv.name} keeps a savings account. Savings there earn interest each year.`,
   };
 }
 
 /**
  * Deposit-insurance concept items (Hoot). Every statement follows the FDIC's and the NCUA's own wording (docs/worlds/
  * month-planner.md, sources M1 and M2): insured deposits are protected up to a limit, even if the bank or credit union
- * closes; cash at home isn't deposit insurance's job. No real institution is named, and every amount is far under the
+ * closes; cash at home isn't deposit insurance's job. Credit unions are called federally insured (some are privately
+ * insured, M2). Each item has its own scene and text alternative, so the words match the screen. No real institution is named, and every amount is far under the
  * limit, so the child-facing words are "protected, up to a limit".
  */
-export interface BankItem { id: string; text: string; correct: string; options: readonly [string, string][]; hint: Record<string, string> }
+export type BankScene = "bank" | "cu" | "jar" | "jarbank" | "accounts";
+export interface BankItem { id: string; text: string; correct: string; options: readonly [string, string][]; hint: Record<string, string>; scene: BankScene; a11y: string }
+const SEEDBANK = "Hoot's seed bank, a little round building with a leaf sign: an insured bank in the game.";
 export const BANK_ITEMS: readonly BankItem[] = [
-  { id: "closes", text: "Budge has $300.00 saved at an insured bank. If the bank closed, what would happen to her savings?", correct: "protected", options: [["protected", "They're protected by deposit insurance"], ["lose", "She would lose them"], ["half", "She would get back half"]], hint: { lose: "insured", half: "insured" } },
-  { id: "notcovered", text: "Which of these is NOT protected by deposit insurance?", correct: "jar", options: [["jar", "$50.00 in a jar at home"], ["savings", "$50.00 in a savings account at an insured bank"], ["checking", "$50.00 in a checking account at an insured bank"]], hint: { savings: "jar", checking: "jar" } },
-  { id: "creditunion", text: "Bobbo saves $200.00 at an insured credit union. Is it protected by deposit insurance?", correct: "yes", options: [["yes", "Yes, up to a limit"], ["banksonly", "No: only banks have deposit insurance"], ["over", "Only the part over $1,000.00"]], hint: { banksonly: "cu", over: "limit" } },
-  { id: "limit", text: "How much of Budge's savings does deposit insurance protect at an insured bank?", correct: "uptolimit", options: [["uptolimit", "Her deposits, up to a limit"], ["nolimit", "Any amount at all: there's no limit"], ["first10", "Only the first $10.00"]], hint: { nolimit: "limit", first10: "limit" } },
-  { id: "interest", text: "Budge could keep $200.00 in a jar at home or in a savings account at the seed bank. Which one can earn interest?", correct: "account", options: [["account", "The savings account at the seed bank"], ["jarhome", "The jar at home"], ["both", "Both earn the same"]], hint: { jarhome: "jar", both: "jar" } },
-  { id: "stillhers", text: "Budge deposits $100.00 at the seed bank. Whose money is it now?", correct: "hers", options: [["hers", "Still Budge's: she can take it out"], ["banks", "The bank's: she can't get it back"], ["gone", "Nobody's: it's spent"]], hint: { banks: "stillhers", gone: "stillhers" } },
-  { id: "why", text: "Why do many people keep their savings in an insured bank or credit union?", correct: "safe", options: [["safe", "It's protected, up to a limit, and it can earn interest"], ["spend", "So the bank can spend it for them"], ["never", "So it can never be taken out"]], hint: { spend: "stillhers", never: "stillhers" } },
-  { id: "twoaccounts", text: "Budge has $300.00 in savings and $100.00 in checking at one insured bank. How much is protected?", correct: "all", options: [["all", "All $400.00"], ["savingsonly", "Only the $300.00 in savings"], ["none", "None of it"]], hint: { savingsonly: "accounts", none: "insured" } },
-  { id: "cucloses", text: "Rumble saves $150.00 at an insured credit union. If it closed, what would happen to his savings?", correct: "protected", options: [["protected", "They're protected by deposit insurance"], ["lose", "He would lose them"], ["half", "He would get back half"]], hint: { lose: "insured", half: "insured" } },
-  { id: "lostjar", text: "Budge's $40.00 in a jar at home goes missing. Does deposit insurance pay it back?", correct: "no", options: [["no", "No: it protects money deposited in insured banks and credit unions"], ["yes", "Yes, all of it"], ["halfback", "Yes, half of it"]], hint: { yes: "jar", halfback: "jar" } },
+  { id: "closes", scene: "bank", a11y: `${SEEDBANK} Budge's savings card there: $300.00.`, text: "Budge has $300.00 saved at an insured bank. If the bank closed, what would happen to her savings?", correct: "protected", options: [["protected", "They're protected by deposit insurance"], ["lose", "She would lose them"], ["half", "She would get back half"]], hint: { lose: "insured", half: "insured" } },
+  { id: "notcovered", scene: "jarbank", a11y: `A jar of cash on a shelf at home, $50.00, beside ${SEEDBANK}`, text: "Which of these is NOT protected by deposit insurance?", correct: "jar", options: [["jar", "$50.00 in a jar at home"], ["savings", "$50.00 in a savings account at an insured bank"], ["checking", "$50.00 in a checking account at an insured bank"]], hint: { savings: "jar", checking: "jar" } },
+  { id: "creditunion", scene: "cu", a11y: "A credit union building (federally insured, in the game) and Bobbo's savings card there: $200.00.", text: "Bobbo saves $200.00 at a federally insured credit union. Is it protected by deposit insurance?", correct: "yes", options: [["yes", "Yes, up to a limit"], ["banksonly", "No: only banks have deposit insurance"], ["over", "Only the part over $1,000.00"]], hint: { banksonly: "cu", over: "limit" } },
+  { id: "limit", scene: "bank", a11y: `${SEEDBANK} Budge's savings card there.`, text: "How much of Budge's savings does deposit insurance protect at an insured bank?", correct: "uptolimit", options: [["uptolimit", "Her deposits, up to a limit"], ["nolimit", "Any amount at all: there's no limit"], ["first10", "Only the first $10.00"]], hint: { nolimit: "limit", first10: "limit" } },
+  { id: "interest", scene: "jarbank", a11y: `A jar of cash on a shelf at home, $200.00, beside ${SEEDBANK}`, text: "Budge could keep $200.00 in a jar at home or in a savings account at the seed bank. Which one can earn interest?", correct: "account", options: [["account", "The savings account at the seed bank"], ["jarhome", "The jar at home"], ["both", "Both earn the same"]], hint: { jarhome: "jar", both: "jar" } },
+  { id: "stillhers", scene: "bank", a11y: `${SEEDBANK} Budge's deposit slip: $100.00.`, text: "Budge deposits $100.00 at the seed bank. Whose money is it now?", correct: "hers", options: [["hers", "Still Budge's: she can take it out"], ["banks", "The bank's: she can't get it back"], ["gone", "Nobody's: it's spent"]], hint: { banks: "stillhers", gone: "stillhers" } },
+  { id: "why", scene: "jarbank", a11y: `A jar of cash on a shelf at home beside ${SEEDBANK}`, text: "Why do many people keep their savings in an insured bank or credit union?", correct: "safe", options: [["safe", "It's protected, up to a limit, and it can earn interest"], ["spend", "So the bank can spend it for them"], ["never", "So it can never be taken out"]], hint: { spend: "stillhers", never: "stillhers" } },
+  { id: "twoaccounts", scene: "accounts", a11y: `${SEEDBANK} Two of Budge's account cards there: savings $300.00 and checking $100.00.`, text: "Budge has $300.00 in savings and $100.00 in checking at one insured bank. How much is protected?", correct: "all", options: [["all", "All $400.00"], ["savingsonly", "Only the $300.00 in savings"], ["none", "None of it"]], hint: { savingsonly: "accounts", none: "insured" } },
+  { id: "cucloses", scene: "cu", a11y: "A credit union building (federally insured, in the game) and Rumble's savings card there: $150.00.", text: "Rumble saves $150.00 at a federally insured credit union. If it closed, what would happen to his savings?", correct: "protected", options: [["protected", "They're protected by deposit insurance"], ["lose", "He would lose them"], ["half", "He would get back half"]], hint: { lose: "insured", half: "insured" } },
+  { id: "lostjar", scene: "jar", a11y: "An empty jar on a shelf at home, where Budge kept $40.00 in cash.", text: "Budge's $40.00 in a jar at home goes missing. Does deposit insurance pay it back?", correct: "no", options: [["no", "No: it protects money deposited in insured banks and credit unions"], ["yes", "Yes, all of it"], ["halfback", "Yes, half of it"]], hint: { yes: "jar", halfback: "jar" } },
 ];
 function bankItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
   const q = dealt(rng, ctx, "bank", BANK_ITEMS.length);
@@ -565,7 +583,7 @@ function bankItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
     answer: { kind: "choice", correct: b.correct, options: rng.shuffle(b.options.map(([i, t]) => opt(i, t))) },
     params: { m: m("bank"), q },
     prompt: { line: `bu.prompt.bank.${b.id}`, text: b.text },
-    a11yDescription: "Hoot's seed bank, an insured bank in the game. Deposits there are protected by deposit insurance, up to a limit.",
+    a11yDescription: b.a11y,
   };
 }
 
@@ -594,14 +612,16 @@ export const ENOUGH_POOL: Enough[] = buildPool<Enough>("enough", 30, (r, i) => {
   return pay >= 30 * D && pay <= 240 * D && enoughOutcome(x) === want ? x : null;
 }, (x) => `${x.pay}-${x.w}`);
 
-export interface Fix extends Month { target: 2 | 3; works: number; small: number; more: number; level2: boolean }
+export interface Fix extends Month { target: 2 | 3; works: number; small: number; once: number; more: number; level2: boolean }
 /**
- * Levels 2–5: the plan runs out in week 4 (or sooner). Three changes, exactly one of which works: cut the Fun (or Boat)
- * money by `works` a week (the calendar walk covers all four weeks); cut it by only `small` (still runs out); and either
- * (level 2) spend more on the other want, or (level 3+) use the Save envelope, which breaks "savings stay saved". No
- * change ever touches Home or Food.
+ * Levels 2–5: the plan runs out in week 4. Three changes, exactly one of which works (unit-tested with the calendar
+ * walk): cut the Fun (or Boat) money by `works` every week; a change that is too small, which alternates by item between
+ * a smaller weekly cut (`small`) and a bigger cut in week 4 only (`once`, more than the weekly cut but less than the
+ * shortfall), so the biggest number on an option is right in only about half the items and the weeks have to be walked;
+ * and either (level 2) spend more on the other want, or (level 3+) use the Save envelope, which breaks "savings stay
+ * saved" (the question names that rule). No change ever touches Home or Food.
  */
-function makeFix(r: Rng, save: boolean): Fix | null {
+function makeFix(r: Rng, save: boolean, i: number): Fix | null {
   const pay = r.int(save ? 26 : 24, 40) * 10 * D;
   const sv = save ? saveFirst(pay) : 0;
   const wk = weekly(r, [30, 50], [20, 30]);
@@ -610,31 +630,41 @@ function makeFix(r: Rng, save: boolean): Fix | null {
   if (short < 10 * D || short > 40 * D) return null;
   const target = r.chance(0.6) ? 3 : 2;
   const works = Math.ceil(short / 4 / (5 * D)) * 5 * D;
-  const small = works - 5 * D;
-  if (small < 5 * D || wk[target]! < works + 5 * D) return null;
-  const x: Fix = { pay, save: sv, em: 0, weekly: wk, target, works, small, more: 5 * D, level2: !save };
-  if (!lastsWith(x, "works") || lastsWith(x, "small") || lastsWith(x, "other")) return null;
-  // the savings would cover the gap (so "use the savings" fails only by the rule, never by the numbers)
-  if (save && A + sv < 4 * W) return null;
+  if (wk[target]! < works + 5 * D) return null;
+  let small = 0, once = 0;
+  if (i % 2 === 0) {
+    small = works - 5 * D;
+    if (small < 5 * D) return null;
+  } else {
+    const lo = works / (5 * D) + 1, hi = Math.min(Math.ceil(short / (5 * D)) - 1, wk[target]! / (5 * D));
+    if (hi < lo) return null;
+    once = r.int(lo, hi) * 5 * D;
+  }
+  const x: Fix = { pay, save: sv, em: 0, weekly: wk, target, works, small, once, more: 5 * D, level2: !save };
+  if (!lastsWith(x, "works") || lastsWith(x, "small") || lastsWith(x, "other") || coversWith(x, "small")) return null;
   return x;
 }
 export type FixChange = "works" | "small" | "other";
-/** The month's weekly spending after a change (the third change: level 2 spends more on the other want; level 3+ uses the savings). */
+/** Breaks a rule rather than the numbers: level 3+'s "use the savings" (Rule 3: savings stay saved). */
+export const breaksRule = (x: Pick<Fix, "level2">, c: FixChange) => c === "other" && !x.level2;
+/** The month's weekly spending after a change (level 2's third change spends more on the other want). */
 export function weeklyAfter(x: Fix, c: FixChange): number {
   const W = weeklyOf(x);
   if (c === "works") return W - x.works;
   if (c === "small") return W - x.small;
   return x.level2 ? W + x.more : W;
 }
-/** Money available after a change (only "use the savings" changes it). */
-export const availableAfter = (x: Fix, c: FixChange) => available(x) + (c === "other" && !x.level2 ? x.save : 0);
-/** Does the change make the money last (calendar walk) — and keep the rules (Rule 3: savings stay saved)? */
-export const lastsWith = (x: Fix, c: FixChange) => walkMonth(availableAfter(x, c), weeklyAfter(x, c)).runsOut === 0 && !(c === "other" && !x.level2);
+/** Money available for the weeks after a change (only "use the savings" would change it). */
+export const availableAfter = (x: Fix, c: FixChange) => available(x) + (breaksRule(x, c) ? x.save : 0);
+/** The calendar walk with a change (a one-week cut lowers week 4 only). */
+export const fixWalk = (x: Fix, c: FixChange) => walkMonth(availableAfter(x, c), weeklyAfter(x, c), c === "small" && x.once ? { week: 4, amount: -x.once } : null);
+/** Does the change make the money last (calendar walk) and keep the rules? */
+export const lastsWith = (x: Fix, c: FixChange) => fixWalk(x, c).runsOut === 0 && !breaksRule(x, c);
 /** Money-wise only (the calendar walk, ignoring Rule 3). */
-export const coversWith = (x: Fix, c: FixChange) => walkMonth(availableAfter(x, c), weeklyAfter(x, c)).runsOut === 0;
+export const coversWith = (x: Fix, c: FixChange) => fixWalk(x, c).runsOut === 0;
 export const FIX_POOLS: Record<"fix0" | "fix1", Fix[]> = {
-  fix0: buildPool<Fix>("fix0", 24, (r) => makeFix(r, false), (x) => JSON.stringify([x.pay, x.weekly, x.target])),
-  fix1: buildPool<Fix>("fix1", 24, (r) => makeFix(r, true), (x) => JSON.stringify([x.pay, x.weekly, x.target])),
+  fix0: buildPool<Fix>("fix0", 24, (r, i) => makeFix(r, false, i), (x) => JSON.stringify([x.pay, x.weekly, x.target, x.once])),
+  fix1: buildPool<Fix>("fix1", 24, (r, i) => makeFix(r, true, i), (x) => JSON.stringify([x.pay, x.weekly, x.target, x.once])),
 };
 
 export interface End extends Month { end: number }
@@ -689,7 +719,7 @@ export function monthOf(ex: Pick<Exercise, "params">): Month {
 }
 export function fixOf(ex: Pick<Exercise, "params">): Fix {
   const P = (k: string) => ex.params?.[k] ?? 0;
-  return { ...monthOf(ex), target: P("tg") === 2 ? 2 : 3, works: P("wk"), small: P("sm"), more: P("mo"), level2: P("l2") === 1 };
+  return { ...monthOf(ex), target: P("tg") === 2 ? 2 : 3, works: P("wk"), small: P("sm"), once: P("once"), more: P("mo"), level2: P("l2") === 1 };
 }
 export function surpriseOf(ex: Pick<Exercise, "params">): Surprise {
   const P = (k: string) => ex.params?.[k] ?? 0;
@@ -697,8 +727,9 @@ export function surpriseOf(ex: Pick<Exercise, "params">): Surprise {
 }
 const monthParams = (x: Month) => ({ pay: x.pay, s: x.save, em: x.em, w0: x.weekly[0], w1: x.weekly[1], w2: x.weekly[2], w3: x.weekly[3] });
 export const weeklyText = (x: Pick<Month, "weekly">) => WEEKLY.map((n, i) => `${n} ${fmt(x.weekly[i]!)}`).join(", ");
+export const MONTH_MODEL = "Simplified model: a month is shown as 4 weeks with the same spending each week.";
 const monthA11y = (x: Month) =>
-  `Budge's month: pay ${fmt(x.pay)}.${x.save ? ` Save envelope first: ${fmt(x.save)}.` : ""}${x.em ? ` Emergency envelope: ${fmt(x.em)}.` : ""} Each week: ${weeklyText(x)}, ${fmt(weeklyOf(x))} a week for 4 weeks. Game numbers.`;
+  `${MONTH_MODEL} Budge's month: pay ${fmt(x.pay)}.${x.save ? ` Save envelope first: ${fmt(x.save)}.` : ""}${x.em ? ` Emergency envelope: ${fmt(x.em)}.` : ""} Each week: ${weeklyText(x)}, ${fmt(weeklyOf(x))} a week for 4 weeks. Game numbers.`;
 export const TARGET_NAME: Record<2 | 3, string> = { 2: "the boat", 3: "fun" };
 const otherTarget = (t: 2 | 3): 2 | 3 => (t === 2 ? 3 : 2);
 function enoughItem(rng: Rng, id: string, seed: number, ctx: Ctx, closer: boolean): Item {
@@ -709,16 +740,14 @@ function enoughItem(rng: Rng, id: string, seed: number, ctx: Ctx, closer: boolea
     answer: { kind: "choice", correct: enoughOutcome(x), options: [opt("some", "Enough, with some left over"), opt("exact", "Exactly enough"), opt("short", "Not enough: the plan needs a change")] },
     params: { m: m("enough"), pay: x.pay, wk: x.w },
     prompt: { line: "bu.prompt.enough", text: `Budge's pay is ${fmt(x.pay)}. She plans to spend ${fmt(x.w)} each week for 4 weeks. Is her pay enough?` },
-    a11yDescription: `The calendar strip: 4 weeks, ${fmt(x.w)} planned each week. Budge's pay: ${fmt(x.pay)}. Game numbers.`,
+    a11yDescription: `${MONTH_MODEL} The calendar strip: 4 weeks, ${fmt(x.w)} planned each week. Budge's pay: ${fmt(x.pay)}. Game numbers.`,
   };
 }
-export function weekRunsOut(x: Fix, c: FixChange): number {
-  return walkMonth(availableAfter(x, c), weeklyAfter(x, c)).runsOut;
-}
+export const weekRunsOut = (x: Fix, c: FixChange) => fixWalk(x, c).runsOut;
 export const fixOptionText = (x: Fix, c: FixChange) => {
   const t = x.target, cur = x.weekly[t]!;
   if (c === "works") return `Spend ${fmt(cur - x.works)} a week on ${TARGET_NAME[t]}, not ${fmt(cur)}`;
-  if (c === "small") return `Spend ${fmt(cur - x.small)} a week on ${TARGET_NAME[t]}, not ${fmt(cur)}`;
+  if (c === "small") return x.once ? `Spend ${fmt(x.once)} less on ${TARGET_NAME[t]} in week 4 only` : `Spend ${fmt(cur - x.small)} a week on ${TARGET_NAME[t]}, not ${fmt(cur)}`;
   const o = otherTarget(t);
   return x.level2 ? `Spend ${fmt(x.weekly[o]! + x.more)} a week on ${TARGET_NAME[o]}, not ${fmt(x.weekly[o]!)}` : `Use the ${fmt(x.save)} in the Save envelope`;
 };
@@ -726,12 +755,13 @@ function fixItem(rng: Rng, save: boolean, id: string, seed: number, ctx: Ctx, cl
   const key = save ? "fix1" : "fix0";
   const x = FIX_POOLS[key][dealt(rng, ctx, key, FIX_POOLS[key].length)]!;
   const now = walkMonth(available(x), weeklyOf(x)).runsOut;
+  const rule = save ? " and keeps savings saved" : "";
   return {
     ...base(seed, "fix", id),
     ...(closer ? { closer: true } : {}),
     answer: { kind: "choice", correct: "works", options: rng.shuffle((["works", "small", "other"] as const).map((c) => opt(c, fixOptionText(x, c)))) },
-    params: { m: m("fix"), ...monthParams(x), tg: x.target, wk: x.works, sm: x.small, mo: x.more, l2: x.level2 ? 1 : 0, now, w: weekRunsOut(x, "small") },
-    prompt: { line: "bu.prompt.fix", text: `With this plan, the money runs out in week ${now}. Which change makes it last until payday?` },
+    params: { m: m("fix"), ...monthParams(x), tg: x.target, wk: x.works, sm: x.small, once: x.once, mo: x.more, l2: x.level2 ? 1 : 0, now, w: weekRunsOut(x, "small") },
+    prompt: { line: save ? "bu.prompt.fix" : "bu.prompt.fix2", text: `With this plan, the money runs out in week ${now}. Which change makes it last until payday${rule}?` },
     a11yDescription: `${monthA11y(x)} Budge's rules: the plan spends no more than the pay${save ? ", savings come first, and savings stay saved" : ""}.`,
   };
 }
@@ -758,7 +788,7 @@ function surpriseItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
     closer: true,
     answer: { kind: "choice", correct: "fund", options: rng.shuffle([opt("fund", `Pay it from the Emergency envelope (${fmt(x.em)})`), opt("save", `Use the ${fmt(x.save)} in the Save envelope`), opt("small", `Spend ${fmt(x.cut)} less on fun in week ${x.week}`)]) },
     params: { m: m("surprise"), ...monthParams(x), rp: x.repair, rw: x.week, cut: x.cut, w: surpriseWalk(x, "small").runsOut },
-    prompt: { line: "bu.prompt.surprise", text: `A storm! The window repair costs ${fmt(x.repair)} in week ${x.week}. How should Budge pay so the money lasts until payday?` },
+    prompt: { line: "bu.prompt.surprise", text: `A storm! The window repair costs ${fmt(x.repair)} in week ${x.week}. How should Budge pay, so the money lasts until payday and savings stay saved?` },
     a11yDescription: `${monthA11y(x)} In week ${x.week}, a surprise: the window repair, ${fmt(x.repair)}. Budge's rules: savings come first and stay saved; the Emergency envelope is for surprises.`,
   };
 }
@@ -767,7 +797,7 @@ function surpriseItem(rng: Rng, id: string, seed: number, ctx: Ctx): Item {
 
 function itemFor(rng: Rng, s: Slot, id: string, seed: number, ctx: Ctx, closer: boolean): Item {
   switch (s.mode) {
-    case "gross": return grossItem(rng, id, seed, ctx);
+    case "gross": case "hours": return grossItem(rng, s.mode, id, seed, ctx);
     case "takehome": return takehomeItem(rng, id, seed, ctx);
     case "fits": return fitsItem(rng, s.save, id, seed, ctx);
     case "left": return leftItem(rng, id, seed, ctx);
@@ -778,7 +808,7 @@ function itemFor(rng: Rng, s: Slot, id: string, seed: number, ctx: Ctx, closer: 
     case "oppcost": return oppItem(rng, id, seed, ctx);
     case "interest": return seedItem(rng, "interest", s.ten, id, seed, ctx);
     case "total": return seedItem(rng, "total", false, id, seed, ctx);
-    case "payer": return payerItem(rng, id, seed);
+    case "payer": return payerItem(rng, id, seed, ctx);
     case "bank": return bankItem(rng, id, seed, ctx);
     case "enough": return enoughItem(rng, id, seed, ctx, closer);
     case "fix": return fixItem(rng, s.save, id, seed, ctx, closer);
@@ -787,15 +817,15 @@ function itemFor(rng: Rng, s: Slot, id: string, seed: number, ctx: Ctx, closer: 
   }
 }
 
-/** The guided first exercise: 3 hours at $5.00 an hour, with the hours drawn as rows of dollar chips. */
+/** The guided first exercise: 3 hours at $8.00 an hour, with the hours drawn as rows of dollar chips. */
 export function tutorialItem(): Item {
-  const w: Wage = { h: 3, r: 5 * D };
+  const w: Wage = { h: 3, r: 8 * D };
   return {
-    ...base(11, "gross", "bu-tutorial-gross"),
+    ...base(11, "hours", "bu-tutorial-hours"),
     tutorial: true,
     answer: money(w.h * w.r),
-    params: { m: m("gross"), h: w.h, r: w.r, lv: 0, tut: 1 },
-    prompt: { line: "bu.prompt.tutorial", text: "Budge worked 3 hours at $5.00 an hour. Each row is one hour's pay. How much did she earn?" },
+    params: { m: m("hours"), h: w.h, r: w.r, lv: 0 },
+    prompt: { line: "bu.prompt.tutorial", text: "Budge worked 3 hours at $8.00 an hour. Each row is one hour's pay. How much did she earn?" },
     a11yDescription: grossA11y(w),
   };
 }

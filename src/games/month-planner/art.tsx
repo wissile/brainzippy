@@ -93,6 +93,35 @@ export function SeedBankHouse({ s = 1 }: { s?: number }) {
     </g>
   );
 }
+/** A credit union (in the game): a gabled building with a round window and a handshake-free, text-free door. */
+export function CreditUnionHouse({ s = 1 }: { s?: number }) {
+  return (
+    <g transform={`scale(${s})`}>
+      <rect x="-86" y="-96" width="172" height="96" fill="#E8EEF8" {...S} strokeWidth="7" />
+      <path d="M-100 -92 L0 -150 L100 -92 Z" fill={MP.mustard} {...S} strokeWidth="7" />
+      <circle cx="0" cy="-116" r="14" fill={MP.glass} {...S} strokeWidth="5" />
+      <rect x="-24" y="-62" width="48" height="62" rx="6" fill={MP.tealDeep} {...S} strokeWidth="6" />
+      {[-60, 60].map((x) => <rect key={x} x={x - 14} y="-74" width="28" height="30" rx="4" fill={MP.glass} {...S} strokeWidth="5" />)}
+      <rect x="-110" y="-4" width="220" height="12" rx="4" fill={MP.sand} {...S} strokeWidth="5" />
+    </g>
+  );
+}
+/** A glass jar of cash on a shelf at home (or empty), for the deposit-insurance items. */
+export function JarArt({ empty = false }: { empty?: boolean }) {
+  return (
+    <svg className="mp-jar" viewBox="0 0 120 150" aria-hidden="true">
+      <rect x="8" y="132" width="104" height="12" rx="4" fill={MP.wood} {...S} strokeWidth="4" />
+      <rect x="34" y="18" width="52" height="14" rx="4" fill={MP.grey} {...S} strokeWidth="4" />
+      <path d="M30 32 H90 Q100 40 100 56 V120 Q100 132 88 132 H32 Q20 132 20 120 V56 Q20 40 30 32 Z" fill={MP.glass} opacity="0.8" {...S} strokeWidth="5" />
+      {!empty && <>
+        <rect x="32" y="92" width="56" height="30" rx="4" fill="#CFE8C4" {...S} strokeWidth="3" />
+        <rect x="36" y="80" width="50" height="14" rx="3" fill="#CFE8C4" {...S} strokeWidth="3" transform="rotate(-8 60 87)" />
+        <circle cx="48" cy="72" r="8" fill={MP.mustard} {...S} strokeWidth="3" />
+      </>}
+    </svg>
+  );
+}
+
 /** The interest plant: a pot (the money saved) with one new leaf per year of interest. */
 export function InterestPlant({ years, shown }: { years: number; shown: number }) {
   const leaves = Array.from({ length: years }, (_, i) => i);

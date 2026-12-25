@@ -5,8 +5,8 @@ import { Method, ModelSteps, MoneyKeypad, Note, Stage, flags } from "./shared";
 
 /**
  * Payday (money.earn.wages). Real HTML tables carry the givens.
- *   gross     the time card: hours worked and the pay for one hour; the hours are drawn as rows, and after a first miss
- *             (or in the tutorial) each hour's row gets its dollar chip, so "hours × rate" can be seen.
+ *   hours     the time card with every hour drawn as a row carrying its dollar chip (level 0 and the tutorial)
+ *   gross     the time card; the hours are drawn as rows, and after a first miss each row gets its dollar chip.
  *   takehome  the pay slip: pay before deductions, then taxes and other deductions as one amount (simplified model).
  *             After a first miss the slip shows that the pay splits into take-home pay and deductions.
  */
@@ -14,9 +14,10 @@ export function PaydayBoard({ st, act, alongIndex, busy, progress }: BoardProps)
   const ex = st.exercise;
   const f = flags(st);
   const P = (k: string) => ex.params?.[k] ?? 0;
-  if (modeOf(ex) === "gross") {
+  if (modeOf(ex) !== "takehome") {
     const h = P("h"), r = P("r");
-    const chips = P("tut") === 1 || f.hinted || f.reveal;
+    // "hours" draws each hour's pay as a chip from the start; "gross" shows them after a first miss
+    const chips = modeOf(ex) === "hours" || f.hinted || f.reveal;
     return (
       <Stage
         ex={ex}
