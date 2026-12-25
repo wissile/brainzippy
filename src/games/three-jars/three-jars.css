@@ -331,3 +331,9 @@
 /* touch-to-count (after a miss): the 64 px coins use the whole jar, the glass fades behind them */
 .tj-jar-panel.is-touch .tj-jar-inside { padding: 4px; }
 .tj-jar-panel.is-touch .tj-jar-glass { opacity: 0.35; }
+
+/* a wide, short board: the skip-count track stands beside the jar, so the jar keeps the whole height */
+@container tj (aspect-ratio > 2) {
+  .tj-count { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; }
+  .tj-track { flex-direction: column; flex-wrap: wrap; align-content: flex-start; justify-content: flex-start; max-height: 100%; max-width: 190px; }
+}

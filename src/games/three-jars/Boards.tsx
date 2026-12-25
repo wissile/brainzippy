@@ -285,6 +285,12 @@ function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, li
     const size = Math.floor(Math.min((box.w - 6 * (c - 1)) / c, (box.h - 6 * (r - 1)) / r, 110));
     if (size > cell) { cell = size; cols = c; }
   }
+  // touch coins are never under 64 px: if the best grid is smaller, take the fewest columns whose row still fits the
+  // width at 64 px (the jar grows a row rather than spilling sideways into the tray)
+  if (onTouch && cell < 64) {
+    const fit = Math.max(1, Math.min(n, Math.floor((box.w + 6) / 70)));
+    cols = fit;
+  }
   // a coin that shows its value is never drawn so small that its numeral drops under 12 px
   const size = onTouch ? Math.max(64, cell) : face === "value" ? Math.max(MIN_COIN_CELL, cell) : Math.max(28, cell);
   // too small for a readable numeral (≥ 12 px on the dime): the coins stand in stacks by kind instead, each stack's top
