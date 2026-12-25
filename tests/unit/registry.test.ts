@@ -14,7 +14,8 @@ describe("content registry integrity", () => {
     expect(checkRegistry()).toEqual([]);
   });
 
-  it("every world loads: definition matches the registry entry and its content lints", async () => {
+  // loads every world's definition (48 worlds and growing): give it room on a busy machine
+  it("every world loads: definition matches the registry entry and its content lints", { timeout: 30_000 }, async () => {
     for (const w of registry.worlds) {
       const game = await w.loadDefinition();
       expect(game.id, w.id).toBe(w.id);

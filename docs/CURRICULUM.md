@@ -140,6 +140,27 @@ Unit tests show that a new child can play on day one: Picnic Map for bands 3–5
 
 Globe Workshop's independent QA review reported and its findings were fixed before release (D-056). Level detail, hint lines and accuracy notes: `docs/worlds/{picnic-map,postcard-trip,balloon-atlas,globe-workshop}.md`.
 
+## Engineering journey worlds: Block Builders, Playground Build, Gear Garage
+The path "Build like an engineer with Brix" (library `engr`, "Build Yard", now ages 3–14, live since D-057) runs Block Builders (3–5) → Playground Build (5–8) → Budget Bridge (8–12) → Gear Garage (12–14).
+
+**Topics.** `engr.struct` and `engr.design` stay in packs/library-engr, which also registers Budget Bridge and its skills. New topics: `engr.machine` (packs/block-builders); `engr.mech` and `engr.test` (packs/gear-garage). Shared ids are declared once, in the lowest-age pack: Block Builders declares `engr.design.problem` and `engr.machine.roll-slide`, which Playground Build reuses.
+
+**Skills per world.**
+- Block Builders: `engr.struct.stable`, `engr.machine.roll-slide`, `sci.matter.properties` (splash-lab), `engr.design.problem`.
+- Playground Build: `engr.design.problem`, `engr.design.criteria`, `engr.design.compare`, `engr.design.iterate`, `engr.machine.lever`, `engr.machine.ramp-pulley`, `engr.machine.wheel`.
+- Gear Garage: `engr.mech.gears`, `engr.struct.forces`, `engr.test.fair`, `engr.test.data`, `engr.design.matrix`.
+
+The skill table (objectives, ages, prerequisites, misconceptions, standards) is in `docs/curriculum/engineering.md` ("Journey plan: ages 3–14", J4).
+
+**Prerequisites and day one (D-046, D-047).**
+- `engr.design.criteria` is 5–10 with no prerequisite and `engr.design.iterate` 5–12 needing only criteria, so a new 6–8 child can open Playground Build.
+- Playground Build's one outside prerequisite is `engr.machine.roll-slide` (3–6, via `engr.machine.wheel`), assumed by age for 6–8. Gear Garage's outside prerequisites (`math.mult.arrays`, `engr.struct.triangle`, `engr.design.iterate`, `engr.design.compare`) all end at 12 or below.
+- Not linked: `sci.force.push-pull` → `engr.machine.lever`, and `engr.design.problem` → `engr.design.criteria`.
+
+**Mastery.** Block Builders' levels 5–7 give one design-problem item per round (fix, fix, both), so `engr.design.problem` is practised at its mastery level in every late round; `tests/unit/skill-mastery-coverage.test.ts` checks that every skill a world lists has items at or above its mastery level (twelve older worlds are listed as known gaps there, to be fixed world by world).
+
+**Standards and review.** NGSS K-2-ETS1, 3-5-ETS1 and MS-ETS1 alignments, CCSS-M 6.RP.A (ratios) and 6.SP.B.5c (mean), and the practice "Planning and Carrying Out Investigations" come from the world docs and are not efficacy claims (D-020). Truss work and gear torque are enrichment beyond MS-PS2. Claims still flagged for an engineering educator are listed in D-057. Level detail, hint lines and accuracy notes: `docs/worlds/{block-builders,playground-build,budget-bridge,gear-garage}.md`.
+
 ## Next skills (Phase 6 candidates)
 `math.number.numeral-match`, `math.add.within-5` (Puff/Rumble games), `literacy.letters.recognise` (Zuzu), `shapes.2d.identify` (Gloop).
 

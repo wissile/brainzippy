@@ -1,0 +1,733 @@
+{
+  "lines": {
+    "gg.intro": {
+      "text": "Welcome to my Gear Garage. Hill Climb Day is coming, and the karts need an engineer.",
+      "speaker": "brix"
+    },
+    "gg.back": {
+      "text": "Welcome back. The gear bench is ready, and Dabble has fresh test data.",
+      "speaker": "brix"
+    },
+    "gg.story.intro1": {
+      "text": "It's nearly Hill Climb Day. Every pedal kart that reaches the top of Lookout Hill earns a flag."
+    },
+    "gg.story.intro2": {
+      "text": "My garage has three kart designs, a roof truss to check, and a pile of test data.",
+      "speaker": "brix"
+    },
+    "gg.story.intro3": {
+      "text": "I run the tests. Toggle's Pedal-Bot pedals exactly the same way every time.",
+      "speaker": "dabble"
+    },
+    "gg.story.intro4": {
+      "text": "Gear it, test it, and choose with evidence.",
+      "speaker": "brix"
+    },
+    "gg.story.between2": {
+      "text": "The gear bench is humming.",
+      "speaker": "brix"
+    },
+    "gg.story.between4": {
+      "text": "Half the test sheet is filled in.",
+      "speaker": "dabble"
+    },
+    "gg.story.between6": {
+      "text": "Last checks before Hill Climb Day.",
+      "speaker": "brix"
+    },
+    "gg.story.outro1": {
+      "text": "Hill Climb Day! The kart pedals all the way to the top."
+    },
+    "gg.story.outro2": {
+      "text": "You worked out the gears, checked the forces and chose with data, like a real engineering team.",
+      "speaker": "brix"
+    },
+    "gg.story.outro3": {
+      "text": "Here's your Gear Garage sticker!"
+    },
+    "gg.prompt.tutorial": {
+      "text": "The crank turns gear A. Watch where the teeth meet: which way does gear B turn?",
+      "speaker": "brix"
+    },
+    "gg.prompt.direction": {
+      "text": "The crank turns gear A. Which way does the last gear turn?",
+      "speaker": "brix"
+    },
+    "gg.prompt.crank": {
+      "text": "The last gear must turn the way its arrow shows. Which way should the crank turn?",
+      "speaker": "brix"
+    },
+    "gg.prompt.turns": {
+      "text": "The driver turns a few times. How many times does the other gear turn?",
+      "speaker": "brix"
+    },
+    "gg.prompt.force": {
+      "text": "Which pair gives its driven gear the most turning force?",
+      "speaker": "brix"
+    },
+    "gg.prompt.speed": {
+      "text": "Which pair turns its driven gear the fastest?",
+      "speaker": "brix"
+    },
+    "gg.prompt.idler": {
+      "text": "The idler sits between two gears. What does it change?",
+      "speaker": "brix"
+    },
+    "gg.prompt.idlerTurns": {
+      "text": "The driver turns a few times. How many times does the last gear turn, past the idler?",
+      "speaker": "brix"
+    },
+    "gg.prompt.compound": {
+      "text": "Two gears share one shaft. How many times does the last gear turn?",
+      "speaker": "brix"
+    },
+    "gg.prompt.chain": {
+      "text": "The pedals turn the front sprocket. Which way does the rear sprocket turn?",
+      "speaker": "brix"
+    },
+    "gg.prompt.chainTurns": {
+      "text": "How many times does the wheel turn for one turn of the pedals?",
+      "speaker": "brix"
+    },
+    "gg.prompt.hill": {
+      "text": "Which rear sprocket makes the kart easiest to pedal up the hill?",
+      "speaker": "brix"
+    },
+    "gg.prompt.member": {
+      "text": "One member is highlighted. Is it in tension, in compression, or carrying no force?",
+      "speaker": "brix"
+    },
+    "gg.prompt.label": {
+      "text": "Label every member: tension, compression or no force. Then press Check.",
+      "speaker": "brix"
+    },
+    "gg.prompt.zero": {
+      "text": "Three members are highlighted. Which one carries no force?",
+      "speaker": "brix"
+    },
+    "gg.prompt.rafter": {
+      "text": "The apex carries a load. What is the force in each rafter?",
+      "speaker": "brix"
+    },
+    "gg.prompt.hoist": {
+      "text": "The kart hoist moves down to the middle of the tie. Which member changes from no force to tension?",
+      "speaker": "brix"
+    },
+    "gg.prompt.fair": {
+      "text": "Which test plan is fair?",
+      "speaker": "dabble"
+    },
+    "gg.prompt.trials0": {
+      "text": "Why do we run each test three times?",
+      "speaker": "dabble"
+    },
+    "gg.prompt.trials1": {
+      "text": "Why does the Pedal-Bot pedal every test run instead of Brix?",
+      "speaker": "dabble"
+    },
+    "gg.prompt.trials2": {
+      "text": "Two runs gave different distances. What should we do next?",
+      "speaker": "dabble"
+    },
+    "gg.prompt.mean": {
+      "text": "What is the mean climb distance of the three trials?",
+      "speaker": "dabble"
+    },
+    "gg.prompt.rerun": {
+      "text": "We can re-run one trial before working out the mean. Which trial?",
+      "speaker": "dabble"
+    },
+    "gg.prompt.rerunMean": {
+      "text": "The faulty trial was re-run. What's the mean now?",
+      "speaker": "dabble"
+    },
+    "gg.prompt.drop": {
+      "text": "One trial climbed much farther, with no fault in the log. Should we drop it?",
+      "speaker": "dabble"
+    },
+    "gg.prompt.combine": {
+      "text": "Each test changed one part. Which new kart combines the best parts?",
+      "speaker": "dabble"
+    },
+    "gg.prompt.total": {
+      "text": "What is this design's weighted total?",
+      "speaker": "dabble"
+    },
+    "gg.prompt.pick": {
+      "text": "Which design should the team build?",
+      "speaker": "dabble"
+    },
+    "gg.prompt.pickConstraint": {
+      "text": "Which design should the team build? Check the constraints too.",
+      "speaker": "dabble"
+    },
+    "gg.prompt.weights": {
+      "text": "Climbing now counts three times as much. Which design wins now?",
+      "speaker": "dabble"
+    },
+    "gg.prompt.climb": {
+      "text": "The kart stalled on the steep part. Which is the smallest rear sprocket that still climbs?",
+      "speaker": "brix"
+    },
+    "gg.prompt.climbFlat": {
+      "text": "The kart stalled. Which rear sprocket climbs and is still quick on the flat?",
+      "speaker": "brix"
+    },
+    "gg.prompt.climbBudget": {
+      "text": "The kart stalled. Which rear sprocket meets every rule, price included?",
+      "speaker": "brix"
+    },
+    "gg.help.direction": {
+      "text": "Meshing teeth push each other the opposite way. So two meshed gears always turn in opposite directions.",
+      "speaker": "dabble"
+    },
+    "gg.help.train": {
+      "text": "In a longer train, count the meshes from the crank. An odd number flips the direction; an even number brings it back.",
+      "speaker": "dabble"
+    },
+    "gg.help.climb": {
+      "text": "Wheel push equals pedal push times rear teeth, divided by front teeth. Find the sprockets that push enough, then take the smallest: it's the quickest.",
+      "speaker": "dabble"
+    },
+    "gg.help.climbRules": {
+      "text": "Check every rule for each sprocket: can it climb, and is it quick enough on the flat?",
+      "speaker": "dabble"
+    },
+    "gg.help.climbBudget": {
+      "text": "Check every rule for each sprocket: the climb, the flat speed, and the price against what's left in the budget.",
+      "speaker": "dabble"
+    },
+    "gg.help.gears": {
+      "text": "Teeth set the speed. A gear with twice the teeth turns half as many times, with twice the turning force.",
+      "speaker": "dabble"
+    },
+    "gg.help.truss": {
+      "text": "Tension stretches a member, and compression squeezes it. Start at a support and balance each joint; the cut test checks your answer.",
+      "speaker": "dabble"
+    },
+    "gg.help.tradeoff": {
+      "text": "Speed and turning force trade off. Divide driven teeth by driver teeth: bigger means slower, with more turning force.",
+      "speaker": "dabble"
+    },
+    "gg.help.fair": {
+      "text": "A fair test changes one thing and keeps everything else the same.",
+      "speaker": "dabble"
+    },
+    "gg.help.trials": {
+      "text": "One run can be a fluke. Repeating the same test gives a more reliable result.",
+      "speaker": "dabble"
+    },
+    "gg.help.idler": {
+      "text": "An idler sits between two gears. It flips the direction, but only the first and last gears set the speed.",
+      "speaker": "dabble"
+    },
+    "gg.help.label": {
+      "text": "Label the members one by one, starting at a support and balancing each joint. The cut test checks each one.",
+      "speaker": "dabble"
+    },
+    "gg.help.data": {
+      "text": "Repeat each test, then find the mean: add the trials and share the total equally.",
+      "speaker": "dabble"
+    },
+    "gg.help.chain": {
+      "text": "Chained sprockets turn the same way. Wheel turns per pedal turn: front teeth divided by rear teeth.",
+      "speaker": "dabble"
+    },
+    "gg.help.matrix": {
+      "text": "Weight what matters most. Multiply each score by its weight, then add them up for each design.",
+      "speaker": "dabble"
+    },
+    "gg.help.flat": {
+      "text": "Flat trusses work the same way. Each support pushes up half the load; balance joint by joint from a support.",
+      "speaker": "dabble"
+    },
+    "gg.help.zero": {
+      "text": "Some members carry no force. Find a joint where every other force lies along one line, even a support pushing straight up. A member sticking out of it carries nothing.",
+      "speaker": "dabble"
+    },
+    "gg.help.rerun": {
+      "text": "If the log shows a fault, re-run that trial. Don't just delete it, and don't guess.",
+      "speaker": "dabble"
+    },
+    "gg.help.constraint": {
+      "text": "A design must pass every constraint. Rule out any design that breaks one, whatever its total.",
+      "speaker": "dabble"
+    },
+    "gg.help.compound": {
+      "text": "Two gears fixed on one shaft turn together. The stage ratios multiply: the first one times the second.",
+      "speaker": "dabble"
+    },
+    "gg.help.force": {
+      "text": "At the apex, the two rafters share the load. Each rafter is tilted, so only four fifths of its force holds the load up.",
+      "speaker": "dabble"
+    },
+    "gg.help.combine": {
+      "text": "Each test checked one part. Take the best part from each test. Check whether higher or lower is better.",
+      "speaker": "dabble"
+    },
+    "gg.help.weights": {
+      "text": "When a weight changes, every weighted total changes. Work them out again before you choose.",
+      "speaker": "dabble"
+    },
+    "gg.help.hoist": {
+      "text": "Move the load and the forces move too. Compare each member before and after.",
+      "speaker": "dabble"
+    },
+    "gg.help.drop": {
+      "text": "Don't drop a result just because it surprises you. Re-run the test to check it.",
+      "speaker": "dabble"
+    },
+    "gg.hint.jam": {
+      "text": "Nothing is stuck. The gears are in a line, not a loop, so every gear turns.",
+      "speaker": "dabble"
+    },
+    "gg.hint.flip": {
+      "text": "Meshing teeth push each other the opposite way. Each mesh flips the direction.",
+      "speaker": "dabble"
+    },
+    "gg.hint.count": {
+      "text": "Count the meshes: an odd number flips the direction; an even number brings it back.",
+      "speaker": "dabble"
+    },
+    "gg.hint.either": {
+      "text": "Turning the crank the other way turns every gear the other way too. Only one way works.",
+      "speaker": "dabble"
+    },
+    "gg.hint.invert": {
+      "text": "The bigger gear has more teeth to pass, so it turns fewer times.",
+      "speaker": "dabble"
+    },
+    "gg.hint.same": {
+      "text": "Gears with different teeth don't turn the same number of times. Count the teeth that pass.",
+      "speaker": "dabble"
+    },
+    "gg.hint.once": {
+      "text": "That's for one turn of the driver. Now multiply by how many times the driver turns.",
+      "speaker": "dabble"
+    },
+    "gg.hint.tradeoff": {
+      "text": "Speed and turning force trade off. A driven gear that's big compared with its driver turns slower, with more turning force.",
+      "speaker": "dabble"
+    },
+    "gg.hint.tradeoffSpeed": {
+      "text": "Speed and turning force trade off. A driven gear that's small compared with its driver turns faster, with less turning force.",
+      "speaker": "dabble"
+    },
+    "gg.hint.compare": {
+      "text": "That pair isn't the extreme. Work out driven teeth divided by driver teeth for every pair, then compare.",
+      "speaker": "dabble"
+    },
+    "gg.hint.idler": {
+      "text": "The idler just passes the teeth along. Only the first and last gears set the speed.",
+      "speaker": "dabble"
+    },
+    "gg.hint.idlerDir": {
+      "text": "Compare it with the two gears meeting directly: with the idler there's one more mesh to count.",
+      "speaker": "dabble"
+    },
+    "gg.hint.added": {
+      "text": "On a shared shaft, the stages multiply: the first ratio times the second.",
+      "speaker": "dabble"
+    },
+    "gg.hint.stage": {
+      "text": "Both stages count. The second stage changes the turns again.",
+      "speaker": "dabble"
+    },
+    "gg.hint.chain": {
+      "text": "The chain wraps around both sprockets, so they turn the same way.",
+      "speaker": "dabble"
+    },
+    "gg.hint.chainStuck": {
+      "text": "Nothing is stuck. The chain is free to run, so the rear sprocket turns.",
+      "speaker": "dabble"
+    },
+    "gg.hint.invertChain": {
+      "text": "The rear sprocket has fewer teeth, so it turns more times than the front one. Divide front teeth by rear teeth.",
+      "speaker": "dabble"
+    },
+    "gg.hint.hill": {
+      "text": "A small rear sprocket is fast on the flat but hard to push uphill. A bigger one gives the wheel more turning force.",
+      "speaker": "dabble"
+    },
+    "gg.hint.cut": {
+      "text": "Imagine cutting this member. Would the joints spring apart? Then it was holding them together: tension. Would they push together? Compression.",
+      "speaker": "dabble"
+    },
+    "gg.hint.carries": {
+      "text": "This member does carry force. Cut it, and its joints would move.",
+      "speaker": "dabble"
+    },
+    "gg.hint.label.zero": {
+      "text": "Most labels are right. Look for a joint where every other force lies along one line: a member sticking out of it carries no force.",
+      "speaker": "dabble"
+    },
+    "gg.hint.label.cut": {
+      "text": "Some labels are off. Use the cut test on each member: would its joints spring apart, or push together?",
+      "speaker": "dabble"
+    },
+    "gg.hint.label.mixed": {
+      "text": "Some labels are off. Balance joint by joint from a support, and look for members sticking out of a line: they carry no force.",
+      "speaker": "dabble"
+    },
+    "gg.hint.zero": {
+      "text": "Find a joint where every other force lies along one line. A member sticking out of that line has nothing to balance it, so it carries no force.",
+      "speaker": "dabble"
+    },
+    "gg.hint.slope": {
+      "text": "The rafter is tilted. Only four fifths of its force holds the load up, so it must be bigger than half the load.",
+      "speaker": "dabble"
+    },
+    "gg.hint.share": {
+      "text": "Two rafters share the apex load. Each one holds up half.",
+      "speaker": "dabble"
+    },
+    "gg.hint.tie": {
+      "text": "That's the force in the tie. The rafter is tilted, so it carries more.",
+      "speaker": "dabble"
+    },
+    "gg.hint.hoistRafter": {
+      "text": "The rafters were already squeezed before the move. Look for the member that had no force.",
+      "speaker": "dabble"
+    },
+    "gg.hint.hoistTie": {
+      "text": "The tie was already stretched before the move. Which member had no force at first?",
+      "speaker": "dabble"
+    },
+    "gg.hint.two": {
+      "text": "Two things changed, so we can't tell which one made the difference.",
+      "speaker": "dabble"
+    },
+    "gg.hint.trials.stronger": {
+      "text": "Running a test doesn't change the kart. We repeat to check the result.",
+      "speaker": "dabble"
+    },
+    "gg.hint.trials.biggest": {
+      "text": "Keeping only the biggest number would hide flukes. Repeat the test and use the mean.",
+      "speaker": "dabble"
+    },
+    "gg.hint.trials.harder": {
+      "text": "How hard it pedals matters less than pedaling the same way every run.",
+      "speaker": "dabble"
+    },
+    "gg.hint.trials.fewer": {
+      "text": "The Pedal-Bot doesn't cut the number of runs. It keeps who pedals from being a second change.",
+      "speaker": "dabble"
+    },
+    "gg.hint.trials.best": {
+      "text": "Picking the better run hides a possible fluke. Run more trials and use the mean.",
+      "speaker": "dabble"
+    },
+    "gg.hint.trials.first": {
+      "text": "Coming first doesn't make a run more reliable. Run more trials and use the mean.",
+      "speaker": "dabble"
+    },
+    "gg.hint.sum": {
+      "text": "That's the total. Share it across the 3 trials.",
+      "speaker": "dabble"
+    },
+    "gg.hint.max": {
+      "text": "That's the best trial, not the mean.",
+      "speaker": "dabble"
+    },
+    "gg.hint.min": {
+      "text": "That's the shortest trial, not the mean.",
+      "speaker": "dabble"
+    },
+    "gg.hint.median": {
+      "text": "That's the middle trial. The mean shares the total equally across all 3.",
+      "speaker": "dabble"
+    },
+    "gg.hint.note": {
+      "text": "Check the log. Which trial had a fault?",
+      "speaker": "dabble"
+    },
+    "gg.hint.rerunOld": {
+      "text": "That mean still uses the faulty trial. Swap in the re-run result first.",
+      "speaker": "dabble"
+    },
+    "gg.hint.dropped": {
+      "text": "That mean leaves a trial out. Use the re-run result in its place.",
+      "speaker": "dabble"
+    },
+    "gg.hint.keep": {
+      "text": "Don't drop a result just because it surprises you. Re-run the test to check it.",
+      "speaker": "dabble"
+    },
+    "gg.hint.combine": {
+      "text": "Each test checked one part. Take the best part from each test.",
+      "speaker": "dabble"
+    },
+    "gg.hint.better": {
+      "text": "Check which way is better in each test: lighter frames and shorter stops win.",
+      "speaker": "dabble"
+    },
+    "gg.hint.weights": {
+      "text": "Multiply each score by its weight first, then add.",
+      "speaker": "dabble"
+    },
+    "gg.hint.addWeights": {
+      "text": "Multiply each score by its weight, don't add them.",
+      "speaker": "dabble"
+    },
+    "gg.hint.weighted": {
+      "text": "Some criteria count more. Use the weighted totals, not the plain sum.",
+      "speaker": "dabble"
+    },
+    "gg.hint.constraint.width": {
+      "text": "It scores highest, but it's too wide for the track. A design must pass every constraint.",
+      "speaker": "dabble"
+    },
+    "gg.hint.constraint.cost": {
+      "text": "It scores highest, but it costs more than the budget. A design must pass every constraint.",
+      "speaker": "dabble"
+    },
+    "gg.hint.compareTotals": {
+      "text": "Work out each design's weighted total, then compare them.",
+      "speaker": "dabble"
+    },
+    "gg.hint.reweight": {
+      "text": "That was the winner before. Use climbing's new weight, 3, and work out the totals again.",
+      "speaker": "dabble"
+    },
+    "gg.hint.climb": {
+      "text": "Work out the wheel push for that sprocket: it's still less than the steep part needs.",
+      "speaker": "dabble"
+    },
+    "gg.hint.flat": {
+      "text": "It climbs, but it's too slow on the flat. Check every rule.",
+      "speaker": "dabble"
+    },
+    "gg.hint.budget": {
+      "text": "It climbs and it's quick on the flat, but it costs more than is left. Check every rule.",
+      "speaker": "dabble"
+    },
+    "gg.hint.wrongvar.tires.sprocket": {
+      "text": "That plan tests the rear sprocket, not the tires.",
+      "speaker": "dabble"
+    },
+    "gg.hint.wrongvar.tires.sandbags": {
+      "text": "That plan tests the sandbags, not the tires.",
+      "speaker": "dabble"
+    },
+    "gg.hint.wrongvar.tires.hill": {
+      "text": "That plan tests the hill, not the tires.",
+      "speaker": "dabble"
+    },
+    "gg.hint.wrongvar.tires.rider": {
+      "text": "That plan changes who pedals, not the tires.",
+      "speaker": "dabble"
+    },
+    "gg.hint.wrongvar.sprocket.tires": {
+      "text": "That plan tests the tires, not the rear sprocket.",
+      "speaker": "dabble"
+    },
+    "gg.hint.wrongvar.sprocket.sandbags": {
+      "text": "That plan tests the sandbags, not the rear sprocket.",
+      "speaker": "dabble"
+    },
+    "gg.hint.wrongvar.sprocket.hill": {
+      "text": "That plan tests the hill, not the rear sprocket.",
+      "speaker": "dabble"
+    },
+    "gg.hint.wrongvar.sprocket.rider": {
+      "text": "That plan changes who pedals, not the rear sprocket.",
+      "speaker": "dabble"
+    },
+    "gg.hint.wrongvar.sandbags.tires": {
+      "text": "That plan tests the tires, not the sandbags.",
+      "speaker": "dabble"
+    },
+    "gg.hint.wrongvar.sandbags.sprocket": {
+      "text": "That plan tests the rear sprocket, not the sandbags.",
+      "speaker": "dabble"
+    },
+    "gg.hint.wrongvar.sandbags.hill": {
+      "text": "That plan tests the hill, not the sandbags.",
+      "speaker": "dabble"
+    },
+    "gg.hint.wrongvar.sandbags.rider": {
+      "text": "That plan changes who pedals, not the sandbags.",
+      "speaker": "dabble"
+    },
+    "gg.praise.model": {
+      "text": "You followed the worked steps and checked them.",
+      "speaker": "brix"
+    },
+    "gg.praise.fixed.gears": {
+      "text": "You followed the meshes again and fixed the direction.",
+      "speaker": "brix"
+    },
+    "gg.praise.fixed.teeth": {
+      "text": "You counted the teeth again and fixed it.",
+      "speaker": "brix"
+    },
+    "gg.praise.fixed.chain": {
+      "text": "You followed the chain again and fixed it.",
+      "speaker": "brix"
+    },
+    "gg.praise.fixed.truss": {
+      "text": "You checked the joints again and fixed it.",
+      "speaker": "brix"
+    },
+    "gg.praise.fixed.fair": {
+      "text": "You checked what changed between the runs.",
+      "speaker": "brix"
+    },
+    "gg.praise.fixed.data": {
+      "text": "You went back to the trial log and fixed it.",
+      "speaker": "brix"
+    },
+    "gg.praise.fixed.matrix": {
+      "text": "You checked the weights and constraints again.",
+      "speaker": "brix"
+    },
+    "gg.praise.fixed.climb": {
+      "text": "You checked the rules again and found the right sprocket.",
+      "speaker": "brix"
+    },
+    "gg.praise.mesh": {
+      "text": "You saw the teeth push the other way!",
+      "speaker": "brix"
+    },
+    "gg.praise.flip": {
+      "text": "You counted the meshes!",
+      "speaker": "brix"
+    },
+    "gg.praise.ratio": {
+      "text": "Teeth in, teeth out: exactly right.",
+      "speaker": "brix"
+    },
+    "gg.praise.idler": {
+      "text": "You saw that the idler only flips the direction.",
+      "speaker": "brix"
+    },
+    "gg.praise.idlerTurns": {
+      "text": "You let the idler's teeth cancel out.",
+      "speaker": "brix"
+    },
+    "gg.praise.compound": {
+      "text": "You multiplied the two stages.",
+      "speaker": "brix"
+    },
+    "gg.praise.tradeoff": {
+      "text": "You compared the tooth ratios to weigh speed against turning force.",
+      "speaker": "brix"
+    },
+    "gg.praise.chain": {
+      "text": "You followed the chain: same way round.",
+      "speaker": "brix"
+    },
+    "gg.praise.chainTurns": {
+      "text": "Front teeth divided by rear teeth: exactly right.",
+      "speaker": "brix"
+    },
+    "gg.praise.hill": {
+      "text": "You chose the big rear sprocket for the hill.",
+      "speaker": "brix"
+    },
+    "gg.praise.cut": {
+      "text": "You used the cut test to find tension and compression.",
+      "speaker": "brix"
+    },
+    "gg.praise.zero": {
+      "text": "You found the unloaded joint that gave it away.",
+      "speaker": "brix"
+    },
+    "gg.praise.force": {
+      "text": "You shared the load and allowed for the slope.",
+      "speaker": "brix"
+    },
+    "gg.praise.fair": {
+      "text": "One change at a time. That's a fair test!",
+      "speaker": "brix"
+    },
+    "gg.praise.trials": {
+      "text": "You explained why we repeat and control the test.",
+      "speaker": "brix"
+    },
+    "gg.praise.mean": {
+      "text": "You added the trials and shared the total equally.",
+      "speaker": "brix"
+    },
+    "gg.praise.rerun": {
+      "text": "You re-ran the faulty trial instead of guessing.",
+      "speaker": "brix"
+    },
+    "gg.praise.drop": {
+      "text": "You kept the surprise and planned a re-run to check it.",
+      "speaker": "brix"
+    },
+    "gg.praise.combine": {
+      "text": "You took the best part from each test. Next, test the new kart.",
+      "speaker": "brix"
+    },
+    "gg.praise.total": {
+      "text": "You multiplied every score by its weight.",
+      "speaker": "brix"
+    },
+    "gg.praise.pick": {
+      "text": "You used the weighted totals, not the plain sum.",
+      "speaker": "brix"
+    },
+    "gg.praise.constraint": {
+      "text": "You checked the constraints before the scores.",
+      "speaker": "brix"
+    },
+    "gg.praise.weights": {
+      "text": "You redid the totals with the new weight.",
+      "speaker": "brix"
+    },
+    "gg.praise.climbRule": {
+      "text": "You worked out the wheel push for each sprocket.",
+      "speaker": "brix"
+    },
+    "gg.praise.climb": {
+      "text": "It climbs and it's quick on the flat!",
+      "speaker": "brix"
+    },
+    "gg.praise.climbBudget": {
+      "text": "It climbs, it's quick on the flat, and it fits the budget!",
+      "speaker": "brix"
+    },
+    "gg.model": {
+      "text": "Here's how it works out, step by step. Then you finish it.",
+      "speaker": "dabble"
+    },
+    "gg.model.board": {
+      "text": "The labels are filled in on the truss. Check each one, then press Check.",
+      "speaker": "dabble"
+    },
+    "gg.retry": {
+      "text": "Not quite. Let's look again.",
+      "speaker": "brix"
+    },
+    "gg.idle": {
+      "text": "Take your time. Read the diagram, then choose.",
+      "speaker": "brix"
+    },
+    "gg.test.stalls": {
+      "text": "The old sprocket stalls on the steep part. The wheel chock holds the kart.",
+      "speaker": "dabble"
+    },
+    "gg.model.table": {
+      "text": "The answer is worked out on the table. Check it, then choose.",
+      "speaker": "dabble"
+    },
+    "gg.hint.climbFlat": {
+      "text": "It stalls: too little wheel push. Go bigger, but check it's still quick enough on the flat.",
+      "speaker": "dabble"
+    },
+    "gg.hint.smallest": {
+      "text": "It climbs, but a smaller sprocket climbs too, and it's quicker on the flat. Find the smallest one that climbs.",
+      "speaker": "dabble"
+    },
+    "gg.praise.hoist": {
+      "text": "You compared each member before and after the move.",
+      "speaker": "brix"
+    },
+    "gg.praise.labelZero": {
+      "text": "You balanced the joints and spotted the members with no force.",
+      "speaker": "brix"
+    }
+  }
+}

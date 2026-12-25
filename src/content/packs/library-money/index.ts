@@ -21,7 +21,7 @@ const pack: ContentPack = {
       status: "live",
       order: 7,
       // D-034: the library as a path for every age; live once ages 3–14 all have a world (docs/PATHS.md)
-      path: { title: "Learn about money with {host}", line: "path.money.title", live: false },
+      path: { title: "Learn about money with {host}", line: "path.money.title", live: false, soon: true },
     },
   ],
   topics: [

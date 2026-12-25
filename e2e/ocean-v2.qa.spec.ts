@@ -90,7 +90,7 @@ for (const [w, h] of SIZES) {
       }
     await page.screenshot({ path: `${SHOTS}/ocean-${w}x${h}.png` });
     // fog card fits
-    await press(page, '[data-testid="path-card-engr"]');
+    await press(page, '[data-testid="path-card-money"]');
     const card = page.getByTestId("ocean-card");
     await expect(card).toBeVisible();
     await page.waitForTimeout(350);
@@ -143,7 +143,7 @@ test("qa caption during the sail is not the fog card's line", async ({ page }, i
   await start(page, PLAYED);
   await page.goto("/map");
   await settled(page);
-  await press(page, '[data-testid="path-card-engr"]');
+  await press(page, '[data-testid="path-card-money"]');
   await expect(page.getByTestId("live-caption")).toHaveText(/still being built/);
   await press(page, '[data-testid="ocean-card-close"]');
   await page.getByTestId("path-card-math").click({ force: true });

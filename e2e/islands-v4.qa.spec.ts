@@ -408,7 +408,7 @@ test("captions: ocean hello, sail, fog card and island arrival are captioned vis
   const bubble = page.locator(".map-caption-band .map-caption");
   await expect(page.getByTestId("live-caption")).toHaveText(/ocean|island/i);
   await expect(bubble).toContainText(/Tap Monster Island|Which island/);
-  await page.getByTestId("path-card-engr").click({ force: true });
+  await page.getByTestId("path-card-money").click({ force: true });
   await expect(bubble).toContainText("still being built");
   await page.getByTestId("ocean-card-close").click({ force: true });
   await page.getByTestId("path-card-sci").click({ force: true });

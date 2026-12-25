@@ -275,6 +275,7 @@ test.describe("QA D-054 probe", () => {
         for (const c of Array.from(document.querySelectorAll(sel))) {
           if (!vis(c) || btns.some((b) => b.contains(c) || c.contains(b))) continue;
           if (c.closest('[role="dialog"]')) continue;
+          if (c.matches('[data-testid="bubble"]')) continue; // warm-up bubbles float up the whole screen and pass under the toggles by design (the toggles stay on top: checked above)
           const cb = c.getBoundingClientRect();
           for (const b of btns) {
             const bb = b.getBoundingClientRect();
