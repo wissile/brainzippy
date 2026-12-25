@@ -644,6 +644,12 @@ describe("Block Builders: diagnosed hints, explanations and praise (text checked
 });
 
 describe("Block Builders: pictures agree with what is said", () => {
+  it("safety: no line models climbing to reach something (\"too high\" is a toy and a play-house porch)", () => {
+    const bl = Object.entries(VOICE_LINES).filter(([k]) => k.startsWith("bl."));
+    expect(bl.filter(([, l]) => /\b(shelf|shelves|reach|climb|cupboard|counter)\b/i.test(l.text)).map(([k]) => k)).toEqual([]);
+    expect(PROBLEM_TABLE.high.scene).toMatch(/toy bunny/);
+    expect(VOICE_LINES["bl.praise.fix.steps"]!.text).toMatch(/toy bunny/);
+  });
   it("every named answer (card, build, thing, material, bottom block) has a spoken name line; towers have none (QA M2)", () => {
     const missing = new Set<string>();
     let named = 0;
