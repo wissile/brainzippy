@@ -75,7 +75,7 @@ async function current(page: Page): Promise<Exercise> {
   await answering(page);
   const id = (await screen(page).getAttribute("data-exercise"))!;
   const r = await page.evaluate(() => JSON.parse(localStorage.getItem("bz.v1")!).round as { level: number; seed: number });
-  const ex = id === "mp-tutorial-gross" ? monthPlanner.exercises[0] : buildRound(monthPlanner, { level: r.level, seed: r.seed }).exercises.find((e) => e.id === id);
+  const ex = id === "bu-tutorial-gross" ? monthPlanner.exercises[0] : buildRound(monthPlanner, { level: r.level, seed: r.seed }).exercises.find((e) => e.id === id);
   if (!ex) throw new Error(`exercise ${id} not in the rebuilt round`);
   return ex;
 }
@@ -218,7 +218,7 @@ test("a whole round by tap: story, tutorial hand, the month fills, the Month-End
   await page.waitForTimeout(700);
   await shot("01-story");
   await press(page, '[data-testid="story-skip"]');
-  expect(await screen(page).getAttribute("data-exercise")).toBe("mp-tutorial-gross");
+  expect(await screen(page).getAttribute("data-exercise")).toBe("bu-tutorial-gross");
   await answering(page);
   await expect(page.getByTestId("hand-pointer")).toBeVisible({ timeout: 25_000 });
   await expect(page.getByTestId("mp-hours")).toHaveAttribute("data-chips", "on");

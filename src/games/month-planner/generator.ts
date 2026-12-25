@@ -791,7 +791,7 @@ function itemFor(rng: Rng, s: Slot, id: string, seed: number, ctx: Ctx, closer: 
 export function tutorialItem(): Item {
   const w: Wage = { h: 3, r: 5 * D };
   return {
-    ...base(11, "gross", "mp-tutorial-gross"),
+    ...base(11, "gross", "bu-tutorial-gross"),
     tutorial: true,
     answer: money(w.h * w.r),
     params: { m: m("gross"), h: w.h, r: w.r, lv: 0, tut: 1 },
@@ -804,6 +804,6 @@ export const generateMonthPlanner: ExerciseGenerator = (level, rng, index, band)
   const lv = Math.max(0, Math.min(MP_MAX_LEVEL, level));
   const slot = LEVELS[lv]!.slots[index % BAND]!;
   const seed = rng.int(1, 999_999);
-  const item = itemFor(rng, slot, `mp-${slot.mode}-l${lv}n${index}`, seed, { lv, index, band }, index % BAND === BAND - 1);
+  const item = itemFor(rng, slot, `bu-${slot.mode}-l${lv}n${index}`, seed, { lv, index, band }, index % BAND === BAND - 1);
   return { ...item, params: { ...item.params, lv } };
 };

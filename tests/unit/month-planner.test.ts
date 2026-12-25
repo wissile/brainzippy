@@ -418,7 +418,7 @@ describe("level table, rounds and pools", () => {
 });
 
 describe("generator: determinism and lint over every level × 50 seeds", () => {
-  it("every item lints, has its mode's skill, the right difficulty, an mp- id, its constant objective and its game as the variety key", () => {
+  it("every item lints, has its mode's skill, the right difficulty, a bu- id (the analytics prefix), its constant objective and its game as the variety key", () => {
     const problems: string[] = [];
     for (const seed of SEEDS)
       for (let level = 0; level <= MP_MAX_LEVEL; level++)
@@ -426,7 +426,7 @@ describe("generator: determinism and lint over every level × 50 seeds", () => {
           problems.push(...lintExercise(ex));
           if (ex.difficulty !== level + 1) problems.push(`${ex.id}: difficulty`);
           if (ex.skillId !== MODE_SKILL[modeOf(ex)]) problems.push(`${ex.id}: skill`);
-          if (!/^mp-[a-z]+-l\d+n\d+$/.test(ex.id)) problems.push(`${ex.id}: id`);
+          if (!/^bu-[a-z]+-l\d+n\d+$/.test(ex.id)) problems.push(`${ex.id}: id`);
           if (ex.objective !== OBJECTIVE[modeOf(ex)]) problems.push(`${ex.id}: objective`);
           if (ex.variety !== gameOf(ex)) problems.push(`${ex.id}: variety`);
         }
