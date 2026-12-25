@@ -551,7 +551,7 @@
   .oc-message { padding: 4px; gap: 2px; }
   /* orchard boards: the scene takes more of the width; the chart is the wide table (numbers only: the bars and tree
      icons are decoration and give way) */
-  .game-mix .oc-layout { grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.8fr) !important; }
+  .game-mix .oc-layout:not(:has(.oc-keypad)) { grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.8fr) !important; }
   .oc-wide { display: table !important; }
   .oc-tall { display: none !important; }
   .oc-wide .oc-bar, .oc-seasons .oc-treeicon, .oc-frost .oc-treeicon { display: none; }
@@ -563,4 +563,10 @@
   .oc-frost .oc-table td, .oc-frost .oc-table th { padding: 0 5px; }
   .oc-plotcell .oc-treehead { margin-right: 5px; }
   .game-mix .oc-opt { font-size: 13px; }
+}
+@container oc-stage (aspect-ratio > 1.1) and (max-height: 380px) {
+  /* the offer board's panel holds only Check: the message gets the width */
+  .game-offer .oc-layout:not(:has(.oc-model)) { grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.65fr) !important; }
+  .oc-phrase { padding: 1px 6px; gap: 4px; }
+  .oc-phrase-mark:empty { width: 0.5em; }
 }
