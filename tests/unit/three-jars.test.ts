@@ -547,6 +547,14 @@ describe("Three Jars: hints, praise and words", () => {
     expect(raceMiss(win, "same")).toBe("race");
   });
 
+  it("L8: the 'every coin by one step' count is diagnosed as that, even when it equals value + one dime (1 dime + 2 nickels: 30)", () => {
+    const j = { 1: 0, 5: 2, 10: 1, 25: 0 } as const;
+    expect(value(j)).toBe(20);
+    expect(countMiss(j, 30)).toEqual({ kind: "oneStep" });
+    expect(countMiss(j, 3)).toEqual({ kind: "coins" });
+    expect(countMiss(j, 15)).toEqual({ kind: "slip", coin: 5 });
+  });
+
   it("Split the Jars diagnosis: all of it (never spending), one part for Save (equal split), Save's part for Spend (which jar), else too few / too many", () => {
     const plan = find("plan", (e) => splitOf(e).ask === "save" && splitOf(e).plan.save > 1);
     const s = splitOf(plan);
