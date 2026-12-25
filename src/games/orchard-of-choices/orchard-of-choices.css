@@ -578,3 +578,9 @@
   .oc-chart.is-one .oc-tall th, .oc-chart.is-one .oc-tall td { padding: 0 10px; }
   .oc-chart.is-one .oc-bar { display: none; }
 }
+/* year-10 values sit under the bars with their names (never on the goal line) */
+.oc-barlab { display: flex; flex-direction: column; align-items: center; }
+.oc-barlab .oc-barval { position: static; transform: none; padding: 0; font-family: var(--mono); font-weight: 800; font-size: 12.5px; }
+.oc-barchart { margin-bottom: 40px; }
+@container oc-stage (max-width: 560px) { .oc-barchart { margin-bottom: 38px; } }
+@container oc-stage (aspect-ratio > 1.1) and (max-height: 380px) { .oc-barchart { margin-bottom: 34px; height: clamp(50px, 26cqh, 130px); } .oc-barlab { line-height: 1.05; } }

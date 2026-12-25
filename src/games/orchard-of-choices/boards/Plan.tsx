@@ -211,7 +211,8 @@ function RowCard({ ex, row }: { ex: BoardProps["st"]["exercise"]; row: Row }) {
           <p className="oc-rowcard-head">Fund {fmtW(x.F)} · goal {fmtW(x.G)} by year 10 · {x.r}% a year, rounded to the cent each year</p>
           <div className="oc-barchart" aria-hidden="true">
             <span className="oc-goal" style={{ bottom: `${(x.G / max) * 100}%` }}><span>Goal {fmtW(x.G)}</span></span>
-            {bars.map(([k, val]) => <span key={k} className="oc-barcol"><span className="oc-barfill" style={{ height: `${(val / max) * 100}%` }}><span className="oc-barval">{fmt(val)}</span></span><span className="oc-barlab">{k}</span></span>)}
+            {/* each bar's value is written under it, with its name, so no label crosses the goal line */}
+            {bars.map(([k, val]) => <span key={k} className="oc-barcol"><span className="oc-barfill" style={{ height: `${(val / max) * 100}%` }} /><span className="oc-barlab">{k}<b className="oc-barval">{fmt(val)}</b></span></span>)}
           </div>
           <table className="sr-only"><caption>Year-10 balances</caption><tbody>{bars.map(([k, val]) => <tr key={k}><th scope="row">{k}</th><td>{fmt(val)}</td></tr>)}<tr><th scope="row">Goal</th><td>{fmtW(x.G)}</td></tr></tbody></table>
         </div>

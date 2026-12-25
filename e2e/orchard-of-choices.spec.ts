@@ -504,13 +504,17 @@ const textAudit = (page: Page) =>
       const px = parseFloat(getComputedStyle(el).fontSize);
       if (px < out.minPx) { out.minPx = px; out.minText = el.textContent!.trim().slice(0, 30); }
     }
-    const labs = Array.from(document.querySelectorAll<HTMLElement>(".oc-barval, .oc-barlab, .oc-goal > span")).map((e) => ({ t: e.textContent ?? "", r: e.getBoundingClientRect() }));
+    const labs = Array.from(document.querySelectorAll<HTMLElement>(".oc-barlab, .oc-goal > span")).map((e) => ({ t: e.textContent ?? "", r: e.getBoundingClientRect() }));
     for (let i = 0; i < labs.length; i++)
       for (let j = i + 1; j < labs.length; j++) {
         const a = labs[i]!.r, b = labs[j]!.r;
         const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
         if (ox > 2 && oy > 2) out.clashes.push(`"${labs[i]!.t}" overlaps "${labs[j]!.t}"`);
       }
+    // no bar label crosses the dashed goal line
+    const goal = document.querySelector<HTMLElement>(".oc-goal")?.getBoundingClientRect();
+    const barLabs = Array.from(document.querySelectorAll<HTMLElement>(".oc-barlab")).map((e) => ({ t: e.textContent ?? "", r: e.getBoundingClientRect() }));
+    if (goal) for (const l of barLabs) if (l.r.top < goal.top && l.r.bottom > goal.top) out.clashes.push(`"${l.t}" sits on the goal line`);
     return out;
   });
 
