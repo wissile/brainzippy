@@ -1,0 +1,341 @@
+/* Budge's Three Jars — game-scoped styles (.tj-*). Motion: transform/opacity only; every loop has a reduced-motion path
+   (.still on the board and the media query at the end). Layout: the stage is a size container (tj); a board puts its
+   scene and its controls side by side in wide boxes and stacks them in tall ones. The strip (sign and Bobbo's Save jar)
+   is a reserved row above the board, never over it. Text is never under 12 px (labels use ≥ 0.8rem). */
+
+.tj-bg .tj-cloud { animation: tj-drift 8s ease-in-out infinite alternate; }
+@keyframes tj-drift { to { transform: translateX(-22px); } }
+
+.tj-wrap {
+  --ink: #2b2140; --game: #ffd43b; --paper: #fffdf6; --save: #4d96ff; --spend: #ff9f43; --share: #ff8fb1;
+  position: relative; flex: 1; display: flex; flex-direction: column; width: 100%; min-width: 0; min-height: 0; max-width: 1240px; margin: 0 auto;
+  container: tjw / size;
+}
+.game-coin-detective { --game: #c9d2de; }
+.game-count-jar { --game: #ffd43b; }
+.game-toy-fair { --game: #ff9f43; }
+.game-camping { --game: #8ee3c8; }
+.game-split-jars { --game: #9ec8ff; }
+.game-goal-chart { --game: #ff8fb1; }
+
+.tj-strip {
+  flex: none; display: grid; grid-template-columns: auto minmax(60px, 1fr); align-items: center; gap: 8px;
+  height: 40px; margin: 0 12px; padding: 0 10px; border-radius: 18px 18px 0 0; border: 4px solid var(--ink); border-bottom: none;
+  background: color-mix(in srgb, var(--game) 55%, #fff);
+}
+.tj-sign { padding: 2px 12px; border-radius: 999px; background: #fff; border: 3px solid var(--ink); font: 800 0.95rem/1.1 var(--font-display); color: var(--ink); white-space: nowrap; }
+.tj-saved { display: flex; gap: 4px; justify-content: flex-end; min-width: 0; overflow: hidden; }
+.tj-saved-slot { flex: 0 1 26px; height: 26px; min-width: 12px; border-radius: 50%; border: 2.5px dashed rgba(43, 33, 64, 0.45); background: rgba(255, 255, 255, 0.6); display: grid; place-items: center; }
+.tj-saved-slot.is-in { border: none; background: none; animation: tj-pop-in 360ms var(--ease-bounce, ease-out) both; }
+.tj-saved-slot svg { width: 100%; height: 100%; }
+
+.tj-stage-area {
+  position: relative; flex: 1; display: flex; min-width: 0; min-height: 0; padding: 8px;
+  background: rgba(255, 253, 246, 0.95); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 rgba(43, 33, 64, 0.2);
+  container: tj / size;
+}
+/* landscape screens taller than 520 px: the helper floats in at the top right; a deeper strip gives it room */
+@media (orientation: landscape) and (min-height: 521px) {
+  .tj-strip { height: 92px; grid-template-columns: auto 1fr; grid-template-rows: 40px 1fr; align-items: start; padding-top: 8px; }
+  .tj-saved { grid-column: 1 / -1; grid-row: 2; align-self: center; justify-content: flex-start; width: min(60%, 420px); }
+}
+@container tjw (max-height: 300px) {
+  .tj-strip { height: 30px; margin: 0 10px; padding: 0 8px; }
+  .tj-sign { font-size: 0.82rem; padding: 1px 8px; border-width: 2px; }
+  .tj-saved-slot { height: 20px; flex-basis: 20px; }
+  .tj-stage-area { padding: 5px; border-radius: 18px; }
+}
+@container tjw (max-width: 420px) { .tj-sign { font-size: 0.82rem; padding: 2px 8px; } }
+
+/* pick-one games answer on the board: the empty tray gives its height back to the board (this world's screen only) */
+.game.play-screen:has(.tj-tray-empty) .tray, .game.play-screen .tray > .tj-tray-empty { min-height: 0; padding-bottom: 0; }
+
+/* ---------- board: scene + cards ---------- */
+.tj-board { position: relative; flex: 1; display: grid; min-width: 0; min-height: 0; gap: 8px; grid-template: minmax(0, 1fr) / minmax(0, 1fr); user-select: none; -webkit-user-select: none; }
+.tj-board.has-scene { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+@container tj (aspect-ratio > 1.3) { .tj-board.has-scene { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.tj-board.mode-more.has-scene, .tj-board.mode-goal.has-scene, .tj-board.mode-count { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.tj-board.mode-race.has-scene { grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr); }
+@container tj (aspect-ratio > 1.3) { .tj-board.mode-race.has-scene { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
+
+.tj-scene { position: relative; min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; border-radius: 18px; background: #fff6e4; border: 3px solid rgba(43, 33, 64, 0.18); overflow: hidden; container: tjscene / size; }
+.tj-coin-stage { background: #eaf6ff; }
+.tj-magnifier { display: grid; place-items: center; width: min(86cqw, 86cqh); aspect-ratio: 1; border-radius: 50%; background: #fff; border: 6px solid var(--ink); box-shadow: inset 0 0 0 8px #dff1ff; }
+
+/* the flipping coin: emblem face → value face (reduced motion: a fade) */
+.tj-flip { position: relative; display: block; aspect-ratio: 1; perspective: 400px; }
+.tj-flip-face { position: absolute; inset: 0; display: block; backface-visibility: hidden; transition: transform 520ms var(--ease-out, ease-out), opacity 300ms; }
+.tj-flip-face svg { width: 100%; height: 100%; display: block; }
+.tj-flip-face.back { transform: rotateY(180deg); }
+.tj-flip.is-flipped .front { transform: rotateY(-180deg); }
+.tj-flip.is-flipped .back { transform: rotateY(0deg); }
+
+/* first miss in Coin Detective: the coin and the coin whose value was said, side by side at true scale (no value face) */
+.tj-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; height: 100%; padding: 8px; align-items: end; }
+.tj-compare-coin { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); justify-items: center; align-items: end; height: 100%; gap: 4px; min-height: 0; }
+.tj-compare-pic { display: grid; place-items: end center; width: min(100%, 78cqh); min-height: 0; }
+.tj-compare-word { padding: 0 8px; border-radius: 999px; background: #fff; border: 2.5px solid var(--ink); font: 800 0.9rem/1.3 var(--font-display); color: var(--ink); white-space: nowrap; }
+.tj-compare-coin.is-named .tj-compare-word { background: #fff3d6; }
+/* Enough cards: jar ▸ sign ▸ price tag */
+/* the pictogram scales with the card's picture row, so on a short card it shrinks instead of running under the chip */
+.tj-cmp { display: inline-flex; align-items: center; gap: 4px; height: 100%; max-height: 54px; min-height: 0; overflow: hidden; }
+.tj-cmp-jar { display: block; height: min(36px, 100%); aspect-ratio: 30 / 36; }
+.tj-cmp-jar svg, .tj-cmp-tag svg { width: 100%; height: 100%; display: block; }
+.tj-cmp-tag { display: block; height: min(26px, 72%); aspect-ratio: 38 / 26; }
+.tj-cmp b { font: 800 1.9rem/1 var(--font-display); color: var(--ink); }
+
+/* ---------- cards ---------- */
+.tj-cards-wrap { display: flex; min-width: 0; min-height: 0; }
+.tj-cards { flex: 1; display: grid; place-items: center; min-width: 0; min-height: 0; }
+.tj-cards-grid { display: grid; gap: 10px; justify-content: center; align-content: center; }
+.tj-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 5px;
+  border-radius: 18px; background: #fff; border: 4px solid var(--ink); color: var(--ink); box-shadow: 0 5px 0 rgba(43, 33, 64, 0.22);
+  animation: tj-pop-in 360ms var(--ease-bounce, ease-out) both; transition: transform var(--t-fast, 120ms), filter var(--t-med, 240ms);
+  touch-action: manipulation; overflow: hidden;
+}
+.tj-card:not([aria-disabled="true"]):active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(43, 33, 64, 0.22); }
+.tj-card-pic { flex: 1 1 0; min-height: 0; width: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; }
+.tj-card-pic > svg, .tj-card-pic > span > svg { max-width: 100%; max-height: 100%; display: block; }
+.tj-card-text { flex: none; max-width: 100%; text-align: center; font: 800 0.95rem/1.12 var(--font-display); color: var(--ink); overflow-wrap: break-word; }
+.tj-card .tj-flip { height: auto; max-height: 100%; }
+.tj-val { font: 800 clamp(1.6rem, 9cqmin, 2.8rem)/1 var(--font-display); color: var(--ink); }
+.tj-sign-pic { font: 800 2.2rem/1 var(--font-display); color: var(--ink); width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: #fff3d6; border: 3px solid var(--ink); }
+.tj-card.is-out { background: #ebe8f0; box-shadow: none; cursor: default; }
+.tj-card.is-out .tj-card-pic, .tj-card.is-out .tj-card-text { filter: grayscale(1); opacity: 0.8; }
+.tj-card.is-wrong { animation: nudge 420ms ease-in-out 2; box-shadow: 0 0 0 5px #ff8fb1; }
+.tj-card.is-model { animation: tj-halo 1.1s ease-in-out infinite; box-shadow: 0 0 0 5px #fff, 0 0 18px 7px rgba(255, 212, 59, 0.95); border-color: #b07f00; }
+.tj-card.is-right { box-shadow: 0 0 0 6px #fff, 0 0 24px 10px rgba(255, 212, 59, 0.95); border-color: #b07f00; }
+.tj-card:focus-visible, .tj-item:focus-visible, .tj-slot:focus-visible, .tj-bag:focus-visible, .tj-jar.asked:focus-visible, .tj-ready:focus-visible, .tj-num:focus-visible, .tj-touch:focus-visible { outline: 5px solid var(--ink); outline-offset: 3px; }
+/* a tested card's result: a ✓ or ✗ chip with a word, in its own row at the top of the card (never over the picture
+   or the words; the result is also in the card's accessible name) */
+.tj-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px; max-width: 100%; padding: 0 7px 0 2px; border-radius: 12px; border: 2.5px solid var(--ink); font: 800 0.8rem/1.15 var(--font-display); color: var(--ink); text-align: center; pointer-events: none; }
+.tj-mark b { flex: none; }
+.tj-mark b { display: grid; place-items: center; width: 18px; height: 18px; font-size: 0.85rem; }
+.tj-mark.ok { background: #c9f0b5; } .tj-mark.no { background: #ffd6d6; border-style: dashed; }
+
+/* ---------- toys, tags, jars ---------- */
+.tj-toy { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); place-items: center; width: 100%; height: 100%; gap: 2px; }
+.tj-toy-pic { width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; }
+.tj-toy-pic svg { height: 100%; max-width: 100%; }
+.tj-tag-chip { padding: 0 10px; border-radius: 8px 999px 999px 8px; background: #fff8e4; border: 3px solid var(--ink); font: 800 1.05rem/1.25 var(--font-display); color: var(--ink); white-space: nowrap; }
+.tj-fair { width: 100%; height: 100%; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 0.8fr); gap: 6px; padding: 6px; align-items: center; }
+.tj-fair > .tj-jar-panel { grid-row: 1; grid-column: 1; }
+.tj-fair > .tj-fair-toy { grid-row: 1; grid-column: 2; }
+.tj-board.mode-buy .tj-fair { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+.tj-fair > .tj-bars { grid-row: 2; grid-column: 1 / -1; }
+.tj-fair-toy { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); place-items: center; height: 100%; min-height: 0; }
+.tj-fair-toy .tj-toy { max-height: 100%; }
+.tj-fair-name { font: 800 0.9rem/1.1 var(--font-display); color: var(--ink); text-align: center; }
+
+.tj-jar-panel { position: relative; width: 100%; height: 100%; min-height: 90px; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.tj-jar-glass { grid-area: 1 / 1; display: block; width: 100%; height: 100%; }
+.tj-jar-glass svg { width: 100%; height: 100%; }
+.tj-jar-inside { grid-area: 1 / 1; display: flex; padding: 22% 9% 7%; min-height: 0; min-width: 0; }
+.tj-jar-tag { position: absolute; right: 6%; bottom: 6%; padding: 0 8px; border-radius: 999px; background: #fff; border: 2.5px solid var(--ink); font: 800 0.95rem/1.3 var(--font-display); color: var(--ink); }
+.tj-jar-coins { flex: 1; display: grid; gap: 6px; justify-content: center; align-content: center; min-width: 0; min-height: 0; }
+.tj-jc { position: relative; display: grid; place-items: center; border-radius: 50%; }
+.tj-jc-coin { display: block; aspect-ratio: 1; }
+.tj-jc-coin svg { width: 100%; height: 100%; display: block; }
+.tj-jc.is-lit .tj-jc-coin { filter: drop-shadow(0 0 6px rgba(255, 196, 0, 0.95)); }
+.tj-jc-n { position: absolute; left: 50%; bottom: -2px; translate: -50% 0; padding: 0 5px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); font: 800 0.8rem/1.25 var(--font-display); color: var(--ink); white-space: nowrap; }
+.tj-touch { background: rgba(255, 255, 255, 0.7); border: 3px dashed var(--ink); }
+.tj-touch.is-touched { border-style: solid; background: #fff6cc; }
+.tj-count { width: 100%; height: 100%; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; }
+.tj-track { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; padding: 3px 8px; border-radius: 14px; background: #fff3d6; border: 2.5px solid var(--ink); }
+.tj-track-word { font: 800 0.9rem/1.2 var(--font-display); color: var(--ink); }
+.tj-track-n { padding: 0 6px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); font: 800 0.9rem/1.3 var(--font-display); color: var(--ink); }
+
+/* bars: the jar and the price (after a miss and in the model) */
+.tj-bars { display: grid; gap: 4px; padding: 4px 8px; border-radius: 12px; background: #fff; border: 2.5px solid var(--ink); }
+.tj-bar-row { display: grid; grid-template-columns: 3.4em minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+.tj-bar-word, .tj-bar-row b { font: 800 0.9rem/1.2 var(--font-display); color: var(--ink); }
+.tj-bar { position: relative; display: block; height: 16px; border-radius: 8px; border: 2.5px solid var(--ink); }
+.tj-bar.jar { background: repeating-linear-gradient(45deg, #ffd43b 0 6px, #ffe78a 6px 12px); }
+.tj-bar.price { background: #9ec8ff; }
+.tj-bar-gap { position: absolute; top: -2px; bottom: -2px; right: -2px; border-left: 3px dashed var(--ink); background: repeating-linear-gradient(90deg, #ff8fb1 0 5px, #fff 5px 10px); border-radius: 0 8px 8px 0; }
+
+/* ---------- match, sort, split: things to place ---------- */
+.tj-board.mode-match, .tj-board.mode-sort { grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr); }
+.tj-match-cards { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-content: center; align-items: center; min-height: 0; min-width: 0; }
+.tj-slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 4px; border-radius: 16px; background: #fff; border: 4px solid var(--ink); box-shadow: 0 4px 0 rgba(43, 33, 64, 0.2); touch-action: manipulation; }
+.tj-slot.hot { box-shadow: 0 0 0 5px #fff, 0 0 18px 6px rgba(255, 212, 59, 0.9); }
+.tj-slot.is-ok { border-color: #3d8c2a; }
+.tj-slot-word { flex: none; font: 800 1.15rem/1.1 var(--font-display); color: var(--ink); }
+.tj-slot-in { flex: 1; width: 100%; min-height: 0; display: grid; place-items: center; }
+.tj-slot-in .tj-flip { height: auto; max-height: 100%; aspect-ratio: 1; }
+.tj-slot-ring { width: 70%; max-height: 90%; aspect-ratio: 1; border-radius: 50%; border: 3px dashed rgba(43, 33, 64, 0.45); }
+.tj-slot-mark { position: absolute; left: 4px; top: 4px; padding: 0; width: 22px; height: 22px; justify-content: center; }
+.tj-pool { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-content: center; align-items: center; min-height: 0; min-width: 0; }
+.tj-item { display: grid; place-items: center; padding: 4px; border-radius: 18px; background: #fff; border: 4px solid var(--ink); box-shadow: 0 4px 0 rgba(43, 33, 64, 0.2); touch-action: none; cursor: grab; }
+.tj-item[aria-disabled="true"] { cursor: default; }
+.tj-item.lifted { transform: translateY(-6px); box-shadow: 0 0 0 5px #ffd43b, 0 8px 0 rgba(43, 33, 64, 0.2); }
+.tj-item.ghosted { opacity: 0.35; }
+.tj-item.is-model { animation: tj-halo 1.1s ease-in-out infinite; box-shadow: 0 0 0 5px #fff, 0 0 18px 7px rgba(255, 212, 59, 0.95); border-color: #b07f00; }
+.tj-coin-btn { border-radius: 50%; }
+.tj-coin-btn .tj-flip { width: 100%; }
+.tj-pool-gap { border-radius: 18px; border: 3px dashed rgba(43, 33, 64, 0.25); }
+.tj-pool-done { font: 800 1rem/1.2 var(--font-display); color: var(--ink); }
+.tj-ghost { position: fixed; z-index: 70; transform: translate(-50%, -55%) rotate(-5deg); pointer-events: none; filter: drop-shadow(0 12px 8px rgba(43, 33, 64, 0.3)); }
+.tj-ghost svg { width: 100%; height: 100%; }
+
+/* camping: the trip picture, two bags and the things */
+.tj-board.mode-sort { grid-template: auto minmax(0, 1.1fr) minmax(0, 1fr) / minmax(0, 1fr); }
+.tj-trip-pic { position: relative; height: clamp(46px, 18cqh, 120px); border-radius: 14px; overflow: hidden; border: 3px solid var(--ink); }
+.tj-trip-pic svg { width: 100%; height: 100%; display: block; }
+.tj-trip-word { position: absolute; left: 8px; bottom: 6px; padding: 0 8px; border-radius: 999px; background: #fff; border: 2.5px solid var(--ink); font: 800 0.95rem/1.3 var(--font-display); color: var(--ink); }
+.tj-bags { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-height: 0; }
+.tj-bag { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 4px; padding: 6px; min-height: 64px; border-radius: 18px; border: 4px solid var(--ink); background: #e9fbf4; box-shadow: 0 4px 0 rgba(43, 33, 64, 0.2); }
+.tj-bag.bag-fun { background: #fff0f5; }
+.tj-bag.hot { box-shadow: 0 0 0 5px #fff, 0 0 18px 6px rgba(255, 212, 59, 0.9); }
+.tj-bag-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tj-bag-art { flex: none; width: 34px; height: 34px; }
+.tj-bag-art svg { width: 100%; height: 100%; }
+.tj-bag-word { font: 800 1rem/1.1 var(--font-display); color: var(--ink); text-align: left; }
+.tj-bag-in { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; min-height: 0; overflow: hidden; }
+.tj-chip { position: relative; width: clamp(28px, 13cqmin, 54px); aspect-ratio: 1; border-radius: 10px; background: #fff; border: 2px solid var(--ink); }
+.tj-chip svg { width: 100%; height: 100%; }
+.tj-chip.is-ok { border-color: #3d8c2a; border-width: 3px; }
+.tj-chip-ok { position: absolute; right: -4px; top: -6px; font: 800 0.8rem/1 var(--font-display); font-style: normal; background: #c9f0b5; border: 2px solid var(--ink); border-radius: 50%; width: 18px; height: 18px; display: grid; place-items: center; }
+.tj-thing-card { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 1px; padding: 4px; }
+.tj-thing-pic { min-height: 0; display: grid; place-items: center; }
+.tj-thing-pic svg { height: 100%; max-width: 100%; }
+.tj-thing-word { font: 800 0.8rem/1.05 var(--font-display); color: var(--ink); text-align: center; overflow-wrap: break-word; }
+.tj-thing-card.is-back { border-style: dashed; }
+.tj-state { position: absolute; right: 8px; top: 8px; padding: 0 8px; border-radius: 999px; background: #c9f0b5; border: 2.5px solid var(--ink); font: 800 0.85rem/1.4 var(--font-display); color: var(--ink); pointer-events: none; }
+
+/* split: plan tiles, jars, the pile */
+.tj-board.mode-split { grid-template: auto minmax(0, 1.4fr) minmax(110px, 0.8fr) / minmax(0, 1fr); }
+@container tj (aspect-ratio > 1.6) { .tj-board.mode-split { grid-template: auto minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr); } .tj-board.mode-split .tj-plan { grid-column: 1 / -1; } }
+.tj-plan { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: center; padding: 3px 8px; border-radius: 14px; background: #fff3d6; border: 2.5px solid var(--ink); }
+.tj-plan-word { font: 800 0.9rem/1.2 var(--font-display); color: var(--ink); }
+.tj-plan-row { display: inline-flex; align-items: center; gap: 4px; }
+.tj-plan-name, .tj-plan-parts { font: 800 0.85rem/1.2 var(--font-display); color: var(--ink); }
+.tj-tile { width: 18px; height: 18px; border-radius: 4px; border: 2.5px solid var(--ink); background: #fff; }
+.jar-save .tj-tile { background: #cfe2ff; } .jar-spend .tj-tile { background: #ffe0c2; } .jar-share .tj-tile { background: #ffdde8; }
+.tj-tile.is-lit { background: #ffd43b; animation: tj-pop-in 360ms var(--ease-bounce, ease-out) both; }
+.tj-jars { display: flex; gap: 10px; justify-content: center; align-items: stretch; min-height: 0; }
+.tj-jar { position: relative; flex: 0 1 150px; min-width: 64px; min-height: 64px; overflow: hidden; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 0; border: none; background: none; border-radius: 18px; }
+.tj-jar.asked { box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--ink); }
+.tj-jar.hot { box-shadow: 0 0 0 4px #fff, 0 0 20px 8px rgba(255, 212, 59, 0.9); }
+.tj-jar > .tj-jar-glass { grid-area: 1 / 1; }
+.tj-jar-label { grid-area: 1 / 1; align-self: start; justify-self: center; margin-top: 18%; display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); font: 800 0.85rem/1.3 var(--font-display); color: var(--ink); z-index: 1; }
+.tj-jar-icon { width: 18px; height: 18px; display: inline-block; }
+.tj-jar-icon svg { width: 100%; height: 100%; }
+.tj-jar-pile { grid-area: 1 / 1; align-self: end; display: flex; flex-wrap: wrap-reverse; gap: 2px; justify-content: center; align-content: flex-start; padding: 0 10% 26%; max-height: 62%; overflow: hidden; }
+.tj-jar-coin { display: block; aspect-ratio: 1; min-width: 14px; }
+.tj-jar-coin svg { width: 100%; height: 100%; display: block; }
+.tj-jar-sum { grid-area: 1 / 1; align-self: end; justify-self: center; margin-bottom: 7%; padding: 0 7px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); font: 800 0.9rem/1.3 var(--font-display); color: var(--ink); z-index: 1; }
+.tj-pile-coin { display: block; aspect-ratio: 1; }
+.tj-pile-coin svg { width: 100%; height: 100%; display: block; }
+
+/* goal chart */
+.tj-chart-scene { background: #f3fbff; }
+.tj-chart { width: 100%; height: 100%; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 2px; padding: 6px 8px 4px; min-height: 0; }
+.tj-chart-name { grid-row: 1; font: 800 0.95rem/1.1 var(--font-display); color: var(--ink); }
+.tj-chart > .tj-chart-area { grid-row: 2; }
+.tj-chart > .tj-chart-weeks { grid-row: 3; }
+/* one explicit full-height row, so the columns' and stacks' percentage heights resolve (otherwise tall stacks size
+   to their content and run below the axis) */
+.tj-chart-area { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); gap: 3px; align-items: end; min-height: 0; overflow: hidden; border-left: 3px solid var(--ink); border-bottom: 3px solid var(--ink); padding: 0 2px; }
+.tj-goal-line { position: absolute; left: 0; right: 0; border-top: 4px dashed #c0392b; z-index: 2; pointer-events: none; }
+.tj-goal-tag { position: absolute; left: 4px; bottom: 3px; display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); font: 800 0.8rem/1.3 var(--font-display); color: var(--ink); white-space: nowrap; }
+.tj-goal-kite { width: 16px; height: 16px; display: inline-block; }
+.tj-goal-kite svg { width: 100%; height: 100%; }
+.tj-col { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: center; border-radius: 6px 6px 0 0; }
+.tj-col.is-lit { background: rgba(255, 212, 59, 0.35); }
+/* the stack's height is its amount; each coin or note gets one equal row of it, so a stack never spills past the axis */
+.tj-stack { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; overflow: hidden; }
+.tj-stack-item { width: 100%; max-width: 58px; height: 100%; min-height: 0; display: block; }
+.tj-chart-weeks { display: grid; gap: 3px; padding: 0 2px; }
+.tj-week { text-align: center; font: 800 0.8rem/1.3 var(--font-display); color: var(--ink); min-height: 1.3em; }
+.tj-race { width: 100%; height: 100%; display: grid; grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr); gap: 4px; }
+
+/* ---------- tray: Ready, amount and week cards ---------- */
+.tj-ready { display: flex; flex-direction: column; gap: 0; width: 140px; border-color: var(--ink); }
+.tj-ready svg { width: 46px; }
+.tj-ready-word { font: 800 1.3rem/1 var(--font-display); -webkit-text-stroke: 1.5px var(--go-shadow, #1f6b1a); paint-order: stroke fill; }
+.tj-ready.is-model { animation: tj-halo 1.1s ease-in-out infinite; }
+.tj-numbers { gap: clamp(6px, 1.6vw, 18px); padding-inline: 8px; }
+.tj-num { position: relative; display: flex; flex-direction: column; gap: 2px; width: clamp(96px, 14vw, 150px); }
+.tj-num-n { font: 800 clamp(1.4rem, 2vw + 0.8rem, 2.1rem)/1 var(--font-display); -webkit-text-stroke: 2px #1f6b1a; paint-order: stroke fill; white-space: nowrap; }
+.tj-num-u { font: 800 0.95rem/1 var(--font-display); -webkit-text-stroke: 1px #1f6b1a; paint-order: stroke fill; }
+.tj-num.is-out .tj-num-u { -webkit-text-stroke-color: #6a6475; color: #f4f2f7; }
+.tj-num-x { position: absolute; right: 6px; top: 4px; font: 800 1rem/1 var(--font-display); color: var(--ink); background: #ffd6d6; border: 2px solid var(--ink); border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center; }
+.tj-num.is-out { filter: grayscale(1); opacity: 1; background: #ebe8f0; transform: none; animation: none; }
+.tj-num.is-out .tj-num-n { -webkit-text-stroke-color: #6a6475; color: #f4f2f7; }
+.tj-num.is-model { animation: tj-halo 1.1s ease-in-out infinite; box-shadow: 0 0 0 5px #fff, 0 0 18px 7px rgba(255, 212, 59, 0.95); }
+/* the tray row is as wide as its column, so the three cards shrink to fit beside the mascot on a phone */
+.tray > .tj-numbers { width: 100%; max-width: 100%; min-width: 0; }
+.tj-numbers .tj-num { min-width: 66px; }
+@media (max-width: 520px) { .tj-numbers { gap: 6px; padding-inline: 2px; } .tj-numbers .tj-num { flex: 0 1 86px; width: 86px; min-width: 66px; } .tj-numbers .tj-num-n { font-size: 1.35rem; } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .tj-ready { width: 116px; height: 84px; }
+  .tj-numbers .tj-num { width: 104px; height: 70px; gap: 0; }
+  .tj-numbers .tj-num-n { font-size: 1.3rem; }
+  .game.play-screen:has(.tj-wrap) .tray > .tj-numbers { gap: 6px; }
+}
+
+/* ---------- story ---------- */
+.tj-story .actor > svg, .tj-story .actor .critter { width: 100%; height: auto; display: block; overflow: visible; }
+.tj-story-icon { display: block; width: 100%; aspect-ratio: 1; }
+.tj-story-icon svg { width: 100%; height: 100%; display: block; }
+.tj-story-stall { width: 100%; height: auto; display: block; }
+.tj-story-jar { position: relative; display: block; width: 100%; aspect-ratio: 100 / 120; }
+.tj-story-jar > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tj-story-jar-in { position: absolute; left: 12%; right: 12%; bottom: 8%; max-height: 46%; overflow: hidden; display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 1px; }
+.tj-story-jar-in svg { width: 26%; aspect-ratio: 1; }
+.tj-story-jar-icon { position: absolute; left: 32%; top: 22%; width: 36%; aspect-ratio: 1; }
+.tj-story-jar-icon svg { width: 100%; height: 100%; }
+.tj-sticker { width: 100%; height: 100%; }
+
+/* ---------- keyframes ---------- */
+@keyframes tj-pop-in { from { transform: scale(0.5); opacity: 0; } }
+@keyframes tj-halo { 50% { box-shadow: 0 0 0 9px #fff, 0 0 30px 14px rgba(255, 212, 59, 0.95); } }
+
+/* ---------- short landscape (a phone on its side): the tray stands beside the board ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .game.play-screen:has(.tj-wrap):not(:has(.tj-tray-empty)) { grid-template-areas: "back prompt status sound" "mascot board board tray" "mascot board board tray"; }
+  .game.play-screen:has(.tj-wrap):not(:has(.tj-tray-empty)) .tray { min-height: 0; padding: 0 4px 6px 0; align-items: center; }
+  .game.play-screen:has(.tj-wrap) .tray > .choice-tray { flex-direction: column; gap: 8px; }
+}
+
+/* ---------- reduced motion ---------- */
+.tj-board.still .is-model, .tj-board.still .tj-card, .tj-board.still .tj-tile, .tj-board.still .tj-flip-face { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .tj-bg .tj-cloud, .tj-card, .tj-card.is-model, .tj-item.is-model, .tj-num.is-model, .tj-ready.is-model, .tj-saved-slot.is-in, .tj-tile.is-lit { animation: none !important; }
+  /* no coin flips: the value face fades in */
+  .tj-flip-face, .tj-flip.is-flipped .front, .tj-flip.is-flipped .back, .tj-flip-face.back { transform: none !important; transition: opacity 200ms linear !important; }
+  .tj-flip-face.back { opacity: 0; }
+  .tj-flip.is-flipped .back { opacity: 1; }
+  .tj-flip.is-flipped .front { opacity: 0; }
+  .tj-item.lifted { transform: none; }
+  /* the glow stands still and the border turns dashed gold; the outline stays free for the solid ink focus ring */
+  .tj-card.is-model, .tj-item.is-model, .tj-num.is-model, .tj-ready.is-model { border-style: dashed; border-color: #b07f00; }
+}
+
+/* a jar too small for readable coin numerals: stacks by kind, the top coin showing its value, with a × n tag */
+.tj-kind-stacks { flex: 1; display: flex; flex-wrap: wrap; gap: 4px 6px; justify-content: center; align-content: flex-end; align-items: flex-end; min-width: 0; min-height: 0; }
+.tj-kind { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 0 0 58px; }
+.tj-kind-pile { position: relative; width: 58px; }
+.tj-kind-coin { position: absolute; left: 50%; translate: -50% 0; display: block; aspect-ratio: 1; }
+.tj-kind-coin svg { width: 100%; height: 100%; display: block; }
+.tj-kind-n { padding: 0 6px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); font: 800 0.85rem/1.3 var(--font-display); color: var(--ink); white-space: nowrap; }
+
+/* the split's pile: one big button, a stack of the coins left and a "× n left" tag */
+.tj-split-pile { align-items: center; }
+.tj-pile-btn { position: relative; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 2px; width: clamp(96px, 34cqmin, 150px); height: clamp(96px, 34cqmin, 150px); padding: 6px; border-radius: 22px; }
+.tj-pile-stack { position: relative; display: block; width: 100%; min-height: 0; }
+.tj-pile-stack .tj-pile-coin { position: absolute; left: 50%; translate: -50% 0; display: block; aspect-ratio: 1; }
+.tj-pile-n { justify-self: center; padding: 0 8px; border-radius: 999px; background: #fff3d6; border: 2px solid var(--ink); font: 800 0.9rem/1.3 var(--font-display); color: var(--ink); white-space: nowrap; }
+.tj-slot-ok { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 3px; border-radius: 50%; background: #c9f0b5; border: 2px solid var(--ink); font-size: 0.8rem; vertical-align: middle; }
+
+/* touch-to-count (after a miss): the 64 px coins use the whole jar, the glass fades behind them */
+.tj-jar-panel.is-touch .tj-jar-inside { padding: 4px; }
+.tj-jar-panel.is-touch .tj-jar-glass { opacity: 0.35; }
+
+/* a wide, short board: the skip-count track stands beside the jar, so the jar keeps the whole height */
+@container tj (aspect-ratio > 2) {
+  .tj-count { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; }
+  .tj-track { flex-direction: column; flex-wrap: wrap; align-content: flex-start; justify-content: flex-start; max-height: 100%; max-width: 190px; }
+}

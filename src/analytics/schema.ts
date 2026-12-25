@@ -71,6 +71,7 @@ export const EXERCISE_PREFIX: Record<string, string> = {
   "playground-build": "pg",
   "block-builders": "bl",
   "pretend-shop": "ps",
+  "three-jars": "tj",
 };
 
 /**
