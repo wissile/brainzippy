@@ -157,8 +157,14 @@ const auditPage = (page: Page, state: string) =>
       const h = e as HTMLElement;
       return `${e.tagName.toLowerCase()}${h.dataset?.testid ? `[${h.dataset.testid}${h.dataset.value ? `=${h.dataset.value}` : ""}]` : `.${String(e.getAttribute("class") ?? "").split(" ")[0]}`}`;
     };
+    // the shared helper sliding in or out (helper-in / helper-out, 420–520 ms) is not a layout state: it starts off
+    // screen and its bubble may repeat the prompt. It can mount ~1.5 s after the board, so this is checked here, at
+    // measuring time; a helper standing still is audited like everything else
+    const helperEl = document.querySelector('[data-testid="helper"]');
+    const movingHelper = helperEl?.getAnimations().some((a) => /^helper-(in|out)$/.test((a as CSSAnimation).animationName ?? "") && a.playState === "running") ? helperEl : null;
     const shownEl = (e: Element) => {
       if (e.closest(".sr-only")) return false;
+      if (movingHelper?.contains(e)) return false;
       for (let a: Element | null = e; a; a = a.parentElement) {
         const cs = getComputedStyle(a);
         if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return false;
