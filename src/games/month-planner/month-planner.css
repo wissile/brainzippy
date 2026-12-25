@@ -273,6 +273,11 @@
   .mp-bars-cap { display: none; }
   /* with the worked model showing, the rules line and the model's first step (the money line, already on the board) give way */
   .mp-stage:has(.mp-model) .mp-rules, .mp-stage:has(.mp-model) .mp-endnote, .mode-fix .mp-model li:first-child { display: none; }
+  /* plans: the totals row is the worked model on phones (the voice line points at the table); its ✓/✗ goes under the
+     total, and the step list stays for screen readers only */
+  .mp-plans .mp-totalrow td { white-space: normal; }
+  .mp-plans .mp-totmark { display: block; }
+  .mode-fits .mp-model { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .mp-model { padding: 4px 8px; }
   .mp-model li { font-size: 13.5px; }
   /* after a miss the method card gives way first (the diagnosed hint is in the prompt bar), so the tables keep ≥ 12 px */

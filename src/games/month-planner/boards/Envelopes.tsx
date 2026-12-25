@@ -44,7 +44,7 @@ export function EnvelopesBoard({ st, act, alongIndex, busy, progress }: BoardPro
                 {f.reveal && (
                   <tr className="mp-totalrow">
                     <th scope="row">Total</th>
-                    {x.plans.map((pl, j) => <td key={j} className="mp-num"><b>{fmt(sumOf(pl))}</b> {sumOf(pl) <= x.pay ? "✓" : "✗"}<span className="sr-only">{sumOf(pl) <= x.pay ? " fits" : " more than the pay"}</span></td>)}
+                    {x.plans.map((pl, j) => <td key={j} className="mp-num"><b>{fmt(sumOf(pl))}</b> <span className="mp-totmark">{sumOf(pl) <= x.pay ? "✓" : "✗"}</span><span className="sr-only">{sumOf(pl) <= x.pay ? " fits" : " more than the pay"}</span></td>)}
                   </tr>
                 )}
               </tbody>
