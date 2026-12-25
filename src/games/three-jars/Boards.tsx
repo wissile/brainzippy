@@ -277,10 +277,16 @@ function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, li
   const [ref, box] = useSize<HTMLDivElement>();
   // the biggest coin present sets the cell; a touch coin is a ≥ 64 px button
   const n = list.length;
-  const cols = Math.max(1, Math.min(n, Math.ceil(Math.sqrt(n * Math.max(1, box.w / Math.max(1, box.h))))));
-  const rows = Math.ceil(n / cols);
-  const cell = Math.floor(Math.min((box.w - 6 * (cols - 1)) / cols, (box.h - 6 * (rows - 1)) / rows, 110));
-  const size = onTouch ? Math.max(64, cell) : Math.max(28, cell);
+  // the column count that gives the biggest cells in this box
+  let cols = 1;
+  let cell = 0;
+  for (let c = 1; c <= Math.max(1, n); c++) {
+    const r = Math.ceil(n / c);
+    const size = Math.floor(Math.min((box.w - 6 * (c - 1)) / c, (box.h - 6 * (r - 1)) / r, 110));
+    if (size > cell) { cell = size; cols = c; }
+  }
+  // a coin that shows its value is never drawn so small that its numeral drops under 12 px
+  const size = onTouch ? Math.max(64, cell) : face === "value" ? Math.max(MIN_COIN_CELL, cell) : Math.max(28, cell);
   // too small for a readable numeral (≥ 12 px on the dime): the coins stand in stacks by kind instead, each stack's top
   // coin showing its value and a "× n" tag (money.md J2.3: coins in a jar are drawn as stacks by kind)
   if (!onTouch && cell < MIN_COIN_CELL && lit < 0) return <KindStacks jar={jar} face={face} />;
@@ -313,15 +319,18 @@ function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, li
 
 /** The smallest jar cell whose dime still shows its numeral at ≥ 12 px (numeral 36/100 of the coin, dime 0.74 of the cell). */
 const MIN_COIN_CELL = 54;
+/** A quarter in a kind stack is 56 px, so the smallest (the dime) is 41 px. */
+const STACK_COIN = 56;
 function KindStacks({ jar, face }: { jar: Jar; face: "emblem" | "value" }) {
   const list = kinds(jar);
   return (
     <div className="tj-kind-stacks" data-testid="kind-stacks">
       {list.map((c) => (
         <span key={c} className="tj-kind">
-          <span className="tj-kind-pile">
+          {/* fixed sizes: the dime is 41 px, so its numeral stays ≥ 12 px however narrow the jar (stacks wrap instead) */}
+          <span className="tj-kind-pile" style={{ height: `${STACK_COIN + 8 * (jar[c] - 1)}px` }}>
             {Array.from({ length: jar[c] }, (_, i) => (
-              <span key={i} className="tj-kind-coin" style={{ width: `${coinScale(c) * 100}%`, bottom: `${i * 9}px`, zIndex: i }}><HouseCoin c={c} face={i === jar[c] - 1 ? face : "plain"} /></span>
+              <span key={i} className="tj-kind-coin" style={{ width: `${Math.round(coinScale(c) * STACK_COIN)}px`, bottom: `${i * 8}px`, zIndex: i }}><HouseCoin c={c} face={i === jar[c] - 1 ? face : "plain"} /></span>
             ))}
           </span>
           <span className="tj-kind-n">{`× ${jar[c]}`}</span>
