@@ -516,3 +516,21 @@
 @container oc-stage (aspect-ratio > 1.1) and (max-height: 380px) {
   .mode-plan .oc-model { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+@container oc-stage (max-width: 560px) {
+  .oc-tab-dot { display: none; }
+  .oc-tab { padding: 2px 8px; }
+  .oc-early { font-size: 12px; line-height: 1.1; }
+  .oc-early caption { font-size: 12px; padding-bottom: 1px; }
+  .oc-barchart { height: clamp(56px, 24cqh, 150px); margin-bottom: 26px; padding-top: 16px; }
+  .oc-rowcard-head { font-size: 12px; }
+  /* the orchard note gives way on phones (every table caption says "pre-written", and the text alternative has the note) */
+  .game-mix .oc-panel .oc-qcard { display: none; }
+  .oc-frostkinds caption, .oc-plots caption { font-size: 12px; }
+}
+@container oc-stage (aspect-ratio > 1.1) and (max-height: 380px) {
+  .oc-offer .oc-foot { display: none; }
+  .oc-rowtabs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+  .oc-rowtab { font-size: 12px; line-height: 1.05; padding: 1px 3px; gap: 2px; }
+  .oc-rowcard-head { font-size: 12px; line-height: 1.15; }
+  .oc-planwrap { gap: 3px; }
+}

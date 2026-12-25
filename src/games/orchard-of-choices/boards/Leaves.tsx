@@ -125,7 +125,7 @@ function EarlyBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       scene={
         <div className="oc-sheet">
           <table className="oc-table oc-early" data-testid="oc-table">
-            <caption>{fmtW(e.D)} each at {e.r}% a year · rounded to the cent each year</caption>
+            <caption>{fmtW(e.D)} each · {e.r}% a year · rounded to the cent</caption>
             <thead><tr><th scope="col">Year</th><th scope="col">{first}</th><th scope="col">{late}</th></tr></thead>
             <tbody>
               {t.rumble.map((rv, y) => (
