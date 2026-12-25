@@ -534,3 +534,8 @@
   .oc-rowcard-head { font-size: 12px; line-height: 1.15; }
   .oc-planwrap { gap: 3px; }
 }
+@container oc-stage (max-width: 560px) {
+  /* after a miss on phones the method card gives way to the chart and the plan (the hint is captioned in the prompt
+     bar; the card stays for screen readers) */
+  .game-mix .oc-method, .game-plan .oc-method { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
