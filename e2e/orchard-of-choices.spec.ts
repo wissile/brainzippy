@@ -306,7 +306,8 @@ test("a drag round (desktop): every item played, each Ten-Year Plan option dragg
       for (const row of rowsOf(ex)) {
         await press(page, sel("oc-row", row));
         await dragTo(page, sel("oc-rowopt", ex.answer.pairs[row]!), '[data-testid="oc-dropzone"]');
-        await expect(page.locator(sel("oc-rowopt", ex.answer.pairs[row]!))).toHaveAttribute("aria-pressed", "true");
+        // the row is chosen (the board then opens the next open row)
+        await expect(page.locator(sel("oc-row", row))).not.toHaveAttribute("aria-label", /nothing chosen yet/);
       }
       await press(page, '[data-testid="done"]');
     } else await solve(page, "tap", ex);
@@ -345,12 +346,13 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   await press(page, '[data-testid="done"]');
   await nextExercise(page, yr.id);
 
-  // early: "Bobbo" → "five more years to grow"; the option is ruled out with ✗
+  // early: the late saver → "five more years to grow"; the option is ruled out with ✗
   const early = await startAt(page, 1, "early");
-  await press(page, sel("choice", "bobbo"));
+  const late = P(early, "sw") ? "rumble" : "bobbo";
+  await press(page, sel("choice", late));
   await hintShown(page, /five more years to grow/i);
   await answering(page);
-  await expect(page.locator(sel("choice", "bobbo"))).toHaveClass(/is-out/);
+  await expect(page.locator(sel("choice", late))).toHaveClass(/is-out/);
   await solve(page, "tap", early);
   await nextExercise(page, early.id);
 
@@ -421,7 +423,7 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   // claim below the deductible: the repair → "Budge pays it all"
   const un = await startAt(page, 11, "claim", (e) => P(e, "under") === 1);
   await typeValue(page, P(un, "R") / 100, "tap");
-  await hintShown(page, /costs less than the deductible/i);
+  await hintShown(page, /no more than the deductible/i);
   await answering(page);
   await solve(page, "tap", un);
   await nextExercise(page, un.id);
