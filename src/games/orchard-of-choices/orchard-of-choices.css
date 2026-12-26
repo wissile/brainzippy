@@ -23,6 +23,7 @@
   .game.play-screen:has(.oc-stage) .mascot-slot .critter { height: 5vh; max-height: 5vh; }
 }
 /* phones: the caption shown in the prompt pill (shared GameRunner) is stacked over the prompt in one grid cell, so a long
+   hint grows the pill instead of spilling out of its bubble (fallback font) */
 @media (orientation: portrait) and (max-width: 699px), (max-height: 520px) and (orientation: landscape) {
   .game.play-screen:has(.oc-stage) .prompt-pill.captioning .prompt-text-cell { display: grid; align-items: center; }
   .game.play-screen:has(.oc-stage) .prompt-pill.captioning .prompt-text-cell > * { grid-area: 1 / 1; }
@@ -584,3 +585,81 @@
 .oc-barchart { margin-bottom: 40px; }
 @container oc-stage (max-width: 560px) { .oc-barchart { margin-bottom: 38px; } }
 @container oc-stage (aspect-ratio > 1.1) and (max-height: 380px) { .oc-barchart { margin-bottom: 34px; height: clamp(50px, 26cqh, 130px); } .oc-barlab { line-height: 1.05; } }
+
+/* ========================================================== QA review fixes (2026-12-26) ============================ */
+/* B1: the year-10 chart: the goal line and the bars live in one box (.oc-barplot, no padding), so their heights agree;
+   M3: the chart keeps room above the plot for the goal label, clear of the card header */
+.oc-barchart { display: block; padding: 22px 8px 0; }
+.oc-barplot { position: relative; height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: end; }
+.oc-barplot .oc-goal { left: -8px; right: -8px; }
+.oc-goal > span { bottom: 3px; line-height: 1.1; }
+@container oc-stage (max-width: 560px) { .oc-barchart { padding-top: 20px; } }
+@container oc-stage (aspect-ratio > 1.1) and (max-height: 380px) { .oc-barchart { padding-top: 18px; } .oc-barplot { gap: 10px; } }
+/* H1: "tell a trusted adult" is never hidden on the offer boards, at any size or state */
+.oc-panel .oc-qcard.oc-safety { display: block !important; position: static !important; width: auto !important; height: auto !important; clip: auto !important; margin: 0 !important; white-space: normal !important; overflow: visible !important; }
+@container oc-stage (aspect-ratio > 1.1) and (max-height: 380px) { .oc-panel .oc-qcard.oc-safety { font-size: 12.5px; padding: 2px 8px; line-height: 1.2; } }
+@container oc-stage (max-width: 560px) { .oc-panel .oc-qcard.oc-safety { font-size: 13px; padding: 3px 8px; } }
+/* B2, H2: small boards get the compact row cards (all three mixes; every storm option) */
+.oc-compact { display: none; width: 100%; }
+.oc-mixcards { margin: 2px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+.oc-mixcards li { padding: 3px 8px; border-radius: 8px; background: #fff; border: 2px solid #c9d3de; font-size: 13px; line-height: 1.2; }
+.oc-mixcards li span { font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+@container oc-stage (max-width: 560px) {
+  .oc-wideonly { display: none !important; }
+  .oc-compact { display: block; }
+  .oc-rowtabs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+  .oc-rowtab .oc-long { display: none; }
+  .oc-rowtab .oc-short { display: inline; }
+  .oc-rowtab { font-size: 12.5px; padding: 1px 2px; gap: 2px; }
+}
+@container oc-stage (aspect-ratio > 1.1) and (max-height: 380px) {
+  .oc-wideonly { display: none !important; }
+  .oc-compact { display: block; }
+  .oc-mixcards li { font-size: 12px; padding: 1px 6px; }
+  .oc-mixcards { gap: 2px; }
+}
+/* M2: after a miss on phones the worst-season item keeps its one-line row hint, and the asked tree is marked ▸/▾ with a
+   framed column or row (not colour alone) */
+.mode-bumpy .oc-scene .oc-foot[data-testid="oc-rowhint"] { display: block !important; }
+.oc-seasons .is-asked { box-shadow: inset 2px 0 0 #9a6200, inset -2px 0 0 #9a6200; background: #fff8e1; }
+.oc-seasons tr.is-asked > * { box-shadow: inset 0 2px 0 #9a6200, inset 0 -2px 0 #9a6200; background: #fff8e1; }
+/* LOW 1: the club's part sits outside the bar when it pays nothing */
+.oc-claimnote { flex: none; align-self: center; padding-left: 6px; font-weight: 800; font-size: 13px; }
+/* LOW 2: the one-tree table's header clears row 1 */
+.oc-chart.is-one .oc-tall tbody tr:first-child > * { padding-top: 2px; }
+.oc-chart.is-one .oc-tall thead th { padding-bottom: 2px; }
+/* LOW 4: Done with nothing typed */
+.oc-nudge { margin: 0; font-weight: 800; font-size: 13px; color: #5a2a12; }
+
+/* ========================================================== QA probe at 360×780 (2026-12-26) ======================== */
+/* short wording for small boards (the long text everywhere else; only one is ever displayed) */
+.oc-txt-s { display: none; }
+@container oc-stage (max-width: 560px) {
+  .oc-txt-l { display: none; }
+  .oc-txt-s { display: inline; }
+  /* the red-flag message keeps all five parts, the legend and the head inside its box with the safety card and the hint */
+  .oc-offer .oc-msgicon { width: 24px; height: 18px; }
+  .oc-offer .oc-message-head { gap: 6px; font-size: 12.5px; }
+  .oc-offer .oc-phrases { gap: 3px; }
+  .oc-offer .oc-foot { line-height: 1.15; }
+  .oc-mixcards li { padding: 2px 8px; }
+  .oc-mixcards { gap: 2px; }
+}
+@container oc-stage (aspect-ratio > 1.1) and (max-height: 380px) {
+  .oc-txt-l { display: none; }
+  .oc-txt-s { display: inline; }
+}
+@container oc-stage (max-width: 560px) {
+  /* the red-flag board on the narrowest phones: tighter frames (every phrase keeps its 44 px target) */
+  .oc-offer.oc-sheet { padding: 2px; gap: 3px; }
+  .oc-offer .oc-message { padding: 4px 6px; gap: 3px; border-width: 2px; }
+  .oc-offer .oc-msgicon { width: 22px; height: 16px; }
+  .oc-offer .oc-phrases { gap: 2px; }
+  .game-offer .oc-method { font-size: 12.5px; line-height: 1.2; padding: 3px 8px; }
+  .game-offer .oc-panel .oc-qcard.oc-safety { line-height: 1.2; }
+}
+@container oc-stage (max-width: 560px) {
+  /* the year-10 chart grows into the sheet's free height on phones (never below its usual size, never above 190 px) */
+  .oc-planwrap > .oc-rowcard:has(.oc-barchart), .oc-dropzone:has(.oc-barchart), .oc-dropzone:has(.oc-barchart) > .oc-rowcard { flex: 1 1 auto; min-height: 0; }
+  .oc-rowcard .oc-barchart { flex: 1 0 auto; max-height: 190px; }
+}

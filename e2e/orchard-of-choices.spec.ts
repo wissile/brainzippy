@@ -515,6 +515,15 @@ const textAudit = (page: Page) =>
     const goal = document.querySelector<HTMLElement>(".oc-goal")?.getBoundingClientRect();
     const barLabs = Array.from(document.querySelectorAll<HTMLElement>(".oc-barlab")).map((e) => ({ t: e.textContent ?? "", r: e.getBoundingClientRect() }));
     if (goal) for (const l of barLabs) if (l.r.top < goal.top && l.r.bottom > goal.top) out.clashes.push(`"${l.t}" sits on the goal line`);
+    // QA B1: the chart agrees with its numbers: a bar whose value reaches the goal reaches the line, one below stays below
+    const money = (t: string) => Number((t.match(/\$([\d,]+(?:\.\d+)?)/)?.[1] ?? "NaN").replace(/,/g, ""));
+    const goalValue = money(document.querySelector(".oc-goal")?.textContent ?? "");
+    if (goal && Number.isFinite(goalValue))
+      for (const col of Array.from(document.querySelectorAll<HTMLElement>(".oc-barcol"))) {
+        const v = money(col.querySelector(".oc-barval")?.textContent ?? ""), top = col.querySelector(".oc-barfill")!.getBoundingClientRect().top;
+        if (v >= goalValue && top > goal.top + 1.5) out.clashes.push(`bar ${v} reaches the goal ${goalValue} but is drawn ${Math.round(top - goal.top)} px below the line`);
+        if (v < goalValue && top < goal.top - 1.5) out.clashes.push(`bar ${v} is short of the goal ${goalValue} but is drawn above the line`);
+      }
     return out;
   });
 

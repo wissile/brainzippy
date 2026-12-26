@@ -25,9 +25,9 @@ export function MixBoard(props: BoardProps) {
 function Bar({ v }: { v: number }) {
   return <span className={`oc-bar ${v < 0 ? "is-down" : "is-up"}`} style={{ "--h": Math.min(1, Math.abs(v) / 15) } as React.CSSProperties} aria-hidden="true" />;
 }
-function SeasonCell({ v, best, worst }: { v: number; best: boolean; worst: boolean }) {
+function SeasonCell({ v, best, worst, asked = false }: { v: number; best: boolean; worst: boolean; asked?: boolean }) {
   return (
-    <td className={`oc-num oc-season ${best ? "is-best" : ""} ${worst ? "is-worst" : ""}`}>
+    <td className={`oc-num oc-season ${best ? "is-best" : ""} ${worst ? "is-worst" : ""} ${asked ? "is-asked" : ""}`}>
       <Bar v={v} />
       <span className="oc-season-v">{signed(v)}</span>
       {best && <span className="oc-bw" aria-hidden="true">▲</span>}
@@ -38,7 +38,7 @@ function SeasonCell({ v, best, worst }: { v: number; best: boolean; worst: boole
   );
 }
 /** The ten-season table, in both orientations (CSS shows one). `totals`: shown, hidden ("?") or left out. */
-export function SeasonTable({ s, totals, marks, kinds = KINDS }: { s: Story; totals: "show" | "ask" | "none"; marks: boolean; kinds?: readonly Kind[] }) {
+export function SeasonTable({ s, totals, marks, kinds = KINDS, asked }: { s: Story; totals: "show" | "ask" | "none"; marks: boolean; kinds?: readonly Kind[]; asked?: Kind }) {
   const best = (k: Kind, i: number) => marks && s[k][i] === Math.max(...s[k]);
   const worst = (k: Kind, i: number) => marks && s[k][i] === Math.min(...s[k]);
   const total = (k: Kind) => totals === "ask" ? <td className="oc-num is-ask"><span aria-hidden="true">?</span><span className="sr-only">not yet added up</span></td> : <td className="oc-num oc-total">{signed(sum(s[k]))}</td>;
@@ -50,9 +50,9 @@ export function SeasonTable({ s, totals, marks, kinds = KINDS }: { s: Story; tot
         <thead><tr><th scope="col">Tree</th>{s.pear.map((_, i) => <th key={i} scope="col" className={s.frost === i ? "is-frost" : ""}>{i + 1}{s.frost === i && <span aria-hidden="true">❄</span>}</th>)}{totals !== "none" && <th scope="col">Total</th>}</tr></thead>
         <tbody>
           {kinds.map((k) => (
-            <tr key={k} className={`row-${k}`}>
-              <th scope="row"><span className="oc-treehead"><TreeIcon kind={k} /><span>{KIND_SHORT[k]}</span></span></th>
-              {s[k].map((v, i) => <SeasonCell key={i} v={v} best={best(k, i)} worst={worst(k, i)} />)}
+            <tr key={k} className={`row-${k} ${asked === k ? "is-asked" : ""}`}>
+              <th scope="row"><span className="oc-treehead">{asked === k && <span className="oc-askmark" aria-hidden="true">▸</span>}<TreeIcon kind={k} /><span>{KIND_SHORT[k]}</span></span></th>
+              {s[k].map((v, i) => <SeasonCell key={i} v={v} best={best(k, i)} worst={worst(k, i)} asked={asked === k} />)}
               {totals !== "none" && total(k)}
             </tr>
           ))}
@@ -60,12 +60,12 @@ export function SeasonTable({ s, totals, marks, kinds = KINDS }: { s: Story; tot
       </table>
       <table className="oc-table oc-seasons oc-tall" data-testid="oc-seasons-tall">
         {cap}
-        <thead><tr><th scope="col">Season</th>{kinds.map((k) => <th key={k} scope="col"><span className="oc-treehead"><TreeIcon kind={k} /><span>{KIND_SHORT[k]}</span></span></th>)}</tr></thead>
+        <thead><tr><th scope="col">Season</th>{kinds.map((k) => <th key={k} scope="col" className={asked === k ? "is-asked" : ""}><span className="oc-treehead">{asked === k && <span className="oc-askmark" aria-hidden="true">▾</span>}<TreeIcon kind={k} /><span>{KIND_SHORT[k]}</span></span></th>)}</tr></thead>
         <tbody>
           {s.pear.map((_, i) => (
             <tr key={i} className={s.frost === i ? "is-frost" : ""}>
               <th scope="row">{i + 1}{s.frost === i && <span aria-hidden="true"> ❄</span>}</th>
-              {kinds.map((k) => <SeasonCell key={k} v={s[k][i]!} best={best(k, i)} worst={worst(k, i)} />)}
+              {kinds.map((k) => <SeasonCell key={k} v={s[k][i]!} best={best(k, i)} worst={worst(k, i)} asked={asked === k} />)}
             </tr>
           ))}
           {totals !== "none" && <tr className="oc-totalrow"><th scope="row">Total</th>{kinds.map((k) => <td key={k} className="oc-num">{totals === "ask" ? <><span aria-hidden="true">?</span><span className="sr-only">not yet added up</span></> : signed(sum(s[k]))}</td>)}</tr>}
@@ -96,7 +96,7 @@ function SeasonsBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       sub={mode === "future" ? "The past is no promise" : v === 2 ? "Best minus worst" : v === 1 ? "The highest total" : "Reading the chart"}
       scene={
         <div className={`oc-sheet oc-chart ${shownKinds.length === 1 ? "is-one" : ""}`}>
-          <SeasonTable s={s} totals={totals} marks={marks} kinds={shownKinds} />
+          <SeasonTable s={s} totals={totals} marks={marks} kinds={shownKinds} asked={mode === "bumpy" && v === 0 && (f.hinted || reveal) ? k : undefined} />
           {summary && <p className="sr-only" data-testid="oc-chart-summary">{summary}</p>}
           {reveal && mode === "bumpy" && v === 2 && <p className="oc-foot">{KIND_SHORT[k]}: best − worst = {gap(s[k])} baskets</p>}
           {(f.hinted || reveal) && mode === "bumpy" && v === 0 && <p className="oc-foot" data-testid="oc-rowhint">Look along the {KIND_NAME[k]} row for the lowest number.</p>}
@@ -107,7 +107,7 @@ function SeasonsBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         <Method ex={ex} st={st} />
         {ex.answer.kind === "numeric"
           ? <Keypad st={st} act={act} busy={busy} unit="baskets" label={`Type ${KIND_NAME[k]}'s gap in baskets`} />
-          : ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label={mode === "future" ? "Answer" : v === 0 ? `${KIND_NAME[k]}'s worst season` : "Tree"} cols={v === 0 ? 3 : undefined} />}
+          : ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label={mode === "future" ? "Answer" : v === 0 ? `${KIND_NAME[k]}'s worst season` : "Tree"} cols={mode === "bumpy" && v === 0 ? 3 : undefined} />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}
     />

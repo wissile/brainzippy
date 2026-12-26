@@ -51,7 +51,7 @@ function FlagsBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       scene={
         <div className="oc-sheet oc-offer">
           <div className="oc-message" data-testid="oc-message">
-            <p className="oc-message-head"><span className="oc-msgicon"><MessageArt /></span>A message for Budge · made up for practice</p>
+            <p className="oc-message-head"><span className="oc-msgicon"><MessageArt /></span><span className="oc-txt-l">A message for Budge · made up for practice</span><span className="oc-txt-s">A made-up message, for practice</span></p>
             <div className="oc-phrases" role="group" aria-label="The message, part by part" data-oc-idle="true">
               {card.phrases.map((x, j) => {
                 const id = `p${j}`;
@@ -79,11 +79,11 @@ function FlagsBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
               })}
             </div>
           </div>
-          {f.hinted && <p className="oc-foot">⚑ marks a red flag. ✗ means ordinary. A dotted line means: look at this part again.</p>}
+          {f.hinted && <p className="oc-foot"><span className="oc-txt-l">⚑ marks a red flag. ✗ means ordinary. A dotted line means: look at this part again.</span><span className="oc-txt-s">⚑ red flag · ✗ ordinary · dotted line: look again</span></p>}
         </div>
       }
       panel={<>
-        <p className="oc-qcard">Never reply to, pay or share details with an offer like this. Tell a trusted adult.</p>
+        <p className="oc-qcard oc-safety" data-testid="oc-safety">Never reply to, pay or share details with an offer like this. Tell a trusted adult.</p>
         <Method ex={ex} st={st} />
         <CheckButton st={st} ready={ready} onPress={() => submit(on)} label={`Check the red flags: ${on.length} marked`} text="Check" />
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
@@ -104,14 +104,14 @@ function ActBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       scene={
         <div className="oc-sheet oc-offer">
           <div className="oc-message" data-testid="oc-message">
-            <p className="oc-message-head"><span className="oc-msgicon"><MessageArt /></span>A message for Budge · made up for practice</p>
+            <p className="oc-message-head"><span className="oc-msgicon"><MessageArt /></span><span className="oc-txt-l">A message for Budge · made up for practice</span><span className="oc-txt-s">A made-up message, for practice</span></p>
             <p className="oc-phrase is-static">{FLAG_PHRASES[ACT_PHRASE[v] ?? 0]!.text}</p>
           </div>
         </div>
       }
       panel={<>
         {/* the safety card comes after the answer (or with the hint), so the header never gives the answer away */}
-        {(f.solved || f.hinted) && <p className="oc-qcard" data-testid="oc-safety">Never reply to, pay or share details with an offer like this. Tell a trusted adult.</p>}
+        {(f.solved || f.hinted) && <p className="oc-qcard oc-safety" data-testid="oc-safety">Never reply to, pay or share details with an offer like this. Tell a trusted adult.</p>}
         <Method ex={ex} st={st} />
         {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Budge should" />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />

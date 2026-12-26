@@ -310,6 +310,7 @@ export function Keypad({ st, act, busy, unit, label }: Pick<BoardProps, "st" | "
   const submit = useSubmit({ st, act, busy });
   const kb = useKeyboardFlag();
   const [entry, setEntry] = useState("");
+  const [nudge, setNudge] = useState(false);
   const entryRef = useRef(entry);
   entryRef.current = entry;
   const modelValue = f.modelOn && typeof st.model === "number" ? st.model : null;
@@ -325,6 +326,7 @@ export function Keypad({ st, act, busy, unit, label }: Pick<BoardProps, "st" | "
     if (!f.canAct || modelValue !== null) return;
     busy?.();
     audio.play("tap", { gain: 0.3 });
+    setNudge(false);
     setEntry((e) => {
       if (k === "back") return e.slice(0, -1);
       if (k === ".") return !money || e.includes(".") ? e : `${e === "" ? "0" : e}.`;
@@ -338,7 +340,12 @@ export function Keypad({ st, act, busy, unit, label }: Pick<BoardProps, "st" | "
   const done = () => {
     if (!f.canAct) return;
     const v = modelValue ?? value(entryRef.current);
-    if (!Number.isFinite(v)) return;
+    if (!Number.isFinite(v)) {
+      // Done with nothing typed: a short visible (and spoken-as-text) nudge instead of silence
+      setNudge(true);
+      window.setTimeout(() => setNudge(false), 2500);
+      return;
+    }
     audio.play("tap", { gain: 0.4 });
     submit(v);
   };
@@ -368,11 +375,14 @@ export function Keypad({ st, act, busy, unit, label }: Pick<BoardProps, "st" | "
   const isModel = modelValue !== null && f.canAct;
   return (
     <div className="oc-keyblock">
-      <div className={`oc-display ${f.solved ? "is-right" : ""} ${f.wrongNow ? "is-wrong" : ""} ${isModel ? "is-model" : ""}`} data-testid="oc-display" aria-live="polite" aria-label={`Your answer: ${spoken}`}>
-        {money && <span className="oc-display-unit">$</span>}
-        <span className="oc-display-num">{shown}</span>
-        {!money && <span className="oc-display-unit">baskets</span>}
+      <div className={`oc-display ${f.solved ? "is-right" : ""} ${f.wrongNow ? "is-wrong" : ""} ${isModel ? "is-model" : ""}`} data-testid="oc-display" role="status">
+        {/* screen readers hear the words (live text), not the "$ –" glyphs */}
+        <span className="sr-only">{nudge ? "Type an amount first." : `Your answer: ${spoken}`}</span>
+        {money && <span className="oc-display-unit" aria-hidden="true">$</span>}
+        <span className="oc-display-num" aria-hidden="true">{shown}</span>
+        {!money && <span className="oc-display-unit" aria-hidden="true">baskets</span>}
       </div>
+      {nudge && <p className="oc-nudge" data-testid="oc-nudge" aria-hidden="true">Type an amount first.</p>}
       <div className={`oc-keypad ${money ? "" : "no-dot"} ${modelValue !== null ? "is-model-on" : ""}`} role="group" aria-label={label} data-oc-idle="true">
         {keys.map((k) => (
           <button key={k} type="button" className={`oc-key ${k === "back" || k === "." ? "is-sym" : ""}`} data-testid="key" data-value={k} aria-label={keyLabel(k)} aria-disabled={!f.canAct || modelValue !== null} tabIndex={!f.canAct || modelValue !== null ? -1 : undefined} onClick={() => press(k)}>
