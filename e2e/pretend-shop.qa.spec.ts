@@ -834,7 +834,14 @@ async function textContrast(page: Page, tag: string, out: string[]) {
 }
 /** Focus ring: pixels that change between focused and not focused must reach 3:1 against the unfocused pixels (1.4.11 / 2.4.13). */
 async function ringContrast(page: Page, selector: string, tag: string, out: string[]) {
-  await tabTo(page, selector, 80);
+  const stops = await tabTo(page, selector, 80);
+  // builder fix (false positive): if focus was already on the target (left there by the probe's own mouse press, e.g. on
+  // Ready, or moved there by the board), no Tab was pressed and the browser shows no keyboard focus ring by design
+  // (:focus-visible after pointer input). Arrive by keyboard instead: Shift+Tab, then Tab. The 3:1 threshold is unchanged.
+  if (stops.length === 0) {
+    await page.keyboard.press("Shift+Tab");
+    await tabTo(page, selector, 80);
+  }
   await page.waitForTimeout(150);
   const r = await page.evaluate(() => { const b = document.activeElement!.getBoundingClientRect(); return { x: b.left, y: b.top, width: b.width, height: b.height }; });
   const pad = 16;
