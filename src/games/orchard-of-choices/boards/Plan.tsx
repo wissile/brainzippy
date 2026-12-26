@@ -36,11 +36,11 @@ function OneRowPlan({ st, act, alongIndex, busy, progress }: BoardProps) {
       scene={
         <div className="oc-sheet oc-planwrap" data-drop="row">
           <RowCard ex={ex} row="save" />
-          {miss && f.hinted && <p className="oc-rowresult" data-testid="oc-rowresult"><b aria-hidden="true">✗ </b>{rowResult(ex, "save", miss)}</p>}
         </div>
       }
       panel={<>
         <p className="oc-qcard" data-testid="oc-rule"><b>{ROW_TITLE.save}:</b> {RULE.save}</p>
+        {miss && f.hinted && <p className="oc-rowresult" data-testid="oc-rowresult"><b aria-hidden="true">✗ </b>{rowResult(ex, "save", miss)}</p>}
         <Method ex={ex} st={st} />
         {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Savings plan" dropTarget="row" />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
@@ -129,11 +129,11 @@ function RowsPlan({ st, act, alongIndex, busy, progress }: BoardProps) {
             </div>
           )}
           <div className="oc-dropzone" data-drop="row" data-testid="oc-dropzone"><RowCard ex={ex} row={shown} /></div>
-          {miss && miss.row === shown && <p className="oc-rowresult" data-testid="oc-rowresult"><b aria-hidden="true">✗ </b>{rowResult(ex, miss.row, (st.lastAnswer as Record<string, string>)[miss.row]!)}</p>}
         </div>
       }
       panel={<>
         <p className="oc-qcard" data-testid="oc-rule"><b>{ROW_TITLE[shown]}:</b> {RULE[shown]}</p>
+        {miss && miss.row === shown && <p className="oc-rowresult" data-testid="oc-rowresult"><b aria-hidden="true">✗ </b>{rowResult(ex, miss.row, (st.lastAnswer as Record<string, string>)[miss.row]!)}</p>}
         <Method ex={ex} st={st} />
         <div className="oc-options" role="group" aria-label={`${ROW_TITLE[shown]} row`} data-row={shown} data-oc-idle="true">
           {rowOrder(ex, shown).map((o) => {
@@ -210,9 +210,12 @@ function RowCard({ ex, row }: { ex: BoardProps["st"]["exercise"]; row: Row }) {
         <div className="oc-rowcard" data-testid="oc-rowcard">
           <p className="oc-rowcard-head">Fund {fmtW(x.F)} · goal {fmtW(x.G)} by year 10 · {x.r}% a year, rounded to the cent each year</p>
           <div className="oc-barchart" aria-hidden="true">
-            <span className="oc-goal" style={{ bottom: `${(x.G / max) * 100}%` }}><span>Goal {fmtW(x.G)}</span></span>
-            {/* each bar's value is written under it, with its name, so no label crosses the goal line */}
-            {bars.map(([k, val]) => <span key={k} className="oc-barcol"><span className="oc-barfill" style={{ height: `${(val / max) * 100}%` }} /><span className="oc-barlab">{k}<b className="oc-barval">{fmt(val)}</b></span></span>)}
+            {/* the goal line and the bars are measured in the same box (.oc-barplot, no padding), so a bar that reaches
+                the goal touches the line; each value is written under its bar, so no label crosses the line */}
+            <div className="oc-barplot" data-testid="oc-barplot">
+              <span className="oc-goal" style={{ bottom: `${(x.G / max) * 100}%` }}><span>Goal {fmtW(x.G)}</span></span>
+              {bars.map(([k, val]) => <span key={k} className="oc-barcol"><span className="oc-barfill" style={{ height: `${(val / max) * 100}%` }} /><span className="oc-barlab">{k}<b className="oc-barval">{fmt(val)}</b></span></span>)}
+            </div>
           </div>
           <table className="sr-only"><caption>Year-10 balances</caption><tbody>{bars.map(([k, val]) => <tr key={k}><th scope="row">{k}</th><td>{fmt(val)}</td></tr>)}<tr><th scope="row">Goal</th><td>{fmtW(x.G)}</td></tr></tbody></table>
         </div>
@@ -237,14 +240,21 @@ function RowCard({ ex, row }: { ex: BoardProps["st"]["exercise"]; row: Row }) {
       const x = MIX_POOL[P("mx")]!;
       return (
         <div className="oc-rowcard" data-testid="oc-rowcard">
-          <table className="oc-table oc-mixtable">
+          <table className="oc-table oc-mixtable oc-wideonly">
             <caption>Goal: total ≥ {x.goal} (middle story) · limit: lose no more than {x.limit} in a season</caption>
             <thead><tr><th scope="col">Mix</th><th scope="col">Total (middle)</th><th scope="col">Worst season: sunny</th><th scope="col">middle</th><th scope="col">frost</th></tr></thead>
             <tbody>
               {x.mixes.map((i) => { const s = mixStats(x, i); return <tr key={i}><th scope="row">{MIXES[i]!.name}</th><td className="oc-num">{s.total}</td>{s.worst.map((l, j) => <td key={j} className="oc-num">{signed(l)}</td>)}</tr>; })}
             </tbody>
           </table>
-          <p className="oc-foot">Baskets per season for three plots. Stories {x.sunny} (sunny), {x.middle} (middle) and {x.frost} (frost ❄), pre-written.</p>
+          {/* small boards: one short card per mix (the same numbers), so all three mixes always show */}
+          <div className="oc-compact" data-testid="oc-mixcards">
+            <p className="oc-rowcard-head">Goal: total ≥ {x.goal} (middle story) · limit: lose ≤ {x.limit} in a season</p>
+            <ul className="oc-mixcards">
+              {x.mixes.map((i) => { const s = mixStats(x, i); return <li key={i}><b>{MIXES[i]!.name}</b> <span>total {s.total} · worst: {s.worst.map(signed).join(" / ")}</span></li>; })}
+            </ul>
+          </div>
+          <p className="oc-foot">Baskets per season for three plots; worst seasons are sunny / middle / frost. Stories {x.sunny} (sunny), {x.middle} (middle) and {x.frost} (frost ❄), pre-written.</p>
         </div>
       );
     }
@@ -252,7 +262,7 @@ function RowCard({ ex, row }: { ex: BoardProps["st"]["exercise"]; row: Row }) {
       const x = STORM_POOL[P("sr")]!;
       return (
         <div className="oc-rowcard" data-testid="oc-rowcard">
-          <table className="oc-table oc-statement">
+          <table className="oc-table oc-statement oc-wideonly">
             <caption>Storm story · repair {fmtW(x.R)} · fund {fmtW(x.F)} · floor {fmtW(x.L)}</caption>
             <tbody>
               <tr><th scope="row">Premium budget</th><td>{fmtW(x.b)} for the storm year</td></tr>
@@ -261,6 +271,14 @@ function RowCard({ ex, row }: { ex: BoardProps["st"]["exercise"]; row: Row }) {
               <tr><th scope="row">Don't join</th><td>Budge pays the whole repair</td></tr>
             </tbody>
           </table>
+          <div className="oc-compact oc-stormcard" data-testid="oc-stormcard">
+            <p className="oc-rowcard-head">Repair {fmtW(x.R)} · fund {fmtW(x.F)} · floor {fmtW(x.L)} · budget {fmtW(x.b)}</p>
+            <ul className="oc-mixcards">
+              <li><b>Join:</b> {fmtW(x.p)} for the year, deductible {fmtW(x.D)}</li>
+              <li><b>Deluxe:</b> {fmtW(x.p2)} for the year, deductible {fmtW(x.D2)}</li>
+              <li><b>Don't join:</b> Budge pays the whole repair</li>
+            </ul>
+          </div>
         </div>
       );
     }

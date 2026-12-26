@@ -83,7 +83,7 @@ function FlagsBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         </div>
       }
       panel={<>
-        <p className="oc-qcard">Never reply to, pay or share details with an offer like this. Tell a trusted adult.</p>
+        <p className="oc-qcard oc-safety" data-testid="oc-safety">Never reply to, pay or share details with an offer like this. Tell a trusted adult.</p>
         <Method ex={ex} st={st} />
         <CheckButton st={st} ready={ready} onPress={() => submit(on)} label={`Check the red flags: ${on.length} marked`} text="Check" />
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
@@ -111,7 +111,7 @@ function ActBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       }
       panel={<>
         {/* the safety card comes after the answer (or with the hint), so the header never gives the answer away */}
-        {(f.solved || f.hinted) && <p className="oc-qcard" data-testid="oc-safety">Never reply to, pay or share details with an offer like this. Tell a trusted adult.</p>}
+        {(f.solved || f.hinted) && <p className="oc-qcard oc-safety" data-testid="oc-safety">Never reply to, pay or share details with an offer like this. Tell a trusted adult.</p>}
         <Method ex={ex} st={st} />
         {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Budge should" />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />

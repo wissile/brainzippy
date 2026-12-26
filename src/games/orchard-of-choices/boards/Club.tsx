@@ -48,12 +48,18 @@ export function ClubBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
             <tr><th scope="row">Budge's deductible</th><td className="oc-num">{fmtW(D)}</td></tr>
           </tbody>
         </table>
-        {show && (
+        {show && (R > D ? (
           <div className="oc-split oc-claimbar" data-testid="oc-claimbar">
-            <span className="oc-claimpart is-own" style={{ flexGrow: Math.min(R, D) }}><span>Budge pays {reveal ? fmtW(Math.min(R, D)) : "first"}</span></span>
-            {(R > D || !reveal) && <span className="oc-claimpart is-club" style={{ flexGrow: Math.max(R - D, R / 3) }}><span>Club pays {reveal ? fmtD(pays) : "?"}</span></span>}
+            <span className="oc-claimpart is-own" style={{ flexGrow: D }}><span>Budge pays {reveal ? fmtW(D) : "first"}</span></span>
+            <span className="oc-claimpart is-club" style={{ flexGrow: Math.max(R - D, R / 3) }}><span>Club pays {reveal ? fmtD(pays) : "?"}</span></span>
           </div>
-        )}
+        ) : (
+          // a repair at or under the deductible: one bar, all Budge's; the club's part is outside it
+          <div className="oc-split oc-claimbar" data-testid="oc-claimbar">
+            <span className="oc-claimpart is-own" style={{ flexGrow: 1 }}><span>Budge pays {reveal ? `all ${fmtW(R)}` : "first"}</span></span>
+            <span className="oc-claimnote">Club pays {reveal ? fmtD(pays) : "?"}</span>
+          </div>
+        ))}
       </div>
     );
   } else {
