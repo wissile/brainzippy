@@ -36,7 +36,7 @@ function YearBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       scene={
         <div className="oc-sheet">
           <table className="oc-table oc-years" data-testid="oc-table">
-            <caption>Budge's orchard fund · {r}% a year, added once a year</caption>
+            <caption>{`Budge's orchard fund · ${r}% a year, added once a year`}</caption>
             <thead><tr><th scope="col">Year</th><th scope="col">Start</th><th scope="col">Interest</th><th scope="col">End</th></tr></thead>
             <tbody>
               {Array.from({ length: t }, (_, i) => {
@@ -54,7 +54,7 @@ function YearBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
           </table>
           {split && (
             <p className="oc-split" data-testid="oc-split">
-              Year {t}'s interest = {r}% of {fmtD(P)} (the start) + {r}% of {fmtD(B[t - 1]! - P)} (interest earned so far).
+              {`Year ${t}'s interest = ${r}% of ${fmtD(P)} (the start) + ${r}% of ${fmtD(B[t - 1]! - P)} (interest earned so far).`}
             </p>
           )}
         </div>
@@ -83,7 +83,7 @@ function CompareBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       scene={
         <div className="oc-sheet">
           <table className="oc-table oc-years" data-testid="oc-table">
-            <caption>{fmtW(P)} at {r}% a year · two ways</caption>
+            <caption>{`${fmtW(P)} at ${r}% a year · two ways`}</caption>
             <thead><tr><th scope="col">Year</th><th scope="col">Simple</th><th scope="col">Compound</th></tr></thead>
             <tbody>
               {Array.from({ length: t + 1 }, (_, y) => (
@@ -95,7 +95,7 @@ function CompareBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
               ))}
             </tbody>
           </table>
-          <p className="oc-foot">Simple: interest on {fmtW(P)} only. Compound: interest on the whole balance, each year.</p>
+          <p className="oc-foot">{`Simple: interest on ${fmtW(P)} only. Compound: interest on the whole balance, each year.`}</p>
         </div>
       }
       panel={<>
@@ -125,7 +125,7 @@ function EarlyBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       scene={
         <div className="oc-sheet">
           <table className="oc-table oc-early" data-testid="oc-table">
-            <caption>{fmtW(e.D)} each · {e.r}% a year · rounded to the cent</caption>
+            <caption>{`${fmtW(e.D)} each · ${e.r}% a year · rounded to the cent`}</caption>
             <thead><tr><th scope="col">Year</th><th scope="col">{first}</th><th scope="col">{late}</th></tr></thead>
             <tbody>
               {t.rumble.map((rv, y) => (

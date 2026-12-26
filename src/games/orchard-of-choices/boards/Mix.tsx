@@ -42,7 +42,7 @@ export function SeasonTable({ s, totals, marks, kinds = KINDS, asked }: { s: Sto
   const best = (k: Kind, i: number) => marks && s[k][i] === Math.max(...s[k]);
   const worst = (k: Kind, i: number) => marks && s[k][i] === Math.min(...s[k]);
   const total = (k: Kind) => totals === "ask" ? <td className="oc-num is-ask"><span aria-hidden="true">?</span><span className="sr-only">not yet added up</span></td> : <td className="oc-num oc-total">{signed(sum(s[k]))}</td>;
-  const cap = <caption>Story {s.n} · baskets gained or lost per plot, each season (pre-written){s.frost !== null ? ` · frost in season ${s.frost + 1}` : ""}</caption>;
+  const cap = <caption>{`Story ${s.n} · baskets gained or lost per plot, each season (pre-written)${s.frost !== null ? ` · frost in season ${s.frost + 1}` : ""}`}</caption>;
   return (
     <>
       <table className="oc-table oc-seasons oc-wide" data-testid="oc-seasons">
@@ -98,8 +98,8 @@ function SeasonsBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
         <div className={`oc-sheet oc-chart ${shownKinds.length === 1 ? "is-one" : ""}`}>
           <SeasonTable s={s} totals={totals} marks={marks} kinds={shownKinds} asked={mode === "bumpy" && v === 0 && (f.hinted || reveal) ? k : undefined} />
           {summary && <p className="sr-only" data-testid="oc-chart-summary">{summary}</p>}
-          {reveal && mode === "bumpy" && v === 2 && <p className="oc-foot">{KIND_SHORT[k]}: best − worst = {gap(s[k])} baskets</p>}
-          {(f.hinted || reveal) && mode === "bumpy" && v === 0 && <p className="oc-foot" data-testid="oc-rowhint">Look along the {KIND_NAME[k]} row for the lowest number.</p>}
+          {reveal && mode === "bumpy" && v === 2 && <p className="oc-foot">{`${KIND_SHORT[k]}: best − worst = ${gap(s[k])} baskets`}</p>}
+          {(f.hinted || reveal) && mode === "bumpy" && v === 0 && <p className="oc-foot" data-testid="oc-rowhint">{`Look along the ${KIND_NAME[k]} row for the lowest number.`}</p>}
         </div>
       }
       panel={<>
@@ -131,13 +131,13 @@ function FrostBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
       scene={
         <div className="oc-sheet oc-frost">
           <table className="oc-table oc-frostkinds" data-testid="oc-table">
-            <caption>Season {fr + 1} ❄ · change per plot (story {s.n}, pre-written)</caption>
+            <caption>{`Season ${fr + 1} ❄ · change per plot (story ${s.n}, pre-written)`}</caption>
             <thead><tr>{KINDS.map((k) => <th key={k} scope="col"><span className="oc-treehead"><TreeIcon kind={k} frost={k === hit} /><span>{KIND_SHORT[k]}</span></span></th>)}</tr></thead>
             <tbody><tr>{KINDS.map((k) => <td key={k} className="oc-num">{signed(s[k][fr]!)}</td>)}</tr></tbody>
           </table>
           <table className="oc-table oc-plots" data-testid="oc-plots">
             <caption>Whose orchard dropped less?</caption>
-            <thead><tr><th scope="col">Orchard</th><th scope="col">Its three plots</th><th scope="col">Season {fr + 1}</th></tr></thead>
+            <thead><tr><th scope="col">Orchard</th><th scope="col">Its three plots</th><th scope="col">{`Season ${fr + 1}`}</th></tr></thead>
             <tbody>
               <tr className={f.hinted ? "is-flag" : ""}><th scope="row">{one}</th><td className="oc-plotcell">{[0, 1, 2].map((i) => <span key={i} className="oc-treehead"><TreeIcon kind={hit} frost /><span>{KIND_SHORT[hit]}</span></span>)}</td>{sumCell(d.rumble)}</tr>
               <tr className={f.hinted ? "is-flag" : ""}><th scope="row">{mixer}</th><td className="oc-plotcell">{KINDS.map((k) => <span key={k} className="oc-treehead"><TreeIcon kind={k} frost={k === hit} /><span>{KIND_SHORT[k]}</span></span>)}</td>{sumCell(d.budge)}</tr>
