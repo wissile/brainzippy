@@ -176,7 +176,7 @@
 .tb-lamp-art { display: block; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
 .tb-lamp-art svg { width: 100%; height: 100%; display: block; }
 .tb-lamp-word { font: 800 0.85rem/1.15 var(--font-display); text-align: center; overflow-wrap: anywhere; }
-.tb-lamp-in { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 30px; }
+.tb-lamp-in { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-height: 30px; margin-top: 6px; }
 .tb-lamp-chip { position: relative; display: block; width: 40px; height: 30px; border-radius: 8px; border: 2.5px solid var(--ink); background: #fffdf6; }
 .tb-lamp-chip svg { width: 100%; height: 100%; display: block; }
 .tb-chip-ok { position: absolute; top: -8px; right: -8px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: #6bcb77; border: 2px solid var(--ink); font: 900 0.75rem/1 var(--font-display); font-style: normal; }
