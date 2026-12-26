@@ -371,3 +371,6 @@
 .tj-chart.is-small { row-gap: 6px; }
 .tj-chart.is-small .tj-col { padding-top: 22px; }
 .tj-col-amt { position: absolute; top: 4px; left: 50%; translate: -50% 0; font: 800 0.75rem/1.2 var(--font-display); color: var(--ink); white-space: nowrap; }
+/* small charts, in the worked model and the reward only (lit columns): a column that has reached the goal shows its
+   amount on a green pill, so "first to the goal" reads even when the stacks are short; never before the answer */
+.tj-chart.is-small .tj-col.is-lit.reached .tj-col-amt { padding: 0 3px; border-radius: 999px; background: #c9f0b5; box-shadow: 0 0 0 1.5px var(--ink); }
