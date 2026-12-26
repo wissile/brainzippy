@@ -74,6 +74,7 @@ export const EXERCISE_PREFIX: Record<string, string> = {
   "three-jars": "tj",
   "month-planner": "bu",
   "orchard-of-choices": "oc",
+  "two-sides-bridge": "tb",
 };
 
 /**
