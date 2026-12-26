@@ -203,6 +203,8 @@ export function roundPlan(seed: number): Deal[][] {
   const pos = new Turner([0, 1, 2], rng);
   // how many fitting cards an idea item shows (one or two; never three: at least one card doesn't fit)
   const fitCount = new Turner([1, 2, 1, 2, 2, 1], rng);
+  // the include finale has four fitting ideas: mostly one on screen, so no idea is right in more than ~1 in 3 finales
+  const fitCountInclude = new Turner([1, 1, 2], rng);
   const fitTurn: Record<IdeaJob, Turner<IdeaId>> = {
     join: new Turner(ideasFor("join", true), rng),
     no: new Turner(ideasFor("no", true), rng),
@@ -223,7 +225,7 @@ export function roundPlan(seed: number): Deal[][] {
   const sizes: Record<string, Turner<number>> = { early: new Turner([2, 3, 4], rng), late: new Turner([5, 2, 3, 4], rng) };
   const lens: Record<string, Turner<number>> = { early: new Turner([2, 3], rng), late: new Turner([4, 3], rng) };
   const ideaSet = (job: IdeaJob): { fit: IdeaId[]; unfit: IdeaId[] } => {
-    const k = fitCount.next();
+    const k = (job === "include" ? fitCountInclude : fitCount).next();
     const fit: IdeaId[] = [];
     const pool = ideasFor(job, true);
     for (let g = 0; fit.length < Math.min(k, pool.length) && g < 12; g++) {
