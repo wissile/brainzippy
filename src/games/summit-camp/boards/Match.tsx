@@ -14,6 +14,8 @@ import { CheckButton, HintCard, ModelCard, Stage, flags, focusFirstSoon, optionI
  * lock with ✓; the others clear, and the strength line of the teammate picked for the first of them glows. Second miss:
  * the worked model fills every task (glowing); the learner presses Check.
  */
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 export function MatchBoard({ st, act, busy, progress }: BoardProps) {
   const ex = st.exercise;
   const f = flags(st);
@@ -121,7 +123,7 @@ export function MatchBoard({ st, act, busy, progress }: BoardProps) {
               >
                 <span className="sc-task-num" aria-hidden="true">{ok || (f.solved && m) ? "✓" : bad ? "✗" : `${i + 1}`}</span>
                 <span className="sc-task-body" aria-hidden="true">
-                  <span className="sc-task-line">{t.text.charAt(0).toUpperCase() + t.text.slice(1)}</span>
+                  <span className="sc-task-line">{cap(t.text ?? "")}</span>
                   <span className="sc-task-who">{m ? `→ ${NAME[m]}` : "→ …"}</span>
                 </span>
               </button>
