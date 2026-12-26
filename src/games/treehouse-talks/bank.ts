@@ -131,7 +131,7 @@ export const BUILD: readonly BuildScene[] = [
   { id: "gate", speaker: "hoot", other: "gloop", scene: "Hoot wants to tell Gloop about the garden gate being left open.", feel: "upset", when: "the gate is left open and rabbits get in", like: "us to check the gate before we leave" },
   { id: "scope", speaker: "gloop", other: "zuzu", scene: "Gloop wants to tell Zuzu about waiting a long time for the camp telescope.", feel: "impatient", when: "I wait a long time for the telescope", like: "us to use a timer for turns" },
   { id: "story", speaker: "puff", other: "bobbo", scene: "Puff wants to tell Bobbo about being interrupted during her club story.", feel: "frustrated", when: "my story gets interrupted", like: "to finish before others jump in" },
-  { id: "packing", speaker: "bobbo", other: "zuzu", scene: "Bobbo wants to tell Zuzu about the tent being packed without him.", feel: "left out", when: "the tent gets packed without me", like: "to help pack it next time" },
+  { id: "packing", speaker: "bobbo", other: "zuzu", scene: "Bobbo wants to tell Zuzu that the camp tent got packed up without him.", feel: "left out", when: "the tent gets packed without me", like: "to help pack it next time" },
   { id: "pot", speaker: "zuzu", other: "hoot", scene: "Zuzu wants to tell Hoot about her clay pot getting knocked off the table.", feel: "sad", when: "my clay pot gets knocked off the table", like: "us to keep the pots on the low shelf" },
   { id: "hike", speaker: "gloop", other: "bobbo", scene: "Gloop wants to tell Bobbo about falling behind on the camp hike.", feel: "worried", when: "the group walks on without me", like: "us to wait at each trail sign" },
 ];
