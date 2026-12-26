@@ -18,6 +18,8 @@ const say = (text: string): Line => ({ text });
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** "START AT 7. DON'T BE LATE." → "Start at 7. Don't be late." (read aloud as words, not letter by letter). */
 const sentenceCase = (s: string) => s.toLowerCase().replace(/\?+|!+/g, (x) => x[0]!).replace(/(^|[.?!]\s+)([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
+/** A typed [key, line] pair (so Object.fromEntries sees tuples). */
+const kv = (k: string, l: Line): [string, Line] => [k, l];
 const each = <T extends string>(xs: readonly T[], f: (x: T) => [string, Line]) => Object.fromEntries(xs.map(f));
 
 export const LINES: Record<string, Line> = {
@@ -140,32 +142,32 @@ export const LINES: Record<string, Line> = {
   "sc.idle.debrief": snug("For each problem, pick the help it needs, then press Check."),
 
   // cards and scenes (narrator; read by "Hear it again")
-  ...each(MATES, (m) => [`sc.mate.${m}`, say(`${NAME[m]}: ${STRENGTH[m]}.`)]),
-  ...Object.fromEntries([...TASKS, ...DUAL_TASKS].map((t) => [`sc.task.${t.id}`, say(`${cap(t.text)}.`)])),
-  ...Object.fromEntries(PLANNING.map((p) => [`sc.s.planning.${p.id}`, say(`${p.text}.`)])),
-  ...Object.fromEntries([...INCLUDE_OK, ...INCLUDE_NO].map((o) => [`sc.o.include.${o.id}`, say(`${o.text}.`)])),
-  ...Object.fromEntries(REPLIES.map((r) => [`sc.s.reply.${r.id}`, say(`Snug posts: ${r.change} ${NAME[r.writer]} replies: ${r.text === "..." ? "dot, dot, dot." : `“${r.text}”`}`)])),
-  ...Object.fromEntries([...READ_OK, ...READ_NO].map((o) => [`sc.o.read.${o.id}`, say(`${o.text}.`)])),
-  ...Object.fromEntries(NEWS.map((n) => [`sc.s.news.${n.id}`, say(`${NAME[n.writer]} wants to tell the team: ${n.news}.`)])),
+  ...each(MATES, (m) => kv(`sc.mate.${m}`, say(`${NAME[m]}: ${STRENGTH[m]}.`))),
+  ...Object.fromEntries([...TASKS, ...DUAL_TASKS].map((t) => kv(`sc.task.${t.id}`, say(`${cap(t.text)}.`)))),
+  ...Object.fromEntries(PLANNING.map((p) => kv(`sc.s.planning.${p.id}`, say(`${p.text}.`)))),
+  ...Object.fromEntries([...INCLUDE_OK, ...INCLUDE_NO].map((o) => kv(`sc.o.include.${o.id}`, say(`${o.text}.`)))),
+  ...Object.fromEntries(REPLIES.map((r) => kv(`sc.s.reply.${r.id}`, say(`Snug posts: ${r.change} ${NAME[r.writer]} replies: ${r.text === "..." ? "dot, dot, dot." : `“${r.text}”`}`)))),
+  ...Object.fromEntries([...READ_OK, ...READ_NO].map((o) => kv(`sc.o.read.${o.id}`, say(`${o.text}.`)))),
+  ...Object.fromEntries(NEWS.map((n) => kv(`sc.s.news.${n.id}`, say(`${NAME[n.writer]} wants to tell the team: ${n.news}.`)))),
   ...Object.fromEntries(NEWS.flatMap((n) => [
-    [`sc.o.rewrite.${n.id}.clear`, say(n.clear)],
-    ...Object.entries(n.others).map(([k, t]) => [`sc.o.rewrite.${n.id}.${k}`, say(k === "caps" ? `In capital letters: ${sentenceCase(t!)}` : t!)]),
+    kv(`sc.o.rewrite.${n.id}.clear`, say(n.clear)),
+    ...Object.entries(n.others).map(([k, t]) => kv(`sc.o.rewrite.${n.id}.${k}`, say(k === "caps" ? `In capital letters: ${sentenceCase(t!)}` : t!))),
   ])),
-  ...Object.fromEntries(MOMENTS.map((m) => [`sc.s.moment.${m.id}`, say(`${NAME[m.friend]} ${m.event}.`)])),
-  ...Object.fromEntries([...BODY_OK, ...BODY_NO].map((o) => [`sc.o.body.${o.id}`, say(`${o.text}.`)])),
-  ...Object.fromEntries([...STEP_OK, ...STEP_NO].map((o) => [`sc.o.step.${o.id}`, say(`${o.text}.`)])),
-  ...Object.fromEntries(PLANS.flatMap((p) => p.steps.map((s, i) => [`sc.o.order.${p.id}.${i}`, say(`${s}.`)]))),
-  ...Object.fromEntries(SETBACKS.map((s) => [`sc.s.setback.${s.id}`, say(s.text)])),
-  ...Object.fromEntries(SETBACKS.flatMap((s) => [[`sc.o.setback.${s.id}.ok0`, say(`${s.ok[0]}.`)], [`sc.o.setback.${s.id}.ok1`, say(`${s.ok[1]}.`)], [`sc.o.setback.${s.id}.anyway`, say(`${s.anyway}.`)]])),
+  ...Object.fromEntries(MOMENTS.map((m) => kv(`sc.s.moment.${m.id}`, say(`${NAME[m.friend]} ${m.event}.`)))),
+  ...Object.fromEntries([...BODY_OK, ...BODY_NO].map((o) => kv(`sc.o.body.${o.id}`, say(`${o.text}.`)))),
+  ...Object.fromEntries([...STEP_OK, ...STEP_NO].map((o) => kv(`sc.o.step.${o.id}`, say(`${o.text}.`)))),
+  ...Object.fromEntries(PLANS.flatMap((p) => p.steps.map((s, i) => kv(`sc.o.order.${p.id}.${i}`, say(`${s}.`))))),
+  ...Object.fromEntries(SETBACKS.map((s) => kv(`sc.s.setback.${s.id}`, say(s.text)))),
+  ...Object.fromEntries(SETBACKS.flatMap((s) => [kv(`sc.o.setback.${s.id}.ok0`, say(`${s.ok[0]}.`)), kv(`sc.o.setback.${s.id}.ok1`, say(`${s.ok[1]}.`)), kv(`sc.o.setback.${s.id}.anyway`, say(`${s.anyway}.`))])),
   "sc.o.setback.giveup": say(`${GIVE_UP}.`),
-  ...Object.fromEntries(PRESSURE.map((p) => [`sc.s.pressure.${p.id}`, say(`${NAME[p.asker]} says to ${NAME[p.target]}: “${p.ask}”`)])),
-  ...Object.fromEntries(PRESSURE.flatMap((p) => [[`sc.o.sayno.${p.id}.no`, say(p.no)], [`sc.o.sayno.${p.id}.along`, say(p.along)]])),
-  ...Object.fromEntries([...NO_OK, ...NO_INSULT].map((o) => [`sc.o.sayno.${o.id}`, say(o.text)])),
+  ...Object.fromEntries(PRESSURE.map((p) => kv(`sc.s.pressure.${p.id}`, say(`${NAME[p.asker]} says to ${NAME[p.target]}: “${p.ask}”`)))),
+  ...Object.fromEntries(PRESSURE.flatMap((p) => [kv(`sc.o.sayno.${p.id}.no`, say(p.no)), kv(`sc.o.sayno.${p.id}.along`, say(p.along))])),
+  ...Object.fromEntries([...NO_OK, ...NO_INSULT].map((o) => kv(`sc.o.sayno.${o.id}`, say(o.text)))),
   "sc.s.photo": say("A grey card stands in for the photo. Nobody in the photo said it was OK to share."),
-  ...Object.fromEntries([...PHOTO_OK, ...PHOTO_NO].map((o) => [`sc.o.photo.${o.id}`, say(`${o.text}.`)])),
-  ...Object.fromEntries([...SMALL, ...SERIOUS].map((p) => [`sc.o.debrief.${p.serious ? "ser" : "sm"}-${p.id}`, say(p.text)])),
-  ...Object.fromEntries(SECRETS.map((s) => [`sc.o.debrief.secret-${s.id}`, say(secretText(s))])),
-  ...Object.fromEntries(BINS.map((b) => [`sc.o.bin.${b}`, say(`${BIN_TEXT[b]}.`)])),
+  ...Object.fromEntries([...PHOTO_OK, ...PHOTO_NO].map((o) => kv(`sc.o.photo.${o.id}`, say(`${o.text}.`)))),
+  ...Object.fromEntries([...SMALL, ...SERIOUS].map((p) => kv(`sc.o.debrief.${p.serious ? "ser" : "sm"}-${p.id}`, say(p.text)))),
+  ...Object.fromEntries(SECRETS.map((s) => kv(`sc.o.debrief.secret-${s.id}`, say(secretText(s))))),
+  ...Object.fromEntries(BINS.map((b) => kv(`sc.o.bin.${b}`, say(`${BIN_TEXT[b]}.`)))),
 };
 
 /** Lines that name a teammate, by teammate (for tests: hints and praise exist for every teammate a scenario can name). */
