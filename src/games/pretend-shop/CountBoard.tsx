@@ -56,12 +56,22 @@ export function CountBoard({ st, act, alongIndex, busy, say }: BoardProps) {
   useEffect(() => {
     if (st.phase !== "answering" || startFocus.current === ex.id) return;
     startFocus.current = ex.id;
+    // only the runner's own automatic focus is redirected: once the child presses a key or the pointer (e.g. Tabs onto a
+    // card on purpose), nothing moves focus any more
+    let acted = false;
+    const stop = () => { acted = true; };
+    window.addEventListener("keydown", stop, true);
+    window.addEventListener("pointerdown", stop, true);
     const timers = [90, 250, 600, 1200].map((ms) => window.setTimeout(() => {
       const a = document.activeElement as HTMLElement | null;
-      if (!a || a.dataset.testid !== "choice" || !root.current?.contains(a) || order.length) return;
+      if (acted || !a || a.dataset.testid !== "choice" || !root.current?.contains(a) || order.length) return;
       root.current.querySelector<HTMLElement>('[data-testid="count"]:not([aria-disabled="true"])')?.focus({ preventScroll: true });
     }, ms));
-    return () => timers.forEach((t) => window.clearTimeout(t));
+    return () => {
+      timers.forEach((t) => window.clearTimeout(t));
+      window.removeEventListener("keydown", stop, true);
+      window.removeEventListener("pointerdown", stop, true);
+    };
   }, [ex.id, st.phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const touch = (i: number, keyboard: boolean) => {
