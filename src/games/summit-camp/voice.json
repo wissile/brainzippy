@@ -1,0 +1,1521 @@
+{
+  "lines": {
+    "sc.back": {
+      "text": "Welcome back. The team is packed and ready for the next stretch.",
+      "speaker": "snug"
+    },
+    "sc.help.debrief": {
+      "text": "Some problems can be sorted out. Some need a trusted adult, right away.",
+      "speaker": "hoot"
+    },
+    "sc.help.include": {
+      "text": "Some people think before they speak. Making room means asking, with no pressure.",
+      "speaker": "hoot"
+    },
+    "sc.help.message": {
+      "text": "Texts don't carry a tone of voice. The same words can land differently.",
+      "speaker": "hoot"
+    },
+    "sc.help.photo": {
+      "text": "Before sharing a photo of someone, they should say it's OK.",
+      "speaker": "hoot"
+    },
+    "sc.help.plan": {
+      "text": "Plans go step by step. Some steps need others first.",
+      "speaker": "hoot"
+    },
+    "sc.help.pressure": {
+      "text": "It's possible to say no and still be friends. Offering something else helps.",
+      "speaker": "hoot"
+    },
+    "sc.help.rewrite": {
+      "text": "Clear and kind: say what's happening, plainly, as if face to face.",
+      "speaker": "hoot"
+    },
+    "sc.help.secret": {
+      "text": "Secrets about someone being unsafe are ones to share with a trusted adult.",
+      "speaker": "hoot"
+    },
+    "sc.help.setback": {
+      "text": "When a plan hits a snag, the goal can stay. Change the plan, safely.",
+      "speaker": "hoot"
+    },
+    "sc.help.step": {
+      "text": "Some steps help with stress: a practice run, slow breaths, or telling someone how it feels.",
+      "speaker": "hoot"
+    },
+    "sc.help.stress": {
+      "text": "Before big things, bodies speed up. That's stress, and there are ways to handle it.",
+      "speaker": "hoot"
+    },
+    "sc.help.team": {
+      "text": "A good team uses everyone's strengths.",
+      "speaker": "hoot"
+    },
+    "sc.hint.adult": {
+      "text": "When someone is hurt or unsafe, or it keeps happening, a trusted adult needs to know.",
+      "speaker": "hoot"
+    },
+    "sc.hint.along.bobbo": {
+      "text": "That's a yes. How could Bobbo say no and still be friendly?",
+      "speaker": "hoot"
+    },
+    "sc.hint.along.gloop": {
+      "text": "That's a yes. How could Gloop say no and still be friendly?",
+      "speaker": "hoot"
+    },
+    "sc.hint.along.hoot": {
+      "text": "That's a yes. How could Hoot say no and still be friendly?",
+      "speaker": "hoot"
+    },
+    "sc.hint.along.puff": {
+      "text": "That's a yes. How could Puff say no and still be friendly?",
+      "speaker": "hoot"
+    },
+    "sc.hint.along.rumble": {
+      "text": "That's a yes. How could Rumble say no and still be friendly?",
+      "speaker": "hoot"
+    },
+    "sc.hint.along.zuzu": {
+      "text": "That's a yes. How could Zuzu say no and still be friendly?",
+      "speaker": "hoot"
+    },
+    "sc.hint.anyway": {
+      "text": "Would that be safe, or fix the snag? What safe change could work?",
+      "speaker": "hoot"
+    },
+    "sc.hint.avoid": {
+      "text": "Pretending won't make it go away. What could help get ready?",
+      "speaker": "hoot"
+    },
+    "sc.hint.blame": {
+      "text": "That points a finger. How might it read to someone who's already tired?",
+      "speaker": "hoot"
+    },
+    "sc.hint.body.label": {
+      "text": "Bodies speed up before big things, for everyone. Is that about skill, or about getting ready?",
+      "speaker": "hoot"
+    },
+    "sc.hint.body.only": {
+      "text": "Do other people's bodies speed up before big things too?",
+      "speaker": "hoot"
+    },
+    "sc.hint.body.quit": {
+      "text": "Bodies speed up before big things. Is that a stop sign, or the body getting ready?",
+      "speaker": "hoot"
+    },
+    "sc.hint.caps": {
+      "text": "All capitals can read like shouting. How might that land with someone who's already tired?",
+      "speaker": "hoot"
+    },
+    "sc.hint.certain": {
+      "text": "Can anyone be sure from such a short reply? How else might it be read?",
+      "speaker": "hoot"
+    },
+    "sc.hint.depends": {
+      "text": "Look at the first step marked with a cross. What does it need to happen first?",
+      "speaker": "hoot"
+    },
+    "sc.hint.giveup": {
+      "text": "One snag doesn't have to end the trip. Is there another way to the goal?",
+      "speaker": "hoot"
+    },
+    "sc.hint.insult.bobbo": {
+      "text": "That's a no, but how might Bobbo feel? Is there a friendlier no?",
+      "speaker": "hoot"
+    },
+    "sc.hint.insult.gloop": {
+      "text": "That's a no, but how might Gloop feel? Is there a friendlier no?",
+      "speaker": "hoot"
+    },
+    "sc.hint.insult.hoot": {
+      "text": "That's a no, but how might Hoot feel? Is there a friendlier no?",
+      "speaker": "hoot"
+    },
+    "sc.hint.insult.puff": {
+      "text": "That's a no, but how might Puff feel? Is there a friendlier no?",
+      "speaker": "hoot"
+    },
+    "sc.hint.insult.rumble": {
+      "text": "That's a no, but how might Rumble feel? Is there a friendlier no?",
+      "speaker": "hoot"
+    },
+    "sc.hint.insult.zuzu": {
+      "text": "That's a no, but how might Zuzu feel? Is there a friendlier no?",
+      "speaker": "hoot"
+    },
+    "sc.hint.jump": {
+      "text": "That's a big jump from a few words. How else might it be read?",
+      "speaker": "hoot"
+    },
+    "sc.hint.look": {
+      "text": "Look again at the glowing clue. What does it show?",
+      "speaker": "hoot"
+    },
+    "sc.hint.photo.bobbo": {
+      "text": "Bobbo didn't say it was OK. How might Bobbo feel seeing this?",
+      "speaker": "hoot"
+    },
+    "sc.hint.photo.gloop": {
+      "text": "Gloop didn't say it was OK. How might Gloop feel seeing this?",
+      "speaker": "hoot"
+    },
+    "sc.hint.photo.hoot": {
+      "text": "Hoot didn't say it was OK. How might Hoot feel seeing this?",
+      "speaker": "hoot"
+    },
+    "sc.hint.photo.puff": {
+      "text": "Puff didn't say it was OK. How might Puff feel seeing this?",
+      "speaker": "hoot"
+    },
+    "sc.hint.photo.rumble": {
+      "text": "Rumble didn't say it was OK. How might Rumble feel seeing this?",
+      "speaker": "hoot"
+    },
+    "sc.hint.photo.zuzu": {
+      "text": "Zuzu didn't say it was OK. How might Zuzu feel seeing this?",
+      "speaker": "hoot"
+    },
+    "sc.hint.quiet.bobbo": {
+      "text": "Bobbo hasn't had a turn yet. How could the team make room?",
+      "speaker": "hoot"
+    },
+    "sc.hint.quiet.gloop": {
+      "text": "Gloop hasn't had a turn yet. How could the team make room?",
+      "speaker": "hoot"
+    },
+    "sc.hint.quiet.hoot": {
+      "text": "Hoot hasn't had a turn yet. How could the team make room?",
+      "speaker": "hoot"
+    },
+    "sc.hint.quiet.puff": {
+      "text": "Puff hasn't had a turn yet. How could the team make room?",
+      "speaker": "hoot"
+    },
+    "sc.hint.quiet.rumble": {
+      "text": "Rumble hasn't had a turn yet. How could the team make room?",
+      "speaker": "hoot"
+    },
+    "sc.hint.quiet.zuzu": {
+      "text": "Zuzu hasn't had a turn yet. How could the team make room?",
+      "speaker": "hoot"
+    },
+    "sc.hint.sarcasm": {
+      "text": "That could read as a dig. How might it land with someone who's already tired?",
+      "speaker": "hoot"
+    },
+    "sc.hint.secret": {
+      "text": "A secret about someone being unsafe isn't one to keep. Who needs to know?",
+      "speaker": "hoot"
+    },
+    "sc.hint.sleep": {
+      "text": "Would a night without sleep help on the day? What could help instead?",
+      "speaker": "hoot"
+    },
+    "sc.hint.small": {
+      "text": "Is anyone hurt or unsafe? Could this be sorted alone, or with a friend?",
+      "speaker": "hoot"
+    },
+    "sc.hint.strength.bobbo": {
+      "text": "Look at Bobbo's card. What is Bobbo good at?",
+      "speaker": "hoot"
+    },
+    "sc.hint.strength.gloop": {
+      "text": "Look at Gloop's card. What is Gloop good at?",
+      "speaker": "hoot"
+    },
+    "sc.hint.strength.hoot": {
+      "text": "Look at Hoot's card. What is Hoot good at?",
+      "speaker": "hoot"
+    },
+    "sc.hint.strength.puff": {
+      "text": "Look at Puff's card. What is Puff good at?",
+      "speaker": "hoot"
+    },
+    "sc.hint.strength.rumble": {
+      "text": "Look at Rumble's card. What is Rumble good at?",
+      "speaker": "hoot"
+    },
+    "sc.hint.strength.zuzu": {
+      "text": "Look at Zuzu's card. What is Zuzu good at?",
+      "speaker": "hoot"
+    },
+    "sc.hint.vague": {
+      "text": "Would the team know what's changed from that?",
+      "speaker": "hoot"
+    },
+    "sc.hint.worst": {
+      "text": "Going over every way it could go badly can make stress bigger. What could help?",
+      "speaker": "hoot"
+    },
+    "sc.idle.debrief": {
+      "text": "For each problem, pick the help it needs, then press Check.",
+      "speaker": "snug"
+    },
+    "sc.idle.match": {
+      "text": "Pick a task, then a teammate whose strength fits.",
+      "speaker": "snug"
+    },
+    "sc.idle.order": {
+      "text": "Tap the step that has to happen first.",
+      "speaker": "snug"
+    },
+    "sc.idle.pick": {
+      "text": "Read each card, then pick one that fits.",
+      "speaker": "snug"
+    },
+    "sc.intro": {
+      "text": "Hi, I'm Snug, the trip leader. Ready to help the team plan the climb?",
+      "speaker": "snug"
+    },
+    "sc.mate.bobbo": {
+      "text": "Bobbo: double-checks every list."
+    },
+    "sc.mate.gloop": {
+      "text": "Gloop: great with knots and tents."
+    },
+    "sc.mate.hoot": {
+      "text": "Hoot: reads maps."
+    },
+    "sc.mate.puff": {
+      "text": "Puff: shares out food fairly."
+    },
+    "sc.mate.rumble": {
+      "text": "Rumble: keeps a steady pace."
+    },
+    "sc.mate.zuzu": {
+      "text": "Zuzu: keeps a clear trip log."
+    },
+    "sc.model.adult": {
+      "text": "Telling a trusted adult isn't breaking a friendship. If the first adult can't help, tell another.",
+      "speaker": "snug"
+    },
+    "sc.model.body": {
+      "text": "Body signs before something big are stress: the body getting ready. The glowing card says so.",
+      "speaker": "snug"
+    },
+    "sc.model.choose": {
+      "text": "One teammate's strength fits this task. Their card is glowing.",
+      "speaker": "snug"
+    },
+    "sc.model.debrief": {
+      "text": "Small problems can be sorted alone or with a friend. Hurt, unsafe or ongoing goes to a trusted adult.",
+      "speaker": "snug"
+    },
+    "sc.model.include": {
+      "text": "Asking with no pressure, or giving everyone a turn, makes room. Those cards glow.",
+      "speaker": "snug"
+    },
+    "sc.model.order": {
+      "text": "Each step needs the one before it. The steps are in order now. Press Check.",
+      "speaker": "snug"
+    },
+    "sc.model.photo": {
+      "text": "Don't join in, check on them, and tell a trusted adult if it keeps going.",
+      "speaker": "snug"
+    },
+    "sc.model.read": {
+      "text": "A short reply can be read more than one way. Checking in is the safe move.",
+      "speaker": "snug"
+    },
+    "sc.model.rewrite": {
+      "text": "The glowing message says what's happening, plainly and kindly.",
+      "speaker": "snug"
+    },
+    "sc.model.sayno": {
+      "text": "A clear no, said kindly, keeps the friendship. If someone keeps pushing, tell a trusted adult.",
+      "speaker": "snug"
+    },
+    "sc.model.setback": {
+      "text": "Keep the goal and change the plan safely. The glowing cards do that.",
+      "speaker": "snug"
+    },
+    "sc.model.step": {
+      "text": "Practice, slow breaths and telling someone can all help. The glowing cards show steps like that.",
+      "speaker": "snug"
+    },
+    "sc.model.team": {
+      "text": "Each task goes to a teammate whose strength fits. The glowing cards show who.",
+      "speaker": "snug"
+    },
+    "sc.o.bin.adult": {
+      "text": "Tell a trusted adult."
+    },
+    "sc.o.bin.alone": {
+      "text": "Sort it out alone."
+    },
+    "sc.o.bin.friend": {
+      "text": "Talk it over with a friend."
+    },
+    "sc.o.body.label": {
+      "text": "Proof of not being cut out for it."
+    },
+    "sc.o.body.nervous": {
+      "text": "Feeling nervous before something new."
+    },
+    "sc.o.body.only": {
+      "text": "Something nobody else ever feels."
+    },
+    "sc.o.body.quit": {
+      "text": "A sign to give up on it."
+    },
+    "sc.o.body.ready": {
+      "text": "A body getting ready for something big: that's stress."
+    },
+    "sc.o.debrief.secret-bobbo": {
+      "text": "Bobbo tells Zuzu: “Someone is making me feel unsafe. Please keep it a secret.”"
+    },
+    "sc.o.debrief.secret-gloop": {
+      "text": "Gloop tells Rumble: “Someone is making me feel unsafe. Please keep it a secret.”"
+    },
+    "sc.o.debrief.secret-hoot": {
+      "text": "Hoot tells Bobbo: “Someone is making me feel unsafe. Please keep it a secret.”"
+    },
+    "sc.o.debrief.secret-puff": {
+      "text": "Puff tells Gloop: “Someone is making me feel unsafe. Please keep it a secret.”"
+    },
+    "sc.o.debrief.secret-rumble": {
+      "text": "Rumble tells Hoot: “Someone is making me feel unsafe. Please keep it a secret.”"
+    },
+    "sc.o.debrief.secret-zuzu": {
+      "text": "Zuzu tells Puff: “Someone is making me feel unsafe. Please keep it a secret.”"
+    },
+    "sc.o.debrief.ser-hurt": {
+      "text": "Rumble slipped on the trail. He's hurt and can't get up."
+    },
+    "sc.o.debrief.ser-lost": {
+      "text": "Zuzu hasn't come back from the walk, and nobody knows where she is."
+    },
+    "sc.o.debrief.ser-messages": {
+      "text": "Someone keeps sending Puff unkind messages, day after day."
+    },
+    "sc.o.debrief.ser-photo": {
+      "text": "Gloop's photo keeps being shared after he asked for it to come down."
+    },
+    "sc.o.debrief.ser-pushing": {
+      "text": "Someone keeps pushing Hoot on the trail, even after he said stop."
+    },
+    "sc.o.debrief.ser-taking": {
+      "text": "Someone keeps taking Bobbo's things and won't stop."
+    },
+    "sc.o.debrief.sm-fold": {
+      "text": "Zuzu can't fold the map back up."
+    },
+    "sc.o.debrief.sm-hat": {
+      "text": "Rumble's hat keeps blowing off."
+    },
+    "sc.o.debrief.sm-knot": {
+      "text": "Puff's tent rope knot keeps slipping."
+    },
+    "sc.o.debrief.sm-lace": {
+      "text": "Bobbo's bootlace keeps coming undone."
+    },
+    "sc.o.debrief.sm-lid": {
+      "text": "Hoot's water bottle lid is loose."
+    },
+    "sc.o.debrief.sm-pen": {
+      "text": "Zuzu's pen runs out halfway through the trip log."
+    },
+    "sc.o.debrief.sm-snack": {
+      "text": "Rumble can't decide which snack to save for the summit."
+    },
+    "sc.o.debrief.sm-socks": {
+      "text": "Gloop's socks are damp after the stream."
+    },
+    "sc.o.debrief.sm-turn": {
+      "text": "Gloop forgot whose turn it is to choose the game."
+    },
+    "sc.o.debrief.sm-zip": {
+      "text": "Puff's sleeping bag zip is stuck."
+    },
+    "sc.o.include.ask": {
+      "text": "Ask what they think, and say passing is fine."
+    },
+    "sc.o.include.decide": {
+      "text": "Decide for them without asking."
+    },
+    "sc.o.include.loudest": {
+      "text": "Go with whoever talks the loudest."
+    },
+    "sc.o.include.round": {
+      "text": "Go round the group so everyone gets a turn."
+    },
+    "sc.o.include.skip": {
+      "text": "Skip them to save time."
+    },
+    "sc.o.include.think": {
+      "text": "Give everyone a minute to think, then share."
+    },
+    "sc.o.order.ideas.0": {
+      "text": "Collect everyone's route ideas."
+    },
+    "sc.o.order.ideas.1": {
+      "text": "Choose one idea together."
+    },
+    "sc.o.order.ideas.2": {
+      "text": "Mark the chosen route on the map."
+    },
+    "sc.o.order.knot.0": {
+      "text": "Watch Gloop tie the knot."
+    },
+    "sc.o.order.knot.1": {
+      "text": "Practise it on a spare rope."
+    },
+    "sc.o.order.knot.2": {
+      "text": "Tie the tent rope with it."
+    },
+    "sc.o.order.log.0": {
+      "text": "Do the day's walk."
+    },
+    "sc.o.order.log.1": {
+      "text": "Write about it in the trip log."
+    },
+    "sc.o.order.log.2": {
+      "text": "Read the log out at the debrief."
+    },
+    "sc.o.order.mapread.0": {
+      "text": "Unfold the map."
+    },
+    "sc.o.order.mapread.1": {
+      "text": "Find where the team is now."
+    },
+    "sc.o.order.mapread.2": {
+      "text": "Trace the path to the next camp."
+    },
+    "sc.o.order.marker.0": {
+      "text": "Spot the trail marker."
+    },
+    "sc.o.order.marker.1": {
+      "text": "Follow it to the fork."
+    },
+    "sc.o.order.marker.2": {
+      "text": "Take the marked path at the fork."
+    },
+    "sc.o.order.pack.0": {
+      "text": "Check the gear list."
+    },
+    "sc.o.order.pack.1": {
+      "text": "Pack what's missing."
+    },
+    "sc.o.order.pack.2": {
+      "text": "Zip up the bags."
+    },
+    "sc.o.order.pack.3": {
+      "text": "Set off."
+    },
+    "sc.o.order.river.0": {
+      "text": "Find the river crossing on the map."
+    },
+    "sc.o.order.river.1": {
+      "text": "Walk to the crossing."
+    },
+    "sc.o.order.river.2": {
+      "text": "Cross one stepping stone at a time."
+    },
+    "sc.o.order.river.3": {
+      "text": "Regroup on the far bank."
+    },
+    "sc.o.order.share.0": {
+      "text": "Count the teammates."
+    },
+    "sc.o.order.share.1": {
+      "text": "Split the snacks into that many shares."
+    },
+    "sc.o.order.share.2": {
+      "text": "Hand out one share each."
+    },
+    "sc.o.order.summit.0": {
+      "text": "Walk to the ridge."
+    },
+    "sc.o.order.summit.1": {
+      "text": "Climb from the ridge to the summit."
+    },
+    "sc.o.order.summit.2": {
+      "text": "Plant the team flag at the top."
+    },
+    "sc.o.order.takedown.0": {
+      "text": "Take the sleeping bags out of the tent."
+    },
+    "sc.o.order.takedown.1": {
+      "text": "Take the tent down."
+    },
+    "sc.o.order.takedown.2": {
+      "text": "Fold the tent."
+    },
+    "sc.o.order.takedown.3": {
+      "text": "Pack it in its bag."
+    },
+    "sc.o.order.tent.0": {
+      "text": "Unpack the tent bag."
+    },
+    "sc.o.order.tent.1": {
+      "text": "Fit the poles together."
+    },
+    "sc.o.order.tent.2": {
+      "text": "Raise the tent."
+    },
+    "sc.o.order.tent.3": {
+      "text": "Put the sleeping bags inside."
+    },
+    "sc.o.order.vote.0": {
+      "text": "Share the two camp choices."
+    },
+    "sc.o.order.vote.1": {
+      "text": "Everyone votes."
+    },
+    "sc.o.order.vote.2": {
+      "text": "Count the votes."
+    },
+    "sc.o.order.vote.3": {
+      "text": "Tell the team the result."
+    },
+    "sc.o.order.water.0": {
+      "text": "Fill the bottles at the camp tap."
+    },
+    "sc.o.order.water.1": {
+      "text": "Pack the bottles in the bags."
+    },
+    "sc.o.order.water.2": {
+      "text": "Carry them up the trail."
+    },
+    "sc.o.photo.check": {
+      "text": "Don't add to it, and check in with the friend in the photo."
+    },
+    "sc.o.photo.funnier": {
+      "text": "Post a funnier photo of someone else."
+    },
+    "sc.o.photo.laugh": {
+      "text": "Add a laughing face to fit in."
+    },
+    "sc.o.photo.share": {
+      "text": "Share it in another chat."
+    },
+    "sc.o.photo.takedown": {
+      "text": "Ask the poster to take it down, and tell a trusted adult if it keeps going."
+    },
+    "sc.o.read.busy": {
+      "text": "Possibly just busy right now."
+    },
+    "sc.o.read.fine": {
+      "text": "Might be fine with it."
+    },
+    "sc.o.read.furious": {
+      "text": "Clearly furious with everyone."
+    },
+    "sc.o.read.happy": {
+      "text": "Definitely happy about it."
+    },
+    "sc.o.read.leave": {
+      "text": "Wants to leave the trip."
+    },
+    "sc.o.read.quit": {
+      "text": "Has given up on the team."
+    },
+    "sc.o.read.unhappy": {
+      "text": "Could be a bit unhappy about the change."
+    },
+    "sc.o.read.unsure": {
+      "text": "Hard to tell from so few words."
+    },
+    "sc.o.rewrite.behind.blame": {
+      "text": "We're behind because some people are so slow."
+    },
+    "sc.o.rewrite.behind.caps": {
+      "text": "In capital letters: Hurry up, everyone!"
+    },
+    "sc.o.rewrite.behind.clear": {
+      "text": "We're a bit behind, so let's pack up quickly. I can help anyone who needs it."
+    },
+    "sc.o.rewrite.behind.sarcasm": {
+      "text": "Take your time, it's not like we have a summit to reach."
+    },
+    "sc.o.rewrite.bottle.caps": {
+      "text": "In capital letters: Someone fill the last bottle."
+    },
+    "sc.o.rewrite.bottle.clear": {
+      "text": "We need one more water bottle filled before we go. Can someone grab it?"
+    },
+    "sc.o.rewrite.bottle.sarcasm": {
+      "text": "I suppose I'll fill everyone's bottles again, then."
+    },
+    "sc.o.rewrite.bottle.vague": {
+      "text": "Bottles."
+    },
+    "sc.o.rewrite.bridge.caps": {
+      "text": "In capital letters: Lunch. Bridge. Not lake."
+    },
+    "sc.o.rewrite.bridge.clear": {
+      "text": "Lunch is at the bridge today, not the lake. See you there!"
+    },
+    "sc.o.rewrite.bridge.sarcasm": {
+      "text": "Lunch moved again. Shocking, I know."
+    },
+    "sc.o.rewrite.bridge.vague": {
+      "text": "Lunch is somewhere else."
+    },
+    "sc.o.rewrite.debrief.caps": {
+      "text": "In capital letters: Debrief at 7!"
+    },
+    "sc.o.rewrite.debrief.clear": {
+      "text": "The evening debrief is at 7 now, not 8. See you there."
+    },
+    "sc.o.rewrite.debrief.sarcasm": {
+      "text": "Debrief moved. Try to keep up."
+    },
+    "sc.o.rewrite.debrief.vague": {
+      "text": "Debrief time changed."
+    },
+    "sc.o.rewrite.dishes.blame": {
+      "text": "Some people always forget their washing-up turn."
+    },
+    "sc.o.rewrite.dishes.caps": {
+      "text": "In capital letters: Puff. Washing up. Now."
+    },
+    "sc.o.rewrite.dishes.clear": {
+      "text": "Puff, it's your washing-up turn tonight. Shout if you'd like to swap."
+    },
+    "sc.o.rewrite.dishes.sarcasm": {
+      "text": "I guess the dishes will wash themselves again?"
+    },
+    "sc.o.rewrite.forest.blame": {
+      "text": "The lake trail is closed, thanks to whoever picked it."
+    },
+    "sc.o.rewrite.forest.caps": {
+      "text": "In capital letters: Lake trail closed. Forest path. Ok?"
+    },
+    "sc.o.rewrite.forest.clear": {
+      "text": "The lake trail is closed, so we'll take the forest path instead."
+    },
+    "sc.o.rewrite.forest.sarcasm": {
+      "text": "Great, the lake trail is closed. Fantastic planning, everyone."
+    },
+    "sc.o.rewrite.late.caps": {
+      "text": "In capital letters: Rumble's group is late."
+    },
+    "sc.o.rewrite.late.clear": {
+      "text": "Rumble's group will be about an hour late. Let's save them a spot."
+    },
+    "sc.o.rewrite.late.sarcasm": {
+      "text": "Rumble's group is late. What a surprise."
+    },
+    "sc.o.rewrite.late.vague": {
+      "text": "Some people are late."
+    },
+    "sc.o.rewrite.pegs.caps": {
+      "text": "In capital letters: Who left the tent pegs?"
+    },
+    "sc.o.rewrite.pegs.clear": {
+      "text": "We left the tent pegs at the last camp. Can someone help me make a plan?"
+    },
+    "sc.o.rewrite.pegs.sarcasm": {
+      "text": "Oh good, no tent pegs. Love that for us."
+    },
+    "sc.o.rewrite.pegs.vague": {
+      "text": "Bit of a problem with the tent."
+    },
+    "sc.o.rewrite.rope.caps": {
+      "text": "In capital letters: Someone take the rope."
+    },
+    "sc.o.rewrite.rope.clear": {
+      "text": "Can someone carry the rope today? I've got the tent."
+    },
+    "sc.o.rewrite.rope.sarcasm": {
+      "text": "I guess I'm carrying everything again."
+    },
+    "sc.o.rewrite.rope.vague": {
+      "text": "Rope."
+    },
+    "sc.o.rewrite.seven.caps": {
+      "text": "In capital letters: Start at 7. Don't be late."
+    },
+    "sc.o.rewrite.seven.clear": {
+      "text": "Heads up: we're starting at 7 tomorrow. See you by the tents!"
+    },
+    "sc.o.rewrite.seven.sarcasm": {
+      "text": "Starting at 7, if anyone even reads this..."
+    },
+    "sc.o.rewrite.seven.vague": {
+      "text": "Something's changed for tomorrow."
+    },
+    "sc.o.rewrite.shorter.caps": {
+      "text": "In capital letters: Walk shorter. Start later."
+    },
+    "sc.o.rewrite.shorter.clear": {
+      "text": "Tomorrow's walk is shorter than planned, so we can start a bit later."
+    },
+    "sc.o.rewrite.shorter.vague": {
+      "text": "Plans changed again."
+    },
+    "sc.o.rewrite.wetmap.blame": {
+      "text": "Someone got the map wet. Again."
+    },
+    "sc.o.rewrite.wetmap.caps": {
+      "text": "In capital letters: The map is soaked!"
+    },
+    "sc.o.rewrite.wetmap.clear": {
+      "text": "The map got wet. Let's look at it together at the next stop."
+    },
+    "sc.o.rewrite.wetmap.sarcasm": {
+      "text": "Nice one, the map's soaked."
+    },
+    "sc.o.sayno.always": {
+      "text": "Ugh, why are you always like this?"
+    },
+    "sc.o.sayno.annoying": {
+      "text": "You're so annoying. Leave me alone."
+    },
+    "sc.o.sayno.bottle.along": {
+      "text": "Good point, I'll leave it."
+    },
+    "sc.o.sayno.bottle.no": {
+      "text": "I'll fill mine now, it's quick. Come with me?"
+    },
+    "sc.o.sayno.check.along": {
+      "text": "Fine, let's skip it."
+    },
+    "sc.o.sayno.check.no": {
+      "text": "Let's do it. Two minutes, then we're off."
+    },
+    "sc.o.sayno.copy.along": {
+      "text": "Deal, pass it over."
+    },
+    "sc.o.sayno.copy.no": {
+      "text": "Thanks, but I'll write my own. Want to compare after?"
+    },
+    "sc.o.sayno.dishes.along": {
+      "text": "OK, the dishes can wait."
+    },
+    "sc.o.sayno.dishes.no": {
+      "text": "Ha, nice try. I'll be quick, then let's play."
+    },
+    "sc.o.sayno.extra.along": {
+      "text": "OK, grab a handful."
+    },
+    "sc.o.sayno.extra.no": {
+      "text": "That's for everyone. Let's ask the team if there's spare."
+    },
+    "sc.o.sayno.fib.along": {
+      "text": "Sure, I'll say we're done."
+    },
+    "sc.o.sayno.fib.no": {
+      "text": "Let's just finish fast. I'll help with yours."
+    },
+    "sc.o.sayno.jump.along": {
+      "text": "OK, here goes, I'll jump."
+    },
+    "sc.o.sayno.jump.no": {
+      "text": "I'll walk them. See you on the other side!"
+    },
+    "sc.o.sayno.lights.along": {
+      "text": "Fine, I'll stay up."
+    },
+    "sc.o.sayno.lights.no": {
+      "text": "I'm heading to bed, big climb tomorrow. Tell me about it at breakfast?"
+    },
+    "sc.o.sayno.nothanks": {
+      "text": "No thanks, I'm good. See you in a bit."
+    },
+    "sc.o.sayno.pass": {
+      "text": "I'll pass on that one. Catch you after?"
+    },
+    "sc.o.sayno.peek.along": {
+      "text": "OK, just a quick look."
+    },
+    "sc.o.sayno.peek.no": {
+      "text": "Nah, those are theirs. Let's ask them to read us a bit later."
+    },
+    "sc.o.sayno.pegs.along": {
+      "text": "Ha, OK, let's move them."
+    },
+    "sc.o.sayno.pegs.no": {
+      "text": "Nah, someone would be stuck fixing it. Cards instead?"
+    },
+    "sc.o.sayno.ridiculous": {
+      "text": "That's a ridiculous idea. Go away."
+    },
+    "sc.o.sayno.rock.along": {
+      "text": "Watch me, I'll do it."
+    },
+    "sc.o.sayno.rock.no": {
+      "text": "Ha, not without asking. Let's ask Snug together."
+    },
+    "sc.o.sayno.sneak.along": {
+      "text": "Yes, let's go now."
+    },
+    "sc.o.sayno.sneak.no": {
+      "text": "Not without telling Snug. Let's ask if we can all go."
+    },
+    "sc.o.sayno.time.along": {
+      "text": "OK, let's keep it quiet."
+    },
+    "sc.o.sayno.time.no": {
+      "text": "Nope, I'll tell everyone. It's more fun with the whole team."
+    },
+    "sc.o.sayno.trail.along": {
+      "text": "Sure, let's cut through."
+    },
+    "sc.o.sayno.trail.no": {
+      "text": "I'm sticking to the trail. Race you to the next marker?"
+    },
+    "sc.o.setback.behind.anyway": {
+      "text": "Run the rest of the trail to catch up."
+    },
+    "sc.o.setback.behind.ok0": {
+      "text": "Pick a closer camp spot for tonight."
+    },
+    "sc.o.setback.behind.ok1": {
+      "text": "Take shorter breaks and keep a steady pace."
+    },
+    "sc.o.setback.bridge.anyway": {
+      "text": "Climb over the barrier and cross anyway."
+    },
+    "sc.o.setback.bridge.ok0": {
+      "text": "Use the marked crossing further down."
+    },
+    "sc.o.setback.bridge.ok1": {
+      "text": "Ask Snug about another route."
+    },
+    "sc.o.setback.dry.anyway": {
+      "text": "Drink from a muddy puddle."
+    },
+    "sc.o.setback.dry.ok0": {
+      "text": "Fill up at the next marked tap."
+    },
+    "sc.o.setback.dry.ok1": {
+      "text": "Share water carefully until the next tap."
+    },
+    "sc.o.setback.fog.anyway": {
+      "text": "Head up into the fog anyway."
+    },
+    "sc.o.setback.fog.ok0": {
+      "text": "Wait at camp until the fog lifts."
+    },
+    "sc.o.setback.fog.ok1": {
+      "text": "Walk the low loop today, summit tomorrow."
+    },
+    "sc.o.setback.full.anyway": {
+      "text": "Squeeze the tents in anyway."
+    },
+    "sc.o.setback.full.ok0": {
+      "text": "Walk on to the next camp spot."
+    },
+    "sc.o.setback.full.ok1": {
+      "text": "Ask Snug where else to camp."
+    },
+    "sc.o.setback.giveup": {
+      "text": "Call off the whole trip."
+    },
+    "sc.o.setback.mud.anyway": {
+      "text": "Run through the mud to get it over with."
+    },
+    "sc.o.setback.mud.ok0": {
+      "text": "Take the drier forest path instead."
+    },
+    "sc.o.setback.mud.ok1": {
+      "text": "Walk slowly and step carefully."
+    },
+    "sc.o.setback.rain.anyway": {
+      "text": "Take the closed path anyway."
+    },
+    "sc.o.setback.rain.ok0": {
+      "text": "Wait and try again next morning."
+    },
+    "sc.o.setback.rain.ok1": {
+      "text": "Take the marked lower trail."
+    },
+    "sc.o.setback.stones.anyway": {
+      "text": "Wade across anyway."
+    },
+    "sc.o.setback.stones.ok0": {
+      "text": "Wait for the water to go down."
+    },
+    "sc.o.setback.stones.ok1": {
+      "text": "Use the marked bridge upstream."
+    },
+    "sc.o.setback.strap.anyway": {
+      "text": "Carry on and hope it holds."
+    },
+    "sc.o.setback.strap.ok0": {
+      "text": "Fix it with spare rope."
+    },
+    "sc.o.setback.strap.ok1": {
+      "text": "Share Bobbo's load between teammates."
+    },
+    "sc.o.setback.tree.anyway": {
+      "text": "Climb over the fallen tree."
+    },
+    "sc.o.setback.tree.ok0": {
+      "text": "Go back and take the marked trail round."
+    },
+    "sc.o.setback.tree.ok1": {
+      "text": "Ask Snug which way to go."
+    },
+    "sc.o.setback.wetmap.anyway": {
+      "text": "Guess the way without the map or the signs."
+    },
+    "sc.o.setback.wetmap.ok0": {
+      "text": "Dry it out at lunch and use it carefully."
+    },
+    "sc.o.setback.wetmap.ok1": {
+      "text": "Follow the marked trail signs for now."
+    },
+    "sc.o.setback.wind.anyway": {
+      "text": "Pitch the tents on the windy ridge anyway."
+    },
+    "sc.o.setback.wind.ok0": {
+      "text": "Camp in the sheltered spot lower down."
+    },
+    "sc.o.setback.wind.ok1": {
+      "text": "Wait for the wind to drop before pitching."
+    },
+    "sc.o.step.allnight": {
+      "text": "Stay up all night going over it."
+    },
+    "sc.o.step.breathe": {
+      "text": "Take a few slow breaths before starting."
+    },
+    "sc.o.step.practise": {
+      "text": "Practise it once with a teammate first."
+    },
+    "sc.o.step.skip": {
+      "text": "Skip it and pretend it isn't happening."
+    },
+    "sc.o.step.small": {
+      "text": "Break it into small steps."
+    },
+    "sc.o.step.tell": {
+      "text": "Tell Snug how it feels."
+    },
+    "sc.o.step.worst": {
+      "text": "Go over every way it could go badly."
+    },
+    "sc.praise.again": {
+      "text": "You used the clue and thought it through.",
+      "speaker": "snug"
+    },
+    "sc.praise.body": {
+      "text": "You noticed the signs: a body getting ready for something big.",
+      "speaker": "snug"
+    },
+    "sc.praise.choose": {
+      "text": "That task fits that teammate's strength.",
+      "speaker": "snug"
+    },
+    "sc.praise.debrief": {
+      "text": "You matched each problem to the help it needs.",
+      "speaker": "snug"
+    },
+    "sc.praise.include.bobbo": {
+      "text": "Now Bobbo has a way in, and no pressure.",
+      "speaker": "snug"
+    },
+    "sc.praise.include.gloop": {
+      "text": "Now Gloop has a way in, and no pressure.",
+      "speaker": "snug"
+    },
+    "sc.praise.include.hoot": {
+      "text": "Now Hoot has a way in, and no pressure.",
+      "speaker": "snug"
+    },
+    "sc.praise.include.puff": {
+      "text": "Now Puff has a way in, and no pressure.",
+      "speaker": "snug"
+    },
+    "sc.praise.include.rumble": {
+      "text": "Now Rumble has a way in, and no pressure.",
+      "speaker": "snug"
+    },
+    "sc.praise.include.zuzu": {
+      "text": "Now Zuzu has a way in, and no pressure.",
+      "speaker": "snug"
+    },
+    "sc.praise.order": {
+      "text": "That order works: each step has what it needs.",
+      "speaker": "snug"
+    },
+    "sc.praise.photo.bobbo": {
+      "text": "You looked out for Bobbo.",
+      "speaker": "snug"
+    },
+    "sc.praise.photo.gloop": {
+      "text": "You looked out for Gloop.",
+      "speaker": "snug"
+    },
+    "sc.praise.photo.hoot": {
+      "text": "You looked out for Hoot.",
+      "speaker": "snug"
+    },
+    "sc.praise.photo.puff": {
+      "text": "You looked out for Puff.",
+      "speaker": "snug"
+    },
+    "sc.praise.photo.rumble": {
+      "text": "You looked out for Rumble.",
+      "speaker": "snug"
+    },
+    "sc.praise.photo.zuzu": {
+      "text": "You looked out for Zuzu.",
+      "speaker": "snug"
+    },
+    "sc.praise.read": {
+      "text": "You read it carefully: from a short reply, nobody can be sure.",
+      "speaker": "snug"
+    },
+    "sc.praise.rewrite": {
+      "text": "Clear and friendly. That one says what's happening, kindly.",
+      "speaker": "snug"
+    },
+    "sc.praise.sayno": {
+      "text": "That's a clear no that keeps the friendship.",
+      "speaker": "snug"
+    },
+    "sc.praise.secret": {
+      "text": "You knew that secret needed a trusted adult.",
+      "speaker": "snug"
+    },
+    "sc.praise.setback": {
+      "text": "Same goal, new plan.",
+      "speaker": "snug"
+    },
+    "sc.praise.step": {
+      "text": "You picked a step that helps with stress.",
+      "speaker": "snug"
+    },
+    "sc.praise.team": {
+      "text": "Every task has someone who's good at it.",
+      "speaker": "snug"
+    },
+    "sc.prompt.body": {
+      "text": "Look at the body signs. What might be going on?",
+      "speaker": "snug"
+    },
+    "sc.prompt.choose": {
+      "text": "Who could do this task? Check each teammate's strength.",
+      "speaker": "snug"
+    },
+    "sc.prompt.debrief": {
+      "text": "Summit debrief. What help does each problem need?",
+      "speaker": "snug"
+    },
+    "sc.prompt.include": {
+      "text": "Someone hasn't spoken yet. What could the team do?",
+      "speaker": "snug"
+    },
+    "sc.prompt.match": {
+      "text": "Match each task to a teammate whose strength fits. One task each.",
+      "speaker": "snug"
+    },
+    "sc.prompt.order": {
+      "text": "Put the steps in order. What has to happen first?",
+      "speaker": "snug"
+    },
+    "sc.prompt.photo": {
+      "text": "A photo was shared without an OK. What could the friend do?",
+      "speaker": "snug"
+    },
+    "sc.prompt.read": {
+      "text": "A short reply. How might it be read?",
+      "speaker": "snug"
+    },
+    "sc.prompt.rewrite": {
+      "text": "Which message is clear and kind?",
+      "speaker": "snug"
+    },
+    "sc.prompt.route": {
+      "text": "Route briefing. Who could do this task?",
+      "speaker": "snug"
+    },
+    "sc.prompt.sayno": {
+      "text": "What could the friend say back?",
+      "speaker": "snug"
+    },
+    "sc.prompt.setback": {
+      "text": "The plan hit a snag. What could the team do?",
+      "speaker": "snug"
+    },
+    "sc.prompt.step": {
+      "text": "What could help with this stress?",
+      "speaker": "snug"
+    },
+    "sc.retry": {
+      "text": "Let's think it through.",
+      "speaker": "snug"
+    },
+    "sc.s.moment.cards": {
+      "text": "Bobbo teaches the team a new card game."
+    },
+    "sc.s.moment.climb": {
+      "text": "Puff starts the last climb to the summit."
+    },
+    "sc.s.moment.crossing": {
+      "text": "Bobbo leads the river crossing tomorrow."
+    },
+    "sc.s.moment.idea": {
+      "text": "Rumble tells the team about his route idea."
+    },
+    "sc.s.moment.knot": {
+      "text": "Gloop shows everyone the new knot for the first time."
+    },
+    "sc.s.moment.map": {
+      "text": "Hoot explains the map to Snug and the team."
+    },
+    "sc.s.moment.route": {
+      "text": "Zuzu reads the route out loud to the whole team."
+    },
+    "sc.s.moment.spot": {
+      "text": "Gloop chooses the camp spot for the whole team."
+    },
+    "sc.s.moment.stones": {
+      "text": "Zuzu goes first across the stepping stones."
+    },
+    "sc.s.moment.talk": {
+      "text": "Puff gives the evening debrief talk."
+    },
+    "sc.s.moment.tent": {
+      "text": "Hoot puts up the tent with everyone watching."
+    },
+    "sc.s.moment.walk": {
+      "text": "Rumble leads the morning walk for the first time."
+    },
+    "sc.s.news.behind": {
+      "text": "Bobbo wants to tell the team: the team is behind, so packing up needs to be quick."
+    },
+    "sc.s.news.bottle": {
+      "text": "Hoot wants to tell the team: one more water bottle needs filling before the team goes."
+    },
+    "sc.s.news.bridge": {
+      "text": "Puff wants to tell the team: lunch is at the bridge today, not the lake."
+    },
+    "sc.s.news.debrief": {
+      "text": "Hoot wants to tell the team: the evening debrief moves from 8 to 7."
+    },
+    "sc.s.news.dishes": {
+      "text": "Rumble wants to tell the team: it's Puff's washing-up turn tonight."
+    },
+    "sc.s.news.forest": {
+      "text": "Bobbo wants to tell the team: the lake trail is closed, so the team takes the forest path."
+    },
+    "sc.s.news.late": {
+      "text": "Gloop wants to tell the team: Rumble's group will be about an hour late."
+    },
+    "sc.s.news.pegs": {
+      "text": "Gloop wants to tell the team: the tent pegs were left at the last camp."
+    },
+    "sc.s.news.rope": {
+      "text": "Rumble wants to tell the team: someone else needs to carry the rope today."
+    },
+    "sc.s.news.seven": {
+      "text": "Zuzu wants to tell the team: tomorrow starts at 7."
+    },
+    "sc.s.news.shorter": {
+      "text": "Puff wants to tell the team: tomorrow's walk is shorter, so the start can be later."
+    },
+    "sc.s.news.wetmap": {
+      "text": "Zuzu wants to tell the team: the map got wet."
+    },
+    "sc.s.photo": {
+      "text": "A grey card stands in for the photo. Nobody in the photo said it was OK to share."
+    },
+    "sc.s.planning.flag": {
+      "text": "Designing the team flag."
+    },
+    "sc.s.planning.game": {
+      "text": "Choosing the evening game."
+    },
+    "sc.s.planning.jobs": {
+      "text": "Sharing out the camp jobs."
+    },
+    "sc.s.planning.lastday": {
+      "text": "Planning the last day's walk."
+    },
+    "sc.s.planning.lunchstop": {
+      "text": "Picking the lunch stop."
+    },
+    "sc.s.planning.name": {
+      "text": "Naming the team's camp."
+    },
+    "sc.s.planning.river": {
+      "text": "Planning the river crossing."
+    },
+    "sc.s.planning.route2": {
+      "text": "Planning the route for day two."
+    },
+    "sc.s.planning.start": {
+      "text": "Deciding what time to start."
+    },
+    "sc.s.planning.summitsnack": {
+      "text": "Picking the snack for the summit."
+    },
+    "sc.s.planning.tents": {
+      "text": "Deciding where to pitch the tents."
+    },
+    "sc.s.planning.view": {
+      "text": "Choosing which viewpoint to visit."
+    },
+    "sc.s.pressure.bottle": {
+      "text": "Zuzu says to Hoot: “Skip filling your bottle. Someone else will do it.”"
+    },
+    "sc.s.pressure.check": {
+      "text": "Gloop says to Puff: “Let's skip the rope check. It takes ages.”"
+    },
+    "sc.s.pressure.copy": {
+      "text": "Gloop says to Zuzu: “Just copy my trip log. Nobody will check.”"
+    },
+    "sc.s.pressure.dishes": {
+      "text": "Zuzu says to Bobbo: “Skip your washing-up turn and come play cards!”"
+    },
+    "sc.s.pressure.extra": {
+      "text": "Bobbo says to Gloop: “Let's take extra snacks from the shared bag.”"
+    },
+    "sc.s.pressure.fib": {
+      "text": "Puff says to Zuzu: “Tell Snug we've finished packing. We haven't, but whatever.”"
+    },
+    "sc.s.pressure.jump": {
+      "text": "Gloop says to Bobbo: “Jump the last stepping stones instead of walking them!”"
+    },
+    "sc.s.pressure.lights": {
+      "text": "Rumble says to Gloop: “Stay up past lights-out with us!”"
+    },
+    "sc.s.pressure.peek": {
+      "text": "Bobbo says to Hoot: “Let's peek at the others' trip logs while they're out.”"
+    },
+    "sc.s.pressure.pegs": {
+      "text": "Rumble says to Puff: “Let's move the tent pegs as a joke.”"
+    },
+    "sc.s.pressure.rock": {
+      "text": "Rumble says to Zuzu: “Bet you won't climb the big rock without asking Snug.”"
+    },
+    "sc.s.pressure.sneak": {
+      "text": "Puff says to Rumble: “Let's sneak off to the waterfall without telling anyone.”"
+    },
+    "sc.s.pressure.time": {
+      "text": "Zuzu says to Rumble: “Let's not tell the others the new meeting time.”"
+    },
+    "sc.s.pressure.trail": {
+      "text": "Bobbo says to Puff: “Let's leave the marked trail. It's quicker!”"
+    },
+    "sc.s.reply.cool": {
+      "text": "Snug posts: The knot lesson moves to after lunch. Gloop replies: “cool cool”"
+    },
+    "sc.s.reply.dots": {
+      "text": "Snug posts: The evening game is swapped for an early night. Rumble replies: dot, dot, dot."
+    },
+    "sc.s.reply.fine": {
+      "text": "Snug posts: The lunch stop moves from the lake to the bridge. Zuzu replies: “fine.”"
+    },
+    "sc.s.reply.great": {
+      "text": "Snug posts: The forecast says drizzle all afternoon. Puff replies: “great.”"
+    },
+    "sc.s.reply.guess": {
+      "text": "Snug posts: The river crossing moves to the morning. Zuzu replies: “sounds like a plan i guess”"
+    },
+    "sc.s.reply.hahaok": {
+      "text": "Snug posts: The team picked a different team name. Hoot replies: “haha ok”"
+    },
+    "sc.s.reply.ifyousay": {
+      "text": "Snug posts: The team chose the long trail, not the short one. Gloop replies: “if you say so”"
+    },
+    "sc.s.reply.k": {
+      "text": "Snug posts: Tomorrow starts an hour earlier. Rumble replies: “k.”"
+    },
+    "sc.s.reply.noted": {
+      "text": "Snug posts: Hoot's tent spot goes to the gear pile. Hoot replies: “noted.”"
+    },
+    "sc.s.reply.ok": {
+      "text": "Snug posts: The team picked the other route idea. Bobbo replies: “ok”"
+    },
+    "sc.s.reply.right": {
+      "text": "Snug posts: Choosing the snack moves to tomorrow. Puff replies: “right.”"
+    },
+    "sc.s.reply.sure": {
+      "text": "Snug posts: Puff has the washing-up turn tonight. Puff replies: “sure, whatever works”"
+    },
+    "sc.s.reply.whatever": {
+      "text": "Snug posts: Two camp spots are still being decided. Gloop replies: “whatever you all think”"
+    },
+    "sc.s.reply.wow": {
+      "text": "Snug posts: Wake-up time is now 6 o'clock. Bobbo replies: “wow, early then”"
+    },
+    "sc.s.setback.behind": {
+      "text": "The team is an hour behind the plan."
+    },
+    "sc.s.setback.bridge": {
+      "text": "The footbridge is closed for repairs."
+    },
+    "sc.s.setback.dry": {
+      "text": "The stream for filling bottles has dried up."
+    },
+    "sc.s.setback.fog": {
+      "text": "Thick fog covers the summit trail."
+    },
+    "sc.s.setback.full": {
+      "text": "The planned camp spot is already full."
+    },
+    "sc.s.setback.mud": {
+      "text": "The lake trail is muddy and slippery."
+    },
+    "sc.s.setback.rain": {
+      "text": "Rain closes the ridge path on day two."
+    },
+    "sc.s.setback.stones": {
+      "text": "The stepping stones are under water after the rain."
+    },
+    "sc.s.setback.strap": {
+      "text": "A strap on Bobbo's pack snaps."
+    },
+    "sc.s.setback.tree": {
+      "text": "A fallen tree blocks the forest path."
+    },
+    "sc.s.setback.wetmap": {
+      "text": "The map gets soaked in a stream."
+    },
+    "sc.s.setback.wind": {
+      "text": "Strong wind blows across the high camp spot."
+    },
+    "sc.safe.adult": {
+      "text": "Keep telling until someone helps. You won't be in trouble for telling."
+    },
+    "sc.safe.photo": {
+      "text": "If unkind posts keep going, tell a trusted adult. You won't be in trouble for telling."
+    },
+    "sc.safe.pressure": {
+      "text": "If someone keeps pushing after a no, talk to a trusted adult."
+    },
+    "sc.safe.stress": {
+      "text": "If stress feels too strong or keeps coming back, talk to a trusted adult."
+    },
+    "sc.story.between2": {
+      "text": "Day one: camp is up."
+    },
+    "sc.story.between4": {
+      "text": "Day two: the ridge is in sight."
+    },
+    "sc.story.between6": {
+      "text": "Last stretch to the summit."
+    },
+    "sc.story.intro1": {
+      "text": "Three days, six teammates, one summit."
+    },
+    "sc.story.intro2": {
+      "text": "Everyone brings something different to the team."
+    },
+    "sc.story.intro3": {
+      "text": "There's a route to plan, a river to cross and a few tricky moments."
+    },
+    "sc.story.intro4": {
+      "text": "I'm leading. You're helping the team decide.",
+      "speaker": "snug"
+    },
+    "sc.story.outro1": {
+      "text": "The whole team made it to the summit."
+    },
+    "sc.story.outro2.help": {
+      "text": "You knew who to go to for which problem.",
+      "speaker": "snug"
+    },
+    "sc.story.outro2.include": {
+      "text": "You used everyone's strengths and made room for every voice.",
+      "speaker": "snug"
+    },
+    "sc.story.outro2.pressure": {
+      "text": "You said no and kept the friendship.",
+      "speaker": "snug"
+    },
+    "sc.story.outro2.stress": {
+      "text": "You noticed stress and picked a helpful step.",
+      "speaker": "snug"
+    },
+    "sc.story.outro2.team": {
+      "text": "You matched every task to someone's strength.",
+      "speaker": "snug"
+    },
+    "sc.story.outro3": {
+      "text": "Here's your Summit Team sticker.",
+      "speaker": "snug"
+    },
+    "sc.task.back": {
+      "text": "Walk at the back so nobody gets left behind."
+    },
+    "sc.task.breakfast": {
+      "text": "Share out breakfast so nobody misses out."
+    },
+    "sc.task.camped": {
+      "text": "Keep track of where the team has camped."
+    },
+    "sc.task.carries": {
+      "text": "Double-check the list of who carries what."
+    },
+    "sc.task.climb": {
+      "text": "Set a steady pace on the long climb."
+    },
+    "sc.task.cover": {
+      "text": "Tie the cover over the bags."
+    },
+    "sc.task.crossing": {
+      "text": "Spot on the map where the trail crosses the river."
+    },
+    "sc.task.foodbag": {
+      "text": "Tie the rope to hang the food bag."
+    },
+    "sc.task.fruit": {
+      "text": "Share out the fruit at the rest stop."
+    },
+    "sc.task.gear": {
+      "text": "Go over the gear list before setting off."
+    },
+    "sc.task.hill": {
+      "text": "Lead a slow, steady walk up the hill."
+    },
+    "sc.task.howlong": {
+      "text": "Work out how long the walk will take."
+    },
+    "sc.task.lake": {
+      "text": "Find the lake trail on the map."
+    },
+    "sc.task.leftbehind": {
+      "text": "Tick off the list so nothing is left at camp."
+    },
+    "sc.task.loose": {
+      "text": "Fix the loose rope on the tent."
+    },
+    "sc.task.lunch": {
+      "text": "Split lunch so everyone gets the same."
+    },
+    "sc.task.nextcamp": {
+      "text": "Work out which path leads to the next camp."
+    },
+    "sc.task.notes": {
+      "text": "Write today's notes in the trip log."
+    },
+    "sc.task.packing": {
+      "text": "Check every item on the packing list."
+    },
+    "sc.task.pitch": {
+      "text": "Pitch the tent so it stays up in the wind."
+    },
+    "sc.task.plansnacks": {
+      "text": "Plan the snacks for each day."
+    },
+    "sc.task.ridge": {
+      "text": "Check on the map how far it is to the ridge."
+    },
+    "sc.task.snacks": {
+      "text": "Share the trail snacks out fairly."
+    },
+    "sc.task.stops": {
+      "text": "Keep a record of each camp stop in the log."
+    },
+    "sc.task.tentparts": {
+      "text": "Check all the tent parts are packed."
+    },
+    "sc.task.together": {
+      "text": "Keep the group together on the trail."
+    },
+    "sc.task.weather": {
+      "text": "Note the weather in the trip log each morning."
+    },
+    "sc.task.writeup": {
+      "text": "Write up the day's walk for the camp notebook."
+    }
+  }
+}
