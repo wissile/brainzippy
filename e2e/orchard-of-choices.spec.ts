@@ -389,10 +389,10 @@ test("misses: a diagnosed hint with the method card on the first, the worked mod
   await solve(page, "tap", tot);
   await nextExercise(page, tot.id);
 
-  // flags: an ordinary phrase marked → Fenn: "That part is ordinary"; ✗ on it; then the model: tap each flag, Check
+  // flags: an ordinary phrase marked → Fenn: "Ordinary. Red flags: …"; ✗ on it; then the model: tap each flag, Check
   const fl = await startAt(page, 10, "flags");
   await missOnce(page, fl, 1);
-  await hintShown(page, /That part is ordinary/i);
+  await hintShown(page, /Ordinary\. Red flags/i);
   await answering(page);
   await expect(page.locator(".oc-phrase.is-out")).toHaveCount(1);
   await missOnce(page, fl, 2);
