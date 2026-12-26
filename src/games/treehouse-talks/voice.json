@@ -1,0 +1,2908 @@
+{
+  "objects": {
+    "tt-bobbo": {
+      "one": "Bobbo",
+      "many": "Bobbo"
+    },
+    "tt-zuzu": {
+      "one": "Zuzu",
+      "many": "Zuzu"
+    },
+    "tt-gloop": {
+      "one": "Gloop",
+      "many": "Gloop"
+    },
+    "tt-hoot": {
+      "one": "Hoot",
+      "many": "Hoot"
+    },
+    "tt-rumble": {
+      "one": "Rumble",
+      "many": "Rumble"
+    },
+    "tt-puff": {
+      "one": "Puff",
+      "many": "Puff"
+    },
+    "tt-pair-bobbo-gloop": {
+      "one": "Bobbo",
+      "many": "Gloop"
+    },
+    "tt-pair-bobbo-hoot": {
+      "one": "Bobbo",
+      "many": "Hoot"
+    },
+    "tt-pair-bobbo-puff": {
+      "one": "Bobbo",
+      "many": "Puff"
+    },
+    "tt-pair-bobbo-zuzu": {
+      "one": "Bobbo",
+      "many": "Zuzu"
+    },
+    "tt-pair-gloop-bobbo": {
+      "one": "Gloop",
+      "many": "Bobbo"
+    },
+    "tt-pair-gloop-hoot": {
+      "one": "Gloop",
+      "many": "Hoot"
+    },
+    "tt-pair-gloop-puff": {
+      "one": "Gloop",
+      "many": "Puff"
+    },
+    "tt-pair-gloop-zuzu": {
+      "one": "Gloop",
+      "many": "Zuzu"
+    },
+    "tt-pair-hoot-bobbo": {
+      "one": "Hoot",
+      "many": "Bobbo"
+    },
+    "tt-pair-hoot-gloop": {
+      "one": "Hoot",
+      "many": "Gloop"
+    },
+    "tt-pair-hoot-puff": {
+      "one": "Hoot",
+      "many": "Puff"
+    },
+    "tt-pair-hoot-zuzu": {
+      "one": "Hoot",
+      "many": "Zuzu"
+    },
+    "tt-pair-puff-bobbo": {
+      "one": "Puff",
+      "many": "Bobbo"
+    },
+    "tt-pair-puff-gloop": {
+      "one": "Puff",
+      "many": "Gloop"
+    },
+    "tt-pair-puff-hoot": {
+      "one": "Puff",
+      "many": "Hoot"
+    },
+    "tt-pair-puff-zuzu": {
+      "one": "Puff",
+      "many": "Zuzu"
+    },
+    "tt-pair-rumble-bobbo": {
+      "one": "Rumble",
+      "many": "Bobbo"
+    },
+    "tt-pair-rumble-puff": {
+      "one": "Rumble",
+      "many": "Puff"
+    },
+    "tt-pair-zuzu-bobbo": {
+      "one": "Zuzu",
+      "many": "Bobbo"
+    },
+    "tt-pair-zuzu-gloop": {
+      "one": "Zuzu",
+      "many": "Gloop"
+    },
+    "tt-pair-zuzu-hoot": {
+      "one": "Zuzu",
+      "many": "Hoot"
+    },
+    "tt-pair-zuzu-puff": {
+      "one": "Zuzu",
+      "many": "Puff"
+    },
+    "tt-pair-zuzu-rumble": {
+      "one": "Zuzu",
+      "many": "Rumble"
+    }
+  },
+  "lines": {
+    "tt.intro": {
+      "text": "Hi, I'm Snug. Will you chair the Treehouse Council with me?",
+      "speaker": "snug"
+    },
+    "tt.back": {
+      "text": "Welcome back. The council has new cases waiting.",
+      "speaker": "snug"
+    },
+    "tt.story.intro1": {
+      "text": "Bobbo wants the treehouse for a puppet show. Zuzu wants it for her word club."
+    },
+    "tt.story.intro2": {
+      "text": "It's getting loud up there."
+    },
+    "tt.story.intro3": {
+      "text": "Snug has started a Treehouse Council, and you're the chair."
+    },
+    "tt.story.intro4": {
+      "text": "Let's help everyone talk it out.",
+      "speaker": "snug"
+    },
+    "tt.story.between2": {
+      "text": "The council's first cases are done.",
+      "speaker": "snug"
+    },
+    "tt.story.between4": {
+      "text": "More friends are bringing cases to the council.",
+      "speaker": "snug"
+    },
+    "tt.story.between6": {
+      "text": "Two more cases before the council closes.",
+      "speaker": "snug"
+    },
+    "tt.story.outro1": {
+      "text": "The treehouse has room for the show and the club!"
+    },
+    "tt.story.outro2.talk": {
+      "text": "You helped friends say what they need without blaming.",
+      "speaker": "snug"
+    },
+    "tt.story.outro2.steps": {
+      "text": "You followed the steps and found fair ideas.",
+      "speaker": "snug"
+    },
+    "tt.story.outro2.stuck": {
+      "text": "You found ways to keep going when it got hard.",
+      "speaker": "snug"
+    },
+    "tt.story.outro2.choices": {
+      "text": "You thought about who a choice affects.",
+      "speaker": "snug"
+    },
+    "tt.story.outro3": {
+      "text": "Here's your Council Chair sticker!"
+    },
+    "tt.prompt.calm": {
+      "text": "Which one is calm and clear for {one} to say?",
+      "speaker": "snug",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-hoot",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-bobbo",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-puff",
+          "tt-pair-puff-bobbo",
+          "tt-pair-puff-gloop",
+          "tt-pair-puff-hoot",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-gloop",
+          "tt-pair-zuzu-puff"
+        ]
+      }
+    },
+    "tt.prompt.pick": {
+      "text": "Which words help {one} say how they feel, without blaming?",
+      "speaker": "snug",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-puff",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-hoot",
+          "tt-pair-gloop-puff",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-zuzu",
+          "tt-pair-puff-hoot",
+          "tt-pair-puff-zuzu",
+          "tt-pair-rumble-bobbo",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-gloop",
+          "tt-pair-zuzu-hoot"
+        ]
+      }
+    },
+    "tt.prompt.build": {
+      "text": "Build {one}'s I-statement, one part in each slot.",
+      "speaker": "snug",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-hoot",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-bobbo",
+          "tt-pair-gloop-puff",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-bobbo",
+          "tt-pair-hoot-gloop",
+          "tt-pair-puff-bobbo",
+          "tt-pair-puff-zuzu",
+          "tt-pair-zuzu-gloop",
+          "tt-pair-zuzu-hoot",
+          "tt-pair-zuzu-puff"
+        ]
+      }
+    },
+    "tt.prompt.back": {
+      "text": "What could {many} say to show they heard {one}?",
+      "speaker": "snug",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-hoot",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-puff",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-zuzu",
+          "tt-pair-puff-bobbo",
+          "tt-pair-puff-gloop",
+          "tt-pair-rumble-puff",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-hoot",
+          "tt-pair-zuzu-rumble"
+        ]
+      }
+    },
+    "tt.prompt.next": {
+      "text": "What's a good next step?",
+      "speaker": "snug"
+    },
+    "tt.prompt.order": {
+      "text": "Put the talk-it-out steps in order.",
+      "speaker": "snug"
+    },
+    "tt.prompt.fair": {
+      "text": "Which idea meets both needs?",
+      "speaker": "snug"
+    },
+    "tt.prompt.stuck": {
+      "text": "What could {one} try?",
+      "speaker": "snug",
+      "vary": {
+        "kind": [
+          "tt-bobbo",
+          "tt-gloop",
+          "tt-hoot",
+          "tt-puff",
+          "tt-rumble",
+          "tt-zuzu"
+        ]
+      }
+    },
+    "tt.prompt.plan": {
+      "text": "Put {one}'s project steps in order.",
+      "speaker": "snug",
+      "vary": {
+        "kind": [
+          "tt-bobbo",
+          "tt-gloop",
+          "tt-hoot",
+          "tt-puff",
+          "tt-rumble",
+          "tt-zuzu"
+        ]
+      }
+    },
+    "tt.prompt.who": {
+      "text": "For {one}, or for others? Sort each card.",
+      "speaker": "snug",
+      "vary": {
+        "kind": [
+          "tt-bobbo",
+          "tt-gloop",
+          "tt-hoot",
+          "tt-puff",
+          "tt-zuzu"
+        ]
+      }
+    },
+    "tt.prompt.when": {
+      "text": "Today, or another day? Sort each card.",
+      "speaker": "snug"
+    },
+    "tt.sc.council": {
+      "text": "Bobbo and Zuzu bring their needs to the council."
+    },
+    "tt.help.i": {
+      "text": "Start with the feeling. 'I feel' is easier to hear than 'You always'.",
+      "speaker": "rumble"
+    },
+    "tt.help.calm": {
+      "text": "Calm and clear means saying the feeling and the need, with no jokes or threats.",
+      "speaker": "rumble"
+    },
+    "tt.help.parts": {
+      "text": "I feel, when, I'd like. Say what happened, not what someone is like.",
+      "speaker": "rumble"
+    },
+    "tt.help.back": {
+      "text": "Saying back what was said shows the speaker they were heard.",
+      "speaker": "rumble"
+    },
+    "tt.help.poster": {
+      "text": "Cool down first. Then each person says what they need.",
+      "speaker": "rumble"
+    },
+    "tt.help.whole": {
+      "text": "The poster has five steps, from cooling down to choosing a fair idea.",
+      "speaker": "rumble"
+    },
+    "tt.help.fair": {
+      "text": "A fair idea meets both people's needs, not just one.",
+      "speaker": "rumble"
+    },
+    "tt.help.stuck": {
+      "text": "When something's hard, change the strategy, not the goal.",
+      "speaker": "rumble"
+    },
+    "tt.help.who": {
+      "text": "A choice can affect the one who makes it, and other people too.",
+      "speaker": "rumble"
+    },
+    "tt.help.when": {
+      "text": "Some things happen now. Some happen later.",
+      "speaker": "rumble"
+    },
+    "tt.help.plan": {
+      "text": "Big projects go in steps. What has to happen first?",
+      "speaker": "rumble"
+    },
+    "tt.hint.blame": {
+      "text": "That starts with 'you'. How could {one} start with how they feel?",
+      "speaker": "rumble",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-puff",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-hoot",
+          "tt-pair-gloop-puff",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-zuzu",
+          "tt-pair-puff-hoot",
+          "tt-pair-puff-zuzu",
+          "tt-pair-rumble-bobbo",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-gloop",
+          "tt-pair-zuzu-hoot"
+        ]
+      }
+    },
+    "tt.hint.sarcasm": {
+      "text": "Would {many} know what {one} is really trying to say?",
+      "speaker": "rumble",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-hoot",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-bobbo",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-puff",
+          "tt-pair-puff-bobbo",
+          "tt-pair-puff-gloop",
+          "tt-pair-puff-hoot",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-gloop",
+          "tt-pair-zuzu-puff"
+        ]
+      }
+    },
+    "tt.hint.threat": {
+      "text": "That might make {many} feel pushed. What does {one} need?",
+      "speaker": "rumble",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-hoot",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-bobbo",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-puff",
+          "tt-pair-puff-bobbo",
+          "tt-pair-puff-gloop",
+          "tt-pair-puff-hoot",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-gloop",
+          "tt-pair-zuzu-puff"
+        ]
+      }
+    },
+    "tt.hint.disguised": {
+      "text": "'I feel like you're' is about the other person. Which word is a feeling?",
+      "speaker": "rumble"
+    },
+    "tt.hint.action": {
+      "text": "Say what happened, not what someone is like.",
+      "speaker": "rumble"
+    },
+    "tt.hint.ask": {
+      "text": "That's a demand. What could {one} ask for instead?",
+      "speaker": "rumble",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-hoot",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-bobbo",
+          "tt-pair-gloop-puff",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-bobbo",
+          "tt-pair-hoot-gloop",
+          "tt-pair-puff-bobbo",
+          "tt-pair-puff-zuzu",
+          "tt-pair-zuzu-gloop",
+          "tt-pair-zuzu-hoot",
+          "tt-pair-zuzu-puff"
+        ]
+      }
+    },
+    "tt.hint.parts": {
+      "text": "Each slot has a job: a feeling word, what happened, then a request.",
+      "speaker": "rumble"
+    },
+    "tt.hint.argue": {
+      "text": "That's {many}'s own side. What did {one} just say?",
+      "speaker": "rumble",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-hoot",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-puff",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-zuzu",
+          "tt-pair-puff-bobbo",
+          "tt-pair-puff-gloop",
+          "tt-pair-rumble-puff",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-hoot",
+          "tt-pair-zuzu-rumble"
+        ]
+      }
+    },
+    "tt.hint.subject": {
+      "text": "That's a new topic. How can {many} show they heard {one} first?",
+      "speaker": "rumble",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-hoot",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-puff",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-zuzu",
+          "tt-pair-puff-bobbo",
+          "tt-pair-puff-gloop",
+          "tt-pair-rumble-puff",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-hoot",
+          "tt-pair-zuzu-rumble"
+        ]
+      }
+    },
+    "tt.hint.poster": {
+      "text": "Look at the poster. Which step comes next?",
+      "speaker": "rumble"
+    },
+    "tt.hint.order": {
+      "text": "Look at the poster. Ideas come after the need, and choosing comes after ideas.",
+      "speaker": "rumble"
+    },
+    "tt.hint.fixed": {
+      "text": "Hard isn't the same as can't. What could {one} try differently?",
+      "speaker": "rumble",
+      "vary": {
+        "kind": [
+          "tt-bobbo",
+          "tt-gloop",
+          "tt-hoot",
+          "tt-puff",
+          "tt-rumble",
+          "tt-zuzu"
+        ]
+      }
+    },
+    "tt.hint.same": {
+      "text": "{one} tried that way already. What else could {one} try?",
+      "speaker": "rumble",
+      "vary": {
+        "kind": [
+          "tt-bobbo",
+          "tt-gloop",
+          "tt-hoot",
+          "tt-puff",
+          "tt-rumble",
+          "tt-zuzu"
+        ]
+      }
+    },
+    "tt.hint.who": {
+      "text": "Who does it happen to: {one}, or someone else?",
+      "speaker": "rumble",
+      "vary": {
+        "kind": [
+          "tt-bobbo",
+          "tt-gloop",
+          "tt-hoot",
+          "tt-puff",
+          "tt-zuzu"
+        ]
+      }
+    },
+    "tt.hint.when": {
+      "text": "When does it happen: today, or another day?",
+      "speaker": "rumble"
+    },
+    "tt.hint.bothA": {
+      "text": "That works for {one}. Does it work for {many} too?",
+      "speaker": "rumble",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-gloop",
+          "tt-pair-bobbo-hoot",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-hoot",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-puff",
+          "tt-pair-hoot-zuzu",
+          "tt-pair-puff-gloop",
+          "tt-pair-puff-hoot",
+          "tt-pair-puff-zuzu",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-puff"
+        ]
+      }
+    },
+    "tt.hint.bothB": {
+      "text": "That works for {many}. Does it work for {one} too?",
+      "speaker": "rumble",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-gloop",
+          "tt-pair-bobbo-hoot",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-hoot",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-puff",
+          "tt-pair-hoot-zuzu",
+          "tt-pair-puff-gloop",
+          "tt-pair-puff-hoot",
+          "tt-pair-puff-zuzu",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-puff"
+        ]
+      }
+    },
+    "tt.hint.none": {
+      "text": "Does anyone get what they need with that idea?",
+      "speaker": "rumble"
+    },
+    "tt.hint.plan": {
+      "text": "What has to happen before that step can start?",
+      "speaker": "rumble"
+    },
+    "tt.retry": {
+      "text": "Let's look together.",
+      "speaker": "snug"
+    },
+    "tt.model.i": {
+      "text": "{one} can start with 'I feel', then say what happened. The glowing card does that.",
+      "speaker": "snug",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-puff",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-hoot",
+          "tt-pair-gloop-puff",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-zuzu",
+          "tt-pair-puff-hoot",
+          "tt-pair-puff-zuzu",
+          "tt-pair-rumble-bobbo",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-gloop",
+          "tt-pair-zuzu-hoot"
+        ]
+      }
+    },
+    "tt.model.calm": {
+      "text": "A feeling, what happened, and a kind ask, with no jokes or threats. That's the glowing card.",
+      "speaker": "snug"
+    },
+    "tt.model.build": {
+      "text": "A feeling word, then what happened, then a request. Place the glowing tiles in order.",
+      "speaker": "snug"
+    },
+    "tt.model.back": {
+      "text": "Saying back keeps {one}'s meaning, in new words. The glowing card does that.",
+      "speaker": "snug",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-hoot",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-puff",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-zuzu",
+          "tt-pair-puff-bobbo",
+          "tt-pair-puff-gloop",
+          "tt-pair-rumble-puff",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-hoot",
+          "tt-pair-zuzu-rumble"
+        ]
+      }
+    },
+    "tt.model.next.1": {
+      "text": "Nothing is ticked yet, so step one comes first: cool down. That's the glowing card.",
+      "speaker": "snug"
+    },
+    "tt.model.next.2": {
+      "text": "Step one is ticked. Next comes step two: say what you need.",
+      "speaker": "snug"
+    },
+    "tt.model.next.3": {
+      "text": "Steps one and two are ticked. Next: say back what you heard.",
+      "speaker": "snug"
+    },
+    "tt.model.next.4": {
+      "text": "Three steps are ticked. Next: think of ideas together.",
+      "speaker": "snug"
+    },
+    "tt.model.next.5": {
+      "text": "Four steps are ticked. Last: choose a fair idea and try it.",
+      "speaker": "snug"
+    },
+    "tt.model.order": {
+      "text": "First say what's needed, then think of ideas, then choose one. Follow the glow.",
+      "speaker": "snug"
+    },
+    "tt.model.fair": {
+      "text": "Check each idea against both needs. The glowing idea meets both.",
+      "speaker": "snug"
+    },
+    "tt.model.stuck": {
+      "text": "{one} tried the same way again and again. The glowing cards change the way.",
+      "speaker": "snug",
+      "vary": {
+        "kind": [
+          "tt-bobbo",
+          "tt-gloop",
+          "tt-hoot",
+          "tt-puff",
+          "tt-rumble",
+          "tt-zuzu"
+        ]
+      }
+    },
+    "tt.model.plan": {
+      "text": "Each step needs the one before it. Place the glowing step next.",
+      "speaker": "snug"
+    },
+    "tt.model.sort": {
+      "text": "Every card is in its place now. Look them over, then press Ready.",
+      "speaker": "snug"
+    },
+    "tt.praise.i": {
+      "text": "{one} said how they feel, without blaming.",
+      "speaker": "snug",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-puff",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-hoot",
+          "tt-pair-gloop-puff",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-zuzu",
+          "tt-pair-puff-hoot",
+          "tt-pair-puff-zuzu",
+          "tt-pair-rumble-bobbo",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-gloop",
+          "tt-pair-zuzu-hoot"
+        ]
+      }
+    },
+    "tt.praise.calm": {
+      "text": "Calm and clear: {many} can hear what {one} needs.",
+      "speaker": "snug",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-hoot",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-bobbo",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-puff",
+          "tt-pair-puff-bobbo",
+          "tt-pair-puff-gloop",
+          "tt-pair-puff-hoot",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-gloop",
+          "tt-pair-zuzu-puff"
+        ]
+      }
+    },
+    "tt.praise.build": {
+      "text": "Feeling, what happened, and a request. That's an I-statement.",
+      "speaker": "snug"
+    },
+    "tt.praise.back": {
+      "text": "Said back like that, {one} knows they were heard.",
+      "speaker": "snug",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-hoot",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-puff",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-zuzu",
+          "tt-pair-puff-bobbo",
+          "tt-pair-puff-gloop",
+          "tt-pair-rumble-puff",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-hoot",
+          "tt-pair-zuzu-rumble"
+        ]
+      }
+    },
+    "tt.praise.step": {
+      "text": "That's the next step on the poster.",
+      "speaker": "snug"
+    },
+    "tt.praise.order": {
+      "text": "The need, then ideas, then choose one. That order works.",
+      "speaker": "snug"
+    },
+    "tt.praise.fair": {
+      "text": "That idea works for {one} and {many}.",
+      "speaker": "snug",
+      "vary": {
+        "kind": [
+          "tt-pair-bobbo-gloop",
+          "tt-pair-bobbo-hoot",
+          "tt-pair-bobbo-zuzu",
+          "tt-pair-gloop-hoot",
+          "tt-pair-gloop-zuzu",
+          "tt-pair-hoot-gloop",
+          "tt-pair-hoot-puff",
+          "tt-pair-hoot-zuzu",
+          "tt-pair-puff-gloop",
+          "tt-pair-puff-hoot",
+          "tt-pair-puff-zuzu",
+          "tt-pair-zuzu-bobbo",
+          "tt-pair-zuzu-puff"
+        ]
+      }
+    },
+    "tt.praise.stuck": {
+      "text": "A new strategy. That's how to keep going.",
+      "speaker": "snug"
+    },
+    "tt.praise.who": {
+      "text": "You thought about who each one affects.",
+      "speaker": "snug"
+    },
+    "tt.praise.when": {
+      "text": "You thought about when each one happens.",
+      "speaker": "snug"
+    },
+    "tt.praise.plan": {
+      "text": "Step by step, in an order that works.",
+      "speaker": "snug"
+    },
+    "tt.praise.fixed": {
+      "text": "You used the hint and looked again.",
+      "speaker": "snug"
+    },
+    "tt.praise.model": {
+      "text": "You followed the model all the way through.",
+      "speaker": "snug"
+    },
+    "tt.idle.choose": {
+      "text": "Read the cards, then choose one. Hear it again reads them aloud.",
+      "speaker": "snug"
+    },
+    "tt.idle.build": {
+      "text": "Tap a tile to fill the glowing slot, then press Check.",
+      "speaker": "snug"
+    },
+    "tt.idle.order": {
+      "text": "Tap the cards in order, then press Check.",
+      "speaker": "snug"
+    },
+    "tt.idle.sort": {
+      "text": "Press a bin for each card, then press Ready.",
+      "speaker": "snug"
+    },
+    "tt.sc.calm.paint": {
+      "text": "At the art table, Gloop uses up the blue paint before Zuzu's turn."
+    },
+    "tt.card.calm.paint.right": {
+      "text": "I feel frustrated when the blue runs out. Can we save some next time?"
+    },
+    "tt.card.calm.paint.sarcasm": {
+      "text": "Wow, Gloop. Thanks so much for leaving me no blue."
+    },
+    "tt.card.calm.paint.threat": {
+      "text": "Use up the paint again and you're not painting with us."
+    },
+    "tt.sc.calm.cards": {
+      "text": "Bobbo puts the word club's cards back in a jumbled pile again."
+    },
+    "tt.card.calm.cards.right": {
+      "text": "I feel upset when the cards get jumbled. Can we sort them after?"
+    },
+    "tt.card.calm.cards.sarcasm": {
+      "text": "Great job, Bobbo. Really great sorting."
+    },
+    "tt.card.calm.cards.threat": {
+      "text": "Mix them up once more and you're out of the club."
+    },
+    "tt.sc.calm.ball": {
+      "text": "At the creek, Hoot starts the ball game while Puff is still on her way."
+    },
+    "tt.card.calm.ball.right": {
+      "text": "I feel left out when the game starts without me. Please wait for me?"
+    },
+    "tt.card.calm.ball.sarcasm": {
+      "text": "Oh sure, Hoot, just start without me. That's fine."
+    },
+    "tt.card.calm.ball.threat": {
+      "text": "Start without me again and I'll take the ball away."
+    },
+    "tt.sc.calm.rocket": {
+      "text": "Puff moves the model rocket parts that Hoot had laid out in order."
+    },
+    "tt.card.calm.rocket.right": {
+      "text": "I feel worried when the parts get moved. Can we ask before moving them?"
+    },
+    "tt.card.calm.rocket.sarcasm": {
+      "text": "Nice one, Puff. Now I get to start all over."
+    },
+    "tt.card.calm.rocket.threat": {
+      "text": "Touch my parts again and you can't help with the rocket."
+    },
+    "tt.sc.calm.tune": {
+      "text": "At band practice, Zuzu plays very loudly while Gloop is trying to tune."
+    },
+    "tt.card.calm.tune.right": {
+      "text": "I feel stressed when it's loud while I tune. Can you wait a minute?"
+    },
+    "tt.card.calm.tune.sarcasm": {
+      "text": "Wow, Zuzu, so loud. I can totally hear myself tune."
+    },
+    "tt.card.calm.tune.threat": {
+      "text": "Play that loud again and you're out of the band."
+    },
+    "tt.sc.calm.seeds": {
+      "text": "In the club garden, Hoot waters Bobbo's seed tray until it floods."
+    },
+    "tt.card.calm.seeds.right": {
+      "text": "I feel upset when my seeds get too much water. Can I water them?"
+    },
+    "tt.card.calm.seeds.sarcasm": {
+      "text": "Thanks, Hoot. My seeds just love swimming."
+    },
+    "tt.card.calm.seeds.threat": {
+      "text": "Water my tray again and you're not in the garden club."
+    },
+    "tt.sc.calm.kite": {
+      "text": "At the fair, Bobbo forgets to bring back the kite Puff lent him."
+    },
+    "tt.card.calm.kite.right": {
+      "text": "I feel disappointed when my kite isn't returned. Can you bring it tomorrow?"
+    },
+    "tt.card.calm.kite.sarcasm": {
+      "text": "Oh, great memory, Bobbo. Really amazing."
+    },
+    "tt.card.calm.kite.threat": {
+      "text": "Forget it again and I'll never lend you anything."
+    },
+    "tt.sc.calm.seat": {
+      "text": "On the camp bus, Puff sits in the window seat Zuzu had saved."
+    },
+    "tt.card.calm.seat.right": {
+      "text": "I feel annoyed when my saved seat gets taken. Can we swap halfway?"
+    },
+    "tt.card.calm.seat.sarcasm": {
+      "text": "Sure, Puff, take my seat. I love the aisle."
+    },
+    "tt.card.calm.seat.threat": {
+      "text": "Take my seat again and you can sit somewhere else all week."
+    },
+    "tt.sc.calm.puzzle": {
+      "text": "Gloop finishes the club puzzle while Hoot is away getting the snacks."
+    },
+    "tt.card.calm.puzzle.right": {
+      "text": "I feel let down when it's done without me. Can we do the next together?"
+    },
+    "tt.card.calm.puzzle.sarcasm": {
+      "text": "Great, Gloop. So glad I got to help with that."
+    },
+    "tt.card.calm.puzzle.threat": {
+      "text": "Do that again and you can't do puzzles with us."
+    },
+    "tt.sc.calm.swing": {
+      "text": "Bobbo has been on the rope swing a long time while Gloop waits."
+    },
+    "tt.card.calm.swing.right": {
+      "text": "I feel impatient when I wait a long time. Can I have the next turn?"
+    },
+    "tt.card.calm.swing.sarcasm": {
+      "text": "Take your time, Bobbo. I just love waiting."
+    },
+    "tt.card.calm.swing.threat": {
+      "text": "Get off now or you're never on this swing again."
+    },
+    "tt.sc.calm.title": {
+      "text": "Gloop writes over the club poster title that Puff had just finished."
+    },
+    "tt.card.calm.title.right": {
+      "text": "I feel upset when my lettering gets covered. Can we plan who writes where?"
+    },
+    "tt.card.calm.title.sarcasm": {
+      "text": "Lovely, Gloop. My title looks so much better now."
+    },
+    "tt.card.calm.title.threat": {
+      "text": "Write on my part again and you're off the poster team."
+    },
+    "tt.sc.calm.boat": {
+      "text": "At the creek, Zuzu sails Bobbo's paper boat without asking first."
+    },
+    "tt.card.calm.boat.right": {
+      "text": "I feel surprised when my boat gets used without asking. Can you ask first?"
+    },
+    "tt.card.calm.boat.sarcasm": {
+      "text": "Oh good, Zuzu. I didn't want to sail it anyway."
+    },
+    "tt.card.calm.boat.threat": {
+      "text": "Take my boat again and I won't share anything with you."
+    },
+    "tt.sc.pick.glue": {
+      "text": "Puff borrowed the club glue, and it came back empty."
+    },
+    "tt.card.pick.glue.right": {
+      "text": "I feel annoyed when the glue comes back empty. Can we tell each other?"
+    },
+    "tt.card.pick.glue.blame": {
+      "text": "You always use everything up, Puff!"
+    },
+    "tt.card.pick.glue.names": {
+      "text": "You're so careless, Puff."
+    },
+    "tt.sc.pick.map": {
+      "text": "Bobbo folds the camp trail map in a hurry, and it tears."
+    },
+    "tt.card.pick.map.right": {
+      "text": "I feel upset when the map tears. Can we fold it slowly together?"
+    },
+    "tt.card.pick.map.blame": {
+      "text": "You never take care of anything, Bobbo!"
+    },
+    "tt.card.pick.map.names": {
+      "text": "You're hopeless, Bobbo."
+    },
+    "tt.sc.pick.lines": {
+      "text": "At play rehearsal, Hoot keeps saying Zuzu's lines before she can."
+    },
+    "tt.card.pick.lines.right": {
+      "text": "I feel frustrated when my lines get said for me. Can I say them?"
+    },
+    "tt.card.pick.lines.blame": {
+      "text": "You always steal my lines, Hoot!"
+    },
+    "tt.card.pick.lines.names": {
+      "text": "You're such a show-off, Hoot."
+    },
+    "tt.sc.pick.tent": {
+      "text": "At camp, Zuzu leaves the tent door open, and bugs get in."
+    },
+    "tt.card.pick.tent.right": {
+      "text": "I feel uncomfortable when bugs get in. Can we keep the door zipped?"
+    },
+    "tt.card.pick.tent.blame": {
+      "text": "You never zip anything, Zuzu!"
+    },
+    "tt.card.pick.tent.names": {
+      "text": "You're so lazy, Zuzu."
+    },
+    "tt.sc.pick.points": {
+      "text": "Gloop forgets to write down the team's points at the club quiz."
+    },
+    "tt.card.pick.points.right": {
+      "text": "I feel worried when the points aren't written down. Can we keep score together?"
+    },
+    "tt.card.pick.points.blame": {
+      "text": "You always forget the important stuff, Gloop!"
+    },
+    "tt.card.pick.points.names": {
+      "text": "You're a total slacker, Gloop."
+    },
+    "tt.sc.pick.snack": {
+      "text": "Puff hands out the club snacks and skips Bobbo by mistake."
+    },
+    "tt.card.pick.snack.right": {
+      "text": "I feel left out when I'm skipped. Could I have one too?"
+    },
+    "tt.card.pick.snack.blame": {
+      "text": "You always forget about me, Puff!"
+    },
+    "tt.card.pick.snack.names": {
+      "text": "You're so selfish, Puff."
+    },
+    "tt.sc.pick.bike": {
+      "text": "Zuzu leaves the club's shared bike out in the rain."
+    },
+    "tt.card.pick.bike.right": {
+      "text": "I feel worried when the bike gets wet. Can we put it under cover?"
+    },
+    "tt.card.pick.bike.blame": {
+      "text": "You never put things away, Zuzu!"
+    },
+    "tt.card.pick.bike.names": {
+      "text": "You're so messy, Zuzu."
+    },
+    "tt.sc.pick.sprouts": {
+      "text": "In the club garden, Hoot pulls up Puff's sprouts, thinking they're weeds."
+    },
+    "tt.card.pick.sprouts.right": {
+      "text": "I feel sad when my sprouts get pulled. Can we mark them with sticks?"
+    },
+    "tt.card.pick.sprouts.blame": {
+      "text": "You always ruin my stuff, Hoot!"
+    },
+    "tt.card.pick.sprouts.names": {
+      "text": "You're such a pest, Hoot."
+    },
+    "tt.sc.pick.count": {
+      "text": "At band practice, Bobbo starts the song before Rumble has counted everyone in."
+    },
+    "tt.card.pick.count.right": {
+      "text": "I feel confused when we start early. Can we wait for the count?"
+    },
+    "tt.card.pick.count.blame": {
+      "text": "You always rush ahead, Bobbo!"
+    },
+    "tt.card.pick.count.names": {
+      "text": "You're such a know-it-all, Bobbo."
+    },
+    "tt.sc.pick.knot": {
+      "text": "Gloop ties the treehouse rope in a knot nobody can undo."
+    },
+    "tt.card.pick.knot.right": {
+      "text": "I feel stuck when the knot won't come out. Can we tie it a simpler way?"
+    },
+    "tt.card.pick.knot.blame": {
+      "text": "You always make things harder, Gloop!"
+    },
+    "tt.card.pick.knot.names": {
+      "text": "You're such a pain, Gloop."
+    },
+    "tt.sc.pick.notes": {
+      "text": "Zuzu borrows Hoot's club notes and can't remember where she put them."
+    },
+    "tt.card.pick.notes.right": {
+      "text": "I feel worried when my notes go missing. Can we look for them together?"
+    },
+    "tt.card.pick.notes.blame": {
+      "text": "You never look after my things, Zuzu!"
+    },
+    "tt.card.pick.notes.names": {
+      "text": "You're so annoying, Zuzu."
+    },
+    "tt.sc.pick.shells": {
+      "text": "Hoot sorts Gloop's shell collection into new piles without asking."
+    },
+    "tt.card.pick.shells.right": {
+      "text": "I feel upset when my shells get moved. Can you ask me first?"
+    },
+    "tt.card.pick.shells.blame": {
+      "text": "You always mess with my stuff, Hoot!"
+    },
+    "tt.card.pick.shells.names": {
+      "text": "You're so nosy, Hoot."
+    },
+    "tt.sc.opening.space": {
+      "text": "The word club set up their table where Bobbo's puppet stage goes."
+    },
+    "tt.card.opening.space.right": {
+      "text": "I feel worried when the stage space fills up. Can we find room for both?"
+    },
+    "tt.card.opening.space.blame": {
+      "text": "You always take over the treehouse, Zuzu!"
+    },
+    "tt.card.opening.space.names": {
+      "text": "You're so bossy, Zuzu."
+    },
+    "tt.sc.opening.loud": {
+      "text": "Bobbo's puppet practice is loud while the word club is reading."
+    },
+    "tt.card.opening.loud.right": {
+      "text": "I feel frustrated when it's loud during reading. Can we plan quiet times?"
+    },
+    "tt.card.opening.loud.blame": {
+      "text": "You never think about anyone else, Bobbo!"
+    },
+    "tt.card.opening.loud.names": {
+      "text": "You're such a noisy pest, Bobbo."
+    },
+    "tt.sc.opening.box": {
+      "text": "Zuzu put the puppet box outside to make room for the club chairs."
+    },
+    "tt.card.opening.box.right": {
+      "text": "I feel upset when my puppets are moved outside. Can we ask first?"
+    },
+    "tt.card.opening.box.blame": {
+      "text": "You always push my things out, Zuzu!"
+    },
+    "tt.card.opening.box.names": {
+      "text": "You're so rude, Zuzu."
+    },
+    "tt.sc.opening.curtain": {
+      "text": "Bobbo hung the stage curtain over the club's word board."
+    },
+    "tt.card.opening.curtain.right": {
+      "text": "I feel annoyed when the word board is covered. Can we hang it elsewhere?"
+    },
+    "tt.card.opening.curtain.blame": {
+      "text": "You never ask before you change things, Bobbo!"
+    },
+    "tt.card.opening.curtain.names": {
+      "text": "You're such a show-off, Bobbo."
+    },
+    "tt.sc.opening.late": {
+      "text": "The word club stayed past their time, so Bobbo's rehearsal couldn't start."
+    },
+    "tt.card.opening.late.right": {
+      "text": "I feel disappointed when rehearsal can't start. Can we agree on end times?"
+    },
+    "tt.card.opening.late.blame": {
+      "text": "You always stay too long, Zuzu!"
+    },
+    "tt.card.opening.late.names": {
+      "text": "You're so selfish, Zuzu."
+    },
+    "tt.sc.opening.weekend": {
+      "text": "Bobbo booked the whole weekend for his show without asking the club."
+    },
+    "tt.card.opening.weekend.right": {
+      "text": "I feel left out when plans are made without me. Can we plan together?"
+    },
+    "tt.card.opening.weekend.blame": {
+      "text": "You always grab the whole weekend, Bobbo!"
+    },
+    "tt.card.opening.weekend.names": {
+      "text": "You're so greedy, Bobbo."
+    },
+    "tt.sc.opening.props": {
+      "text": "The word club packed the puppet props into a box Bobbo can't find."
+    },
+    "tt.card.opening.props.right": {
+      "text": "I feel stressed when I can't find my props. Can we label the boxes?"
+    },
+    "tt.card.opening.props.blame": {
+      "text": "You never put things back where they go, Zuzu!"
+    },
+    "tt.card.opening.props.names": {
+      "text": "You're so careless, Zuzu."
+    },
+    "tt.sc.opening.window": {
+      "text": "Bobbo's stage blocks the window the word club reads by."
+    },
+    "tt.card.opening.window.right": {
+      "text": "I feel frustrated when it's too dark to read. Can we move the stage?"
+    },
+    "tt.card.opening.window.blame": {
+      "text": "You always block everything, Bobbo!"
+    },
+    "tt.card.opening.window.names": {
+      "text": "You're such a pain, Bobbo."
+    },
+    "tt.sc.opening.early": {
+      "text": "The word club came in early and talked during Bobbo's practice."
+    },
+    "tt.card.opening.early.right": {
+      "text": "I feel distracted when there's talking during practice. Can you come in quietly?"
+    },
+    "tt.card.opening.early.blame": {
+      "text": "You always interrupt me, Zuzu!"
+    },
+    "tt.card.opening.early.names": {
+      "text": "You're so annoying, Zuzu."
+    },
+    "tt.sc.opening.paper": {
+      "text": "Bobbo used the club's paper to make tickets for his puppet show."
+    },
+    "tt.card.opening.paper.right": {
+      "text": "I feel upset when our club paper is used up. Can we share it fairly?"
+    },
+    "tt.card.opening.paper.blame": {
+      "text": "You always take our things, Bobbo!"
+    },
+    "tt.card.opening.paper.names": {
+      "text": "You're so sneaky, Bobbo."
+    },
+    "tt.sc.opening.month": {
+      "text": "Zuzu said the puppet show could wait until next month."
+    },
+    "tt.card.opening.month.right": {
+      "text": "I feel hurt when my show is pushed back. Can we talk about dates?"
+    },
+    "tt.card.opening.month.blame": {
+      "text": "You never care about my show, Zuzu!"
+    },
+    "tt.card.opening.month.names": {
+      "text": "You're so unfair, Zuzu."
+    },
+    "tt.sc.opening.week": {
+      "text": "Bobbo told the others the word club was finished for the week."
+    },
+    "tt.card.opening.week.right": {
+      "text": "I feel confused when plans change without me. Can we check together first?"
+    },
+    "tt.card.opening.week.blame": {
+      "text": "You always decide for everyone, Bobbo!"
+    },
+    "tt.card.opening.week.names": {
+      "text": "You're so bossy, Bobbo."
+    },
+    "tt.sc.tutorial.tutorial": {
+      "text": "The treehouse is so loud that Zuzu's word club can't hear the story."
+    },
+    "tt.card.tutorial.tutorial.right": {
+      "text": "I feel frustrated when it's too loud to hear. Can we take turns?"
+    },
+    "tt.card.tutorial.tutorial.blame": {
+      "text": "You always ruin our club time, Bobbo!"
+    },
+    "tt.card.tutorial.tutorial.names": {
+      "text": "You're so noisy, Bobbo."
+    },
+    "tt.sc.back.quiet": {
+      "text": "The word club needs somewhere quiet. We can't hear each other read.",
+      "speaker": "zuzu"
+    },
+    "tt.card.back.quiet.para": {
+      "text": "So the club needs a quiet place to hear each other?"
+    },
+    "tt.card.back.quiet.argue": {
+      "text": "But my puppet show matters more than reading."
+    },
+    "tt.card.back.quiet.subject": {
+      "text": "Did you see the new puppet I made?"
+    },
+    "tt.sc.back.drum": {
+      "text": "I keep losing my place when the drum starts early.",
+      "speaker": "gloop"
+    },
+    "tt.card.back.drum.para": {
+      "text": "So the early drum makes you lose your place?"
+    },
+    "tt.card.back.drum.argue": {
+      "text": "But I like starting early. It sounds better."
+    },
+    "tt.card.back.drum.subject": {
+      "text": "Want to hear the new song I wrote?"
+    },
+    "tt.sc.back.water": {
+      "text": "I carried the camp water all morning. I'd like a rest now.",
+      "speaker": "hoot"
+    },
+    "tt.card.back.water.para": {
+      "text": "So you've carried water all morning and need a rest?"
+    },
+    "tt.card.back.water.argue": {
+      "text": "But I carried firewood, and that's much harder."
+    },
+    "tt.card.back.water.subject": {
+      "text": "What should we name the campfire?"
+    },
+    "tt.sc.back.rules": {
+      "text": "The new game rules confuse me. I'd like to go over them again.",
+      "speaker": "puff"
+    },
+    "tt.card.back.rules.para": {
+      "text": "So you'd like to go over the rules again?"
+    },
+    "tt.card.back.rules.argue": {
+      "text": "But the rules are easy. Everyone else gets them."
+    },
+    "tt.card.back.rules.subject": {
+      "text": "Look, a dragonfly by the creek!"
+    },
+    "tt.sc.back.ladder": {
+      "text": "I keep ending up holding the ladder. I'd like a turn building too.",
+      "speaker": "bobbo"
+    },
+    "tt.card.back.ladder.para": {
+      "text": "So you'd like a turn building, not just holding the ladder?"
+    },
+    "tt.card.back.ladder.argue": {
+      "text": "But you're the best at holding the ladder."
+    },
+    "tt.card.back.ladder.subject": {
+      "text": "Did anyone bring the lemonade?"
+    },
+    "tt.sc.back.seedlings": {
+      "text": "Someone keeps stepping on our seedlings. I worry they won't grow.",
+      "speaker": "zuzu"
+    },
+    "tt.card.back.seedlings.para": {
+      "text": "So you're worried the seedlings keep getting stepped on?"
+    },
+    "tt.card.back.seedlings.argue": {
+      "text": "But there's no other path to the shed."
+    },
+    "tt.card.back.seedlings.subject": {
+      "text": "My tomatoes are the biggest this year."
+    },
+    "tt.sc.back.launch": {
+      "text": "The rocket test started before I got there. I wanted to see the launch.",
+      "speaker": "gloop"
+    },
+    "tt.card.back.launch.para": {
+      "text": "So you missed the launch and wanted to see it?"
+    },
+    "tt.card.back.launch.argue": {
+      "text": "But we couldn't wait all day for you."
+    },
+    "tt.card.back.launch.subject": {
+      "text": "We should paint the next rocket red."
+    },
+    "tt.sc.back.banner": {
+      "text": "I made most of the club banner. I'd like my name on it too.",
+      "speaker": "puff"
+    },
+    "tt.card.back.banner.para": {
+      "text": "So you'd like your name on the banner you helped make?"
+    },
+    "tt.card.back.banner.argue": {
+      "text": "But I came up with the idea, so it's mine."
+    },
+    "tt.card.back.banner.subject": {
+      "text": "Are we having the picnic on Friday?"
+    },
+    "tt.sc.back.once": {
+      "text": "When everyone talks at once, I can't follow what's going on.",
+      "speaker": "hoot"
+    },
+    "tt.card.back.once.para": {
+      "text": "So it's hard to follow when everyone talks at once?"
+    },
+    "tt.card.back.once.argue": {
+      "text": "But talking all at once is more fun."
+    },
+    "tt.card.back.once.subject": {
+      "text": "Have you finished your model yet?"
+    },
+    "tt.sc.back.hike": {
+      "text": "The hike went too fast for me. I'd like more stops next time.",
+      "speaker": "rumble"
+    },
+    "tt.card.back.hike.para": {
+      "text": "So you'd like more stops on the next hike?"
+    },
+    "tt.card.back.hike.argue": {
+      "text": "But stopping takes forever."
+    },
+    "tt.card.back.hike.subject": {
+      "text": "I found a cool rock on the trail."
+    },
+    "tt.sc.back.mural": {
+      "text": "My half of the mural got painted over. I'm upset about it.",
+      "speaker": "bobbo"
+    },
+    "tt.card.back.mural.para": {
+      "text": "So you're upset that your half got painted over?"
+    },
+    "tt.card.back.mural.argue": {
+      "text": "But my design looked better there."
+    },
+    "tt.card.back.mural.subject": {
+      "text": "We're out of yellow paint, by the way."
+    },
+    "tt.sc.back.game": {
+      "text": "I never get to pick the board game. I'd like to choose this time.",
+      "speaker": "zuzu"
+    },
+    "tt.card.back.game.para": {
+      "text": "So you'd like to choose the game this time?"
+    },
+    "tt.card.back.game.argue": {
+      "text": "But my games are the most fun."
+    },
+    "tt.card.back.game.subject": {
+      "text": "What time does the club end today?"
+    },
+    "tt.sc.talk.drum": {
+      "text": "Puff and Gloop both want the club drum for practice, and it's getting loud."
+    },
+    "tt.card.talk.drum.1": {
+      "text": "Puff and Gloop each take three slow breaths first."
+    },
+    "tt.card.talk.drum.2": {
+      "text": "Gloop says: I need the drum to practise my solo for Friday."
+    },
+    "tt.card.talk.drum.3": {
+      "text": "Puff says back: So you need practice time before Friday?"
+    },
+    "tt.card.talk.drum.4": {
+      "text": "They list ideas: take turns, share the time, or borrow a second drum."
+    },
+    "tt.card.talk.drum.5": {
+      "text": "They choose taking turns, ten minutes each, and try it now."
+    },
+    "tt.sc.talk.bench": {
+      "text": "Hoot and Zuzu both want the sunny bench at camp for reading."
+    },
+    "tt.card.talk.bench.1": {
+      "text": "Hoot and Zuzu take a short break to cool down first."
+    },
+    "tt.card.talk.bench.2": {
+      "text": "Zuzu says: I need good light to read my small-print book."
+    },
+    "tt.card.talk.bench.3": {
+      "text": "Hoot says back: So the small print needs good light?"
+    },
+    "tt.card.talk.bench.4": {
+      "text": "They list ideas: share the bench, swap after lunch, or find another spot."
+    },
+    "tt.card.talk.bench.5": {
+      "text": "They choose sharing the bench and try it this afternoon."
+    },
+    "tt.sc.talk.game": {
+      "text": "Bobbo and Puff both want to choose the game at the creek."
+    },
+    "tt.card.talk.game.1": {
+      "text": "Bobbo and Puff count slowly to ten to calm down."
+    },
+    "tt.card.talk.game.2": {
+      "text": "Puff says: I need a game everyone can play, not just two of us."
+    },
+    "tt.card.talk.game.3": {
+      "text": "Bobbo says back: So you'd like a game for everyone?"
+    },
+    "tt.card.talk.game.4": {
+      "text": "They list ideas: tag, a relay race, or taking turns to choose."
+    },
+    "tt.card.talk.game.5": {
+      "text": "They choose a relay race for everyone and start it."
+    },
+    "tt.sc.talk.glue": {
+      "text": "Gloop and Hoot both need the glue to finish their model rockets."
+    },
+    "tt.card.talk.glue.1": {
+      "text": "Gloop and Hoot step back and take some deep breaths."
+    },
+    "tt.card.talk.glue.2": {
+      "text": "Hoot says: I need the glue first, so my fins have time to dry."
+    },
+    "tt.card.talk.glue.3": {
+      "text": "Gloop says back: So your fins need time to dry?"
+    },
+    "tt.card.talk.glue.4": {
+      "text": "They list ideas: Hoot goes first, they share it, or ask Snug for more."
+    },
+    "tt.card.talk.glue.5": {
+      "text": "They choose letting Hoot go first, then Gloop, and try it."
+    },
+    "tt.sc.talk.corner": {
+      "text": "Zuzu and Bobbo both want the sunny corner of the club garden."
+    },
+    "tt.card.talk.corner.1": {
+      "text": "Zuzu and Bobbo pause and take a few slow breaths."
+    },
+    "tt.card.talk.corner.2": {
+      "text": "Bobbo says: I need sun for my sunflowers to grow tall."
+    },
+    "tt.card.talk.corner.3": {
+      "text": "Zuzu says back: So your sunflowers need the sunny spot?"
+    },
+    "tt.card.talk.corner.4": {
+      "text": "They list ideas: split the corner, swap next season, or plant together."
+    },
+    "tt.card.talk.corner.5": {
+      "text": "They choose splitting the corner in half and try it."
+    },
+    "tt.sc.talk.song": {
+      "text": "Puff and Zuzu both want their own song played first at band practice."
+    },
+    "tt.card.talk.song.1": {
+      "text": "Puff and Zuzu take a quiet minute to cool down."
+    },
+    "tt.card.talk.song.2": {
+      "text": "Zuzu says: I'd like to sing first, before my voice gets tired."
+    },
+    "tt.card.talk.song.3": {
+      "text": "Puff says back: So you'd like to sing before you get tired?"
+    },
+    "tt.card.talk.song.4": {
+      "text": "They list ideas: Zuzu first, take turns each week, or play both songs short."
+    },
+    "tt.card.talk.song.5": {
+      "text": "They choose Zuzu first this week, Puff next week, and try it."
+    },
+    "tt.sc.talk.tent": {
+      "text": "Hoot and Bobbo both want the tent spot under the big tree at camp."
+    },
+    "tt.card.talk.tent.1": {
+      "text": "Hoot and Bobbo walk a little apart and breathe slowly."
+    },
+    "tt.card.talk.tent.2": {
+      "text": "Hoot says: I need shade, because the morning sun wakes me early."
+    },
+    "tt.card.talk.tent.3": {
+      "text": "Bobbo says back: So you'd like shade to sleep longer?"
+    },
+    "tt.card.talk.tent.4": {
+      "text": "They list ideas: share the spot, swap nights, or find another shady tree."
+    },
+    "tt.card.talk.tent.5": {
+      "text": "They choose sharing the big spot and set up both tents."
+    },
+    "tt.sc.talk.color": {
+      "text": "Gloop and Zuzu can't agree on the colors for the club mural."
+    },
+    "tt.card.talk.color.1": {
+      "text": "Gloop and Zuzu each take five slow breaths first."
+    },
+    "tt.card.talk.color.2": {
+      "text": "Gloop says: I'd like blue, so it matches the creek outside."
+    },
+    "tt.card.talk.color.3": {
+      "text": "Zuzu says back: So blue would match the creek?"
+    },
+    "tt.card.talk.color.4": {
+      "text": "They list ideas: blue sky with green hills, one color each half, or a vote."
+    },
+    "tt.card.talk.color.5": {
+      "text": "They choose blue sky with green hills and start painting."
+    },
+    "tt.sc.talk.boat": {
+      "text": "Puff and Hoot both want to race the one paper boat at the creek."
+    },
+    "tt.card.talk.boat.1": {
+      "text": "Puff and Hoot take a break and calm down first."
+    },
+    "tt.card.talk.boat.2": {
+      "text": "Puff says: I'd like a turn, because I folded the boat."
+    },
+    "tt.card.talk.boat.3": {
+      "text": "Hoot says back: So you'd like a turn since you made it?"
+    },
+    "tt.card.talk.boat.4": {
+      "text": "They list ideas: take turns, fold a second boat, or race it together."
+    },
+    "tt.card.talk.boat.5": {
+      "text": "They choose folding a second boat, then race both."
+    },
+    "tt.sc.talk.shelf": {
+      "text": "Bobbo and Gloop both want the top shelf in the treehouse."
+    },
+    "tt.card.talk.shelf.1": {
+      "text": "Bobbo and Gloop take a few deep breaths to cool down."
+    },
+    "tt.card.talk.shelf.2": {
+      "text": "Bobbo says: I need a high shelf to keep my puppets safe."
+    },
+    "tt.card.talk.shelf.3": {
+      "text": "Gloop says back: So the puppets need a safe, high place?"
+    },
+    "tt.card.talk.shelf.4": {
+      "text": "They list ideas: share the shelf, build another one, or swap each month."
+    },
+    "tt.card.talk.shelf.5": {
+      "text": "They choose building a second shelf and start it together."
+    },
+    "tt.sc.talk.rope": {
+      "text": "Zuzu and Puff both want the long jump rope at the fair."
+    },
+    "tt.card.talk.rope.1": {
+      "text": "Zuzu and Puff pause and count slowly to five."
+    },
+    "tt.card.talk.rope.2": {
+      "text": "Puff says: I need the long rope to practise a group jump."
+    },
+    "tt.card.talk.rope.3": {
+      "text": "Zuzu says back: So you're practising a group jump?"
+    },
+    "tt.card.talk.rope.4": {
+      "text": "They list ideas: jump together, take turns, or use the short rope too."
+    },
+    "tt.card.talk.rope.5": {
+      "text": "They choose jumping together and invite others to join."
+    },
+    "tt.sc.talk.trail": {
+      "text": "Hoot and Gloop disagree about which trail the camp group should take."
+    },
+    "tt.card.talk.trail.1": {
+      "text": "Hoot and Gloop stop and take three slow breaths."
+    },
+    "tt.card.talk.trail.2": {
+      "text": "Gloop says: I'd like the creek trail, so we can see the frogs."
+    },
+    "tt.card.talk.trail.3": {
+      "text": "Hoot says back: So you want to see the frogs by the creek?"
+    },
+    "tt.card.talk.trail.4": {
+      "text": "They list ideas: creek trail today, hill trail tomorrow, or ask the group."
+    },
+    "tt.card.talk.trail.5": {
+      "text": "They choose the creek trail today and the hill trail tomorrow."
+    },
+    "tt.sc.talk.table": {
+      "text": "Zuzu and Bobbo both want the big table for their club projects."
+    },
+    "tt.card.talk.table.1": {
+      "text": "Zuzu and Bobbo take a short walk to cool down."
+    },
+    "tt.card.talk.table.2": {
+      "text": "Zuzu says: I need the big table to spread out my map."
+    },
+    "tt.card.talk.table.3": {
+      "text": "Bobbo says back: So your map needs lots of room?"
+    },
+    "tt.card.talk.table.4": {
+      "text": "They list ideas: share the table, use it at different times, or add a table."
+    },
+    "tt.card.talk.table.5": {
+      "text": "They choose different times and write them on the club calendar."
+    },
+    "tt.sc.talk.stall": {
+      "text": "Puff and Gloop disagree about which stall to visit first at the fair."
+    },
+    "tt.card.talk.stall.1": {
+      "text": "Puff and Gloop sit down and breathe slowly for a minute."
+    },
+    "tt.card.talk.stall.2": {
+      "text": "Puff says: I'd like the art stall first, before it gets busy."
+    },
+    "tt.card.talk.stall.3": {
+      "text": "Gloop says back: So the art stall gets busy later?"
+    },
+    "tt.card.talk.stall.4": {
+      "text": "They list ideas: art stall first, split up and meet, or flip a coin."
+    },
+    "tt.card.talk.stall.5": {
+      "text": "They choose the art stall first, then the games, and go."
+    },
+    "tt.sc.talk.sweep": {
+      "text": "Hoot and Puff both want the same clean-up job after the club fair."
+    },
+    "tt.card.talk.sweep.1": {
+      "text": "Hoot and Puff take a quiet break to calm down."
+    },
+    "tt.card.talk.sweep.2": {
+      "text": "Hoot says: I'd like to sweep, because lifting tires my wings."
+    },
+    "tt.card.talk.sweep.3": {
+      "text": "Puff says back: So sweeping is easier on your wings?"
+    },
+    "tt.card.talk.sweep.4": {
+      "text": "They list ideas: Hoot sweeps, swap halfway, or both sweep together."
+    },
+    "tt.card.talk.sweep.5": {
+      "text": "They choose Hoot sweeping and Puff stacking chairs, and start."
+    },
+    "tt.card.talk.not.0": {
+      "text": "Whoever shouts the loudest gets to decide."
+    },
+    "tt.card.talk.not.1": {
+      "text": "They stop talking to each other for good."
+    },
+    "tt.card.talk.not.2": {
+      "text": "Each one gets other friends to take their side."
+    },
+    "tt.card.talk.not.3": {
+      "text": "One of them grabs it and runs off."
+    },
+    "tt.card.talk.not.4": {
+      "text": "They both say the whole thing is the other one's fault."
+    },
+    "tt.card.talk.not.5": {
+      "text": "They keep arguing until somebody gives up."
+    },
+    "tt.sc.build.paint": {
+      "text": "Zuzu wants to tell Gloop about the paint running out before her turn."
+    },
+    "tt.card.build.paint.feel": {
+      "text": "frustrated"
+    },
+    "tt.card.build.paint.when": {
+      "text": "the paint runs out before my turn"
+    },
+    "tt.card.build.paint.like": {
+      "text": "us to take turns with the paint"
+    },
+    "tt.sc.build.cards": {
+      "text": "Hoot wants to tell Bobbo about the game cards ending up on the floor."
+    },
+    "tt.card.build.cards.feel": {
+      "text": "annoyed"
+    },
+    "tt.card.build.cards.when": {
+      "text": "the cards end up on the floor"
+    },
+    "tt.card.build.cards.like": {
+      "text": "us to put them back in the box"
+    },
+    "tt.sc.build.count": {
+      "text": "Gloop wants to tell Puff about the song starting before he's ready."
+    },
+    "tt.card.build.count.feel": {
+      "text": "rushed"
+    },
+    "tt.card.build.count.when": {
+      "text": "the song starts before I'm ready"
+    },
+    "tt.card.build.count.like": {
+      "text": "a count of three before we start"
+    },
+    "tt.sc.build.front": {
+      "text": "Puff wants to tell Zuzu about the front seat on the camp canoe."
+    },
+    "tt.card.build.front.feel": {
+      "text": "disappointed"
+    },
+    "tt.card.build.front.when": {
+      "text": "the front seat is taken every time"
+    },
+    "tt.card.build.front.like": {
+      "text": "to sit at the front on the way back"
+    },
+    "tt.sc.build.bridge": {
+      "text": "Bobbo wants to tell Hoot about his model bridge being moved."
+    },
+    "tt.card.build.bridge.feel": {
+      "text": "worried"
+    },
+    "tt.card.build.bridge.when": {
+      "text": "my bridge gets moved before the glue dries"
+    },
+    "tt.card.build.bridge.like": {
+      "text": "us to leave it on the shelf to dry"
+    },
+    "tt.sc.build.plans": {
+      "text": "Zuzu wants to tell Puff about the club plans changing at the last minute."
+    },
+    "tt.card.build.plans.feel": {
+      "text": "confused"
+    },
+    "tt.card.build.plans.when": {
+      "text": "the plan changes at the last minute"
+    },
+    "tt.card.build.plans.like": {
+      "text": "to hear about changes earlier"
+    },
+    "tt.sc.build.gate": {
+      "text": "Hoot wants to tell Gloop about the garden gate being left open."
+    },
+    "tt.card.build.gate.feel": {
+      "text": "upset"
+    },
+    "tt.card.build.gate.when": {
+      "text": "the gate is left open and rabbits get in"
+    },
+    "tt.card.build.gate.like": {
+      "text": "us to check the gate before we leave"
+    },
+    "tt.sc.build.scope": {
+      "text": "Gloop wants to tell Zuzu about waiting a long time for the camp telescope."
+    },
+    "tt.card.build.scope.feel": {
+      "text": "impatient"
+    },
+    "tt.card.build.scope.when": {
+      "text": "I wait a long time for the telescope"
+    },
+    "tt.card.build.scope.like": {
+      "text": "us to use a timer for turns"
+    },
+    "tt.sc.build.story": {
+      "text": "Puff wants to tell Bobbo about being interrupted during her club story."
+    },
+    "tt.card.build.story.feel": {
+      "text": "frustrated"
+    },
+    "tt.card.build.story.when": {
+      "text": "my story gets interrupted"
+    },
+    "tt.card.build.story.like": {
+      "text": "to finish before others jump in"
+    },
+    "tt.sc.build.packing": {
+      "text": "Bobbo wants to tell Zuzu about the tent being packed without him."
+    },
+    "tt.card.build.packing.feel": {
+      "text": "left out"
+    },
+    "tt.card.build.packing.when": {
+      "text": "the tent gets packed without me"
+    },
+    "tt.card.build.packing.like": {
+      "text": "to help pack it next time"
+    },
+    "tt.sc.build.pot": {
+      "text": "Zuzu wants to tell Hoot about her clay pot getting knocked off the table."
+    },
+    "tt.card.build.pot.feel": {
+      "text": "sad"
+    },
+    "tt.card.build.pot.when": {
+      "text": "my clay pot gets knocked off the table"
+    },
+    "tt.card.build.pot.like": {
+      "text": "us to keep the pots on the low shelf"
+    },
+    "tt.sc.build.hike": {
+      "text": "Gloop wants to tell Bobbo about falling behind on the camp hike."
+    },
+    "tt.card.build.hike.feel": {
+      "text": "worried"
+    },
+    "tt.card.build.hike.when": {
+      "text": "the group walks on without me"
+    },
+    "tt.card.build.hike.like": {
+      "text": "us to wait at each trail sign"
+    },
+    "tt.card.build.dis.0": {
+      "text": "like you're lazy"
+    },
+    "tt.card.build.dis.1": {
+      "text": "like you never listen"
+    },
+    "tt.card.build.dis.2": {
+      "text": "like you're bossy"
+    },
+    "tt.card.build.dis.3": {
+      "text": "like you don't care"
+    },
+    "tt.card.build.dis.4": {
+      "text": "like you're showing off"
+    },
+    "tt.card.build.dis.5": {
+      "text": "like you do it on purpose"
+    },
+    "tt.card.build.jud.0": {
+      "text": "you're selfish"
+    },
+    "tt.card.build.jud.1": {
+      "text": "you're rude"
+    },
+    "tt.card.build.jud.2": {
+      "text": "you're careless"
+    },
+    "tt.card.build.jud.3": {
+      "text": "you're a slowpoke"
+    },
+    "tt.card.build.jud.4": {
+      "text": "you're a know-it-all"
+    },
+    "tt.card.build.jud.5": {
+      "text": "you're so annoying"
+    },
+    "tt.card.build.dem.0": {
+      "text": "you to give it to me right now"
+    },
+    "tt.card.build.dem.1": {
+      "text": "you to stop it this second"
+    },
+    "tt.card.build.dem.2": {
+      "text": "you to do what I say"
+    },
+    "tt.card.build.dem.3": {
+      "text": "you to hand it over now"
+    },
+    "tt.card.build.dem.4": {
+      "text": "you to fix it right now"
+    },
+    "tt.card.build.dem.5": {
+      "text": "you to move, now"
+    },
+    "tt.sc.fair.room": {
+      "text": "Hoot and Puff both want the club room this week."
+    },
+    "tt.card.fair.room.needA": {
+      "text": "Hoot needs quiet to read, in the afternoons."
+    },
+    "tt.card.fair.room.needB": {
+      "text": "Puff needs space to drum, before Friday's show."
+    },
+    "tt.card.fair.room.both": {
+      "text": "Puff drums in the mornings; Hoot reads there in the afternoons."
+    },
+    "tt.card.fair.room.onlyA": {
+      "text": "Hoot gets the room all week because he asked first."
+    },
+    "tt.card.fair.room.onlyB": {
+      "text": "Puff drums there all day, since her show is soon."
+    },
+    "tt.card.fair.room.none": {
+      "text": "Nobody uses the room until after Friday."
+    },
+    "tt.sc.fair.bike": {
+      "text": "Gloop and Zuzu both want the club's shared bike on Saturday."
+    },
+    "tt.card.fair.bike.needA": {
+      "text": "Gloop needs the bike for the race, Saturday morning."
+    },
+    "tt.card.fair.bike.needB": {
+      "text": "Zuzu needs the bike to drop off club flyers, Saturday afternoon."
+    },
+    "tt.card.fair.bike.both": {
+      "text": "Gloop rides in the morning race; Zuzu takes it in the afternoon."
+    },
+    "tt.card.fair.bike.onlyA": {
+      "text": "Gloop keeps the bike all Saturday because he's faster."
+    },
+    "tt.card.fair.bike.onlyB": {
+      "text": "Zuzu has it all day, since the flyers matter most."
+    },
+    "tt.card.fair.bike.none": {
+      "text": "The bike stays locked up all weekend."
+    },
+    "tt.sc.fair.table": {
+      "text": "Bobbo and Hoot both want the art table today."
+    },
+    "tt.card.fair.table.needA": {
+      "text": "Bobbo needs a big space to build his card castle."
+    },
+    "tt.card.fair.table.needB": {
+      "text": "Hoot needs a clear corner to write the club cards."
+    },
+    "tt.card.fair.table.both": {
+      "text": "Bobbo builds on the big end; Hoot writes at the corner."
+    },
+    "tt.card.fair.table.onlyA": {
+      "text": "Bobbo spreads his castle over the whole table."
+    },
+    "tt.card.fair.table.onlyB": {
+      "text": "Hoot clears the table, and the castle waits."
+    },
+    "tt.card.fair.table.none": {
+      "text": "Nobody uses the table today."
+    },
+    "tt.sc.fair.plot": {
+      "text": "Zuzu and Puff both want the club garden plot this season."
+    },
+    "tt.card.fair.plot.needA": {
+      "text": "Zuzu needs sunny soil for her tomato seedlings."
+    },
+    "tt.card.fair.plot.needB": {
+      "text": "Puff needs a patch by the tap to grow mint."
+    },
+    "tt.card.fair.plot.both": {
+      "text": "Zuzu plants in the sunny middle; Puff grows mint by the tap."
+    },
+    "tt.card.fair.plot.onlyA": {
+      "text": "Zuzu fills the whole plot with tomatoes."
+    },
+    "tt.card.fair.plot.onlyB": {
+      "text": "Puff fills the plot with mint, from the tap to the fence."
+    },
+    "tt.card.fair.plot.none": {
+      "text": "They leave the plot empty this season."
+    },
+    "tt.sc.fair.scope": {
+      "text": "Gloop and Hoot both want the camp telescope tonight."
+    },
+    "tt.card.fair.scope.needA": {
+      "text": "Gloop needs the telescope at sunset, to see the first star."
+    },
+    "tt.card.fair.scope.needB": {
+      "text": "Hoot needs the telescope at midnight, to see the moon."
+    },
+    "tt.card.fair.scope.both": {
+      "text": "Gloop looks at sunset; Hoot looks at midnight."
+    },
+    "tt.card.fair.scope.onlyA": {
+      "text": "Gloop keeps the telescope all night."
+    },
+    "tt.card.fair.scope.onlyB": {
+      "text": "Hoot takes the telescope for the whole night, from sunset on."
+    },
+    "tt.card.fair.scope.none": {
+      "text": "The telescope stays packed in its case."
+    },
+    "tt.sc.fair.stage": {
+      "text": "Puff and Gloop both want the fair stage on Saturday."
+    },
+    "tt.card.fair.stage.needA": {
+      "text": "Puff needs the stage at noon for her dance club."
+    },
+    "tt.card.fair.stage.needB": {
+      "text": "Gloop needs the stage at three o'clock to tell jokes."
+    },
+    "tt.card.fair.stage.both": {
+      "text": "Puff's dance club goes on at noon; Gloop's jokes at three."
+    },
+    "tt.card.fair.stage.onlyA": {
+      "text": "Puff's club keeps the stage all afternoon."
+    },
+    "tt.card.fair.stage.onlyB": {
+      "text": "Gloop's jokes take the stage all day."
+    },
+    "tt.card.fair.stage.none": {
+      "text": "The fair stage stays closed this year."
+    },
+    "tt.sc.fair.field": {
+      "text": "Zuzu and Bobbo both want the club field after lunch."
+    },
+    "tt.card.fair.field.needA": {
+      "text": "Zuzu needs the goal end to practise kicking."
+    },
+    "tt.card.fair.field.needB": {
+      "text": "Bobbo needs open space to fly his kite."
+    },
+    "tt.card.fair.field.both": {
+      "text": "Zuzu practises at the goal end; Bobbo flies his kite at the far end."
+    },
+    "tt.card.fair.field.onlyA": {
+      "text": "Zuzu uses the whole field, so Bobbo waits on the bench."
+    },
+    "tt.card.fair.field.onlyB": {
+      "text": "Bobbo's kite gets the whole field, and kicking practice stops."
+    },
+    "tt.card.fair.field.none": {
+      "text": "Nobody plays on the field today."
+    },
+    "tt.sc.fair.tune": {
+      "text": "Hoot and Gloop both want band practice time for the same show."
+    },
+    "tt.card.fair.tune.needA": {
+      "text": "Hoot needs time to practise the tune."
+    },
+    "tt.card.fair.tune.needB": {
+      "text": "Gloop needs time to practise the beat."
+    },
+    "tt.card.fair.tune.both": {
+      "text": "They practise together: Hoot plays the tune, and Gloop adds the beat."
+    },
+    "tt.card.fair.tune.onlyA": {
+      "text": "Hoot practises the tune alone, and the beat is left out."
+    },
+    "tt.card.fair.tune.onlyB": {
+      "text": "Gloop practises the beat, and the tune waits."
+    },
+    "tt.card.fair.tune.none": {
+      "text": "They skip practice this week."
+    },
+    "tt.sc.fair.shelf": {
+      "text": "Puff and Zuzu both want the club bookshelf."
+    },
+    "tt.card.fair.shelf.needA": {
+      "text": "Puff needs a shelf for her comic swap on Monday."
+    },
+    "tt.card.fair.shelf.needB": {
+      "text": "Zuzu needs shelves for the word club's books all week."
+    },
+    "tt.card.fair.shelf.both": {
+      "text": "The books go on the top shelves; the comic swap uses the bottom one."
+    },
+    "tt.card.fair.shelf.onlyA": {
+      "text": "The comic swap takes every shelf, and the books go in boxes."
+    },
+    "tt.card.fair.shelf.onlyB": {
+      "text": "The word club's books fill every shelf."
+    },
+    "tt.card.fair.shelf.none": {
+      "text": "The bookshelf is taken down."
+    },
+    "tt.sc.fair.chores": {
+      "text": "Bobbo and Gloop are picking their camp jobs for the day."
+    },
+    "tt.card.fair.chores.needA": {
+      "text": "Bobbo needs a job that's done before the canoe trip at four."
+    },
+    "tt.card.fair.chores.needB": {
+      "text": "Gloop needs a job near the fire, to keep warm."
+    },
+    "tt.card.fair.chores.both": {
+      "text": "Gloop looks after the fire; Bobbo sweeps the cabin before four."
+    },
+    "tt.card.fair.chores.onlyA": {
+      "text": "Bobbo takes the quickest job, and Gloop sweeps far from the fire."
+    },
+    "tt.card.fair.chores.onlyB": {
+      "text": "Gloop takes the fire job, and Bobbo washes pots until five."
+    },
+    "tt.card.fair.chores.none": {
+      "text": "Bobbo washes pots until five, and Gloop fetches water from the creek."
+    },
+    "tt.sc.fair.wall": {
+      "text": "Hoot and Zuzu both want to paint the club wall on Saturday."
+    },
+    "tt.card.fair.wall.needA": {
+      "text": "Hoot needs a quiet morning to paint carefully."
+    },
+    "tt.card.fair.wall.needB": {
+      "text": "Zuzu needs the wall all afternoon to paint big letters."
+    },
+    "tt.card.fair.wall.both": {
+      "text": "Hoot paints in the quiet morning; Zuzu paints letters all afternoon."
+    },
+    "tt.card.fair.wall.onlyA": {
+      "text": "Hoot paints all day, so there's no time for letters."
+    },
+    "tt.card.fair.wall.onlyB": {
+      "text": "Zuzu starts at breakfast and paints until dark."
+    },
+    "tt.card.fair.wall.none": {
+      "text": "The wall stays blank this week."
+    },
+    "tt.sc.fair.pad": {
+      "text": "Puff and Hoot both want the rocket launch pad on Sunday."
+    },
+    "tt.card.fair.pad.needA": {
+      "text": "Puff needs an early launch, before the wind picks up at noon."
+    },
+    "tt.card.fair.pad.needB": {
+      "text": "Hoot needs an hour to set up his two-stage rocket."
+    },
+    "tt.card.fair.pad.both": {
+      "text": "Puff launches first, early; then Hoot sets up his rocket."
+    },
+    "tt.card.fair.pad.onlyA": {
+      "text": "Puff launches at ten and keeps the pad all day."
+    },
+    "tt.card.fair.pad.onlyB": {
+      "text": "Hoot sets up first, and Puff waits until the afternoon wind."
+    },
+    "tt.card.fair.pad.none": {
+      "text": "The launch is called off for everyone."
+    },
+    "tt.card.council.sat.needB": {
+      "text": "Bobbo needs a big space for the stage, on Saturday."
+    },
+    "tt.card.council.sat.needZ": {
+      "text": "Zuzu needs a quiet room on Tuesday and Thursday afternoons."
+    },
+    "tt.card.council.sat.both": {
+      "text": "Club on Tuesday and Thursday afternoons; show on Saturday."
+    },
+    "tt.card.council.sat.near": {
+      "text": "Show on Tuesday; club on Saturday."
+    },
+    "tt.card.council.fri.needB": {
+      "text": "Bobbo needs the room on Friday evening for the show."
+    },
+    "tt.card.council.fri.needZ": {
+      "text": "Zuzu needs the room on Monday and Wednesday for club."
+    },
+    "tt.card.council.fri.both": {
+      "text": "Club on Monday and Wednesday; the show on Friday evening."
+    },
+    "tt.card.council.fri.near": {
+      "text": "The show on Monday; club on Friday evening."
+    },
+    "tt.card.council.aft.needB": {
+      "text": "Bobbo needs practice time every afternoon this week."
+    },
+    "tt.card.council.aft.needZ": {
+      "text": "Zuzu needs a quiet Saturday morning for the word quiz."
+    },
+    "tt.card.council.aft.both": {
+      "text": "Bobbo practises in the afternoons; the quiz is on Saturday morning."
+    },
+    "tt.card.council.aft.near": {
+      "text": "The quiz every afternoon; practice on Saturday morning."
+    },
+    "tt.card.council.corner.needB": {
+      "text": "Bobbo needs to leave the stage set up in one corner."
+    },
+    "tt.card.council.corner.needZ": {
+      "text": "Zuzu needs the big table in the middle for club games."
+    },
+    "tt.card.council.corner.both": {
+      "text": "The stage stays in the corner; the club table goes in the middle."
+    },
+    "tt.card.council.corner.near": {
+      "text": "The stage goes in the middle, and the table is folded away."
+    },
+    "tt.card.council.thu.needB": {
+      "text": "Bobbo needs the whole room for a full rehearsal on Thursday."
+    },
+    "tt.card.council.thu.needZ": {
+      "text": "Zuzu needs the room on Monday, Tuesday and Wednesday afternoons."
+    },
+    "tt.card.council.thu.both": {
+      "text": "Club from Monday to Wednesday; the full rehearsal on Thursday."
+    },
+    "tt.card.council.thu.near": {
+      "text": "Rehearsal on Monday; club on Thursday."
+    },
+    "tt.card.council.dark.needB": {
+      "text": "Bobbo needs a dark room in the evening for shadow puppets."
+    },
+    "tt.card.council.dark.needZ": {
+      "text": "Zuzu needs daylight by the window in the morning to read."
+    },
+    "tt.card.council.dark.both": {
+      "text": "The club reads by the window in the morning; shadow show in the evening."
+    },
+    "tt.card.council.dark.near": {
+      "text": "Shadow show in the morning; reading in the evening."
+    },
+    "tt.card.council.sun.needB": {
+      "text": "Bobbo needs the room on Sunday afternoon for the show."
+    },
+    "tt.card.council.sun.needZ": {
+      "text": "Zuzu needs the room on Sunday morning for the word quiz."
+    },
+    "tt.card.council.sun.both": {
+      "text": "Word quiz on Sunday morning; puppet show on Sunday afternoon."
+    },
+    "tt.card.council.sun.near": {
+      "text": "Puppet show on Sunday morning; quiz on Sunday afternoon."
+    },
+    "tt.card.council.store.needB": {
+      "text": "Bobbo needs a place to store the puppet box."
+    },
+    "tt.card.council.store.needZ": {
+      "text": "Zuzu needs a shelf for the club's word games."
+    },
+    "tt.card.council.store.both": {
+      "text": "The puppet box goes under the bench; the word games go on the shelf."
+    },
+    "tt.card.council.store.near": {
+      "text": "The puppet box goes on the shelf, and the word games go outside."
+    },
+    "tt.card.council.wed.needB": {
+      "text": "Bobbo needs the room for one hour on Wednesday."
+    },
+    "tt.card.council.wed.needZ": {
+      "text": "Zuzu needs the room on every other day this week."
+    },
+    "tt.card.council.wed.both": {
+      "text": "Bobbo has one hour on Wednesday; the club has the other days."
+    },
+    "tt.card.council.wed.near": {
+      "text": "Bobbo has every day but Wednesday; the club has Wednesday."
+    },
+    "tt.card.council.wknd.needB": {
+      "text": "Bobbo needs the room on Saturday and Sunday for two shows."
+    },
+    "tt.card.council.wknd.needZ": {
+      "text": "Zuzu needs the room on Tuesday afternoons."
+    },
+    "tt.card.council.wknd.both": {
+      "text": "Shows on the weekend; club on Tuesday afternoons."
+    },
+    "tt.card.council.wknd.near": {
+      "text": "Shows on Tuesday; club on the weekend."
+    },
+    "tt.card.council.door.needB": {
+      "text": "Bobbo needs the floor space near the door for the stage."
+    },
+    "tt.card.council.door.needZ": {
+      "text": "Zuzu needs the window seat for reading."
+    },
+    "tt.card.council.door.both": {
+      "text": "The stage goes by the door; readers sit at the window seat."
+    },
+    "tt.card.council.door.near": {
+      "text": "The stage goes at the window seat; readers sit by the door."
+    },
+    "tt.card.council.mon.needB": {
+      "text": "Bobbo needs the room on Monday to build the stage."
+    },
+    "tt.card.council.mon.needZ": {
+      "text": "Zuzu needs the room on Friday for the club party."
+    },
+    "tt.card.council.mon.both": {
+      "text": "Bobbo builds on Monday; the club party is on Friday."
+    },
+    "tt.card.council.mon.near": {
+      "text": "Bobbo builds on Friday; the party is on Monday."
+    },
+    "tt.card.council.onlyB": {
+      "text": "Bobbo gets the treehouse because he asked first."
+    },
+    "tt.card.council.onlyZ": {
+      "text": "Zuzu gets the treehouse because her club is older."
+    },
+    "tt.sc.stuck.kite": {
+      "text": "Gloop's kite flips over every time. He has tried the same way five times."
+    },
+    "tt.card.stuck.kite.way1": {
+      "text": "Try a longer tail, a different way to balance it."
+    },
+    "tt.card.stuck.kite.way2": {
+      "text": "Ask Hoot how he got his kite to fly steady."
+    },
+    "tt.card.stuck.kite.fixed": {
+      "text": "Give up: Gloop just isn't a kite person."
+    },
+    "tt.card.stuck.kite.same": {
+      "text": "Launch it exactly the same way again, but faster."
+    },
+    "tt.sc.stuck.knot": {
+      "text": "Puff's camp knot keeps slipping. She ties it the same way every time."
+    },
+    "tt.card.stuck.knot.way1": {
+      "text": "Break it into steps: loop, wrap, then pull through."
+    },
+    "tt.card.stuck.knot.way2": {
+      "text": "Take a short break, then try again with fresh eyes."
+    },
+    "tt.card.stuck.knot.fixed": {
+      "text": "Stop trying: Puff just can't do knots."
+    },
+    "tt.card.stuck.knot.same": {
+      "text": "Tie it the same way again, only quicker."
+    },
+    "tt.sc.stuck.song": {
+      "text": "Bobbo keeps missing the same hard part of his keyboard song."
+    },
+    "tt.card.stuck.song.way1": {
+      "text": "Practise just the hard part slowly, a few notes at a time."
+    },
+    "tt.card.stuck.song.way2": {
+      "text": "Ask Puff to show how she plays that part."
+    },
+    "tt.card.stuck.song.fixed": {
+      "text": "Quit: Bobbo just isn't musical."
+    },
+    "tt.card.stuck.song.same": {
+      "text": "Play the whole song again from the top, faster."
+    },
+    "tt.sc.stuck.tower": {
+      "text": "Zuzu's craft-stick tower falls at the same spot every time."
+    },
+    "tt.card.stuck.tower.way1": {
+      "text": "Try a wider base, a different way to build it."
+    },
+    "tt.card.stuck.tower.way2": {
+      "text": "Build the bottom part first and test it before going higher."
+    },
+    "tt.card.stuck.tower.fixed": {
+      "text": "Give up: Zuzu just isn't a builder."
+    },
+    "tt.card.stuck.tower.same": {
+      "text": "Build it the same way again, but faster."
+    },
+    "tt.sc.stuck.puzzle": {
+      "text": "Hoot has tried the same corner of the club puzzle for ages."
+    },
+    "tt.card.stuck.puzzle.way1": {
+      "text": "Sort the pieces by color first, then try again."
+    },
+    "tt.card.stuck.puzzle.way2": {
+      "text": "Work on a different part, then come back to the corner."
+    },
+    "tt.card.stuck.puzzle.fixed": {
+      "text": "Stop: Hoot just isn't a puzzle person."
+    },
+    "tt.card.stuck.puzzle.same": {
+      "text": "Keep trying the same pieces in the same spot, faster."
+    },
+    "tt.sc.stuck.fins": {
+      "text": "Gloop's rocket fins keep falling off. He glues them the same way each time."
+    },
+    "tt.card.stuck.fins.way1": {
+      "text": "Ask Zuzu how she made her fins stick."
+    },
+    "tt.card.stuck.fins.way2": {
+      "text": "Take a break while the glue dries, then try again."
+    },
+    "tt.card.stuck.fins.fixed": {
+      "text": "Give up: Gloop just isn't a rocket person."
+    },
+    "tt.card.stuck.fins.same": {
+      "text": "Glue them the same way again, and press faster."
+    },
+    "tt.sc.stuck.poem": {
+      "text": "Zuzu has rewritten the same first line of her club poem ten times."
+    },
+    "tt.card.stuck.poem.way1": {
+      "text": "Skip to the middle and come back to the first line later."
+    },
+    "tt.card.stuck.poem.way2": {
+      "text": "Break it up: write the last line first."
+    },
+    "tt.card.stuck.poem.fixed": {
+      "text": "Stop: Zuzu just isn't a poet."
+    },
+    "tt.card.stuck.poem.same": {
+      "text": "Write the same first line again, faster."
+    },
+    "tt.sc.stuck.juggle": {
+      "text": "Puff keeps dropping the balls when she juggles three at once."
+    },
+    "tt.card.stuck.juggle.way1": {
+      "text": "Practise with two balls first, then add the third."
+    },
+    "tt.card.stuck.juggle.way2": {
+      "text": "Ask Bobbo how he learned to juggle."
+    },
+    "tt.card.stuck.juggle.fixed": {
+      "text": "Quit: Puff just can't juggle."
+    },
+    "tt.card.stuck.juggle.same": {
+      "text": "Throw all three again, faster and higher."
+    },
+    "tt.sc.stuck.boat": {
+      "text": "Bobbo's paper boat sinks every time. He folds it the same way."
+    },
+    "tt.card.stuck.boat.way1": {
+      "text": "Try folding it a different way, with a deeper base."
+    },
+    "tt.card.stuck.boat.way2": {
+      "text": "Take a short break, then look at the folds again."
+    },
+    "tt.card.stuck.boat.fixed": {
+      "text": "Give up: Bobbo just can't make boats."
+    },
+    "tt.card.stuck.boat.same": {
+      "text": "Fold it the same way again, only faster."
+    },
+    "tt.sc.stuck.map": {
+      "text": "Hoot's camp map keeps running off the edge of the page."
+    },
+    "tt.card.stuck.map.way1": {
+      "text": "Draw the main paths first, then add the small parts."
+    },
+    "tt.card.stuck.map.way2": {
+      "text": "Ask Gloop how he fit his map on one page."
+    },
+    "tt.card.stuck.map.fixed": {
+      "text": "Stop: Hoot just isn't a map person."
+    },
+    "tt.card.stuck.map.same": {
+      "text": "Start the same map again in the same corner."
+    },
+    "tt.sc.stuck.bridge": {
+      "text": "Rumble's model bridge sags in the middle every time he tests it."
+    },
+    "tt.card.stuck.bridge.way1": {
+      "text": "Add a support in the middle, a different way to build it."
+    },
+    "tt.card.stuck.bridge.way2": {
+      "text": "Ask Hoot how his bridge stays straight."
+    },
+    "tt.card.stuck.bridge.fixed": {
+      "text": "Give up: Rumble just isn't a bridge builder."
+    },
+    "tt.card.stuck.bridge.same": {
+      "text": "Build it the same way, but test it faster."
+    },
+    "tt.sc.stuck.jump": {
+      "text": "Zuzu trips on the rope every time she tries the new double jump."
+    },
+    "tt.card.stuck.jump.way1": {
+      "text": "Break it into parts: practise the timing, then the jump."
+    },
+    "tt.card.stuck.jump.way2": {
+      "text": "Take a short break, then try it with a slower rope."
+    },
+    "tt.card.stuck.jump.fixed": {
+      "text": "Quit: Zuzu just isn't a jumper."
+    },
+    "tt.card.stuck.jump.same": {
+      "text": "Jump the same way again, as fast as she can."
+    },
+    "tt.sc.plan.show": {
+      "text": "Bobbo is putting on a puppet show."
+    },
+    "tt.card.plan.show.0": {
+      "text": "Write the script"
+    },
+    "tt.card.plan.show.1": {
+      "text": "Practise the lines"
+    },
+    "tt.card.plan.show.2": {
+      "text": "Perform the show"
+    },
+    "tt.sc.plan.birdhouse": {
+      "text": "Gloop is building a birdhouse."
+    },
+    "tt.card.plan.birdhouse.0": {
+      "text": "Build the frame"
+    },
+    "tt.card.plan.birdhouse.1": {
+      "text": "Add the walls"
+    },
+    "tt.card.plan.birdhouse.2": {
+      "text": "Paint the walls"
+    },
+    "tt.sc.plan.sunflower": {
+      "text": "Puff is growing a sunflower."
+    },
+    "tt.card.plan.sunflower.0": {
+      "text": "Dig a small hole"
+    },
+    "tt.card.plan.sunflower.1": {
+      "text": "Plant the seed"
+    },
+    "tt.card.plan.sunflower.2": {
+      "text": "Watch it sprout"
+    },
+    "tt.sc.plan.paper": {
+      "text": "Zuzu is making a club newspaper."
+    },
+    "tt.card.plan.paper.0": {
+      "text": "Ask club members for news"
+    },
+    "tt.card.plan.paper.1": {
+      "text": "Write stories from their news"
+    },
+    "tt.card.plan.paper.2": {
+      "text": "Print the pages"
+    },
+    "tt.card.plan.paper.3": {
+      "text": "Hand out the newspaper"
+    },
+    "tt.sc.plan.rocket": {
+      "text": "Hoot is launching a model rocket."
+    },
+    "tt.card.plan.rocket.0": {
+      "text": "Build the rocket"
+    },
+    "tt.card.plan.rocket.1": {
+      "text": "Set it on the launch pad"
+    },
+    "tt.card.plan.rocket.2": {
+      "text": "Launch it"
+    },
+    "tt.card.plan.rocket.3": {
+      "text": "Find where it landed"
+    },
+    "tt.sc.plan.kite": {
+      "text": "Rumble is making a kite."
+    },
+    "tt.card.plan.kite.0": {
+      "text": "Tie two sticks into a cross"
+    },
+    "tt.card.plan.kite.1": {
+      "text": "Cover the frame with paper"
+    },
+    "tt.card.plan.kite.2": {
+      "text": "Fly the kite"
+    },
+    "tt.sc.plan.concert": {
+      "text": "Puff is planning a band concert."
+    },
+    "tt.card.plan.concert.0": {
+      "text": "Pick the songs"
+    },
+    "tt.card.plan.concert.1": {
+      "text": "Practise the songs together"
+    },
+    "tt.card.plan.concert.2": {
+      "text": "Play the concert"
+    },
+    "tt.sc.plan.map": {
+      "text": "Hoot is making a camp trail map."
+    },
+    "tt.card.plan.map.0": {
+      "text": "Walk the trails and take notes"
+    },
+    "tt.card.plan.map.1": {
+      "text": "Draw the map from the notes"
+    },
+    "tt.card.plan.map.2": {
+      "text": "Hang the map at the camp gate"
+    },
+    "tt.sc.plan.pot": {
+      "text": "Zuzu is making a clay pot."
+    },
+    "tt.card.plan.pot.0": {
+      "text": "Shape the clay into a pot"
+    },
+    "tt.card.plan.pot.1": {
+      "text": "Let the pot dry"
+    },
+    "tt.card.plan.pot.2": {
+      "text": "Paint the dry pot"
+    },
+    "tt.sc.plan.stall": {
+      "text": "Gloop is running a games stall at the fair."
+    },
+    "tt.card.plan.stall.0": {
+      "text": "Plan the game"
+    },
+    "tt.card.plan.stall.1": {
+      "text": "Make the game pieces"
+    },
+    "tt.card.plan.stall.2": {
+      "text": "Run the game at the fair"
+    },
+    "tt.sc.plan.library": {
+      "text": "Bobbo is setting up a treehouse library."
+    },
+    "tt.card.plan.library.0": {
+      "text": "Collect books from the club"
+    },
+    "tt.card.plan.library.1": {
+      "text": "Sort them by topic"
+    },
+    "tt.card.plan.library.2": {
+      "text": "Put them on the shelves"
+    },
+    "tt.sc.plan.garden": {
+      "text": "Rumble is planting a club herb bed."
+    },
+    "tt.card.plan.garden.0": {
+      "text": "Clear the weeds"
+    },
+    "tt.card.plan.garden.1": {
+      "text": "Rake the soil flat"
+    },
+    "tt.card.plan.garden.2": {
+      "text": "Plant the herbs"
+    },
+    "tt.card.plan.garden.3": {
+      "text": "Water the new plants"
+    },
+    "tt.sc.cross.poster": {
+      "text": "Puff skips helping finish the club poster to go to the beach."
+    },
+    "tt.card.cross.poster.0": {
+      "text": "Puff gets a sunny afternoon at the beach today."
+    },
+    "tt.card.cross.poster.1": {
+      "text": "Next week, Puff feels awkward when the club thanks the poster team."
+    },
+    "tt.card.cross.poster.2": {
+      "text": "Today, Hoot and Zuzu finish the poster with one less helper."
+    },
+    "tt.card.cross.poster.3": {
+      "text": "At next week's fair, the club's poster has an unfinished corner."
+    },
+    "tt.card.cross.poster.4": {
+      "text": "Puff gets to swim in the waves."
+    },
+    "tt.card.cross.poster.5": {
+      "text": "The others have more work to share."
+    },
+    "tt.sc.cross.bike": {
+      "text": "Gloop borrows Bobbo's bike without asking."
+    },
+    "tt.card.cross.bike.0": {
+      "text": "Gloop gets to the creek fast this morning."
+    },
+    "tt.card.cross.bike.1": {
+      "text": "Later this week, Bobbo isn't sure about lending Gloop things."
+    },
+    "tt.card.cross.bike.2": {
+      "text": "This morning, Bobbo can't find his bike and worries."
+    },
+    "tt.card.cross.bike.3": {
+      "text": "Tomorrow, Bobbo is late for club because his bike is muddy."
+    },
+    "tt.card.cross.bike.4": {
+      "text": "Gloop doesn't have to walk."
+    },
+    "tt.card.cross.bike.5": {
+      "text": "Bobbo has to search for his bike."
+    },
+    "tt.sc.cross.honest": {
+      "text": "Zuzu tells the group the real reason their club project is late."
+    },
+    "tt.card.cross.honest.0": {
+      "text": "Right now, Zuzu feels nervous telling the group."
+    },
+    "tt.card.cross.honest.1": {
+      "text": "Next week, Zuzu finds it easier to be honest again."
+    },
+    "tt.card.cross.honest.2": {
+      "text": "Today, Hoot and Puff know what happened and can make a plan."
+    },
+    "tt.card.cross.honest.3": {
+      "text": "Next week, Hoot can plan his part of the project better."
+    },
+    "tt.card.cross.honest.4": {
+      "text": "Zuzu feels relieved after saying it."
+    },
+    "tt.card.cross.honest.5": {
+      "text": "Hoot and Puff aren't surprised by the delay."
+    },
+    "tt.sc.cross.game": {
+      "text": "Bobbo starts a two-player game at the club, leaving Puff out."
+    },
+    "tt.card.cross.game.0": {
+      "text": "Bobbo gets more turns in the game today."
+    },
+    "tt.card.cross.game.1": {
+      "text": "Next week, Puff isn't sure about inviting Bobbo to her game."
+    },
+    "tt.card.cross.game.2": {
+      "text": "Right now, Puff sits on her own and feels left out."
+    },
+    "tt.card.cross.game.3": {
+      "text": "Tomorrow, Puff is unsure about joining the club game."
+    },
+    "tt.card.cross.game.4": {
+      "text": "Bobbo doesn't have to share the cards."
+    },
+    "tt.card.cross.game.5": {
+      "text": "Puff misses out on the fun."
+    },
+    "tt.sc.cross.tidy": {
+      "text": "Hoot leaves the treehouse untidy to get to the fair early."
+    },
+    "tt.card.cross.tidy.0": {
+      "text": "Hoot gets to the fair early this afternoon."
+    },
+    "tt.card.cross.tidy.1": {
+      "text": "Tomorrow, Hoot has to hunt for his marker in the mess."
+    },
+    "tt.card.cross.tidy.2": {
+      "text": "This evening, Gloop has to clear a space before his club meets."
+    },
+    "tt.card.cross.tidy.3": {
+      "text": "Next week, the club's art supplies are still mixed up."
+    },
+    "tt.card.cross.tidy.4": {
+      "text": "Hoot gets to see the opening parade."
+    },
+    "tt.card.cross.tidy.5": {
+      "text": "The others find the treehouse messy."
+    },
+    "tt.sc.cross.clay": {
+      "text": "Puff shares her new clay with the club."
+    },
+    "tt.card.cross.clay.0": {
+      "text": "Puff has less clay for her own pot today."
+    },
+    "tt.card.cross.clay.1": {
+      "text": "Next week, the club shares their beads with Puff."
+    },
+    "tt.card.cross.clay.2": {
+      "text": "Today, Bobbo and Zuzu get to make clay animals."
+    },
+    "tt.card.cross.clay.3": {
+      "text": "At next month's fair, Bobbo shows his clay animal."
+    },
+    "tt.card.cross.clay.4": {
+      "text": "Puff feels glad to see everyone making things."
+    },
+    "tt.card.cross.clay.5": {
+      "text": "Zuzu learns how to roll clay coils."
+    },
+    "tt.sc.cross.promise": {
+      "text": "Gloop skips his promised practice with Hoot to watch a puppet show."
+    },
+    "tt.card.cross.promise.0": {
+      "text": "Gloop enjoys the puppet show this evening."
+    },
+    "tt.card.cross.promise.1": {
+      "text": "Next week, Gloop wishes he had kept his promise."
+    },
+    "tt.card.cross.promise.2": {
+      "text": "This evening, Hoot practises his lines alone."
+    },
+    "tt.card.cross.promise.3": {
+      "text": "At Saturday's play, Hoot isn't sure of his lines."
+    },
+    "tt.card.cross.promise.4": {
+      "text": "Gloop gets to laugh at the puppets."
+    },
+    "tt.card.cross.promise.5": {
+      "text": "Hoot waits for a while by himself."
+    },
+    "tt.sc.cross.berries": {
+      "text": "Bobbo picks all the ripe strawberries in the shared club garden."
+    },
+    "tt.card.cross.berries.0": {
+      "text": "Bobbo gets a big bowl of strawberries today."
+    },
+    "tt.card.cross.berries.1": {
+      "text": "Next week, the club asks Bobbo to share the picking."
+    },
+    "tt.card.cross.berries.2": {
+      "text": "This afternoon, Zuzu finds no ripe berries left."
+    },
+    "tt.card.cross.berries.3": {
+      "text": "At next week's club snack, Puff has no berries."
+    },
+    "tt.card.cross.berries.4": {
+      "text": "Bobbo eats as many as he likes."
+    },
+    "tt.card.cross.berries.5": {
+      "text": "Zuzu and Puff go without."
+    },
+    "tt.sc.cross.gear": {
+      "text": "Zuzu stays to help Rumble carry the camp gear in before the rain."
+    },
+    "tt.card.cross.gear.0": {
+      "text": "Zuzu misses the start of the campfire songs tonight."
+    },
+    "tt.card.cross.gear.1": {
+      "text": "Tomorrow, Rumble saves Zuzu a seat by the fire."
+    },
+    "tt.card.cross.gear.2": {
+      "text": "Right now, Rumble gets the gear in before the rain."
+    },
+    "tt.card.cross.gear.3": {
+      "text": "Tomorrow, Rumble's tent is dry and ready."
+    },
+    "tt.card.cross.gear.4": {
+      "text": "Zuzu feels useful."
+    },
+    "tt.card.cross.gear.5": {
+      "text": "Rumble doesn't have to make two trips."
+    },
+    "tt.sc.cross.rope": {
+      "text": "Hoot tells a camp leader that the swing rope looks frayed."
+    },
+    "tt.card.cross.rope.0": {
+      "text": "Right now, Hoot misses his turn on the swing."
+    },
+    "tt.card.cross.rope.1": {
+      "text": "Next week, Hoot swings on a new, strong rope."
+    },
+    "tt.card.cross.rope.2": {
+      "text": "Today, the others wait while the leader checks the rope."
+    },
+    "tt.card.cross.rope.3": {
+      "text": "Next week, Puff and Gloop swing on the new rope too."
+    },
+    "tt.card.cross.rope.4": {
+      "text": "Hoot feels calm about speaking up."
+    },
+    "tt.card.cross.rope.5": {
+      "text": "The others keep swinging safely."
+    },
+    "tt.sc.cross.drum": {
+      "text": "Gloop plays his drum late at night at camp."
+    },
+    "tt.card.cross.drum.0": {
+      "text": "Gloop gets to practise his new beat tonight."
+    },
+    "tt.card.cross.drum.1": {
+      "text": "Tomorrow, Gloop is sleepy on the canoe trip."
+    },
+    "tt.card.cross.drum.2": {
+      "text": "Tonight, Hoot and Puff can't fall asleep."
+    },
+    "tt.card.cross.drum.3": {
+      "text": "Tomorrow, Puff is too tired to hike far."
+    },
+    "tt.card.cross.drum.4": {
+      "text": "Gloop has fun drumming."
+    },
+    "tt.card.cross.drum.5": {
+      "text": "The others hear the drumming."
+    },
+    "tt.sc.cross.wait": {
+      "text": "Zuzu waits for Bobbo before starting the club walk."
+    },
+    "tt.card.cross.wait.0": {
+      "text": "Zuzu starts the walk a little late today."
+    },
+    "tt.card.cross.wait.1": {
+      "text": "On next week's walk, Bobbo waits for Zuzu too."
+    },
+    "tt.card.cross.wait.2": {
+      "text": "Right now, Bobbo doesn't have to walk alone."
+    },
+    "tt.card.cross.wait.3": {
+      "text": "Next week, Bobbo feels sure he'll be included."
+    },
+    "tt.card.cross.wait.4": {
+      "text": "Zuzu spends a few minutes waiting."
+    },
+    "tt.card.cross.wait.5": {
+      "text": "Bobbo feels included."
+    }
+  }
+}
