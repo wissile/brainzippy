@@ -15,7 +15,7 @@ social-emotional,engineering,cyber,CHARACTERS,ROADMAP,TEEN_TRACK}.md`, the 8 exi
 | Nature (`nature`, Ripple) | riverbank-homes 3–5 | rock-pool-rangers 5–8 | reef-rescue 8–12 | — | rewild-valley 11–14 | 3 |
 | Geography (`geo`, Yonder) | picnic-map 3–5 | — | postcard-trip 5–9 | balloon-atlas 9–12 | globe-workshop 12–14 | 3 |
 | Money (`money`, Budge) | pretend-shop 3–5 | three-jars 5–8 | lemonade-stand 7–10 | month-planner 9–12 | orchard-of-choices 12–14 | 4 |
-| Feelings (`sel`, Snug) | friendship-picnic 3–5 | feelings-garden 4–7 (existing) · two-sides-bridge 7–9 | — | treehouse-talks 9–12 | summit-camp 12–14 | 4 |
+| Feelings (`sel`, Snug) | sandcastle-day 3–5 | feelings-garden 4–7 (existing) · two-sides-bridge 6–9 | — | treehouse-talks 9–12 | summit-camp 12–14 | 4 |
 | Engineering (`engr`, Brix) | block-yard 3–5 | playground-build 5–8 | budget-bridge 8–12 | — | rover-workshop 12–14 | 3 |
 | Online safety (`cyber`, Fenn) | ask-first-treehouse 3–5 | secret-keeper-club 5–8 | message-mystery 7–11 | — | byteberry-newsroom 11–14 | 3 |
 
@@ -382,28 +382,36 @@ products or crypto, no random rewards, no shaming of wants or families' money.
 - **Hands off:** Teen Lab Interest & Loans Desk. → prereq `money.save.simple-interest` for `money.save.compound`.
 
 ## 7. Feelings — "Understand feelings with Snug"
-Ladder: play and share kindly (friendship-picnic) → name feelings, kind and calm choices (feelings-garden) → perspective, listening,
+Planned in detail (2026-12-26): the spec is `docs/curriculum/social-emotional.md`, "Journey plan: ages 3–14" (J0–J6), which supersedes
+the sketches below wherever they differ. Changes from the first sketch: E1 renamed `friendship-picnic` → `sandcastle-day` (prefix
+`sd`; Geography's live Picnic Map is also a 3–5 picnic world with Bobbo); E2 widened 7–9 → 6–9; Critter Crew-only casts (E4 no longer
+uses Zephy, Brix or Fenn); sequences only where the order is forced; no `set` answers for feelings; prerequisite changes so no start
+world is locked on day one (`feel.more` needs `feel.basic`, `decide.consequence` needs nothing; new `sel.help.peer` and
+`sel.calm.stress` replace `help.ask` and `sel.manage.stress` in E4). Strict SEL safety rules: J6.1 of that doc.
+Ladder: play and share kindly (sandcastle-day) → name feelings, kind and calm choices (feelings-garden) → perspective, listening,
 apologies, help (two-sides-bridge) → talk it out and decide (treehouse-talks) → teamwork, pressure and stress (summit-camp).
 Rules everywhere: skill practice, **not therapy**; never asks children about their own feelings or life; no scoring of emotions; neutral
 miss sound; several right answers accepted where they fit; everyday low-stakes scenarios; unsafe situations always route to "tell a
 trusted grown-up"; SEL specialist / school counsellor review gate.
 
-### E1 `friendship-picnic` · Snug's Friendship Picnic · ages 3–5 · prefix `fr`
-- **Cast:** host Snug; helper Rumble (calm, slow); cameo Puff (excited), Bobbo.
-- **Story:** Snug's picnic has one swing, one ball and one big pie, and lots of friends who want to play.
-- **Inner games:** (1) **Feeling Faces** — happy or sad? (2 big faces) (`choice`) · `sel.feel.basic` (existing).
-  (2) **Swing Turns** — whose turn is next? (`sequence` 2–3 friends) · `sel.friend.share` (spec).
-  (3) **Can I Play?** — the friendly way to join: ask, not grab (`choice`) · `sel.friend.join` (spec).
-  (4) **Share the Pie** — one slice for every friend (`match` slices → plates) · `sel.friend.share` (spec).
-  (5) **Balloon Breaths** — breathe at your own pace (never timed or scored), then pick a calm idea for Bobbo (`choice`) · `sel.calm.strategy` (existing).
-  Finale (closer) **Picnic Photo**: someone is sitting alone: what could we do? (`choice`, `also`) · `sel.kind.notice` (existing).
+### E1 `sandcastle-day` · Snug's Sandcastle Day · ages 3–5 · prefix `sd` (sketched as `friendship-picnic`, `fr`)
+- **Cast:** host Snug; helper Rumble (calm, slow); the friends Puff, Bobbo, Zuzu, Gloop, Hoot (the "less kind" role rotates).
+- **Story:** It's Sandcastle Day at Calm Cove: one big shared sandcastle, one rope swing, one big bucket and lots of friends who want to play.
+- **Inner games:** (1) **Feeling Faces** — 3 clear faces, one fits (`choice`) · `sel.feel.basic` (existing, widened to 3–6).
+  (2) **Whose Turn?** — the friend at the front of the line (`choice` of 3 friends) · `sel.friend.share` (spec).
+  (3) **Can I Play?** — the friendly way to join: ask, not grab; later, saying no kindly (`choice`, `also`) · `sel.friend.join` (spec).
+  (4) **Share the Snack** — one slice for each friend (`make-set`); later, one special thing: take turns or play together (`choice`, `also`) · `sel.friend.share` (spec).
+  (5) **Wave Breaths** — an optional breathing shell (never timed or scored), then a calm, safe idea for a cross friend (`choice`, `also`) · `sel.calm.strategy` (existing, widened to 3–8).
+  Finale (closer) **Castle Photo**: someone is on their own: what could we do? (`choice`, `also`) · `sel.friend.join` (spec).
 - **Misconceptions:** grabbing is how you join; fair always means the same (one special thing → take turns); sharing means giving
   everything away; saying no is always mean ("No thanks, maybe later" is kind); some feelings are bad.
 - **Accuracy/safety:** no conflict beyond waiting and sharing; less kind choices get a gentle question, never a "wrong" sound.
-- **Engaging:** the picnic blanket fills with friends as each problem is solved; the photo at the end includes everyone.
+- **Engaging:** the sandcastle grows a tower as each problem is solved; the photo at the end includes everyone.
 - **Hands off:** basic feelings and kindness → feelings-garden.
 
-### E2 `two-sides-bridge` · Snug's Two-Sides Bridge · ages 7–9 · prefix `tb`
+### E2 `two-sides-bridge` · Snug's Two-Sides Bridge · ages 6–9 (sketched 7–9) · prefix `tb`
+(Spec: Feeling Words (`sel.feel.more`) joins; Quiet Need folds into the Bridge Opening finale (`sel.kind.notice`); A Real Sorry is
+"pick the real sorry" / "what's missing?" (`choice`), not a `sequence`; Help Signal adds "keep telling".)
 - **Cast:** host Snug; helper Hoot (kind storyteller); cameo Zuzu and Gloop (the friends on each bank).
 - **Story:** Zuzu and Gloop live on opposite banks; the same things happen to both, but they feel differently, and each time they understand each other a plank joins the bridge.
 - **Inner games:** (1) **Two Sides** — a feeling for each friend about the same event (`match` with `accept`) · `sel.persp.two-sides` (existing).
@@ -420,6 +428,8 @@ trusted grown-up"; SEL specialist / school counsellor review gate.
 - **Hands off:** perspective and talk skills → treehouse-talks. → prereq `sel.feel.more` (existing) for `sel.talk.apology`.
 
 ### E3 `treehouse-talks` · Snug's Treehouse Talks · ages 9–12 · prefix `tt`
+(Spec: Calm First folds into the Council poster's first step; Say It Back (`sel.talk.listen`) joins; Talk-It-Out is "what's the next
+step?" plus one forced 3-step order; `sel.decide.consequence` has no prerequisite.)
 - **Cast:** host Snug; helper Rumble (calm first); cameo Bobbo and Zuzu (both want the treehouse).
 - **Story:** Bobbo and Zuzu both want the treehouse for different games and it's getting loud, so the Treehouse Council helps them talk it out.
 - **Inner games:** (1) **Calm First** — a calm-down step that fits the place (classroom vs home) (`choice`) · `sel.calm.strategy` (existing, review).
@@ -435,15 +445,15 @@ trusted grown-up"; SEL specialist / school counsellor review gate.
 - **Hands off:** conflict and decision skills → summit-camp. → prereq `sel.persp.two-sides` (existing) for `sel.talk.i-statement`.
 
 ### E4 `summit-camp` · Snug's Summit Camp · ages 12–14 · prefix `sc`
-- **Cast:** host Snug (mentor mark styling); helper Zephy (calm instructor under pressure); cameo Brix (team member), Fenn (group-chat moment).
+- **Cast:** host Snug (trip leader, mentor); helper Hoot (evening debrief); the team is the six Critter Crew members, each with a stated strength (sketch used Zephy, Brix and Fenn, who are library hosts, not Crew).
 - **Story:** A three-day team expedition to the island summit: six people with different strengths, a tricky route, a group-chat dilemma and a summit to plan.
 - **Inner games:** (1) **Team Roles** — match tasks to strengths; include the quiet member (`match`) · `sel.team.roles` (new, 11–14).
   (2) **Pressure Point** — mild peer pressure (skip your rota turn, share an embarrassing photo in the chat, a shortcut off the marked
   trail): choose a refusal that keeps the friendship (`choice`, `also`) · `sel.decide.pressure` (new, 11–14).
-  (3) **Stress Toolkit** — everyday stress (a big test, a first match, a talk): match a strategy and a plan (`match`) · `sel.manage.stress` (new, 11–14).
+  (3) **Stress Toolkit** — body signs of everyday stress, then a helpful step (`choice`, `also`) · `sel.calm.stress` (new, 11–14; sketched as `sel.manage.stress`).
   (4) **Read the Message** — how might each person read this text? rewrite it kinder (`choice`) · `sel.persp.tone` (new, 11–14).
   (5) **Goal Ladder** — break the summit into steps; plan for a setback (`sequence`) · `sel.persist.strategy` (spec).
-  Finale (closer) **Summit Debrief**: who to go to for which problem, including "a friend says they feel unsafe → tell a trusted adult now" (`match`) · `sel.help.ask` (spec).
+  Finale (closer) **Summit Debrief**: who to go to for which problem, including "a friend says someone is making them feel unsafe and asks you to keep it secret → tell a trusted adult now" (`match`, `accept`) · `sel.help.peer` (new, 11–14; `help.ask` ends at 12, so it would be assumed by age).
 - **Misconceptions:** going along is the only way to keep friends; stress means something is wrong with you; a text reads the same to
   everyone; asking for help is weak; the leader does everything.
 - **Accuracy/safety:** no self-harm, substances, sexual content, dating or bullying beyond mild; parent page lists support resources
