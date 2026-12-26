@@ -1,0 +1,2072 @@
+{
+ "lines": {
+  "sd.ready": {
+   "text": "Hi, I'm Snug! It's Sandcastle Day. Will you help my friends play together?",
+   "speaker": "snug"
+  },
+  "sd.back": {
+   "text": "Welcome back to the beach! The friends are building again.",
+   "speaker": "snug"
+  },
+  "sd.story.intro1": {
+   "text": "It's Sandcastle Day at Calm Cove!"
+  },
+  "sd.story.intro2": {
+   "text": "Snug's friends are building one big sandcastle together."
+  },
+  "sd.story.intro3": {
+   "text": "There's one swing, one big bucket and lots of friends."
+  },
+  "sd.story.intro4": {
+   "text": "Can you help everyone play together?",
+   "speaker": "snug"
+  },
+  "sd.story.between2": {
+   "text": "Look, the castle has two towers now!",
+   "speaker": "snug"
+  },
+  "sd.story.between4": {
+   "text": "The castle is getting taller, one tower at a time.",
+   "speaker": "snug"
+  },
+  "sd.story.between6": {
+   "text": "Nearly time for the castle photo!",
+   "speaker": "snug"
+  },
+  "sd.story.outro1": {
+   "text": "The sandcastle is finished!"
+  },
+  "sd.story.outro2.faces": {
+   "text": "You looked closely at friends' faces.",
+   "speaker": "snug"
+  },
+  "sd.story.outro2.turns": {
+   "text": "You helped friends take turns and share.",
+   "speaker": "snug"
+  },
+  "sd.story.outro2.play": {
+   "text": "You found friendly ways to play together.",
+   "speaker": "snug"
+  },
+  "sd.story.outro2.calm": {
+   "text": "You found calm, safe ideas for big feelings.",
+   "speaker": "snug"
+  },
+  "sd.story.outro3": {
+   "text": "Here's your Sandcastle Friend sticker!",
+   "speaker": "snug"
+  },
+  "sd.prompt.tutorial": {
+   "text": "Puff is on the swing. Tap the face that shows how Puff might feel.",
+   "speaker": "snug"
+  },
+  "sd.p.feel.swing": {
+   "text": "Puff is on the swing. How might Puff feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.shell": {
+   "text": "Bobbo found a big shell. How might Bobbo feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.kite": {
+   "text": "Zuzu's kite flies up high. How might Zuzu feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.tower": {
+   "text": "Gloop built a tall tower. How might Gloop feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.starfish": {
+   "text": "Hoot spots a starfish on the sand. How might Hoot feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.rockpool": {
+   "text": "Rumble splashes in the rock pool. How might Rumble feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.ball": {
+   "text": "Puff catches the beach ball. How might Puff feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.boat": {
+   "text": "Zuzu's toy boat floats in the pool. How might Zuzu feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.bucket": {
+   "text": "Hoot fills his bucket to the top. How might Hoot feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.flag": {
+   "text": "Rumble puts a flag on the castle. How might Rumble feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.kite2": {
+   "text": "Bobbo's kite swoops up and up. How might Bobbo feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.tipped": {
+   "text": "Bobbo's bucket tipped over. How might Bobbo feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.washed": {
+   "text": "A wave washed Zuzu's tower away. How might Zuzu feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.stuck": {
+   "text": "Gloop's kite is stuck in the tree. How might Gloop feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.floated": {
+   "text": "Hoot's ball floated out to sea. How might Hoot feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.broke": {
+   "text": "Rumble's best shell broke in two. How might Rumble feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.drifted": {
+   "text": "Puff's toy boat drifted away. How might Puff feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.drawing": {
+   "text": "A wave washed away Gloop's sand drawing. How might Gloop feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.flagsea": {
+   "text": "The wind blew Hoot's flag into the sea. How might Hoot feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.spade": {
+   "text": "Rumble can't find his spade. How might Rumble feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.lostshell": {
+   "text": "Zuzu's shell fell in the deep sand. How might Zuzu feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.knocked": {
+   "text": "The ball knocked Gloop's tower down again. How might Gloop feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.tangle": {
+   "text": "Zuzu's kite string is all tangled up. How might Zuzu feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.flagover": {
+   "text": "The wind keeps knocking Hoot's flag over. How might Hoot feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.moat": {
+   "text": "Sand keeps falling into Rumble's moat. How might Rumble feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.tipping": {
+   "text": "Puff's bucket keeps tipping over. How might Puff feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.stuckspade": {
+   "text": "Bobbo's spade keeps getting stuck. How might Bobbo feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.kitedown": {
+   "text": "Gloop's kite keeps crashing down. How might Gloop feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.splashed": {
+   "text": "A big splash keeps wiping Zuzu's drawing. How might Zuzu feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.crab": {
+   "text": "A crab scuttles near Zuzu's toes. How might Zuzu feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.wave": {
+   "text": "A big wave rushes up to Hoot. How might Hoot feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.seagull": {
+   "text": "A loud seagull squawks behind Bobbo. How might Bobbo feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.cave": {
+   "text": "Puff peeks into the dark cave. How might Puff feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.bee": {
+   "text": "A bee buzzes around Rumble. How might Rumble feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.jelly": {
+   "text": "Gloop sees a jellyfish on the sand. How might Gloop feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.crab2": {
+   "text": "A crab pops out by Puff's bucket. How might Puff feel?",
+   "speaker": "snug"
+  },
+  "sd.p.feel.wave2": {
+   "text": "A huge wave splashes up near Rumble. How might Rumble feel?",
+   "speaker": "snug"
+  },
+  "sd.prompt.who.happy": {
+   "text": "Who looks happy?",
+   "speaker": "snug"
+  },
+  "sd.prompt.who.sad": {
+   "text": "Who looks sad?",
+   "speaker": "snug"
+  },
+  "sd.prompt.who.angry": {
+   "text": "Who looks angry?",
+   "speaker": "snug"
+  },
+  "sd.prompt.who.scared": {
+   "text": "Who looks scared?",
+   "speaker": "snug"
+  },
+  "sd.prompt.turn": {
+   "text": "Whose turn is next on the swing?",
+   "speaker": "snug"
+  },
+  "sd.p.join.dig1": {
+   "text": "Zuzu and Hoot are digging a big hole. How could Bobbo join in?",
+   "speaker": "snug"
+  },
+  "sd.p.join.tower1": {
+   "text": "Gloop and Puff are building a tower. How could Zuzu join in?",
+   "speaker": "snug"
+  },
+  "sd.p.join.shells1": {
+   "text": "Rumble and Bobbo are lining up shells. How could Gloop join in?",
+   "speaker": "snug"
+  },
+  "sd.p.join.ball1": {
+   "text": "Puff and Zuzu are playing catch. How could Hoot join in?",
+   "speaker": "snug"
+  },
+  "sd.p.join.moat1": {
+   "text": "Bobbo and Gloop are digging a moat. How could Rumble join in?",
+   "speaker": "snug"
+  },
+  "sd.p.join.boat1": {
+   "text": "Hoot and Rumble are sailing a toy boat. How could Puff join in?",
+   "speaker": "snug"
+  },
+  "sd.p.join.dig2": {
+   "text": "Puff and Bobbo are digging a big hole. How could Gloop join in?",
+   "speaker": "snug"
+  },
+  "sd.p.join.tower2": {
+   "text": "Zuzu and Rumble are building a tower. How could Hoot join in?",
+   "speaker": "snug"
+  },
+  "sd.p.join.shells2": {
+   "text": "Gloop and Hoot are lining up shells. How could Puff join in?",
+   "speaker": "snug"
+  },
+  "sd.p.join.ball2": {
+   "text": "Bobbo and Zuzu are playing catch. How could Rumble join in?",
+   "speaker": "snug"
+  },
+  "sd.p.join.moat2": {
+   "text": "Hoot and Puff are digging a moat. How could Zuzu join in?",
+   "speaker": "snug"
+  },
+  "sd.p.join.boat2": {
+   "text": "Rumble and Gloop are sailing a toy boat. How could Bobbo join in?",
+   "speaker": "snug"
+  },
+  "sd.p.join.tower3": {
+   "text": "Puff and Hoot are building a tower. How could Rumble join in?",
+   "speaker": "snug"
+  },
+  "sd.p.join.dig3": {
+   "text": "Gloop and Zuzu are digging a big hole. How could Puff join in?",
+   "speaker": "snug"
+  },
+  "sd.p.no.no1": {
+   "text": "Puff asks to play. Gloop wants time alone. How can Gloop say no kindly?",
+   "speaker": "snug"
+  },
+  "sd.p.no.no2": {
+   "text": "Bobbo asks to play. Zuzu wants time alone. How can Zuzu say no kindly?",
+   "speaker": "snug"
+  },
+  "sd.p.no.no3": {
+   "text": "Rumble asks to play. Hoot wants time alone. How can Hoot say no kindly?",
+   "speaker": "snug"
+  },
+  "sd.p.no.no4": {
+   "text": "Zuzu asks to play. Rumble wants time alone. How can Rumble say no kindly?",
+   "speaker": "snug"
+  },
+  "sd.p.no.no5": {
+   "text": "Hoot asks to play. Puff wants time alone. How can Puff say no kindly?",
+   "speaker": "snug"
+  },
+  "sd.p.no.no6": {
+   "text": "Gloop asks to play. Bobbo wants time alone. How can Bobbo say no kindly?",
+   "speaker": "snug"
+  },
+  "sd.p.no.no7": {
+   "text": "Zuzu asks to play. Gloop wants time alone. How can Gloop say no kindly?",
+   "speaker": "snug"
+  },
+  "sd.p.no.no8": {
+   "text": "Puff asks to play. Hoot wants time alone. How can Hoot say no kindly?",
+   "speaker": "snug"
+  },
+  "sd.p.no.no9": {
+   "text": "Rumble asks to play. Zuzu wants time alone. How can Zuzu say no kindly?",
+   "speaker": "snug"
+  },
+  "sd.p.no.no10": {
+   "text": "Bobbo asks to play. Puff wants time alone. How can Puff say no kindly?",
+   "speaker": "snug"
+  },
+  "sd.p.no.no11": {
+   "text": "Hoot asks to play. Rumble wants time alone. How can Rumble say no kindly?",
+   "speaker": "snug"
+  },
+  "sd.p.no.no12": {
+   "text": "Gloop asks to play. Bobbo wants time alone. How can Bobbo say no kindly?",
+   "speaker": "snug"
+  },
+  "sd.p.special.sp1": {
+   "text": "Only one big shell! Zuzu and Puff both want it. What could they do?",
+   "speaker": "snug"
+  },
+  "sd.p.special.sp2": {
+   "text": "Only one kite! Bobbo and Hoot both want it. What could they do?",
+   "speaker": "snug"
+  },
+  "sd.p.special.sp3": {
+   "text": "Only one red spade! Gloop and Rumble both want it. What could they do?",
+   "speaker": "snug"
+  },
+  "sd.p.special.sp4": {
+   "text": "Only one big bucket! Puff and Bobbo both want it. What could they do?",
+   "speaker": "snug"
+  },
+  "sd.p.special.sp5": {
+   "text": "Only one beach ball! Hoot and Zuzu both want it. What could they do?",
+   "speaker": "snug"
+  },
+  "sd.p.special.sp6": {
+   "text": "Only one toy boat! Rumble and Gloop both want it. What could they do?",
+   "speaker": "snug"
+  },
+  "sd.p.special.sp7": {
+   "text": "Only one big shell! Bobbo and Zuzu both want it. What could they do?",
+   "speaker": "snug"
+  },
+  "sd.p.special.sp8": {
+   "text": "Only one kite! Puff and Gloop both want it. What could they do?",
+   "speaker": "snug"
+  },
+  "sd.p.special.sp9": {
+   "text": "Only one red spade! Hoot and Rumble both want it. What could they do?",
+   "speaker": "snug"
+  },
+  "sd.p.special.sp10": {
+   "text": "Only one big bucket! Zuzu and Gloop both want it. What could they do?",
+   "speaker": "snug"
+  },
+  "sd.p.special.sp11": {
+   "text": "Only one beach ball! Rumble and Puff both want it. What could they do?",
+   "speaker": "snug"
+  },
+  "sd.p.special.sp12": {
+   "text": "Only one toy boat! Bobbo and Hoot both want it. What could they do?",
+   "speaker": "snug"
+  },
+  "sd.p.calm.c1": {
+   "text": "Hoot feels angry: a wave knocked his tower. What could help him feel calm?",
+   "speaker": "snug"
+  },
+  "sd.p.calm.c2": {
+   "text": "Zuzu feels angry: her kite string is tangled. What could help her feel calm?",
+   "speaker": "snug"
+  },
+  "sd.p.calm.c3": {
+   "text": "Bobbo feels angry: his bucket tipped over again. What could help him feel calm?",
+   "speaker": "snug"
+  },
+  "sd.p.calm.c4": {
+   "text": "Gloop feels angry: sand fell into his moat. What could help him feel calm?",
+   "speaker": "snug"
+  },
+  "sd.p.calm.c5": {
+   "text": "Puff feels angry: her kite got stuck. What could help her feel calm?",
+   "speaker": "snug"
+  },
+  "sd.p.calm.c6": {
+   "text": "Rumble feels angry: his spade got stuck. What could help him feel calm?",
+   "speaker": "snug"
+  },
+  "sd.p.calm.c7": {
+   "text": "Zuzu feels angry: her tower fell over. What could help her feel calm?",
+   "speaker": "snug"
+  },
+  "sd.p.calm.c8": {
+   "text": "Hoot feels angry: the wind took his flag. What could help him feel calm?",
+   "speaker": "snug"
+  },
+  "sd.p.calm.c9": {
+   "text": "Bobbo feels angry: a wave wiped his drawing. What could help him feel calm?",
+   "speaker": "snug"
+  },
+  "sd.p.calm.c10": {
+   "text": "Puff feels angry: her ball rolled away. What could help her feel calm?",
+   "speaker": "snug"
+  },
+  "sd.p.calm.c11": {
+   "text": "Gloop feels angry: his kite crashed again. What could help him feel calm?",
+   "speaker": "snug"
+  },
+  "sd.p.calm.c12": {
+   "text": "Rumble feels angry: his bucket spilled. What could help him feel calm?",
+   "speaker": "snug"
+  },
+  "sd.p.calm.c13": {
+   "text": "Zuzu feels angry: her shell cracked. What could help her feel calm?",
+   "speaker": "snug"
+  },
+  "sd.p.calm.c14": {
+   "text": "Hoot feels angry: his moat caved in. What could help him feel calm?",
+   "speaker": "snug"
+  },
+  "sd.prompt.share": {
+   "text": "There are {n} friends. Give one slice to each friend!",
+   "speaker": "snug",
+   "vary": {
+    "n": [
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  },
+  "sd.prompt.photo": {
+   "text": "Snap! Here's the castle photo. How might the friends feel?",
+   "speaker": "snug"
+  },
+  "sd.prompt.include.bobbo": {
+   "text": "Photo time! Bobbo is on his own. What could we do?",
+   "speaker": "snug"
+  },
+  "sd.prompt.include.zuzu": {
+   "text": "Photo time! Zuzu is on her own. What could we do?",
+   "speaker": "snug"
+  },
+  "sd.prompt.include.gloop": {
+   "text": "Photo time! Gloop is on his own. What could we do?",
+   "speaker": "snug"
+  },
+  "sd.prompt.include.hoot": {
+   "text": "Photo time! Hoot is on his own. What could we do?",
+   "speaker": "snug"
+  },
+  "sd.prompt.include.rumble": {
+   "text": "Photo time! Rumble is on his own. What could we do?",
+   "speaker": "snug"
+  },
+  "sd.prompt.include.puff": {
+   "text": "Photo time! Puff is on her own. What could we do?",
+   "speaker": "snug"
+  },
+  "sd.name.happy": {
+   "text": "Happy.",
+   "speaker": "snug"
+  },
+  "sd.name.sad": {
+   "text": "Sad.",
+   "speaker": "snug"
+  },
+  "sd.name.angry": {
+   "text": "Angry.",
+   "speaker": "snug"
+  },
+  "sd.name.scared": {
+   "text": "Scared.",
+   "speaker": "snug"
+  },
+  "sd.name.bobbo": {
+   "text": "Bobbo.",
+   "speaker": "snug"
+  },
+  "sd.name.zuzu": {
+   "text": "Zuzu.",
+   "speaker": "snug"
+  },
+  "sd.name.gloop": {
+   "text": "Gloop.",
+   "speaker": "snug"
+  },
+  "sd.name.hoot": {
+   "text": "Hoot.",
+   "speaker": "snug"
+  },
+  "sd.name.rumble": {
+   "text": "Rumble.",
+   "speaker": "snug"
+  },
+  "sd.name.puff": {
+   "text": "Puff.",
+   "speaker": "snug"
+  },
+  "sd.idea.ask": {
+   "text": "Ask: Can I play?",
+   "speaker": "snug"
+  },
+  "sd.idea.help": {
+   "text": "Ask: Can I help?",
+   "speaker": "snug"
+  },
+  "sd.idea.grab": {
+   "text": "Grab their things.",
+   "speaker": "snug"
+  },
+  "sd.idea.knock": {
+   "text": "Knock it down.",
+   "speaker": "snug"
+  },
+  "sd.idea.pushin": {
+   "text": "Push in.",
+   "speaker": "snug"
+  },
+  "sd.idea.later": {
+   "text": "Say: No thanks, maybe later!",
+   "speaker": "snug"
+  },
+  "sd.idea.nextto": {
+   "text": "Say: Not now. Want to build next to me?",
+   "speaker": "snug"
+  },
+  "sd.idea.goaway": {
+   "text": "Say: Go away!",
+   "speaker": "snug"
+  },
+  "sd.idea.knockbucket": {
+   "text": "Knock over their bucket.",
+   "speaker": "snug"
+  },
+  "sd.idea.turns": {
+   "text": "Take turns.",
+   "speaker": "snug"
+  },
+  "sd.idea.together": {
+   "text": "Play together.",
+   "speaker": "snug"
+  },
+  "sd.idea.keep": {
+   "text": "One friend keeps it all day.",
+   "speaker": "snug"
+  },
+  "sd.idea.snatch": {
+   "text": "Snatch it.",
+   "speaker": "snug"
+  },
+  "sd.idea.breathe": {
+   "text": "Take slow breaths.",
+   "speaker": "snug"
+  },
+  "sd.idea.stone": {
+   "text": "Squeeze a calm stone.",
+   "speaker": "snug"
+  },
+  "sd.idea.tell": {
+   "text": "Tell a grown-up.",
+   "speaker": "snug"
+  },
+  "sd.idea.kick": {
+   "text": "Kick the castle.",
+   "speaker": "snug"
+  },
+  "sd.idea.throw": {
+   "text": "Throw sand.",
+   "speaker": "snug"
+  },
+  "sd.idea.invite": {
+   "text": "Ask: Want to join?",
+   "speaker": "snug"
+  },
+  "sd.idea.sitwith": {
+   "text": "Go and sit with them.",
+   "speaker": "snug"
+  },
+  "sd.idea.wave": {
+   "text": "Wave and say: Come and play!",
+   "speaker": "snug"
+  },
+  "sd.idea.spot": {
+   "text": "Save them a spot in the photo.",
+   "speaker": "snug"
+  },
+  "sd.idea.without": {
+   "text": "Take the photo without them.",
+   "speaker": "snug"
+  },
+  "sd.idea.higher": {
+   "text": "Build the castle higher.",
+   "speaker": "snug"
+  },
+  "sd.idea.shells": {
+   "text": "Go and pick up shells.",
+   "speaker": "snug"
+  },
+  "sd.help.faces": {
+   "text": "Faces give us clues. Look at the eyes and the mouth.",
+   "speaker": "rumble"
+  },
+  "sd.help.faces4": {
+   "text": "Faces can show angry or scared too. Look at eyebrows, eyes and hands.",
+   "speaker": "rumble"
+  },
+  "sd.help.turn": {
+   "text": "Taking turns: the friend at the front goes next.",
+   "speaker": "rumble"
+  },
+  "sd.help.join": {
+   "text": "To join a game, we can ask: Can I play?",
+   "speaker": "rumble"
+  },
+  "sd.help.share": {
+   "text": "Sharing fairly: one for each friend.",
+   "speaker": "rumble"
+  },
+  "sd.help.calm": {
+   "text": "When we feel angry, slow breaths can help. In... and out.",
+   "speaker": "rumble"
+  },
+  "sd.help.include": {
+   "text": "When a friend is on their own, we can ask them to join.",
+   "speaker": "rumble"
+  },
+  "sd.help.no": {
+   "text": "It's OK to say no. We can say it kindly.",
+   "speaker": "rumble"
+  },
+  "sd.help.special": {
+   "text": "When there's only one, we can take turns, or play together.",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.happy.bobbo": {
+   "text": "Look at Bobbo's mouth. It's a big smile!",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.sad.bobbo": {
+   "text": "Look at Bobbo's eyes. Can you see a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.angry.bobbo": {
+   "text": "Look at Bobbo's eyebrows and tight fists.",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.scared.bobbo": {
+   "text": "Look at Bobbo's wide eyes and hands up.",
+   "speaker": "rumble"
+  },
+  "sd.hint.okay.bobbo": {
+   "text": "All feelings are OK. What does Bobbo's face show?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.bobbo.happy.sad": {
+   "text": "Bobbo has a big smile. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.bobbo.happy.angry": {
+   "text": "Bobbo has a big smile. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.bobbo.happy.scared": {
+   "text": "Bobbo has a big smile. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.bobbo.sad.happy": {
+   "text": "Bobbo has a tear. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.bobbo.sad.angry": {
+   "text": "Bobbo has a tear. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.bobbo.sad.scared": {
+   "text": "Bobbo has a tear. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.bobbo.angry.happy": {
+   "text": "Bobbo has a frown and tight fists. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.bobbo.angry.sad": {
+   "text": "Bobbo has a frown and tight fists. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.bobbo.angry.scared": {
+   "text": "Bobbo has a frown and tight fists. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.bobbo.scared.happy": {
+   "text": "Bobbo has wide eyes. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.bobbo.scared.sad": {
+   "text": "Bobbo has wide eyes. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.bobbo.scared.angry": {
+   "text": "Bobbo has wide eyes. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.turn.again.bobbo": {
+   "text": "Bobbo just had a turn. Who's waiting on the flag?",
+   "speaker": "rumble"
+  },
+  "sd.hint.turn.back.bobbo": {
+   "text": "Bobbo is still waiting behind. Who's at the front, on the flag?",
+   "speaker": "rumble"
+  },
+  "sd.hint.join.bobbo": {
+   "text": "Hmm. How might the friends feel if Bobbo did that? What could Bobbo say?",
+   "speaker": "rumble"
+  },
+  "sd.hint.no.bobbo": {
+   "text": "It's OK to say no. How might Bobbo feel? Is there a kind way?",
+   "speaker": "rumble"
+  },
+  "sd.hint.calm.bobbo": {
+   "text": "Big angry feelings are OK. What could Bobbo do that's safe?",
+   "speaker": "rumble"
+  },
+  "sd.hint.include.bobbo": {
+   "text": "Hmm. Bobbo is on his own. How might Bobbo feel? What could we do?",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.happy.zuzu": {
+   "text": "Look at Zuzu's mouth. It's a big smile!",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.sad.zuzu": {
+   "text": "Look at Zuzu's eyes. Can you see a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.angry.zuzu": {
+   "text": "Look at Zuzu's eyebrows and tight fists.",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.scared.zuzu": {
+   "text": "Look at Zuzu's wide eyes and hands up.",
+   "speaker": "rumble"
+  },
+  "sd.hint.okay.zuzu": {
+   "text": "All feelings are OK. What does Zuzu's face show?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.zuzu.happy.sad": {
+   "text": "Zuzu has a big smile. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.zuzu.happy.angry": {
+   "text": "Zuzu has a big smile. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.zuzu.happy.scared": {
+   "text": "Zuzu has a big smile. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.zuzu.sad.happy": {
+   "text": "Zuzu has a tear. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.zuzu.sad.angry": {
+   "text": "Zuzu has a tear. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.zuzu.sad.scared": {
+   "text": "Zuzu has a tear. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.zuzu.angry.happy": {
+   "text": "Zuzu has a frown and tight fists. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.zuzu.angry.sad": {
+   "text": "Zuzu has a frown and tight fists. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.zuzu.angry.scared": {
+   "text": "Zuzu has a frown and tight fists. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.zuzu.scared.happy": {
+   "text": "Zuzu has wide eyes. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.zuzu.scared.sad": {
+   "text": "Zuzu has wide eyes. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.zuzu.scared.angry": {
+   "text": "Zuzu has wide eyes. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.turn.again.zuzu": {
+   "text": "Zuzu just had a turn. Who's waiting on the flag?",
+   "speaker": "rumble"
+  },
+  "sd.hint.turn.back.zuzu": {
+   "text": "Zuzu is still waiting behind. Who's at the front, on the flag?",
+   "speaker": "rumble"
+  },
+  "sd.hint.join.zuzu": {
+   "text": "Hmm. How might the friends feel if Zuzu did that? What could Zuzu say?",
+   "speaker": "rumble"
+  },
+  "sd.hint.no.zuzu": {
+   "text": "It's OK to say no. How might Zuzu feel? Is there a kind way?",
+   "speaker": "rumble"
+  },
+  "sd.hint.calm.zuzu": {
+   "text": "Big angry feelings are OK. What could Zuzu do that's safe?",
+   "speaker": "rumble"
+  },
+  "sd.hint.include.zuzu": {
+   "text": "Hmm. Zuzu is on her own. How might Zuzu feel? What could we do?",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.happy.gloop": {
+   "text": "Look at Gloop's mouth. It's a big smile!",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.sad.gloop": {
+   "text": "Look at Gloop's eyes. Can you see a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.angry.gloop": {
+   "text": "Look at Gloop's eyebrows and tight fists.",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.scared.gloop": {
+   "text": "Look at Gloop's wide eyes and hands up.",
+   "speaker": "rumble"
+  },
+  "sd.hint.okay.gloop": {
+   "text": "All feelings are OK. What does Gloop's face show?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.gloop.happy.sad": {
+   "text": "Gloop has a big smile. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.gloop.happy.angry": {
+   "text": "Gloop has a big smile. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.gloop.happy.scared": {
+   "text": "Gloop has a big smile. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.gloop.sad.happy": {
+   "text": "Gloop has a tear. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.gloop.sad.angry": {
+   "text": "Gloop has a tear. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.gloop.sad.scared": {
+   "text": "Gloop has a tear. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.gloop.angry.happy": {
+   "text": "Gloop has a frown and tight fists. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.gloop.angry.sad": {
+   "text": "Gloop has a frown and tight fists. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.gloop.angry.scared": {
+   "text": "Gloop has a frown and tight fists. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.gloop.scared.happy": {
+   "text": "Gloop has wide eyes. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.gloop.scared.sad": {
+   "text": "Gloop has wide eyes. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.gloop.scared.angry": {
+   "text": "Gloop has wide eyes. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.turn.again.gloop": {
+   "text": "Gloop just had a turn. Who's waiting on the flag?",
+   "speaker": "rumble"
+  },
+  "sd.hint.turn.back.gloop": {
+   "text": "Gloop is still waiting behind. Who's at the front, on the flag?",
+   "speaker": "rumble"
+  },
+  "sd.hint.join.gloop": {
+   "text": "Hmm. How might the friends feel if Gloop did that? What could Gloop say?",
+   "speaker": "rumble"
+  },
+  "sd.hint.no.gloop": {
+   "text": "It's OK to say no. How might Gloop feel? Is there a kind way?",
+   "speaker": "rumble"
+  },
+  "sd.hint.calm.gloop": {
+   "text": "Big angry feelings are OK. What could Gloop do that's safe?",
+   "speaker": "rumble"
+  },
+  "sd.hint.include.gloop": {
+   "text": "Hmm. Gloop is on his own. How might Gloop feel? What could we do?",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.happy.hoot": {
+   "text": "Look at Hoot's mouth. It's a big smile!",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.sad.hoot": {
+   "text": "Look at Hoot's eyes. Can you see a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.angry.hoot": {
+   "text": "Look at Hoot's eyebrows and tight fists.",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.scared.hoot": {
+   "text": "Look at Hoot's wide eyes and hands up.",
+   "speaker": "rumble"
+  },
+  "sd.hint.okay.hoot": {
+   "text": "All feelings are OK. What does Hoot's face show?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.hoot.happy.sad": {
+   "text": "Hoot has a big smile. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.hoot.happy.angry": {
+   "text": "Hoot has a big smile. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.hoot.happy.scared": {
+   "text": "Hoot has a big smile. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.hoot.sad.happy": {
+   "text": "Hoot has a tear. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.hoot.sad.angry": {
+   "text": "Hoot has a tear. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.hoot.sad.scared": {
+   "text": "Hoot has a tear. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.hoot.angry.happy": {
+   "text": "Hoot has a frown and tight fists. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.hoot.angry.sad": {
+   "text": "Hoot has a frown and tight fists. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.hoot.angry.scared": {
+   "text": "Hoot has a frown and tight fists. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.hoot.scared.happy": {
+   "text": "Hoot has wide eyes. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.hoot.scared.sad": {
+   "text": "Hoot has wide eyes. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.hoot.scared.angry": {
+   "text": "Hoot has wide eyes. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.turn.again.hoot": {
+   "text": "Hoot just had a turn. Who's waiting on the flag?",
+   "speaker": "rumble"
+  },
+  "sd.hint.turn.back.hoot": {
+   "text": "Hoot is still waiting behind. Who's at the front, on the flag?",
+   "speaker": "rumble"
+  },
+  "sd.hint.join.hoot": {
+   "text": "Hmm. How might the friends feel if Hoot did that? What could Hoot say?",
+   "speaker": "rumble"
+  },
+  "sd.hint.no.hoot": {
+   "text": "It's OK to say no. How might Hoot feel? Is there a kind way?",
+   "speaker": "rumble"
+  },
+  "sd.hint.calm.hoot": {
+   "text": "Big angry feelings are OK. What could Hoot do that's safe?",
+   "speaker": "rumble"
+  },
+  "sd.hint.include.hoot": {
+   "text": "Hmm. Hoot is on his own. How might Hoot feel? What could we do?",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.happy.rumble": {
+   "text": "Look at Rumble's mouth. It's a big smile!",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.sad.rumble": {
+   "text": "Look at Rumble's eyes. Can you see a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.angry.rumble": {
+   "text": "Look at Rumble's eyebrows and tight fists.",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.scared.rumble": {
+   "text": "Look at Rumble's wide eyes and hands up.",
+   "speaker": "rumble"
+  },
+  "sd.hint.okay.rumble": {
+   "text": "All feelings are OK. What does Rumble's face show?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.rumble.happy.sad": {
+   "text": "Rumble has a big smile. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.rumble.happy.angry": {
+   "text": "Rumble has a big smile. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.rumble.happy.scared": {
+   "text": "Rumble has a big smile. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.rumble.sad.happy": {
+   "text": "Rumble has a tear. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.rumble.sad.angry": {
+   "text": "Rumble has a tear. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.rumble.sad.scared": {
+   "text": "Rumble has a tear. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.rumble.angry.happy": {
+   "text": "Rumble has a frown and tight fists. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.rumble.angry.sad": {
+   "text": "Rumble has a frown and tight fists. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.rumble.angry.scared": {
+   "text": "Rumble has a frown and tight fists. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.rumble.scared.happy": {
+   "text": "Rumble has wide eyes. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.rumble.scared.sad": {
+   "text": "Rumble has wide eyes. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.rumble.scared.angry": {
+   "text": "Rumble has wide eyes. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.turn.again.rumble": {
+   "text": "Rumble just had a turn. Who's waiting on the flag?",
+   "speaker": "rumble"
+  },
+  "sd.hint.turn.back.rumble": {
+   "text": "Rumble is still waiting behind. Who's at the front, on the flag?",
+   "speaker": "rumble"
+  },
+  "sd.hint.join.rumble": {
+   "text": "Hmm. How might the friends feel if Rumble did that? What could Rumble say?",
+   "speaker": "rumble"
+  },
+  "sd.hint.no.rumble": {
+   "text": "It's OK to say no. How might Rumble feel? Is there a kind way?",
+   "speaker": "rumble"
+  },
+  "sd.hint.calm.rumble": {
+   "text": "Big angry feelings are OK. What could Rumble do that's safe?",
+   "speaker": "rumble"
+  },
+  "sd.hint.include.rumble": {
+   "text": "Hmm. Rumble is on his own. How might Rumble feel? What could we do?",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.happy.puff": {
+   "text": "Look at Puff's mouth. It's a big smile!",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.sad.puff": {
+   "text": "Look at Puff's eyes. Can you see a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.angry.puff": {
+   "text": "Look at Puff's eyebrows and tight fists.",
+   "speaker": "rumble"
+  },
+  "sd.hint.face.scared.puff": {
+   "text": "Look at Puff's wide eyes and hands up.",
+   "speaker": "rumble"
+  },
+  "sd.hint.okay.puff": {
+   "text": "All feelings are OK. What does Puff's face show?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.puff.happy.sad": {
+   "text": "Puff has a big smile. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.puff.happy.angry": {
+   "text": "Puff has a big smile. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.puff.happy.scared": {
+   "text": "Puff has a big smile. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.puff.sad.happy": {
+   "text": "Puff has a tear. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.puff.sad.angry": {
+   "text": "Puff has a tear. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.puff.sad.scared": {
+   "text": "Puff has a tear. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.puff.angry.happy": {
+   "text": "Puff has a frown and tight fists. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.puff.angry.sad": {
+   "text": "Puff has a frown and tight fists. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.puff.angry.scared": {
+   "text": "Puff has a frown and tight fists. Who has wide eyes?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.puff.scared.happy": {
+   "text": "Puff has wide eyes. Who has a big smile?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.puff.scared.sad": {
+   "text": "Puff has wide eyes. Who has a tear?",
+   "speaker": "rumble"
+  },
+  "sd.hint.who.puff.scared.angry": {
+   "text": "Puff has wide eyes. Who has a frown and tight fists?",
+   "speaker": "rumble"
+  },
+  "sd.hint.turn.again.puff": {
+   "text": "Puff just had a turn. Who's waiting on the flag?",
+   "speaker": "rumble"
+  },
+  "sd.hint.turn.back.puff": {
+   "text": "Puff is still waiting behind. Who's at the front, on the flag?",
+   "speaker": "rumble"
+  },
+  "sd.hint.join.puff": {
+   "text": "Hmm. How might the friends feel if Puff did that? What could Puff say?",
+   "speaker": "rumble"
+  },
+  "sd.hint.no.puff": {
+   "text": "It's OK to say no. How might Puff feel? Is there a kind way?",
+   "speaker": "rumble"
+  },
+  "sd.hint.calm.puff": {
+   "text": "Big angry feelings are OK. What could Puff do that's safe?",
+   "speaker": "rumble"
+  },
+  "sd.hint.include.puff": {
+   "text": "Hmm. Puff is on her own. How might Puff feel? What could we do?",
+   "speaker": "rumble"
+  },
+  "sd.hint.special": {
+   "text": "Then only one friend gets to play. How could both friends have fun?",
+   "speaker": "rumble"
+  },
+  "sd.hint.fewer": {
+   "text": "Some friends have no slice yet. One for each friend!",
+   "speaker": "rumble"
+  },
+  "sd.hint.more": {
+   "text": "That's more slices than friends. One for each friend, then stop!",
+   "speaker": "rumble"
+  },
+  "sd.hint.photo": {
+   "text": "Look at the friends' mouths. Big smiles!",
+   "speaker": "rumble"
+  },
+  "sd.retry": {
+   "text": "Let's look together.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.swing": {
+   "text": "Puff has a big smile. She might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.shell": {
+   "text": "Bobbo has a big smile. He might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.kite": {
+   "text": "Zuzu has a big smile. She might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.tower": {
+   "text": "Gloop has a big smile. He might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.starfish": {
+   "text": "Hoot has a big smile. He might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.rockpool": {
+   "text": "Rumble has a big smile. He might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.ball": {
+   "text": "Puff has a big smile. She might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.boat": {
+   "text": "Zuzu has a big smile. She might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.bucket": {
+   "text": "Hoot has a big smile. He might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.flag": {
+   "text": "Rumble has a big smile. He might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.kite2": {
+   "text": "Bobbo has a big smile. He might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.tipped": {
+   "text": "Bobbo has a tear. He might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.washed": {
+   "text": "Zuzu has a tear. She might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.stuck": {
+   "text": "Gloop has a tear. He might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.floated": {
+   "text": "Hoot has a tear. He might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.broke": {
+   "text": "Rumble has a tear. He might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.drifted": {
+   "text": "Puff has a tear. She might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.drawing": {
+   "text": "Gloop has a tear. He might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.flagsea": {
+   "text": "Hoot has a tear. He might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.spade": {
+   "text": "Rumble has a tear. He might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.lostshell": {
+   "text": "Zuzu has a tear. She might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.knocked": {
+   "text": "Gloop has a frown and tight fists. He might feel angry.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.tangle": {
+   "text": "Zuzu has a frown and tight fists. She might feel angry.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.flagover": {
+   "text": "Hoot has a frown and tight fists. He might feel angry.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.moat": {
+   "text": "Rumble has a frown and tight fists. He might feel angry.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.tipping": {
+   "text": "Puff has a frown and tight fists. She might feel angry.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.stuckspade": {
+   "text": "Bobbo has a frown and tight fists. He might feel angry.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.kitedown": {
+   "text": "Gloop has a frown and tight fists. He might feel angry.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.splashed": {
+   "text": "Zuzu has a frown and tight fists. She might feel angry.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.crab": {
+   "text": "Zuzu has wide eyes, hands up by her face. She might feel scared.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.wave": {
+   "text": "Hoot has wide eyes, hands up by his face. He might feel scared.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.seagull": {
+   "text": "Bobbo has wide eyes, hands up by his face. He might feel scared.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.cave": {
+   "text": "Puff has wide eyes, hands up by her face. She might feel scared.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.bee": {
+   "text": "Rumble has wide eyes, hands up by his face. He might feel scared.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.jelly": {
+   "text": "Gloop has wide eyes, hands up by his face. He might feel scared.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.crab2": {
+   "text": "Puff has wide eyes, hands up by her face. She might feel scared.",
+   "speaker": "snug"
+  },
+  "sd.model.feel.wave2": {
+   "text": "Rumble has wide eyes, hands up by his face. He might feel scared.",
+   "speaker": "snug"
+  },
+  "sd.model.who.bobbo.happy": {
+   "text": "Bobbo has a big smile. He might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.who.bobbo.sad": {
+   "text": "Bobbo has a tear. He might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.who.bobbo.angry": {
+   "text": "Bobbo has a frown and tight fists. He might feel angry.",
+   "speaker": "snug"
+  },
+  "sd.model.who.bobbo.scared": {
+   "text": "Bobbo has wide eyes. He might feel scared.",
+   "speaker": "snug"
+  },
+  "sd.model.turn.bobbo": {
+   "text": "Bobbo is on the flag stone, so it's Bobbo's turn.",
+   "speaker": "snug"
+  },
+  "sd.model.join.ask.bobbo": {
+   "text": "Bobbo can ask: Can I play?",
+   "speaker": "snug"
+  },
+  "sd.model.join.help.bobbo": {
+   "text": "Bobbo can ask: Can I help?",
+   "speaker": "snug"
+  },
+  "sd.model.no.later.bobbo": {
+   "text": "Bobbo can say: No thanks, maybe later!",
+   "speaker": "snug"
+  },
+  "sd.model.no.nextto.bobbo": {
+   "text": "Bobbo can say: Not now. Want to build next to me?",
+   "speaker": "snug"
+  },
+  "sd.model.calm.breathe.bobbo": {
+   "text": "Bobbo can take slow breaths. That's safe, and it can help.",
+   "speaker": "snug"
+  },
+  "sd.model.calm.stone.bobbo": {
+   "text": "Bobbo can squeeze a calm stone. That's safe, and it can help.",
+   "speaker": "snug"
+  },
+  "sd.model.calm.tell.bobbo": {
+   "text": "Bobbo can tell a grown-up. A grown-up can help.",
+   "speaker": "snug"
+  },
+  "sd.model.include.invite.bobbo": {
+   "text": "We can ask Bobbo: Want to join?",
+   "speaker": "snug"
+  },
+  "sd.model.include.sitwith.bobbo": {
+   "text": "We can go and sit with Bobbo.",
+   "speaker": "snug"
+  },
+  "sd.model.include.wave.bobbo": {
+   "text": "We can wave to Bobbo: Come and play!",
+   "speaker": "snug"
+  },
+  "sd.model.include.spot.bobbo": {
+   "text": "We can save Bobbo a spot in the photo.",
+   "speaker": "snug"
+  },
+  "sd.model.who.zuzu.happy": {
+   "text": "Zuzu has a big smile. She might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.who.zuzu.sad": {
+   "text": "Zuzu has a tear. She might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.who.zuzu.angry": {
+   "text": "Zuzu has a frown and tight fists. She might feel angry.",
+   "speaker": "snug"
+  },
+  "sd.model.who.zuzu.scared": {
+   "text": "Zuzu has wide eyes. She might feel scared.",
+   "speaker": "snug"
+  },
+  "sd.model.turn.zuzu": {
+   "text": "Zuzu is on the flag stone, so it's Zuzu's turn.",
+   "speaker": "snug"
+  },
+  "sd.model.join.ask.zuzu": {
+   "text": "Zuzu can ask: Can I play?",
+   "speaker": "snug"
+  },
+  "sd.model.join.help.zuzu": {
+   "text": "Zuzu can ask: Can I help?",
+   "speaker": "snug"
+  },
+  "sd.model.no.later.zuzu": {
+   "text": "Zuzu can say: No thanks, maybe later!",
+   "speaker": "snug"
+  },
+  "sd.model.no.nextto.zuzu": {
+   "text": "Zuzu can say: Not now. Want to build next to me?",
+   "speaker": "snug"
+  },
+  "sd.model.calm.breathe.zuzu": {
+   "text": "Zuzu can take slow breaths. That's safe, and it can help.",
+   "speaker": "snug"
+  },
+  "sd.model.calm.stone.zuzu": {
+   "text": "Zuzu can squeeze a calm stone. That's safe, and it can help.",
+   "speaker": "snug"
+  },
+  "sd.model.calm.tell.zuzu": {
+   "text": "Zuzu can tell a grown-up. A grown-up can help.",
+   "speaker": "snug"
+  },
+  "sd.model.include.invite.zuzu": {
+   "text": "We can ask Zuzu: Want to join?",
+   "speaker": "snug"
+  },
+  "sd.model.include.sitwith.zuzu": {
+   "text": "We can go and sit with Zuzu.",
+   "speaker": "snug"
+  },
+  "sd.model.include.wave.zuzu": {
+   "text": "We can wave to Zuzu: Come and play!",
+   "speaker": "snug"
+  },
+  "sd.model.include.spot.zuzu": {
+   "text": "We can save Zuzu a spot in the photo.",
+   "speaker": "snug"
+  },
+  "sd.model.who.gloop.happy": {
+   "text": "Gloop has a big smile. He might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.who.gloop.sad": {
+   "text": "Gloop has a tear. He might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.who.gloop.angry": {
+   "text": "Gloop has a frown and tight fists. He might feel angry.",
+   "speaker": "snug"
+  },
+  "sd.model.who.gloop.scared": {
+   "text": "Gloop has wide eyes. He might feel scared.",
+   "speaker": "snug"
+  },
+  "sd.model.turn.gloop": {
+   "text": "Gloop is on the flag stone, so it's Gloop's turn.",
+   "speaker": "snug"
+  },
+  "sd.model.join.ask.gloop": {
+   "text": "Gloop can ask: Can I play?",
+   "speaker": "snug"
+  },
+  "sd.model.join.help.gloop": {
+   "text": "Gloop can ask: Can I help?",
+   "speaker": "snug"
+  },
+  "sd.model.no.later.gloop": {
+   "text": "Gloop can say: No thanks, maybe later!",
+   "speaker": "snug"
+  },
+  "sd.model.no.nextto.gloop": {
+   "text": "Gloop can say: Not now. Want to build next to me?",
+   "speaker": "snug"
+  },
+  "sd.model.calm.breathe.gloop": {
+   "text": "Gloop can take slow breaths. That's safe, and it can help.",
+   "speaker": "snug"
+  },
+  "sd.model.calm.stone.gloop": {
+   "text": "Gloop can squeeze a calm stone. That's safe, and it can help.",
+   "speaker": "snug"
+  },
+  "sd.model.calm.tell.gloop": {
+   "text": "Gloop can tell a grown-up. A grown-up can help.",
+   "speaker": "snug"
+  },
+  "sd.model.include.invite.gloop": {
+   "text": "We can ask Gloop: Want to join?",
+   "speaker": "snug"
+  },
+  "sd.model.include.sitwith.gloop": {
+   "text": "We can go and sit with Gloop.",
+   "speaker": "snug"
+  },
+  "sd.model.include.wave.gloop": {
+   "text": "We can wave to Gloop: Come and play!",
+   "speaker": "snug"
+  },
+  "sd.model.include.spot.gloop": {
+   "text": "We can save Gloop a spot in the photo.",
+   "speaker": "snug"
+  },
+  "sd.model.who.hoot.happy": {
+   "text": "Hoot has a big smile. He might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.who.hoot.sad": {
+   "text": "Hoot has a tear. He might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.who.hoot.angry": {
+   "text": "Hoot has a frown and tight fists. He might feel angry.",
+   "speaker": "snug"
+  },
+  "sd.model.who.hoot.scared": {
+   "text": "Hoot has wide eyes. He might feel scared.",
+   "speaker": "snug"
+  },
+  "sd.model.turn.hoot": {
+   "text": "Hoot is on the flag stone, so it's Hoot's turn.",
+   "speaker": "snug"
+  },
+  "sd.model.join.ask.hoot": {
+   "text": "Hoot can ask: Can I play?",
+   "speaker": "snug"
+  },
+  "sd.model.join.help.hoot": {
+   "text": "Hoot can ask: Can I help?",
+   "speaker": "snug"
+  },
+  "sd.model.no.later.hoot": {
+   "text": "Hoot can say: No thanks, maybe later!",
+   "speaker": "snug"
+  },
+  "sd.model.no.nextto.hoot": {
+   "text": "Hoot can say: Not now. Want to build next to me?",
+   "speaker": "snug"
+  },
+  "sd.model.calm.breathe.hoot": {
+   "text": "Hoot can take slow breaths. That's safe, and it can help.",
+   "speaker": "snug"
+  },
+  "sd.model.calm.stone.hoot": {
+   "text": "Hoot can squeeze a calm stone. That's safe, and it can help.",
+   "speaker": "snug"
+  },
+  "sd.model.calm.tell.hoot": {
+   "text": "Hoot can tell a grown-up. A grown-up can help.",
+   "speaker": "snug"
+  },
+  "sd.model.include.invite.hoot": {
+   "text": "We can ask Hoot: Want to join?",
+   "speaker": "snug"
+  },
+  "sd.model.include.sitwith.hoot": {
+   "text": "We can go and sit with Hoot.",
+   "speaker": "snug"
+  },
+  "sd.model.include.wave.hoot": {
+   "text": "We can wave to Hoot: Come and play!",
+   "speaker": "snug"
+  },
+  "sd.model.include.spot.hoot": {
+   "text": "We can save Hoot a spot in the photo.",
+   "speaker": "snug"
+  },
+  "sd.model.who.rumble.happy": {
+   "text": "Rumble has a big smile. He might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.who.rumble.sad": {
+   "text": "Rumble has a tear. He might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.who.rumble.angry": {
+   "text": "Rumble has a frown and tight fists. He might feel angry.",
+   "speaker": "snug"
+  },
+  "sd.model.who.rumble.scared": {
+   "text": "Rumble has wide eyes. He might feel scared.",
+   "speaker": "snug"
+  },
+  "sd.model.turn.rumble": {
+   "text": "Rumble is on the flag stone, so it's Rumble's turn.",
+   "speaker": "snug"
+  },
+  "sd.model.join.ask.rumble": {
+   "text": "Rumble can ask: Can I play?",
+   "speaker": "snug"
+  },
+  "sd.model.join.help.rumble": {
+   "text": "Rumble can ask: Can I help?",
+   "speaker": "snug"
+  },
+  "sd.model.no.later.rumble": {
+   "text": "Rumble can say: No thanks, maybe later!",
+   "speaker": "snug"
+  },
+  "sd.model.no.nextto.rumble": {
+   "text": "Rumble can say: Not now. Want to build next to me?",
+   "speaker": "snug"
+  },
+  "sd.model.calm.breathe.rumble": {
+   "text": "Rumble can take slow breaths. That's safe, and it can help.",
+   "speaker": "snug"
+  },
+  "sd.model.calm.stone.rumble": {
+   "text": "Rumble can squeeze a calm stone. That's safe, and it can help.",
+   "speaker": "snug"
+  },
+  "sd.model.calm.tell.rumble": {
+   "text": "Rumble can tell a grown-up. A grown-up can help.",
+   "speaker": "snug"
+  },
+  "sd.model.include.invite.rumble": {
+   "text": "We can ask Rumble: Want to join?",
+   "speaker": "snug"
+  },
+  "sd.model.include.sitwith.rumble": {
+   "text": "We can go and sit with Rumble.",
+   "speaker": "snug"
+  },
+  "sd.model.include.wave.rumble": {
+   "text": "We can wave to Rumble: Come and play!",
+   "speaker": "snug"
+  },
+  "sd.model.include.spot.rumble": {
+   "text": "We can save Rumble a spot in the photo.",
+   "speaker": "snug"
+  },
+  "sd.model.who.puff.happy": {
+   "text": "Puff has a big smile. She might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.model.who.puff.sad": {
+   "text": "Puff has a tear. She might feel sad.",
+   "speaker": "snug"
+  },
+  "sd.model.who.puff.angry": {
+   "text": "Puff has a frown and tight fists. She might feel angry.",
+   "speaker": "snug"
+  },
+  "sd.model.who.puff.scared": {
+   "text": "Puff has wide eyes. She might feel scared.",
+   "speaker": "snug"
+  },
+  "sd.model.turn.puff": {
+   "text": "Puff is on the flag stone, so it's Puff's turn.",
+   "speaker": "snug"
+  },
+  "sd.model.join.ask.puff": {
+   "text": "Puff can ask: Can I play?",
+   "speaker": "snug"
+  },
+  "sd.model.join.help.puff": {
+   "text": "Puff can ask: Can I help?",
+   "speaker": "snug"
+  },
+  "sd.model.no.later.puff": {
+   "text": "Puff can say: No thanks, maybe later!",
+   "speaker": "snug"
+  },
+  "sd.model.no.nextto.puff": {
+   "text": "Puff can say: Not now. Want to build next to me?",
+   "speaker": "snug"
+  },
+  "sd.model.calm.breathe.puff": {
+   "text": "Puff can take slow breaths. That's safe, and it can help.",
+   "speaker": "snug"
+  },
+  "sd.model.calm.stone.puff": {
+   "text": "Puff can squeeze a calm stone. That's safe, and it can help.",
+   "speaker": "snug"
+  },
+  "sd.model.calm.tell.puff": {
+   "text": "Puff can tell a grown-up. A grown-up can help.",
+   "speaker": "snug"
+  },
+  "sd.model.include.invite.puff": {
+   "text": "We can ask Puff: Want to join?",
+   "speaker": "snug"
+  },
+  "sd.model.include.sitwith.puff": {
+   "text": "We can go and sit with Puff.",
+   "speaker": "snug"
+  },
+  "sd.model.include.wave.puff": {
+   "text": "We can wave to Puff: Come and play!",
+   "speaker": "snug"
+  },
+  "sd.model.include.spot.puff": {
+   "text": "We can save Puff a spot in the photo.",
+   "speaker": "snug"
+  },
+  "sd.model.special.turns": {
+   "text": "They can take turns: one goes first, then the other.",
+   "speaker": "snug"
+  },
+  "sd.model.special.together": {
+   "text": "They can play with it together.",
+   "speaker": "snug"
+  },
+  "sd.model.share": {
+   "text": "One slice for each friend. Now tap Ready!",
+   "speaker": "snug"
+  },
+  "sd.model.photo": {
+   "text": "Everyone has a big smile. They might feel happy.",
+   "speaker": "snug"
+  },
+  "sd.praise.face.happy.bobbo": {
+   "text": "You saw Bobbo's big smile!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.sad.bobbo": {
+   "text": "You saw Bobbo's tear!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.angry.bobbo": {
+   "text": "You saw Bobbo's frown and tight fists!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.scared.bobbo": {
+   "text": "You saw Bobbo's wide eyes!",
+   "speaker": "snug"
+  },
+  "sd.praise.turn.bobbo": {
+   "text": "Bobbo waited on the flag. Now it's Bobbo's turn!",
+   "speaker": "snug"
+  },
+  "sd.praise.join.bobbo": {
+   "text": "Bobbo asked. Now they can play together!",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.breathe.bobbo": {
+   "text": "Slow breaths can help Bobbo feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.stone.bobbo": {
+   "text": "Squeezing a calm stone can help Bobbo feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.tell.bobbo": {
+   "text": "A grown-up can help Bobbo feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.include.bobbo": {
+   "text": "Now Bobbo is in the photo too!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.happy.zuzu": {
+   "text": "You saw Zuzu's big smile!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.sad.zuzu": {
+   "text": "You saw Zuzu's tear!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.angry.zuzu": {
+   "text": "You saw Zuzu's frown and tight fists!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.scared.zuzu": {
+   "text": "You saw Zuzu's wide eyes!",
+   "speaker": "snug"
+  },
+  "sd.praise.turn.zuzu": {
+   "text": "Zuzu waited on the flag. Now it's Zuzu's turn!",
+   "speaker": "snug"
+  },
+  "sd.praise.join.zuzu": {
+   "text": "Zuzu asked. Now they can play together!",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.breathe.zuzu": {
+   "text": "Slow breaths can help Zuzu feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.stone.zuzu": {
+   "text": "Squeezing a calm stone can help Zuzu feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.tell.zuzu": {
+   "text": "A grown-up can help Zuzu feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.include.zuzu": {
+   "text": "Now Zuzu is in the photo too!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.happy.gloop": {
+   "text": "You saw Gloop's big smile!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.sad.gloop": {
+   "text": "You saw Gloop's tear!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.angry.gloop": {
+   "text": "You saw Gloop's frown and tight fists!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.scared.gloop": {
+   "text": "You saw Gloop's wide eyes!",
+   "speaker": "snug"
+  },
+  "sd.praise.turn.gloop": {
+   "text": "Gloop waited on the flag. Now it's Gloop's turn!",
+   "speaker": "snug"
+  },
+  "sd.praise.join.gloop": {
+   "text": "Gloop asked. Now they can play together!",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.breathe.gloop": {
+   "text": "Slow breaths can help Gloop feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.stone.gloop": {
+   "text": "Squeezing a calm stone can help Gloop feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.tell.gloop": {
+   "text": "A grown-up can help Gloop feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.include.gloop": {
+   "text": "Now Gloop is in the photo too!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.happy.hoot": {
+   "text": "You saw Hoot's big smile!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.sad.hoot": {
+   "text": "You saw Hoot's tear!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.angry.hoot": {
+   "text": "You saw Hoot's frown and tight fists!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.scared.hoot": {
+   "text": "You saw Hoot's wide eyes!",
+   "speaker": "snug"
+  },
+  "sd.praise.turn.hoot": {
+   "text": "Hoot waited on the flag. Now it's Hoot's turn!",
+   "speaker": "snug"
+  },
+  "sd.praise.join.hoot": {
+   "text": "Hoot asked. Now they can play together!",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.breathe.hoot": {
+   "text": "Slow breaths can help Hoot feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.stone.hoot": {
+   "text": "Squeezing a calm stone can help Hoot feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.tell.hoot": {
+   "text": "A grown-up can help Hoot feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.include.hoot": {
+   "text": "Now Hoot is in the photo too!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.happy.rumble": {
+   "text": "You saw Rumble's big smile!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.sad.rumble": {
+   "text": "You saw Rumble's tear!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.angry.rumble": {
+   "text": "You saw Rumble's frown and tight fists!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.scared.rumble": {
+   "text": "You saw Rumble's wide eyes!",
+   "speaker": "snug"
+  },
+  "sd.praise.turn.rumble": {
+   "text": "Rumble waited on the flag. Now it's Rumble's turn!",
+   "speaker": "snug"
+  },
+  "sd.praise.join.rumble": {
+   "text": "Rumble asked. Now they can play together!",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.breathe.rumble": {
+   "text": "Slow breaths can help Rumble feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.stone.rumble": {
+   "text": "Squeezing a calm stone can help Rumble feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.tell.rumble": {
+   "text": "A grown-up can help Rumble feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.include.rumble": {
+   "text": "Now Rumble is in the photo too!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.happy.puff": {
+   "text": "You saw Puff's big smile!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.sad.puff": {
+   "text": "You saw Puff's tear!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.angry.puff": {
+   "text": "You saw Puff's frown and tight fists!",
+   "speaker": "snug"
+  },
+  "sd.praise.face.scared.puff": {
+   "text": "You saw Puff's wide eyes!",
+   "speaker": "snug"
+  },
+  "sd.praise.turn.puff": {
+   "text": "Puff waited on the flag. Now it's Puff's turn!",
+   "speaker": "snug"
+  },
+  "sd.praise.join.puff": {
+   "text": "Puff asked. Now they can play together!",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.breathe.puff": {
+   "text": "Slow breaths can help Puff feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.stone.puff": {
+   "text": "Squeezing a calm stone can help Puff feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.calm.tell.puff": {
+   "text": "A grown-up can help Puff feel calm.",
+   "speaker": "snug"
+  },
+  "sd.praise.include.puff": {
+   "text": "Now Puff is in the photo too!",
+   "speaker": "snug"
+  },
+  "sd.praise.photo": {
+   "text": "You saw all the big smiles!",
+   "speaker": "snug"
+  },
+  "sd.praise.no.later": {
+   "text": "No thanks, maybe later: a kind way to say no.",
+   "speaker": "snug"
+  },
+  "sd.praise.no.nextto": {
+   "text": "Building side by side: a kind way to say no.",
+   "speaker": "snug"
+  },
+  "sd.praise.special.turns": {
+   "text": "Taking turns: everyone gets a go!",
+   "speaker": "snug"
+  },
+  "sd.praise.special.together": {
+   "text": "Playing together: both friends have fun!",
+   "speaker": "snug"
+  },
+  "sd.praise.share": {
+   "text": "{n} friends, {n} slices. One each!",
+   "speaker": "snug",
+   "vary": {
+    "n": [
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  },
+  "sd.praise.model": {
+   "text": "We looked together, and you found one that fits!",
+   "speaker": "snug"
+  },
+  "sd.idle": {
+   "text": "Hold a card to hear it. Tap one to choose it.",
+   "speaker": "snug"
+  },
+  "sd.idle.share": {
+   "text": "Tap a slice to give it to a friend. Then tap Ready.",
+   "speaker": "snug"
+  },
+  "sd.check": {
+   "text": "All done? Tap Ready!",
+   "speaker": "snug"
+  },
+  "sd.breathe.in": {
+   "text": "Breathe in slowly, like a wave coming in.",
+   "speaker": "rumble"
+  },
+  "sd.breathe.out": {
+   "text": "And out, like the wave going back.",
+   "speaker": "rumble"
+  }
+ }
+}
