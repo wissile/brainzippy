@@ -138,6 +138,8 @@
 .mp-model li.is-on { opacity: 1; transform: none; }
 .mp-panel:has(.mp-model) .mp-method, .mp-panel:has(.mp-model) .mp-opt.is-out, .mp-panel:has(.mp-model) .mp-qcard { display: none; }
 .mp-stage .is-model:focus-visible { outline-color: var(--ink); }
+/* the modelled control always shows its focus ring (also when focus arrives without a key press) */
+.mp-stage .is-model:focus { outline: 4px solid var(--ink); outline-offset: 2px; }
 .mp-tray-row, .mp-nobasket { display: none; }
 .mp-icon { width: 100%; height: 100%; display: block; }
 .mp-sticker { width: 100%; height: auto; }

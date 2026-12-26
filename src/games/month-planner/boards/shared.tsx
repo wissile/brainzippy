@@ -96,7 +96,7 @@ function MonthBadge({ progress }: { progress: BoardProps["progress"] }) {
       <span className="mp-badge-dots" aria-hidden="true">
         {Array.from({ length: pr.total }, (_, i) => <span key={i} className={`mp-badge-dot ${i < done ? "is-on" : ""}`}>{i < done ? "✓" : ""}</span>)}
       </span>
-      <span className="mp-badge-text">{done}/{pr.total} jobs</span>
+      <span className="mp-badge-text">{`${done}/${pr.total} jobs`}</span>
     </span>
   );
 }

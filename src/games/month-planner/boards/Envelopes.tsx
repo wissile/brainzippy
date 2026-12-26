@@ -96,7 +96,7 @@ export function EnvelopesBoard({ st, act, alongIndex, busy, progress, say }: Boa
               <caption>Take each envelope from the pay</caption>
               <tbody>
                 <tr><th scope="row">Pay</th><td className="mp-num">{fmt(pay)}</td></tr>
-                {envs.slice(0, 4).map(([name, v]) => <tr key={name}><th scope="row">− {name}</th><td className="mp-num">{fmt(v!)}</td></tr>)}
+                {envs.slice(0, 4).map(([name, v]) => <tr key={name}><th scope="row">{`− ${name}`}</th><td className="mp-num">{fmt(v!)}</td></tr>)}
                 <tr className="mp-totalrow"><th scope="row">= Fun</th><td className="mp-num">?</td></tr>
               </tbody>
             </table>

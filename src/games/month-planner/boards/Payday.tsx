@@ -36,7 +36,7 @@ export function PaydayBoard({ st, act, alongIndex, busy, progress, say }: BoardP
             <div className={`mp-hours n-${h} ${chips ? "has-chips" : ""}`} data-testid="mp-hours" data-chips={chips ? "on" : "off"} aria-hidden="true">
               {Array.from({ length: h }, (_, i) => (
                 <span key={i} className="mp-hour">
-                  <span className="mp-hour-n">Hour {i + 1}</span>
+                  <span className="mp-hour-n">{`Hour ${i + 1}`}</span>
                   {chips && <span className="mp-chip">{fmt(r)}</span>}
                 </span>
               ))}
@@ -63,16 +63,16 @@ export function PaydayBoard({ st, act, alongIndex, busy, progress, say }: BoardP
             <caption>Pay slip <small>(simplified, game numbers)</small></caption>
             <tbody>
               <tr><th scope="row">Pay before deductions</th><td className="mp-num">{fmt(g)}</td></tr>
-              <tr><th scope="row">Taxes and other deductions</th><td className="mp-num">− {fmt(d)}</td></tr>
+              <tr><th scope="row">Taxes and other deductions</th><td className="mp-num">{`− ${fmt(d)}`}</td></tr>
               <tr className="mp-totalrow"><th scope="row">Take-home pay</th><td className="mp-num">{f.reveal ? fmt(g - d) : "?"}</td></tr>
             </tbody>
           </table>
           {f.hinted && !f.reveal && (
             <div className="mp-split" data-testid="mp-split">
-              <span className="mp-split-whole">{fmt(g)} =</span>
+              <span className="mp-split-whole">{`${fmt(g)} =`}</span>
               <span className="mp-split-part is-take">take-home ?</span>
               <span className="mp-split-plus" aria-hidden="true">+</span>
-              <span className="mp-split-part is-out">deductions {fmt(d)}</span>
+              <span className="mp-split-part is-out">{`deductions ${fmt(d)}`}</span>
             </div>
           )}
           <Note testid="mp-simplified">{DEDUCTIONS_MODEL}</Note>

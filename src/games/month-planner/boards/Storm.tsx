@@ -65,7 +65,7 @@ export function StormBoard({ st, act, alongIndex, busy, progress, say }: BoardPr
               <tr className="mp-totalrow"><th scope="row">More needed</th><td className="mp-num">{f.reveal ? fmt(rp - em) : "?"}</td></tr>
             </tbody>
           </table>
-          {f.solved && <p className="mp-endnote" data-testid="mp-covered">Budge covers the {fmt(rp - em)} more from her Fun envelope this month.</p>}
+          {f.solved && <p className="mp-endnote" data-testid="mp-covered">{`Budge covers the ${fmt(rp - em)} more from her Fun envelope this month.`}</p>}
           {f.hinted && !f.reveal && (
             <Bars testid="mp-gapbars" max={rp} caption="The gap is the part of the repair the fund doesn't reach." rows={[{ label: "Repair", value: rp, tone: "over" }, { label: "Fund", value: em, tone: "pay", mark: "+ ? more" }]} />
           )}
@@ -101,7 +101,7 @@ export function ChoiceBoard({ st, act, alongIndex, busy, progress, say }: BoardP
             {things.map((t, i) => (
               <li key={t} className={`mp-thingcard ${i === 0 ? "is-chosen" : ""}`}>
                 <ThingIcon thing={t} />
-                <span className="mp-thing-name">The {thingName(t)}</span>
+                <span className="mp-thing-name">{`The ${thingName(t)}`}</span>
                 <span className="mp-tag">{fmt(price)}</span>
                 {i === 0 && <span className="mp-chosen">▲ Budge's choice</span>}
               </li>
