@@ -111,7 +111,7 @@ Every control is a `<button>` with an action label and a `data-testid` (`choice`
 by keyboard, by mouse or touch, muted with captions, and with no drag anywhere. Ruled-out and placed items leave the Tab order;
 focus moves only for keyboard users (a new board, a miss, the model), never after a mouse or touch miss. Each case has an
 `sr-only` description (givens only, never the right card's words, unit-tested); the poster and needs board have text labels.
-State is never colour alone (✓, ✗, "(done)", "(look again)", dotted outline). Targets ≥ 44 px (cards 48–56 px where there is
+State is never colour alone (✓, ✗, "(done)", ↻ with a dotted outline and "look again" in the button label). Targets ≥ 44 px (cards 48–56 px where there is
 room); text ≥ 12 px. Short landscape: no tab row, the poster becomes a strip of short steps, the builder puts slots and tiles
 side by side, ruled-out cards are hidden. Reduced motion: no loops or transforms; the model glow is a static ring and the
 focus outline stays.

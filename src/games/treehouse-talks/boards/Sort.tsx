@@ -55,7 +55,7 @@ export function SortBoard({ st, act, busy, say, progress }: BoardProps) {
             const isAgain = again.includes(it.id) && pick[it.id] === undefined && f.canAct;
             return (
               <li key={it.id} className={`tt-sort-row ${isLocked ? "is-locked" : ""} ${isAgain ? "is-again" : ""}`} data-testid="sort-card" data-value={it.id}>
-                <span className="tt-sort-text">{isAgain ? `${it.text} (look again)` : it.text}</span>
+                <span className="tt-sort-text">{isAgain ? `↻ ${it.text}` : it.text}</span>
                 <span className="tt-bins" role="group" aria-label={it.text}>
                   {a.targets.map((t) => {
                     const on = shown[it.id] === t.id;
@@ -69,7 +69,7 @@ export function SortBoard({ st, act, busy, say, progress }: BoardProps) {
                         data-card={it.id}
                         data-value={t.id}
                         aria-pressed={on}
-                        aria-label={`${t.text}: ${it.text}${on && isLocked ? " (kept)" : ""}`}
+                        aria-label={`${t.text}: ${it.text}${on && isLocked ? " (kept)" : isAgain ? " (look again)" : ""}`}
                         aria-disabled={inert}
                         tabIndex={inert ? -1 : undefined}
                         onFocus={speakOnNav(say, it.say)}

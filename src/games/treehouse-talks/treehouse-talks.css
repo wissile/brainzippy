@@ -210,7 +210,11 @@
 @container tt-stage (max-width: 560px) {
   /* slot and sort boards need the height: no portraits, the scene only as tall as its words */
   .layout-slots .tt-who, .layout-sort .tt-who { display: none; }
-  .layout-slots .tt-scene, .layout-sort .tt-scene { flex: none; min-height: 0; }
+  .layout-slots .tt-scene, .layout-sort .tt-scene { flex: none; min-height: 0; container-type: normal; padding: 4px 8px; }
+  .layout-slots .tt-tabrow, .layout-sort .tt-tabrow, .layout-slots .tt-case-tag, .layout-sort .tt-case-tag { display: none; }
+  .layout-slots .tt-case-text, .layout-sort .tt-case-text { font-size: 14px; line-height: 1.22; }
+  .layout-sort .tt-sort-text { font-size: 13.5px; }
+  .layout-slots .tt-note, .layout-sort .tt-note { font-size: 13px; line-height: 1.2; padding: 3px 8px; }
   .layout-slots .tt-panel, .layout-sort .tt-panel { flex: 1 1 auto; }
   .mode-order .tt-tiles, .mode-plan .tt-tiles { grid-template-columns: minmax(0, 1fr); }
   .tt-slots { gap: 4px; }
