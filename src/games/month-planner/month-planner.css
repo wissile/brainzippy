@@ -242,7 +242,7 @@
 /* Month-End Review: the calendar strip */
 .mp-sheet-review { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
 .mp-cal { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: min(100%, 640px); }
-.mp-week { display: flex; flex-direction: column; gap: 1px; padding: 4px 6px; border-radius: 10px; background: #fff; border: 2px solid var(--ink); font-size: 13.5px; line-height: 1.2; }
+.mp-week { display: flex; flex-direction: column; gap: 1px; padding: 4px 6px; border-radius: 10px; background: #fff; border: 2px solid var(--ink); font-size: 13.5px; line-height: 1.4; } /* taller than any glyph box, so a wrapped line never overlaps the one above */
 .mp-week-n { font-weight: 900; font-size: 14px; color: var(--teal); }
 .mp-week-l { font-weight: 700; }
 .mp-week-r { font-weight: 900; font-family: var(--mono); font-size: 13px; }
@@ -313,7 +313,7 @@
   /* the ledger carries every envelope, so the envelope cards give way to it after a miss */
   .mp-sheet:has(.mp-ledger) .mp-envs { display: none; }
   .mp-cal { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-  .mp-week { padding: 2px 6px; font-size: 12.5px; }
+  .mp-week { padding: 2px 6px; font-size: 12.5px; line-height: 1.2; }
   .mp-week-n { font-size: 13px; }
   .mp-week-r { font-size: 12.5px; }
   .mp-endnote, .mp-rules, .mp-repair, .mp-paybar { font-size: 12.5px; }
@@ -394,7 +394,7 @@
   .mp-sheet:has(.mp-ledger) .mp-envs { display: none; }
   .mp-ledger th, .mp-ledger td { padding: 0 6px; }
   .mp-cal { gap: 4px; }
-  .mp-week { padding: 2px 4px; font-size: 12px; }
+  .mp-week { padding: 2px 4px; font-size: 12px; line-height: 1.2; }
   .mp-week-n { font-size: 12.5px; }
   .mp-week-r { font-size: 12px; }
   .mp-endnote, .mp-rules, .mp-repair, .mp-paybar { font-size: 12px; padding-block: 1px; }
