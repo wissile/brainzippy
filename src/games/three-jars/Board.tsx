@@ -78,7 +78,10 @@ const usesNumbers = (ex: BoardProps["st"]["exercise"]): boolean => ex.answer.kin
 function NumberTray({ st, act }: BoardProps) {
   const ex = st.exercise;
   const root = useRef<HTMLDivElement>(null);
-  useMissFocus(st, root, '[data-testid="choice"].is-model', '[data-testid="choice"]:not(.is-out)');
+  // after a first miss on a counting board the hint asks the child to touch the coins: focus goes to the first coin
+  // (QA H3); with the model showing, to the glowing card
+  const counting = formOf(ex) === "same" || formOf(ex) === "mixed";
+  useMissFocus(st, root, '[data-testid="choice"].is-model', ...(counting ? ['[data-testid="touch"]:not([aria-disabled="true"])'] : []), '[data-testid="choice"]:not(.is-out)');
   const goal = formOf(ex) === "goal";
   const list = ex.answer.kind === "number" ? [...(ex.answer.choices ?? [])] : [];
   const sayOf = (c: number): ReadItem | null => {
@@ -95,7 +98,7 @@ function NumberTray({ st, act }: BoardProps) {
   const value = ex.answer.value;
   const label = (c: number) => (goal ? String(c) : fmt(c));
   return (
-    <div ref={root} className="choice-tray tj-numbers" role="group" aria-label={goal ? "How many weeks? Choose a card" : "How much? Choose an amount"}>
+    <div ref={root} className="choice-tray tj-numbers" role="group" aria-label={goal ? "How many weeks? Choose a card" : "How much? Choose an amount"} aria-describedby={`${ex.id}-d`}>
       {list.map((c) => {
         const out = st.eliminated.includes(c);
         const isModel = st.model === c && !celebrate;

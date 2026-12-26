@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bobbo } from "../../characters/Bobbo";
 import { Rumble } from "../../characters/Crew";
 import { audio } from "../../audio/AudioEngine";
@@ -30,19 +30,23 @@ const sayOf = (o: AnswerOption): ReadItem[] => (o.say ? [{ id: o.id, line: o.say
 /** A coin's share of a box: its real diameter against the quarter's (the biggest). */
 const coinScale = (c: Coin) => COIN[c].mm / COIN[25].mm;
 
-function Layout({ props, scene, children, form, live = "", sceneClass = "" }: { props: P; scene?: React.ReactNode; children: (descId: string) => React.ReactNode; form: string; live?: string; sceneClass?: string }) {
+function Layout({ props, scene, children, form, live = "", sceneClass = "", note = "" }: { props: P; scene?: React.ReactNode; children: (descId: string) => React.ReactNode; form: string; live?: string; sceneClass?: string; note?: string }) {
   const { st } = props;
   const { reducedMotion, celebrate } = useCommon(st);
-  const descId = useId();
+  // a fixed id per exercise, so the tray outside the board can point at the same description (QA M4)
+  const descId = descIdOf(st.exercise.id);
   return (
     <div className={`tj-board mode-${form} ${scene ? "has-scene" : ""} ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="tj-board" data-mode={form}>
       <p className="sr-only" id={descId}>{st.exercise.a11yDescription}</p>
       {scene && <div className={`tj-scene ${sceneClass}`} aria-hidden="true" data-tj-idle="">{scene}</div>}
       {children(descId)}
+      {note && <p className="sr-only">{note}</p>}
       <p className="sr-only" aria-live="polite">{live}</p>
     </div>
   );
 }
+/** The board's sr-only scene description id (the tray, pools and pile point at it). */
+export const descIdOf = (exId: string) => `${exId}-d`;
 
 /** A coin that flips from its emblem face to its value face (reduced motion: the value face fades in). */
 function FlipCoin({ c, flipped, size = 1 }: { c: Coin; flipped: boolean; size?: number }) {
@@ -70,7 +74,7 @@ export function ValueBoard(props: P) {
   const said = !flipped && typeof st.eliminated.at(-1) === "string" ? valueOfId(st.eliminated.at(-1) as string) : null;
   const named = said !== null && isCoinValue(said) ? said : null;
   return (
-    <Layout props={props} form="value" sceneClass="tj-coin-stage" live={flipped ? `The coin turns over: ${coinWords(c)}.` : named ? `Compare: ${words(named)} is the ${COIN[named].name}, ${lookWords(named)}. This coin is ${lookWords(c)}.` : ""} scene={
+    <Layout props={props} form="value" sceneClass="tj-coin-stage" live={flipped ? `The coin turns over: ${coinWords(c)}.` : ""} note={named ? `Compare: ${words(named)} is the ${COIN[named].name}, ${lookWords(named)}. This coin is ${lookWords(c)}.` : ""} scene={
       named ? (
         <span className="tj-compare" data-testid="compare">
           <span className="tj-compare-coin"><span className="tj-compare-pic"><FlipCoin c={c} flipped={false} size={1} /></span><span className="tj-compare-word">This coin</span></span>
@@ -178,6 +182,9 @@ export function MatchBoard(props: P) {
   const ex = st.exercise;
   const { a, assign, okLocked, selected, setSelected, place, takeBack, undo, drag, act2, root } = usePlacing(props, { many: false });
   const { speaking, celebrate } = useCommon(st);
+  // after a miss Ready is disabled again: focus goes to the first live thing to place, or the glowing control (QA M3)
+  useMissFocus(st, root, '[data-testid="done"].is-model', '[data-testid="item"]:not([aria-disabled="true"])');
+
   if (!a) throw new Error("match");
   const model = st.model && typeof st.model === "object" && !Array.isArray(st.model) ? (st.model as Record<string, string>) : null;
   const shown: Record<string, string> = model ? Object.fromEntries(modelSlice(a.items.map((i) => i.id), alongIndex, st.phase).map((id) => [id, model[id]!])) : assign;
@@ -231,7 +238,7 @@ export function MatchBoard(props: P) {
           );
         })}
       </div>
-      <div className="tj-pool" ref={poolRef} role="group" aria-label="Coins to put on their values" data-tj-idle="">
+      <div className="tj-pool" ref={poolRef} role="group" aria-label="Coins to put on their values" aria-describedby={descIdOf(ex.id)} data-tj-idle="">
         {a.items.map((it) => {
           if (shown[it.id] !== undefined) return <span key={it.id} className="tj-pool-gap" style={{ width: coinBox, height: coinBox }} aria-hidden="true" />;
           const c = coinOfId(it.id);
@@ -272,9 +279,14 @@ export { SPARE };
 // ---------------------------------------------------------------- Count the Jar
 
 /** The jar's coins, stacked by kind (the coins worth the most first), at true relative sizes. */
-function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, liveTouch }: { jar: Jar; face?: "emblem" | "value"; lit?: number; touched?: readonly number[]; onTouch?: (i: number) => void; running?: readonly number[]; liveTouch?: boolean }) {
+function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, liveTouch }: { jar: Jar; face?: "emblem" | "value"; lit?: number; touched?: readonly number[]; onTouch?: (i: number, keyboard?: boolean) => void; running?: readonly number[]; liveTouch?: boolean }) {
   const list = coinList(jar);
   const [ref, box] = useSize<HTMLDivElement>();
+  // counted coins carry a running-total label just under the coin (clear of its numeral, QA L3): the rows open up for
+  // it whenever labels can show, and the last row keeps room below for its label
+  const labelled = !!onTouch || lit >= 0;
+  const gapY = labelled ? LABEL_GAP : 6;
+  const below = labelled ? LABEL_BELOW : 0;
   // the biggest coin present sets the cell; a touch coin is a ≥ 64 px button
   const n = list.length;
   // the column count that gives the biggest cells in this box
@@ -282,14 +294,18 @@ function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, li
   let cell = 0;
   for (let c = 1; c <= Math.max(1, n); c++) {
     const r = Math.ceil(n / c);
-    const size = Math.floor(Math.min((box.w - 6 * (c - 1)) / c, (box.h - 6 * (r - 1)) / r, 110));
+    const size = Math.floor(Math.min((box.w - 6 * (c - 1)) / c, (box.h - below - gapY * (r - 1)) / r, 110));
     if (size > cell) { cell = size; cols = c; }
   }
-  // touch coins are never under 64 px: if the best grid is smaller, take the fewest columns whose row still fits the
-  // width at 64 px (the jar grows a row rather than spilling sideways into the tray)
+  // touch coins are never under 64 px: take a column count whose grid fits the box both ways at 64 px (QA H2); if
+  // none does, the one that overflows least
   if (onTouch && cell < 64) {
-    const fit = Math.max(1, Math.min(n, Math.floor((box.w + 6) / 70)));
-    cols = fit;
+    let best = Infinity;
+    for (let c = 1; c <= Math.max(1, n); c++) {
+      const r = Math.ceil(n / c);
+      const over = Math.max(0, c * 64 + 6 * (c - 1) - box.w) + Math.max(0, r * 64 + gapY * (r - 1) + below - box.h);
+      if (over < best) { best = over; cols = c; }
+    }
   }
   // a coin that shows its value is never drawn so small that its numeral drops under 12 px
   const size = onTouch ? Math.max(64, cell) : face === "value" ? Math.max(MIN_COIN_CELL, cell) : Math.max(28, cell);
@@ -297,7 +313,7 @@ function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, li
   // coin showing its value and a "× n" tag (money.md J2.3: coins in a jar are drawn as stacks by kind)
   if (!onTouch && cell < MIN_COIN_CELL && lit < 0) return <KindStacks jar={jar} face={face} />;
   return (
-    <div className="tj-jar-coins" ref={ref} style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)` }}>
+    <div className="tj-jar-coins" ref={ref} style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, rowGap: gapY, paddingBottom: below }}>
       {list.map((c, i) => {
         const on = i <= lit;
         const tIdx = touched?.indexOf(i) ?? -1;
@@ -314,7 +330,7 @@ function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, li
             <button key={i} type="button" className={`tj-jc tj-touch ${done ? "is-touched" : ""} ${on ? "is-lit" : ""}`} style={{ width: size, height: size }} data-testid="touch" data-value={i}
               aria-disabled={!liveTouch || done} tabIndex={liveTouch && !done ? 0 : -1}
               aria-label={`${COIN[c].name}${done ? `, counted: ${words(running?.[tIdx] ?? 0)} so far` : ". Press to count it"}`}
-              onClick={() => liveTouch && !done && onTouch(i)}>{coin}</button>
+              onClick={(e) => liveTouch && !done && onTouch(i, e.detail === 0)}>{coin}</button>
           );
         }
         return <span key={i} className={`tj-jc ${on ? "is-lit" : ""}`} style={{ width: size, height: size }} aria-hidden="true">{coin}</span>;
@@ -323,39 +339,110 @@ function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, li
   );
 }
 
+/** Row gap and room under the last row when counted coins carry their running-total label below the coin. */
+const LABEL_GAP = 10;
+const LABEL_BELOW = 14;
 /** The smallest jar cell whose dime still shows its numeral at ≥ 12 px (numeral 36/100 of the coin, dime 0.74 of the cell). */
 const MIN_COIN_CELL = 54;
 /** A quarter in a kind stack is 56 px, so the smallest (the dime) is 41 px. */
 const STACK_COIN = 56;
+/** The "× n" tag under a kind stack, with its 2 px gap. */
+const KIND_TAG = 26;
 function KindStacks({ jar, face }: { jar: Jar; face: "emblem" | "value" }) {
   const list = kinds(jar);
+  const [ref, box] = useSize<HTMLDivElement>();
+  // each stack is as wide as its own coin, so the kinds sit in one row whenever the jar allows; the rows they need
+  // share the height, and the step between coins shrinks so the tallest stack in a row fits it (QA H1). The front coin
+  // is the bottom one, drawn on top, so its value is always whole and the coins behind peek out above it.
+  const widthOf = (c: Coin) => Math.max(KIND_MIN_W, Math.round(coinScale(c) * STACK_COIN));
+  const rows: Coin[][] = [];
+  let used = 0;
+  for (const c of list) {
+    const w = widthOf(c);
+    const last = rows[rows.length - 1];
+    if (last && used + KIND_GAP_X + w <= box.w) { last.push(c); used += KIND_GAP_X + w; }
+    else { rows.push([c]); used = w; }
+  }
+  const rowH = (box.h - KIND_GAP_Y * (rows.length - 1)) / Math.max(1, rows.length);
+  const stepOf = (c: Coin) => {
+    const row = rows.find((r) => r.includes(c)) ?? [c];
+    const tallest = Math.max(1, ...row.map((k) => jar[k]));
+    return tallest > 1 ? Math.max(1, Math.min(8, Math.floor((rowH - KIND_TAG - STACK_COIN) / (tallest - 1)))) : 0;
+  };
   return (
-    <div className="tj-kind-stacks" data-testid="kind-stacks">
-      {list.map((c) => (
-        <span key={c} className="tj-kind">
-          {/* fixed sizes: the dime is 41 px, so its numeral stays ≥ 12 px however narrow the jar (stacks wrap instead) */}
-          <span className="tj-kind-pile" style={{ height: `${STACK_COIN + 8 * (jar[c] - 1)}px` }}>
-            {Array.from({ length: jar[c] }, (_, i) => (
-              <span key={i} className="tj-kind-coin" style={{ width: `${Math.round(coinScale(c) * STACK_COIN)}px`, bottom: `${i * 8}px`, zIndex: i }}><HouseCoin c={c} face={i === jar[c] - 1 ? face : "plain"} /></span>
-            ))}
+    <div className="tj-kind-stacks" data-testid="kind-stacks" ref={ref}>
+      {list.map((c) => {
+        const step = stepOf(c);
+        return (
+          <span key={c} className="tj-kind" style={{ flexBasis: `${widthOf(c)}px` }}>
+            {/* fixed sizes: the dime is 41 px, so its numeral stays ≥ 12 px however narrow the jar (stacks wrap instead) */}
+            <span className="tj-kind-pile" style={{ height: `${STACK_COIN + step * (jar[c] - 1)}px` }}>
+              {Array.from({ length: jar[c] }, (_, i) => (
+                <span key={i} className="tj-kind-coin" style={{ width: `${Math.round(coinScale(c) * STACK_COIN)}px`, bottom: `${i * step}px`, zIndex: jar[c] - i }}><HouseCoin c={c} face={i === 0 ? face : "plain"} /></span>
+              ))}
+            </span>
+            <span className="tj-kind-n">{`× ${jar[c]}`}</span>
           </span>
-          <span className="tj-kind-n">{`× ${jar[c]}`}</span>
-        </span>
-      ))}
+        );
+      })}
     </div>
   );
 }
+/** Gaps between kind stacks (match .tj-kind-stacks), and the narrowest stack (room for its "× n" tag). */
+const KIND_GAP_X = 4;
+const KIND_GAP_Y = 4;
+const KIND_MIN_W = 38;
 
 function JarPanel({ jar, children, label, touch = false }: { jar: Jar; children: React.ReactNode; label?: string; touch?: boolean }) {
+  // the glass stretches to the panel, so the lid and shoulders scale with the panel's height: the inside keeps clear of
+  // them by height as well as width (a width-only % padding left a wide, short jar almost no room, QA re-check)
+  const [ref, box] = useSize<HTMLDivElement>();
+  const pad = touch ? undefined : `${Math.round(Math.min(0.22 * box.w, 0.24 * box.h))}px ${Math.round(0.09 * box.w)}px ${Math.round(Math.min(0.07 * box.w, 0.06 * box.h))}px`;
   return (
-    <div className={`tj-jar-panel ${touch ? "is-touch" : ""}`} data-tj-idle="">
+    <div ref={ref} className={`tj-jar-panel ${touch ? "is-touch" : ""}`} data-tj-idle="">
       <span className="tj-jar-glass" aria-hidden="true"><GlassJar jar="spend" /></span>
-      <div className="tj-jar-inside">{children}</div>
+      <div className="tj-jar-inside" style={pad ? { padding: pad } : undefined}>{children}</div>
       {label && <span className="tj-jar-tag" aria-hidden="true">{label}</span>}
       <span className="sr-only">{`In the jar: ${jarWords(jar)}.`}</span>
     </div>
   );
 }
+
+/**
+ * The skip-count track under the jar: one line that shows only whole totals, the newest that fit (with "…" when older
+ * ones are left out); the "Touch each coin:" word goes first when space runs short (QA H2 re-check: no half-cut total).
+ */
+function SkipTrack({ totals }: { totals: readonly number[] }) {
+  const [ref, box] = useSize<HTMLDivElement>();
+  const avail = box.w - 24;
+  const widthOf = (t: number) => 22 + Math.ceil(10.5 * fmt(t).length) + 4;
+  const fit = (room: number) => {
+    let used = 0;
+    let n = 0;
+    for (let i = totals.length - 1; i >= 0; i--) {
+      const w = widthOf(totals[i]!);
+      const more = i > 0 ? TRACK_MORE : 0;
+      if (used + w + more > room) break;
+      used += w;
+      n++;
+    }
+    return n;
+  };
+  const withWord = fit(avail - TRACK_WORD);
+  const showWord = withWord === totals.length;
+  const n = showWord ? withWord : fit(avail);
+  const shown = totals.slice(totals.length - n);
+  return (
+    <div ref={ref} className="tj-track" aria-hidden="true" data-testid="skip-track">
+      {showWord && <span className="tj-track-word">Touch each coin:</span>}
+      {n < totals.length && <span className="tj-track-more">…</span>}
+      {shown.map((t, i) => <span key={totals.length - n + i} className="tj-track-n">{fmt(t)}</span>)}
+    </div>
+  );
+}
+/** Room kept for the "Touch each coin:" word and for the "…" before the newest totals. */
+const TRACK_WORD = 150;
+const TRACK_MORE = 22;
 
 export function CountBoard(props: P) {
   const { st, alongIndex, say } = props;
@@ -375,10 +462,17 @@ export function CountBoard(props: P) {
     const l = centsLine(running[alongIndex] ?? 0);
     if (l) void audio.speak(l.line, l.vars);
   }, [alongIndex, st.phase, modelShown]); // eslint-disable-line react-hooks/exhaustive-deps
-  const onTouch = (i: number) => {
+  const onTouch = (i: number, keyboard = false) => {
     props.busy?.();
     const next = [...touched, i];
     setTouched(next);
+    const all = next.length === coinList(jar).length;
+    window.setTimeout(() => {
+      if (!keyboard) return;
+      // keyboard: on to the next coin, and after the last one to the first amount card still live (QA H3)
+      if (all) focusSel(null, '[data-testid="choice"]:not(.is-out):not([aria-disabled="true"])');
+      else focusSel(null, '[data-testid="touch"]:not([aria-disabled="true"])');
+    }, 0);
     const total = next.reduce((s, k) => s + coinList(jar)[k]!, 0);
     audio.play("count", { gain: 0.6 });
     const l = centsLine(total);
@@ -387,17 +481,14 @@ export function CountBoard(props: P) {
   useAfterMiss(st, () => setTouched([]));
   const lit = modelShown ? (st.phase === "answering" ? running.length - 1 : alongIndex) : celebrate ? running.length - 1 : -1;
   return (
-    <Layout props={props} form="count" live={celebrate ? `${words(value(jar))} in the jar.` : showTrack && touched.length ? `${words(touchTotals.at(-1) ?? 0)} so far.` : ""}>
+    <Layout props={props} form="count" live={celebrate ? `${words(value(jar))} in the jar.` : ""}>
       {() => (
         <div className="tj-count">
           <JarPanel jar={jar} touch={showTrack}>
             <JarCoins jar={jar} lit={lit} running={showTrack ? touchTotals : running} touched={showTrack ? touched : undefined} onTouch={showTrack ? onTouch : undefined} liveTouch={canAct && showTrack} />
           </JarPanel>
           {showTrack && (
-            <div className="tj-track" aria-hidden="true" data-testid="skip-track">
-              <span className="tj-track-word">Touch each coin:</span>
-              {touchTotals.map((t, i) => <span key={i} className="tj-track-n">{fmt(t)}</span>)}
-            </div>
+            <SkipTrack totals={touchTotals} />
           )}
         </div>
       )}
@@ -457,13 +548,14 @@ export function BuyBoard(props: P) {
   );
 }
 
-const OUT_SIGN: Record<Outcome, string> = { some: ">", exact: "=", short: "<" };
+/** The comparison signs drawn as strokes (a text glyph's tall line box ran into the card words on small cards). */
+const OUT_SIGN: Record<Outcome, string> = { some: "M8 5 L17 12 L8 19", exact: "M5 9 H19 M5 15 H19", short: "M16 5 L7 12 L16 19" };
 /** "jar > price": a little jar, the sign and a price tag, so it's clear which side is which (content review L2). */
 function Compare({ o }: { o: Outcome }) {
   return (
     <span className="tj-cmp" aria-hidden="true">
       <span className="tj-cmp-jar"><GlassJar jar="spend" /></span>
-      <b>{OUT_SIGN[o]}</b>
+      <svg className="tj-cmp-sign" viewBox="0 0 24 24" data-sign={o}><path d={OUT_SIGN[o]} fill="none" stroke="#2b2140" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       <span className="tj-cmp-tag"><svg viewBox="0 0 60 40"><path d="M12 4 H56 V36 H12 L2 20 Z" fill="#fff8e4" stroke="#2b2140" strokeWidth="4" strokeLinejoin="round" /><circle cx="13" cy="20" r="3" fill="#2b2140" /></svg></span>
     </span>
   );
@@ -530,6 +622,9 @@ export function SortBoard(props: P) {
   const trip = tripOf(ex);
   const { a, assign, okLocked, selected, setSelected, place, takeBack, undo, drag, act2, root } = usePlacing(props, { many: true });
   const { speaking, celebrate } = useCommon(st);
+  // after a miss Ready is disabled again: focus goes to the first live thing to place, or the glowing control (QA M3)
+  useMissFocus(st, root, '[data-testid="done"].is-model', '[data-testid="item"]:not([aria-disabled="true"])');
+
   if (!a) throw new Error("match");
   const model = st.model && typeof st.model === "object" && !Array.isArray(st.model) ? (st.model as Record<string, string>) : null;
   const shown: Record<string, string> = model ? Object.fromEntries(modelSlice(a.items.map((i) => i.id), alongIndex, st.phase).map((id) => [id, model[id]!])) : assign;
@@ -597,7 +692,7 @@ export function SortBoard(props: P) {
           );
         })}
       </div>
-      <div className="tj-pool tj-things" ref={poolRef} role="group" aria-label="Things to sort">
+      <div className="tj-pool tj-things" ref={poolRef} role="group" aria-label="Things to sort" aria-describedby={descIdOf(ex.id)}>
         {a.items.map((it) => {
           if (shown[it.id] !== undefined) return <span key={it.id} className="tj-pool-gap" style={{ width: cw, height: cw }} aria-hidden="true" />;
           const back = st.attempts > 0 && st.check?.parts?.[it.id] === false;
@@ -632,7 +727,6 @@ export function SortBoard(props: P) {
         {free.length === 0 && <span className="tj-pool-done" aria-hidden="true">{model ? "" : "All packed!"}</span>}
       </div>
       {nRight !== null && <span className="tj-state" aria-hidden="true">✓ {nRight} in the right bag</span>}
-      <p className="sr-only" aria-live="polite">{nRight !== null ? `${nRight} in the right bag.` : ""}</p>
       <Ghost drag={drag.drag} w={cw} h={cw}>{dragged && <ThingArt id={dragged.id} />}</Ghost>
     </div>
   );
@@ -669,6 +763,8 @@ export function SplitBoard(props: P) {
   const askCoins = s.plan[s.ask] * k;
   const [inJar, setInJar] = useState<number[]>([]);
   const root = useRef<HTMLDivElement>(null);
+  // after a miss Ready is disabled: focus goes to the pile (glowing in the model) (QA M3)
+  useMissFocus(st, root, '[data-testid="item"]:not([aria-disabled="true"])');
   const live = canAct && !locked;
   const put = (i: number, keyboard = false) => {
     if (!live || inJar.includes(i)) return;
@@ -742,7 +838,7 @@ export function SplitBoard(props: P) {
           );
         })}
       </div>
-      <div className="tj-pool tj-split-pile" role="group" aria-label="Bobbo's coins" data-tj-idle="">
+      <div className="tj-pool tj-split-pile" role="group" aria-label="Bobbo's coins" aria-describedby={descIdOf(ex.id)} data-tj-idle="">
         {/* one pile: each press (or drag) moves one coin into the asked jar; in the worked model the pile glows for the
             asked jar's last coin. One big button fits every screen, however many coins are left. */}
         {pileIds.length > 0 && (() => {
@@ -770,7 +866,6 @@ export function SplitBoard(props: P) {
           );
         })()}
       </div>
-      <p className="sr-only" aria-live="polite">{`${JAR_WORD[s.ask]} jar: ${words(inJar.length * s.coin)}.`}</p>
       <Ghost drag={drag.drag} w={box} h={box}>{dragged !== null && <HouseCoin c={s.coin} />}</Ghost>
     </div>
   );
@@ -779,29 +874,39 @@ export function SplitBoard(props: P) {
 // ---------------------------------------------------------------- Goal Chart
 
 /** One saver's chart: a column per week, coins (or toy notes) stacking up, and the goal line with the kite. */
-function Chart({ s, unit, coin, weeks, numbered, lit, name, small, top: sharedTop }: { s: Saver; unit: "coins" | "money"; coin: Coin; weeks: number; numbered: boolean; lit: number; name?: string; small?: boolean; top?: number }) {
+/** A small chart's columns keep this much room above the stacks for their amounts (match .tj-chart.is-small .tj-col). */
+const SMALL_COL_TOP = 22;
+function Chart({ s, unit, coin, weeks, numbered, lit, name, small, top: sharedTop, now }: { s: Saver; unit: "coins" | "money"; coin: Coin; weeks: number; numbered: boolean; lit: number; name?: string; small?: boolean; top?: number; now?: boolean }) {
   // one drawn coin or $1 note per unit, so the picture counts true; two savers share one scale (content review H2)
   const per = unit === "coins" ? 1 : chartUnit(s.rate);
   const top = sharedTop ?? Math.max(s.goal, savedAfter(s, weeks));
-  const units = unitsFor(top, per);
   const goalPct = (s.goal / top) * 100;
   // one penny a week counts jumps, not values: those coins show their emblem face
   // stacked coins and notes are small: no words on them (the goal tag and the week numbers carry the amounts)
   const icon = unit === "coins" ? <CoinBody c={coin} face="emblem" /> : per < 100 ? <CoinBody c={10} face="plain" /> : <NoteBody plain />;
   const vb = unit === "money" && per >= 100 ? "0 0 160 80" : "0 0 100 100";
-  const start = s.start > 0;
+  // two savers share one set of columns (a "Now" column on both when either has a head start), so weeks line up (QA M2)
+  const start = now ?? s.start > 0;
   const cols = Array.from({ length: weeks + (start ? 1 : 0) }, (_, i) => (start ? i : i + 1));
+  const goalTag = <span className="tj-goal-tag"><span className="tj-goal-kite"><KiteIcon /></span>{`Goal ${amountText(unit === "coins" ? "coins" : "dollars", s.goal)}`}</span>;
   return (
     <div className={`tj-chart ${small ? "is-small" : ""}`} data-testid="chart">
-      {name && <span className="tj-chart-name" aria-hidden="true">{name}</span>}
+      {name && (
+        <span className="tj-chart-head" aria-hidden="true">
+          <span className="tj-chart-name">{name}</span>
+          {/* a small chart's goal tag sits beside the name, clear of the column amounts (QA re-check) */}
+          {small && goalTag}
+        </span>
+      )}
       <div className="tj-chart-area" style={{ gridTemplateColumns: `repeat(${cols.length}, minmax(0, 1fr))` }}>
-        <span className="tj-goal-line" style={{ bottom: `${goalPct}%` }}><span className="tj-goal-tag"><span className="tj-goal-kite"><KiteIcon /></span>{`Goal ${amountText(unit === "coins" ? "coins" : "dollars", s.goal)}`}</span></span>
+        <span className={`tj-goal-line ${goalPct > 80 ? "is-high" : ""}`} style={{ bottom: small ? `calc((100% - ${SMALL_COL_TOP}px) * ${goalPct / 100})` : `${goalPct}%` }}>{!small && goalTag}</span>
         {cols.map((w) => {
           const have = savedAfter(s, w);
           const n = unitsFor(have, per);
           const reached = have >= s.goal;
           return (
             <span key={w} className={`tj-col ${w <= lit ? "is-lit" : ""} ${reached ? "reached" : ""}`} data-week={w}>
+              {small && <span className="tj-col-amt" aria-hidden="true">{have % 100 === 0 ? `$${have / 100}` : fmt(have)}</span>}
               <span className="tj-stack" style={{ height: `${(have / top) * 100}%`, gridTemplateRows: `repeat(${Math.max(n, 1)}, minmax(0, 1fr))` }}>
                 {Array.from({ length: n }, (_, i) => (
                   <svg key={i} className="tj-stack-item" data-unit={per} viewBox={vb} aria-hidden="true" preserveAspectRatio="xMidYMid meet">{icon}</svg>
@@ -814,7 +919,6 @@ function Chart({ s, unit, coin, weeks, numbered, lit, name, small, top: sharedTo
       <div className="tj-chart-weeks" style={{ gridTemplateColumns: `repeat(${cols.length}, minmax(0, 1fr))` }} aria-hidden="true">
         {cols.map((w) => <span key={w} className={`tj-week ${numbered || w <= lit ? "on" : ""}`}>{w === 0 ? "Now" : numbered || w <= lit ? w : ""}</span>)}
       </div>
-      <span className="sr-only">{`${units} steps high.`}</span>
     </div>
   );
 }
@@ -854,14 +958,14 @@ function RaceBoard({ props, a, b, weeks, numbered, lit, opts, canAct }: { props:
   return (
     <Layout props={props} form="race" sceneClass="tj-chart-scene" scene={
       <div className="tj-race">
-        <Chart s={a} unit="money" coin={1} weeks={weeks} numbered={numbered} lit={lit} name="Bobbo" small top={raceTop(a, b, weeks)} />
-        <Chart s={b} unit="money" coin={1} weeks={weeks} numbered={numbered} lit={lit} name="Rumble" small top={raceTop(a, b, weeks)} />
+        <Chart s={a} unit="money" coin={1} weeks={weeks} numbered={numbered} lit={lit} name="Bobbo" small top={raceTop(a, b, weeks)} now={a.start > 0 || b.start > 0} />
+        <Chart s={b} unit="money" coin={1} weeks={weeks} numbered={numbered} lit={lit} name="Rumble" small top={raceTop(a, b, weeks)} now={a.start > 0 || b.start > 0} />
       </div>
     }>
       {(descId) => (
         <ChoiceCards st={st} act={props.act} spec={{
           options: opts, label: "Who reaches the goal first? Choose a card", aspect: 1.2, maxH: 150, describedBy: descId,
-          render: (o) => (o.id === "bobbo" ? <Bobbo state="idle" size="100%" /> : o.id === "rumble" ? <Rumble state="idle" size="100%" /> : <span className="tj-sign-pic">=</span>),
+          render: (o) => (o.id === "bobbo" ? <Bobbo state="idle" size="100%" /> : o.id === "rumble" ? <Rumble state="idle" size="100%" /> : <span className="tj-sign-pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={OUT_SIGN.exact} fill="none" stroke="#2b2140" strokeWidth="3.4" strokeLinecap="round" /></svg></span>),
           describe: (o) => o.text ?? o.id,
           result: (o) => (o.id === right ? { ok: true, word: "first" } : { ok: false, word: "no" }),
         }} />

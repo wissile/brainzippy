@@ -61,7 +61,7 @@ export function ChoiceCards({ st, act, spec }: Pick<BoardProps, "st" | "act"> & 
                 aria-label={`${describe(o, shown)}${res ? `: ${res.word}` : ""}${state}`}
                 onClick={() => live && act({ type: "SUBMIT", value: o.id })}
               >
-                {res && <span className={`tj-mark ${res.ok ? "ok" : "no"}`} aria-hidden="true"><b>{res.ok ? "✓" : "✗"}</b>{res.word}</span>}
+                {res && <span className={`tj-mark ${res.ok ? "ok" : "no"}`} aria-hidden="true"><b>{res.ok ? "✓" : "✗"}</b><span className="tj-mark-w">{res.word}</span></span>}
                 <span className="tj-card-pic">{render(o, shown)}</span>
                 {showText && o.text && <span className="tj-card-text" aria-hidden="true">{o.text}</span>}
               </button>
