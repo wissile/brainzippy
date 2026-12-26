@@ -97,10 +97,10 @@ export function DebriefBoard({ st, act, busy, progress }: BoardProps) {
               </div>
             );
           })}
-          <p className="sc-adults" data-testid="sc-adults">{`Trusted adults: ${ADULT_ROLES}.`}</p>
         </div>
       }
       panel={<>
+        <p className="sc-adults" data-testid="sc-adults">{`Trusted adults: ${ADULT_ROLES}.`}</p>
         <HintCard st={st} />
         <ModelCard st={st} />
         <CheckButton st={st} ready={ready} onPress={() => submit({ ...pick })} label={`Check the debrief: ${Object.keys(pick).length} of ${cards.length} problems sorted`} />

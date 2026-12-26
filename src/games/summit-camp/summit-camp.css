@@ -306,7 +306,16 @@
   .sc-binhead { flex-direction: row; justify-content: center; font-size: 12px; padding: 1px; }
   .sc-binfig { width: 24px; height: 20px; }
   .sc-problem { font-size: 13px; line-height: 1.12; padding: 1px 4px; }
-  .sc-adults { font-size: 12px; }
+  .sc-adults { font-size: 12px; line-height: 1.15; }
+  /* four rungs or four tasks + the hint (or the model) + Check: two columns keep Check on screen */
+  .sc-ladder, .sc-tasks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sc-rung, .sc-task { height: 100%; }
+  .form-debrief .sc-layout { grid-template-columns: minmax(0, 1fr) minmax(150px, 0.3fr); }
+  .sc-binhead-long { display: none; }
+  .sc-binhead-short { display: block; }
+  .sc-binhead .sc-binfig { display: none; }
+  .sc-cell-text { display: none; } /* the column headers name the bins; each cell's label says it in full */
+  .sc-cell-mark { font-size: 17px; }
 }
 
 /* ---------- reduced motion: no loops, no transforms (the model glow becomes a steady box-shadow) ---------- */
