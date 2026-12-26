@@ -127,7 +127,10 @@
 .mp-keypad.is-model-on .mp-key.is-done { grid-column: auto; }
 
 .mp-method .mp-dir { font-weight: 900; color: #5a2a12; }
-.mp-method { margin: 0; padding: 5px 10px; border-radius: 10px; background: #e6f2f2; border-left: 5px solid var(--teal); font-weight: 700; font-size: 15px; line-height: 1.3; }
+.mp-method { margin: 0; padding: 5px 6px 5px 10px; border-radius: 10px; background: #e6f2f2; border-left: 5px solid var(--teal); display: flex; align-items: center; gap: 6px; }
+.mp-method-text { margin: 0; flex: 1; min-width: 0; font-weight: 700; font-size: 15px; line-height: 1.3; }
+.mp-rehint { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; border: 3px solid var(--ink); background: #fff; color: var(--teal) !important; box-shadow: 0 3px 0 rgba(43, 33, 64, 0.2); }
+.mp-working { margin: 0; padding: 2px 10px; border-radius: 8px; background: #fff3c9; border: 2px dashed #9a6b00; font-family: var(--mono); font-weight: 800; font-size: 14px; }
 .mp-model { margin: 0; padding: 7px 10px; border-radius: 12px; background: #fffbea; border: 3px solid #b07a00; }
 .mp-model-title { margin: 0 0 3px; font-weight: 900; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: #6b4513; }
 .mp-model ol { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 2px; }
@@ -204,7 +207,7 @@
 .mp-short { display: none; }
 .mp-tag { display: inline-block; padding: 1px 8px; border-radius: 6px; background: #fffbea; border: 2px solid #b9791a; }
 .mp-onerow td[data-shown="on"] { background: #fff3c9; }
-.mp-salesign { display: block; margin: 0 auto 2px; width: max-content; padding: 0 8px; border-radius: 6px; background: #c8553d; color: #fff; font-weight: 900; font-size: 14px; }
+.mp-salesign { display: block; margin: 0 auto 2px; width: max-content; padding: 0 8px; border-radius: 6px; background: #b4442f; color: #fff; font-weight: 900; font-size: 14px; } /* 5.5:1 */
 .mp-regsign { display: block; margin: 0 auto 2px; width: max-content; padding: 0 8px; border-radius: 6px; background: #e4f1ef; border: 2px solid #1f5f63; font-weight: 900; font-size: 13px; }
 
 /* Storm Surprise and Opportunity Cost */
@@ -269,8 +272,13 @@
   .mp-options { gap: 5px; }
   /* after a miss on phones the diagnosed hint is captioned in the prompt bar, so the method card gives way (kept for
      screen readers) and the scene keeps its room and its ≥ 12 px text */
-  .mp-method { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* after a miss the method card stays visible (QA M1), compact: at most three lines beside its "hear it again" button */
+  .mp-method { padding: 2px 4px 2px 8px; }
+  .mp-method-text { font-size: 12.5px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .mp-bars-cap { display: none; }
+  .mp-weekly caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mp-sheet-review { gap: 4px; }
+  .mp-working { font-size: 12.5px; padding: 1px 6px; }
   /* with the worked model showing, the rules line and the model's first step (the money line, already on the board) give way */
   .mp-stage:has(.mp-model) .mp-rules, .mp-stage:has(.mp-model) .mp-endnote, .mode-fix .mp-model li:first-child { display: none; }
   /* plans: the totals row is the worked model on phones (the voice line points at the table); its ✓/✗ goes under the
@@ -352,7 +360,13 @@
   .mp-keypad.is-model-on { grid-template-columns: minmax(140px, 200px); justify-content: center; }
   .mp-key { height: 44px; font-size: 1.15rem !important; }
   /* the diagnosed hint is captioned in the prompt bar on short screens; the method card would push the controls off */
-  .mp-method { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* the method card stays visible (QA M1): two lines beside its "hear it again" button */
+  .mp-method { padding: 0 4px 0 8px; }
+  .mp-method-text { font-size: 12px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* with the worked model showing, the rules line, the end note and the model's money step give way (as on phones) */
+  .mp-stage:has(.mp-model) .mp-rules, .mp-stage:has(.mp-model) .mp-endnote, .mode-fix .mp-model li:first-child { display: none; }
+  .mp-weekly caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mp-working { font-size: 12px; padding: 0 6px; }
   .mp-model { padding: 3px 8px; border-width: 2px; }
   .mp-model-title { display: none; }
   .mp-model li { font-size: 12.5px; line-height: 1.18; }
@@ -426,4 +440,5 @@
   .mp-model li, .mp-opt { transition: none !important; }
   .mp-model li { transform: none !important; }
   .mp-stage .is-model { box-shadow: 0 0 0 4px var(--amber) !important; }
+  .mp-opt:active, .mp-key:active, .mp-rehint:active { transform: none !important; } /* the press shows through the shadow alone */
 }

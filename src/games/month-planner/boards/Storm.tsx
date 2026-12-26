@@ -10,7 +10,7 @@ import { Bars, Method, ModelSteps, MoneyKeypad, Options, Stage, flags } from "./
  *          chosen by keyboard, or dragged onto the repair bill.
  *   short  the fund is less than the repair: how much more? After a first miss the repair and fund bars show the gap.
  */
-export function StormBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
+export function StormBoard({ st, act, alongIndex, busy, progress, say }: BoardProps) {
   const ex = st.exercise;
   const f = flags(st);
   const P = (k: string) => ex.params?.[k] ?? 0;
@@ -42,7 +42,7 @@ export function StormBoard({ st, act, alongIndex, busy, progress }: BoardProps) 
           </div>
         }
         panel={<>
-          <Method ex={ex} st={st} />
+          <Method ex={ex} st={st} say={say} />
           {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Pay from" dropTarget="bill" />}
           <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
         </>}
@@ -72,7 +72,7 @@ export function StormBoard({ st, act, alongIndex, busy, progress }: BoardProps) 
         </div>
       }
       panel={<>
-        <Method ex={ex} st={st} />
+        <Method ex={ex} st={st} say={say} />
         <MoneyKeypad st={st} act={act} busy={busy} label="Type how much more the repair needs, in dollars" />
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}
@@ -84,7 +84,7 @@ export function StormBoard({ st, act, alongIndex, busy, progress }: BoardProps) 
  * Opportunity Cost (money.budget.plan). The Fun envelope holds exactly the price of one thing; two things cost that
  * much; Budge chooses one. Marked with words ("▲ Budge's choice", not a ✓, which means "correct" elsewhere), never colour alone.
  */
-export function ChoiceBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
+export function ChoiceBoard({ st, act, alongIndex, busy, progress, say }: BoardProps) {
   const ex = st.exercise;
   const P = (k: string) => ex.params?.[k] ?? 0;
   const price = P("pr");
@@ -111,7 +111,7 @@ export function ChoiceBoard({ st, act, alongIndex, busy, progress }: BoardProps)
       }
       panel={<>
         <p className="mp-qcard">The opportunity cost is the next-best thing given up.</p>
-        <Method ex={ex} st={st} />
+        <Method ex={ex} st={st} say={say} />
         {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Opportunity cost" />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}

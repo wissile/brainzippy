@@ -10,7 +10,7 @@ import { Method, ModelSteps, MoneyKeypad, Note, Options, Stage, flags } from "./
  *                     row fills in; the model fills every year (and the total). One new leaf per year of interest.
  *   payer / bank      concept items beside the seed bank (an insured bank in the game; no real institution is named).
  */
-export function SeedBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
+export function SeedBoard({ st, act, alongIndex, busy, progress, say }: BoardProps) {
   const ex = st.exercise;
   const f = flags(st);
   const mode = modeOf(ex);
@@ -39,7 +39,7 @@ export function SeedBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
           </div>
         }
         panel={<>
-          <Method ex={ex} st={st} />
+          <Method ex={ex} st={st} say={say} />
           {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Choose" />}
           <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
         </>}
@@ -74,19 +74,20 @@ export function SeedBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
                 {Array.from({ length: t }, (_, i) => (
                   <tr key={i} data-shown={i < rows ? "on" : "off"}>
                     <th scope="row">Year {i + 1}</th>
-                    {/* with one year, year 1's interest is the answer: the first miss shows the working, the model the value */}
-                    <td className="mp-num">{i < rows ? (oneYear && !f.reveal ? `${fmt(Pp)} × ${r} ÷ 100 = ?` : fmt(y)) : "?"}</td>
+                    {/* with one year, year 1's interest is the answer: the first miss shows the working (on its own line below), the model the value */}
+                    <td className="mp-num">{i < rows && !(oneYear && !f.reveal) ? fmt(y) : "?"}</td>
                   </tr>
                 ))}
                 {mode === "total" && <tr className="mp-totalrow"><th scope="row">Total</th><td className="mp-num">{f.reveal ? fmt(Pp + y * t) : "?"}</td></tr>}
               </tbody>
             </table>
           </div>
+          {oneYear && f.hinted && !f.reveal && <p className="mp-working" data-testid="mp-working">Year 1: {fmt(Pp)} × {r} ÷ 100 = ?</p>}
           <Note testid="mp-simplified">{INTEREST_MODEL} {r === 10 ? TEN_PERCENT : "Game rate; real rates vary."}</Note>
         </div>
       }
       panel={<>
-        <Method ex={ex} st={st} />
+        <Method ex={ex} st={st} say={say} />
         <MoneyKeypad st={st} act={act} busy={busy} label={mode === "interest" ? "Type the interest in dollars" : "Type the total in dollars"} />
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}

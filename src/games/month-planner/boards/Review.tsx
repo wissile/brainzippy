@@ -14,7 +14,7 @@ import { Method, ModelSteps, Options, Stage, flags } from "./shared";
  *   where     (9) every week covered; where should the leftover go?
  * An option can be tapped, chosen by keyboard, or dragged onto the calendar.
  */
-export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
+export function ReviewBoard({ st, act, alongIndex, busy, progress, say }: BoardProps) {
   const ex = st.exercise;
   const f = flags(st);
   const mode = modeOf(ex);
@@ -28,6 +28,14 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
   const x = monthOf(ex);
   const rp = P("rp"), rw = P("rw");
   const showWalk = (mode !== "enough" || f.reveal) && !cal.rule;
+  /** The weekly table follows the calendar: a weekly cut lowers its envelope; level 2's "spend more" raises the other want. */
+  const weeklyCell = (v: number, i: number) => {
+    if (mode !== "fix" || which === null) return v;
+    if (which === "works" && i === P("tg")) return v - P("wk");
+    if (which === "small" && i === P("tg")) return v - P("sm");
+    if (which === "other" && P("l2") === 1 && i === (P("tg") === 2 ? 3 : 2)) return v + P("mo");
+    return v;
+  };
   const repairOnCalendar = mode === "surprise" && which !== "fund";
   const extraOf = (w: number) => (repairOnCalendar && w === rw ? (which === "small" ? rp - P("cut") : rp) : 0);
   const caption = mode === "enough" ? "Calendar: four weeks to payday" : which === null || cal.rule ? "Calendar: the plan now" : which === right ? "Calendar: with the worked change" : "Calendar: with that change";
@@ -47,9 +55,9 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
           </p>
           {mode !== "enough" && (
             <table className="mp-table mp-weekly" data-testid="mp-weekly">
-              <caption>Spending each week{mode === "fix" && (which === "works" || (which === "small" && P("once") === 0)) ? " (with the change)" : ""}</caption>
+              <caption>Spending each week{mode === "fix" && (which === "works" || (which === "small" && P("once") === 0) || (which === "other" && P("l2") === 1)) ? " (with the change)" : ""}</caption>
               <thead><tr>{WEEKLY.map((n) => <th key={n} scope="col">{n}</th>)}</tr></thead>
-              <tbody><tr>{x.weekly.map((v, i) => <td key={i} className="mp-num">{fmt(v - (mode === "fix" && which !== null && which !== "other" && i === P("tg") ? (which === "works" ? P("wk") : P("sm")) : 0))}</td>)}</tr></tbody>
+              <tbody><tr>{x.weekly.map((v, i) => <td key={i} className="mp-num">{fmt(weeklyCell(v, i))}</td>)}</tr></tbody>
             </table>
           )}
           {mode === "fix" && which === "small" && P("once") > 0 && <p className="mp-repair" data-testid="mp-once">Week 4 only: {fmt(P("once"))} less</p>}
@@ -61,10 +69,10 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
               return (
                 <li key={w.week} className={`mp-week is-${state}`} data-week={w.week} data-state={state}>
                   <span className="mp-week-n">Week {w.week}</span>
-                  {!showWalk ? <span className="mp-week-l"><span className="mp-week-word">Spends </span>{fmt(mode === "enough" ? P("wk") : w.cost)}</span> : (
+                  {!showWalk ? <span className="mp-week-l"><span className="mp-week-word">Spends </span>{fmt(mode === "enough" ? P("wk") : w.cost)}{extra > 0 && <><span className="mp-long"> (with the repair)</span><span className="mp-short" aria-hidden="true"> + repair</span></>}</span> : (
                     <>
                       <span className="mp-week-l"><span className="mp-week-word">{state === "ok" ? "Spends" : "Needs"} </span>{fmt(w.cost)}{extra > 0 && <><span className="mp-long"> (with the repair)</span><span className="mp-short" aria-hidden="true"> + repair</span></>}</span>
-                      <span className="mp-week-r">{state === "ok" ? <>✓ {fmt(w.left)} left</> : state === "out" ? <>✗ only {fmt(w.start)}</> : <>✗ nothing left</>}</span>
+                      <span className="mp-week-r">{state === "ok" ? <>✓ {w.left === 0 ? "nothing" : fmt(w.left)} left</> : state === "out" ? <>✗ only {fmt(w.start)}</> : <>✗ nothing left</>}</span>
                     </>
                   )}
                 </li>
@@ -78,7 +86,7 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress }: BoardProps)
         </div>
       }
       panel={<>
-        <Method ex={ex} st={st} />
+        <Method ex={ex} st={st} say={say} />
         {a.kind === "choice" && <Options st={st} act={act} busy={busy} options={a.options} label="Choose" dropTarget="calendar" />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}

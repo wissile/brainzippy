@@ -3,7 +3,7 @@ import { audio } from "../../../audio/AudioEngine";
 import type { AnswerOption, AnswerValue, Exercise } from "../../../engine/types";
 import type { ExerciseState } from "../../../engine/session";
 import type { BoardProps } from "../../../game/boards";
-import { methodFor, modelSteps } from "../hints";
+import { hintFor, methodFor, modelSteps } from "../hints";
 import { GAME_TITLE, type Game, fmt, gameOf, modeOf, toCents } from "../logic";
 
 /** Board state flags shared by every inner game. */
@@ -138,15 +138,24 @@ export function Note({ children, testid }: { children: React.ReactNode; testid?:
  * The method card shown after a first miss. A keypad miss that wasn't a named misconception leads with "too high" or
  * "too low" in the same card (one box, so the scene keeps its room on phones).
  */
-export function Method({ ex, st }: { ex: Exercise; st: ExerciseState }) {
+export function Method({ ex, st, say }: { ex: Exercise; st: ExerciseState; say?: BoardProps["say"] }) {
   if (st.hintStage < 1) return null;
   const r = st.check?.reason;
   const dir = st.hintStage === 1 && st.phase === "answering" && (r === "too-high" || r === "too-low") ? (r === "too-high" ? "Your last answer was too high." : "Your last answer was too low.") : "";
+  // the diagnosed first-miss line, so the child can hear (and read in the caption) the hint again after the helper leaves
+  const line = hintFor({ exercise: ex, lastAnswer: st.lastAnswer });
   return (
-    <p className="mp-method" data-testid="mp-method">
-      {dir && <><b className="mp-dir" data-testid="mp-direction">{dir}</b> </>}
-      {methodFor(ex)}
-    </p>
+    <div className="mp-method" data-testid="mp-method">
+      <p className="mp-method-text">
+        {dir && <><b className="mp-dir" data-testid="mp-direction">{dir}</b> </>}
+        {methodFor(ex)}
+      </p>
+      {say && st.phase === "answering" && (
+        <button type="button" className="mp-rehint" data-testid="mp-rehint" aria-label="Hear the hint again" onClick={() => { audio.play("tap", { gain: 0.3 }); void say(line); }}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" /><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -157,7 +166,7 @@ export function ModelSteps({ ex, st, alongIndex }: { ex: Exercise; st: ExerciseS
   if (!(st.hintStage >= 2 && steps.length > 0)) return null;
   const upTo = alongIndex >= 0 ? alongIndex : f.canAct || f.solved ? steps.length - 1 : -1;
   return (
-    <div className="mp-model" data-testid="model-steps">
+    <div className="mp-model" data-testid="model-steps" id="mp-model-steps">
       <p className="mp-model-title">How Budge works it out</p>
       <ol>
         {steps.map((s, i) => <li key={i} className={i <= upTo ? "is-on" : ""} aria-hidden={i > upTo}>{s}</li>)}
@@ -198,6 +207,7 @@ export function Options({ st, act, busy, options, label = "Choose", cols, dropTa
             data-testid="choice"
             data-value={o.id}
             aria-label={`${label}: ${o.text}${state}`}
+            aria-describedby={isModel && pressable ? "mp-model-steps" : undefined}
             aria-disabled={!pressable} tabIndex={!pressable ? -1 : undefined}
             {...(dropTarget && !out ? drag.handlers(o.id) : {})}
             style={drag.style(o.id)}
@@ -339,9 +349,10 @@ export function MoneyKeypad({ st, act, busy, label, maxLen = 6 }: Pick<BoardProp
   const isModel = modelValue !== null && f.canAct;
   return (
     <div className="mp-keyblock">
-      <div className={`mp-display ${f.solved ? "is-right" : ""} ${f.wrongNow ? "is-wrong" : ""} ${isModel ? "is-model" : ""}`} data-testid="mp-display" aria-live="polite" aria-label={`Your answer: ${amount || "empty"}`}>
+      <div className={`mp-display ${f.solved ? "is-right" : ""} ${f.wrongNow ? "is-wrong" : ""} ${isModel ? "is-model" : ""}`} data-testid="mp-display" role="status" aria-live="polite">
+        <span className="sr-only">Your answer: {amount || "nothing typed yet"}</span>
         <span className="mp-display-sign" aria-hidden="true">$</span>
-        <span className="mp-display-num">{entry || "–"}</span>
+        <span className="mp-display-num" aria-hidden="true">{entry || "–"}</span>
         {cents && <span className="mp-display-cents" data-testid="mp-cents" aria-hidden="true">= {amount}</span>}
       </div>
       <div className={`mp-keypad ${modelValue !== null ? "is-model-on" : ""}`} role="group" aria-label={label} data-mp-idle="true">
@@ -355,6 +366,7 @@ export function MoneyKeypad({ st, act, busy, label, maxLen = 6 }: Pick<BoardProp
           className={`mp-key is-done ${isModel ? "is-model" : ""}`}
           data-testid="done"
           aria-label={`Done: ${amount || "nothing typed"}${isModel ? " (worked answer)" : ""}`}
+          aria-describedby={isModel ? "mp-model-steps" : undefined}
           aria-disabled={!f.canAct} tabIndex={!f.canAct ? -1 : undefined}
           onClick={done}
         >
