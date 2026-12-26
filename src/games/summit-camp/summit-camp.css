@@ -74,7 +74,7 @@
 
 .sc-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
 .sc-scene, .sc-panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
-.sc-scene { position: relative; flex: 1 1 0; min-height: 90px; justify-content: center; overflow: hidden; border-radius: 16px; border: 3px solid var(--ink); background: rgba(255, 252, 248, 0.96); container: sc-scene / size; }
+.sc-scene { position: relative; flex: 1 1 0; min-height: 90px; justify-content: center; overflow: hidden; border-radius: 16px; border: 3px solid var(--ink); background: linear-gradient(180deg, rgba(255, 252, 248, 0.97), rgba(239, 246, 236, 0.97)); container: sc-scene / size; }
 .sc-panel { flex: none; justify-content: flex-start; padding: 8px; border-radius: 16px; background: rgba(255, 255, 255, 0.96); box-shadow: 0 0 0 2px rgba(43, 33, 64, 0.12); }
 @container sc-stage (aspect-ratio > 1.1) {
   .sc-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 0.95fr); grid-template-rows: minmax(0, 1fr); }
@@ -162,7 +162,7 @@
 .sc-laugh { width: 28px; height: 28px; }
 
 .sc-bodyscene { flex-direction: row; }
-.sc-body-fig { position: relative; width: clamp(80px, 30cqw, 170px); height: clamp(92px, 34cqw, 196px); flex: none; }
+.sc-body-fig { position: relative; height: clamp(76px, min(46cqw, 72cqh), 250px); aspect-ratio: 200 / 230; flex: none; }
 .sc-body-fig .sc-signs { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .sc-body-text { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .sc-body-text .sc-scene-title { text-align: left; }
