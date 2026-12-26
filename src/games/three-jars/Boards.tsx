@@ -282,11 +282,12 @@ export { SPARE };
 function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, liveTouch }: { jar: Jar; face?: "emblem" | "value"; lit?: number; touched?: readonly number[]; onTouch?: (i: number, keyboard?: boolean) => void; running?: readonly number[]; liveTouch?: boolean }) {
   const list = coinList(jar);
   const [ref, box] = useSize<HTMLDivElement>();
-  // counted coins carry a running-total label just under the coin (clear of its numeral, QA L3): the rows open up for
-  // it whenever labels can show, and the last row keeps room below for its label
-  const labelled = !!onTouch || lit >= 0;
-  const gapY = labelled ? LABEL_GAP : 6;
-  const below = labelled ? LABEL_BELOW : 0;
+  // counted coins carry a running-total label clear of the coin's numeral (QA L3): a touch coin is a button with a slot
+  // for its label under the coin (the label stays inside the control); in the worked model the label hangs just under
+  // the coin, so the rows open up for it and the last row keeps room below
+  const extra = onTouch ? TOUCH_LABEL : 0;
+  const gapY = !onTouch && lit >= 0 ? LABEL_GAP : 6;
+  const below = !onTouch && lit >= 0 ? LABEL_BELOW : 0;
   // the biggest coin present sets the cell; a touch coin is a ≥ 64 px button
   const n = list.length;
   // the column count that gives the biggest cells in this box
@@ -294,7 +295,7 @@ function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, li
   let cell = 0;
   for (let c = 1; c <= Math.max(1, n); c++) {
     const r = Math.ceil(n / c);
-    const size = Math.floor(Math.min((box.w - 6 * (c - 1)) / c, (box.h - below - gapY * (r - 1)) / r, 110));
+    const size = Math.floor(Math.min((box.w - 6 * (c - 1)) / c, (box.h - below - gapY * (r - 1)) / r - extra, 110));
     if (size > cell) { cell = size; cols = c; }
   }
   // touch coins are never under 64 px: take a column count whose grid fits the box both ways at 64 px (QA H2); if
@@ -303,7 +304,7 @@ function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, li
     let best = Infinity;
     for (let c = 1; c <= Math.max(1, n); c++) {
       const r = Math.ceil(n / c);
-      const over = Math.max(0, c * 64 + 6 * (c - 1) - box.w) + Math.max(0, r * 64 + gapY * (r - 1) + below - box.h);
+      const over = Math.max(0, c * 64 + 6 * (c - 1) - box.w) + Math.max(0, r * (64 + extra) + gapY * (r - 1) - box.h);
       if (over < best) { best = over; cols = c; }
     }
   }
@@ -327,7 +328,7 @@ function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, li
         if (onTouch) {
           const done = tIdx >= 0;
           return (
-            <button key={i} type="button" className={`tj-jc tj-touch ${done ? "is-touched" : ""} ${on ? "is-lit" : ""}`} style={{ width: size, height: size }} data-testid="touch" data-value={i}
+            <button key={i} type="button" className={`tj-jc tj-touch ${done ? "is-touched" : ""} ${on ? "is-lit" : ""}`} style={{ width: size, height: size + extra, gridTemplateRows: `${size - 6}px ${extra}px` }} data-testid="touch" data-value={i}
               aria-disabled={!liveTouch || done} tabIndex={liveTouch && !done ? 0 : -1}
               aria-label={`${COIN[c].name}${done ? `, counted: ${words(running?.[tIdx] ?? 0)} so far` : ". Press to count it"}`}
               onClick={(e) => liveTouch && !done && onTouch(i, e.detail === 0)}>{coin}</button>
@@ -342,6 +343,8 @@ function JarCoins({ jar, face = "value", lit = -1, touched, onTouch, running, li
 /** Row gap and room under the last row when counted coins carry their running-total label below the coin. */
 const LABEL_GAP = 10;
 const LABEL_BELOW = 14;
+/** The label slot under a touch coin, inside its button. */
+const TOUCH_LABEL = 20;
 /** The smallest jar cell whose dime still shows its numeral at ≥ 12 px (numeral 36/100 of the coin, dime 0.74 of the cell). */
 const MIN_COIN_CELL = 54;
 /** A quarter in a kind stack is 56 px, so the smallest (the dime) is 41 px. */
@@ -431,12 +434,12 @@ function SkipTrack({ totals }: { totals: readonly number[] }) {
   const withWord = fit(avail - TRACK_WORD);
   const showWord = withWord === totals.length;
   const n = showWord ? withWord : fit(avail);
-  const shown = totals.slice(totals.length - n);
   return (
     <div ref={ref} className="tj-track" aria-hidden="true" data-testid="skip-track">
       {showWord && <span className="tj-track-word">Touch each coin:</span>}
       {n < totals.length && <span className="tj-track-more">…</span>}
-      {shown.map((t, i) => <span key={totals.length - n + i} className="tj-track-n">{fmt(t)}</span>)}
+      {/* every total stays in the track; the older ones that don't fit are hidden, never half cut */}
+      {totals.map((t, i) => <span key={i} className={`tj-track-n ${i < totals.length - n ? "is-hidden" : ""}`}>{fmt(t)}</span>)}
     </div>
   );
 }
