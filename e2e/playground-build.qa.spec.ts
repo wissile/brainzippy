@@ -436,13 +436,15 @@ for (const vp of [VP["1280x800"]!, VP["390x844"]!, VP["863x360"]!]) {
       };
       const cycle = async (m: string) => {
         const order: string[] = [];
-        const first = await focusInfo(page);
+        // the cycle ends back on the first control, matched by identity (testid / tag), not by its label: a label that
+        // changes mid-cycle (a caption ending, a counter ticking) must not make the loop run on round the page twice
+        const first = (await focusInfo(page)).what.replace(/ ".*$/, "");
         for (let t = 0; t < 40; t++) {
           await page.keyboard.press("Tab");
           const f = await focusInfo(page);
           note(m, [f]);
           order.push(f.what.replace(/ ".*$/, ""));
-          if (t > 2 && f.what === first.what) break;
+          if (t > 2 && order.at(-1) === first) break;
         }
         const bodies = order.filter((o) => o === "body").length;
         if (bodies > 1) issues.push(`${k} ${m}: one Tab cycle passed <body> ${bodies} times (focus falls out of the page)`);
