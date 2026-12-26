@@ -40,7 +40,7 @@ const ch = (ex: Exercise) => { if (ex.answer.kind !== "choice") throw new Error(
 const lines = buildLines();
 const voiceFile = "src/games/sandcastle-day/voice.json";
 const text = (id: string) => VOICE_LINES[id]?.text ?? `(missing ${id})`;
-const accepted = (ex: Exercise) => (ex.answer.kind === "choice" ? [ex.answer.correct, ...(ex.answer.also ?? [])] : ex.answer.kind === "number" ? [ex.answer.value] : []);
+const accepted = (ex: Exercise): (string | number)[] => (ex.answer.kind === "choice" ? [ex.answer.correct, ...(ex.answer.also ?? [])] : ex.answer.kind === "number" ? [ex.answer.value] : []);
 const wrongs = (ex: Exercise): string[] => (ex.answer.kind === "choice" ? ex.answer.options.map((o) => o.id).filter((id) => !accepted(ex).includes(id)) : []);
 const after = (ex: Exercise, value: AnswerValue): ExerciseState => exerciseReducer(initExercise(ex), { type: "SUBMIT", value });
 /** The (prompt, shown) key of an item without its slot suffix: the same key twice in a round is a repeat. */
