@@ -232,6 +232,8 @@
 .mp-sheet-bank { flex-direction: column; flex-wrap: nowrap; }
 .mp-bank-row { display: flex; align-items: flex-end; justify-content: center; gap: 12px; }
 .mp-jar { width: min(110px, 30cqw); height: auto; }
+/* the banner states the rule, so the rules line gives way while it shows */
+.mp-sheet:has(.mp-rulebanner) .mp-rules { display: none; }
 .mp-rulebanner { margin: 0; padding: 3px 10px; border-radius: 10px; background: #fbe9e4; border: 2px dashed var(--bad); font-weight: 900; font-size: 14px; text-align: center; }
 .mp-monthnote { font-size: 12.5px; padding: 2px 8px; }
 

@@ -52,7 +52,7 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress, say }: BoardP
         <div className="mp-sheet mp-sheet-review" data-drop="calendar">
           <p className="mp-paybar" data-testid="mp-money">
             {mode === "enough" ? <>Pay: <b>{fmt(P("pay"))}</b></> : <>Pay <b>{fmt(x.pay)}</b>{x.save > 0 && <> · Save <b>{fmt(x.save)}</b> first</>}{x.em > 0 && <> · Emergency <b>{fmt(x.em)}</b></>}{(x.save > 0 || x.em > 0) && <> · for the weeks: <b>{fmt(money)}</b></>}</>}
-            {" "}<small><span className="mp-long">(game numbers)</span><span className="mp-short" aria-hidden="true">(game numbers; simplified: 4 weeks, the same spending each week)</span></small>
+            {" "}<small><span className="mp-long">(game numbers)</span><span className="mp-short" aria-hidden="true">(game numbers; simplified: 4 equal weeks)</span></small>
           </p>
           {mode !== "enough" && (
             <table className="mp-table mp-weekly" data-testid="mp-weekly">
