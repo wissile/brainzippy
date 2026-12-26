@@ -13,7 +13,7 @@ const TONE = [MP.cream, "#E4F1EF", "#F8E3D7", "#E8EEF8", "#EEF6EE"] as const;
  *   left  pay, Save first (one tenth), then Home, Food and Boat as envelope cards; how much is left for Fun? After a
  *         first miss a subtraction ledger lays the envelopes out under the pay (no result filled in).
  */
-export function EnvelopesBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
+export function EnvelopesBoard({ st, act, alongIndex, busy, progress, say }: BoardProps) {
   const ex = st.exercise;
   const f = flags(st);
   const P = (k: string) => ex.params?.[k] ?? 0;
@@ -63,7 +63,7 @@ export function EnvelopesBoard({ st, act, alongIndex, busy, progress }: BoardPro
         }
         panel={<>
           <p className="mp-qcard">A plan fits when its envelopes add up to no more than the pay.</p>
-          <Method ex={ex} st={st} />
+          <Method ex={ex} st={st} say={say} />
           {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Choose" cols={3} />}
           <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
         </>}
@@ -104,7 +104,7 @@ export function EnvelopesBoard({ st, act, alongIndex, busy, progress }: BoardPro
         </div>
       }
       panel={<>
-        <Method ex={ex} st={st} />
+        <Method ex={ex} st={st} say={say} />
         <MoneyKeypad st={st} act={act} busy={busy} label="Type what is left for Fun in dollars" />
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}

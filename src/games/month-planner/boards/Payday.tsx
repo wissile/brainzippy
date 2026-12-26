@@ -10,7 +10,7 @@ import { Method, ModelSteps, MoneyKeypad, Note, Stage, flags } from "./shared";
  *   takehome  the pay slip: pay before deductions, then taxes and other deductions as one amount (simplified model).
  *             After a first miss the slip shows that the pay splits into take-home pay and deductions.
  */
-export function PaydayBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
+export function PaydayBoard({ st, act, alongIndex, busy, progress, say }: BoardProps) {
   const ex = st.exercise;
   const f = flags(st);
   const P = (k: string) => ex.params?.[k] ?? 0;
@@ -44,7 +44,7 @@ export function PaydayBoard({ st, act, alongIndex, busy, progress }: BoardProps)
           </div>
         }
         panel={<>
-          <Method ex={ex} st={st} />
+          <Method ex={ex} st={st} say={say} />
           <MoneyKeypad st={st} act={act} busy={busy} label="Type Budge's pay in dollars" />
           <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
         </>}
@@ -60,7 +60,7 @@ export function PaydayBoard({ st, act, alongIndex, busy, progress }: BoardProps)
       scene={
         <div className="mp-sheet mp-sheet-pay">
           <table className="mp-table mp-card-table mp-slip" data-testid="mp-slip">
-            <caption>Pay slip <small>(simplified model, game numbers)</small></caption>
+            <caption>Pay slip <small>(simplified, game numbers)</small></caption>
             <tbody>
               <tr><th scope="row">Pay before deductions</th><td className="mp-num">{fmt(g)}</td></tr>
               <tr><th scope="row">Taxes and other deductions</th><td className="mp-num">− {fmt(d)}</td></tr>
@@ -79,7 +79,7 @@ export function PaydayBoard({ st, act, alongIndex, busy, progress }: BoardProps)
         </div>
       }
       panel={<>
-        <Method ex={ex} st={st} />
+        <Method ex={ex} st={st} say={say} />
         <MoneyKeypad st={st} act={act} busy={busy} label="Type the take-home pay in dollars" />
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}

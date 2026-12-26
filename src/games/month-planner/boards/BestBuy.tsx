@@ -16,7 +16,7 @@ function Pile({ item, n }: { item: number; n: number }) {
  *         for one fills in under the chosen pack only; the model fills every pack.
  *   sale  "Sale! k for X" beside "Regular price: u each". After a first miss the sale's price for one fills in.
  */
-export function BestBuyBoard({ st, act, alongIndex, busy, progress }: BoardProps) {
+export function BestBuyBoard({ st, act, alongIndex, busy, progress, say }: BoardProps) {
   const ex = st.exercise;
   const f = flags(st);
   const picked = typeof st.lastAnswer === "string" ? st.lastAnswer : "";
@@ -50,7 +50,7 @@ export function BestBuyBoard({ st, act, alongIndex, busy, progress }: BoardProps
         }
         panel={<>
           <p className="mp-qcard">Price for one = price tag ÷ how many in the pack.</p>
-          <Method ex={ex} st={st} />
+          <Method ex={ex} st={st} say={say} />
           {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Choose" />}
           <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
         </>}
@@ -85,7 +85,7 @@ export function BestBuyBoard({ st, act, alongIndex, busy, progress }: BoardProps
       }
       panel={<>
         <p className="mp-qcard">A "Sale!" sign: find the sale price for one, then compare.</p>
-        <Method ex={ex} st={st} />
+        <Method ex={ex} st={st} say={say} />
         {ex.answer.kind === "choice" && <Options st={st} act={act} busy={busy} options={ex.answer.options} label="Choose" />}
         <ModelSteps ex={ex} st={st} alongIndex={alongIndex} />
       </>}

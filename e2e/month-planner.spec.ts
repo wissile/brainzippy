@@ -134,7 +134,7 @@ async function missOnce(page: Page, ex: Exercise, n: 1 | 2) {
   throw new Error(`unexpected answer kind ${a.kind}`);
 }
 
-const CONTROLS = ['[data-testid="choice"]', '[data-testid="done"]', '[data-testid="key"]', '[data-testid="nav-back"]', '[data-testid="music-toggle"]', '[data-testid="sound-toggle"]', '[data-testid="replay"]'];
+const CONTROLS = ['[data-testid="choice"]', '[data-testid="done"]', '[data-testid="key"]', '[data-testid="mp-rehint"]', '[data-testid="nav-back"]', '[data-testid="music-toggle"]', '[data-testid="sound-toggle"]', '[data-testid="replay"]'];
 /**
  * Every rendered control is fully on screen, ≥ 44 px, not clipped by an ancestor, and is what elementFromPoint finds
  * at its centre and at four inner points. No option, card, table sheet or panel holds more than its box shows.
@@ -399,7 +399,10 @@ test("misses: a diagnosed hint and the board's check on the first, the worked mo
   const ten = await startAt(page, 8, "interest", (e) => P(e, "r") === 10);
   await missOnce(page, ten, 1);
   await answering(page);
-  await expect(page.locator('[data-testid="mp-years"] tr[data-shown="on"] td')).toContainText("× 10 ÷ 100 = ?");
+  await expect(page.getByTestId("mp-working")).toContainText("× 10 ÷ 100 = ?");
+  // the hint stays on the board after the helper leaves, and can be heard again (QA M1)
+  await expect(page.getByTestId("mp-method")).toBeVisible();
+  await expect(page.getByTestId("mp-rehint")).toBeVisible();
   await expect(page.locator('[data-testid="mp-years"]')).not.toContainText(`$${ten.answer.kind === "numeric" ? ten.answer.value : 0}.00`);
   await solve(page, "tap", ten);
   await nextExercise(page, ten.id);
