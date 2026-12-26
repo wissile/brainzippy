@@ -32,14 +32,15 @@ export interface CardLayout {
 }
 /**
  * Three answer cards in a w×h box: one row or one column, whichever gives the bigger cards (a card is never more than
- * 1.25× as tall as it is wide, nor more than 3.2× as wide as it is tall). Never under 64 px either way.
+ * 1.5× as tall as it is wide, nor more than 3.2× as wide as it is tall). Never under 64 px either way. `picShare`: how much
+ * of a wide card the picture takes (friend cards with short names give the picture more).
  */
-export function cardsFor(n: number, w: number, h: number, gap = 10, maxW = 230, maxH = 200): CardLayout {
+export function cardsFor(n: number, w: number, h: number, gap = 10, maxW = 230, maxH = 200, picShare = 0.45): CardLayout {
   const lay = (cols: number): CardLayout => {
     const rows = Math.ceil(n / cols);
     let cw = Math.min(maxW, (w - gap * (cols - 1)) / cols);
     let ch = Math.min(maxH, (h - gap * (rows - 1)) / rows);
-    ch = Math.min(ch, cw * 1.25);
+    ch = Math.min(ch, cw * 1.5);
     cw = Math.min(cw, ch * 3.2);
     cw = Math.max(MIN_TARGET, Math.floor(cw));
     ch = Math.max(MIN_TARGET, Math.floor(ch));
@@ -48,7 +49,7 @@ export function cardsFor(n: number, w: number, h: number, gap = 10, maxW = 230, 
   const row = lay(n);
   const col = lay(1);
   // the picture size a card can show: its short side (beside the words in a wide card, above them otherwise)
-  const pic = (c: CardLayout) => (c.side ? Math.min(c.h, c.w * 0.45) : Math.min(c.w, c.h * 0.7));
+  const pic = (c: CardLayout) => (c.side ? Math.min(c.h, c.w * picShare) : Math.min(c.w, c.h * 0.7));
   const fits = (c: CardLayout) => c.cols * c.w + gap * (c.cols - 1) <= w + 0.5 && Math.ceil(n / c.cols) * c.h + gap * (Math.ceil(n / c.cols) - 1) <= h + 0.5;
   if (fits(row) !== fits(col)) return fits(row) ? row : col;
   return pic(col) > pic(row) * 1.1 ? col : row;

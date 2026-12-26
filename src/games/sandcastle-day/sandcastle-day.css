@@ -51,6 +51,7 @@
 .sd-card-pic > svg, .sd-card-pic > .sd-critter, .sd-card-pic .sd-critter svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .sd-card-word { display: block; font: 800 var(--word, 15px)/1.12 var(--font-display); color: #2b2140; text-align: center; overflow-wrap: anywhere; hyphens: none; }
 .sd-cardin.is-side .sd-card-word { text-align: left; }
+.form-who .sd-cardin.is-side { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 .sd-pick:not([aria-disabled="true"]):active { transform: translateY(4px); }
 .sd-pick.is-out { filter: grayscale(1) contrast(0.8) brightness(1.05); box-shadow: none; border-color: #8b8597; cursor: default; }
 .sd-pick.is-locked { opacity: 0.5; filter: grayscale(0.8); box-shadow: none; cursor: default; }

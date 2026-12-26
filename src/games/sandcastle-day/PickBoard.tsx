@@ -40,7 +40,7 @@ function CardFace({ art, text, side }: { art: string | undefined; text: string |
 export function PickBoard({ st, act, say, busy }: BoardProps) {
   const ex = st.exercise;
   if (ex.answer.kind !== "choice") throw new Error("pick needs a choice answer");
-  const { options, correct } = ex.answer;
+  const { options } = ex.answer;
   const form = formOf(ex);
   const { reducedMotion, celebrate, speaking } = useCommon(st);
   const root = useMissFocus(st);
@@ -50,11 +50,13 @@ export function PickBoard({ st, act, say, busy }: BoardProps) {
   const reading = useReadOut(st, options.map((o) => o.id), sayOf, speaking, say);
   const won = celebrate && st.lastAnswer !== null;
   const noScene = form === "who";
-  const lay = cardsFor(options.length, bench.w - 12, bench.h - 12, 10);
-  const wordPx = Math.round(Math.max(13, Math.min(19, (lay.side ? lay.h * 0.22 : lay.h * 0.14))));
+  const lay = cardsFor(options.length, bench.w - 12, bench.h - 12, 10, 230, noScene ? 220 : 200, noScene ? 0.62 : 0.45);
+  // the words never crowd out the picture: sized from the card's short side and the longest label
+  const longest = Math.max(...options.map((o) => (o.text ?? "").length));
+  const wordPx = Math.round(Math.max(12, Math.min(18, Math.min(lay.w, lay.h) * (lay.side ? 0.2 : longest > 14 ? 0.12 : 0.145))));
   const groupLabel = form === "who" ? "Three friends" : options.every((o) => ART(o.art)[0] === "face") ? "Three face cards" : "Three idea cards";
   return (
-    <div ref={root} className={`sd-board mode-pick form-${form} ${noScene ? "no-scene" : ""} ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="sd-board" data-form={form} data-correct={correct}>
+    <div ref={root} className={`sd-board mode-pick form-${form} ${noScene ? "no-scene" : ""} ${celebrate ? "is-celebrating" : ""} ${reducedMotion ? "still" : ""}`} data-testid="sd-board" data-form={form}>
       {!noScene && (
         <div className="sd-scene" data-sd-idle="" aria-hidden={form === "calm" ? undefined : "true"}>
           <SceneFor st={st} say={say} busy={busy} won={won} />
