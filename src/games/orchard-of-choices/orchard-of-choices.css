@@ -665,10 +665,12 @@
 }
 
 /* ========================================================== CI 61b2aae (2026-12-26) ================================= */
-/* the five short row tabs share the width by their content (never narrower than their label: "○ Storm" fits) */
+/* the five short row tabs on phones: the state mark sits above the label (inside the 44 px height), so each tab is only
+   as wide as its word and "Storm" fits at 360 px in either font */
 @container oc-stage (max-width: 560px) {
-  .oc-rowtabs { display: flex; flex-wrap: nowrap; gap: 3px; }
-  .oc-rowtab { flex: 1 0 auto; }
+  .oc-rowtabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+  .oc-rowtab { flex-direction: column; gap: 0; padding: 1px 2px; line-height: 1.05; min-width: 0; }
+  .oc-rowtab .oc-rowtab-mark { font-size: 12px; line-height: 1; }
 }
 /* while a caption covers the prompt, the prompt text is hidden by opacity (still in the accessibility tree), not by a
    transparent colour */
