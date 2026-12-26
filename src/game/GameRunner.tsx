@@ -619,7 +619,8 @@ export function GameRunner({ game, skin, seed }: GameRunnerProps) {
             )}
             <h2 className="reward-title">{game.achievement.title}</h2>
             <p className="level-up" data-testid="level-up">{hooks.levelNote?.(game.id) ?? (leveledUp ? `Level up! Next time: Level ${level + 2}` : "Great practice! Let's play this level again.")}</p>
-            <p className="reward-sub">{profile.monsterName ? `${profile.monsterName} saw you keep trying!` : newSticker ? "New sticker!" : "Another great round!"}</p>
+            {/* the reward lines are spoken with no bubble on this screen, so the sub line shows the words being said (muted / deaf players) */}
+            <p className="reward-sub" data-testid="reward-caption">{bubble || (profile.monsterName ? `${profile.monsterName} saw you keep trying!` : newSticker ? "New sticker!" : "Another great round!")}</p>
             <div className="reward-actions">
               {hooks.canPlayAgain?.() !== false && <button
                 type="button"

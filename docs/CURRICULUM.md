@@ -161,6 +161,27 @@ The skill table (objectives, ages, prerequisites, misconceptions, standards) is 
 
 **Standards and review.** NGSS K-2-ETS1, 3-5-ETS1 and MS-ETS1 alignments, CCSS-M 6.RP.A (ratios) and 6.SP.B.5c (mean), and the practice "Planning and Carrying Out Investigations" come from the world docs and are not efficacy claims (D-020). Truss work and gear torque are enrichment beyond MS-PS2. Claims still flagged for an engineering educator are listed in D-057. Level detail, hint lines and accuracy notes: `docs/worlds/{block-builders,playground-build,budget-bridge,gear-garage}.md`.
 
+## Money journey worlds: Pretend Shop, Three Jars, Month Planner, Orchard of Choices
+The path "Learn about money with Budge" (library `money`, "Market Square", now ages 3–14, live since D-058) runs Pretend Shop (3–5) → Three Jars (5–8) → Lemonade Stand (7–10) → Month Planner (9–12) → Orchard of Choices (12–14).
+
+**Topics.** `money.coins` and `money.biz` stay in packs/library-money, which also registers Lemonade Stand and its skills (unchanged). New topics: `money.spend` and `money.save` (packs/pretend-shop, the lowest-age pack); `money.earn` and `money.budget` (packs/month-planner); `money.credit`, `money.invest` and `money.risk` (packs/orchard-of-choices). Shared ids are declared once, in the lowest-age pack: Pretend Shop declares `money.spend.needs-wants`, which Three Jars reuses.
+
+**Skills per world.**
+- Pretend Shop: `money.coins.identify`, `money.coins.exchange`, `money.save.wait`, `money.spend.needs-wants`.
+- Three Jars: `money.coins.value`, `money.coins.count`, `money.spend.afford`, `money.spend.needs-wants`, `money.save.jars`, `money.save.goal`.
+- Month Planner: `money.earn.wages`, `money.budget.plan`, `money.spend.compare`, `money.save.simple-interest`, `money.save.banks`.
+- Orchard of Choices: `money.save.compound`, `money.credit.borrow`, `money.credit.record`, `money.invest.risk-return`, `money.risk.insurance`, `money.risk.scams`.
+
+The skill table (objectives, ages, prerequisites, misconceptions, standards) is in `docs/curriculum/money.md` ("Journey plan: ages 3–14", J5).
+
+**Prerequisites and day one (D-046, D-047).**
+- Pretend Shop has no prerequisites. Three Jars' outside prerequisites (`money.coins.identify`, `money.coins.exchange`, `money.save.wait`) end at 6; Month Planner's (`money.spend.needs-wants`, `money.save.goal`) end at 9 or below; Orchard's (`money.save.simple-interest`, `money.budget.plan`, `cyber.scam.clues`) end at 12 or below. So a new child in any band can open its start world on day one.
+- Placement: bands 3–5 · 6–8 · 9–11 · 12–14 start at Pretend Shop, Three Jars, Month Planner and Orchard of Choices.
+
+**Pacing.** Three Jars runs 17 levels (spec: 10) so that each level adds one new idea; Month Planner keeps a second, closer-only idea at levels 0 and 3 (rationale in its world doc).
+
+**House rules and review.** Play money only; stylised coins with original emblems or value faces, no portraits, mottoes or "United States" text; no brands, banks, apps, products or crypto; no random rewards; no shaming of wants or families' money; every scam screen ends in "tell a trusted adult". Simplified models are labelled on screen. NSPFE (2021) benchmark alignments in the world docs are targets, not efficacy claims (D-020). Publication still waits for the reviewers listed in D-058 (financial educator, counsel, child-safety specialist, early-years and K–2 reviewers, family sensitivity). Level detail, hint lines and accuracy notes: `docs/worlds/{pretend-shop,three-jars,month-planner,orchard-of-choices}.md`.
+
 ## Next skills (Phase 6 candidates)
 `math.number.numeral-match`, `math.add.within-5` (Puff/Rumble games), `literacy.letters.recognise` (Zuzu), `shapes.2d.identify` (Gloop).
 

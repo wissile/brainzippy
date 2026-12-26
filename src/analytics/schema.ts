@@ -70,6 +70,10 @@ export const EXERCISE_PREFIX: Record<string, string> = {
   "gear-garage": "gg",
   "playground-build": "pg",
   "block-builders": "bl",
+  "pretend-shop": "ps",
+  "three-jars": "tj",
+  "month-planner": "bu",
+  "orchard-of-choices": "oc",
 };
 
 /**

@@ -1,0 +1,508 @@
+{
+  "lines": {
+    "bu.intro": {
+      "text": "It's payday at the Seaside Hut! Let's plan the whole month together.",
+      "speaker": "budge"
+    },
+    "bu.back": {
+      "text": "Welcome back. The envelopes and the calendar are ready.",
+      "speaker": "budge"
+    },
+    "bu.story.intro1": {
+      "text": "It's payday at the Seaside Hut, and Budge has a whole month to plan."
+    },
+    "bu.story.intro2": {
+      "text": "Home, food, the boat to visit friends, some fun, and her telescope fund.",
+      "speaker": "budge"
+    },
+    "bu.story.intro3": {
+      "text": "Hoot keeps the seed bank, where savings grow a little every year.",
+      "speaker": "hoot"
+    },
+    "bu.story.intro4": {
+      "text": "Let's make a plan that lasts until the next payday!",
+      "speaker": "budge"
+    },
+    "bu.story.between2": {
+      "text": "Every dollar has a job.",
+      "speaker": "budge"
+    },
+    "bu.story.between4": {
+      "text": "Halfway to payday!",
+      "speaker": "budge"
+    },
+    "bu.story.between6": {
+      "text": "Nearly the end of the month.",
+      "speaker": "budge"
+    },
+    "bu.story.outro1": {
+      "text": "Payday again, and the plan worked!"
+    },
+    "bu.story.outro2": {
+      "text": "You checked every number carefully, all the way to payday.",
+      "speaker": "budge"
+    },
+    "bu.story.outro3": {
+      "text": "Here's your Month Planner sticker!"
+    },
+    "bu.prompt.tutorial": {
+      "text": "Each row is one hour's pay. How much did Budge earn?",
+      "speaker": "budge"
+    },
+    "bu.prompt.gross": {
+      "text": "Budge worked some hours at the Seaside Hut. How much did she earn?",
+      "speaker": "budge"
+    },
+    "bu.prompt.takehome": {
+      "text": "Some of the pay comes out for taxes and other deductions. What does Budge take home?",
+      "speaker": "budge"
+    },
+    "bu.prompt.fits": {
+      "text": "Which plan fits Budge's pay?",
+      "speaker": "budge"
+    },
+    "bu.prompt.left": {
+      "text": "Savings come first. How much is left for Fun?",
+      "speaker": "budge"
+    },
+    "bu.prompt.unit": {
+      "text": "Which pack is the better value: the lowest price for one? Or do they cost the same for one?",
+      "speaker": "budge"
+    },
+    "bu.prompt.unit3": {
+      "text": "Three sizes on the shelf. Which pack is the better value: the lowest price for one?",
+      "speaker": "budge"
+    },
+    "bu.prompt.sale": {
+      "text": "A sale sign! Which is the better deal?",
+      "speaker": "budge"
+    },
+    "bu.prompt.fund": {
+      "text": "The storm cracked the hut's window. Which envelope should pay for the repair?",
+      "speaker": "brix"
+    },
+    "bu.prompt.short": {
+      "text": "The repair costs more than the emergency fund holds. How much more is needed?",
+      "speaker": "brix"
+    },
+    "bu.prompt.choice": {
+      "text": "Budge can buy only one. What is the opportunity cost of her choice?",
+      "speaker": "budge"
+    },
+    "bu.prompt.interest": {
+      "text": "Budge saves at simple interest. How much interest will she earn?",
+      "speaker": "hoot"
+    },
+    "bu.prompt.total": {
+      "text": "Budge saves at simple interest. How much will she have in all?",
+      "speaker": "hoot"
+    },
+    "bu.prompt.payer": {
+      "text": "Who pays the interest on these savings?",
+      "speaker": "hoot"
+    },
+    "bu.prompt.bank.closes": {
+      "text": "Budge has 300 dollars saved at an insured bank. If the bank closed, what would happen to her savings?",
+      "speaker": "hoot"
+    },
+    "bu.prompt.bank.notcovered": {
+      "text": "Which of these is not protected by deposit insurance?",
+      "speaker": "hoot"
+    },
+    "bu.prompt.bank.creditunion": {
+      "text": "Bobbo saves 200 dollars at a federally insured credit union. Is it protected by deposit insurance?",
+      "speaker": "hoot"
+    },
+    "bu.prompt.bank.limit": {
+      "text": "How much of Budge's savings does deposit insurance protect at an insured bank?",
+      "speaker": "hoot"
+    },
+    "bu.prompt.bank.interest": {
+      "text": "Budge could keep 200 dollars in a jar at home, or in a savings account at the seed bank. Which one can earn interest?",
+      "speaker": "hoot"
+    },
+    "bu.prompt.bank.stillhers": {
+      "text": "Budge deposits 100 dollars at the seed bank. Whose money is it now?",
+      "speaker": "hoot"
+    },
+    "bu.prompt.bank.why": {
+      "text": "Why do many people keep their savings in an insured bank or credit union?",
+      "speaker": "hoot"
+    },
+    "bu.prompt.bank.twoaccounts": {
+      "text": "Budge has 300 dollars in savings and 100 dollars in checking at one insured bank. How much is protected?",
+      "speaker": "hoot"
+    },
+    "bu.prompt.bank.cucloses": {
+      "text": "Rumble saves 150 dollars at a federally insured credit union. If it closed, what would happen to his savings?",
+      "speaker": "hoot"
+    },
+    "bu.prompt.bank.lostjar": {
+      "text": "Budge's 40 dollars in a jar at home goes missing. Does deposit insurance pay it back?",
+      "speaker": "hoot"
+    },
+    "bu.prompt.enough": {
+      "text": "Is Budge's pay enough for all four weeks?",
+      "speaker": "budge"
+    },
+    "bu.prompt.fix": {
+      "text": "The money runs out before payday. Which change makes it last, and keeps savings saved?",
+      "speaker": "budge"
+    },
+    "bu.prompt.leftover": {
+      "text": "Some money is left at the end of the month. What happens to it?",
+      "speaker": "budge"
+    },
+    "bu.prompt.surprise": {
+      "text": "A storm! How should Budge pay for the repair, so the money lasts until payday and savings stay saved?",
+      "speaker": "budge"
+    },
+    "bu.prompt.where": {
+      "text": "Some money is left over. Where will it be protected and earn interest?",
+      "speaker": "budge"
+    },
+    "bu.help.hours": {
+      "text": "Every hour earns the same pay. Multiply the hours worked by the pay for one hour.",
+      "speaker": "budge"
+    },
+    "bu.help.pay": {
+      "text": "Pay is hours worked times pay per hour. Deductions come out before the pay arrives.",
+      "speaker": "budge"
+    },
+    "bu.help.calendar": {
+      "text": "Add up the spending for all four weeks, then compare it with the pay.",
+      "speaker": "budge"
+    },
+    "bu.help.budget": {
+      "text": "A budget is a plan: every dollar gets a job, and the plan can't spend more than the pay.",
+      "speaker": "budge"
+    },
+    "bu.help.fix": {
+      "text": "Walk the calendar week by week. A change works only if every week is covered, all the way to payday.",
+      "speaker": "budge"
+    },
+    "bu.help.save": {
+      "text": "Pay yourself first: fill the Save envelope before you spend.",
+      "speaker": "budge"
+    },
+    "bu.help.monthend": {
+      "text": "At the end of the month, look at what's left. Every dollar still has a job.",
+      "speaker": "budge"
+    },
+    "bu.help.unit": {
+      "text": "To compare sizes, find the price for one. A big pack is only a good deal if you'll use it all.",
+      "speaker": "budge"
+    },
+    "bu.help.sale": {
+      "text": "To check a sale, find the sale price for one. Then compare it with the regular price for one.",
+      "speaker": "budge"
+    },
+    "bu.help.emergency": {
+      "text": "Surprises happen! An emergency fund is money kept ready for them.",
+      "speaker": "brix"
+    },
+    "bu.help.choice": {
+      "text": "Money can only be spent once. What you give up is called the opportunity cost.",
+      "speaker": "budge"
+    },
+    "bu.help.interest": {
+      "text": "Simple interest pays the same amount every year: the money times the rate times the years.",
+      "speaker": "hoot"
+    },
+    "bu.help.banks": {
+      "text": "In the US, deposit insurance protects money deposited in insured banks and credit unions, up to a limit, even if one closes. The FDIC insures deposits at FDIC-insured banks, and the NCUA at federally insured credit unions.",
+      "speaker": "hoot"
+    },
+    "bu.hint.add": {
+      "text": "Each hour earns the same pay. Multiply the hours by the pay for one hour.",
+      "speaker": "budge"
+    },
+    "bu.hint.hour": {
+      "text": "Count the hours again: one rate for every hour worked.",
+      "speaker": "budge"
+    },
+    "bu.hint.gross": {
+      "text": "That's the pay before deductions. Take out the deductions to find what Budge takes home.",
+      "speaker": "budge"
+    },
+    "bu.hint.deduct": {
+      "text": "Deductions come out of the pay, so take-home pay is less.",
+      "speaker": "budge"
+    },
+    "bu.hint.donly": {
+      "text": "That's the part that comes out. How much of the pay is left after it comes out?",
+      "speaker": "budge"
+    },
+    "bu.hint.over": {
+      "text": "Add up the envelopes. This plan spends more than Budge earns.",
+      "speaker": "budge"
+    },
+    "bu.hint.savefirst": {
+      "text": "Savings come out first. Take them away too.",
+      "speaker": "budge"
+    },
+    "bu.hint.spent": {
+      "text": "That's how much is planned. How much is left over?",
+      "speaker": "budge"
+    },
+    "bu.hint.missed": {
+      "text": "Check every envelope. Take each one away from the pay, not just some of them.",
+      "speaker": "budge"
+    },
+    "bu.hint.leftover": {
+      "text": "Money left in an envelope doesn't vanish. It's still Budge's, to save or use next month.",
+      "speaker": "budge"
+    },
+    "bu.hint.bigger": {
+      "text": "Bigger isn't always better value. Find the price for one.",
+      "speaker": "budge"
+    },
+    "bu.hint.tag": {
+      "text": "The smallest price tag buys fewer. Compare the price for one.",
+      "speaker": "budge"
+    },
+    "bu.hint.unit": {
+      "text": "Divide each price tag by how many are in the pack. Then compare the prices for one.",
+      "speaker": "budge"
+    },
+    "bu.hint.sale": {
+      "text": "A 'Sale!' sign doesn't always mean a better deal. Work out the price for one.",
+      "speaker": "budge"
+    },
+    "bu.hint.regular": {
+      "text": "Work out the sale price for one: divide the sale price by how many you get. Then compare.",
+      "speaker": "budge"
+    },
+    "bu.hint.same": {
+      "text": "Work out the price for one of each. Check whether they really match.",
+      "speaker": "budge"
+    },
+    "bu.hint.food": {
+      "text": "The food money is for food this month. Surprises are what the emergency fund is for.",
+      "speaker": "brix"
+    },
+    "bu.hint.goal": {
+      "text": "The Save envelope is for Budge's telescope. The emergency fund is for surprises.",
+      "speaker": "brix"
+    },
+    "bu.hint.gap": {
+      "text": "How far is the fund from the repair cost? Find the difference.",
+      "speaker": "brix"
+    },
+    "bu.hint.chosen": {
+      "text": "That's what Budge chose. The opportunity cost is the thing she gave up.",
+      "speaker": "budge"
+    },
+    "bu.hint.nothing": {
+      "text": "The Fun money can only be spent once. Choosing one means giving up the other.",
+      "speaker": "budge"
+    },
+    "bu.hint.years": {
+      "text": "That's one year's interest. Simple interest is paid every year: multiply by the years.",
+      "speaker": "hoot"
+    },
+    "bu.hint.total": {
+      "text": "That's what Budge will have in all. How much of it is interest?",
+      "speaker": "hoot"
+    },
+    "bu.hint.percent": {
+      "text": "A percent means out of 100. 5% of $100 is $5.",
+      "speaker": "hoot"
+    },
+    "bu.hint.addback": {
+      "text": "That's the interest. Add it to what Budge saved.",
+      "speaker": "hoot"
+    },
+    "bu.hint.payer": {
+      "text": "On savings, the bank pays Budge interest for keeping her money there.",
+      "speaker": "hoot"
+    },
+    "bu.hint.nobody": {
+      "text": "Interest on savings is paid by someone. Think about who is keeping Budge's money.",
+      "speaker": "hoot"
+    },
+    "bu.hint.insured": {
+      "text": "Deposits at an insured bank, or a federally insured credit union, are protected, up to a limit, even if it closes.",
+      "speaker": "hoot"
+    },
+    "bu.hint.jar": {
+      "text": "Deposit insurance protects money deposited in insured banks and credit unions. Cash in a jar at home isn't protected by it, and it earns no interest.",
+      "speaker": "hoot"
+    },
+    "bu.hint.cu": {
+      "text": "Credit unions can be insured too. Money deposited in a federally insured credit union is protected, up to a limit.",
+      "speaker": "hoot"
+    },
+    "bu.hint.limit": {
+      "text": "Deposit insurance covers deposits up to a limit, and that limit is far more than these savings.",
+      "speaker": "hoot"
+    },
+    "bu.hint.stillhers": {
+      "text": "Money deposited in a bank still belongs to the saver. She can take it out when she needs it.",
+      "speaker": "hoot"
+    },
+    "bu.hint.accounts": {
+      "text": "Savings and checking accounts at an insured bank are both deposits, so both are protected, up to a limit.",
+      "speaker": "hoot"
+    },
+    "bu.hint.rule": {
+      "text": "Budge's rule is that savings stay saved. Find a change in the spending.",
+      "speaker": "budge"
+    },
+    "bu.hint.more": {
+      "text": "Spending more makes the money run out sooner. Look for a change that spends less.",
+      "speaker": "budge"
+    },
+    "bu.hint.weeks": {
+      "text": "Add the four weeks' spending, then compare the total with the pay.",
+      "speaker": "budge"
+    },
+    "bu.hint.short": {
+      "text": "Check the calendar: the money still runs out in week {w}.",
+      "speaker": "budge",
+      "vary": {
+        "w": [
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "bu.praise.multiply": {
+      "text": "Hours times rate. You set it up right!",
+      "speaker": "budge"
+    },
+    "bu.praise.takehome": {
+      "text": "You took out the deductions!",
+      "speaker": "budge"
+    },
+    "bu.praise.savefirst": {
+      "text": "Savings first, then the rest of the plan!",
+      "speaker": "budge"
+    },
+    "bu.praise.unit": {
+      "text": "You compared the price for one!",
+      "speaker": "budge"
+    },
+    "bu.praise.fund": {
+      "text": "You used the emergency fund for the surprise.",
+      "speaker": "budge"
+    },
+    "bu.praise.cost": {
+      "text": "You named what was given up.",
+      "speaker": "budge"
+    },
+    "bu.praise.interest": {
+      "text": "Money times rate times years!",
+      "speaker": "budge"
+    },
+    "bu.praise.plan": {
+      "text": "You walked the calendar and found the way that covers every week.",
+      "speaker": "budge"
+    },
+    "bu.praise.fits": {
+      "text": "You added up every envelope and checked each plan against the pay.",
+      "speaker": "budge"
+    },
+    "bu.praise.sale": {
+      "text": "You worked out the sale price for one before deciding.",
+      "speaker": "budge"
+    },
+    "bu.praise.gap": {
+      "text": "You found the difference between the repair and the fund.",
+      "speaker": "budge"
+    },
+    "bu.praise.total": {
+      "text": "You added the interest to the money Budge saved.",
+      "speaker": "budge"
+    },
+    "bu.praise.payer": {
+      "text": "You remembered who pays interest on savings.",
+      "speaker": "budge"
+    },
+    "bu.praise.banks": {
+      "text": "You used what you know about keeping savings at a bank.",
+      "speaker": "budge"
+    },
+    "bu.praise.enough": {
+      "text": "You added up all four weeks and compared them with the pay.",
+      "speaker": "budge"
+    },
+    "bu.praise.leftover": {
+      "text": "You kept every dollar's job in mind: leftover money is still Budge's.",
+      "speaker": "budge"
+    },
+    "bu.praise.where": {
+      "text": "You chose a place that protects the money and lets it earn interest.",
+      "speaker": "budge"
+    },
+    "bu.praise.model": {
+      "text": "You followed the worked steps and checked them.",
+      "speaker": "budge"
+    },
+    "bu.praise.fixed.payday": {
+      "text": "You checked the pay again and fixed it.",
+      "speaker": "budge"
+    },
+    "bu.praise.fixed.envelopes": {
+      "text": "You checked every envelope again and fixed it.",
+      "speaker": "budge"
+    },
+    "bu.praise.fixed.bestbuy": {
+      "text": "You worked out the price for one and fixed it.",
+      "speaker": "budge"
+    },
+    "bu.praise.fixed.storm": {
+      "text": "You used each envelope's job and fixed it.",
+      "speaker": "budge"
+    },
+    "bu.praise.fixed.choice": {
+      "text": "You thought about what was given up and fixed it.",
+      "speaker": "budge"
+    },
+    "bu.praise.fixed.seed": {
+      "text": "You checked the interest again and fixed it.",
+      "speaker": "budge"
+    },
+    "bu.praise.fixed.review": {
+      "text": "You walked the calendar again and fixed it.",
+      "speaker": "budge"
+    },
+    "bu.retry": {
+      "text": "Let's work through it.",
+      "speaker": "budge"
+    },
+    "bu.idle": {
+      "text": "Tap a card to choose, or use the keypad.",
+      "speaker": "budge"
+    },
+    "bu.model": {
+      "text": "Here's how it works out, step by step. Then you finish it.",
+      "speaker": "budge"
+    },
+    "bu.model.table": {
+      "text": "The working is on the table. Check it, then choose.",
+      "speaker": "budge"
+    },
+    "bu.prompt.hours": {
+      "text": "Each row is one hour's pay. How much did Budge earn?",
+      "speaker": "budge"
+    },
+    "bu.prompt.fix2": {
+      "text": "The money runs out before payday. Which change makes it last?",
+      "speaker": "budge"
+    },
+    "bu.hint.rulefund": {
+      "text": "Budge's rule is that savings stay saved. Which envelope is kept for surprises?",
+      "speaker": "brix"
+    },
+    "bu.hint.shop": {
+      "text": "Money Budge didn't spend never went to the shop. It's still hers, to save or use next month.",
+      "speaker": "budge"
+    },
+    "bu.hint.where": {
+      "text": "Leftover money doesn't disappear. Where would it be protected, and earn interest?",
+      "speaker": "hoot"
+    }
+  }
+}

@@ -16,25 +16,30 @@ jobs:
   test:
     name: test (${{ matrix.project }} ${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         # desktop carries the five-viewport layout sweeps of every world, so it is split across nine runners
-        # (three, then five, outgrew the 75-minute job as journeys and island checks were added; seven reached 84 min, so nine runners and a 90-minute limit)
+        # (three, then five, outgrew the 75-minute job as journeys and island checks were added; seven reached 84 min, so nine runners and a 90-minute limit;
+        # the Money journey's four QA probes pushed a twelve-way shard past 90 min, so sixteen runners and 120 minutes)
         include:
-          - { project: desktop, shard: 1/12, slug: desktop-1 }
-          - { project: desktop, shard: 2/12, slug: desktop-2 }
-          - { project: desktop, shard: 3/12, slug: desktop-3 }
-          - { project: desktop, shard: 4/12, slug: desktop-4 }
-          - { project: desktop, shard: 5/12, slug: desktop-5 }
-          - { project: desktop, shard: 6/12, slug: desktop-6 }
-          - { project: desktop, shard: 7/12, slug: desktop-7 }
-          - { project: desktop, shard: 8/12, slug: desktop-8 }
-          - { project: desktop, shard: 9/12, slug: desktop-9 }
-          - { project: desktop, shard: 10/12, slug: desktop-10 }
-          - { project: desktop, shard: 11/12, slug: desktop-11 }
-          - { project: desktop, shard: 12/12, slug: desktop-12 }
+          - { project: desktop, shard: 1/16, slug: desktop-1 }
+          - { project: desktop, shard: 2/16, slug: desktop-2 }
+          - { project: desktop, shard: 3/16, slug: desktop-3 }
+          - { project: desktop, shard: 4/16, slug: desktop-4 }
+          - { project: desktop, shard: 5/16, slug: desktop-5 }
+          - { project: desktop, shard: 6/16, slug: desktop-6 }
+          - { project: desktop, shard: 7/16, slug: desktop-7 }
+          - { project: desktop, shard: 8/16, slug: desktop-8 }
+          - { project: desktop, shard: 9/16, slug: desktop-9 }
+          - { project: desktop, shard: 10/16, slug: desktop-10 }
+          - { project: desktop, shard: 11/16, slug: desktop-11 }
+          - { project: desktop, shard: 12/16, slug: desktop-12 }
+          - { project: desktop, shard: 13/16, slug: desktop-13 }
+          - { project: desktop, shard: 14/16, slug: desktop-14 }
+          - { project: desktop, shard: 15/16, slug: desktop-15 }
+          - { project: desktop, shard: 16/16, slug: desktop-16 }
           - { project: phone, shard: 1/1, slug: phone }
     steps:
       - uses: actions/checkout@v6

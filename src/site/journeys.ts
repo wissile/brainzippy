@@ -7,8 +7,8 @@ import { registry } from "../content";
 import { LIBRARIES_NOW, type SiteLibrary } from "./catalog";
 
 /** Island art drawn for the landing page (src/site/hero.tsx). Libraries without their own island use "generic". */
-export type IsleArt = "woods" | "hill" | "sky" | "fizz" | "code" | "shore" | "port" | "yard" | "generic";
-const ART: Record<string, IsleArt> = { english: "woods", math: "hill", pilot: "sky", sci: "fizz", cs: "code", nature: "shore", geo: "port", engr: "yard" };
+export type IsleArt = "woods" | "hill" | "sky" | "fizz" | "code" | "shore" | "port" | "yard" | "market" | "generic";
+const ART: Record<string, IsleArt> = { english: "woods", math: "hill", pilot: "sky", sci: "fizz", cs: "code", nature: "shore", geo: "port", engr: "yard", money: "market" };
 export const isleArt = (libraryId: string): IsleArt => ART[libraryId] ?? "generic";
 
 export interface Journey {

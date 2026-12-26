@@ -160,6 +160,29 @@ const ISLE_DETAIL: Record<IsleArt, ReactNode> = {
       </g>
     </>
   ),
+  market: (
+    <>
+      {/* live since D-058: Market Square's striped stall, a saving jar with a play coin going in, and an orchard tree */}
+      <path d="M38 92 V58 M92 92 V58" stroke="#8A5A3B" strokeWidth="4" strokeLinecap="round" />
+      <rect x="40" y="74" width="50" height="18" rx="3" fill="#C98B5A" stroke={INK} strokeWidth="2.2" />
+      <circle cx="54" cy="70" r="5" fill="#E5484D" stroke={INK} strokeWidth="1.8" />
+      <circle cx="66" cy="70" r="5" fill="#FFD43B" stroke={INK} strokeWidth="1.8" />
+      <circle cx="78" cy="70" r="5" fill="#5CC064" stroke={INK} strokeWidth="1.8" />
+      <path d="M32 58 L36 44 H94 L98 58 Z" fill="#fff" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M46 44 L44 58 H56 L57 44 Z M68 44 L69 58 H81 L79 44 Z" fill="#E9A93B" />
+      <path d="M32 58 L36 44 H94 L98 58 Z" fill="none" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M118 64 H142 V90 Q142 94 138 94 H122 Q118 94 118 90 Z" fill="#BFE8FA" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+      <rect x="116" y="58" width="28" height="7" rx="2" fill="#8A5A3B" stroke={INK} strokeWidth="2" />
+      <path d="M124 61.5 H136" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+      <ellipse cx="130" cy="88" rx="8" ry="3" fill="#E9A93B" stroke={INK} strokeWidth="1.6" />
+      <ellipse cx="128" cy="83" rx="8" ry="3" fill="#E9A93B" stroke={INK} strokeWidth="1.6" />
+      <circle cx="130" cy="47" r="7" fill="#E9A93B" stroke={INK} strokeWidth="2" />
+      <circle cx="130" cy="47" r="3" fill="none" stroke="#FCF1DC" strokeWidth="1.6" />
+      <path d="M130 30 V36 M124 32 L126 37 M136 32 L134 37" stroke={INK} strokeWidth="1.6" strokeLinecap="round" />
+      <Tree x={164} y={76} r={11} c="#5CC064" />
+      <circle cx="160" cy="72" r="2.6" fill="#E5484D" /><circle cx="169" cy="76" r="2.6" fill="#E5484D" />
+    </>
+  ),
   generic: (
     <>
       <Tree x={60} y={74} /><Tree x={140} y={72} r={12} /><Tree x={110} y={86} r={9} c="#5CC064" />

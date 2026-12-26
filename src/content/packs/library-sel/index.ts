@@ -22,7 +22,7 @@ const pack: ContentPack = {
       status: "live",
       order: 8,
       // D-034: the library as a path for every age; live once ages 3–14 all have a world (docs/PATHS.md)
-      path: { title: "Understand feelings with {host}", line: "path.sel.title", live: false },
+      path: { title: "Understand feelings with {host}", line: "path.sel.title", live: false, soon: true },
     },
   ],
   topics: [

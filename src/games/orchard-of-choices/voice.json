@@ -1,0 +1,720 @@
+{
+  "lines": {
+    "oc.intro": {
+      "text": "Welcome to the orchard. We're making a ten-year plan, and I'd like a planning partner.",
+      "speaker": "budge"
+    },
+    "oc.back": {
+      "text": "Welcome back. The orchard chart is waiting for its next season.",
+      "speaker": "budge"
+    },
+    "oc.story.intro1": {
+      "text": "Budge is planning the village orchard for the next ten years."
+    },
+    "oc.story.intro2": {
+      "text": "There's a fund to grow, a delivery bike to pay for, and storms to plan for.",
+      "speaker": "budge"
+    },
+    "oc.story.intro3": {
+      "text": "Rumble knows trees take time. Fenn spots offers that are too good to be true."
+    },
+    "oc.story.intro4": {
+      "text": "Let's make a ten-year plan, with the numbers to back it up.",
+      "speaker": "budge"
+    },
+    "oc.story.between2": {
+      "text": "The first seedlings are in.",
+      "speaker": "budge"
+    },
+    "oc.story.between4": {
+      "text": "The orchard chart is filling in, season by season.",
+      "speaker": "rumble"
+    },
+    "oc.story.between6": {
+      "text": "One last check before the plan is final.",
+      "speaker": "budge"
+    },
+    "oc.story.outro1": {
+      "text": "Ten years on, the orchard is full of fruit."
+    },
+    "oc.story.outro2": {
+      "text": "You checked the numbers, spread the risk and told a trusted adult about the offer.",
+      "speaker": "budge"
+    },
+    "oc.story.outro3": {
+      "text": "Here's your Orchard Planner sticker!"
+    },
+    "oc.prompt.tutorial": {
+      "text": "Budge's fund earns ten percent a year. What is the interest in year one?",
+      "speaker": "budge"
+    },
+    "oc.prompt.interest1": {
+      "text": "What is the interest in the first year?",
+      "speaker": "budge"
+    },
+    "oc.prompt.interest": {
+      "text": "What is the interest this year? Use the balance the year starts with.",
+      "speaker": "budge"
+    },
+    "oc.prompt.year": {
+      "text": "What is the balance at the end of this year?",
+      "speaker": "budge"
+    },
+    "oc.prompt.compare": {
+      "text": "How much more does compound interest earn than simple interest?",
+      "speaker": "budge"
+    },
+    "oc.prompt.early": {
+      "text": "Same deposit, same rate, but one saver starts five years sooner. Who will have more at year ten?",
+      "speaker": "budge"
+    },
+    "oc.prompt.howmuch": {
+      "text": "How much more does the early saver have at year ten?",
+      "speaker": "budge"
+    },
+    "oc.prompt.cost": {
+      "text": "What does borrowing the money cost?",
+      "speaker": "budge"
+    },
+    "oc.prompt.month": {
+      "text": "In this model, what is this month's interest?",
+      "speaker": "budge"
+    },
+    "oc.prompt.plans": {
+      "text": "Which payment plan costs less in total?",
+      "speaker": "budge"
+    },
+    "oc.prompt.plansMore": {
+      "text": "How much more interest does the slower plan pay?",
+      "speaker": "budge"
+    },
+    "oc.prompt.grows": {
+      "text": "What happens to this balance?",
+      "speaker": "budge"
+    },
+    "oc.prompt.record.0": {
+      "text": "What does a credit score try to predict?",
+      "speaker": "budge"
+    },
+    "oc.prompt.record.1": {
+      "text": "Which habit builds a good credit record?",
+      "speaker": "budge"
+    },
+    "oc.prompt.record.2": {
+      "text": "What does a credit record show?",
+      "speaker": "budge"
+    },
+    "oc.prompt.record.3": {
+      "text": "When you're an adult, what can a late payment on a loan do?",
+      "speaker": "budge"
+    },
+    "oc.prompt.record.4": {
+      "text": "Who might look at a credit record before lending money?",
+      "speaker": "budge"
+    },
+    "oc.prompt.record.5": {
+      "text": "Why does a lender care about a credit score?",
+      "speaker": "budge"
+    },
+    "oc.prompt.record.6": {
+      "text": "Which of these is part of a credit record?",
+      "speaker": "budge"
+    },
+    "oc.prompt.record.7": {
+      "text": "Budge's cousin made every loan payment on time for two years. What does her credit record show?",
+      "speaker": "budge"
+    },
+    "oc.prompt.record.8": {
+      "text": "Is a credit score a measure of how good a person is?",
+      "speaker": "budge"
+    },
+    "oc.prompt.record.9": {
+      "text": "Which choice helps keep a good credit record?",
+      "speaker": "budge"
+    },
+    "oc.prompt.record.10": {
+      "text": "When you're an adult, how can a record of paying on time help?",
+      "speaker": "budge"
+    },
+    "oc.prompt.record.11": {
+      "text": "Two adults borrow the same amount. One has a record of late payments. What might happen?",
+      "speaker": "budge"
+    },
+    "oc.prompt.worst": {
+      "text": "Which season was this tree's worst?",
+      "speaker": "budge"
+    },
+    "oc.prompt.total": {
+      "text": "Which tree had the highest total in this story?",
+      "speaker": "budge"
+    },
+    "oc.prompt.gap": {
+      "text": "What is this tree's gap between its best and worst season?",
+      "speaker": "budge"
+    },
+    "oc.prompt.future.0": {
+      "text": "Bumpy Cherry grew the most in these ten seasons. Will it grow the most in the next ten?",
+      "speaker": "budge"
+    },
+    "oc.prompt.future.1": {
+      "text": "Middle Apple ended highest in this story. Does that promise it will end highest next time?",
+      "speaker": "budge"
+    },
+    "oc.prompt.future.2": {
+      "text": "Steady Pear ended highest in this story. Should Budge expect Pear to end highest every time?",
+      "speaker": "budge"
+    },
+    "oc.prompt.future.3": {
+      "text": "A frost came in this story. Will a frost come in the same season next time?",
+      "speaker": "budge"
+    },
+    "oc.prompt.future.4": {
+      "text": "Bumpy Cherry lost baskets in some seasons here. Will it lose in those same seasons next time?",
+      "speaker": "budge"
+    },
+    "oc.prompt.future.5": {
+      "text": "Bobbo says, \"Steady Pear never had a big loss here, so it never will.\" Is he right?",
+      "speaker": "budge"
+    },
+    "oc.prompt.future.6": {
+      "text": "Cherry had the highest total here. Is planting only Cherry a sure way to the most fruit?",
+      "speaker": "budge"
+    },
+    "oc.prompt.future.7": {
+      "text": "There was no frost in this story. Does that promise no frost next time?",
+      "speaker": "budge"
+    },
+    "oc.prompt.spread": {
+      "text": "A frost hit one kind of tree. Whose harvest dropped less in the frost season?",
+      "speaker": "budge"
+    },
+    "oc.prompt.why.0": {
+      "text": "Why does planting a mix of trees help?",
+      "speaker": "budge"
+    },
+    "oc.prompt.why.1": {
+      "text": "What does spreading plots across three kinds of tree do?",
+      "speaker": "budge"
+    },
+    "oc.prompt.why.2": {
+      "text": "A frost hits Bumpy Cherry hard. Why does a mixed orchard still have some fruit?",
+      "speaker": "budge"
+    },
+    "oc.prompt.why.3": {
+      "text": "Is a mixed orchard sure to beat a one-kind orchard every time?",
+      "speaker": "budge"
+    },
+    "oc.prompt.why.4": {
+      "text": "Rumble's orchard is all one kind. What is the risk?",
+      "speaker": "budge"
+    },
+    "oc.prompt.why.5": {
+      "text": "Budge's mix lost baskets in one season. Did spreading out fail?",
+      "speaker": "budge"
+    },
+    "oc.prompt.why.6": {
+      "text": "Why might Budge keep some Cherry in her mix?",
+      "speaker": "budge"
+    },
+    "oc.prompt.why.7": {
+      "text": "What does \"don't put all your eggs in one basket\" mean for the orchard?",
+      "speaker": "budge"
+    },
+    "oc.prompt.premium": {
+      "text": "What does each family pay a year?",
+      "speaker": "budge"
+    },
+    "oc.prompt.wasted.0": {
+      "text": "No shelter broke this year. Was the club's premium wasted?",
+      "speaker": "budge"
+    },
+    "oc.prompt.wasted.1": {
+      "text": "The storms missed the village this year. Should the families ask for their premiums back?",
+      "speaker": "budge"
+    },
+    "oc.prompt.wasted.2": {
+      "text": "Budge paid her premium and her shelter was fine all year. What did her premium pay for?",
+      "speaker": "budge"
+    },
+    "oc.prompt.wasted.3": {
+      "text": "Why does each family pay a small premium every year, even in calm years?",
+      "speaker": "budge"
+    },
+    "oc.prompt.wasted.4": {
+      "text": "Rumble's shelter broke and the club paid. Did the families with no damage waste their premiums?",
+      "speaker": "budge"
+    },
+    "oc.prompt.wasted.5": {
+      "text": "Why join the Umbrella Club before a storm, not after?",
+      "speaker": "budge"
+    },
+    "oc.prompt.claim": {
+      "text": "How much does the club pay?",
+      "speaker": "budge"
+    },
+    "oc.prompt.flags": {
+      "text": "Tap every red flag in this message, then press Check.",
+      "speaker": "budge"
+    },
+    "oc.prompt.act.0": {
+      "text": "A message promises a guaranteed big harvest. What should Budge do?",
+      "speaker": "budge"
+    },
+    "oc.prompt.act.1": {
+      "text": "A message says Budge must decide today. What should Budge do?",
+      "speaker": "budge"
+    },
+    "oc.prompt.act.2": {
+      "text": "A message says to keep a deal secret. What should Budge do?",
+      "speaker": "budge"
+    },
+    "oc.prompt.act.3": {
+      "text": "A message says everyone in the village has joined a harvest deal. What should Budge do?",
+      "speaker": "budge"
+    },
+    "oc.prompt.act.4": {
+      "text": "Someone Budge has never met offers her a special deal. What should Budge do?",
+      "speaker": "budge"
+    },
+    "oc.prompt.act.5": {
+      "text": "A message asks Budge to pay with a gift card. What should Budge do?",
+      "speaker": "budge"
+    },
+    "oc.prompt.plan.1": {
+      "text": "Which savings plan reaches the goal by year ten?",
+      "speaker": "budge"
+    },
+    "oc.prompt.plan.2": {
+      "text": "Choose one option in each row of the plan, then press Check.",
+      "speaker": "budge"
+    },
+    "oc.prompt.plan.3": {
+      "text": "Choose one option in each row of the plan, then press Check.",
+      "speaker": "budge"
+    },
+    "oc.prompt.plan.4": {
+      "text": "Choose one option in each row of the plan, then press Check.",
+      "speaker": "budge"
+    },
+    "oc.prompt.plan.5": {
+      "text": "Choose one option in each row of the plan, then press Check.",
+      "speaker": "budge"
+    },
+    "oc.help.compound": {
+      "text": "Compound growth: each year's interest is added on, then it earns interest too. Time does a lot of the work.",
+      "speaker": "rumble"
+    },
+    "oc.help.early": {
+      "text": "Starting early gives money more years to grow, and growth builds on growth.",
+      "speaker": "rumble"
+    },
+    "oc.help.borrow": {
+      "text": "Borrowing means paying back more than you borrowed. The interest is the price of borrowing.",
+      "speaker": "rumble"
+    },
+    "oc.help.apr": {
+      "text": "An APR is a yearly rate. In this simple model, one month's rate is the APR divided by twelve.",
+      "speaker": "rumble"
+    },
+    "oc.help.minimum": {
+      "text": "Paying more each month means fewer months and less interest in total.",
+      "speaker": "rumble"
+    },
+    "oc.help.record": {
+      "text": "When you're an adult, a credit record shows how you've paid back what you borrowed. Paying on time, every time, matters.",
+      "speaker": "rumble"
+    },
+    "oc.help.risk": {
+      "text": "Trees that can grow more also have worse seasons. No tree is a sure thing.",
+      "speaker": "rumble"
+    },
+    "oc.help.mix": {
+      "text": "Planting just one kind means one bad season hits every plot. A mix lowers that damage, but it can't promise there won't be losses.",
+      "speaker": "rumble"
+    },
+    "oc.help.insure": {
+      "text": "Insurance: many people pay a little, so no one has to pay a big, rare cost alone.",
+      "speaker": "rumble"
+    },
+    "oc.help.claim": {
+      "text": "A deductible is the part you pay first. The club pays the rest of the repair.",
+      "speaker": "rumble"
+    },
+    "oc.help.claimUnder": {
+      "text": "You pay up to the deductible first. If a repair costs no more than the deductible, the club pays nothing.",
+      "speaker": "rumble"
+    },
+    "oc.help.grows": {
+      "text": "If a payment is smaller than the month's interest, the balance gets bigger, not smaller.",
+      "speaker": "rumble"
+    },
+    "oc.help.plan": {
+      "text": "Each row of the plan has its own rule. Check every row against its rule.",
+      "speaker": "rumble"
+    },
+    "oc.help.scam": {
+      "text": "Big money with no risk, a rush, \"everyone's joining\", a stranger out of nowhere, a secret, or a strange way to pay: stop, don't reply, and show a trusted adult.",
+      "speaker": "fenn"
+    },
+    "oc.hint.same": {
+      "text": "Each year's interest is paid on the interest earned before too, so it grows every year.",
+      "speaker": "rumble"
+    },
+    "oc.hint.base": {
+      "text": "Work out this year's interest on last year's balance, not on the starting amount.",
+      "speaker": "rumble"
+    },
+    "oc.hint.again": {
+      "text": "Each year's interest is new. Work it out from the balance this year starts with.",
+      "speaker": "rumble"
+    },
+    "oc.hint.balance": {
+      "text": "That's the interest. Add it to last year's balance.",
+      "speaker": "rumble"
+    },
+    "oc.hint.notBalance": {
+      "text": "That's the new balance. This question asks for the interest alone.",
+      "speaker": "rumble"
+    },
+    "oc.hint.diff": {
+      "text": "That's all the interest. Find the gap between the compound and the simple balances.",
+      "speaker": "rumble"
+    },
+    "oc.hint.early": {
+      "text": "The early saver's money had five more years to grow, and growth builds on growth.",
+      "speaker": "rumble"
+    },
+    "oc.hint.more": {
+      "text": "That's one saver's balance. Take the late saver's balance away from the early saver's.",
+      "speaker": "rumble"
+    },
+    "oc.hint.paid": {
+      "text": "That's everything paid back. The cost of borrowing is the extra above what was borrowed.",
+      "speaker": "rumble"
+    },
+    "oc.hint.free": {
+      "text": "Borrowing costs money: add up every payment, then take away what was borrowed.",
+      "speaker": "rumble"
+    },
+    "oc.hint.apr": {
+      "text": "The APR is a yearly rate. In this model, one month's rate is the APR divided by 12.",
+      "speaker": "rumble"
+    },
+    "oc.hint.minimum": {
+      "text": "The smaller payment takes more months, and interest is added every month. Compare the totals.",
+      "speaker": "rumble"
+    },
+    "oc.hint.gap": {
+      "text": "Find each plan's total interest, then take the smaller away from the bigger.",
+      "speaker": "rumble"
+    },
+    "oc.hint.grow": {
+      "text": "This payment is smaller than the month's interest, so the balance gets bigger.",
+      "speaker": "rumble"
+    },
+    "oc.hint.equal": {
+      "text": "This payment exactly covers the month's interest, so the balance doesn't go down.",
+      "speaker": "rumble"
+    },
+    "oc.hint.shrink": {
+      "text": "This payment is a little more than the month's interest, so the balance goes down, slowly.",
+      "speaker": "rumble"
+    },
+    "oc.hint.score": {
+      "text": "A credit score predicts how likely someone is to pay back on time. It isn't about how much money they have.",
+      "speaker": "rumble"
+    },
+    "oc.hint.habit": {
+      "text": "Paying on time, every time, builds a good record. Late payments count against it.",
+      "speaker": "rumble"
+    },
+    "oc.hint.report": {
+      "text": "A credit record is a history of paying back what was borrowed, not of earnings, savings or shopping.",
+      "speaker": "rumble"
+    },
+    "oc.hint.afford": {
+      "text": "Borrowing only what you can pay back on time builds a good record. Borrowing too much makes that harder.",
+      "speaker": "rumble"
+    },
+    "oc.hint.rate": {
+      "text": "A record of paying on time can mean a lower interest rate. Late payments can mean paying more to borrow.",
+      "speaker": "rumble"
+    },
+    "oc.hint.spread": {
+      "text": "Look at the gap between the best and worst seasons. A bigger gap means bigger ups and downs.",
+      "speaker": "rumble"
+    },
+    "oc.hint.sign": {
+      "text": "The worst season was a loss. Best minus a loss adds it on.",
+      "speaker": "rumble"
+    },
+    "oc.hint.total": {
+      "text": "Ups and downs aren't the total. Add each tree's ten seasons, taking losses away, then compare.",
+      "speaker": "rumble"
+    },
+    "oc.hint.bestworst": {
+      "text": "That's the best season. The worst season is the biggest loss: the lowest number in the row.",
+      "speaker": "rumble"
+    },
+    "oc.hint.lowest": {
+      "text": "Look along the row for the lowest number. A bigger minus number is a bigger loss.",
+      "speaker": "rumble"
+    },
+    "oc.hint.past": {
+      "text": "Past seasons don't promise future ones, good or bad. That's true for real investments too.",
+      "speaker": "rumble"
+    },
+    "oc.hint.basket": {
+      "text": "When one kind of tree has a bad season, a mix still has the others.",
+      "speaker": "rumble"
+    },
+    "oc.hint.mix": {
+      "text": "A mix lowers the damage from one bad season, but it can still lose, and it doesn't always grow the most.",
+      "speaker": "rumble"
+    },
+    "oc.hint.share": {
+      "text": "That's the cost for one family alone. The club shares it among all the families.",
+      "speaker": "rumble"
+    },
+    "oc.hint.divide": {
+      "text": "Share the club's yearly cost among the families: divide.",
+      "speaker": "rumble"
+    },
+    "oc.hint.wasted": {
+      "text": "The premium bought a year of protection. Everyone pays a little, so no one pays a big cost alone.",
+      "speaker": "rumble"
+    },
+    "oc.hint.before": {
+      "text": "Insurance covers members for storms that come after they join, not before.",
+      "speaker": "rumble"
+    },
+    "oc.hint.deductible": {
+      "text": "Budge pays the deductible first. The club pays the rest.",
+      "speaker": "rumble"
+    },
+    "oc.hint.claim": {
+      "text": "The club pays the repair cost minus the deductible.",
+      "speaker": "rumble"
+    },
+    "oc.hint.under": {
+      "text": "The repair costs no more than the deductible, so Budge pays it all and the club pays nothing.",
+      "speaker": "rumble"
+    },
+    "oc.hint.flags.promise": {
+      "text": "There's another red flag: a big promise with little or no risk.",
+      "speaker": "fenn"
+    },
+    "oc.hint.flags.rush": {
+      "text": "There's another red flag: a rush to decide right now.",
+      "speaker": "fenn"
+    },
+    "oc.hint.flags.crowd": {
+      "text": "There's another red flag: \"everyone's joining, don't miss out\".",
+      "speaker": "fenn"
+    },
+    "oc.hint.flags.stranger": {
+      "text": "There's another red flag: someone you've never met, out of nowhere.",
+      "speaker": "fenn"
+    },
+    "oc.hint.flags.pay": {
+      "text": "There's another red flag: a strange way to pay.",
+      "speaker": "fenn"
+    },
+    "oc.hint.flags.secret": {
+      "text": "There's another red flag: being told to keep it secret.",
+      "speaker": "fenn"
+    },
+    "oc.hint.neutral": {
+      "text": "Ordinary. Red flags: big promises, a rush, \"everyone's joining\", a stranger, a secret, a strange way to pay.",
+      "speaker": "fenn"
+    },
+    "oc.hint.reply": {
+      "text": "Don't reply and don't pay, not even a little. Show a trusted adult.",
+      "speaker": "fenn"
+    },
+    "oc.hint.goal": {
+      "text": "This plan doesn't reach the goal by year 10. Check the chart.",
+      "speaker": "rumble"
+    },
+    "oc.hint.deadline": {
+      "text": "Saving first reaches the price after the bike is needed. Check the deadline.",
+      "speaker": "rumble"
+    },
+    "oc.hint.saveFirst": {
+      "text": "Saving first meets the deadline with no interest, so it costs the least.",
+      "speaker": "rumble"
+    },
+    "oc.hint.cost": {
+      "text": "Both ways to borrow meet the deadline. Compare their total cost.",
+      "speaker": "rumble"
+    },
+    "oc.hint.mixgoal": {
+      "text": "This mix stays within the limit, but it doesn't reach the goal in the middle story.",
+      "speaker": "rumble"
+    },
+    "oc.hint.floor.sunny": {
+      "text": "In the sunny story, this mix loses more than the limit in one season.",
+      "speaker": "rumble"
+    },
+    "oc.hint.floor.middle": {
+      "text": "In the middle story, this mix loses more than the limit in one season.",
+      "speaker": "rumble"
+    },
+    "oc.hint.floor.frost": {
+      "text": "In the frost story, this mix loses more than the limit in one season.",
+      "speaker": "rumble"
+    },
+    "oc.hint.storm": {
+      "text": "Without a club, the repair takes the fund below the floor.",
+      "speaker": "rumble"
+    },
+    "oc.hint.budget": {
+      "text": "That premium is more than the plan's budget for a premium.",
+      "speaker": "rumble"
+    },
+    "oc.praise.interest": {
+      "text": "You used the balance the year started with.",
+      "speaker": "budge"
+    },
+    "oc.praise.compound": {
+      "text": "You used last year's balance. That's compounding!",
+      "speaker": "budge"
+    },
+    "oc.praise.compare": {
+      "text": "You worked out both balances before you compared them.",
+      "speaker": "budge"
+    },
+    "oc.praise.early": {
+      "text": "You saw how starting early adds up.",
+      "speaker": "budge"
+    },
+    "oc.praise.cost": {
+      "text": "You found the true cost of borrowing.",
+      "speaker": "budge"
+    },
+    "oc.praise.month": {
+      "text": "You turned the yearly rate into a monthly one first.",
+      "speaker": "budge"
+    },
+    "oc.praise.minimum": {
+      "text": "You compared the totals, not just the payments.",
+      "speaker": "budge"
+    },
+    "oc.praise.grows": {
+      "text": "You compared the payment with the month's interest.",
+      "speaker": "budge"
+    },
+    "oc.praise.record": {
+      "text": "You thought about paying back on time.",
+      "speaker": "budge"
+    },
+    "oc.praise.spread": {
+      "text": "You compared the ups and downs, not just the total.",
+      "speaker": "budge"
+    },
+    "oc.praise.total": {
+      "text": "You added up every season before choosing.",
+      "speaker": "budge"
+    },
+    "oc.praise.future": {
+      "text": "You remembered that the past doesn't promise the future.",
+      "speaker": "budge"
+    },
+    "oc.praise.mix": {
+      "text": "You compared the drops and saw that the mix lost less.",
+      "speaker": "budge"
+    },
+    "oc.praise.worst": {
+      "text": "You found the lowest number in the row.",
+      "speaker": "budge"
+    },
+    "oc.praise.why": {
+      "text": "You saw how a mix lowers the damage from one bad season.",
+      "speaker": "budge"
+    },
+    "oc.praise.premium": {
+      "text": "You shared the club's cost among all the families.",
+      "speaker": "budge"
+    },
+    "oc.praise.wasted": {
+      "text": "You saw that the premium bought protection all year.",
+      "speaker": "budge"
+    },
+    "oc.praise.claim": {
+      "text": "Deductible first, then the club pays the rest.",
+      "speaker": "budge"
+    },
+    "oc.praise.under": {
+      "text": "You checked the repair against the deductible first.",
+      "speaker": "budge"
+    },
+    "oc.praise.flags": {
+      "text": "You checked every part of the message and marked each red flag.",
+      "speaker": "budge"
+    },
+    "oc.praise.act": {
+      "text": "You chose to stop and tell a trusted adult.",
+      "speaker": "budge"
+    },
+    "oc.praise.plan": {
+      "text": "You checked every row against its own rule.",
+      "speaker": "budge"
+    },
+    "oc.praise.model": {
+      "text": "You finished the working, step by step.",
+      "speaker": "budge"
+    },
+    "oc.praise.fixed.leaves": {
+      "text": "You went back to the year table and checked each year.",
+      "speaker": "budge"
+    },
+    "oc.praise.fixed.bike": {
+      "text": "You checked the payments again and found it.",
+      "speaker": "budge"
+    },
+    "oc.praise.fixed.mix": {
+      "text": "You looked at the seasons again and found it.",
+      "speaker": "budge"
+    },
+    "oc.praise.fixed.club": {
+      "text": "You checked the club's numbers again and found it.",
+      "speaker": "budge"
+    },
+    "oc.praise.fixed.offer": {
+      "text": "You looked at the message again and found it.",
+      "speaker": "budge"
+    },
+    "oc.praise.fixed.plan": {
+      "text": "You checked each row against its rule again.",
+      "speaker": "budge"
+    },
+    "oc.praise.fixed.concept": {
+      "text": "You thought it through again and found it.",
+      "speaker": "budge"
+    },
+    "oc.retry": {
+      "text": "Let's check the numbers together.",
+      "speaker": "budge"
+    },
+    "oc.idle": {
+      "text": "Choose a card, or use the keypad.",
+      "speaker": "budge"
+    },
+    "oc.model": {
+      "text": "Here's the working, step by step. Press Done to use the answer.",
+      "speaker": "budge"
+    },
+    "oc.model.choice": {
+      "text": "Here's the working. Choose the glowing answer.",
+      "speaker": "budge"
+    },
+    "oc.model.board": {
+      "text": "Here's the plan, worked out row by row. Press Check.",
+      "speaker": "budge"
+    },
+    "oc.model.flags": {
+      "text": "Each red flag is marked. Tap each one, then press Check.",
+      "speaker": "budge"
+    }
+  }
+}

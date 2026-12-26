@@ -90,7 +90,7 @@ for (const [w, h] of SIZES) {
       }
     await page.screenshot({ path: `${SHOTS}/ocean-${w}x${h}.png` });
     // fog card fits
-    await press(page, '[data-testid="path-card-money"]');
+    await press(page, '[data-testid="path-card-sel"]');
     const card = page.getByTestId("ocean-card");
     await expect(card).toBeVisible();
     await page.waitForTimeout(350);
@@ -143,7 +143,7 @@ test("qa caption during the sail is not the fog card's line", async ({ page }, i
   await start(page, PLAYED);
   await page.goto("/map");
   await settled(page);
-  await press(page, '[data-testid="path-card-money"]');
+  await press(page, '[data-testid="path-card-sel"]');
   await expect(page.getByTestId("live-caption")).toHaveText(/still being built/);
   await press(page, '[data-testid="ocean-card-close"]');
   await page.getByTestId("path-card-math").click({ force: true });
@@ -239,13 +239,13 @@ test("qa keyboard: Tab reaches all 12 islands in reading order; arrows reach eve
   }
   expect.soft([...reach].length, `arrows reach ${[...reach].join(",")}`).toBe(12);
   // fog island: Enter opens the card, focus on OK, Enter closes and focus returns
-  await page.locator('[data-island="money"]').focus();
+  await page.locator('[data-island="sel"]').focus();
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("ocean-card-close")).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.locator('[data-island="money"]')).toBeFocused();
+  await expect(page.locator('[data-island="sel"]')).toBeFocused();
   // a focused island's ring is visible
-  const ring = await page.locator('[data-island="money"]').evaluate((e) => getComputedStyle(e).outlineStyle + " " + getComputedStyle(e).outlineWidth);
+  const ring = await page.locator('[data-island="sel"]').evaluate((e) => getComputedStyle(e).outlineStyle + " " + getComputedStyle(e).outlineWidth);
   expect.soft(ring).toMatch(/solid 5px/);
 });
 

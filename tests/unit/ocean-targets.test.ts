@@ -11,6 +11,7 @@ const ALL = ["english", "pilot", "math", "sci", "cs", "nature", "geo", "money", 
 const SPLITS: [string, string[]][] = [
   ["Geography live", ["money", "sel", "engr", "cyber"]],
   ["Engineering live", ["money", "sel", "cyber"]],
+  ["Money live", ["sel", "cyber"]],
 ];
 
 describe("ocean islands stay tappable", () => {
