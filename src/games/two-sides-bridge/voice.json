@@ -1,0 +1,2676 @@
+{
+ "objects": {
+  "tb-zuzu": {
+   "one": "Zuzu",
+   "many": "Zuzu"
+  },
+  "tb-gloop": {
+   "one": "Gloop",
+   "many": "Gloop"
+  },
+  "tb-bobbo": {
+   "one": "Bobbo",
+   "many": "Bobbo"
+  },
+  "tb-puff": {
+   "one": "Puff",
+   "many": "Puff"
+  },
+  "tb-hoot": {
+   "one": "Hoot",
+   "many": "Hoot"
+  },
+  "tb-rumble": {
+   "one": "Rumble",
+   "many": "Rumble"
+  },
+  "tb-bobbo-gloop": {
+   "one": "Bobbo and Gloop",
+   "many": "Bobbo and Gloop"
+  },
+  "tb-bobbo-hoot": {
+   "one": "Bobbo and Hoot",
+   "many": "Bobbo and Hoot"
+  },
+  "tb-bobbo-puff": {
+   "one": "Bobbo and Puff",
+   "many": "Bobbo and Puff"
+  },
+  "tb-bobbo-zuzu": {
+   "one": "Bobbo and Zuzu",
+   "many": "Bobbo and Zuzu"
+  },
+  "tb-gloop-bobbo": {
+   "one": "Gloop and Bobbo",
+   "many": "Gloop and Bobbo"
+  },
+  "tb-gloop-hoot": {
+   "one": "Gloop and Hoot",
+   "many": "Gloop and Hoot"
+  },
+  "tb-gloop-puff": {
+   "one": "Gloop and Puff",
+   "many": "Gloop and Puff"
+  },
+  "tb-gloop-zuzu": {
+   "one": "Gloop and Zuzu",
+   "many": "Gloop and Zuzu"
+  },
+  "tb-hoot-bobbo": {
+   "one": "Hoot and Bobbo",
+   "many": "Hoot and Bobbo"
+  },
+  "tb-hoot-gloop": {
+   "one": "Hoot and Gloop",
+   "many": "Hoot and Gloop"
+  },
+  "tb-hoot-puff": {
+   "one": "Hoot and Puff",
+   "many": "Hoot and Puff"
+  },
+  "tb-hoot-zuzu": {
+   "one": "Hoot and Zuzu",
+   "many": "Hoot and Zuzu"
+  },
+  "tb-puff-bobbo": {
+   "one": "Puff and Bobbo",
+   "many": "Puff and Bobbo"
+  },
+  "tb-puff-gloop": {
+   "one": "Puff and Gloop",
+   "many": "Puff and Gloop"
+  },
+  "tb-puff-hoot": {
+   "one": "Puff and Hoot",
+   "many": "Puff and Hoot"
+  },
+  "tb-puff-rumble": {
+   "one": "Puff and Rumble",
+   "many": "Puff and Rumble"
+  },
+  "tb-rumble-bobbo": {
+   "one": "Rumble and Bobbo",
+   "many": "Rumble and Bobbo"
+  },
+  "tb-rumble-gloop": {
+   "one": "Rumble and Gloop",
+   "many": "Rumble and Gloop"
+  },
+  "tb-rumble-hoot": {
+   "one": "Rumble and Hoot",
+   "many": "Rumble and Hoot"
+  },
+  "tb-rumble-zuzu": {
+   "one": "Rumble and Zuzu",
+   "many": "Rumble and Zuzu"
+  },
+  "tb-zuzu-bobbo": {
+   "one": "Zuzu and Bobbo",
+   "many": "Zuzu and Bobbo"
+  },
+  "tb-zuzu-gloop": {
+   "one": "Zuzu and Gloop",
+   "many": "Zuzu and Gloop"
+  },
+  "tb-zuzu-hoot": {
+   "one": "Zuzu and Hoot",
+   "many": "Zuzu and Hoot"
+  },
+  "tb-zuzu-rumble": {
+   "one": "Zuzu and Rumble",
+   "many": "Zuzu and Rumble"
+  },
+  "tb-lamp": {
+   "one": "lamp",
+   "many": "lamps"
+  }
+ },
+ "lines": {
+  "tb.ready": {
+   "text": "Hi, I'm Snug! Will you help build a bridge across Wobble Creek?",
+   "speaker": "snug"
+  },
+  "tb.back": {
+   "text": "Welcome back! The bridge is waiting for more planks.",
+   "speaker": "snug"
+  },
+  "tb.story.intro1": {
+   "text": "Zuzu lives on this side of Wobble Creek. Gloop lives on that side.",
+   "speaker": "snug"
+  },
+  "tb.story.intro2": {
+   "text": "The same things happen to both of them, but they don't always feel the same.",
+   "speaker": "snug"
+  },
+  "tb.story.intro3": {
+   "text": "Each time we understand a friend, we can add a plank to the bridge.",
+   "speaker": "snug"
+  },
+  "tb.story.intro4": {
+   "text": "Let's build the bridge together!",
+   "speaker": "snug"
+  },
+  "tb.story.between2": {
+   "text": "The first planks are in!",
+   "speaker": "snug"
+  },
+  "tb.story.between4": {
+   "text": "The bridge is reaching across the creek.",
+   "speaker": "snug"
+  },
+  "tb.story.between6": {
+   "text": "Almost to the middle!",
+   "speaker": "snug"
+  },
+  "tb.story.outro1": {
+   "text": "The bridge is finished, and Zuzu and Gloop meet in the middle!",
+   "speaker": "snug"
+  },
+  "tb.story.outro2.words": {
+   "text": "You found the right words for friends' feelings.",
+   "speaker": "snug"
+  },
+  "tb.story.outro2.sides": {
+   "text": "You saw how each side might feel.",
+   "speaker": "snug"
+  },
+  "tb.story.outro2.talk": {
+   "text": "You listened, and found a real sorry.",
+   "speaker": "snug"
+  },
+  "tb.story.outro2.listen": {
+   "text": "You found what good listening looks like.",
+   "speaker": "snug"
+  },
+  "tb.story.outro2.sorry": {
+   "text": "You found a real sorry, one that helps fix things.",
+   "speaker": "snug"
+  },
+  "tb.story.outro2.help": {
+   "text": "You knew when to ask for help.",
+   "speaker": "snug"
+  },
+  "tb.story.outro3": {
+   "text": "Here's your Bridge Builder sticker!",
+   "speaker": "snug"
+  },
+  "tb.help.words": {
+   "text": "Some feelings have special names, like proud or disappointed.",
+   "speaker": "hoot"
+  },
+  "tb.help.which": {
+   "text": "Different stories can bring different feelings. Listen to each one.",
+   "speaker": "hoot"
+  },
+  "tb.help.more": {
+   "text": "Three more feeling words: frustrated, nervous and lonely. Two feelings can come at once.",
+   "speaker": "hoot"
+  },
+  "tb.help.sides": {
+   "text": "The same thing can feel different on each side. Look at what each friend wanted.",
+   "speaker": "hoot"
+  },
+  "tb.help.kind": {
+   "text": "When we know how a friend feels, we can think of what might help.",
+   "speaker": "hoot"
+  },
+  "tb.help.listen": {
+   "text": "Listening means paying attention and letting them finish.",
+   "speaker": "hoot"
+  },
+  "tb.help.ask": {
+   "text": "A good question helps a friend tell you more.",
+   "speaker": "hoot"
+  },
+  "tb.help.sorry": {
+   "text": "A real sorry says what happened and tries to make it right.",
+   "speaker": "hoot"
+  },
+  "tb.help.missing": {
+   "text": "A real sorry has three parts: sorry, what happened, and making it right.",
+   "speaker": "hoot"
+  },
+  "tb.help.signal": {
+   "text": "Some problems we can try first. For some, we ask for help.",
+   "speaker": "hoot"
+  },
+  "tb.help.now": {
+   "text": "If someone is hurt, lost or unsafe, tell a trusted grown-up right away.",
+   "speaker": "hoot"
+  },
+  "tb.help.another": {
+   "text": "If one grown-up can't help, tell another one. Keep telling.",
+   "speaker": "hoot"
+  },
+  "tb.help.joke": {
+   "text": "A joke is only fun if everyone is laughing.",
+   "speaker": "hoot"
+  },
+  "tb.hint.up": {
+   "text": "Look at {one}'s face. It's a big smile! What happened?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-zuzu",
+     "tb-gloop",
+     "tb-bobbo",
+     "tb-puff",
+     "tb-hoot",
+     "tb-rumble"
+    ]
+   }
+  },
+  "tb.hint.down": {
+   "text": "Look at {one}'s face. It isn't smiling. What happened?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-zuzu",
+     "tb-gloop",
+     "tb-bobbo",
+     "tb-puff",
+     "tb-hoot",
+     "tb-rumble"
+    ]
+   }
+  },
+  "tb.hint.cue.done": {
+   "text": "What did {one} just do, all on their own?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-zuzu",
+     "tb-gloop",
+     "tb-bobbo",
+     "tb-puff",
+     "tb-hoot",
+     "tb-rumble"
+    ]
+   }
+  },
+  "tb.hint.cue.soon": {
+   "text": "What fun thing is coming soon for {one}?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-zuzu",
+     "tb-gloop",
+     "tb-bobbo",
+     "tb-puff",
+     "tb-hoot",
+     "tb-rumble"
+    ]
+   }
+  },
+  "tb.hint.cue.missed": {
+   "text": "What did {one} hope for that didn't happen?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-zuzu",
+     "tb-gloop",
+     "tb-bobbo",
+     "tb-puff",
+     "tb-hoot",
+     "tb-rumble"
+    ]
+   }
+  },
+  "tb.hint.cue.again": {
+   "text": "What keeps going wrong for {one}, again and again?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-zuzu",
+     "tb-gloop",
+     "tb-bobbo",
+     "tb-puff",
+     "tb-hoot",
+     "tb-rumble"
+    ]
+   }
+  },
+  "tb.hint.cue.next": {
+   "text": "What is {one} about to do? How might that feel?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-zuzu",
+     "tb-gloop",
+     "tb-bobbo",
+     "tb-puff",
+     "tb-hoot",
+     "tb-rumble"
+    ]
+   }
+  },
+  "tb.hint.cue.alone": {
+   "text": "Look: does {one} want someone to be with?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-zuzu",
+     "tb-gloop",
+     "tb-bobbo",
+     "tb-puff",
+     "tb-hoot",
+     "tb-rumble"
+    ]
+   }
+  },
+  "tb.hint.lonely": {
+   "text": "Being alone isn't always lonely. Look at {one}'s smile.",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-zuzu",
+     "tb-gloop",
+     "tb-bobbo",
+     "tb-puff",
+     "tb-hoot",
+     "tb-rumble"
+    ]
+   }
+  },
+  "tb.hint.which.proud": {
+   "text": "Which story is about something a friend did themselves?",
+   "speaker": "hoot"
+  },
+  "tb.hint.which.excited": {
+   "text": "Which story is about something fun coming soon?",
+   "speaker": "hoot"
+  },
+  "tb.hint.which.disappointed": {
+   "text": "Which story is about something hoped for that didn't happen?",
+   "speaker": "hoot"
+  },
+  "tb.hint.sides": {
+   "text": "Look at each friend's thought bubble. What did each one want?",
+   "speaker": "hoot"
+  },
+  "tb.hint.look": {
+   "text": "Look at each friend's face, and at their thought bubble.",
+   "speaker": "hoot"
+  },
+  "tb.hint.joke": {
+   "text": "One friend was laughing. Look at the other friend's face. A joke can feel different to each friend.",
+   "speaker": "hoot"
+  },
+  "tb.hint.joke.laugh": {
+   "text": "Look at each face. Who was laughing?",
+   "speaker": "hoot"
+  },
+  "tb.hint.over": {
+   "text": "Can {one} hear the story while they're both talking?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-bobbo",
+     "tb-gloop",
+     "tb-hoot",
+     "tb-puff",
+     "tb-rumble",
+     "tb-zuzu"
+    ]
+   }
+  },
+  "tb.hint.away": {
+   "text": "{one} is quiet, but is {one} paying attention?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-bobbo",
+     "tb-gloop",
+     "tb-hoot",
+     "tb-puff",
+     "tb-rumble",
+     "tb-zuzu"
+    ]
+   }
+  },
+  "tb.hint.topic": {
+   "text": "Would that help {one} tell more about it?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-bobbo",
+     "tb-gloop",
+     "tb-hoot",
+     "tb-puff",
+     "tb-rumble",
+     "tb-zuzu"
+    ]
+   }
+  },
+  "tb.hint.dismiss": {
+   "text": "Hmm. How might {one} feel hearing that? What would help them tell more?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-bobbo",
+     "tb-gloop",
+     "tb-hoot",
+     "tb-puff",
+     "tb-rumble",
+     "tb-zuzu"
+    ]
+   }
+  },
+  "tb.hint.sorry.more": {
+   "text": "That's a start! What could {one} say about what happened, and do to help?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-bobbo",
+     "tb-gloop",
+     "tb-hoot",
+     "tb-puff",
+     "tb-rumble",
+     "tb-zuzu"
+    ]
+   }
+  },
+  "tb.hint.sorry.but": {
+   "text": "Hmm. After 'but', is it still a sorry?",
+   "speaker": "hoot"
+  },
+  "tb.hint.whatever": {
+   "text": "How might the other friend feel hearing that? What could help fix it?",
+   "speaker": "hoot"
+  },
+  "tb.hint.now": {
+   "text": "When someone is hurt, lost or unsafe, a grown-up needs to know right away. That's not tattling.",
+   "speaker": "hoot"
+  },
+  "tb.hint.try": {
+   "text": "Is anyone hurt, lost or unsafe? If not, they could try first, or ask for help.",
+   "speaker": "hoot"
+  },
+  "tb.hint.self": {
+   "text": "Could they do this one on their own first?",
+   "speaker": "hoot"
+  },
+  "tb.hint.reach": {
+   "text": "Can they do this safely on their own? Who could help?",
+   "speaker": "hoot"
+  },
+  "tb.hint.another": {
+   "text": "Grown-ups can be busy. Who else could {one} tell?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-bobbo",
+     "tb-gloop",
+     "tb-hoot",
+     "tb-puff",
+     "tb-rumble",
+     "tb-zuzu"
+    ]
+   }
+  },
+  "tb.hint.secret": {
+   "text": "If it stays a secret, nobody can help. Who else could {one} tell?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-bobbo",
+     "tb-gloop",
+     "tb-hoot",
+     "tb-puff",
+     "tb-rumble",
+     "tb-zuzu"
+    ]
+   }
+  },
+  "tb.hint.stop": {
+   "text": "Feelings can't be switched off. What could help each friend feel better?",
+   "speaker": "hoot"
+  },
+  "tb.hint.wanted": {
+   "text": "Look at each thought bubble. What did each friend want?",
+   "speaker": "hoot"
+  },
+  "tb.retry": {
+   "text": "Let's look together.",
+   "speaker": "snug"
+  },
+  "tb.model.tap": {
+   "text": "Choose a glowing card.",
+   "speaker": "snug"
+  },
+  "tb.model.bring": {
+   "text": "Bring a glowing card to each friend.",
+   "speaker": "snug"
+  },
+  "tb.model.sort": {
+   "text": "Put each card on a glowing lamp, then press Ready.",
+   "speaker": "snug"
+  },
+  "tb.m.sort.two": {
+   "text": "Small problems a friend can do alone: try first. Too high, too heavy or too far: ask for help.",
+   "speaker": "snug"
+  },
+  "tb.m.sort.now": {
+   "text": "Someone hurt, lost or unsafe? Tell a trusted grown-up right away.",
+   "speaker": "snug"
+  },
+  "tb.m.keep": {
+   "text": "If the first grown-up can't help, tell another. Keep telling.",
+   "speaker": "snug"
+  },
+  "tb.m.trouble": {
+   "text": "You won't be in trouble for telling.",
+   "speaker": "snug"
+  },
+  "tb.m.another": {
+   "text": "Tell another trusted grown-up. Keep telling until someone helps.",
+   "speaker": "snug"
+  },
+  "tb.praise.word": {
+   "text": "Yes! You read what happened to {one}.",
+   "speaker": "snug",
+   "vary": {
+    "kind": [
+     "tb-zuzu",
+     "tb-gloop",
+     "tb-bobbo",
+     "tb-puff",
+     "tb-hoot",
+     "tb-rumble"
+    ]
+   }
+  },
+  "tb.praise.mixed.excited": {
+   "text": "Yes, and maybe excited too. Two feelings at once!",
+   "speaker": "snug"
+  },
+  "tb.praise.mixed.nervous": {
+   "text": "Yes, and maybe nervous too. Two feelings at once!",
+   "speaker": "snug"
+  },
+  "tb.praise.mixed.disappointed": {
+   "text": "Yes, and maybe disappointed too. Two feelings at once!",
+   "speaker": "snug"
+  },
+  "tb.praise.mixed.lonely": {
+   "text": "Yes, and maybe lonely too. Two feelings at once!",
+   "speaker": "snug"
+  },
+  "tb.praise.which": {
+   "text": "That story fits the feeling. You thought it through!",
+   "speaker": "snug"
+  },
+  "tb.praise.sides": {
+   "text": "{one} feel different things. You looked at both sides!",
+   "speaker": "snug",
+   "vary": {
+    "kind": [
+     "tb-bobbo-gloop",
+     "tb-bobbo-hoot",
+     "tb-bobbo-puff",
+     "tb-gloop-hoot",
+     "tb-gloop-puff",
+     "tb-hoot-bobbo",
+     "tb-hoot-puff",
+     "tb-hoot-zuzu",
+     "tb-puff-bobbo",
+     "tb-puff-hoot",
+     "tb-puff-rumble",
+     "tb-rumble-bobbo",
+     "tb-rumble-gloop",
+     "tb-rumble-zuzu",
+     "tb-zuzu-bobbo",
+     "tb-zuzu-gloop",
+     "tb-zuzu-hoot"
+    ]
+   }
+  },
+  "tb.praise.joke": {
+   "text": "The joke felt different to each friend. You noticed!",
+   "speaker": "snug"
+  },
+  "tb.praise.help": {
+   "text": "Each idea fits what that friend wanted!",
+   "speaker": "snug"
+  },
+  "tb.praise.listen": {
+   "text": "{one} is paying attention. That's listening!",
+   "speaker": "snug",
+   "vary": {
+    "kind": [
+     "tb-bobbo",
+     "tb-gloop",
+     "tb-hoot",
+     "tb-puff",
+     "tb-rumble",
+     "tb-zuzu"
+    ]
+   }
+  },
+  "tb.praise.ask": {
+   "text": "That question helps {one} tell more.",
+   "speaker": "snug",
+   "vary": {
+    "kind": [
+     "tb-bobbo",
+     "tb-gloop",
+     "tb-hoot",
+     "tb-puff",
+     "tb-rumble",
+     "tb-zuzu"
+    ]
+   }
+  },
+  "tb.praise.sorry": {
+   "text": "That sorry says what happened and helps fix it.",
+   "speaker": "snug"
+  },
+  "tb.praise.missing": {
+   "text": "Now the sorry has all three parts!",
+   "speaker": "snug"
+  },
+  "tb.praise.signal": {
+   "text": "You thought about who could help.",
+   "speaker": "snug"
+  },
+  "tb.praise.now": {
+   "text": "Telling a grown-up right away is the safe thing to do.",
+   "speaker": "snug"
+  },
+  "tb.praise.another": {
+   "text": "Yes! Keep telling until a grown-up helps.",
+   "speaker": "snug"
+  },
+  "tb.praise.again": {
+   "text": "You looked again, and found one that fits.",
+   "speaker": "snug"
+  },
+  "tb.idle.pick": {
+   "text": "Tap a card to choose it. Tap Hear it again to listen.",
+   "speaker": "snug"
+  },
+  "tb.idle.bring": {
+   "text": "Tap a card, then tap a friend.",
+   "speaker": "snug"
+  },
+  "tb.idle.sort": {
+   "text": "Tap a problem card, then tap a lamp.",
+   "speaker": "snug"
+  },
+  "tb.check": {
+   "text": "All placed? Press Ready!",
+   "speaker": "snug"
+  },
+  "tb.prompt.which": {
+   "text": "Which story might make {friend} feel {feeling}?",
+   "speaker": "snug",
+   "vary": {
+    "friend": [
+     "Zuzu",
+     "Gloop",
+     "Bobbo",
+     "Puff",
+     "Hoot",
+     "Rumble"
+    ],
+    "feeling": [
+     "proud",
+     "excited",
+     "disappointed"
+    ]
+   }
+  },
+  "tb.prompt.sort2": {
+   "text": "Which lamp fits each problem?",
+   "speaker": "snug"
+  },
+  "tb.prompt.sort3": {
+   "text": "Which lamp fits each problem?",
+   "speaker": "snug"
+  },
+  "tb.c.run": {
+   "text": "Says Sorry! and runs off.",
+   "speaker": "snug"
+  },
+  "tb.c.blame": {
+   "text": "But you put it in my way.",
+   "speaker": "snug"
+  },
+  "tb.c.whatever": {
+   "text": "Whatever.",
+   "speaker": "snug"
+  },
+  "tb.c.idea.stop": {
+   "text": "Tell them to stop feeling that way",
+   "speaker": "snug"
+  },
+  "tb.f.happy": {
+   "text": "Happy",
+   "speaker": "snug"
+  },
+  "tb.f.sad": {
+   "text": "Sad",
+   "speaker": "snug"
+  },
+  "tb.f.angry": {
+   "text": "Angry",
+   "speaker": "snug"
+  },
+  "tb.f.proud": {
+   "text": "Proud",
+   "speaker": "snug"
+  },
+  "tb.f.excited": {
+   "text": "Excited",
+   "speaker": "snug"
+  },
+  "tb.f.disappointed": {
+   "text": "Disappointed",
+   "speaker": "snug"
+  },
+  "tb.f.frustrated": {
+   "text": "Frustrated",
+   "speaker": "snug"
+  },
+  "tb.f.nervous": {
+   "text": "Nervous",
+   "speaker": "snug"
+  },
+  "tb.f.lonely": {
+   "text": "Lonely",
+   "speaker": "snug"
+  },
+  "tb.s.tutorial": {
+   "text": "Puff made her own kite, and it flies! How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.tutorial": {
+   "text": "Puff made it herself and it works. She might feel proud.",
+   "speaker": "snug"
+  },
+  "tb.s.plank.first": {
+   "text": "Zuzu laid the first plank herself! How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.plank.first": {
+   "text": "Zuzu did it herself. She might feel proud.",
+   "speaker": "snug"
+  },
+  "tb.s.plank.fit": {
+   "text": "Gloop's plank fits just right. He measured it himself! How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.plank.fit": {
+   "text": "Gloop measured it himself, and it fits. He might feel proud.",
+   "speaker": "snug"
+  },
+  "tb.s.plank.soon": {
+   "text": "Tomorrow Puff gets to carry the next plank! How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.plank.soon": {
+   "text": "Something fun is coming tomorrow. Puff might feel excited.",
+   "speaker": "snug"
+  },
+  "tb.s.plank.next": {
+   "text": "Hoot is next to hammer a plank. He can't wait! How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.plank.next": {
+   "text": "Hoot can't wait for his turn. He might feel excited.",
+   "speaker": "snug"
+  },
+  "tb.s.plank.short": {
+   "text": "Rumble's plank is too short. He hoped it would reach. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.plank.short": {
+   "text": "Rumble hoped it would fit, and it didn't. He might feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.plank.gone": {
+   "text": "Bobbo wanted to lay a plank, but they're all gone. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.plank.gone": {
+   "text": "Bobbo hoped for a turn, and it didn't happen. He might feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.name.puzzle": {
+   "text": "Hoot finished the big puzzle all by himself. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.puzzle": {
+   "text": "Hoot worked hard and finished. He might feel proud.",
+   "speaker": "snug"
+  },
+  "tb.s.name.laces": {
+   "text": "Gloop tied his own shoelaces for the very first time! How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.laces": {
+   "text": "Gloop did it on his own. He might feel proud.",
+   "speaker": "snug"
+  },
+  "tb.s.name.swim": {
+   "text": "Puff swam all the way across the club pool! How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.swim": {
+   "text": "Puff kept going and did it. She might feel proud.",
+   "speaker": "snug"
+  },
+  "tb.s.name.song": {
+   "text": "Bobbo played his new song with no mistakes. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.song": {
+   "text": "Bobbo practised and did it. He might feel proud.",
+   "speaker": "snug"
+  },
+  "tb.s.name.boat": {
+   "text": "Rumble folded a paper boat himself, and it floats! How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.boat": {
+   "text": "Rumble made it himself, and it works. He might feel proud.",
+   "speaker": "snug"
+  },
+  "tb.s.name.paint": {
+   "text": "Zuzu finished a big painting for the club wall. How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.paint": {
+   "text": "Zuzu worked on it and finished. She might feel proud.",
+   "speaker": "snug"
+  },
+  "tb.s.name.fair": {
+   "text": "The creek fair is tomorrow! Bobbo can't wait. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.fair": {
+   "text": "Something fun is coming. Bobbo might feel excited.",
+   "speaker": "snug"
+  },
+  "tb.s.name.invite": {
+   "text": "Puff is invited to the club party on Saturday! How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.invite": {
+   "text": "A party is coming soon. Puff might feel excited.",
+   "speaker": "snug"
+  },
+  "tb.s.name.camp": {
+   "text": "Hoot packs his bag. The camp trip is tomorrow! How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.camp": {
+   "text": "Something fun is coming tomorrow. Hoot might feel excited.",
+   "speaker": "snug"
+  },
+  "tb.s.name.fireworks": {
+   "text": "Tonight there will be fireworks over the creek! How might Gloop feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.fireworks": {
+   "text": "Something fun is coming tonight. Gloop might feel excited.",
+   "speaker": "snug"
+  },
+  "tb.s.name.slide": {
+   "text": "The new water slide opens in five minutes! How might Rumble feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.slide": {
+   "text": "Something fun is about to start. Rumble might feel excited.",
+   "speaker": "snug"
+  },
+  "tb.s.name.bake": {
+   "text": "Soon the club bakes cupcakes, and Zuzu gets to help! How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.bake": {
+   "text": "Something fun is coming soon. Zuzu might feel excited.",
+   "speaker": "snug"
+  },
+  "tb.s.name.rain": {
+   "text": "Rain! Kite day is off. Zuzu wanted her kite. How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.rain": {
+   "text": "Zuzu hoped to fly her kite, and she can't. She might feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.name.pool": {
+   "text": "The pool is closed today. Gloop wanted to swim. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.pool": {
+   "text": "Gloop hoped to swim, and he can't. He might feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.name.cupcakes": {
+   "text": "The cupcakes ran out just before Bobbo's turn. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.cupcakes": {
+   "text": "Bobbo hoped for one, and they ran out. He might feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.name.later": {
+   "text": "The fair moved to next week, but Rumble wanted today. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.later": {
+   "text": "Rumble hoped to go today. He might feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.name.show": {
+   "text": "The puppet show is cancelled. Puff waited all week. How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.show": {
+   "text": "Puff hoped to see the show. She might feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.name.turn": {
+   "text": "The slide is closed for fixing. Hoot wanted a turn. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.turn": {
+   "text": "Hoot hoped for a turn, and it's closed. He might feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.name.knot": {
+   "text": "Puff's kite string knot won't come undone, again and again. How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.knot": {
+   "text": "It keeps going wrong. Puff might feel frustrated.",
+   "speaker": "snug"
+  },
+  "tb.s.name.tower": {
+   "text": "Gloop's tower falls every time he adds the top block. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.tower": {
+   "text": "It keeps falling, again and again. Gloop might feel frustrated.",
+   "speaker": "snug"
+  },
+  "tb.s.name.drip": {
+   "text": "Hoot's paint keeps dripping over his lines. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.drip": {
+   "text": "It keeps going wrong. Hoot might feel frustrated.",
+   "speaker": "snug"
+  },
+  "tb.s.name.tip": {
+   "text": "Rumble's paper boat keeps tipping over in the creek. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.tip": {
+   "text": "It keeps tipping, again and again. Rumble might feel frustrated.",
+   "speaker": "snug"
+  },
+  "tb.s.name.catch": {
+   "text": "Bobbo tries to catch the ball, but it slips again. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.catch": {
+   "text": "It keeps slipping. Bobbo might feel frustrated.",
+   "speaker": "snug"
+  },
+  "tb.s.name.snap": {
+   "text": "Zuzu's crayon keeps snapping when she presses. How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.snap": {
+   "text": "It keeps snapping. Zuzu might feel frustrated.",
+   "speaker": "snug"
+  },
+  "tb.s.name.swimclub": {
+   "text": "First day of swim club! Gloop holds the pool's edge. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.swimclub": {
+   "text": "Something new is starting. Gloop might feel nervous, and excited too.",
+   "speaker": "snug"
+  },
+  "tb.s.name.sing": {
+   "text": "Puff sings next at the club show. Her hands shake. How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.sing": {
+   "text": "Puff is about to sing. She might feel nervous, and excited too.",
+   "speaker": "snug"
+  },
+  "tb.s.name.tall": {
+   "text": "Hoot is next in line for the very tall slide. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.tall": {
+   "text": "Hoot is about to try it. He might feel nervous, and excited too.",
+   "speaker": "snug"
+  },
+  "tb.s.name.relay": {
+   "text": "Zuzu waits her turn to try out for the relay. How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.relay": {
+   "text": "Zuzu is waiting for her turn. She might feel nervous, and excited too.",
+   "speaker": "snug"
+  },
+  "tb.s.name.thunder": {
+   "text": "Thunder rumbles far away on the club walk. How might Rumble feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.thunder": {
+   "text": "Thunder can feel worrying. Rumble might feel nervous.",
+   "speaker": "snug"
+  },
+  "tb.s.name.wobble": {
+   "text": "The new plank wobbles under Bobbo's foot. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.wobble": {
+   "text": "A wobbly plank can feel worrying. Bobbo might feel nervous.",
+   "speaker": "snug"
+  },
+  "tb.s.name.partner": {
+   "text": "Everyone has a partner except Hoot. He wants one too. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.partner": {
+   "text": "Hoot wants a partner and has none. He might feel lonely.",
+   "speaker": "snug"
+  },
+  "tb.s.name.bench": {
+   "text": "Rumble sits alone. He'd like someone to play catch with. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.bench": {
+   "text": "Rumble wants someone to play with. He might feel lonely.",
+   "speaker": "snug"
+  },
+  "tb.s.name.snack": {
+   "text": "Puff eats her snack alone and watches the others play. How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.snack": {
+   "text": "Puff wants to be with the others. She might feel lonely.",
+   "speaker": "snug"
+  },
+  "tb.s.name.spot": {
+   "text": "A game starts, and nobody saves Zuzu a spot. How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.spot": {
+   "text": "Zuzu wanted to play and was left out. She might feel lonely, or disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.name.reader": {
+   "text": "Gloop reads his book alone under a tree, smiling. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.reader": {
+   "text": "Gloop is smiling at his book. He might feel happy. Alone isn't always lonely.",
+   "speaker": "snug"
+  },
+  "tb.s.name.doodle": {
+   "text": "Bobbo draws by himself and hums a happy tune. How might he feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.doodle": {
+   "text": "Bobbo is smiling and humming. He might feel happy. Alone isn't always lonely.",
+   "speaker": "snug"
+  },
+  "tb.s.name.skip": {
+   "text": "Zuzu skipped a stone across the creek, her first time! How might she feel?",
+   "speaker": "snug"
+  },
+  "tb.m.name.skip": {
+   "text": "Zuzu kept trying and did it. She might feel proud.",
+   "speaker": "snug"
+  },
+  "tb.c.story.puzzle": {
+   "text": "Finished a hard puzzle",
+   "speaker": "snug"
+  },
+  "tb.m.which.puzzle": {
+   "text": "Finishing a hard puzzle could make a friend feel proud.",
+   "speaker": "snug"
+  },
+  "tb.c.story.bike": {
+   "text": "Rode a bike alone",
+   "speaker": "snug"
+  },
+  "tb.m.which.bike": {
+   "text": "Riding a bike with no help could make a friend feel proud.",
+   "speaker": "snug"
+  },
+  "tb.c.story.laces": {
+   "text": "Tied own shoelaces",
+   "speaker": "snug"
+  },
+  "tb.m.which.laces": {
+   "text": "Tying shoelaces on your own could make a friend feel proud.",
+   "speaker": "snug"
+  },
+  "tb.c.story.painting": {
+   "text": "Finished a big painting",
+   "speaker": "snug"
+  },
+  "tb.m.which.painting": {
+   "text": "Finishing a big painting could make a friend feel proud.",
+   "speaker": "snug"
+  },
+  "tb.c.story.plank": {
+   "text": "Laid a plank alone",
+   "speaker": "snug"
+  },
+  "tb.m.which.plank": {
+   "text": "Laying a plank all alone could make a friend feel proud.",
+   "speaker": "snug"
+  },
+  "tb.c.story.fair": {
+   "text": "Fair day tomorrow",
+   "speaker": "snug"
+  },
+  "tb.m.which.fair": {
+   "text": "A fair tomorrow could make a friend feel excited.",
+   "speaker": "snug"
+  },
+  "tb.c.story.invite": {
+   "text": "A party invite",
+   "speaker": "snug"
+  },
+  "tb.m.which.invite": {
+   "text": "A party coming soon could make a friend feel excited.",
+   "speaker": "snug"
+  },
+  "tb.c.story.fireworks": {
+   "text": "Fireworks tonight",
+   "speaker": "snug"
+  },
+  "tb.m.which.fireworks": {
+   "text": "Fireworks tonight could make a friend feel excited.",
+   "speaker": "snug"
+  },
+  "tb.c.story.camp": {
+   "text": "Camp trip tomorrow",
+   "speaker": "snug"
+  },
+  "tb.m.which.camp": {
+   "text": "A camp trip tomorrow could make a friend feel excited.",
+   "speaker": "snug"
+  },
+  "tb.c.story.slide": {
+   "text": "New slide opens soon",
+   "speaker": "snug"
+  },
+  "tb.m.which.slide": {
+   "text": "A new slide opening soon could make a friend feel excited.",
+   "speaker": "snug"
+  },
+  "tb.c.story.picnic": {
+   "text": "Picnic rained out",
+   "speaker": "snug"
+  },
+  "tb.m.which.picnic": {
+   "text": "A picnic rained out could make a friend feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.c.story.closed": {
+   "text": "Pool closed today",
+   "speaker": "snug"
+  },
+  "tb.m.which.closed": {
+   "text": "A closed pool could make a friend feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.c.story.balloon": {
+   "text": "Balloon floated away",
+   "speaker": "snug"
+  },
+  "tb.m.which.balloon": {
+   "text": "A balloon floating away could make a friend feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.c.story.show": {
+   "text": "Show cancelled",
+   "speaker": "snug"
+  },
+  "tb.m.which.show": {
+   "text": "A cancelled show could make a friend feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.c.story.wave": {
+   "text": "Wave took the castle",
+   "speaker": "snug"
+  },
+  "tb.m.which.wave": {
+   "text": "A wave taking the sandcastle could make a friend feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.rain": {
+   "text": "Rain on kite day! Zuzu wanted her kite; Gloop loves puddles. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.rain": {
+   "text": "Zuzu wanted her kite: disappointed. Gloop loves puddles: excited!",
+   "speaker": "snug"
+  },
+  "tb.s.sides.race": {
+   "text": "Puff and Hoot both wanted to win. Puff won! How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.race": {
+   "text": "Puff won, so she might feel proud. Hoot hoped to win: disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.beach": {
+   "text": "Beach trip! Rumble loves shells; Bobbo wanted the swings. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.beach": {
+   "text": "Rumble loves shells: happy. Bobbo wanted the swings: disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.paint": {
+   "text": "Painting today, not swimming. Puff wanted to swim; Rumble loves painting. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.paint": {
+   "text": "Puff wanted to swim: disappointed. Rumble loves painting: excited!",
+   "speaker": "snug"
+  },
+  "tb.s.sides.tag": {
+   "text": "Tag, not drawing! Hoot loves tag; Zuzu wanted to draw. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.tag": {
+   "text": "Hoot loves tag: happy. Zuzu wanted to draw: disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.cake": {
+   "text": "Rumble and Gloop baked cakes. Rumble's got the ribbon. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.cake": {
+   "text": "Rumble's cake won: proud. Gloop hoped for the ribbon: disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.wind": {
+   "text": "Windy day! Bobbo wanted his kite; Puff wanted to draw outside. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.wind": {
+   "text": "Bobbo's kite can fly: happy. Puff's paper blows away: disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.songs": {
+   "text": "Songs today, not stories. Gloop loves singing; Hoot wanted a story. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.songs": {
+   "text": "Gloop loves singing: happy. Hoot wanted a story: disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.low": {
+   "text": "The creek is low. Zuzu wanted to sail; Bobbo loves stones. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.low": {
+   "text": "Zuzu can't sail: disappointed. Bobbo can find stones: excited!",
+   "speaker": "snug"
+  },
+  "tb.s.sides.tug": {
+   "text": "Hoot's team won tug-of-war; Puff's team wanted to win. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.tug": {
+   "text": "Hoot's team won: proud. Puff hoped to win: disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.sun": {
+   "text": "A hot, sunny day! Gloop wanted shade; Puff loves splashing. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.sun": {
+   "text": "Gloop wanted shade: disappointed. Puff loves splashing: happy!",
+   "speaker": "snug"
+  },
+  "tb.s.sides.wet": {
+   "text": "Board games inside today. Rumble loves them; Zuzu wanted ball outside. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.wet": {
+   "text": "Rumble loves board games: happy. Zuzu wanted to play ball: disappointed.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.goose": {
+   "text": "A goose waddles up. Bobbo loves birds; Hoot steps back. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.goose": {
+   "text": "Bobbo loves birds: excited. Hoot steps back: he might feel nervous.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.stage": {
+   "text": "Show time! Puff loves the stage; Rumble likes the back row. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.stage": {
+   "text": "Puff loves the stage: excited. Rumble likes the back row: nervous.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.pairs": {
+   "text": "Boat race pairs! Zuzu has a partner; Gloop doesn't. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.pairs": {
+   "text": "Zuzu has a partner: happy. Gloop wants one too: lonely.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.climb": {
+   "text": "New climbing wall! Hoot loves climbing; Bobbo likes staying low. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.climb": {
+   "text": "Hoot loves climbing: excited. Bobbo likes staying low: nervous.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.windy": {
+   "text": "Wind again! Puff's kite flies. Rumble's paper keeps blowing away. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.windy": {
+   "text": "Puff's kite flies: happy. Rumble's paper keeps blowing away: frustrated.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.storm": {
+   "text": "Thunder! Gloop loves storms; Puff wants to be inside. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.storm": {
+   "text": "Gloop loves storms: excited. Puff wants to be inside: nervous.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.newhut": {
+   "text": "A new hut! Zuzu loves new places; Hoot misses the old one. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.newhut": {
+   "text": "Zuzu loves new places: excited. Hoot liked the old hut: sad.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.knots": {
+   "text": "Kite strings tangled. Bobbo untied his; Gloop's won't budge. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.knots": {
+   "text": "Bobbo did it: proud. Gloop's knot won't budge: frustrated.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.wheel": {
+   "text": "The big wheel! Rumble loves it; Zuzu likes the little train. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.wheel": {
+   "text": "Rumble loves the big wheel: excited. Zuzu likes the little train: nervous.",
+   "speaker": "snug"
+  },
+  "tb.s.sides.lanterns": {
+   "text": "Lantern walk! Puff walks with friends; Bobbo walks alone, wanting company. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.sides.lanterns": {
+   "text": "Puff walks with friends: excited. Bobbo wants company: lonely.",
+   "speaker": "snug"
+  },
+  "tb.s.joke.drawing": {
+   "text": "Puff joked about Rumble's drawing and laughed. Rumble didn't. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.joke.drawing": {
+   "text": "Puff laughed: she might feel happy. Rumble looks down: sad, or angry.",
+   "speaker": "snug"
+  },
+  "tb.s.joke.song": {
+   "text": "Hoot joked about Zuzu's song and laughed. Zuzu didn't. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.joke.song": {
+   "text": "Hoot laughed: he might feel happy. Zuzu looks down: sad, or angry.",
+   "speaker": "snug"
+  },
+  "tb.s.joke.boat": {
+   "text": "Gloop joked about Bobbo's boat and laughed. Bobbo didn't. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.joke.boat": {
+   "text": "Gloop laughed: he might feel happy. Bobbo looks down: sad, or angry.",
+   "speaker": "snug"
+  },
+  "tb.s.joke.tower": {
+   "text": "Zuzu joked about Gloop's tower and laughed. Gloop didn't. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.joke.tower": {
+   "text": "Zuzu laughed: she might feel happy. Gloop looks down: sad, or angry.",
+   "speaker": "snug"
+  },
+  "tb.s.joke.kite": {
+   "text": "Bobbo joked about Puff's kite and laughed. Puff didn't. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.joke.kite": {
+   "text": "Bobbo laughed: he might feel happy. Puff looks down: sad, or angry.",
+   "speaker": "snug"
+  },
+  "tb.s.joke.castle": {
+   "text": "Rumble joked about Hoot's sandcastle and laughed. Hoot didn't. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.joke.castle": {
+   "text": "Rumble laughed: he might feel happy. Hoot looks down: sad, or angry.",
+   "speaker": "snug"
+  },
+  "tb.s.joke.clay": {
+   "text": "Puff joked about Gloop's clay frog and laughed. Gloop didn't. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.joke.clay": {
+   "text": "Puff laughed: she might feel happy. Gloop looks down: sad, or angry.",
+   "speaker": "snug"
+  },
+  "tb.s.joke.hat": {
+   "text": "Hoot joked about Bobbo's paper hat and laughed. Bobbo didn't. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.joke.hat": {
+   "text": "Hoot laughed: he might feel happy. Bobbo looks down: sad, or angry.",
+   "speaker": "snug"
+  },
+  "tb.s.joke.poster": {
+   "text": "Gloop joked about Puff's club poster and laughed. Puff didn't. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.joke.poster": {
+   "text": "Gloop laughed: he might feel happy. Puff looks down: sad, or angry.",
+   "speaker": "snug"
+  },
+  "tb.s.joke.cake": {
+   "text": "Zuzu joked about Rumble's cake and laughed. Rumble didn't. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.joke.cake": {
+   "text": "Zuzu laughed: she might feel happy. Rumble looks down: sad, or angry.",
+   "speaker": "snug"
+  },
+  "tb.s.joke.paint": {
+   "text": "Bobbo joked about Zuzu's painting and laughed. Zuzu didn't. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.joke.paint": {
+   "text": "Bobbo laughed: he might feel happy. Zuzu looks down: sad, or angry.",
+   "speaker": "snug"
+  },
+  "tb.s.joke.lantern": {
+   "text": "Rumble joked about Gloop's lantern and laughed. Gloop didn't. How might each feel?",
+   "speaker": "snug"
+  },
+  "tb.m.joke.lantern": {
+   "text": "Rumble laughed: he might feel happy. Gloop looks down: sad, or angry.",
+   "speaker": "snug"
+  },
+  "tb.s.help.rain": {
+   "text": "Rain on kite day. Bring each friend an idea that fits what they wanted.",
+   "speaker": "snug"
+  },
+  "tb.m.help.rain": {
+   "text": "Zuzu wanted a kite: make a paper kite. Gloop loves puddles: jump in them!",
+   "speaker": "snug"
+  },
+  "tb.c.idea.paperkite": {
+   "text": "Make a paper kite together",
+   "speaker": "snug"
+  },
+  "tb.c.idea.puddles": {
+   "text": "Jump in puddles together",
+   "speaker": "snug"
+  },
+  "tb.s.help.swim": {
+   "text": "Painting, not swimming. Bring each friend an idea that fits what they wanted.",
+   "speaker": "snug"
+  },
+  "tb.m.help.swim": {
+   "text": "Puff wanted to swim: plan a swim. Rumble loves painting: paint together!",
+   "speaker": "snug"
+  },
+  "tb.c.idea.swimplan": {
+   "text": "Plan a swim for tomorrow",
+   "speaker": "snug"
+  },
+  "tb.c.idea.painttogether": {
+   "text": "Paint a picture together",
+   "speaker": "snug"
+  },
+  "tb.s.help.windy": {
+   "text": "Windy day! Bring each friend an idea that fits what they wanted.",
+   "speaker": "snug"
+  },
+  "tb.m.help.windy": {
+   "text": "Hoot wanted to draw: hold the paper down. Bobbo wanted his kite: fly it!",
+   "speaker": "snug"
+  },
+  "tb.c.idea.holdpaper": {
+   "text": "Hold the paper down",
+   "speaker": "snug"
+  },
+  "tb.c.idea.flykite": {
+   "text": "Fly the kite together",
+   "speaker": "snug"
+  },
+  "tb.s.help.goose": {
+   "text": "A goose waddles by. Bring each friend an idea that fits what they wanted.",
+   "speaker": "snug"
+  },
+  "tb.m.help.goose": {
+   "text": "Gloop loves birds: watch the goose. Zuzu wants to keep back: stand back together.",
+   "speaker": "snug"
+  },
+  "tb.c.idea.watchgoose": {
+   "text": "Watch the goose together",
+   "speaker": "snug"
+  },
+  "tb.c.idea.staybyzuzu": {
+   "text": "Stand back together",
+   "speaker": "snug"
+  },
+  "tb.s.help.show": {
+   "text": "Show time! Bring each friend an idea that fits what they wanted.",
+   "speaker": "snug"
+  },
+  "tb.m.help.show": {
+   "text": "Puff loves singing: clap for her. Hoot wants to help backstage: pull the curtain.",
+   "speaker": "snug"
+  },
+  "tb.c.idea.clap": {
+   "text": "Clap for the song",
+   "speaker": "snug"
+  },
+  "tb.c.idea.curtain": {
+   "text": "Help pull the curtain",
+   "speaker": "snug"
+  },
+  "tb.s.help.race": {
+   "text": "Boat race! Bring each friend an idea that fits what they wanted.",
+   "speaker": "snug"
+  },
+  "tb.m.help.race": {
+   "text": "Rumble has a partner: cheer for his boat. Bobbo wants a partner: ask him!",
+   "speaker": "snug"
+  },
+  "tb.c.idea.cheerboat": {
+   "text": "Cheer for the boat",
+   "speaker": "snug"
+  },
+  "tb.c.idea.bepartner": {
+   "text": "Ask to be partners",
+   "speaker": "snug"
+  },
+  "tb.s.help.creek": {
+   "text": "The creek is low. Bring each friend an idea that fits what they wanted.",
+   "speaker": "snug"
+  },
+  "tb.m.help.creek": {
+   "text": "Zuzu loves stones: hunt for stones. Gloop wanted to sail: try a puddle!",
+   "speaker": "snug"
+  },
+  "tb.c.idea.stonehunt": {
+   "text": "Look for stones together",
+   "speaker": "snug"
+  },
+  "tb.c.idea.puddleboat": {
+   "text": "Sail boats in a puddle",
+   "speaker": "snug"
+  },
+  "tb.s.help.tag": {
+   "text": "Tag time! Bring each friend an idea that fits what they wanted.",
+   "speaker": "snug"
+  },
+  "tb.m.help.tag": {
+   "text": "Hoot loves tag: play with him. Puff wanted to draw: draw together after.",
+   "speaker": "snug"
+  },
+  "tb.c.idea.playtag": {
+   "text": "Play tag together",
+   "speaker": "snug"
+  },
+  "tb.c.idea.drawlater": {
+   "text": "Draw together after tag",
+   "speaker": "snug"
+  },
+  "tb.s.help.wall": {
+   "text": "Climbing wall! Bring each friend an idea that fits what they wanted.",
+   "speaker": "snug"
+  },
+  "tb.m.help.wall": {
+   "text": "Zuzu loves climbing: cheer her on. Rumble likes it low: use the low steps.",
+   "speaker": "snug"
+  },
+  "tb.c.idea.cheerclimb": {
+   "text": "Cheer during the climb",
+   "speaker": "snug"
+  },
+  "tb.c.idea.lowsteps": {
+   "text": "Play on the low steps",
+   "speaker": "snug"
+  },
+  "tb.s.help.storm": {
+   "text": "Thunder! Bring each friend an idea that fits what they wanted.",
+   "speaker": "snug"
+  },
+  "tb.m.help.storm": {
+   "text": "Bobbo loves storms: watch the clouds. Puff wants to be inside: walk her back.",
+   "speaker": "snug"
+  },
+  "tb.c.idea.clouds": {
+   "text": "Watch the clouds from the hut",
+   "speaker": "snug"
+  },
+  "tb.c.idea.walkback": {
+   "text": "Walk back to the hut together",
+   "speaker": "snug"
+  },
+  "tb.s.help.newhut": {
+   "text": "A new hut! Bring each friend an idea that fits what they wanted.",
+   "speaker": "snug"
+  },
+  "tb.m.help.newhut": {
+   "text": "Gloop loves new places: explore together. Hoot misses the old hut: bring his chair.",
+   "speaker": "snug"
+  },
+  "tb.c.idea.explore": {
+   "text": "Explore the new hut together",
+   "speaker": "snug"
+  },
+  "tb.c.idea.oldchair": {
+   "text": "Bring the old chair along",
+   "speaker": "snug"
+  },
+  "tb.s.help.songs": {
+   "text": "Song time! Bring each friend an idea that fits what they wanted.",
+   "speaker": "snug"
+  },
+  "tb.m.help.songs": {
+   "text": "Rumble loves singing: sing along. Zuzu wanted a story: read one after.",
+   "speaker": "snug"
+  },
+  "tb.c.idea.singalong": {
+   "text": "Sing along together",
+   "speaker": "snug"
+  },
+  "tb.c.idea.readstory": {
+   "text": "Read a story after",
+   "speaker": "snug"
+  },
+  "tb.s.help.hot": {
+   "text": "A very hot day! Bring each friend an idea that fits what they wanted.",
+   "speaker": "snug"
+  },
+  "tb.m.help.hot": {
+   "text": "Puff wants shade: find some together. Bobbo loves splashing: splash with him!",
+   "speaker": "snug"
+  },
+  "tb.c.idea.shaderead": {
+   "text": "Find some shade together",
+   "speaker": "snug"
+  },
+  "tb.c.idea.splash": {
+   "text": "Splash in the pool together",
+   "speaker": "snug"
+  },
+  "tb.s.help.fair": {
+   "text": "At the fair! Bring each friend an idea that fits what they wanted.",
+   "speaker": "snug"
+  },
+  "tb.m.help.fair": {
+   "text": "Hoot loves the big wheel: ride it. Gloop likes the little train: ride that!",
+   "speaker": "snug"
+  },
+  "tb.c.idea.ride": {
+   "text": "Ride the big wheel together",
+   "speaker": "snug"
+  },
+  "tb.c.idea.train": {
+   "text": "Ride the little train together",
+   "speaker": "snug"
+  },
+  "tb.c.listen.nod": {
+   "text": "Turns to them and nods",
+   "speaker": "snug"
+  },
+  "tb.c.listen.wait": {
+   "text": "Turns to them and waits",
+   "speaker": "snug"
+  },
+  "tb.c.listen.fidget": {
+   "text": "Turns to them, squeezing a stone",
+   "speaker": "snug"
+  },
+  "tb.c.listen.over": {
+   "text": "Talks at the same time",
+   "speaker": "snug"
+  },
+  "tb.c.listen.away": {
+   "text": "Plays ball, facing away",
+   "speaker": "snug"
+  },
+  "tb.s.listen.kite": {
+   "text": "Zuzu is telling Gloop about her kite. Which picture shows Gloop listening?",
+   "speaker": "snug"
+  },
+  "tb.m.listen.kite": {
+   "text": "Gloop turns to Zuzu and lets them finish. That's listening.",
+   "speaker": "snug"
+  },
+  "tb.s.listen.shell": {
+   "text": "Puff is telling Hoot about a shell. Which picture shows Hoot listening?",
+   "speaker": "snug"
+  },
+  "tb.m.listen.shell": {
+   "text": "Hoot turns to Puff and lets them finish. That's listening.",
+   "speaker": "snug"
+  },
+  "tb.s.listen.song": {
+   "text": "Bobbo is telling Rumble about his song. Which picture shows Rumble listening?",
+   "speaker": "snug"
+  },
+  "tb.m.listen.song": {
+   "text": "Rumble turns to Bobbo, squeezing a stone, and lets them finish. That's listening.",
+   "speaker": "snug"
+  },
+  "tb.s.listen.dream": {
+   "text": "Gloop is telling Zuzu about a rainbow. Which picture shows Zuzu listening?",
+   "speaker": "snug"
+  },
+  "tb.m.listen.dream": {
+   "text": "Zuzu turns to Gloop and lets them finish. That's listening.",
+   "speaker": "snug"
+  },
+  "tb.s.listen.boat": {
+   "text": "Rumble is telling Puff about his boat. Which picture shows Puff listening?",
+   "speaker": "snug"
+  },
+  "tb.m.listen.boat": {
+   "text": "Puff turns to Rumble and lets them finish. That's listening.",
+   "speaker": "snug"
+  },
+  "tb.s.listen.camp": {
+   "text": "Hoot is telling Bobbo about the camp trip. Which picture shows Bobbo listening?",
+   "speaker": "snug"
+  },
+  "tb.m.listen.camp": {
+   "text": "Bobbo turns to Hoot, squeezing a stone, and lets them finish. That's listening.",
+   "speaker": "snug"
+  },
+  "tb.s.listen.puzzle": {
+   "text": "Zuzu is telling Rumble about a puzzle. Which picture shows Rumble listening?",
+   "speaker": "snug"
+  },
+  "tb.m.listen.puzzle": {
+   "text": "Rumble turns to Zuzu and lets them finish. That's listening.",
+   "speaker": "snug"
+  },
+  "tb.s.listen.goose": {
+   "text": "Bobbo is telling Gloop about a goose. Which picture shows Gloop listening?",
+   "speaker": "snug"
+  },
+  "tb.m.listen.goose": {
+   "text": "Gloop turns to Bobbo and lets them finish. That's listening.",
+   "speaker": "snug"
+  },
+  "tb.s.listen.cake": {
+   "text": "Puff is telling Zuzu about her cake. Which picture shows Zuzu listening?",
+   "speaker": "snug"
+  },
+  "tb.m.listen.cake": {
+   "text": "Zuzu turns to Puff, squeezing a stone, and lets them finish. That's listening.",
+   "speaker": "snug"
+  },
+  "tb.s.listen.bike": {
+   "text": "Rumble is telling Hoot about his bike. Which picture shows Hoot listening?",
+   "speaker": "snug"
+  },
+  "tb.m.listen.bike": {
+   "text": "Hoot turns to Rumble and lets them finish. That's listening.",
+   "speaker": "snug"
+  },
+  "tb.s.listen.stones": {
+   "text": "Gloop is telling Puff about creek stones. Which picture shows Puff listening?",
+   "speaker": "snug"
+  },
+  "tb.m.listen.stones": {
+   "text": "Puff turns to Gloop, squeezing a stone, and lets them finish. That's listening.",
+   "speaker": "snug"
+  },
+  "tb.s.listen.lantern": {
+   "text": "Hoot is telling Rumble about his lantern. Which picture shows Rumble listening?",
+   "speaker": "snug"
+  },
+  "tb.m.listen.lantern": {
+   "text": "Rumble turns to Hoot and lets them finish. That's listening.",
+   "speaker": "snug"
+  },
+  "tb.c.topic.0": {
+   "text": "Want to see my rock?",
+   "speaker": "snug"
+  },
+  "tb.c.topic.1": {
+   "text": "Can we play tag now?",
+   "speaker": "snug"
+  },
+  "tb.c.topic.2": {
+   "text": "Where is my hat?",
+   "speaker": "snug"
+  },
+  "tb.c.topic.3": {
+   "text": "Is it snack time yet?",
+   "speaker": "snug"
+  },
+  "tb.c.topic.4": {
+   "text": "Do you want to race?",
+   "speaker": "snug"
+  },
+  "tb.c.topic.5": {
+   "text": "Can I go first on the swing?",
+   "speaker": "snug"
+  },
+  "tb.s.ask.kite": {
+   "text": "Zuzu tells Gloop about her kite. What could Gloop ask to hear more?",
+   "speaker": "snug"
+  },
+  "tb.c.ask.kite.0": {
+   "text": "What color is your kite?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.kite.0": {
+   "text": "\"What color is your kite?\" asks about her kite. It helps Zuzu tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.kite.1": {
+   "text": "How high did it fly?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.kite.1": {
+   "text": "\"How high did it fly?\" asks about her kite. It helps Zuzu tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.kite.no": {
+   "text": "Kites are boring.",
+   "speaker": "snug"
+  },
+  "tb.s.ask.shell": {
+   "text": "Puff tells Hoot about a shell she found. What could Hoot ask to hear more?",
+   "speaker": "snug"
+  },
+  "tb.c.ask.shell.0": {
+   "text": "Where did you find it?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.shell.0": {
+   "text": "\"Where did you find it?\" asks about a shell she found. It helps Puff tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.shell.no": {
+   "text": "Shells are boring.",
+   "speaker": "snug"
+  },
+  "tb.s.ask.song": {
+   "text": "Bobbo tells Rumble about his new song. What could Rumble ask to hear more?",
+   "speaker": "snug"
+  },
+  "tb.c.ask.song.0": {
+   "text": "What is your song about?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.song.0": {
+   "text": "\"What is your song about?\" asks about his new song. It helps Bobbo tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.song.1": {
+   "text": "Can you hum a bit?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.song.1": {
+   "text": "\"Can you hum a bit?\" asks about his new song. It helps Bobbo tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.song.no": {
+   "text": "I don't like songs.",
+   "speaker": "snug"
+  },
+  "tb.s.ask.boat": {
+   "text": "Rumble tells Puff about his paper boat. What could Puff ask to hear more?",
+   "speaker": "snug"
+  },
+  "tb.c.ask.boat.0": {
+   "text": "How did you fold it?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.boat.0": {
+   "text": "\"How did you fold it?\" asks about his paper boat. It helps Rumble tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.boat.no": {
+   "text": "Boats are silly.",
+   "speaker": "snug"
+  },
+  "tb.s.ask.camp": {
+   "text": "Hoot tells Bobbo about the camp trip. What could Bobbo ask to hear more?",
+   "speaker": "snug"
+  },
+  "tb.c.ask.camp.0": {
+   "text": "What did you do at camp?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.camp.0": {
+   "text": "\"What did you do at camp?\" asks about the camp trip. It helps Hoot tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.camp.1": {
+   "text": "Where did you sleep?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.camp.1": {
+   "text": "\"Where did you sleep?\" asks about the camp trip. It helps Hoot tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.camp.no": {
+   "text": "Camp sounds boring.",
+   "speaker": "snug"
+  },
+  "tb.s.ask.puzzle": {
+   "text": "Zuzu tells Rumble about her puzzle. What could Rumble ask to hear more?",
+   "speaker": "snug"
+  },
+  "tb.c.ask.puzzle.0": {
+   "text": "What picture does it make?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.puzzle.0": {
+   "text": "\"What picture does it make?\" asks about her puzzle. It helps Zuzu tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.puzzle.no": {
+   "text": "Puzzles are too easy.",
+   "speaker": "snug"
+  },
+  "tb.s.ask.goose": {
+   "text": "Bobbo tells Gloop about a goose he saw. What could Gloop ask to hear more?",
+   "speaker": "snug"
+  },
+  "tb.c.ask.goose.0": {
+   "text": "What did the goose do?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.goose.0": {
+   "text": "\"What did the goose do?\" asks about a goose he saw. It helps Bobbo tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.goose.1": {
+   "text": "How big was it?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.goose.1": {
+   "text": "\"How big was it?\" asks about a goose he saw. It helps Bobbo tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.goose.no": {
+   "text": "Geese are boring.",
+   "speaker": "snug"
+  },
+  "tb.s.ask.cake": {
+   "text": "Puff tells Zuzu about the cake she baked. What could Zuzu ask to hear more?",
+   "speaker": "snug"
+  },
+  "tb.c.ask.cake.0": {
+   "text": "What kind of cake is it?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.cake.0": {
+   "text": "\"What kind of cake is it?\" asks about the cake she baked. It helps Puff tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.cake.no": {
+   "text": "I don't care about cake.",
+   "speaker": "snug"
+  },
+  "tb.s.ask.bike": {
+   "text": "Rumble tells Hoot about his bike ride. What could Hoot ask to hear more?",
+   "speaker": "snug"
+  },
+  "tb.c.ask.bike.0": {
+   "text": "Where did you ride?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.bike.0": {
+   "text": "\"Where did you ride?\" asks about his bike ride. It helps Rumble tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.bike.1": {
+   "text": "Was it fast?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.bike.1": {
+   "text": "\"Was it fast?\" asks about his bike ride. It helps Rumble tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.bike.no": {
+   "text": "Bikes are boring.",
+   "speaker": "snug"
+  },
+  "tb.s.ask.stones": {
+   "text": "Gloop tells Puff about his creek stones. What could Puff ask to hear more?",
+   "speaker": "snug"
+  },
+  "tb.c.ask.stones.0": {
+   "text": "Which stone is your favorite?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.stones.0": {
+   "text": "\"Which stone is your favorite?\" asks about his creek stones. It helps Gloop tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.stones.no": {
+   "text": "Stones are just rocks.",
+   "speaker": "snug"
+  },
+  "tb.s.ask.lantern": {
+   "text": "Hoot tells Rumble about his lantern. What could Rumble ask to hear more?",
+   "speaker": "snug"
+  },
+  "tb.c.ask.lantern.0": {
+   "text": "How did you make it?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.lantern.0": {
+   "text": "\"How did you make it?\" asks about his lantern. It helps Hoot tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.lantern.1": {
+   "text": "Does it glow?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.lantern.1": {
+   "text": "\"Does it glow?\" asks about his lantern. It helps Hoot tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.lantern.no": {
+   "text": "Lanterns are silly.",
+   "speaker": "snug"
+  },
+  "tb.s.ask.fair": {
+   "text": "Zuzu tells Bobbo about the fair. What could Bobbo ask to hear more?",
+   "speaker": "snug"
+  },
+  "tb.c.ask.fair.0": {
+   "text": "What rides did you go on?",
+   "speaker": "snug"
+  },
+  "tb.m.ask.fair.0": {
+   "text": "\"What rides did you go on?\" asks about the fair. It helps Zuzu tell more.",
+   "speaker": "snug"
+  },
+  "tb.c.ask.fair.no": {
+   "text": "The fair is boring.",
+   "speaker": "snug"
+  },
+  "tb.s.sorry.tower": {
+   "text": "Gloop bumped Zuzu's tower by accident. Which is a real sorry?",
+   "speaker": "snug"
+  },
+  "tb.m.sorry.tower": {
+   "text": "That sorry says what happened, and offers to make it right. Zuzu might feel better.",
+   "speaker": "snug"
+  },
+  "tb.c.sorry.tower": {
+   "text": "Sorry I bumped your tower. Can I help build it again?",
+   "speaker": "snug"
+  },
+  "tb.c.but.tower": {
+   "text": "Sorry, but your tower was in the way anyway.",
+   "speaker": "snug"
+  },
+  "tb.s.missing.tower": {
+   "text": "Gloop says: \"Sorry I bumped your tower.\" What could Gloop add?",
+   "speaker": "snug"
+  },
+  "tb.m.missing.tower": {
+   "text": "Gloop said sorry and what happened. Now: a way to make it right.",
+   "speaker": "snug"
+  },
+  "tb.c.fix.tower": {
+   "text": "Can I help build it again?",
+   "speaker": "snug"
+  },
+  "tb.s.sorry.paint": {
+   "text": "Zuzu spilled paint on Hoot's drawing by accident. Which is a real sorry?",
+   "speaker": "snug"
+  },
+  "tb.m.sorry.paint": {
+   "text": "That sorry says what happened, and offers to make it right. Hoot might feel better.",
+   "speaker": "snug"
+  },
+  "tb.c.sorry.paint": {
+   "text": "Sorry I spilled paint on your drawing. Can I help you make a new one?",
+   "speaker": "snug"
+  },
+  "tb.c.but.paint": {
+   "text": "Sorry, but your drawing was too close to me.",
+   "speaker": "snug"
+  },
+  "tb.s.missing.paint": {
+   "text": "Zuzu says: \"Sorry I spilled paint on your drawing.\" What could Zuzu add?",
+   "speaker": "snug"
+  },
+  "tb.m.missing.paint": {
+   "text": "Zuzu said sorry and what happened. Now: a way to make it right.",
+   "speaker": "snug"
+  },
+  "tb.c.fix.paint": {
+   "text": "Can I help you make a new one?",
+   "speaker": "snug"
+  },
+  "tb.s.sorry.castle": {
+   "text": "Bobbo stepped on Puff's sandcastle by accident. Which is a real sorry?",
+   "speaker": "snug"
+  },
+  "tb.m.sorry.castle": {
+   "text": "That sorry says what happened, and offers to make it right. Puff might feel better.",
+   "speaker": "snug"
+  },
+  "tb.c.sorry.castle": {
+   "text": "Sorry I stepped on your castle. Can I help you fix it?",
+   "speaker": "snug"
+  },
+  "tb.c.but.castle": {
+   "text": "Sorry, but you built it on the path.",
+   "speaker": "snug"
+  },
+  "tb.s.missing.castle": {
+   "text": "Bobbo says: \"Sorry I stepped on your castle.\" What could Bobbo add?",
+   "speaker": "snug"
+  },
+  "tb.m.missing.castle": {
+   "text": "Bobbo said sorry and what happened. Now: a way to make it right.",
+   "speaker": "snug"
+  },
+  "tb.c.fix.castle": {
+   "text": "Can I help you fix it?",
+   "speaker": "snug"
+  },
+  "tb.s.sorry.splash": {
+   "text": "Puff splashed mud on Rumble's picture by accident. Which is a real sorry?",
+   "speaker": "snug"
+  },
+  "tb.m.sorry.splash": {
+   "text": "That sorry says what happened, and offers to make it right. Rumble might feel better.",
+   "speaker": "snug"
+  },
+  "tb.c.sorry.splash": {
+   "text": "Sorry I splashed mud on your picture. Can I help you wipe it off?",
+   "speaker": "snug"
+  },
+  "tb.c.but.splash": {
+   "text": "Sorry, but you were standing too close.",
+   "speaker": "snug"
+  },
+  "tb.s.missing.splash": {
+   "text": "Puff says: \"Sorry! Can I help you wipe it off?\" What could Puff add?",
+   "speaker": "snug"
+  },
+  "tb.m.missing.splash": {
+   "text": "Puff said sorry and offered help. Now: say what happened.",
+   "speaker": "snug"
+  },
+  "tb.c.what.splash": {
+   "text": "I splashed mud on your picture.",
+   "speaker": "snug"
+  },
+  "tb.s.sorry.book": {
+   "text": "Hoot tore a page of Gloop's book by accident. Which is a real sorry?",
+   "speaker": "snug"
+  },
+  "tb.m.sorry.book": {
+   "text": "That sorry says what happened, and offers to make it right. Gloop might feel better.",
+   "speaker": "snug"
+  },
+  "tb.c.sorry.book": {
+   "text": "Sorry I tore your book's page. Can I help tape it?",
+   "speaker": "snug"
+  },
+  "tb.c.but.book": {
+   "text": "Sorry, but the page was loose anyway.",
+   "speaker": "snug"
+  },
+  "tb.s.missing.book": {
+   "text": "Hoot says: \"Sorry I tore your book's page.\" What could Hoot add?",
+   "speaker": "snug"
+  },
+  "tb.m.missing.book": {
+   "text": "Hoot said sorry and what happened. Now: a way to make it right.",
+   "speaker": "snug"
+  },
+  "tb.c.fix.book": {
+   "text": "Can I help tape it?",
+   "speaker": "snug"
+  },
+  "tb.s.sorry.kite": {
+   "text": "Rumble bent Bobbo's kite by accident. Which is a real sorry?",
+   "speaker": "snug"
+  },
+  "tb.m.sorry.kite": {
+   "text": "That sorry says what happened, and offers to make it right. Bobbo might feel better.",
+   "speaker": "snug"
+  },
+  "tb.c.sorry.kite": {
+   "text": "Sorry I bent your kite. Can I help you fix it?",
+   "speaker": "snug"
+  },
+  "tb.c.but.kite": {
+   "text": "Sorry, but it was a wobbly kite anyway.",
+   "speaker": "snug"
+  },
+  "tb.s.missing.kite": {
+   "text": "Rumble says: \"Sorry! Can I help you fix it?\" What could Rumble add?",
+   "speaker": "snug"
+  },
+  "tb.m.missing.kite": {
+   "text": "Rumble said sorry and offered help. Now: say what happened.",
+   "speaker": "snug"
+  },
+  "tb.c.what.kite": {
+   "text": "I bent your kite.",
+   "speaker": "snug"
+  },
+  "tb.s.sorry.poster": {
+   "text": "Gloop spilled juice on Puff's poster by accident. Which is a real sorry?",
+   "speaker": "snug"
+  },
+  "tb.m.sorry.poster": {
+   "text": "That sorry says what happened, and offers to make it right. Puff might feel better.",
+   "speaker": "snug"
+  },
+  "tb.c.sorry.poster": {
+   "text": "Sorry I spilled juice on your poster. Can I help you dry it?",
+   "speaker": "snug"
+  },
+  "tb.c.but.poster": {
+   "text": "Sorry, but your poster was on my table.",
+   "speaker": "snug"
+  },
+  "tb.s.missing.poster": {
+   "text": "Gloop says: \"Sorry I spilled juice on your poster.\" What could Gloop add?",
+   "speaker": "snug"
+  },
+  "tb.m.missing.poster": {
+   "text": "Gloop said sorry and what happened. Now: a way to make it right.",
+   "speaker": "snug"
+  },
+  "tb.c.fix.poster": {
+   "text": "Can I help you dry it?",
+   "speaker": "snug"
+  },
+  "tb.s.sorry.crayon": {
+   "text": "Zuzu snapped Bobbo's crayon by accident. Which is a real sorry?",
+   "speaker": "snug"
+  },
+  "tb.m.sorry.crayon": {
+   "text": "That sorry says what happened, and offers to make it right. Bobbo might feel better.",
+   "speaker": "snug"
+  },
+  "tb.c.sorry.crayon": {
+   "text": "Sorry I snapped your crayon. You can use mine.",
+   "speaker": "snug"
+  },
+  "tb.c.but.crayon": {
+   "text": "Sorry, but it was a short crayon anyway.",
+   "speaker": "snug"
+  },
+  "tb.s.missing.crayon": {
+   "text": "Zuzu says: \"Sorry! You can use mine.\" What could Zuzu add?",
+   "speaker": "snug"
+  },
+  "tb.m.missing.crayon": {
+   "text": "Zuzu said sorry and offered help. Now: say what happened.",
+   "speaker": "snug"
+  },
+  "tb.c.what.crayon": {
+   "text": "I snapped your crayon.",
+   "speaker": "snug"
+  },
+  "tb.s.sorry.boat": {
+   "text": "Bobbo squashed Hoot's paper boat by accident. Which is a real sorry?",
+   "speaker": "snug"
+  },
+  "tb.m.sorry.boat": {
+   "text": "That sorry says what happened, and offers to make it right. Hoot might feel better.",
+   "speaker": "snug"
+  },
+  "tb.c.sorry.boat": {
+   "text": "Sorry I squashed your boat. Can I help fold a new one?",
+   "speaker": "snug"
+  },
+  "tb.c.but.boat": {
+   "text": "Sorry, but you left it on the bench.",
+   "speaker": "snug"
+  },
+  "tb.s.missing.boat": {
+   "text": "Bobbo says: \"Sorry I squashed your boat.\" What could Bobbo add?",
+   "speaker": "snug"
+  },
+  "tb.m.missing.boat": {
+   "text": "Bobbo said sorry and what happened. Now: a way to make it right.",
+   "speaker": "snug"
+  },
+  "tb.c.fix.boat": {
+   "text": "Can I help fold a new one?",
+   "speaker": "snug"
+  },
+  "tb.s.sorry.shell": {
+   "text": "Puff bumped Zuzu, and her shell fell by accident. Which is a real sorry?",
+   "speaker": "snug"
+  },
+  "tb.m.sorry.shell": {
+   "text": "That sorry says what happened, and offers to make it right. Zuzu might feel better.",
+   "speaker": "snug"
+  },
+  "tb.c.sorry.shell": {
+   "text": "Sorry I bumped you. Can I help find your shell?",
+   "speaker": "snug"
+  },
+  "tb.c.but.shell": {
+   "text": "Sorry, but you stopped too fast.",
+   "speaker": "snug"
+  },
+  "tb.s.missing.shell": {
+   "text": "Puff says: \"Sorry! Can I help find your shell?\" What could Puff add?",
+   "speaker": "snug"
+  },
+  "tb.m.missing.shell": {
+   "text": "Puff said sorry and offered help. Now: say what happened.",
+   "speaker": "snug"
+  },
+  "tb.c.what.shell": {
+   "text": "I bumped you.",
+   "speaker": "snug"
+  },
+  "tb.s.sorry.clay": {
+   "text": "Hoot knocked Rumble's clay frog off the table by accident. Which is a real sorry?",
+   "speaker": "snug"
+  },
+  "tb.m.sorry.clay": {
+   "text": "That sorry says what happened, and offers to make it right. Rumble might feel better.",
+   "speaker": "snug"
+  },
+  "tb.c.sorry.clay": {
+   "text": "Sorry I knocked your frog off. Can I help make it again?",
+   "speaker": "snug"
+  },
+  "tb.c.but.clay": {
+   "text": "Sorry, but it was too near the edge.",
+   "speaker": "snug"
+  },
+  "tb.s.missing.clay": {
+   "text": "Hoot says: \"Sorry I knocked your frog off.\" What could Hoot add?",
+   "speaker": "snug"
+  },
+  "tb.m.missing.clay": {
+   "text": "Hoot said sorry and what happened. Now: a way to make it right.",
+   "speaker": "snug"
+  },
+  "tb.c.fix.clay": {
+   "text": "Can I help make it again?",
+   "speaker": "snug"
+  },
+  "tb.s.sorry.hat": {
+   "text": "Rumble sat on Gloop's paper hat by accident. Which is a real sorry?",
+   "speaker": "snug"
+  },
+  "tb.m.sorry.hat": {
+   "text": "That sorry says what happened, and offers to make it right. Gloop might feel better.",
+   "speaker": "snug"
+  },
+  "tb.c.sorry.hat": {
+   "text": "Sorry I sat on your hat. Can I help make a new one?",
+   "speaker": "snug"
+  },
+  "tb.c.but.hat": {
+   "text": "Sorry, but you put it on my seat.",
+   "speaker": "snug"
+  },
+  "tb.s.missing.hat": {
+   "text": "Rumble says: \"Sorry I sat on your hat.\" What could Rumble add?",
+   "speaker": "snug"
+  },
+  "tb.m.missing.hat": {
+   "text": "Rumble said sorry and what happened. Now: a way to make it right.",
+   "speaker": "snug"
+  },
+  "tb.c.fix.hat": {
+   "text": "Can I help make a new one?",
+   "speaker": "snug"
+  },
+  "tb.c.card.pencil": {
+   "text": "Gloop dropped his pencil.",
+   "speaker": "snug"
+  },
+  "tb.c.card.shoe": {
+   "text": "Zuzu's shoe slipped off.",
+   "speaker": "snug"
+  },
+  "tb.c.card.paper": {
+   "text": "Puff's paper fell on the floor.",
+   "speaker": "snug"
+  },
+  "tb.c.card.blocks": {
+   "text": "Hoot's little tower fell over.",
+   "speaker": "snug"
+  },
+  "tb.c.card.cap": {
+   "text": "Rumble's cap fell off.",
+   "speaker": "snug"
+  },
+  "tb.c.card.page": {
+   "text": "Bobbo lost his page in the book.",
+   "speaker": "snug"
+  },
+  "tb.c.card.crayons": {
+   "text": "Zuzu's crayons rolled off the table.",
+   "speaker": "snug"
+  },
+  "tb.c.card.drip": {
+   "text": "Gloop spilled a little water.",
+   "speaker": "snug"
+  },
+  "tb.c.card.tree": {
+   "text": "Puff's kite is stuck high in a tree.",
+   "speaker": "snug"
+  },
+  "tb.c.card.shelf": {
+   "text": "Gloop can't reach the paint on the top shelf.",
+   "speaker": "snug"
+  },
+  "tb.c.card.fence": {
+   "text": "Hoot's ball went over the club fence.",
+   "speaker": "snug"
+  },
+  "tb.c.card.table": {
+   "text": "Bobbo needs to move the big, heavy table.",
+   "speaker": "snug"
+  },
+  "tb.c.card.strap": {
+   "text": "Rumble's bag strap snapped off.",
+   "speaker": "snug"
+  },
+  "tb.c.card.roof": {
+   "text": "Zuzu's ball is stuck on the hut roof.",
+   "speaker": "snug"
+  },
+  "tb.c.card.jar": {
+   "text": "Hoot can't open the glue jar.",
+   "speaker": "snug"
+  },
+  "tb.c.card.zip": {
+   "text": "Puff's coat zip is stuck.",
+   "speaker": "snug"
+  },
+  "tb.c.card.puzzle": {
+   "text": "Rumble's puzzle is very tricky.",
+   "speaker": "snug"
+  },
+  "tb.c.card.knot": {
+   "text": "Bobbo's lace has a tight knot.",
+   "speaker": "snug"
+  },
+  "tb.c.card.string": {
+   "text": "Zuzu's kite string is tangled.",
+   "speaker": "snug"
+  },
+  "tb.c.card.lid": {
+   "text": "Gloop can't open his snack box.",
+   "speaker": "snug"
+  },
+  "tb.c.card.fell": {
+   "text": "Gloop fell. He's hurt and can't get up.",
+   "speaker": "snug"
+  },
+  "tb.c.card.lostfair": {
+   "text": "Puff can't find her club group at the fair.",
+   "speaker": "snug"
+  },
+  "tb.c.card.unkind": {
+   "text": "Someone keeps being unkind to Bobbo at the club.",
+   "speaker": "snug"
+  },
+  "tb.c.card.glass": {
+   "text": "Hoot found broken glass on the path.",
+   "speaker": "snug"
+  },
+  "tb.c.card.frame": {
+   "text": "Zuzu is stuck up high and feels unsafe.",
+   "speaker": "snug"
+  },
+  "tb.c.card.push": {
+   "text": "Someone keeps pushing Rumble in line.",
+   "speaker": "snug"
+  },
+  "tb.c.card.lostpath": {
+   "text": "Hoot is lost on the creek path.",
+   "speaker": "snug"
+  },
+  "tb.c.card.take": {
+   "text": "Someone keeps taking Puff's things.",
+   "speaker": "snug"
+  },
+  "tb.c.card.hurtcamp": {
+   "text": "Rumble is hurt at camp and can't get up.",
+   "speaker": "snug"
+  },
+  "tb.c.card.unsafe": {
+   "text": "Someone made Zuzu feel unsafe.",
+   "speaker": "snug"
+  },
+  "tb.c.lamp.try": {
+   "text": "I can try first",
+   "speaker": "snug"
+  },
+  "tb.c.lamp.ask": {
+   "text": "Ask for help",
+   "speaker": "snug"
+  },
+  "tb.c.lamp.now": {
+   "text": "Tell a trusted grown-up right away",
+   "speaker": "snug"
+  },
+  "tb.s.another.unkind": {
+   "text": "Someone keeps being unkind to Bobbo. Bobbo told a grown-up, who was too busy. What could he do?",
+   "speaker": "snug"
+  },
+  "tb.s.another.push": {
+   "text": "Someone keeps pushing Rumble. Rumble told a grown-up, who was too busy. What could he do?",
+   "speaker": "snug"
+  },
+  "tb.s.another.take": {
+   "text": "Someone keeps taking Puff's things. Puff told a grown-up, who was too busy. What could she do?",
+   "speaker": "snug"
+  },
+  "tb.s.another.glass": {
+   "text": "Hoot saw broken glass on the path. Hoot told a grown-up, who was too busy. What could he do?",
+   "speaker": "snug"
+  },
+  "tb.s.another.unsafe": {
+   "text": "Someone made Zuzu feel unsafe. Zuzu told a grown-up, who was too busy. What could she do?",
+   "speaker": "snug"
+  },
+  "tb.s.another.names": {
+   "text": "Someone keeps calling Gloop names. Gloop told a grown-up, who was too busy. What could he do?",
+   "speaker": "snug"
+  },
+  "tb.s.another.fence": {
+   "text": "Puff saw a broken fence by deep water. Puff told a grown-up, who was too busy. What could she do?",
+   "speaker": "snug"
+  },
+  "tb.s.another.bump": {
+   "text": "Someone keeps bumping Hoot on purpose. Hoot told a grown-up, who was too busy. What could he do?",
+   "speaker": "snug"
+  },
+  "tb.s.another.secret": {
+   "text": "Someone asked Zuzu to keep an unsafe secret. Zuzu told a grown-up, who was too busy. What could she do?",
+   "speaker": "snug"
+  },
+  "tb.s.another.leftout": {
+   "text": "Someone keeps leaving Rumble out on purpose. Rumble told a grown-up, who was too busy. What could he do?",
+   "speaker": "snug"
+  },
+  "tb.s.another.frame": {
+   "text": "Gloop saw a broken climbing frame. Gloop told a grown-up, who was too busy. What could he do?",
+   "speaker": "snug"
+  },
+  "tb.s.another.scare": {
+   "text": "Someone keeps scaring Bobbo. Bobbo told a grown-up, who was too busy. What could he do?",
+   "speaker": "snug"
+  },
+  "tb.c.another.right.0": {
+   "text": "Tell another trusted grown-up",
+   "speaker": "snug"
+  },
+  "tb.c.another.right.1": {
+   "text": "Tell the club leader instead",
+   "speaker": "snug"
+  },
+  "tb.c.another.right.2": {
+   "text": "Tell a grown-up at home",
+   "speaker": "snug"
+  },
+  "tb.c.another.secret.0": {
+   "text": "Keep it to yourself",
+   "speaker": "snug"
+  },
+  "tb.c.another.secret.1": {
+   "text": "Keep it a secret",
+   "speaker": "snug"
+  },
+  "tb.c.another.giveup.0": {
+   "text": "Give up and stop trying",
+   "speaker": "snug"
+  },
+  "tb.c.another.giveup.1": {
+   "text": "Stop telling anyone",
+   "speaker": "snug"
+  }
+ }
+}
