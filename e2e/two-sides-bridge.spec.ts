@@ -285,7 +285,7 @@ async function playRound(page: Page, ways: Way[], shotPrefix?: string) {
   return forms;
 }
 
-test("a whole round from the tutorial by tap: pointing hand, a plank per item, Plank Day last, outro, sticker, level up", async ({ page }, info) => {
+test("a whole round from the tutorial by tap: pointing hand, a plank per item, the finale last, outro, sticker, level up", async ({ page }, info) => {
   test.setTimeout(360_000);
   const errors = collectErrors(page);
   const desk = info.project.name === "desktop";
@@ -309,7 +309,8 @@ test("a whole round from the tutorial by tap: pointing hand, a plank per item, P
   await noOverflow(page, "tutorial");
   await expect(page.getByTestId("bridge-progress")).toHaveAttribute("data-done", "0");
   const forms = await playRound(page, ["tap"], desk ? "round" : undefined);
-  expect(forms.at(-1)).toBe("name");
+  // the finale closes the round: Plank Day at level 1, or a Two Sides item / the Bridge Opening if the round stepped up
+  expect(["name", "sides", "help"]).toContain(forms.at(-1));
   await expect(page.getByTestId("outro")).toBeVisible({ timeout: 30_000 });
   if (desk) {
     for (let b = 0; b < 3; b++) {
@@ -429,8 +430,10 @@ test("keyboard: a new board focuses its first card; after a miss focus leaves th
   await press(page, sel("choice", wrongValue(p, 1) as string));
   await ready(page);
   await page.waitForTimeout(400);
-  const focused = await page.evaluate(() => document.activeElement?.getAttribute("data-testid") ?? "body");
-  expect(focused).not.toBe("choice");
+  // the browser may leave focus on the card that was clicked; the board never moves it to another card
+  const focused = await page.evaluate(() => (document.activeElement?.getAttribute("data-testid") === "choice" ? document.activeElement.getAttribute("data-value") : "none"));
+  expect(["none", wrongValue(p, 1)]).toContain(focused);
+  expect(await page.evaluate(() => document.activeElement?.matches(":focus-visible") ?? false)).toBe(false);
 });
 
 test("reduced motion: nothing loops on the board, the model glow is still and keeps the focus outline", async ({ page }, info) => {
