@@ -63,7 +63,7 @@ export function SeedBoard({ st, act, alongIndex, busy, progress, say }: BoardPro
               <caption>Seed bank card</caption>
               <tbody>
                 <tr><th scope="row"><span className="mp-long">Money saved</span><span className="mp-short" aria-hidden="true">Saved</span></th><td className="mp-num">{fmt(Pp)}</td></tr>
-                <tr><th scope="row">Rate</th><td className="mp-num">{r}% a year</td></tr>
+                <tr><th scope="row">Rate</th><td className="mp-num">{`${r}% a year`}</td></tr>
                 <tr><th scope="row">Years</th><td className="mp-num">{t}</td></tr>
               </tbody>
             </table>
@@ -73,7 +73,7 @@ export function SeedBoard({ st, act, alongIndex, busy, progress, say }: BoardPro
               <tbody>
                 {Array.from({ length: t }, (_, i) => (
                   <tr key={i} data-shown={i < rows ? "on" : "off"}>
-                    <th scope="row">Year {i + 1}</th>
+                    <th scope="row">{`Year ${i + 1}`}</th>
                     {/* with one year, year 1's interest is the answer: the first miss shows the working (on its own line below), the model the value */}
                     <td className="mp-num">{i < rows && !(oneYear && !f.reveal) ? fmt(y) : "?"}</td>
                   </tr>
@@ -82,7 +82,7 @@ export function SeedBoard({ st, act, alongIndex, busy, progress, say }: BoardPro
               </tbody>
             </table>
           </div>
-          {oneYear && f.hinted && !f.reveal && <p className="mp-working" data-testid="mp-working">Year 1: {fmt(Pp)} × {r} ÷ 100 = ?</p>}
+          {oneYear && f.hinted && !f.reveal && <p className="mp-working" data-testid="mp-working">{`Year 1: ${fmt(Pp)} × ${r} ÷ 100 = ?`}</p>}
           <Note testid="mp-simplified">{INTEREST_MODEL} {r === 10 ? TEN_PERCENT : "Game rate; real rates vary."}</Note>
         </div>
       }

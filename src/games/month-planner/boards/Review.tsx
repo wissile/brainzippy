@@ -51,17 +51,17 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress, say }: BoardP
       scene={
         <div className="mp-sheet mp-sheet-review" data-drop="calendar">
           <p className="mp-paybar" data-testid="mp-money">
-            {mode === "enough" ? <>Pay: <b>{fmt(P("pay"))}</b></> : <>Pay <b>{fmt(x.pay)}</b>{x.save > 0 && <> · Save <b>{fmt(x.save)}</b> first</>}{x.em > 0 && <> · Emergency <b>{fmt(x.em)}</b></>}{(x.save > 0 || x.em > 0) && <> · for the weeks: <b>{fmt(money)}</b></>}</>}
+            {mode === "enough" ? <><span>Pay:</span> <b>{fmt(P("pay"))}</b></> : <><span>Pay</span> <b>{fmt(x.pay)}</b>{x.save > 0 && <> <span>· Save</span> <b>{fmt(x.save)}</b> <span>first</span></>}{x.em > 0 && <> <span>· Emergency</span> <b>{fmt(x.em)}</b></>}{(x.save > 0 || x.em > 0) && <> <span>· for the weeks:</span> <b>{fmt(money)}</b></>}</>}
             {" "}<small><span className="mp-long">(game numbers)</span><span className="mp-short" aria-hidden="true">(game numbers; simplified: 4 equal weeks)</span></small>
           </p>
           {mode !== "enough" && (
             <table className="mp-table mp-weekly" data-testid="mp-weekly">
-              <caption><span className="mp-long">Spending each week{changed ? " (with the change)" : ""}</span><span className="mp-short" aria-hidden="true">Each week{changed ? " (changed)" : ""}</span></caption>
+              <caption><span className="mp-long">{`Spending each week${changed ? " (with the change)" : ""}`}</span><span className="mp-short" aria-hidden="true">{`Each week${changed ? " (changed)" : ""}`}</span></caption>
               <thead><tr>{WEEKLY.map((n) => <th key={n} scope="col">{n}</th>)}</tr></thead>
               <tbody><tr>{x.weekly.map((v, i) => <td key={i} className="mp-num">{fmt(weeklyCell(v, i))}</td>)}</tr></tbody>
             </table>
           )}
-          {mode === "fix" && which === "small" && P("once") > 0 && <p className="mp-repair" data-testid="mp-once">Week 4 only: {fmt(P("once"))} less</p>}
+          {mode === "fix" && which === "small" && P("once") > 0 && <p className="mp-repair" data-testid="mp-once">{`Week 4 only: ${fmt(P("once"))} less`}</p>}
           {cal.rule && <p className="mp-rulebanner" data-testid="mp-rulebanner">✗ That change breaks Budge's rule: savings stay saved.</p>}
           <ol className="mp-cal" data-testid="mp-calendar" aria-label={caption}>
             {cal.weeks.map((w) => {
@@ -69,21 +69,21 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress, say }: BoardP
               const state = !showWalk ? "plan" : w.covered ? "ok" : cal.runsOut === w.week ? "out" : "after";
               return (
                 <li key={w.week} className={`mp-week is-${state}`} data-week={w.week} data-state={state}>
-                  <span className="mp-week-n">Week {w.week}</span>
+                  <span className="mp-week-n">{`Week ${w.week}`}</span>
                   {!showWalk ? <span className="mp-week-l"><span className="mp-week-word">Spends </span>{fmt(mode === "enough" ? P("wk") : w.cost)}{extra > 0 && <><span className="mp-long"> (with the repair)</span><span className="mp-short" aria-hidden="true"> + repair</span></>}</span> : (
                     <>
                       <span className="mp-week-l"><span className="mp-week-word">{state === "ok" ? "Spends" : "Needs"} </span>{fmt(w.cost)}{extra > 0 && <><span className="mp-long"> (with the repair)</span><span className="mp-short" aria-hidden="true"> + repair</span></>}</span>
-                      <span className="mp-week-r">{state === "ok" ? <>✓ {w.left === 0 ? "nothing" : fmt(w.left)} left</> : state === "out" ? <>✗ only {fmt(w.start)}</> : <>✗ nothing left</>}</span>
+                      <span className="mp-week-r">{state === "ok" ? `✓ ${w.left === 0 ? "nothing" : fmt(w.left)} left` : state === "out" ? `✗ only ${fmt(w.start)}` : "✗ nothing left"}</span>
                     </>
                   )}
                 </li>
               );
             })}
           </ol>
-          {cal.runsOut === 0 && showWalk && mode !== "enough" && <p className="mp-endnote" data-testid="mp-end">Payday again: {fmt(cal.end)} left over.</p>}
+          {cal.runsOut === 0 && showWalk && mode !== "enough" && <p className="mp-endnote" data-testid="mp-end">{`Payday again: ${fmt(cal.end)} left over.`}</p>}
           <p className="mp-note mp-monthnote" data-testid="mp-monthmodel"><span className="mp-long">{MONTH_MODEL}</span><span className="mp-short" aria-hidden="true">Simplified: 4 weeks, the same spending each week.</span></p>
           {(mode === "fix" && P("l2") === 0) || mode === "surprise" ? <p className="mp-rules" data-testid="mp-rules"><span className="mp-long">Budge's rules: plan no more than the pay · savings first · savings stay saved{mode === "surprise" ? " · surprises come from the Emergency envelope" : ""}.</span><span className="mp-short" aria-hidden="true">Rules: savings first, and they stay saved{mode === "surprise" ? " · surprises: Emergency" : ""}.</span></p> : null}
-          {mode === "surprise" && <p className="mp-repair" data-testid="mp-repair">Week {rw}: window repair {fmt(rp)}</p>}
+          {mode === "surprise" && <p className="mp-repair" data-testid="mp-repair">{`Week ${rw}: window repair ${fmt(rp)}`}</p>}
         </div>
       }
       panel={<>

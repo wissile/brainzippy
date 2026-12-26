@@ -72,8 +72,8 @@ export function BestBuyBoard({ st, act, alongIndex, busy, progress, say }: Board
             <thead>
               <tr>
                 <th scope="col"><span className="sr-only">Sign</span></th>
-                <th scope="col"><span className="mp-salesign">Sale!</span><Pile item={s.item} n={s.k} /><span className="mp-pack-name">{s.k} {itemName(s.item, s.k)}</span></th>
-                <th scope="col"><span className="mp-regsign">Regular price</span><Pile item={s.item} n={1} /><span className="mp-pack-name">1 {itemName(s.item, 1)}</span></th>
+                <th scope="col"><span className="mp-salesign">Sale!</span><Pile item={s.item} n={s.k} /><span className="mp-pack-name">{`${s.k} ${itemName(s.item, s.k)}`}</span></th>
+                <th scope="col"><span className="mp-regsign">Regular price</span><Pile item={s.item} n={1} /><span className="mp-pack-name">{`1 ${itemName(s.item, 1)}`}</span></th>
               </tr>
             </thead>
             <tbody>
