@@ -296,7 +296,7 @@ export const PHOTOS: readonly PhotoCase[] = [
   { id: "zip", subject: "puff", label: "photo of Puff stuck in a tent zip", poster: "rumble", laugher: "zuzu", friend: "bobbo" },
   { id: "puddle", subject: "puff", label: "photo of Puff splashed by a puddle", poster: "gloop", laugher: "rumble", friend: "zuzu" },
   { id: "nose", subject: "rumble", label: "photo of Rumble with mud on his nose", poster: "zuzu", laugher: "gloop", friend: "puff" },
-  { id: "boots", subject: "rumble", label: "photo of Rumble with his boots on the wrong feet", poster: "bobbo", laugher: "puff", friend: "hoot" },
+  { id: "boots", subject: "rumble", label: "photo of Rumble with his left and right boots swapped", poster: "bobbo", laugher: "puff", friend: "hoot" },
   { id: "glasses", subject: "hoot", label: "photo of Hoot with his glasses upside down", poster: "zuzu", laugher: "rumble", friend: "bobbo" },
   { id: "asleep", subject: "hoot", label: "photo of Hoot asleep on the map", poster: "gloop", laugher: "bobbo", friend: "puff" },
 ];

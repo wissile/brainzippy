@@ -183,8 +183,10 @@ export function roundPlan(seed: number): Deal[][] {
   if (hit) return hit;
   const rng = createRng(hashSeed(seed, "sc-plan"));
   const band = { seed, round: seed };
+  // two task banks: pick items (choose, Route Briefing) never repeat a task within a round, while match items deal their own
+  const pickTasks = new Bank(TASKS, (t) => t.id, rng);
+  pickTasks.use(TUTORIAL_TASK, -1); // the tutorial's task comes back last
   const tasks = new Bank(TASKS, (t) => t.id, rng);
-  tasks.use(TUTORIAL_TASK, -1); // the tutorial's task comes back last
   const duals = new Bank(DUAL_TASKS, (t) => t.id, rng);
   const planning = new Bank(PLANNING, (t) => t.id, rng);
   const replies = new Bank(REPLIES, (t) => t.id, rng);
@@ -210,7 +212,7 @@ export function roundPlan(seed: number): Deal[][] {
       switch (form) {
         case "choose":
         case "route":
-          d.s = idx(TASKS, tasks.deal(at));
+          d.s = idx(TASKS, pickTasks.deal(at));
           break;
         case "match": {
           const n = lv === 0 ? 3 : lv < DEBRIEF_LEVEL ? 3 + (t % 2) : 4;
@@ -258,7 +260,11 @@ export function roundPlan(seed: number): Deal[][] {
             who.add(c.who);
             cards.push(idx(SMALL, c));
           }
-          d.cards = rng.shuffle(cards);
+          // the first trusted-adult card's position rotates (no position is right in more than 40 % of finales)
+          const ser = rng.shuffle(cards.filter((c) => c >= SER));
+          const sm = rng.shuffle(cards.filter((c) => c < SER));
+          const k = t % (n - ser.length + 1);
+          d.cards = [...sm.slice(0, k), ser[0]!, ...rng.shuffle([...ser.slice(1), ...sm.slice(k)])];
           break;
         }
       }

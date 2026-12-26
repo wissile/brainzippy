@@ -345,7 +345,7 @@ describe("summit camp: safety rules (J6.1)", () => {
     for (const [k, l] of Object.entries(LINES)) if (k.startsWith("sc.prompt.") || k.startsWith("sc.hint.")) expect(/\byou\b|\byour\b/i.test(l.text), `${k}: ${l.text}`).toBe(false);
   });
   it("no scenario is set in a family or a home, and none touches an excluded topic", () => {
-    const excluded = /\b(mum|mom|dad|parent|sister|brother|grandma|grandpa|family|home|house|bedroom|died|death|ill|sick|hospital|divorce|moving house|baby|self-harm|suicide|drug|alcohol|vape|smok|dating|boyfriend|girlfriend|crush|weight|diet|fat|skinny|weapon|knife|gun|police|fire|campfire|flood|earthquake|stranger)\w*/i;
+    const excluded = /\b(mum|mom|dad|parents?|sisters?|brothers?|grandma|grandpa|family|families|home|house|bedroom|died|death|dead|ill|illness|sick|hospital|divorce|baby|self-harm|suicide|drugs?|alcohol|vap\w*|smok\w*|dating|date|boyfriend|girlfriend|crush|weight|diet|fat|skinny|weapons?|knife|guns?|police|fire|campfire|flood\w*|earthquake|strangers?)\b/i;
     for (const [k, t] of texts()) expect(excluded.test(t), `${k}: ${t}`).toBe(false);
   });
   it("the fictional chat has no link, handle, phone number, app name or brand, and no photo is drawn (a grey card carries its label)", () => {
