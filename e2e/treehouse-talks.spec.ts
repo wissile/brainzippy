@@ -357,7 +357,7 @@ test("misses: a diagnosed hint that stays on the board after the first, the work
 
   // fair: a one-sided idea → "That works for … Does it work for … too?"; the needs board glows; the model ticks both needs
   const fair = await startAt(page, 6, "fair");
-  await missOnce(page, fair, "onlyA");
+  await missOnce(page, fair, "only-a");
   await hintShown(page, /Does it work for/i);
   await answering(page);
   await expect(page.getByTestId("tt-needs")).toHaveClass(/is-clue/);
@@ -394,7 +394,7 @@ test("misses: a diagnosed hint that stays on the board after the first, the work
 
   // the council (finale): a one-sided idea → the hint names Bobbo's side
   const council = await startAt(page, 4, "council");
-  await missOnce(page, council, "onlyB");
+  await missOnce(page, council, "only-bobbo");
   await hintShown(page, /works for Bobbo/i);
   await answering(page);
   await solve(page, "tap", council);
@@ -526,8 +526,8 @@ test("QA reduced motion: nothing on the board loops, and the glowing model keeps
     // the glowing control, focused by keyboard, shows the focus outline (box-shadow carries the glow)
     const glow = page.locator(".tt-stage .is-model").first();
     if (await glow.count()) {
-      await glow.focus();
       await page.keyboard.press("Shift");
+      await glow.focus();
       const ring = await glow.evaluate((e) => getComputedStyle(e).outlineStyle);
       expect(ring, `${mode} model focus ring`).not.toBe("none");
     }

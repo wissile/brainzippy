@@ -200,9 +200,14 @@ describe("generator: determinism, lint and exactly one defensible answer (10 lev
       if (ex.variety !== (m === "opening" || m === "council" ? "council" : m)) problems.push(`${ex.id}: variety`);
       if (ex.difficulty !== P(ex, "lv") + 1) problems.push(`${ex.id}: difficulty`);
       if (ex.ages[0] !== 9 || ex.ages[1] !== 12) problems.push(`${ex.id}: ages`);
-      if (!/^\d/.test(answerDim(Object.keys(ex.answer)[0])) && answerDim("istate") !== "istate") problems.push("dim");
     }
     expect(problems).toEqual([]);
+    // a wrong pick reaches analytics as one of our own option ids (D-033), never free text
+    for (const ex of ALL.slice(0, 200)) {
+      const a = ex.answer;
+      const ids = a.kind === "choice" ? a.options.map((o) => o.id) : a.kind === "sequence" ? [a.pieces.map((x) => x.id).join(",")] : [];
+      for (const id of ids) expect(answerDim(a.kind === "sequence" ? id.split(",") : id), ex.id).not.toBe("other");
+    }
   });
   it("same (level, seed) → same round; another seed → different content", () => {
     const a = buildRound(treehouseTalks, { level: 5, seed: 42 }), b = buildRound(treehouseTalks, { level: 5, seed: 42 }), c = buildRound(treehouseTalks, { level: 5, seed: 43 });
@@ -299,7 +304,7 @@ describe("generator: determinism, lint and exactly one defensible answer (10 lev
     for (const d of DEMANDS) expect(d).toMatch(/^you to\b/);
   });
   it("Fair Idea and the Council: the needs solver accepts exactly the right card; ≥ 1 one-sided or empty idea; no coin or vote", () => {
-    const meets = (m: Mode, id: string) => (id === "both" ? "both" : id === "onlyA" || id === "onlyB" && m === "council" ? "a" : id === "onlyB" || id === "onlyZ" ? "b" : "none");
+    const meets = (_m: Mode, id: string) => (id === "both" ? "both" : id === "only-a" || id === "only-bobbo" ? "a" : id === "only-b" || id === "only-zuzu" ? "b" : "none");
     for (const ex of [...ofMode("fair"), ...ofMode("council")]) {
       const a = choiceOf(ex)!;
       const m = modeOf(ex);
@@ -399,7 +404,8 @@ describe("diagnosed first-miss hints, models and praise", () => {
         // the hint never fits a wrong option: each claim is checked against what was picked
         if (key === "blame") expect(o.text).toMatch(/^You/);
         if (key === "poster") expect(NOT_STEPS).toContain(o.text);
-        if (key === "bothA") expect(["onlyA", "onlyB"]).toContain(o.id);
+        if (key === "bothA") expect(["only-a", "only-bobbo"]).toContain(o.id);
+        if (key === "bothB") expect(["only-b", "only-zuzu"]).toContain(o.id);
         if (key === "none") expect(["none", "near"]).toContain(o.id);
         if (key === "fixed") expect(o.text).toMatch(/^(Give up|Quit|Stop)/);
       }
@@ -407,11 +413,11 @@ describe("diagnosed first-miss hints, models and praise", () => {
   });
   it("council one-sided ideas name the side they work for (bothA = Bobbo, bothB = Zuzu); fair ones a and b", () => {
     const council = ofMode("council")[0]!;
-    expect(diagnose(council, "onlyB")).toBe("bothA");
-    expect(diagnose(council, "onlyZ")).toBe("bothB");
+    expect(diagnose(council, "only-bobbo")).toBe("bothA");
+    expect(diagnose(council, "only-zuzu")).toBe("bothB");
     const fair = ofMode("fair")[0]!;
-    expect(diagnose(fair, "onlyA")).toBe("bothA");
-    expect(diagnose(fair, "onlyB")).toBe("bothB");
+    expect(diagnose(fair, "only-a")).toBe("bothA");
+    expect(diagnose(fair, "only-b")).toBe("bothB");
   });
   it("builder: the first slot that isn't right names its own mix-up (disguised blame, judgement, demand, else the slots' jobs)", () => {
     const ex = ofMode("build")[0]!;

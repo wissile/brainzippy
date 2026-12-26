@@ -45,7 +45,7 @@ in the whole level table, so no scenario repeats within a round in any band it c
 | 5 | when stuck, change the strategy, not the goal | stuck ×3, fair, build, next, back | Council Decision |
 | 6 | a choice affects the chooser and others | who ×3, stuck, fair, build, back | Council Decision |
 | 7 | the whole talk-it-out poster | order ×2, next (any step), back, who, stuck, build | Council Decision |
-| 8 | consequences today and another day | when ×3, order, who, build, back | Council Decision |
+| 8 | consequences today and another day | when ×2, order, who, stuck, build, back | Council Decision |
 | 9 | plan the steps of a big project | plan ×2, when, back, order, stuck, pick | Council Decision |
 
 Every listed skill has items at levels 4–9 (from its first level), and every level yields ≥ 16 distinct items (unit-tested).

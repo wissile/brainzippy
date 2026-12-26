@@ -83,7 +83,7 @@ export const LEVELS: readonly (readonly Mode[])[] = [
   ["stuck", "fair", "stuck", "build", "stuck", "next", "back", "council"],
   ["who", "stuck", "who", "fair", "who", "build", "back", "council"],
   ["order", "next", "order", "back", "who", "stuck", "build", "council"],
-  ["when", "order", "when", "who", "when", "build", "back", "council"],
+  ["when", "order", "when", "who", "stuck", "build", "back", "council"],
   ["plan", "when", "plan", "back", "order", "stuck", "pick", "council"],
 ];
 export const TT_MAX_LEVEL = LEVELS.length - 1;
@@ -224,7 +224,7 @@ function fairItem(rng: Rng, s: number, id: string, seed: number, lv: number): It
   const c = FAIR[s]!;
   const side = rng.int(0, 1);
   const four = lv >= 6;
-  const ideas = [opt("both", c.both, cardLine("fair", c.id, "both")), ...(four || side === 0 ? [opt("onlyA", c.onlyA, cardLine("fair", c.id, "onlyA"))] : []), ...(four || side === 1 ? [opt("onlyB", c.onlyB, cardLine("fair", c.id, "onlyB"))] : []), opt("none", c.none, cardLine("fair", c.id, "none"))];
+  const ideas = [opt("both", c.both, cardLine("fair", c.id, "both")), ...(four || side === 0 ? [opt("only-a", c.onlyA, cardLine("fair", c.id, "onlyA"))] : []), ...(four || side === 1 ? [opt("only-b", c.onlyB, cardLine("fair", c.id, "onlyB"))] : []), opt("none", c.none, cardLine("fair", c.id, "none"))];
   return {
     ...base("fair", id, seed, pairKind(c.a, c.b), lv, s),
     params: { m: mIndex("fair"), s, lv, side, four: four ? 1 : 0 },
@@ -238,7 +238,7 @@ function councilItem(rng: Rng, s: number, id: string, seed: number, lv: number):
   const c = COUNCIL[s]!;
   const side = rng.int(0, 1);
   const four = lv >= 6;
-  const ideas = [opt("both", c.both, cardLine("council", c.id, "both")), ...(four || side === 0 ? [opt("onlyB", COUNCIL_ONLY_B, "tt.card.council.onlyB")] : []), ...(four || side === 1 ? [opt("onlyZ", COUNCIL_ONLY_Z, "tt.card.council.onlyZ")] : []), opt("near", c.near, cardLine("council", c.id, "near"))];
+  const ideas = [opt("both", c.both, cardLine("council", c.id, "both")), ...(four || side === 0 ? [opt("only-bobbo", COUNCIL_ONLY_B, "tt.card.council.onlyB")] : []), ...(four || side === 1 ? [opt("only-zuzu", COUNCIL_ONLY_Z, "tt.card.council.onlyZ")] : []), opt("near", c.near, cardLine("council", c.id, "near"))];
   return {
     ...base("council", id, seed, pairKind("bobbo", "zuzu"), lv, s),
     params: { m: mIndex("council"), s, lv, side, four: four ? 1 : 0 },

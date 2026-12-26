@@ -43,8 +43,8 @@ export function diagnose(ex: Ex, value: AnswerValue | null | unknown): string | 
       case "pick": case "opening": return "blame";
       case "back": return value === "subject" ? "subject" : "argue";
       case "next": return "poster";
-      case "fair": return value === "onlyA" ? "bothA" : value === "onlyB" ? "bothB" : "none";
-      case "council": return value === "onlyB" ? "bothA" : value === "onlyZ" ? "bothB" : "none";
+      case "fair": return value === "only-a" ? "bothA" : value === "only-b" ? "bothB" : "none";
+      case "council": return value === "only-bobbo" ? "bothA" : value === "only-zuzu" ? "bothB" : "none";
       case "stuck": return value === "fixed" ? "fixed" : "same";
       default: return null;
     }
