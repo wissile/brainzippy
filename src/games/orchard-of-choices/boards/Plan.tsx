@@ -132,7 +132,7 @@ function RowsPlan({ st, act, alongIndex, busy, progress }: BoardProps) {
         </div>
       }
       panel={<>
-        <p className="oc-qcard" data-testid="oc-rule"><b>{ROW_TITLE[shown]}:</b> {RULE[shown]}</p>
+        <p className="oc-qcard" data-testid="oc-rule"><b>{ROW_TITLE[shown]}:</b> <span className="oc-txt-l">{RULE[shown]}</span><span className="oc-txt-s">{RULE_SHORT[shown]}</span></p>
         {miss && miss.row === shown && <p className="oc-rowresult" data-testid="oc-rowresult"><b aria-hidden="true">✗ </b>{rowResult(ex, miss.row, (st.lastAnswer as Record<string, string>)[miss.row]!)}</p>}
         <Method ex={ex} st={st} />
         <div className="oc-options" role="group" aria-label={`${ROW_TITLE[shown]} row`} data-row={shown} data-oc-idle="true">
@@ -178,6 +178,12 @@ const RULE: Record<Row, string> = {
   storm: "after the storm year's premium and the repair, stay at or above the floor, with the premium inside the budget.",
   offer: "keep the plan safe.",
 };
+/** The same rules, shorter, for small boards (the same conditions; only the wording is tighter). */
+const RULE_SHORT: Record<Row, string> = {
+  ...RULE,
+  mix: "reach the goal (middle story); never lose more than the limit in a season, in any story.",
+  storm: "after the premium and the repair, stay at or above the floor; premium within budget.",
+};
 /** What the chosen (wrong) option does, in the row's own terms (the "result on the chart"). */
 function rowResult(ex: BoardProps["st"]["exercise"], row: Row, id: string): string {
   const o = id.split(".")[1] ?? "";
@@ -199,6 +205,14 @@ function rowResult(ex: BoardProps["st"]["exercise"], row: Row, id: string): stri
   }
 }
 
+/** A year-10 bar's height. The goal line's top edge sits exactly at the goal; a bar that reaches the goal is never drawn
+ *  under that edge, and one that falls short always stops a clear 5 px below the line (never hidden inside it), so a
+ *  near miss never looks like a reach and a narrow reach never looks like a miss. */
+function barHeight(val: number, goal: number, max: number): string {
+  const v = (val / max) * 100, g = (goal / max) * 100;
+  return val >= goal ? `max(${v}%, ${g}%)` : `min(${v}%, calc(${g}% - 5px))`;
+}
+
 function RowCard({ ex, row }: { ex: BoardProps["st"]["exercise"]; row: Row }) {
   const P = (k: string) => p(ex, k);
   switch (row) {
@@ -213,8 +227,8 @@ function RowCard({ ex, row }: { ex: BoardProps["st"]["exercise"]; row: Row }) {
             {/* the goal line and the bars are measured in the same box (.oc-barplot, no padding), so a bar that reaches
                 the goal touches the line; each value is written under its bar, so no label crosses the line */}
             <div className="oc-barplot" data-testid="oc-barplot">
-              <span className="oc-goal" style={{ bottom: `${(x.G / max) * 100}%` }}><span>Goal {fmtW(x.G)}</span></span>
-              {bars.map(([k, val]) => <span key={k} className="oc-barcol"><span className="oc-barfill" style={{ height: `${(val / max) * 100}%` }} /><span className="oc-barlab">{k}<b className="oc-barval">{fmt(val)}</b></span></span>)}
+              <span className="oc-goal" style={{ bottom: `calc(${(x.G / max) * 100}% - 3px)` }}><span>Goal {fmtW(x.G)}</span></span>
+              {bars.map(([k, val]) => <span key={k} className="oc-barcol"><span className="oc-barfill" style={{ height: barHeight(val, x.G, max) }} /><span className="oc-barlab">{k}<b className="oc-barval">{fmt(val)}</b></span></span>)}
             </div>
           </div>
           <table className="sr-only"><caption>Year-10 balances</caption><tbody>{bars.map(([k, val]) => <tr key={k}><th scope="row">{k}</th><td>{fmt(val)}</td></tr>)}<tr><th scope="row">Goal</th><td>{fmtW(x.G)}</td></tr></tbody></table>
@@ -249,12 +263,12 @@ function RowCard({ ex, row }: { ex: BoardProps["st"]["exercise"]; row: Row }) {
           </table>
           {/* small boards: one short card per mix (the same numbers), so all three mixes always show */}
           <div className="oc-compact" data-testid="oc-mixcards">
-            <p className="oc-rowcard-head">Goal: total ≥ {x.goal} (middle story) · limit: lose ≤ {x.limit} in a season</p>
+            <p className="oc-rowcard-head">Goal: total ≥ {x.goal} (middle story) · limit: lose ≤ {x.limit} in a season · worst season in the sunny / middle / frost story ({x.sunny}, {x.middle}, {x.frost} ❄; pre-written)</p>
             <ul className="oc-mixcards">
               {x.mixes.map((i) => { const s = mixStats(x, i); return <li key={i}><b>{MIXES[i]!.name}</b> <span>total {s.total} · worst: {s.worst.map(signed).join(" / ")}</span></li>; })}
             </ul>
           </div>
-          <p className="oc-foot">Baskets per season for three plots; worst seasons are sunny / middle / frost. Stories {x.sunny} (sunny), {x.middle} (middle) and {x.frost} (frost ❄), pre-written.</p>
+          <p className="oc-foot oc-wideonly">Baskets per season for three plots; worst seasons are sunny / middle / frost. Stories {x.sunny} (sunny), {x.middle} (middle) and {x.frost} (frost ❄), pre-written.</p>
         </div>
       );
     }

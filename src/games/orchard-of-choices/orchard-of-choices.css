@@ -630,3 +630,22 @@
 .oc-chart.is-one .oc-tall thead th { padding-bottom: 2px; }
 /* LOW 4: Done with nothing typed */
 .oc-nudge { margin: 0; font-weight: 800; font-size: 13px; color: #5a2a12; }
+
+/* ========================================================== QA probe at 360×780 (2026-12-26) ======================== */
+/* short wording for small boards (the long text everywhere else; only one is ever displayed) */
+.oc-txt-s { display: none; }
+@container oc-stage (max-width: 560px) {
+  .oc-txt-l { display: none; }
+  .oc-txt-s { display: inline; }
+  /* the red-flag message keeps all five parts, the legend and the head inside its box with the safety card and the hint */
+  .oc-offer .oc-msgicon { width: 24px; height: 18px; }
+  .oc-offer .oc-message-head { gap: 6px; font-size: 12.5px; }
+  .oc-offer .oc-phrases { gap: 3px; }
+  .oc-offer .oc-foot { line-height: 1.15; }
+  .oc-mixcards li { padding: 2px 8px; }
+  .oc-mixcards { gap: 2px; }
+}
+@container oc-stage (aspect-ratio > 1.1) and (max-height: 380px) {
+  .oc-txt-l { display: none; }
+  .oc-txt-s { display: inline; }
+}
