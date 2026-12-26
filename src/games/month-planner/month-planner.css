@@ -272,11 +272,13 @@
   .mp-options { gap: 5px; }
   /* after a miss on phones the diagnosed hint is captioned in the prompt bar, so the method card gives way (kept for
      screen readers) and the scene keeps its room and its ≥ 12 px text */
-  /* after a miss the method card stays visible (QA M1), compact: at most three lines beside its "hear it again" button */
+  /* after a miss the method card stays visible (QA M1), in full, beside its "hear it again" button */
   .mp-method { padding: 2px 4px 2px 8px; }
-  .mp-method-text { font-size: 12.5px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .mp-method-text { font-size: 12.5px; line-height: 1.2; }
+  .mp-slip th { white-space: normal; }
+  /* the 4-week label rides in the pay line's small print, so the calendar keeps its room */
+  .mp-monthnote { display: none; }
   .mp-bars-cap { display: none; }
-  .mp-weekly caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .mp-sheet-review { gap: 4px; }
   .mp-working { font-size: 12.5px; padding: 1px 6px; }
   /* with the worked model showing, the rules line and the model's first step (the money line, already on the board) give way */
@@ -360,12 +362,12 @@
   .mp-keypad.is-model-on { grid-template-columns: minmax(140px, 200px); justify-content: center; }
   .mp-key { height: 44px; font-size: 1.15rem !important; }
   /* the diagnosed hint is captioned in the prompt bar on short screens; the method card would push the controls off */
-  /* the method card stays visible (QA M1): two lines beside its "hear it again" button */
+  /* the method card stays visible (QA M1), in full, beside its "hear it again" button */
   .mp-method { padding: 0 4px 0 8px; }
-  .mp-method-text { font-size: 12px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mp-method-text { font-size: 12px; line-height: 1.15; }
+  .mp-monthnote { display: none; }
   /* with the worked model showing, the rules line, the end note and the model's money step give way (as on phones) */
   .mp-stage:has(.mp-model) .mp-rules, .mp-stage:has(.mp-model) .mp-endnote, .mode-fix .mp-model li:first-child { display: none; }
-  .mp-weekly caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .mp-working { font-size: 12px; padding: 0 6px; }
   .mp-model { padding: 3px 8px; border-width: 2px; }
   .mp-model-title { display: none; }

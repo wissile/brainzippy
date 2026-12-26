@@ -28,6 +28,7 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress, say }: BoardP
   const x = monthOf(ex);
   const rp = P("rp"), rw = P("rw");
   const showWalk = (mode !== "enough" || f.reveal) && !cal.rule;
+  const changed = mode === "fix" && (which === "works" || (which === "small" && P("once") === 0) || (which === "other" && P("l2") === 1));
   /** The weekly table follows the calendar: a weekly cut lowers its envelope; level 2's "spend more" raises the other want. */
   const weeklyCell = (v: number, i: number) => {
     if (mode !== "fix" || which === null) return v;
@@ -51,11 +52,11 @@ export function ReviewBoard({ st, act, alongIndex, busy, progress, say }: BoardP
         <div className="mp-sheet mp-sheet-review" data-drop="calendar">
           <p className="mp-paybar" data-testid="mp-money">
             {mode === "enough" ? <>Pay: <b>{fmt(P("pay"))}</b></> : <>Pay <b>{fmt(x.pay)}</b>{x.save > 0 && <> · Save <b>{fmt(x.save)}</b> first</>}{x.em > 0 && <> · Emergency <b>{fmt(x.em)}</b></>}{(x.save > 0 || x.em > 0) && <> · for the weeks: <b>{fmt(money)}</b></>}</>}
-            {" "}<small>(game numbers)</small>
+            {" "}<small><span className="mp-long">(game numbers)</span><span className="mp-short" aria-hidden="true">(game numbers; simplified: 4 weeks, the same spending each week)</span></small>
           </p>
           {mode !== "enough" && (
             <table className="mp-table mp-weekly" data-testid="mp-weekly">
-              <caption>Spending each week{mode === "fix" && (which === "works" || (which === "small" && P("once") === 0) || (which === "other" && P("l2") === 1)) ? " (with the change)" : ""}</caption>
+              <caption><span className="mp-long">Spending each week{changed ? " (with the change)" : ""}</span><span className="mp-short" aria-hidden="true">Each week{changed ? " (changed)" : ""}</span></caption>
               <thead><tr>{WEEKLY.map((n) => <th key={n} scope="col">{n}</th>)}</tr></thead>
               <tbody><tr>{x.weekly.map((v, i) => <td key={i} className="mp-num">{fmt(weeklyCell(v, i))}</td>)}</tr></tbody>
             </table>
