@@ -118,7 +118,7 @@ The three-part sorry and the try / ask / right-away lamps are common classroom t
 - House phrase: "trusted grown-up" (as in the cyber worlds), pending the child-safety specialist's call on "safe grown-up" (F5).
 
 ## Flagged for review (publication waits for these; play can proceed)
-- **Child-safety specialist:** every Help Signal card and its lamp; the wording "hurt, lost or unsafe"; "Someone asked Zuzu to keep an unsafe secret" and "Someone keeps calling Gloop names" (keep telling); "trusted" vs "safe" grown-up (F5).
+- **Child-safety specialist:** every Help Signal card and its lamp; the wording "hurt, lost or unsafe"; "Zuzu was told an unsafe secret" and "Someone keeps calling Gloop names" (keep telling); "trusted" vs "safe" grown-up (F5).
 - **SEL educator / child psychologist:** every `accepted` / `contra` list (especially proud scenarios offering "sad" and "disappointed" but never "excited"; excited scenarios offering "proud"); the lonely rule items; the three-part sorry; the joke items (never shaming the joker); whether a dismissal card ("Kites are boring.") is an acceptable distractor; the try-first vs ask-for-help split (asking for help is never wrong in life; the lamp teaches trying small things first).
 - **Inclusion / neurodiversity:** the listening pictures (no eye-contact cue; the friend squeezing a stone is listening; is "plays ball, facing away" fair as not listening?).
 - **Family sensitivity:** no family or home settings (the only "home" is the help card "Tell a grown-up at home"); foods are neutral (cupcakes, cake, a snack box).

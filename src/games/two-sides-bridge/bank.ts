@@ -483,22 +483,23 @@ export interface AnotherSc { id: string; friend: FriendId; pic: Pic; problem: st
  * or something unsafe (never an injury: a grown-up is never shown too busy for someone hurt). The problem sentence is on
  * screen; the prompt says it too.
  */
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 const an = (id: string, friend: FriendId, pic: Pic, problem: string): AnotherSc => ({
   id, friend, pic, problem,
-  say: `${problem} ${FRIEND_NAME[friend]} told a grown-up, who was too busy. What could ${FRIEND_PRONOUN[friend].he} do?`,
+  say: `${problem} ${cap(FRIEND_PRONOUN[friend].he)} told a busy grown-up. What could ${FRIEND_PRONOUN[friend].he} do?`,
   a11y: `${problem} ${FRIEND_NAME[friend]} told a grown-up, but the grown-up is busy carrying boxes.`,
 });
 export const ANOTHERS: readonly AnotherSc[] = [
   an("unkind", "bobbo", "unkind", "Someone keeps being unkind to Bobbo."),
   an("push", "rumble", "unkind", "Someone keeps pushing Rumble."),
   an("take", "puff", "unkind", "Someone keeps taking Puff's things."),
-  an("glass", "hoot", "glass", "Hoot saw broken glass on the path."),
+  an("glass", "hoot", "glass", "Hoot saw broken glass."),
   an("unsafe", "zuzu", "unkind", "Someone made Zuzu feel unsafe."),
   an("names", "gloop", "unkind", "Someone keeps calling Gloop names."),
-  an("fence", "puff", "climb", "Puff saw a broken fence by deep water."),
+  an("fence", "puff", "climb", "Puff saw a broken railing."),
   an("bump", "hoot", "unkind", "Someone keeps bumping Hoot on purpose."),
-  an("secret", "zuzu", "unkind", "Someone asked Zuzu to keep an unsafe secret."),
-  an("leftout", "rumble", "unkind", "Someone keeps leaving Rumble out on purpose."),
+  an("secret", "zuzu", "unkind", "Zuzu was told an unsafe secret."),
+  an("leftout", "rumble", "unkind", "Someone keeps leaving Rumble out."),
   an("frame", "gloop", "climb", "Gloop saw a broken climbing frame."),
   an("scare", "bobbo", "unkind", "Someone keeps scaring Bobbo."),
 ];
