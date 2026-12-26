@@ -145,8 +145,8 @@ export function SlotBoard({ st, act, busy, say, progress }: BoardProps) {
             );
           })}
         </div>
-        <CheckButton st={st} ready={full} onPress={() => submit(placed as string[])} label={m === "build" ? "Check the I-statement" : "Check the order"} text="Check" />
       </>}
+      foot={<CheckButton st={st} ready={full} onPress={() => submit(placed as string[])} label={m === "build" ? "Check the I-statement" : "Check the order"} text="Check" />}
     />
   );
 }

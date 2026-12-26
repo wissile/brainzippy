@@ -90,8 +90,8 @@ export function SortBoard({ st, act, busy, say, progress }: BoardProps) {
             );
           })}
         </ul>
-        <CheckButton st={st} ready={ready} onPress={() => submit(pick)} label="Ready: check where each card goes" text="Ready" />
       </>}
+      foot={<CheckButton st={st} ready={ready} onPress={() => submit(pick)} label="Ready: check where each card goes" text="Ready" />}
     />
   );
 }

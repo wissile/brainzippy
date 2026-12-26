@@ -203,15 +203,20 @@ function useRoundStore(st: ExerciseState, progress: BoardProps["progress"]) {
 }
 
 /** The persistent hint (after the first miss) and model note (second miss): the spoken line stays on the board. */
-export function HintNote({ st }: { st: ExerciseState }) {
+export function HintNote({ st, alt = false }: { st: ExerciseState; alt?: boolean }) {
   const f = flags(st);
   if (!f.hinted || f.solved) return null;
   const ex = st.exercise;
   const line = f.modelOn ? modelLineFor(ex) : hintFor(st);
-  return <p className={`tt-note ${f.modelOn ? "is-model-note" : ""}`} data-testid={f.modelOn ? "tt-model" : "tt-hint"}>{renderLine(line, { kind: ex.objectKind })}</p>;
+  return <p className={`tt-note ${alt ? "tt-note-alt" : "tt-note-main"} ${f.modelOn ? "is-model-note" : ""}`} data-testid={f.modelOn ? "tt-model" : "tt-hint"}>{renderLine(line, { kind: ex.objectKind })}</p>;
 }
 
-export function Stage({ st, progress, scene, panel, layout = "choice" }: { st: ExerciseState; progress: BoardProps["progress"]; scene: React.ReactNode; panel: React.ReactNode; layout?: "choice" | "slots" | "sort" }) {
+/**
+ * The stage. `foot` (the Check / Ready button) sits under the panel, or under the scene on short landscape screens, so
+ * the panel keeps its height for the cards. The hint note is in the panel, or in the scene on short landscape screens
+ * (one of the two copies is display:none, so it is read once).
+ */
+export function Stage({ st, progress, scene, panel, foot, layout = "choice" }: { st: ExerciseState; progress: BoardProps["progress"]; scene: React.ReactNode; panel: React.ReactNode; foot?: React.ReactNode; layout?: "choice" | "slots" | "sort" }) {
   const ex: Exercise = st.exercise;
   useFocusNewBoard(ex.id);
   useRoundStore(st, progress);
@@ -231,11 +236,13 @@ export function Stage({ st, progress, scene, panel, layout = "choice" }: { st: E
         <section className="tt-scene" aria-label="The case">
           <p className="sr-only" data-testid="tt-a11y">{ex.a11yDescription}</p>
           {scene}
+          <HintNote st={st} alt />
         </section>
         <section className="tt-panel" aria-label="Your answer">
           <HintNote st={st} />
           {panel}
         </section>
+        {foot && <div className="tt-foot">{foot}</div>}
       </div>
     </div>
   );

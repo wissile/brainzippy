@@ -36,7 +36,7 @@ const answering = (page: Page) => expect(screen(page)).toHaveAttribute("data-pha
 const board = (page: Page) => page.getByTestId("tt-board");
 const sel = (testid: string, v: string) => `[data-testid="${testid}"][data-value="${v}"]`;
 const binSel = (card: string, bin: string) => `[data-testid="bin"][data-card="${card}"][data-value="${bin}"]`;
-const hintShown = (page: Page, re: RegExp) => expect(page.locator(".helper-bubble, .prompt-pill, [data-testid='live-caption'], [data-testid='tt-hint']").filter({ hasText: re }).first()).toBeAttached({ timeout: 20_000 });
+const hintShown = (page: Page, re: RegExp) => expect(page.locator(".helper-bubble, .prompt-pill, [data-testid='live-caption'], [data-testid='tt-hint']:visible").filter({ hasText: re }).first()).toBeAttached({ timeout: 20_000 });
 const FALLBACK = '*{font-family:"DejaVu Sans",sans-serif !important}';
 const forceFallback = async (page: Page) => {
   await page.addStyleTag({ content: FALLBACK });
@@ -293,7 +293,7 @@ test("misses: a diagnosed hint that stays on the board after the first, the work
   await hintShown(page, /starts with 'you'/i);
   await answering(page);
   await expect(page.locator(sel("choice", "names"))).toHaveClass(/is-out/);
-  await expect(page.getByTestId("tt-hint")).toContainText("starts with 'you'");
+  await expect(page.locator('[data-testid="tt-hint"]:visible')).toContainText("starts with 'you'");
   // a mouse or touch miss never moves focus onto another control
   expect(await page.evaluate(() => { const a = document.activeElement as HTMLElement | null; return !a?.closest('[data-testid="tt-board"]') || a.dataset.value === "names"; })).toBe(true);
   await missOnce(page, pick);
@@ -453,7 +453,7 @@ for (const vp of VIEWPORTS) {
       await answering(page);
       await page.getByTestId("helper").waitFor({ state: "detached", timeout: 30_000 }).catch(() => undefined);
       // the hint stays visible on the board after a miss (phones too)
-      await expect.soft(page.getByTestId("tt-hint"), `${tag} hint visible`).toBeInViewport();
+      await expect.soft(page.locator('[data-testid="tt-hint"]:visible'), `${tag} hint visible`).toBeInViewport();
       expect.soft(await unreachableControls(page), `${tag} after the first miss`).toEqual([]);
       await page.screenshot({ path: `${REVIEW}/vp-${vp.name}-${name}-miss.png` });
       await missOnce(page, ex);
