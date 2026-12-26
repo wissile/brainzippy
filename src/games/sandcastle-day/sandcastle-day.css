@@ -1,0 +1,195 @@
+/* Snug's Sandcastle Day — game-scoped styles (.sd-*). Motion: transform/opacity only; every loop and every answer
+   animation has a reduced-motion path (.still on the board and the media query at the end). Layout: the wrapper is a
+   size container (sd) holding the castle bar and the play box (sdp, also a size container); boards put the scene and
+   the cards side by side in wide boxes and stack them in tall ones. Tap targets ≥ 64 px everywhere (ages 3–5). */
+
+/* ---------- background ---------- */
+.sd-bg .sd-waves { animation: sd-waves 6s ease-in-out infinite alternate; }
+.sd-bg .sd-cloud { animation: sd-drift 30s ease-in-out infinite alternate; }
+@keyframes sd-waves { to { transform: translateX(-30px); } }
+@keyframes sd-drift { to { transform: translateX(80px); } }
+
+/* ---------- shell ---------- */
+.game.play-screen:has(.sd-wrap) .tray:has(> .choice-tray.placeholder) { min-height: 0; padding: 0; }
+.game.play-screen:has(.sd-wrap) .choice-tray.placeholder { min-height: 0; height: 0; }
+.game.play-screen:has(.sd-wrap) { overflow: clip; }
+.sd-wrap { --ink: #2b2140; position: relative; flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; max-width: 1240px; width: 100%; margin: 0 auto; container: sd / size; }
+.sd-play { position: relative; flex: 1; display: flex; min-width: 0; min-height: 0; container: sdp / size; }
+.sd-board {
+  position: relative; flex: 1; display: grid; min-width: 0; min-height: 0; gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  user-select: none; -webkit-user-select: none;
+}
+.sd-board.no-scene { grid-template-columns: minmax(0, 1fr); }
+@container sdp (aspect-ratio < 1.2) {
+  .sd-board { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .sd-board.no-scene { grid-template-rows: minmax(0, 1fr); }
+}
+
+/* ---------- the castle bar (round progress) ---------- */
+.sd-castle { flex: none; height: clamp(30px, 9cqh, 58px); display: flex; justify-content: center; }
+.sd-castle-art { height: 100%; width: auto; max-width: 100%; display: block; overflow: visible; }
+.sd-tower { animation: sd-rise 500ms var(--ease-bounce) both; transform-box: fill-box; transform-origin: 50% 100%; }
+@container sd (max-height: 330px) { .sd-castle { height: 26px; } }
+
+/* ---------- panels ---------- */
+.sd-scene, .sd-bench {
+  position: relative; min-width: 0; min-height: 0; border-radius: 24px; border: 4px solid var(--ink);
+  box-shadow: 0 6px 0 rgba(43, 33, 64, 0.2), inset 0 6px 0 rgba(255, 255, 255, 0.45);
+}
+.sd-scene { background: linear-gradient(#d8f1ff 0 52%, #f7d9a0 52%); overflow: hidden; container-type: size; }
+.sd-bench { display: grid; place-items: center; background: linear-gradient(#fffaf0 0 80%, #f6e1b8 80%); container-type: size; }
+.sd-cards { display: grid; gap: 10px; justify-content: center; align-content: center; }
+
+/* ---------- answer cards ---------- */
+.sd-pick { position: relative; display: grid; place-items: stretch; padding: 6px; color: var(--ink); cursor: pointer;
+  border-radius: 20px; background: #fff; border: 4px solid var(--ink); box-shadow: 0 5px 0 rgba(43, 33, 64, 0.22);
+  transition: transform var(--t-fast) var(--ease-bounce), filter var(--t-med); }
+.sd-cardin { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 2px; min-width: 0; min-height: 0; width: 100%; height: 100%; }
+.sd-cardin.is-side { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: 6px; }
+.sd-card-pic { display: block; min-width: 0; min-height: 0; width: 100%; height: 100%; }
+.sd-card-pic > svg, .sd-card-pic > .sd-critter, .sd-card-pic .sd-critter svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.sd-card-word { display: block; font: 800 var(--word, 15px)/1.12 var(--font-display); color: #2b2140; text-align: center; overflow-wrap: anywhere; hyphens: none; }
+.sd-cardin.is-side .sd-card-word { text-align: left; }
+.sd-pick:not([aria-disabled="true"]):active { transform: translateY(4px); }
+.sd-pick.is-out { filter: grayscale(1) contrast(0.8) brightness(1.05); box-shadow: none; border-color: #8b8597; cursor: default; }
+.sd-pick.is-locked { opacity: 0.5; filter: grayscale(0.8); box-shadow: none; cursor: default; }
+.sd-pick.is-wrong { animation: nudge 420ms ease-in-out 2; }
+.sd-pick.is-reading, .sd-pick.is-heard { box-shadow: 0 0 0 4px #fff, 0 0 0 8px #3c6fd1; }
+/* the modelled answer pulses its halo, never its size; a dark gold ring (≥ 3:1) inside the soft glow; outline stays free for focus */
+.sd-pick.is-model, .sd-ready.is-model { animation: sd-halo 1.1s ease-in-out infinite; box-shadow: 0 0 0 4px #fff, 0 0 0 9px #9a6e00, 0 0 22px 10px rgba(255, 212, 59, 0.95); }
+.sd-pick.is-right { box-shadow: 0 0 0 6px #fff, 0 0 26px 10px rgba(255, 212, 59, 0.95); }
+.sd-pick:focus-visible, .sd-slice:focus-visible, .sd-undo:focus-visible, .sd-breath:focus-visible, .sd-ready:focus-visible { outline: 5px solid var(--ink); outline-offset: 3px; z-index: 3; }
+.sd-result { position: absolute; right: -10px; top: -10px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; z-index: 4;
+  font: 800 16px/1 var(--font-display); border: 3px solid var(--ink); background: #fff; color: var(--ink); pointer-events: none; }
+.sd-result.is-ok { background: #8be08b; }
+
+/* ---------- scenes ---------- */
+.sd-scenebox { position: absolute; inset: 6px 6px 4px; display: flex; align-items: flex-end; justify-content: center; gap: 2%; }
+.sd-critter { display: block; flex: none; }
+.sd-critter svg { width: 100%; height: auto; display: block; overflow: visible; }
+.sd-propbox { display: block; flex: none; }
+.sd-propbox svg { width: 100%; height: auto; display: block; }
+/* Feeling Faces · feel: the friend in front, the prop beside */
+.sd-scenebox.is-feel .sd-critter.is-main { width: min(46%, 70cqh); }
+.sd-scenebox.is-feel .sd-propbox { width: min(46%, 62cqh); align-self: center; }
+/* Whose Turn?: the line on stepping stones up to the swing; the friend who had a turn walks off, waving */
+.sd-scenebox.is-turn { justify-content: flex-start; padding-right: 26%; }
+.sd-line { display: flex; align-items: flex-end; gap: 1%; flex: 1; justify-content: flex-end; min-width: 0; height: 100%; }
+.sd-spot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: min(32%, 46cqh); }
+.sd-scenebox.is-turn[data-k="4"] .sd-spot { width: min(25%, 40cqh); }
+.sd-spot .sd-critter { width: 92%; margin-bottom: -14%; position: relative; z-index: 1; }
+.sd-stone { width: 100%; height: auto; display: block; }
+.sd-swingbox { position: absolute; right: 2%; bottom: 4%; width: min(26%, 60cqh); }
+.sd-swingbox svg { width: 100%; height: auto; display: block; }
+.sd-done { position: absolute; right: 0; top: 4%; width: min(17%, 30cqh); }
+.sd-done .sd-critter { width: 100%; }
+.sd-done-mark { position: absolute; left: -6px; top: -4px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #8be08b; border: 3px solid var(--ink); font: 800 14px/1 var(--font-display); color: #2b2140; }
+/* Can I Play?, one special thing: friends around the game */
+.sd-scenebox.is-group .sd-critter { width: min(28%, 56cqh); }
+.sd-scenebox.is-group .sd-propbox { width: min(30%, 56cqh); align-self: center; }
+.sd-scenebox.is-group .sd-critter.is-aside { width: min(22%, 46cqh); align-self: flex-start; margin-top: 2%; }
+/* Wave Breaths */
+.sd-scenebox.is-calm .sd-propbox { width: min(36%, 56cqh); align-self: center; }
+.sd-scenebox.is-calm .sd-critter.is-main { width: min(40%, 64cqh); }
+.sd-breath { position: absolute; right: 8px; top: 8px; width: clamp(64px, 26cqmin, 96px); height: clamp(64px, 26cqmin, 96px); padding: 6px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85); border: 4px solid var(--ink); display: grid; place-items: center; cursor: pointer; }
+.sd-breath svg { width: 100%; height: 100%; display: block; transition: transform 2.4s ease-in-out, filter 600ms; }
+.sd-breath.is-in svg { transform: scale(1.18); }
+.sd-breath[aria-disabled="true"] { cursor: default; opacity: 0.7; }
+/* Castle Photo */
+.sd-scenebox.is-photo, .sd-photo-group { gap: 1%; }
+.sd-framebox { position: absolute; inset: 4% 4% 2%; pointer-events: none; }
+.sd-framebox svg { width: 100%; height: 100%; display: block; }
+.sd-snugbox { display: block; width: min(26%, 50cqh); flex: none; }
+.sd-snugbox svg { width: 100%; height: auto; display: block; }
+.sd-scenebox.is-photo .sd-critter { width: min(21%, 44cqh); }
+.sd-scenebox.is-include { justify-content: space-between; }
+.sd-photo-group { position: relative; display: flex; align-items: flex-end; justify-content: center; flex: 1; height: 100%; padding: 4% 3% 2%; }
+.sd-photo-group .sd-critter { width: min(22%, 40cqh); }
+.sd-photo-group .sd-snugbox { width: min(24%, 44cqh); }
+.sd-photo-group .sd-critter.is-new { animation: sd-pop 450ms var(--ease-bounce) both; }
+.sd-alone { position: relative; display: flex; flex-direction: column; align-items: center; width: min(24%, 46cqh); flex: none; }
+.sd-alone .sd-critter { width: 90%; margin-bottom: -18%; position: relative; z-index: 1; }
+.sd-rockbox { display: block; width: 100%; }
+.sd-rockbox svg { width: 100%; height: auto; display: block; }
+/* gentle life in the scene (still under reduced motion: every pose reads without it) */
+.sd-scene .fg-move { transform-box: fill-box; transform-origin: 50% 100%; }
+.sd-scene .fg-move-bounce .fg-move { animation: sd-bob 1.1s ease-in-out infinite; }
+.sd-scene .fg-move-shake .fg-move { animation: sd-shake 0.4s linear infinite; }
+.sd-scene .fg-move-stomp .fg-move { animation: sd-stomp 1.2s ease-in-out infinite; }
+.sd-scene .fg-move-slump .fg-move, .sd-scene .fg-move-breathe .fg-move { animation: sd-breathe 3.6s ease-in-out infinite; }
+
+/* ---------- Share the Snack ---------- */
+.mode-snack { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
+@container sdp (aspect-ratio < 1.2) { .mode-snack { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } }
+.sd-blanket { background: repeating-linear-gradient(45deg, #ffe9e9 0 18px, #fff7f0 18px 36px); }
+.sd-plates { position: absolute; inset: 6px; display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: nowrap; }
+.sd-seat { position: relative; display: flex; flex-direction: column; align-items: center; width: var(--seat, 80px); flex: none; }
+.sd-seat .sd-critter { width: 82%; margin-bottom: -10%; }
+.sd-plate { position: relative; display: block; width: 100%; }
+.sd-plate-art { width: 100%; height: auto; display: block; }
+.sd-plate-snack { position: absolute; left: 20%; right: 20%; top: -18%; bottom: 10%; animation: sd-plop 300ms var(--ease-bounce) both; }
+.sd-plate-snack svg, .sd-extra svg, .sd-slice svg { width: 100%; height: 100%; display: block; }
+.sd-seat.is-ring .sd-plate { border-radius: 50%; animation: sd-ring 900ms ease-in-out infinite; box-shadow: 0 0 0 4px #fff, 0 0 0 8px #3c6fd1; }
+.sd-seat.is-model .sd-plate { border-radius: 50%; box-shadow: 0 0 0 3px #9a6e00; }
+.sd-count-badge { position: absolute; right: 0; top: 0; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px; background: #fff; border: 3px solid var(--ink);
+  font: 800 15px/20px var(--font-display); color: #2b2140; text-align: center; z-index: 2; animation: sd-pop 300ms var(--ease-bounce) both; }
+.sd-extras { display: flex; flex-direction: column; gap: 4px; align-self: flex-end; min-width: 8px; }
+.sd-extras.has-extra { padding: 4px; border-radius: 14px; border: 3px dashed rgba(43, 33, 64, 0.55); }
+.sd-extra { position: relative; display: block; width: calc(var(--seat, 80px) * 0.42); height: calc(var(--seat, 80px) * 0.42); min-width: 26px; min-height: 26px; }
+.sd-extra .sd-result { right: -12px; top: -12px; width: 24px; height: 24px; font-size: 14px; }
+.sd-pile { background: linear-gradient(#fff7ee, #ffe6c9); }
+.sd-pilegrid { display: grid; gap: 8px; justify-content: center; align-content: center; }
+.sd-slice, .sd-undo { position: relative; display: grid; place-items: center; padding: 8px; border-radius: 18px; background: #fff; border: 4px solid var(--ink); box-shadow: 0 4px 0 rgba(43, 33, 64, 0.22); color: var(--ink); cursor: pointer;
+  transition: transform var(--t-fast) var(--ease-bounce); }
+.sd-slice:not([aria-disabled="true"]):active, .sd-undo:not([aria-disabled="true"]):active { transform: translateY(4px); }
+.sd-slice[aria-disabled="true"] { cursor: default; }
+.sd-undo svg { width: 64%; height: 64%; }
+.sd-undo[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.sd-slot-ring { border-radius: 18px; border: 3px dashed rgba(43, 33, 64, 0.25); }
+.sd-ready-cell { display: block; min-width: 0; }
+.sd-tray { gap: clamp(10px, 2vw, 20px); }
+.sd-ready { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: 140px; border: 4px solid var(--ink, #2b2140); }
+.sd-ready svg { width: 44px; }
+/* an ink stroke keeps the word at 3:1 or more on the green button and on the glowing gold halo */
+.sd-ready-word { font: 800 1.3rem/1 var(--font-display); color: #2b2140; }
+.sd-ready.is-compact { width: 100%; height: 100%; min-height: 64px; flex-direction: row; gap: 6px; }
+.sd-ready.is-compact svg { width: 30px; }
+@media (max-height: 520px) and (orientation: landscape) { .sd-ready { width: 116px; height: 84px; } }
+
+/* ---------- short boxes (phones on their side) ---------- */
+@container sdp (max-height: 300px) {
+  .sd-board { gap: 6px; }
+  .sd-scene, .sd-bench { border-radius: 16px; }
+  .sd-pick { border-radius: 16px; padding: 4px; }
+}
+
+/* ---------- story ---------- */
+.sd-story .actor > svg, .sd-story .actor .critter { width: 100%; height: auto; overflow: visible; display: block; }
+.sd-story-castle, .sd-story-swing { display: block; }
+.sd-story-castle svg, .sd-story-swing svg { width: 100%; height: auto; display: block; }
+
+/* ---------- keyframes ---------- */
+@keyframes sd-pop { from { transform: scale(0.4); opacity: 0; } }
+@keyframes sd-rise { from { transform: scaleY(0.2); opacity: 0; } }
+@keyframes sd-plop { 0% { transform: translateY(-30%) scale(0.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } }
+@keyframes sd-halo { 50% { box-shadow: 0 0 0 6px #fff, 0 0 0 11px #9a6e00, 0 0 32px 16px rgba(255, 212, 59, 0.95); } }
+@keyframes sd-ring { 50% { box-shadow: 0 0 0 6px #fff, 0 0 0 11px #3c6fd1; } }
+@keyframes sd-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5%); } }
+@keyframes sd-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.5%); } 75% { transform: translateX(1.5%); } }
+@keyframes sd-stomp { 0%, 60%, 100% { transform: rotate(0); } 72% { transform: rotate(-2.5deg); } 86% { transform: rotate(2deg); } }
+@keyframes sd-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.01, 1.02); } }
+
+/* ---------- reduced motion ---------- */
+.sd-board.still *, .sd-board.still { animation: none !important; transition: none !important; }
+/* the breathing shell brightens instead of growing */
+.sd-board.still .sd-breath.is-in svg { transform: none; filter: brightness(1.12) drop-shadow(0 0 8px #ffd43b); }
+/* the modelled answer under reduced motion: a still, dashed gold ring drawn by ::after outside the focus ring's room,
+   so a focused model still shows the solid ink focus outline */
+.sd-board.still .sd-pick.is-model::after, .sd-board.still .sd-ready.is-model::after { content: ""; position: absolute; inset: -16px; border: 5px dashed #b07f00; border-radius: 26px; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sd-bg *, .sd-board *, .sd-story *, .sd-ready, .sd-castle *, .sd-tray * { animation: none !important; transition: none !important; }
+  .sd-pick.is-model::after, .sd-ready.is-model::after { content: ""; position: absolute; inset: -16px; border: 5px dashed #b07f00; border-radius: 26px; pointer-events: none; }
+  .sd-breath.is-in svg { transform: none; filter: brightness(1.12) drop-shadow(0 0 8px #ffd43b); }
+}

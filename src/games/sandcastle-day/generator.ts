@@ -218,7 +218,6 @@ export function roundPlan(seed: number): Deal[][] {
     include: new Turner(ideasFor("include", false), rng),
   };
   const strong = new Turner<Feel>(["angry", "scared"], rng);
-  const asked = new Turner([0, 1, 2], rng);
   const back = new Turner([1, 2], rng);
   const snack = new Turner(SNACKS, rng);
   const sizes: Record<string, Turner<number>> = { early: new Turner([2, 3, 4], rng), late: new Turner([5, 2, 3, 4], rng) };
