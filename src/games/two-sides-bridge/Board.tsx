@@ -238,7 +238,7 @@ function PickScene({ ex, clue, solved }: { ex: Exercise; clue: boolean; solved: 
         <span className="tb-scene-row">
           <Critter friend={sc.friend} face={solved ? "content" : "nervous"} />
           <span className="tb-problem"><span className="tb-problem-pic"><Picture id={sc.pic} /></span><span className="tb-problem-text">{sc.problem}</span></span>
-          <span className={`tb-grownup ${clue ? "is-clue" : ""}`}><svg viewBox="0 0 80 90" aria-hidden="true"><GrownUp x={36} y={58} s={1.2} busy /></svg></span>
+          <span className={`tb-grownup ${clue ? "is-clue" : ""}`}><svg viewBox="-8 -4 100 100" aria-hidden="true"><GrownUp x={36} y={64} s={1.15} busy /></svg></span>
         </span>
       );
     }

@@ -43,7 +43,7 @@ export const isFeel = (s: string): s is Feel => (FEELS as readonly string[]).inc
 export const TB_PROPS = [
   "plank", "puddle", "closed", "tree-kite", "shelf", "zip", "glue", "hurt", "lost", "unkind", "glass", "climb", "busy",
   "hut", "wall", "goose", "pair", "lantern", "stones", "shade", "wheel", "train", "chair", "clay", "hat", "poster",
-  "paperkite", "story", "stop", "cheer", "partner", "low", "watch",
+  "paperkite", "story", "stop", "cheer", "partner", "low", "watch", "shh", "tell",
 ] as const;
 export type TbProp = (typeof TB_PROPS)[number];
 export type Pic = PropId | TbProp;

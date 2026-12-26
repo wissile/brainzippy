@@ -502,8 +502,8 @@ export function sortExercise(lv: number, rng: Rng, index: number, d: Deal): Gen 
 export function anotherExercise(lv: number, rng: Rng, index: number, d: Deal): Gen {
   const sc = ANOTHERS[d.sc]!;
   const [r, s, g] = d.v ?? [0, 0, 0];
-  const right = { id: "right", text: ANOTHER_RIGHT[r!]!, art: "pic~partner", say: `tb.c.another.right.${r}` };
-  const others = [{ id: "secret", text: ANOTHER_SECRET[s!]!, art: "pic~low", say: `tb.c.another.secret.${s}` }, { id: "giveup", text: ANOTHER_GIVEUP[g!]!, art: "pic~stop", say: `tb.c.another.giveup.${g}` }];
+  const right = { id: "right", text: ANOTHER_RIGHT[r!]!, art: "pic~tell", say: `tb.c.another.right.${r}` };
+  const others = [{ id: "secret", text: ANOTHER_SECRET[s!]!, art: "pic~shh", say: `tb.c.another.secret.${s}` }, { id: "giveup", text: ANOTHER_GIVEUP[g!]!, art: "pic~stop", say: `tb.c.another.giveup.${g}` }];
   const order = placeAt(rng, right, others, d.pos % 3);
   return {
     ...base(rng, "another", lv, index, sc.id),
