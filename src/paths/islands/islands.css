@@ -56,6 +56,10 @@
 /* the 4 px gap sits on the flag, not the grid: an empty flag column must not steal width from the name (nameWidth) */
 .ocean-flag { grid-column: 1; grid-row: 1; width: max(13px, calc(var(--fs, 15px) * 1.05)); margin-right: 4px; color: var(--ink); }
 .ocean-flag svg { display: block; width: 100%; height: auto; }
+/* two-line pills: the "your journey" flag stands on the pill's top-left corner instead of taking a column, so the
+   longest word keeps the full pill width in every fallback font (the plaque face is not shipped; CI renders DejaVu) */
+.ocean-plaque.lines-2 .ocean-flag { position: absolute; left: 4px; top: calc(-1 * max(13px, calc(var(--fs, 15px) * 1.05)) + 2px); margin: 0; }
+.ocean-plaque.lines-2 b { grid-column: 1 / -1; }
 /* progress lives inside the pill: a thin bar (journeys) or five small segments (today's games) in the bottom padding */
 .ocean-bar, .ocean-dots { position: absolute; left: 14%; right: 14%; bottom: 2px; height: 4px; }
 .ocean-bar { display: block; border-radius: 99px; background: #e6e1f0; box-shadow: inset 0 0 0 1px rgba(43, 33, 64, 0.55); overflow: hidden; }
