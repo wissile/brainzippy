@@ -734,7 +734,7 @@ export function SortBoard(props: P) {
         })}
         {free.length === 0 && <span className="tj-pool-done" aria-hidden="true">{model ? "" : "All packed!"}</span>}
       </div>
-      {nRight !== null && <span className="tj-state" aria-hidden="true">✓ {nRight} in the right bag</span>}
+      {nRight !== null && <span className="tj-state" aria-hidden="true">{`✓ ${nRight} in the right bag`}</span>}
       <Ghost drag={drag.drag} w={cw} h={cw}>{dragged && <ThingArt id={dragged.id} />}</Ghost>
     </div>
   );
@@ -754,7 +754,7 @@ function PlanTiles({ plan, lit, coin, k }: { plan: Record<JarName, number>; lit:
             const n = idx++;
             return <span key={i} className={`tj-tile ${n <= lit ? "is-lit" : ""}`} style={{ animationDelay: `${n * 260}ms` }} />;
           })}
-          <span className="tj-plan-parts">{plan[j]} {plan[j] === 1 ? "part" : "parts"}{lit >= 99 ? `, ${fmt(plan[j] * k * coin)}` : ""}</span>
+          <span className="tj-plan-parts">{`${plan[j]} ${plan[j] === 1 ? "part" : "parts"}${lit >= 99 ? `, ${fmt(plan[j] * k * coin)}` : ""}`}</span>
         </span>
       ))}
     </div>

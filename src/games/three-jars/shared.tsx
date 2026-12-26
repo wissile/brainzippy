@@ -303,7 +303,9 @@ export function useMissFocus(st: BoardProps["st"], root: React.RefObject<HTMLEle
       const lost = !a || a === document.body || !a.isConnected;
       const stale = !!a && (a.getAttribute("aria-disabled") === "true" || a.classList.contains("is-out"));
       if (!lost && !stale) return;
-      if (lost && !document.documentElement.classList.contains("tj-kbd")) return;
+      // only for keyboard users (as the runner does): a programmatic focus after a mouse or touch press shows no ring and
+      // would leave a keyboard user who then arrives on that control without the ring they need (CI contrast re-check)
+      if (!document.documentElement.classList.contains("tj-kbd")) return;
       focusSel(root.current, ...sels);
     }, 30);
   });
