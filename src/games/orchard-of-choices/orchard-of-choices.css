@@ -663,3 +663,13 @@
   .oc-planwrap > .oc-rowcard:has(.oc-barchart), .oc-dropzone:has(.oc-barchart), .oc-dropzone:has(.oc-barchart) > .oc-rowcard { flex: 1 1 auto; min-height: 0; }
   .oc-rowcard .oc-barchart { flex: 1 0 auto; max-height: 190px; }
 }
+
+/* ========================================================== CI 61b2aae (2026-12-26) ================================= */
+/* the five short row tabs share the width by their content (never narrower than their label: "○ Storm" fits) */
+@container oc-stage (max-width: 560px) {
+  .oc-rowtabs { display: flex; flex-wrap: nowrap; gap: 3px; }
+  .oc-rowtab { flex: 1 0 auto; }
+}
+/* while a caption covers the prompt, the prompt text is hidden by opacity (still in the accessibility tree), not by a
+   transparent colour */
+.game.play-screen:has(.oc-stage) .prompt-pill.captioning .prompt-text { opacity: 0; }
