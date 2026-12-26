@@ -358,8 +358,18 @@ test("a whole round by keyboard only (level 8 start: every form at its hardest);
   const errors = collectErrors(page);
   await setState(page, 7);
   await page.goto("/play/pretend-shop");
-  await enter(page);
-  await page.keyboard.press("Tab"); // a keyboard user (the runner only moves focus for keyboard users)
+  // a keyboard user from the first key: start and skip the story by keyboard (the runner and the boards only move focus
+  // for keyboard users)
+  const begin = page.getByTestId("story-begin");
+  await begin.waitFor({ timeout: 30_000 });
+  await begin.focus();
+  await page.keyboard.press("Enter");
+  const skip = page.getByTestId("story-skip");
+  await skip.or(screen(page)).first().waitFor({ timeout: 30_000 });
+  if (await skip.isVisible()) {
+    await skip.focus();
+    await page.keyboard.press("Enter");
+  }
   const modes = await playRound(page, ["keyboard"], undefined, true);
   expect(modes.at(-1)).toBe("count");
   expect(new Set(modes).size).toBeGreaterThanOrEqual(7);
