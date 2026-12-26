@@ -874,6 +874,8 @@ export function SplitBoard(props: P) {
 // ---------------------------------------------------------------- Goal Chart
 
 /** One saver's chart: a column per week, coins (or toy notes) stacking up, and the goal line with the kite. */
+/** A small chart's columns keep this much room above the stacks for their amounts (match .tj-chart.is-small .tj-col). */
+const SMALL_COL_TOP = 22;
 function Chart({ s, unit, coin, weeks, numbered, lit, name, small, top: sharedTop, now }: { s: Saver; unit: "coins" | "money"; coin: Coin; weeks: number; numbered: boolean; lit: number; name?: string; small?: boolean; top?: number; now?: boolean }) {
   // one drawn coin or $1 note per unit, so the picture counts true; two savers share one scale (content review H2)
   const per = unit === "coins" ? 1 : chartUnit(s.rate);
@@ -897,7 +899,7 @@ function Chart({ s, unit, coin, weeks, numbered, lit, name, small, top: sharedTo
         </span>
       )}
       <div className="tj-chart-area" style={{ gridTemplateColumns: `repeat(${cols.length}, minmax(0, 1fr))` }}>
-        <span className={`tj-goal-line ${goalPct > 80 ? "is-high" : ""}`} style={{ bottom: `${goalPct}%` }}>{!small && goalTag}</span>
+        <span className={`tj-goal-line ${goalPct > 80 ? "is-high" : ""}`} style={{ bottom: small ? `calc((100% - ${SMALL_COL_TOP}px) * ${goalPct / 100})` : `${goalPct}%` }}>{!small && goalTag}</span>
         {cols.map((w) => {
           const have = savedAfter(s, w);
           const n = unitsFor(have, per);
