@@ -345,7 +345,7 @@ test("misses: the diagnosed hint stays on screen with the glowing clue on the fi
   await nextExercise(page, rd.id);
 
   // Pressure Point · say no: the safety card appears with the hint; the model ends with a trusted adult
-  const sn = await startAt(page, 5, "sayno");
+  const sn = await startAt(page, 5, "sayno", single);
   await missOnce(page, sn, 1);
   await answering(page);
   await expect(page.getByTestId("sc-safety")).toContainText("trusted adult");
@@ -433,6 +433,8 @@ test("a keyboard miss puts focus on the first control still worth pressing (neve
   }), { timeout: 15_000 }).toBe(true);
 });
 
+/** Items where two misses are possible (a pick-one with one fitting card; with two, the first miss leaves only fitting cards). */
+const single = (e: Exercise) => e.answer.kind !== "choice" || !e.answer.also?.length;
 const CASES: { level: number; form: Form; want?: (e: Exercise) => boolean }[] = [
   { level: 0, form: "choose" }, { level: 0, form: "match" }, { level: 0, form: "route" }, { level: 1, form: "read" }, { level: 2, form: "body" }, { level: 3, form: "step" },
   { level: 4, form: "order" }, { level: 5, form: "sayno" }, { level: 6, form: "debrief" }, { level: 7, form: "rewrite" }, { level: 8, form: "include" },
@@ -462,7 +464,7 @@ for (const vp of VIEWPORTS) {
     await page.setViewportSize(vp);
     for (const [ci, c] of CASES.entries()) {
       const tag = `${vp.name} L${c.level} ${c.form}`;
-      const ex = await startAt(page, c.level, c.form, c.want, 3);
+      const ex = await startAt(page, c.level, c.form, (e) => single(e) && (c.want?.(e) ?? true), 3);
       await page.waitForTimeout(400);
       expect.soft(await unreachableControls(page), `${tag} start`).toEqual([]);
       await forceFallback(page);
@@ -510,7 +512,7 @@ for (const vp of [VIEWPORTS[1]!, VIEWPORTS[3]!]) {
     test.setTimeout(1_200_000);
     await page.setViewportSize(vp);
     for (const [ci, c] of CASES.entries()) {
-      const ex = await startAt(page, c.level, c.form, c.want);
+      const ex = await startAt(page, c.level, c.form, (e) => single(e) && (c.want?.(e) ?? true));
       await page.waitForTimeout(400);
       if (ci % 2 === 0) await forceFallback(page);
       const a = await textAudit(page);
@@ -538,7 +540,7 @@ test("QA reduced motion: nothing on the board loops, and the glowing model keeps
   }));
   const found: string[] = [];
   for (const [level, form] of [[0, "choose"], [4, "order"], [9, "photo"], [8, "debrief"]] as const) {
-    const ex = await startAt(page, level, form);
+    const ex = await startAt(page, level, form, single);
     await missOnce(page, ex, 1);
     await answering(page);
     await missOnce(page, ex, 2);

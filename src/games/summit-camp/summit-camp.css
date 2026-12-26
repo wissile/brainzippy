@@ -103,7 +103,8 @@
 @keyframes sc-model { 0%, 100% { box-shadow: 0 0 0 3px var(--amber); } 50% { box-shadow: 0 0 0 8px var(--amber); } }
 .sc-panel:has(.sc-model) .sc-card.is-out, .sc-panel:has(.sc-model) .sc-matecard.is-out { display: none; }
 
-.sc-matecards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sc-matecards { display: flex; gap: 8px; }
+.sc-matecards > .sc-matecard { flex: 1 1 0; min-width: 0; }
 .sc-matecard { min-height: 48px; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 3px; background: #fff; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 rgba(43, 33, 64, 0.22); text-align: center !important; }
 .sc-matecard-art { width: 54px; height: 62px; flex: none; }
 .sc-matecard-name { font-weight: 900; font-size: 16px; }
