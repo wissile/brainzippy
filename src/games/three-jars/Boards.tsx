@@ -656,6 +656,9 @@ export function SortBoard(props: P) {
   const [poolRef, pool] = useSize<HTMLDivElement>();
   const free = a.items.filter((it) => shown[it.id] === undefined);
   const cw = Math.max(64, Math.min(150, Math.floor(Math.min((pool.w - 30) / 4, pool.h - 6))));
+  // a short pool (landscape phone) widens the cards up to 1.5× their height, so a word like "pail and shovel" takes
+  // two lines and the picture keeps its room
+  const cwide = Math.max(cw, Math.min(Math.floor((pool.w - 30) / 4), Math.round(cw * 1.5)));
   const dragged = drag.drag ? a.items.find((o) => o.id === drag.drag!.id) : undefined;
   const nRight = st.attempts > 0 && st.phase === "answering" && !model ? rightCount(ex, st.lastAnswer) : null;
   return (
@@ -697,14 +700,14 @@ export function SortBoard(props: P) {
       </div>
       <div className="tj-pool tj-things" ref={poolRef} role="group" aria-label="Things to sort" aria-describedby={descIdOf(ex.id)}>
         {a.items.map((it) => {
-          if (shown[it.id] !== undefined) return <span key={it.id} className="tj-pool-gap" style={{ width: cw, height: cw }} aria-hidden="true" />;
+          if (shown[it.id] !== undefined) return <span key={it.id} className="tj-pool-gap" style={{ width: cwide, height: cw }} aria-hidden="true" />;
           const back = st.attempts > 0 && st.check?.parts?.[it.id] === false;
           return (
             <button
               key={it.id}
               type="button"
               className={`tj-item tj-thing-card ${selected === it.id ? "lifted" : ""} ${drag.drag?.id === it.id ? "ghosted" : ""} ${back ? "is-back" : ""}`}
-              style={{ width: cw, height: cw }}
+              style={{ width: cwide, height: cw }}
               data-testid="item"
               data-value={it.id}
               aria-pressed={selected === it.id}
