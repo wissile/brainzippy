@@ -18,7 +18,7 @@ const W = "#fff";
 
 export function BeachBg() {
   return (
-    <svg className="sd-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg className="scene-bg sd-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
         <linearGradient id="sd-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#BFE7FF" /><stop offset="1" stopColor="#FFF3DC" /></linearGradient>
       </defs>
@@ -267,7 +267,7 @@ export function SnackArt({ snack }: { snack: Snack }) {
   return (
     <svg className="sd-snack" viewBox="-30 -30 60 60" aria-hidden="true">
       {snack === "melon" && <><path d="M-24 -6 A24 24 0 0 0 24 -6 Z" fill="#6BCB77" stroke={INK} strokeWidth={S} strokeLinejoin="round" /><path d="M-19 -6 A19 19 0 0 0 19 -6 Z" fill="#FF6B6B" /><g fill={INK}><ellipse cx="-8" cy="2" rx="1.6" ry="2.4" /><ellipse cx="0" cy="6" rx="1.6" ry="2.4" /><ellipse cx="8" cy="2" rx="1.6" ry="2.4" /></g></>}
-      {snack === "apple" && <><path d="M-22 4 Q0 -26 22 4 Q0 14 -22 4 Z" fill="#FFF4D6" stroke={INK} strokeWidth={S} strokeLinejoin="round" /><path d="M-22 4 Q0 14 22 4" fill="none" stroke="#E5484D" strokeWidth="5" /><ellipse cx="0" cy="-2" rx="2" ry="3" fill="#8A5A3C" /></>}
+      {snack === "apple" && <><path d="M0 18 L-21 -8 A28 28 0 0 1 21 -8 Z" fill="#FFF4D6" stroke={INK} strokeWidth={S} strokeLinejoin="round" /><path d="M-21 -8 A28 28 0 0 1 21 -8" fill="none" stroke="#E5484D" strokeWidth="6" strokeLinecap="round" /><path d="M-21 -8 A28 28 0 0 1 21 -8" fill="none" stroke={INK} strokeWidth="2" /><ellipse cx="-4" cy="4" rx="2" ry="3.2" fill="#8A5A3C" transform="rotate(-20 -4 4)" /><ellipse cx="4" cy="4" rx="2" ry="3.2" fill="#8A5A3C" transform="rotate(20 4 4)" /></>}
       {snack === "cracker" && <><rect x="-20" y="-16" width="40" height="32" rx="5" fill="#F3C77A" stroke={INK} strokeWidth={S} /><g fill="#C98B52"><circle cx="-9" cy="-6" r="2" /><circle cx="0" cy="-6" r="2" /><circle cx="9" cy="-6" r="2" /><circle cx="-9" cy="6" r="2" /><circle cx="0" cy="6" r="2" /><circle cx="9" cy="6" r="2" /></g></>}
       {snack === "orange" && <><path d="M-24 4 A24 24 0 0 1 24 4 Z" fill="#FF9F43" stroke={INK} strokeWidth={S} strokeLinejoin="round" /><path d="M-18 2 A18 18 0 0 1 18 2 Z" fill="#FFC97A" /><path d="M0 2 L0 -16 M0 2 L-12 -10 M0 2 L12 -10" stroke="#FF9F43" strokeWidth="2" /></>}
     </svg>
