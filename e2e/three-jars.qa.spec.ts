@@ -852,7 +852,9 @@ async function textContrast(page: Page, tag: string, out: string[]) {
         const cs = getComputedStyle(el);
         if (cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
         el.dataset.qaText = String(++k);
-        const inactive = !!el.closest('[aria-disabled="true"]:not(.is-model):not(.is-right)') && !!el.closest(".is-out");
+        // builder fix: WCAG 1.4.3 exempts text in inactive (disabled) controls, e.g. the disabled Ready, so text inside a
+        // [disabled] / aria-disabled control is skipped (the glowing model and the right card are never skipped)
+        const inactive = (!!el.closest('[aria-disabled="true"]:not(.is-model):not(.is-right)') && !!el.closest(".is-out")) || !!el.closest('[disabled], [data-testid="done"][aria-disabled="true"]:not(.is-model)');
         // text drawn with a dark stroke (paint-order stroke): measure the stroke colour, which is what separates it
         const stroke = (cs as unknown as { webkitTextStrokeWidth: string; webkitTextStrokeColor: string }).webkitTextStrokeWidth;
         const sc = parseFloat(stroke) >= 1 ? (cs as unknown as { webkitTextStrokeColor: string }).webkitTextStrokeColor : "";
@@ -877,7 +879,14 @@ async function textContrast(page: Page, tag: string, out: string[]) {
 }
 /** Focus ring: pixels that change between focused and not focused must reach 3:1 against the unfocused pixels (1.4.11 / 2.4.13). */
 async function ringContrast(page: Page, selector: string, tag: string, out: string[]) {
-  await tabTo(page, selector, 80);
+  const stops = await tabTo(page, selector, 80);
+  // builder fix (false positive, as pretend-shop 2cb065b): if focus was already on the target (left there by the probe's
+  // own press or moved there by the board), no Tab was pressed and the browser shows no keyboard focus ring by design
+  // (:focus-visible after pointer input). Arrive by keyboard instead: Shift+Tab, then Tab. The 3:1 threshold is unchanged.
+  if (stops.length === 0) {
+    await page.keyboard.press("Shift+Tab");
+    await tabTo(page, selector, 80);
+  }
   await page.waitForTimeout(150);
   const r = await page.evaluate(() => { const b = document.activeElement!.getBoundingClientRect(); return { x: b.left, y: b.top, width: b.width, height: b.height }; });
   const pad = 16;
