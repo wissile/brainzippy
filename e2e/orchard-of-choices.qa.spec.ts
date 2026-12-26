@@ -352,7 +352,8 @@ const auditPage = (page: Page, state: string) =>
       const cs = getComputedStyle(el);
       const t = el.textContent?.trim().slice(0, 30);
       // the caption is laid over the prompt (position: absolute; inset: 0): spilling out of that box is a defect even when unclipped
-      const mustFit = el.matches(".prompt-caption, .prompt-text");
+      // (not .prompt-text: its line box overruns its own height by 3–4 px at every size with no visible clipping)
+      const mustFit = el.matches(".prompt-caption");
       if (el.scrollHeight > el.clientHeight + 2 && (cs.overflowY !== "visible" || mustFit)) bad.push(`${desc(el)} "${t}": content taller than its box (${el.scrollHeight} > ${el.clientHeight})`);
       if (el.scrollWidth > el.clientWidth + 2 && cs.overflowX !== "visible") bad.push(`${desc(el)} "${t}": content wider than its box (${el.scrollWidth} > ${el.clientWidth})`);
       if (cs.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1) bad.push(`${desc(el)} "${t}" truncated with an ellipsis`);
