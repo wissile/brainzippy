@@ -649,3 +649,17 @@
   .oc-txt-l { display: none; }
   .oc-txt-s { display: inline; }
 }
+@container oc-stage (max-width: 560px) {
+  /* the red-flag board on the narrowest phones: tighter frames (every phrase keeps its 44 px target) */
+  .oc-offer.oc-sheet { padding: 2px; gap: 3px; }
+  .oc-offer .oc-message { padding: 4px 6px; gap: 3px; border-width: 2px; }
+  .oc-offer .oc-msgicon { width: 22px; height: 16px; }
+  .oc-offer .oc-phrases { gap: 2px; }
+  .game-offer .oc-method { font-size: 12.5px; line-height: 1.2; padding: 3px 8px; }
+  .game-offer .oc-panel .oc-qcard.oc-safety { line-height: 1.2; }
+}
+@container oc-stage (max-width: 560px) {
+  /* the year-10 chart grows into the sheet's free height on phones (never below its usual size, never above 190 px) */
+  .oc-planwrap > .oc-rowcard:has(.oc-barchart), .oc-dropzone:has(.oc-barchart), .oc-dropzone:has(.oc-barchart) > .oc-rowcard { flex: 1 1 auto; min-height: 0; }
+  .oc-rowcard .oc-barchart { flex: 1 0 auto; max-height: 190px; }
+}

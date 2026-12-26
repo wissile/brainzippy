@@ -132,7 +132,7 @@ function RowsPlan({ st, act, alongIndex, busy, progress }: BoardProps) {
         </div>
       }
       panel={<>
-        <p className="oc-qcard" data-testid="oc-rule"><b>{ROW_TITLE[shown]}:</b> <span className="oc-txt-l">{RULE[shown]}</span><span className="oc-txt-s">{RULE_SHORT[shown]}</span></p>
+        <p className="oc-qcard" data-testid="oc-rule"><span className="oc-txt-l"><b>{ROW_TITLE[shown]}:</b> {RULE[shown]}</span><span className="oc-txt-s"><b>{ROW_TITLE[shown]}:</b> {RULE_SHORT[shown]}</span></p>
         {miss && miss.row === shown && <p className="oc-rowresult" data-testid="oc-rowresult"><b aria-hidden="true">✗ </b>{rowResult(ex, miss.row, (st.lastAnswer as Record<string, string>)[miss.row]!)}</p>}
         <Method ex={ex} st={st} />
         <div className="oc-options" role="group" aria-label={`${ROW_TITLE[shown]} row`} data-row={shown} data-oc-idle="true">
