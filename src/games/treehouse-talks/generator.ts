@@ -76,14 +76,14 @@ export function ideaOf(mode: Mode, lv: number): string {
 /** Items 0–6 rotate through the level's forms, newest first; item 7 is the finale. */
 export const LEVELS: readonly (readonly Mode[])[] = [
   ["pick", "calm", "pick", "calm", "pick", "calm", "pick", "opening"],
-  ["back", "pick", "back", "calm", "back", "pick", "back", "opening"],
+  ["back", "pick", "back", "calm", "back", "pick", "calm", "opening"],
   ["next", "back", "next", "pick", "next", "back", "calm", "opening"],
   ["build", "next", "build", "back", "build", "pick", "next", "opening"],
   ["fair", "build", "fair", "next", "fair", "back", "pick", "council"],
   ["stuck", "fair", "stuck", "build", "stuck", "next", "back", "council"],
   ["who", "stuck", "who", "fair", "who", "build", "back", "council"],
-  ["order", "next", "order", "next", "who", "stuck", "build", "council"],
-  ["when", "order", "when", "who", "when", "next", "back", "council"],
+  ["order", "next", "order", "back", "who", "stuck", "build", "council"],
+  ["when", "order", "when", "who", "when", "build", "back", "council"],
   ["plan", "when", "plan", "back", "order", "stuck", "pick", "council"],
 ];
 export const TT_MAX_LEVEL = LEVELS.length - 1;

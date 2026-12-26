@@ -188,7 +188,6 @@
           "tt-pair-puff-gloop",
           "tt-pair-puff-hoot",
           "tt-pair-zuzu-bobbo",
-          "tt-pair-zuzu-gloop",
           "tt-pair-zuzu-puff"
         ]
       }
@@ -208,6 +207,7 @@
           "tt-pair-puff-hoot",
           "tt-pair-puff-zuzu",
           "tt-pair-rumble-bobbo",
+          "tt-pair-rumble-puff",
           "tt-pair-zuzu-bobbo",
           "tt-pair-zuzu-gloop",
           "tt-pair-zuzu-hoot"
@@ -373,6 +373,7 @@
           "tt-pair-puff-hoot",
           "tt-pair-puff-zuzu",
           "tt-pair-rumble-bobbo",
+          "tt-pair-rumble-puff",
           "tt-pair-zuzu-bobbo",
           "tt-pair-zuzu-gloop",
           "tt-pair-zuzu-hoot"
@@ -394,7 +395,6 @@
           "tt-pair-puff-gloop",
           "tt-pair-puff-hoot",
           "tt-pair-zuzu-bobbo",
-          "tt-pair-zuzu-gloop",
           "tt-pair-zuzu-puff"
         ]
       }
@@ -414,7 +414,6 @@
           "tt-pair-puff-gloop",
           "tt-pair-puff-hoot",
           "tt-pair-zuzu-bobbo",
-          "tt-pair-zuzu-gloop",
           "tt-pair-zuzu-puff"
         ]
       }
@@ -613,6 +612,7 @@
           "tt-pair-puff-hoot",
           "tt-pair-puff-zuzu",
           "tt-pair-rumble-bobbo",
+          "tt-pair-rumble-puff",
           "tt-pair-zuzu-bobbo",
           "tt-pair-zuzu-gloop",
           "tt-pair-zuzu-hoot"
@@ -712,6 +712,7 @@
           "tt-pair-puff-hoot",
           "tt-pair-puff-zuzu",
           "tt-pair-rumble-bobbo",
+          "tt-pair-rumble-puff",
           "tt-pair-zuzu-bobbo",
           "tt-pair-zuzu-gloop",
           "tt-pair-zuzu-hoot"
@@ -733,7 +734,6 @@
           "tt-pair-puff-gloop",
           "tt-pair-puff-hoot",
           "tt-pair-zuzu-bobbo",
-          "tt-pair-zuzu-gloop",
           "tt-pair-zuzu-puff"
         ]
       }
@@ -832,13 +832,13 @@
       "speaker": "snug"
     },
     "tt.sc.calm.paint": {
-      "text": "At the art table, Gloop uses up the blue paint before Zuzu's turn."
+      "text": "At the art table, Puff uses up the blue paint before Zuzu's turn."
     },
     "tt.card.calm.paint.right": {
       "text": "I feel frustrated when the blue runs out. Can we save some next time?"
     },
     "tt.card.calm.paint.sarcasm": {
-      "text": "Wow, Gloop. Thanks so much for leaving me no blue."
+      "text": "Wow, Puff. Thanks so much for leaving me no blue."
     },
     "tt.card.calm.paint.threat": {
       "text": "Use up the paint again and you're not painting with us."
@@ -931,7 +931,7 @@
       "text": "Gloop finishes the club puzzle while Hoot is away getting the snacks."
     },
     "tt.card.calm.puzzle.right": {
-      "text": "I feel let down when it's done without me. Can we do the next together?"
+      "text": "I feel let down when it's done without me. Next time, can we share?"
     },
     "tt.card.calm.puzzle.sarcasm": {
       "text": "Great, Gloop. So glad I got to help with that."
@@ -943,7 +943,7 @@
       "text": "Bobbo has been on the rope swing a long time while Gloop waits."
     },
     "tt.card.calm.swing.right": {
-      "text": "I feel impatient when I wait a long time. Can I have the next turn?"
+      "text": "I feel impatient when I wait so long. Can I have the next turn?"
     },
     "tt.card.calm.swing.sarcasm": {
       "text": "Take your time, Bobbo. I just love waiting."
@@ -988,16 +988,16 @@
       "text": "You're so careless, Puff."
     },
     "tt.sc.pick.map": {
-      "text": "Bobbo folds the camp trail map in a hurry, and it tears."
+      "text": "Puff folds the camp trail map in a hurry, and it tears."
     },
     "tt.card.pick.map.right": {
       "text": "I feel upset when the map tears. Can we fold it slowly together?"
     },
     "tt.card.pick.map.blame": {
-      "text": "You never take care of anything, Bobbo!"
+      "text": "You never take care of anything, Puff!"
     },
     "tt.card.pick.map.names": {
-      "text": "You're hopeless, Bobbo."
+      "text": "You're hopeless, Puff."
     },
     "tt.sc.pick.lines": {
       "text": "At play rehearsal, Hoot keeps saying Zuzu's lines before she can."
@@ -1087,7 +1087,7 @@
       "text": "Gloop ties the treehouse rope in a knot nobody can undo."
     },
     "tt.card.pick.knot.right": {
-      "text": "I feel stuck when the knot won't come out. Can we tie it a simpler way?"
+      "text": "I feel stuck when the knot won't come out. Can we tie it simpler?"
     },
     "tt.card.pick.knot.blame": {
       "text": "You always make things harder, Gloop!"
@@ -1123,7 +1123,7 @@
       "text": "The word club set up their table where Bobbo's puppet stage goes."
     },
     "tt.card.opening.space.right": {
-      "text": "I feel worried when the stage space fills up. Can we find room for both?"
+      "text": "I feel worried when the stage space fills up. Can we fit both?"
     },
     "tt.card.opening.space.blame": {
       "text": "You always take over the treehouse, Zuzu!"
@@ -1231,7 +1231,7 @@
       "text": "Bobbo used the club's paper to make tickets for his puppet show."
     },
     "tt.card.opening.paper.right": {
-      "text": "I feel upset when our club paper is used up. Can we share it fairly?"
+      "text": "I feel upset when our club paper runs out. Can we share it fairly?"
     },
     "tt.card.opening.paper.blame": {
       "text": "You always take our things, Bobbo!"
@@ -1570,10 +1570,10 @@
       "text": "Zuzu says back: So blue would match the creek?"
     },
     "tt.card.talk.color.4": {
-      "text": "They list ideas: blue sky with green hills, one color each half, or a vote."
+      "text": "They list ideas: blue sky and green hills, half each, or a vote."
     },
     "tt.card.talk.color.5": {
-      "text": "They choose blue sky with green hills and start painting."
+      "text": "They choose blue sky and green hills and start painting."
     },
     "tt.sc.talk.boat": {
       "text": "Puff and Hoot both want to race the one paper boat at the creek."
@@ -1660,10 +1660,10 @@
       "text": "Bobbo says back: So your map needs lots of room?"
     },
     "tt.card.talk.table.4": {
-      "text": "They list ideas: share the table, use it at different times, or add a table."
+      "text": "They list ideas: share the table, take turns, or add a table."
     },
     "tt.card.talk.table.5": {
-      "text": "They choose different times and write them on the club calendar."
+      "text": "They choose taking turns and write the times on the club calendar."
     },
     "tt.sc.talk.stall": {
       "text": "Puff and Gloop disagree about which stall to visit first at the fair."
@@ -2680,7 +2680,7 @@
       "text": "Gloop gets to the creek fast this morning."
     },
     "tt.card.cross.bike.1": {
-      "text": "Later this week, Bobbo isn't sure about lending Gloop things."
+      "text": "Later this week, Gloop feels uneasy every time he sees Bobbo."
     },
     "tt.card.cross.bike.2": {
       "text": "This morning, Bobbo can't find his bike and worries."
@@ -2722,7 +2722,7 @@
       "text": "Bobbo gets more turns in the game today."
     },
     "tt.card.cross.game.1": {
-      "text": "Next week, Puff isn't sure about inviting Bobbo to her game."
+      "text": "Next week, Bobbo wishes he had asked Puff to play."
     },
     "tt.card.cross.game.2": {
       "text": "Right now, Puff sits on her own and feels left out."
@@ -2749,7 +2749,7 @@
       "text": "This evening, Gloop has to clear a space before his club meets."
     },
     "tt.card.cross.tidy.3": {
-      "text": "Next week, the club's art supplies are still mixed up."
+      "text": "Next week, Puff still can't find the club's glue."
     },
     "tt.card.cross.tidy.4": {
       "text": "Hoot gets to see the opening parade."
@@ -2764,7 +2764,7 @@
       "text": "Puff has less clay for her own pot today."
     },
     "tt.card.cross.clay.1": {
-      "text": "Next week, the club shares their beads with Puff."
+      "text": "Next week, Puff gets beads from the club in return."
     },
     "tt.card.cross.clay.2": {
       "text": "Today, Bobbo and Zuzu get to make clay animals."
@@ -2806,7 +2806,7 @@
       "text": "Bobbo gets a big bowl of strawberries today."
     },
     "tt.card.cross.berries.1": {
-      "text": "Next week, the club asks Bobbo to share the picking."
+      "text": "Next week, Bobbo has to share the picking with everyone."
     },
     "tt.card.cross.berries.2": {
       "text": "This afternoon, Zuzu finds no ripe berries left."
@@ -2827,7 +2827,7 @@
       "text": "Zuzu misses the start of the campfire songs tonight."
     },
     "tt.card.cross.gear.1": {
-      "text": "Tomorrow, Rumble saves Zuzu a seat by the fire."
+      "text": "Tomorrow, Zuzu gets the best seat by the fire as a thank-you."
     },
     "tt.card.cross.gear.2": {
       "text": "Right now, Rumble gets the gear in before the rain."
@@ -2890,7 +2890,7 @@
       "text": "Zuzu starts the walk a little late today."
     },
     "tt.card.cross.wait.1": {
-      "text": "On next week's walk, Bobbo waits for Zuzu too."
+      "text": "On next week's walk, Zuzu has a walking buddy."
     },
     "tt.card.cross.wait.2": {
       "text": "Right now, Bobbo doesn't have to walk alone."
