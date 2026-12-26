@@ -50,6 +50,7 @@
 /* ---------- board ---------- */
 .tb-board { position: relative; flex: 1; display: grid; min-width: 0; min-height: 0; gap: 8px; grid-template: minmax(0, 0.9fr) minmax(0, 1.1fr) / minmax(0, 1fr); user-select: none; -webkit-user-select: none; }
 @container tbs (aspect-ratio > 1.35) { .tb-board { grid-template: minmax(0, 1fr) / minmax(0, 0.9fr) minmax(0, 1.1fr); } }
+@container tbs (aspect-ratio < 0.9) { .tb-board.look-sentence, .tb-board.look-pic { grid-template-rows: minmax(0, 0.75fr) minmax(0, 1.25fr); } }
 
 .tb-scene { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; border-radius: 18px; background: #eaf6ff; border: 3px solid rgba(43, 33, 64, 0.18); overflow: hidden; container: tbscene / size; }
 .tb-scene-row { display: flex; align-items: center; justify-content: space-evenly; gap: 1cqw; width: 100%; height: 100%; padding: 4px 6px; }
@@ -90,11 +91,14 @@
 .tb-card:active { transform: translateY(3px); }
 .tb-card-art { flex: 1 1 0; min-height: 0; width: 100%; display: grid; place-items: center; }
 .tb-card-art svg { max-width: 100%; max-height: 100%; width: auto; height: 100%; display: block; }
-.tb-card-text { flex: none; font: 800 0.95rem/1.15 var(--font-display); text-align: center; overflow-wrap: anywhere; }
+.tb-card-text { flex: none; max-width: 100%; font: 800 0.92rem/1.15 var(--font-display); text-align: center; overflow-wrap: break-word; hyphens: auto; }
 .tb-card.look-pic .tb-card-text { font-size: 0.85rem; }
 .tb-card.look-sentence { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 6px 12px; text-align: left; }
 .tb-card.look-sentence .tb-card-art { flex: 0 0 auto; width: auto; height: 100%; max-width: 30%; }
 .tb-card.look-sentence .tb-card-text { flex: 1 1 0; text-align: left; font-size: 1rem; line-height: 1.2; }
+.tb-card.look-sentence.no-art .tb-card-art { display: none; }
+.tb-card.look-sentence.no-art { padding: 6px 10px; }
+.tb-card.look-sentence.no-art .tb-card-text { font-size: 0.92rem; }
 @container tbs (max-height: 230px) { .tb-card-text { font-size: 0.85rem; } .tb-card.look-sentence .tb-card-text { font-size: 0.9rem; } }
 .tb-card.is-picked { transform: translateY(-6px); box-shadow: 0 0 0 4px #fff, 0 0 0 8px #4d96ff, 0 8px 0 rgba(43, 33, 64, 0.25); }
 .tb-card.is-out { opacity: 0.45; filter: grayscale(0.6); cursor: default; box-shadow: none; }
@@ -152,8 +156,16 @@
 }
 
 /* ---------- Help Signal ---------- */
-.tb-board.mode-sort { grid-template: minmax(0, 1.2fr) minmax(0, 1fr) / minmax(0, 1fr); }
-@container tbs (aspect-ratio > 1.5) { .tb-board.mode-sort { grid-template: minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr); } .tb-board.mode-sort .tb-lamps { order: 2; } }
+.tb-board.mode-sort { grid-template-areas: "lamps" "pool" "ready"; grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+.tb-board.mode-sort .tb-lamps { grid-area: lamps; }
+.tb-board.mode-sort .tb-pool { grid-area: pool; }
+.tb-ready-cell { grid-area: ready; display: grid; place-items: center; min-width: 0; }
+.tb-ready-cell .tb-ready { width: 150px; height: 70px; min-height: 64px; flex-direction: row; gap: 6px; }
+.tb-ready-cell .tb-ready svg { width: 34px; height: 34px; }
+@container tbs (aspect-ratio > 1.5) {
+  .tb-board.mode-sort { grid-template-areas: "pool lamps ready"; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; }
+  .tb-ready-cell .tb-ready { width: 96px; height: 96px; flex-direction: column; gap: 2px; }
+}
 .tb-lamps { min-width: 0; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .tb-lamp {
   position: relative; min-width: 64px; min-height: 64px; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; gap: 2px; padding: 4px;
@@ -197,3 +209,4 @@
   .tb-card.is-model, .tb-item.is-model, .tb-lamp.is-model, .tb-ready.is-model { animation: none; }
   .tb-card, .tb-card:active, .tb-card.is-picked, .tb-item.is-picked { transition: none; transform: none; }
 }
+.tb-feel-row { display: flex; justify-content: center; max-width: 100%; min-width: 0; }

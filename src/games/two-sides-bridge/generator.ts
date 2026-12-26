@@ -30,7 +30,7 @@ import {
  * No repeats in a round: one round plan per round seed deals every bank level by level, slot by slot, always taking
  * the entry used longest ago (Two Sides and the finale share event themes; Good Listener's picture and question items
  * share topics; both sorry forms share accidents). The right card's position turns through the round. Pacing: a
- * level's new form has the variety key "new", so the round picker serves it first.
+ * level's new form holds slot 0, so the round picker serves it first.
  */
 export const TB_AGES = [6, 9] as const;
 export const SKILL = {
@@ -104,8 +104,12 @@ export const formsOfLevel = (level: number): Form[] => {
 export const INTRO: Record<Form, number> = Object.fromEntries(FORMS.map((f) => [f, TB_LEVELS.findIndex((_, l) => formsOfLevel(l).includes(f))])) as Record<Form, number>;
 /** The form each level brings in (its one new idea): the finale's Bridge Opening at 2, the 4th word card at 4, the third lamp at 9. */
 export const NEW_AT: readonly Form[] = ["name", "sides", "help", "listen", "name", "sorry", "ask", "sort", "joke", "sort", "another", "missing"];
-export const NEW_VARIETY = "new";
-export const varietyOf = (f: Form, level: number): string => (NEW_AT[clampLevel(level)] === f && level > 0 ? NEW_VARIETY : f);
+/**
+ * The variety key is the form itself, in every band: a struggling child who steps down through several bands still meets
+ * at most four items of one form (a separate "new" key per band would let the picker count one form as two kinds). A
+ * level's new form is served first anyway, because it holds slot 0 of its band (the picker's first choice).
+ */
+export const varietyOf = (f: Form, _level: number): string => f;
 
 // ---------------------------------------------------------------- dealing (one plan per round)
 

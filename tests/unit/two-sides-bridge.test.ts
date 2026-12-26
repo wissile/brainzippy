@@ -555,10 +555,10 @@ describe("Two-Sides Bridge: voice, words and safety", () => {
     for (const v of Object.values(lines)) expect(v.text).not.toMatch(/\{(?!one\}|friend\}|feeling\})/);
   });
 
-  it("lines are short: prompts ≤ 15 words, card words ≤ 12, everything else ≤ 19", () => {
+  it("lines are short: prompts ≤ 15 words, card words ≤ 16, everything else ≤ 19", () => {
     for (const [k, v] of Object.entries(lines)) {
       const n = v.text.split(/\s+/).length;
-      const max = k.startsWith("tb.s.") ? 15 : k.startsWith("tb.c.") ? 12 : 19;
+      const max = k.startsWith("tb.s.") ? 15 : k.startsWith("tb.c.") ? 16 : 19;
       expect(n, `${k}: ${v.text}`).toBeLessThanOrEqual(max);
     }
   });

@@ -12,7 +12,7 @@ import {
 } from "./generator";
 import { modelLines } from "./logic";
 import {
-  Ghost, type ReadItem, addPlank, fitGrid, focusSel, plankStore, readyStore, useAfterMiss, useCommon, useDrag, useMissFocus, usePublish, useReadLabels,
+  Ghost, type ReadItem, addPlank, fitGrid, focusSel, plankStore, useAfterMiss, useCommon, useDrag, useMissFocus, useReadLabels,
   useReadyCue, useSize,
 } from "./shared";
 import "./two-sides-bridge.css";
@@ -41,7 +41,6 @@ const say = (props: P, line: string) => void (props.say ? props.say(line) : audi
 const sayOf = (o: AnswerOption): ReadItem[] => (o.say ? [{ id: o.id, line: o.say }] : []);
 
 export const PAIR_FORMS: readonly Form[] = ["sides", "joke", "help"];
-export const usesReady = (ex: Exercise) => formOf(ex) === "sort";
 
 export function TwoSidesBoard(props: P) {
   const { st } = props;
@@ -154,11 +153,29 @@ function useCardSizes(n: number, look: CardLook) {
   if (look === "sentence") {
     const oneCol = (box.h - gap * (n - 1)) / n;
     if (oneCol >= 64 && box.w < 900) return { ref, cols: 1, cw: Math.floor(box.w), ch: Math.floor(Math.min(110, oneCol)) };
-    const g = fitGrid(n, box.w, box.h, 2.2, gap, 120, 64);
-    return { ref, ...g };
+    // two columns that fill the box (a sentence needs width and height more than a picture's aspect)
+    const cols = box.w >= 520 && n > 2 && (box.h - gap) / 2 < 64 ? n : 2;
+    const rows = Math.ceil(n / cols);
+    return { ref, cols, cw: Math.max(64, Math.floor((box.w - gap * (cols - 1)) / cols)), ch: Math.max(64, Math.floor(Math.min(120, (box.h - gap * (rows - 1)) / rows))) };
   }
-  const g = fitGrid(n, box.w, box.h, look === "face" ? 0.95 : 1.15, gap, 200, 64);
-  return { ref, ...g };
+  return { ref, ...cardGrid(n, box.w, box.h, look === "face" ? 0.95 : 1.15, gap) };
+}
+
+/**
+ * Picture and face cards: the column count that gives the biggest card (fewer columns win a tie, so words get room),
+ * then each card widens to fill its column (up to 1.7 × its height). Never under 64 px.
+ */
+export function cardGrid(n: number, w: number, h: number, aspect: number, gap = 8): { cols: number; cw: number; ch: number } {
+  let best = { cols: 1, ch: -1 };
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols);
+    const ch = Math.min((w - gap * (cols - 1)) / cols / aspect, (h - gap * (rows - 1)) / rows, 200);
+    if (ch > best.ch + 0.5) best = { cols, ch };
+  }
+  const g = fitGrid(n, w, h, aspect, gap, 200, 64);
+  const ch = Math.max(64, Math.floor(best.ch));
+  const cw = Math.max(64, Math.floor(Math.min((w - gap * (best.cols - 1)) / best.cols, ch * 1.7)));
+  return g.ch > ch + 1 ? g : { cols: best.cols, cw, ch };
 }
 
 // ---------------------------------------------------------------- pick-one boards
@@ -262,7 +279,7 @@ function PickBoard(props: P) {
             <button
               key={o.id}
               type="button"
-              className={`tb-card look-${look} ${out ? "is-out" : ""} ${isModel ? "is-model" : ""} ${wrongNow ? "is-wrong" : ""} ${ok ? "is-right" : ""}`}
+              className={`tb-card look-${look} ${look === "sentence" && cw < 190 ? "no-art" : ""} ${out ? "is-out" : ""} ${isModel ? "is-model" : ""} ${wrongNow ? "is-wrong" : ""} ${ok ? "is-right" : ""}`}
               data-testid="choice"
               data-value={o.id}
               aria-disabled={!live}
@@ -502,7 +519,6 @@ function SortBoard(props: P) {
   const levelOf = (id: string) => cards.find((c) => c.id === id)?.level ?? "try";
   const fits = (card: string, lamp: string) => lampsFor(levelOf(card)).includes(lamp as Lamp);
   const complete = a.items.every((it) => assign[it.id] !== undefined);
-  usePublish(ex.id, complete ? assign : null);
   useReadyCue(complete, canAct, st.attempts, speaking, props.say);
   useReadLabels(st, [...a.targets.flatMap(sayOf), ...a.items.flatMap(sayOf)], !canAct || st.attempts > 0 || selected !== null || Object.keys(assign).length > 0);
   useMissFocus(st, root, '[data-testid="item"].is-model:not([aria-disabled="true"])', '[data-testid="item"]:not([aria-disabled="true"])', '[data-testid="done"]:not([aria-disabled="true"])');
@@ -540,7 +556,7 @@ function SortBoard(props: P) {
   }, busy);
   const [poolRef, pool] = useSize<HTMLDivElement>();
   const free = a.items.filter((it) => assign[it.id] === undefined);
-  const g = fitGrid(Math.max(1, a.items.length), pool.w, pool.h, 1.7, 8, 130, 64);
+  const g = cardGrid(Math.max(1, a.items.length), pool.w, pool.h, 1.7, 8);
   // a short card shows its words only (they are spoken too): the picture never squeezes the words out of the card
   const noPic = g.ch < 100;
   const descId = descIdOf(ex.id);
@@ -584,7 +600,7 @@ function SortBoard(props: P) {
           );
         })}
       </div>
-      <div ref={poolRef} className="tb-pool" role="group" aria-label="Problem cards" aria-describedby={descId}>
+      <div ref={poolRef} className="tb-pool" role="group" aria-label="Problem cards" aria-describedby={descId} data-tb-idle="">
         {a.items.map((it) => {
           if (assign[it.id] !== undefined) return <span key={it.id} className="tb-pool-gap" style={{ width: g.cw, height: g.ch }} aria-hidden="true" />;
           const wasBack = back.includes(it.id) && st.attempts > 0;
@@ -624,35 +640,27 @@ function SortBoard(props: P) {
         })}
         {free.length === 0 && <span className="tb-pool-done" aria-hidden="true">{celebrate ? "" : "All placed!"}</span>}
       </div>
+      <div className="tb-ready-cell">
+        <button
+          type="button"
+          className={`done-btn tb-ready ${locked && complete && canAct ? "is-model" : ""} ${celebrate ? "is-right" : ""}`}
+          data-testid="done"
+          aria-label={`Ready! Check my lamps${locked && complete && canAct ? ", glowing: press this one" : ""}`}
+          aria-disabled={!(canAct && complete)}
+          tabIndex={canAct && complete ? 0 : -1}
+          onClick={() => canAct && complete && props.act({ type: "SUBMIT", value: assign })}
+        >
+          <IconCheck />
+          <span className="tb-ready-word">Ready!</span>
+        </button>
+      </div>
       <Ghost drag={drag.drag} w={90} h={70}>{dragged && <CardArt art={dragged.art} ex={ex} />}</Ghost>
     </div>
   );
 }
 
-/** The tray: Ready for Help Signal; empty for the other boards (they answer on the board). */
-export function TwoSidesTray(props: P) {
-  const { st, act } = props;
-  const ready = useSyncExternalStore(readyStore.subscribe, readyStore.get, readyStore.get);
-  const ex = st.exercise;
-  if (!usesReady(ex)) return <div className="choice-tray placeholder tb-tray-empty" aria-hidden="true" />;
-  const value = ready.exId === ex.id ? ready.value : null;
-  const model = st.model !== null && st.phase === "answering";
-  const enabled = st.phase === "answering" && value !== null;
-  const right = st.phase === "solved" || (st.phase === "feedback" && !!st.feedback?.correct);
-  return (
-    <div className="choice-tray">
-      <button
-        type="button"
-        className={`done-btn tb-ready ${model && enabled ? "is-model" : ""} ${right ? "is-right" : ""}`}
-        data-testid="done"
-        aria-label={`Ready! Check my lamps${model && enabled ? ", glowing: press this one" : ""}`}
-        aria-disabled={!enabled}
-        tabIndex={enabled ? 0 : -1}
-        onClick={() => enabled && value !== null && act({ type: "SUBMIT", value })}
-      >
-        <IconCheck />
-        <span className="tb-ready-word">Ready!</span>
-      </button>
-    </div>
-  );
+/** The tray stays empty: every board answers on the board (Help Signal's Ready sits beside its lamps, so the tray's
+ * height goes back to the board on short landscape screens). */
+export function TwoSidesTray(_props: P) {
+  return <div className="choice-tray placeholder tb-tray-empty" aria-hidden="true" />;
 }
