@@ -113,9 +113,9 @@ export const NAME_FIRST: readonly NameSc[] = [
 
 /** Levels 4+: three more words (frustrated, nervous, lonely), 4 cards; mixed feelings accepted where both fit. */
 export const NAME_MORE: readonly NameSc[] = [
-  nm("more", "knot", "puff", "shoelace", ["frustrated"], ["proud", "excited", "lonely"], "Puff's kite string knot won't come undone, again and again. How might she feel?", "It keeps going wrong. Puff might feel frustrated.", "A tangled knot. Puff holds her head with gritted teeth."),
+  nm("more", "knot", "puff", "shoelace", ["frustrated"], ["proud", "excited", "lonely"], "Puff's kite string knot won't come undone, again and again. How might she feel?", "It keeps not working. Puff might feel frustrated.", "A tangled knot. Puff holds her head with gritted teeth."),
   nm("more", "tower", "gloop", "tower", ["frustrated"], ["proud", "excited", "lonely"], "Gloop's tower falls every time he adds the top block. How might he feel?", "It keeps falling, again and again. Gloop might feel frustrated.", "A falling block tower. Gloop holds his head with gritted teeth."),
-  nm("more", "drip", "hoot", "paint", ["frustrated"], ["proud", "excited", "lonely", "nervous"], "Hoot's paint keeps dripping over his lines. How might he feel?", "It keeps going wrong. Hoot might feel frustrated.", "Dripping paint. Hoot holds his head with gritted teeth."),
+  nm("more", "drip", "hoot", "paint", ["frustrated"], ["proud", "excited", "lonely", "nervous"], "Hoot's paint keeps dripping over his lines. How might he feel?", "It keeps not working. Hoot might feel frustrated.", "Dripping paint. Hoot holds his head with gritted teeth."),
   nm("more", "tip", "rumble", "boat", ["frustrated"], ["proud", "excited", "lonely"], "Rumble's paper boat keeps tipping over in the creek. How might he feel?", "It keeps tipping, again and again. Rumble might feel frustrated.", "A paper boat on its side. Rumble holds his head with gritted teeth."),
   nm("more", "catch", "bobbo", "ball", ["frustrated"], ["proud", "excited", "lonely", "nervous"], "Bobbo tries to catch the ball, but it slips again. How might he feel?", "It keeps slipping. Bobbo might feel frustrated.", "A ball. Bobbo holds his head with gritted teeth."),
   nm("more", "snap", "zuzu", "crayon", ["frustrated"], ["proud", "excited", "lonely"], "Zuzu's crayon keeps snapping when she presses. How might she feel?", "It keeps snapping. Zuzu might feel frustrated.", "A snapped crayon. Zuzu holds her head with gritted teeth."),
@@ -247,7 +247,7 @@ export const SIDES_MORE: readonly SidesSc[] = [
     "Thunder! Gloop loves storms; Puff wants to be inside. How might each feel?",
     "Gloop loves storms: excited. Puff wants to be inside: nervous.", "A storm cloud over the creek path."),
   sd("more", "newhut", "hut", side("zuzu", "hut", "exploring new places", ["excited", "happy"]), side("hoot", "chair", "the old hut", ["sad", "disappointed"]), ["proud", "frustrated"],
-    "A new hut! Zuzu loves new places; Hoot misses the old one. How might each feel?",
+    "New hut! Zuzu loves new places; Hoot misses the old one. How might each feel?",
     "Zuzu loves new places: excited. Hoot liked the old hut: sad.", "A new club hut by the creek."),
   sd("more", "knots", "shoelace", side("bobbo", "medal", "tying knots", ["proud", "happy"]), side("gloop", "kite", "flying his kite", ["frustrated"]), ["lonely", "nervous"],
     "Kite strings tangled. Bobbo untied his; Gloop's won't budge. How might each feel?",
@@ -409,18 +409,18 @@ const sr = (id: string, bumper: FriendId, other: FriendId, event: Pic, happened:
   };
 };
 export const SORRIES: readonly SorrySc[] = [
-  sr("tower", "gloop", "zuzu", "tower", "bumped Zuzu's tower", "bumped your tower", "Can I help build it again?", "but your tower was in the way anyway.", "fix", "A block tower knocked over."),
+  sr("tower", "gloop", "zuzu", "tower", "bumped Zuzu's tower", "bumped your tower", "Can I help build it again?", "but your tower was right in the way of my feet.", "fix", "A block tower knocked over."),
   sr("paint", "zuzu", "hoot", "paint", "spilled paint on Hoot's drawing", "spilled paint on your drawing", "Can I help you make a new one?", "but your drawing was too close to me.", "fix", "Paint spilled on a drawing."),
-  sr("castle", "bobbo", "puff", "sandcastle", "stepped on Puff's sandcastle", "stepped on your castle", "Can I help you fix it?", "but you built it on the path.", "fix", "A squashed sandcastle."),
+  sr("castle", "bobbo", "puff", "sandcastle", "stepped on Puff's sandcastle", "stepped on your castle", "Can I help you fix it?", "but you built it right in the middle of the path.", "fix", "A squashed sandcastle."),
   sr("splash", "puff", "rumble", "puddle", "splashed mud on Rumble's picture", "splashed mud on your picture", "Can I help you wipe it off?", "but you were standing too close.", "what", "A muddy picture by a puddle."),
-  sr("book", "hoot", "gloop", "book", "tore a page of Gloop's book", "tore your book's page", "Can I help tape it?", "but the page was loose anyway.", "fix", "A book with a torn page."),
+  sr("book", "hoot", "gloop", "book", "tore a page of Gloop's book", "tore your book's page", "Can I help tape it?", "but that old page was already loose and falling out anyway.", "fix", "A book with a torn page."),
   sr("kite", "rumble", "bobbo", "kite", "bent Bobbo's kite", "bent your kite", "Can I help you fix it?", "but it was a wobbly kite anyway.", "what", "A bent kite."),
-  sr("poster", "gloop", "puff", "poster", "spilled juice on Puff's poster", "spilled juice on your poster", "Can I help you dry it?", "but your poster was on my table.", "fix", "Juice spilled on a club poster."),
-  sr("crayon", "zuzu", "bobbo", "crayon", "snapped Bobbo's crayon", "snapped your crayon", "You can use mine.", "but it was a short crayon anyway.", "what", "A snapped crayon."),
+  sr("poster", "gloop", "puff", "poster", "spilled juice on Puff's poster", "spilled juice on your poster", "Can I help you dry it?", "but your poster was on my table where I always sit.", "fix", "Juice spilled on a club poster."),
+  sr("crayon", "zuzu", "bobbo", "crayon", "snapped Bobbo's crayon", "snapped your crayon", "You can use mine.", "but it was only a short little crayon anyway.", "what", "A snapped crayon."),
   sr("boat", "bobbo", "hoot", "boat", "squashed Hoot's paper boat", "squashed your boat", "Can I help fold a new one?", "but you left it on the bench.", "fix", "A squashed paper boat."),
-  sr("shell", "puff", "zuzu", "shell", "bumped Zuzu, and her shell fell", "bumped you", "Can I help find your shell?", "but you stopped too fast.", "what", "A shell on the ground."),
+  sr("shell", "puff", "zuzu", "shell", "bumped Zuzu, and her shell fell", "bumped you", "Can I help find your shell?", "but you stopped walking much too fast in front of me.", "what", "A shell on the ground."),
   sr("clay", "hoot", "rumble", "clay", "knocked Rumble's clay frog off the table", "knocked your frog off", "Can I help make it again?", "but it was too near the edge.", "fix", "A squashed clay frog."),
-  sr("hat", "rumble", "gloop", "hat", "sat on Gloop's paper hat", "sat on your hat", "Can I help make a new one?", "but you put it on my seat.", "fix", "A squashed paper hat."),
+  sr("hat", "rumble", "gloop", "hat", "sat on Gloop's paper hat", "sat on your hat", "Can I help make a new one?", "but you put it on my seat, so it's your fault.", "fix", "A squashed paper hat."),
 ];
 /** The "Sorry!" that runs off (card text and its spoken caption). */
 export const SORRY_RUN = "Sorry!";
@@ -446,7 +446,7 @@ export const CARDS: readonly SignalCard[] = [
   { id: "paper", level: "try", friend: "puff", pic: "letter", text: "Puff's paper fell on the floor." },
   { id: "blocks", level: "try", friend: "hoot", pic: "blocks", text: "Hoot's little tower fell over." },
   { id: "cap", level: "try", friend: "rumble", pic: "hat", text: "Rumble's cap fell off." },
-  { id: "page", level: "try", friend: "bobbo", pic: "book", text: "Bobbo lost his page in the book." },
+  { id: "page", level: "try", friend: "bobbo", pic: "book", text: "Bobbo's bookmark fell out of his book." },
   { id: "crayons", level: "try", friend: "zuzu", pic: "crayons", text: "Zuzu's crayons rolled off the table." },
   { id: "drip", level: "try", friend: "gloop", pic: "puddle", text: "Gloop spilled a little water." },
   { id: "tree", level: "ask", friend: "puff", pic: "tree-kite", text: "Puff's kite is stuck high in a tree." },

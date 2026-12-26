@@ -60,7 +60,7 @@ export const STATIC: Record<string, Line> = {
   "tb.hint.cue.done": { text: "What did {one} just do, all on their own?", speaker: HOOT, vary: { kind: FR.map(one) } },
   "tb.hint.cue.soon": { text: "What fun thing is coming soon for {one}?", speaker: HOOT, vary: { kind: FR.map(one) } },
   "tb.hint.cue.missed": { text: "What did {one} hope for that didn't happen?", speaker: HOOT, vary: { kind: FR.map(one) } },
-  "tb.hint.cue.again": { text: "What keeps going wrong for {one}, again and again?", speaker: HOOT, vary: { kind: FR.map(one) } },
+  "tb.hint.cue.again": { text: "What keeps not working for {one}, again and again?", speaker: HOOT, vary: { kind: FR.map(one) } },
   "tb.hint.cue.next": { text: "What is {one} about to do? How might that feel?", speaker: HOOT, vary: { kind: FR.map(one) } },
   "tb.hint.cue.alone": { text: "Look: does {one} want someone to be with?", speaker: HOOT, vary: { kind: FR.map(one) } },
   "tb.hint.lonely": { text: "Being alone isn't always lonely. Look at {one}'s smile.", speaker: HOOT, vary: { kind: FR.map(one) } },

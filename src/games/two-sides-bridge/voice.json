@@ -317,7 +317,7 @@
    }
   },
   "tb.hint.cue.again": {
-   "text": "What keeps going wrong for {one}, again and again?",
+   "text": "What keeps not working for {one}, again and again?",
    "speaker": "hoot",
    "vary": {
     "kind": [
@@ -985,7 +985,7 @@
    "speaker": "snug"
   },
   "tb.m.name.knot": {
-   "text": "It keeps going wrong. Puff might feel frustrated.",
+   "text": "It keeps not working. Puff might feel frustrated.",
    "speaker": "snug"
   },
   "tb.s.name.tower": {
@@ -1001,7 +1001,7 @@
    "speaker": "snug"
   },
   "tb.m.name.drip": {
-   "text": "It keeps going wrong. Hoot might feel frustrated.",
+   "text": "It keeps not working. Hoot might feel frustrated.",
    "speaker": "snug"
   },
   "tb.s.name.tip": {
@@ -1397,7 +1397,7 @@
    "speaker": "snug"
   },
   "tb.s.sides.newhut": {
-   "text": "A new hut! Zuzu loves new places; Hoot misses the old one. How might each feel?",
+   "text": "New hut! Zuzu loves new places; Hoot misses the old one. How might each feel?",
    "speaker": "snug"
   },
   "tb.m.sides.newhut": {
@@ -2141,7 +2141,7 @@
    "speaker": "snug"
   },
   "tb.c.but.tower": {
-   "text": "Sorry, but your tower was in the way anyway.",
+   "text": "Sorry, but your tower was right in the way of my feet.",
    "speaker": "snug"
   },
   "tb.s.missing.tower": {
@@ -2197,7 +2197,7 @@
    "speaker": "snug"
   },
   "tb.c.but.castle": {
-   "text": "Sorry, but you built it on the path.",
+   "text": "Sorry, but you built it right in the middle of the path.",
    "speaker": "snug"
   },
   "tb.s.missing.castle": {
@@ -2253,7 +2253,7 @@
    "speaker": "snug"
   },
   "tb.c.but.book": {
-   "text": "Sorry, but the page was loose anyway.",
+   "text": "Sorry, but that old page was already loose and falling out anyway.",
    "speaker": "snug"
   },
   "tb.s.missing.book": {
@@ -2309,7 +2309,7 @@
    "speaker": "snug"
   },
   "tb.c.but.poster": {
-   "text": "Sorry, but your poster was on my table.",
+   "text": "Sorry, but your poster was on my table where I always sit.",
    "speaker": "snug"
   },
   "tb.s.missing.poster": {
@@ -2337,7 +2337,7 @@
    "speaker": "snug"
   },
   "tb.c.but.crayon": {
-   "text": "Sorry, but it was a short crayon anyway.",
+   "text": "Sorry, but it was only a short little crayon anyway.",
    "speaker": "snug"
   },
   "tb.s.missing.crayon": {
@@ -2393,7 +2393,7 @@
    "speaker": "snug"
   },
   "tb.c.but.shell": {
-   "text": "Sorry, but you stopped too fast.",
+   "text": "Sorry, but you stopped walking much too fast in front of me.",
    "speaker": "snug"
   },
   "tb.s.missing.shell": {
@@ -2449,7 +2449,7 @@
    "speaker": "snug"
   },
   "tb.c.but.hat": {
-   "text": "Sorry, but you put it on my seat.",
+   "text": "Sorry, but you put it on my seat, so it's your fault.",
    "speaker": "snug"
   },
   "tb.s.missing.hat": {
@@ -2485,7 +2485,7 @@
    "speaker": "snug"
   },
   "tb.c.card.page": {
-   "text": "Bobbo lost his page in the book.",
+   "text": "Bobbo's bookmark fell out of his book.",
    "speaker": "snug"
   },
   "tb.c.card.crayons": {

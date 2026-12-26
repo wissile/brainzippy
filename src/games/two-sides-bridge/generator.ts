@@ -14,7 +14,7 @@ import {
  * Index 0–6 of a band hold the level's forms (newest first); index 7 is the finale (`closer`).
  *
  *   Lv  new idea (one)                                       the band's seven slots                              · finale
- *   0   tutorial: proud, excited, disappointed               name which name which name which which              · Plank Day (a name item)
+ *   0   tutorial: proud, excited, disappointed               which name which which name which which             · Plank Day (a name item)
  *   1   the same event, two different feelings               sides name which sides name sides which             · a Two Sides item
  *   2   what could help each friend                          sides name sides which name sides name              · Bridge Opening
  *   3   what listening looks like                            listen sides name listen sides name listen          · Bridge Opening
@@ -61,7 +61,7 @@ export const SKILL_OF: Record<Form, string> = {
 
 export type Slot = Form | readonly Form[];
 export const TB_LEVELS: readonly (readonly Slot[])[] = [
-  ["name", "which", "name", "which", "name", "which", "which"],
+  ["which", "name", "which", "which", "name", "which", "which"],
   ["sides", "name", "which", "sides", "name", "sides", "which"],
   ["sides", "name", "sides", "which", "name", "sides", "name"],
   ["listen", "sides", "name", "listen", "sides", "name", "listen"],
@@ -186,7 +186,7 @@ export function roundPlan(seed: number): Deal[][] {
   const cardBank = new Bank<SignalCard>(CARDS, (c) => c.id, rng);
   const storyBank = new Bank<Story>(STORIES, (s) => s.id, rng);
   const friends = new Bank<FriendId>(["zuzu", "gloop", "bobbo", "puff", "hoot", "rumble"], String, rng);
-  const turn = { pos: rng.int(0, 3), asked: rng.int(0, 2), v: rng.int(0, 5), good: rng.int(0, 1), sort: rng.int(0, 3) };
+  const turn = { pos: rng.int(0, 11), asked: rng.int(0, 2), v: rng.int(0, 5), good: rng.int(0, 1), sort: rng.int(0, 3) };
   const plan: Deal[][] = [];
   for (let lv = 0; lv <= TB_MAX_LEVEL; lv++) {
     const row: Deal[] = [];
@@ -194,7 +194,7 @@ export function roundPlan(seed: number): Deal[][] {
       const at = lv * BAND + i;
       const form = formAt(lv, i, band);
       const finale = i === BAND - 1;
-      const d: Deal = { form, sc: 0, pos: turn.pos++ % 4 };
+      const d: Deal = { form, sc: 0, pos: turn.pos++ };
       switch (form) {
         case "name":
           if (finale && lv === 0) {
@@ -238,7 +238,6 @@ export function roundPlan(seed: number): Deal[][] {
         case "sorry":
         case "missing":
           d.sc = idx(SORRIES, sorries.deal(at));
-          d.pos = turn.pos++ % 3;
           break;
         case "sort": {
           const three = lv >= NOW_LEVEL;
@@ -256,7 +255,6 @@ export function roundPlan(seed: number): Deal[][] {
         }
         case "another":
           d.sc = idx(ANOTHERS, anothers.deal(at));
-          d.pos = turn.pos++ % 3;
           d.v = [turn.v % ANOTHER_RIGHT.length, (turn.v + 1) % ANOTHER_SECRET.length, (turn.v + 2) % ANOTHER_GIVEUP.length];
           turn.v++;
           break;
