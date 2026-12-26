@@ -362,5 +362,7 @@
 .tj-track-more { flex: none; font: 800 0.9rem/1.2 var(--font-display); color: var(--ink); }
 
 /* small (race) charts: each column's amount above its stack, so the dollars can be read on a phone (QA M2) */
-.tj-chart.is-small .tj-col { padding-top: 16px; }
-.tj-col-amt { position: absolute; top: 0; left: 50%; translate: -50% 0; font: 800 0.75rem/1.2 var(--font-display); color: var(--ink); white-space: nowrap; }
+/* the amount sits a few px inside the area: Baloo's glyph box runs above its line box and the area clips */
+.tj-chart.is-small { row-gap: 6px; }
+.tj-chart.is-small .tj-col { padding-top: 22px; }
+.tj-col-amt { position: absolute; top: 4px; left: 50%; translate: -50% 0; font: 800 0.75rem/1.2 var(--font-display); color: var(--ink); white-space: nowrap; }
