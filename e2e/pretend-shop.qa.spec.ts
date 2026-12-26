@@ -792,18 +792,51 @@ async function grab(page: Page, clip: { x: number; y: number; width: number; hei
   const { data, info } = await sharp(buf).raw().toBuffer({ resolveWithObject: true });
   return { buf, px: (x: number, y: number) => { const i = (Math.min(info.height - 1, Math.max(0, Math.round(y))) * info.width + Math.min(info.width - 1, Math.max(0, Math.round(x)))) * info.channels; return [data[i]!, data[i + 1]!, data[i + 2]!] as const; }, w: info.width, h: info.height };
 }
+/* builder fix (measurement artefacts, CI integration 179f462; ported from month-planner c0282c5; thresholds unchanged):
+   - stale data-qa-text ids from an earlier pass stay on elements a later pass skips, so querySelector found the stale
+     element first and made the wrong text transparent (the stable 1.00 readings): each pass clears old ids;
+   - visually hidden text (clip rect(0 0 0 0) / a 1 px overflow-hidden box, as .sr-only) is not painted: skipped;
+   - each reading sits between two opaque grabs; if they differ the scene changed under it, so it is retried after
+     300 ms, up to 3 times (a reading that never holds still is reported, not dropped);
+   - the idle hand (GameRunner, after 9 s without input) is hidden while a pass measures. */
+const QA_SETTLE = '[data-testid="hand-pointer"] { visibility: hidden !important; }';
+async function settleHand(page: Page, on: boolean) {
+  await page.evaluate(([css, v]) => {
+    let st = document.getElementById("qa-settle");
+    if (v && !st) { st = document.createElement("style"); st.id = "qa-settle"; st.textContent = css as string; document.head.appendChild(st); }
+    if (!v && st) st.remove();
+  }, [QA_SETTLE, on] as const);
+}
+const sameShot = (a: { px: (x: number, y: number) => readonly number[]; w: number; h: number }, b: typeof a) => {
+  if (a.w !== b.w || a.h !== b.h) return false;
+  let diff = 0;
+  for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) if (ratio(a.px(x, y), b.px(x, y)) > 1.2) diff++;
+  return diff <= Math.max(2, a.w * a.h * 0.005);
+};
 /** Text contrast: the text's own colour against the pixels under it with the text hidden (10th-percentile worst). */
 async function textContrast(page: Page, tag: string, out: string[]) {
+  await settleHand(page, true);
+  await page.waitForTimeout(50);
   const items = await page.evaluate(() => {
     const res: { id: number; text: string; color: string; px: number; weight: number; r: { x: number; y: number; width: number; height: number } }[] = [];
     let k = 0;
+    for (const e of Array.from(document.querySelectorAll<HTMLElement>("[data-qa-text]"))) delete e.dataset.qaText;
+    const clipped = (el: HTMLElement) => {
+      for (let e: HTMLElement | null = el; e && e !== document.body; e = e.parentElement) {
+        const cs = getComputedStyle(e);
+        if (cs.clip === "rect(0px, 0px, 0px, 0px)") return true;
+        const b = e.getBoundingClientRect();
+        if ((b.width <= 1 || b.height <= 1) && cs.overflow !== "visible") return true;
+      }
+      return false;
+    };
     // board and tray text only (the prompt pill, top bar and bubbles are the shared runner's); the glyph box of the
     // text itself, inset, so a badge's or chip's ink border is never sampled as "background"
     for (const root of Array.from(document.querySelectorAll(".board, .tray"))) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const el = n.parentElement as HTMLElement | null;
-      if (!el || !n.textContent?.trim() || el.closest(".sr-only") || el instanceof SVGElement) continue;
+      if (!el || !n.textContent?.trim() || el.closest(".sr-only") || el instanceof SVGElement || clipped(el)) continue;
       const range = document.createRange();
       range.selectNodeContents(n);
       const g = range.getBoundingClientRect();
@@ -818,19 +851,40 @@ async function textContrast(page: Page, tag: string, out: string[]) {
     }
     return res;
   });
+  const setClear = (id: number, clear: boolean) => page.evaluate(([i, c]) => {
+    const e = document.querySelector<HTMLElement>(`[data-qa-text="${i}"]`);
+    if (!e) return false;
+    for (const p of ["color", "text-shadow"]) {
+      if (c) e.style.setProperty(p, p === "text-shadow" ? "none" : "transparent", "important");
+      else e.style.removeProperty(p);
+    }
+    return true;
+  }, [id, clear] as const);
   for (const it of items) {
     if (it.r.width < 2 || it.r.height < 2) continue;
     const fg = it.color.match(/\d+(\.\d+)?/g)!.slice(0, 3).map(Number);
-    await page.evaluate((id) => { const e = document.querySelector<HTMLElement>(`[data-qa-text="${id}"]`); if (e) { e.style.setProperty("color", "transparent", "important"); e.style.setProperty("text-shadow", "none", "important"); } }, it.id);
-    const g = await grab(page, it.r);
-    await page.evaluate((id) => { const e = document.querySelector<HTMLElement>(`[data-qa-text="${id}"]`); if (e) { e.style.removeProperty("color"); e.style.removeProperty("text-shadow"); } }, it.id);
-    const rs: number[] = [];
-    for (let y = 1; y < g.h - 1; y += 2) for (let x = 1; x < g.w - 1; x += 2) rs.push(ratio(fg, g.px(x, y)));
-    rs.sort((a, b) => a - b);
-    const worst = rs[Math.floor(rs.length * 0.25)] ?? 21; // the background under the glyphs (25th percentile)
     const large = it.px >= 24 || (it.px >= 18.66 && it.weight >= 700);
-    if (worst < (large ? 3 : 4.5)) out.push(`${tag}: text "${it.text}" ${worst.toFixed(2)}:1 (${it.px}px/${it.weight}, needs ${large ? 3 : 4.5})`);
+    const need = large ? 3 : 4.5;
+    let reading: number | null = null;
+    let gone = false;
+    for (let tryN = 0; tryN < 3; tryN++) {
+      if (tryN > 0) await page.waitForTimeout(300);
+      const before = await grab(page, it.r);
+      if (!(await setClear(it.id, true))) { gone = true; break; }
+      const g = await grab(page, it.r);
+      await setClear(it.id, false);
+      const after = await grab(page, it.r);
+      if (!sameShot(before, after)) continue;
+      const rs: number[] = [];
+      for (let y = 1; y < g.h - 1; y += 2) for (let x = 1; x < g.w - 1; x += 2) rs.push(ratio(fg, g.px(x, y)));
+      rs.sort((a, b) => a - b);
+      reading = rs[Math.floor(rs.length * 0.25)] ?? 21; // the background under the glyphs (25th percentile)
+      if (reading >= need) break;
+    }
+    if (reading === null && !gone) out.push(`${tag}: text "${it.text}" never held still for a reading (3 tries)`);
+    else if (reading !== null && reading < need) out.push(`${tag}: text "${it.text}" ${reading.toFixed(2)}:1 (${it.px}px/${it.weight}, needs ${need})`);
   }
+  await settleHand(page, false);
 }
 /** Focus ring: pixels that change between focused and not focused must reach 3:1 against the unfocused pixels (1.4.11 / 2.4.13). */
 async function ringContrast(page: Page, selector: string, tag: string, out: string[]) {
@@ -842,6 +896,7 @@ async function ringContrast(page: Page, selector: string, tag: string, out: stri
     await page.keyboard.press("Shift+Tab");
     await tabTo(page, selector, 80);
   }
+  await settleHand(page, true);
   await page.waitForTimeout(150);
   const r = await page.evaluate(() => { const b = document.activeElement!.getBoundingClientRect(); return { x: b.left, y: b.top, width: b.width, height: b.height }; });
   const pad = 16;
@@ -855,6 +910,7 @@ async function ringContrast(page: Page, selector: string, tag: string, out: stri
     const c = ratio(on.px(x, y), off.px(x, y));
     if (c > 1.2) { changed++; if (c >= 3) strong++; }
   }
+  await settleHand(page, false);
   const perim = 2 * (r.width + r.height);
   await sharp(on.buf).toFile(`${QA}/focus-${tag}.png`);
   if (strong < perim * 2) out.push(`${tag}: focus ring on ${selector}: ${strong} px reach 3:1 (needs ≥ ${Math.round(perim * 2)}, 2 px × perimeter); ${changed} px change at all`);
