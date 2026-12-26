@@ -319,8 +319,12 @@ export function nameExercise(sc: NameSc, lv: number, rng: Rng, index: number, po
   const right = sc.accepted[0]!;
   // mixed feelings: both fitting cards are shown (the child never has to pick two); the rest are contradicted feelings
   const alsoShown = four ? sc.accepted.slice(1) : [];
-  const contra = rng.shuffle([...sc.contra]).slice(0, n - 1 - alsoShown.length);
-  const ids = tag.tut ? ["proud", "disappointed", "excited"] as Feel[] : placeAt(rng, right, [...alsoShown, ...contra], pos % n);
+  // an excited item shows "proud" whenever its scene rules it out (nothing is done yet): a card on the same side of the
+  // face, so the situation, not a smile, picks the word (content review M7)
+  const pool = rng.shuffle([...sc.contra]);
+  const sameSide = right === "excited" && pool.includes("proud") ? ["proud" as Feel] : [];
+  const contra = [...sameSide, ...pool.filter((f) => !sameSide.includes(f))].slice(0, n - 1 - alsoShown.length);
+  const ids = tag.tut ? ["proud", "disappointed", "sad"] as Feel[] : placeAt(rng, right, [...alsoShown, ...contra], pos % n);
   const key = tag.tut ? "tutorial" : `${tag.plank ? "plank-" : ""}${sc.id}`;
   return {
     ...base(rng, "name", lv, index, key),
@@ -328,7 +332,9 @@ export function nameExercise(sc: NameSc, lv: number, rng: Rng, index: number, po
     objective: four ? `Name how ${N[sc.friend]} might feel with a finer feeling word (frustrated, nervous, lonely), including two feelings at once` : `Name how ${N[sc.friend]} might feel with a finer feeling word (proud, excited, disappointed)`,
     answer: { kind: "choice", correct: right, ...(alsoShown.length ? { also: alsoShown } : {}), options: ids.map(feelOption) },
     objectKind: kindOf(sc.friend),
-    params: { mode: modeOf("name"), sc: tag.tut ? 0 : tag.plank ? PLANK.indexOf(sc) : (four ? NAME_MORE : NAME_FIRST).indexOf(sc), set: four ? 1 : 0, plank: tag.plank ? 1 : 0, tut: tag.tut ? 1 : 0, level: lv },
+    // vf: from level 1 the first-words friend shows only a smile or no smile (not the answer's own face), so the
+    // situation picks the finer word (content review M7); the tutorial and Plank Day (level 0) keep the full face
+    params: { mode: modeOf("name"), sc: tag.tut ? 0 : tag.plank ? PLANK.indexOf(sc) : (four ? NAME_MORE : NAME_FIRST).indexOf(sc), set: four ? 1 : 0, plank: tag.plank ? 1 : 0, tut: tag.tut ? 1 : 0, level: lv, vf: !four && !tag.tut && !tag.plank && lv >= 1 ? 1 : 0 },
     prompt: { line: tag.tut ? "tb.s.tutorial" : `tb.s.${tag.plank ? "plank" : "name"}.${sc.id}`, text: sc.say },
     a11yDescription: `${sc.a11y} Feeling cards: ${listWords(ids.map((f) => lc(FEEL_WORD[f])))}. Choose how ${N[sc.friend]} might feel.`,
   };
@@ -411,7 +417,7 @@ export function listenExercise(lv: number, rng: Rng, index: number, d: Deal): Ge
   const order = placeAt(rng, sc.right, [...LISTEN_WRONG], d.pos % 3);
   return {
     ...base(rng, "listen", lv, index, sc.id),
-    objective: `Tell which picture shows ${N[sc.listener]} listening: turned to the friend, letting them finish`,
+    objective: `Tell which picture shows ${N[sc.listener]} listening: paying attention and letting the friend finish`,
     answer: { kind: "choice", correct: sc.right, options: order.map((p) => ({ id: p, text: LISTEN_TEXT[p], art: `listen~${p}`, say: `tb.c.listen.${p}` })) },
     objectKind: kindOf(sc.listener),
     params: { mode: modeOf("listen"), sc: d.sc, level: lv },
@@ -481,15 +487,17 @@ export function sortExercise(lv: number, rng: Rng, index: number, d: Deal): Gen 
   const lamps = LAMPS.slice(0, d.lamps ?? 2);
   const items = rng.shuffle(cards);
   const accept: Record<string, readonly string[]> = {};
-  for (const c of items) if (lampsFor(c.level).length > 1) accept[c.id] = lampsFor(c.level).slice(1);
+  const three = lamps.length === 3;
+  for (const c of items) if (lampsFor(c.level, three).length > 1) accept[c.id] = lampsFor(c.level, three).slice(1);
   return {
     ...base(rng, "sort", lv, index, items.map((c) => c.id).join("-")),
     objective: lamps.length === 3 ? "Sort problems: try first, ask for help, or tell a trusted grown-up right away when someone is hurt, lost or unsafe" : "Sort small problems: ones a friend can try first, and ones to ask for help with",
     answer: {
       kind: "match",
-      pairs: Object.fromEntries(items.map((c) => [c.id, lampsFor(c.level)[0]!])),
+      pairs: Object.fromEntries(items.map((c) => [c.id, lampsFor(c.level, three)[0]!])),
       ...(Object.keys(accept).length ? { accept } : {}),
-      items: items.map((c) => ({ id: c.id, text: c.text, art: `pic~${c.pic}`, say: `tb.c.card.${c.id}` })),
+      // the picture shows the card's own friend where it draws one (hurt, unkind, stuck up high)
+      items: items.map((c) => ({ id: c.id, text: c.text, art: `pic~${c.pic}~${c.friend}`, say: `tb.c.card.${c.id}` })),
       targets: lamps.map(lampOption),
     },
     objectKind: "tb-lamp",

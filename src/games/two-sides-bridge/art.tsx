@@ -108,12 +108,22 @@ const TB_ART: Record<TbProp, React.ReactNode> = {
   low: (<>{ground}<g stroke={INK} strokeWidth="3" strokeLinejoin="round"><rect x="20" y="66" width="24" height="10" rx="2" fill={WOOD} /><rect x="44" y="56" width="24" height="20" rx="2" fill={WOOD} /></g><Mini x={86} y={58} s={0.7} friend="zuzu" mood="calm" /><path d="M70 40 L100 40" stroke={INK} strokeWidth="2" strokeDasharray="4 4" /></>),
   shh: (<>{ground}<Mini x={60} y={54} s={1} friend="puff" mood="calm" /><path d="M60 40 L60 66" stroke={INK} strokeWidth="4" strokeLinecap="round" /><circle cx="60" cy="68" r="5" fill={CREW.puff} stroke={INK} strokeWidth="2.5" /><path d="M86 24 q8 -6 14 0 M90 34 q8 -4 12 2" fill="none" stroke={INK} strokeWidth="2.5" strokeLinecap="round" strokeDasharray="3 4" /></>),
   tell: (<>{ground}<Mini x={36} y={62} s={0.8} friend="gloop" mood="o" face="right" /><GrownUp x={88} y={48} s={0.95} /><path d="M52 34 L66 34 M60 28 L66 34 L60 40" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></>),
+  together: (<>{ground}<Mini x={42} y={56} s={0.78} friend="zuzu" mood="laugh" /><Mini x={78} y={56} s={0.78} friend="gloop" mood="laugh" /><path d="M58 62 Q60 58 62 62" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" /><Sparkle x={60} y={18} s={0.7} /><Sparkle x={24} y={26} s={0.5} /><Sparkle x={96} y={24} s={0.5} /></>),
+  broken: (<>{ground}<g stroke={INK} strokeWidth="4" strokeLinecap="round"><path d="M18 78 L18 34 M50 78 L50 34 M70 78 L70 52 M102 78 L102 34" /><path d="M18 42 L50 42 M70 60 L102 42" strokeWidth="3.5" /><path d="M50 56 L58 64 M70 52 L62 44" strokeWidth="3" /></g><path d="M56 30 l4 -8 l4 8 Z" fill="#FFD43B" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" /><path d="M60 26 l0 -1" stroke={INK} strokeWidth="2" /></>),
   watch: (<><Mini x={40} y={62} s={0.8} friend="bobbo" mood="o" face="right" /><path d="M58 44 L100 22 M58 50 L104 44" stroke={INK} strokeWidth="2" strokeDasharray="4 4" /><ellipse cx="96" cy="22" rx="18" ry="9" fill="#fff" stroke={INK} strokeWidth="3" /><ellipse cx="84" cy="18" rx="10" ry="7" fill="#fff" stroke={INK} strokeWidth="3" /></>),
 };
 
+/** Pictures that draw a friend: they always draw the card's own friend (content review M5). */
+const WITH_FRIEND: Partial<Record<TbProp, (f: FriendId) => React.ReactNode>> = {
+  hurt: (f) => (<>{ground}<Mini x={58} y={60} s={0.85} friend={f} mood="sad" /><g transform="rotate(-10 78 42)"><rect x="66" y="38" width="26" height="9" rx="4" fill="#FFE6BA" stroke={INK} strokeWidth="2.5" /></g><path d="M30 46 l-8 -4 M30 56 l-9 0 M92 58 l8 2" stroke={INK} strokeWidth="2.5" strokeLinecap="round" /></>),
+  unkind: (f) => (<><Mini x={84} y={60} s={0.8} friend={f} mood="sad" /><path d="M14 16 L58 16 Q66 16 66 24 L66 38 Q66 46 58 46 L40 46 L32 54 L34 46 L22 46 Q14 46 14 38 Z" fill="#fff" stroke={INK} strokeWidth="3" /><path d="M24 31 q4 -6 8 0 t8 0 t8 0 t8 0" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" /><path d="M70 30 L76 24 M72 40 L80 38" stroke={INK} strokeWidth="2.5" strokeLinecap="round" /></>),
+  climb: (f) => (<>{ground}<g stroke={INK} strokeWidth="4" strokeLinecap="round"><path d="M28 86 L28 18 M92 86 L92 18" /><path d="M28 30 L92 30 M28 50 L92 50 M28 70 L92 70" strokeWidth="3.5" /></g><Mini x={60} y={14} s={0.55} friend={f} mood="sad" /><Sweat x={74} y={4} s={0.6} /></>),
+};
 /** Any scene picture (Feelings Garden's props or this world's), in a 120 × 90 box. */
-export function Picture({ id }: { id: Pic }) {
+export function Picture({ id, friend }: { id: Pic; friend?: FriendId }) {
   if (isGardenProp(id)) return <ScenePicture id={id} />;
+  const draw = WITH_FRIEND[id as TbProp];
+  if (draw) return <svg className="tb-pic-svg" viewBox="0 0 120 90" aria-hidden="true">{draw(friend ?? "bobbo")}</svg>;
   return (
     <svg className="tb-pic-svg" viewBox="0 0 120 90" aria-hidden="true">
       {TB_ART[id as TbProp] ?? TB_ART.plank}
@@ -184,7 +194,7 @@ export function ListenArt({ pic, talker, listener }: { pic: ListenPic; talker: F
       {away && (
         <g>
           <circle cx="108" cy="30" r="7" fill="#FF6B6B" stroke={INK} strokeWidth="2.5" />
-          <path d="M100 44 Q104 36 106 38" fill="none" stroke={INK} strokeWidth="2" strokeDasharray="3 3" />
+          <path d="M60 50 L70 50 M58 60 L70 60 M62 70 L70 70" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
         </g>
       )}
     </svg>

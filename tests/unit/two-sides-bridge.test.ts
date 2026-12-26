@@ -108,7 +108,7 @@ describe("Two-Sides Bridge: registry, skills and day one", () => {
 });
 
 describe("Two-Sides Bridge: levels, generator and determinism", () => {
-  it("12 levels (maxLevel 11), one authored tutorial at difficulty 1 (Puff's kite: proud) that lints", () => {
+  it("12 levels (maxLevel 11), one authored tutorial at difficulty 1 (Puff's kite: proud, against disappointed and sad) that lints", () => {
     expect(twoSidesBridge.progression).toEqual({ roundLength: 8, maxLevel: 11, stepUpAfter: 3, stepDownAtAttempts: 3 });
     expect(twoSidesBridge.exercises).toEqual([twoSidesTutorial]);
     expect(twoSidesTutorial.tutorial).toBe(true);
@@ -116,6 +116,8 @@ describe("Two-Sides Bridge: levels, generator and determinism", () => {
     expect(lintExercise(twoSidesTutorial)).toEqual([]);
     expect(nameScOf(twoSidesTutorial)).toBe(TUTORIAL);
     expect(twoSidesTutorial.answer.kind === "choice" && twoSidesTutorial.answer.correct).toBe("proud");
+    // content review H1: "excited" could fit a kite that has just taken off, so it is never offered against it
+    expect(twoSidesTutorial.answer.kind === "choice" && twoSidesTutorial.answer.options.map((o) => o.id)).toEqual(["proud", "disappointed", "sad"]);
   });
 
   it("the level table: one new idea per level, slot 7 is the finale, level 0 has two forms of its one idea", () => {
@@ -328,6 +330,10 @@ describe("Two-Sides Bridge: exactly the defensible answers", () => {
       expect(LISTEN_RIGHT).toContain(ok[0]);
       expect(wrong.sort()).toEqual(["away", "over"]);
     }
+    // content review M1: the right cards don't share an opening the wrong ones lack, and nothing says "turns to"
+    const right = LISTEN_RIGHT.map((p) => catalogue().lines[`tb.c.listen.${p}`]!.text.split(" ").slice(0, 2).join(" "));
+    expect(new Set(right).size).toBe(right.length);
+    expect(JSON.stringify(catalogue().lines)).not.toMatch(/turns to|facing away/i);
     // a friend who fidgets while listening is listening (inclusion)
     expect(LISTENS.some((s) => s.right === "fidget")).toBe(true);
     const words = JSON.stringify(catalogue().lines);
@@ -360,12 +366,14 @@ describe("Two-Sides Bridge: exactly the defensible answers", () => {
       const o = ex.answer.kind === "choice" ? ex.answer.options : [];
       return Math.max(...o.map((x) => x.text!.length)) === o.find((x) => x.id === "real")!.text!.length;
     }).length;
-    expect(longest / byForm("sorry").length).toBeLessThan(1);
+    expect(longest / byForm("sorry").length).toBeLessThanOrEqual(0.6);
   });
 
   it("Help Signal: hurt / lost / unsafe cards accept only 'right away'; small problems never accept it; both-lamp cards only with three lamps", () => {
     for (const c of CARDS) {
       if (c.level === "now") expect(lampsFor(c.level)).toEqual(["now"]);
+      // asking a grown-up is never a mistake: an ask card takes the right-away lamp too (content review M3)
+      else if (c.level === "ask") { expect(lampsFor(c.level, true)).toEqual(["ask", "now"]); expect(lampsFor(c.level, false)).toEqual(["ask"]); }
       else expect(lampsFor(c.level)).not.toContain("now");
       if (/hurt|lost|unsafe|can't find|keeps|glass|stuck up high/i.test(c.text)) expect(c.level, c.id).toBe("now");
     }
@@ -375,7 +383,7 @@ describe("Two-Sides Bridge: exactly the defensible answers", () => {
       for (const it of a.items) {
         const c = CARDS.find((x) => x.id === it.id)!;
         const ok = a.targets.filter((t) => a.pairs[it.id] === t.id || a.accept?.[it.id]?.includes(t.id)).map((t) => t.id);
-        expect(ok.sort(), ex.id).toEqual([...lampsFor(c.level)].sort());
+        expect(ok.sort(), ex.id).toEqual([...lampsFor(c.level, a.targets.length === 3)].sort());
         // every card has at least one lamp that doesn't fit (the last card is never free)
         expect(ok.length, ex.id).toBeLessThan(a.targets.length);
       }
@@ -409,6 +417,72 @@ describe("Two-Sides Bridge: exactly the defensible answers", () => {
   });
 });
 
+describe("Two-Sides Bridge: content review fixes (2026-12-26)", () => {
+  it("H2: a nervous friend shows a worry clue, never just a preference; thunder never offers excited", () => {
+    for (const sc of [...ALL_SIDES, ...HELPS.map((h) => ({ id: h.id, a: { ...h.a, accepted: [h.a.feel] }, b: { ...h.b, accepted: [h.b.feel] }, say: h.say, model: h.model }))])
+      for (const side of [sc.a, sc.b]) if (side.accepted.includes("nervous")) expect(`${side.wantText} ${sc.model}`, sc.id).not.toMatch(/\blikes?\b/);
+    expect(NAME_MORE.find((s) => s.id === "thunder")!.contra).not.toContain("excited");
+    expect(NAME_MORE.find((s) => s.id === "thunder")!.say).toMatch(/covers his ears/);
+  });
+  it("H3: no unsafe secret in this world (Summit Camp brings it in, with scaffolding)", () => {
+    expect(JSON.stringify(catalogue().lines)).not.toMatch(/secret that|unsafe secret/i);
+    expect(ANOTHERS.some((a) => /secret/i.test(a.problem))).toBe(false);
+  });
+  it("H4: lost cards are about a friend who notices someone else is lost", () => {
+    const lost = CARDS.filter((c) => /lost|can't find/i.test(c.text));
+    expect(lost.length).toBeGreaterThanOrEqual(2);
+    for (const c of lost) expect(c.text, c.id).toMatch(/^\w+ sees that \w+ is lost/);
+  });
+  it("M2: every name hint's situation claim matches the scenario (on their own, about to, worrying)", () => {
+    for (const sc of [...NAME_FIRST, ...NAME_MORE, ...PLANK, TUTORIAL]) {
+      const right = sc.accepted[0];
+      if (right === "proud" && !sc.cue) expect(sc.say, sc.id).toMatch(/himself|herself|his own|her own/);
+      if (sc.cue === "done") expect(sc.say, sc.id).toMatch(/himself|herself|own/);
+      if (right === "nervous" && !sc.cue) expect(sc.say, sc.id).toMatch(/next|first day|waits|turn/i);
+      if (sc.cue === "worry") expect(sc.accepted).toContain("nervous");
+    }
+    // "Whatever." on a sorry that already offers a fix asks about saying what happened
+    const m = byForm("missing").find((e) => SORRIES[e.params!.sc!]!.missing === "what")!;
+    expect(hintFor({ exercise: m, lastAnswer: "whatever" })).toBe("tb.hint.whatever.what");
+    // a small problem on the other small-problem lamp: the three-lamp model explains that rule too
+    const sort = byForm("sort").find((e) => lampsOf(e) === 3 && cardsOf(e).some((c) => c.level === "try"))!;
+    const t = cardsOf(sort).find((c) => c.level === "try")!;
+    const v = Object.fromEntries(cardsOf(sort).map((c) => [c.id, lampsFor(c.level)[0]!]));
+    expect(modelLines(sort, { ...v, [t.id]: "ask" })).toContain("tb.m.sort.two");
+  });
+  it("M3: the right-away explanation and hints say a child won't be in trouble for telling", () => {
+    for (const k of ["tb.help.now", "tb.hint.now", "tb.help.another", "tb.hint.another"]) expect(text(k), k).toMatch(/won't be in trouble/);
+    expect(text("tb.hint.try")).toMatch(/^Telling a grown-up is always OK/);
+  });
+  it("M5: a picture that draws a friend always draws the card's own friend; a broken thing shows nobody", () => {
+    for (const ex of byForm("sort")) if (ex.answer.kind === "match") for (const it of ex.answer.items) {
+      const c = CARDS.find((x) => x.id === it.id)!;
+      expect(it.art, it.id).toBe(`pic~${c.pic}~${c.friend}`);
+    }
+    for (const a of ANOTHERS) if (/saw a broken/.test(a.problem)) expect(a.pic, a.id).toBe("broken");
+  });
+  it("M6: at most a third of the finale ideas share their friend's bubble picture; some finales are decided by the feeling", () => {
+    let same = 0;
+    for (const h of HELPS) for (const s of [h.a, h.b]) if (s.want === s.idea.pic) same++;
+    expect(same / (HELPS.length * 2)).toBeLessThanOrEqual(1 / 3);
+    const byFeel = HELPS.filter((h) => h.a.want === h.b.want);
+    expect(byFeel.length).toBeGreaterThanOrEqual(4);
+    for (const h of byFeel) { expect(h.a.feel).not.toBe(h.b.feel); expect(h.say).toMatch(/how they feel/); }
+  });
+  it("M7: from level 1 the first-words friend shows only a smile or not (vf); excited items offer proud when it is ruled out", () => {
+    for (const ex of byForm("name")) {
+      const sc = nameScOf(ex);
+      if (sc.set === "first") expect(ex.params!.vf, ex.id).toBe(levelOf(ex) >= 1 ? 1 : 0);
+      if (sc.set === "first" && sc.accepted[0] === "excited" && sc.contra.includes("proud") && ex.answer.kind === "choice") expect(ex.answer.options.map((o) => o.id), ex.id).toContain("proud");
+    }
+  });
+  it("L8: the joke's target role is even (2 each)", () => {
+    const t = new Map<string, number>();
+    for (const j of JOKES) t.set(j.b.friend, (t.get(j.b.friend) ?? 0) + 1);
+    expect([...t.values()].every((n) => n === 2)).toBe(true);
+  });
+});
+
 describe("Two-Sides Bridge: hints, model, praise and story", () => {
   it("first miss: every wrong option gets a diagnosed line that exists, never names an answer card, and never fits the picked card", () => {
     for (const ex of all) {
@@ -434,6 +508,9 @@ describe("Two-Sides Bridge: hints, model, praise and story", () => {
     expect(nameHint(["lonely"], "frustrated")).toBe("tb.hint.cue.alone");
     expect(nameHint(["happy"], "lonely")).toBe("tb.hint.lonely");
     expect(nameHint(["nervous", "excited"], "proud")).toBe("tb.hint.cue.next");
+    expect(nameHint(["nervous"], "lonely", "worry")).toBe("tb.hint.cue.worry");
+    expect(nameHint(["proud"], "sad", "managed")).toBe("tb.hint.up");
+    expect(nameHint(["proud"], "happy", "managed")).toBe("tb.hint.cue.managed");
     // the face hint fits only the fitting side: "a big smile" never for a frown, and so on
     expect(text("tb.hint.up")).toMatch(/smile/);
     expect(text("tb.hint.down")).toMatch(/isn't smiling/);
@@ -451,14 +528,16 @@ describe("Two-Sides Bridge: hints, model, praise and story", () => {
     const help = byForm("help")[0]!;
     const h = helpScOf(help);
     expect(hintFor({ exercise: help, lastAnswer: { [h.a.friend]: "stop", [h.b.friend]: h.b.idea.id } })).toBe("tb.hint.stop");
-    expect(hintFor({ exercise: help, lastAnswer: { [h.a.friend]: h.b.idea.id, [h.b.friend]: h.a.idea.id } })).toBe("tb.hint.wanted");
+    expect(hintFor({ exercise: help, lastAnswer: { [h.a.friend]: h.b.idea.id, [h.b.friend]: h.a.idea.id } })).toBe(h.a.want === h.b.want ? "tb.hint.feel" : "tb.hint.wanted");
     const sort = byForm("sort").find((e) => lampsOf(e) === 3)!;
     const cards = cardsOf(sort);
     const now = cards.find((c) => c.level === "now")!;
     const v: Record<string, string> = Object.fromEntries(cards.map((c) => [c.id, lampsFor(c.level)[0]!]));
     expect(sortMiss(sort, { ...v, [now.id]: "try" })).toBe("now");
-    const small = cards.find((c) => c.level === "try" || c.level === "ask")!;
-    expect(sortMiss(sort, { ...v, [small.id]: "now" })).toBe("try");
+    const small = cards.find((c) => c.level === "try" || c.level === "both");
+    if (small) expect(sortMiss(sort, { ...v, [small.id]: "now" })).toBe("try");
+    const ask = cards.find((c) => c.level === "ask");
+    if (ask) expect(sortMiss(sort, { ...v, [ask.id]: "now" })).toBeNull();
     expect(text("tb.hint.now")).toMatch(/not tattling/);
   });
 
@@ -551,7 +630,9 @@ describe("Two-Sides Bridge: voice, words and safety", () => {
       const right = a.kind === "choice" ? a.correct : a.kind === "match" ? a.pairs : "";
       for (const l of praiseFor(ex, { attempts: 1, lastAnswer: right as AnswerValue })) expect(used(l, ex.objectKind), `${ex.id} praise ${l}`).toBe(true);
     }
-    for (const [k, v] of Object.entries(lines)) expect(["snug", "hoot"], k).toContain(v.speaker);
+    for (const [k, v] of Object.entries(lines)) expect(k.startsWith("tb.c.") ? ["snug", "narrator"] : ["snug", "hoot"], k).toContain(v.speaker);
+    // the quoted less kind cards are read by the neutral narrator, never Snug (content review L3)
+    for (const k of Object.keys(lines)) if (/^tb\.c\.(ask\.\w+\.no|but\.|blame|whatever)/.test(k)) expect(lines[k]!.speaker, k).toBe("narrator");
     for (const v of Object.values(lines)) expect(v.text).not.toMatch(/\{(?!one\}|friend\}|feeling\})/);
   });
 
@@ -581,7 +662,7 @@ describe("Two-Sides Bridge: voice, words and safety", () => {
     expect(words).not.toMatch(/\b(mum|mom|dad|mother|father|brother|sister|grandma|grandpa|baby|bedroom|kitchen at home|divorce|moving house|died|death|sick|hospital|police|fire|weapon|stranger|diet|fat|thin)\b/i);
     // "a grown-up at home" is the one allowed family role (a help card)
     const homes = Object.entries(lines).filter(([, v]) => /\bhome\b/i.test(v.text)).map(([k]) => k);
-    expect(homes).toEqual(["tb.c.another.right.2"]);
+    expect(homes).toEqual([]);
     for (const k of Object.keys(lines)) if (/\btb\.s\./.test(k)) expect(lines[k]!.text.replace(/"[^"]*"/g, ""), k).not.toMatch(/\byou\b/i);
   });
 

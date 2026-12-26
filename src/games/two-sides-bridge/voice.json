@@ -187,7 +187,7 @@
    "speaker": "snug"
   },
   "tb.story.outro2.help": {
-   "text": "You knew when to ask for help.",
+   "text": "You thought about when to ask for help.",
    "speaker": "snug"
   },
   "tb.story.outro3": {
@@ -235,15 +235,15 @@
    "speaker": "hoot"
   },
   "tb.help.now": {
-   "text": "If someone is hurt, lost or unsafe, tell a trusted grown-up right away.",
+   "text": "Hurt, lost or unsafe? Tell a trusted grown-up right away. You won't be in trouble for telling.",
    "speaker": "hoot"
   },
   "tb.help.another": {
-   "text": "If one grown-up can't help, tell another one. Keep telling.",
+   "text": "If one grown-up can't help, tell another one. Keep telling. You won't be in trouble for telling.",
    "speaker": "hoot"
   },
   "tb.help.joke": {
-   "text": "A joke is only fun if everyone is laughing.",
+   "text": "A joke is fun when everyone enjoys it.",
    "speaker": "hoot"
   },
   "tb.hint.up": {
@@ -318,6 +318,34 @@
   },
   "tb.hint.cue.again": {
    "text": "What keeps not working for {one}, again and again?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-zuzu",
+     "tb-gloop",
+     "tb-bobbo",
+     "tb-puff",
+     "tb-hoot",
+     "tb-rumble"
+    ]
+   }
+  },
+  "tb.hint.cue.managed": {
+   "text": "What did {one} just manage to do?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-zuzu",
+     "tb-gloop",
+     "tb-bobbo",
+     "tb-puff",
+     "tb-hoot",
+     "tb-rumble"
+    ]
+   }
+  },
+  "tb.hint.cue.worry": {
+   "text": "What is happening to {one}? Could it feel worrying?",
    "speaker": "hoot",
    "vary": {
     "kind": [
@@ -415,7 +443,7 @@
    }
   },
   "tb.hint.away": {
-   "text": "{one} is quiet, but is {one} paying attention?",
+   "text": "{one} ran off to play. Is {one} paying attention to the story?",
    "speaker": "hoot",
    "vary": {
     "kind": [
@@ -478,12 +506,23 @@
    "text": "How might the other friend feel hearing that? What could help fix it?",
    "speaker": "hoot"
   },
+  "tb.hint.whatever.what": {
+   "text": "How might the other friend feel hearing that? What could {one} say about what happened?",
+   "speaker": "hoot",
+   "vary": {
+    "kind": [
+     "tb-puff",
+     "tb-rumble",
+     "tb-zuzu"
+    ]
+   }
+  },
   "tb.hint.now": {
-   "text": "When someone is hurt, lost or unsafe, a grown-up needs to know right away. That's not tattling.",
+   "text": "Hurt, lost or unsafe? A grown-up needs to know now. That's not tattling. You won't be in trouble.",
    "speaker": "hoot"
   },
   "tb.hint.try": {
-   "text": "Is anyone hurt, lost or unsafe? If not, they could try first, or ask for help.",
+   "text": "Telling a grown-up is always OK. Is anyone hurt, lost or unsafe? If not, try it first.",
    "speaker": "hoot"
   },
   "tb.hint.self": {
@@ -495,7 +534,7 @@
    "speaker": "hoot"
   },
   "tb.hint.another": {
-   "text": "Grown-ups can be busy. Who else could {one} tell?",
+   "text": "Grown-ups can be busy. Who else could {one} tell? You won't be in trouble for telling.",
    "speaker": "hoot",
    "vary": {
     "kind": [
@@ -524,6 +563,10 @@
   },
   "tb.hint.stop": {
    "text": "Feelings can't be switched off. What could help each friend feel better?",
+   "speaker": "hoot"
+  },
+  "tb.hint.feel": {
+   "text": "Look at how each friend feels. What could help each one?",
    "speaker": "hoot"
   },
   "tb.hint.wanted": {
@@ -567,7 +610,7 @@
    "speaker": "snug"
   },
   "tb.praise.word": {
-   "text": "Yes! You read what happened to {one}.",
+   "text": "Yes! You noticed what happened to {one}.",
    "speaker": "snug",
    "vary": {
     "kind": [
@@ -597,7 +640,7 @@
    "speaker": "snug"
   },
   "tb.praise.which": {
-   "text": "That story fits the feeling. You thought it through!",
+   "text": "That story fits the feeling!",
    "speaker": "snug"
   },
   "tb.praise.sides": {
@@ -734,11 +777,11 @@
   },
   "tb.c.blame": {
    "text": "But you put it in my way.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.c.whatever": {
    "text": "Whatever.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.c.idea.stop": {
    "text": "Tell them to stop feeling that way",
@@ -865,7 +908,7 @@
    "speaker": "snug"
   },
   "tb.m.name.song": {
-   "text": "Bobbo practised and did it. He might feel proud.",
+   "text": "Bobbo practiced and did it. He might feel proud.",
    "speaker": "snug"
   },
   "tb.s.name.boat": {
@@ -908,11 +951,11 @@
    "text": "Something fun is coming tomorrow. Hoot might feel excited.",
    "speaker": "snug"
   },
-  "tb.s.name.fireworks": {
-   "text": "Tonight there will be fireworks over the creek! How might Gloop feel?",
+  "tb.s.name.lanterns": {
+   "text": "Tonight there's a lantern show by the creek! How might Gloop feel?",
    "speaker": "snug"
   },
-  "tb.m.name.fireworks": {
+  "tb.m.name.lanterns": {
    "text": "Something fun is coming tonight. Gloop might feel excited.",
    "speaker": "snug"
   },
@@ -965,7 +1008,7 @@
    "speaker": "snug"
   },
   "tb.s.name.show": {
-   "text": "The puppet show is cancelled. Puff waited all week. How might she feel?",
+   "text": "The puppet show is canceled. Puff waited all week. How might she feel?",
    "speaker": "snug"
   },
   "tb.m.name.show": {
@@ -1061,7 +1104,7 @@
    "speaker": "snug"
   },
   "tb.s.name.thunder": {
-   "text": "Thunder rumbles far away on the club walk. How might Rumble feel?",
+   "text": "Thunder rumbles on the club walk. Rumble covers his ears. How might he feel?",
    "speaker": "snug"
   },
   "tb.m.name.thunder": {
@@ -1188,12 +1231,12 @@
    "text": "A party coming soon could make a friend feel excited.",
    "speaker": "snug"
   },
-  "tb.c.story.fireworks": {
-   "text": "Fireworks tonight",
+  "tb.c.story.lanterns": {
+   "text": "Lantern show tonight",
    "speaker": "snug"
   },
-  "tb.m.which.fireworks": {
-   "text": "Fireworks tonight could make a friend feel excited.",
+  "tb.m.which.lanterns": {
+   "text": "A lantern show tonight could make a friend feel excited.",
    "speaker": "snug"
   },
   "tb.c.story.camp": {
@@ -1237,11 +1280,35 @@
    "speaker": "snug"
   },
   "tb.c.story.show": {
-   "text": "Show cancelled",
+   "text": "Show canceled",
    "speaker": "snug"
   },
   "tb.m.which.show": {
-   "text": "A cancelled show could make a friend feel disappointed.",
+   "text": "A canceled show could make a friend feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.c.story.icecream": {
+   "text": "Ice cream fell",
+   "speaker": "snug"
+  },
+  "tb.m.which.icecream": {
+   "text": "Dropping an ice cream could make a friend feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.c.story.rained": {
+   "text": "Kite day rained out",
+   "speaker": "snug"
+  },
+  "tb.m.which.rained": {
+   "text": "Kite day rained out could make a friend feel disappointed.",
+   "speaker": "snug"
+  },
+  "tb.c.story.party": {
+   "text": "Club party soon",
+   "speaker": "snug"
+  },
+  "tb.m.which.party": {
+   "text": "A club party coming soon could make a friend feel excited.",
    "speaker": "snug"
   },
   "tb.c.story.wave": {
@@ -1293,7 +1360,7 @@
    "speaker": "snug"
   },
   "tb.s.sides.cake": {
-   "text": "Rumble and Gloop baked cakes. Rumble's got the ribbon. How might each feel?",
+   "text": "Rumble and Gloop baked cakes. Rumble's cake got the ribbon. How might each feel?",
    "speaker": "snug"
   },
   "tb.m.sides.cake": {
@@ -1333,7 +1400,7 @@
    "speaker": "snug"
   },
   "tb.s.sides.sun": {
-   "text": "A hot, sunny day! Gloop wanted shade; Puff loves splashing. How might each feel?",
+   "text": "Hot sun, no shade! Gloop wanted shade; Puff loves splashing. How might each feel?",
    "speaker": "snug"
   },
   "tb.m.sides.sun": {
@@ -1341,7 +1408,7 @@
    "speaker": "snug"
   },
   "tb.s.sides.wet": {
-   "text": "Board games inside today. Rumble loves them; Zuzu wanted ball outside. How might each feel?",
+   "text": "Games inside. Rumble loves them; Zuzu wanted to play ball outside. How might each feel?",
    "speaker": "snug"
   },
   "tb.m.sides.wet": {
@@ -1357,11 +1424,11 @@
    "speaker": "snug"
   },
   "tb.s.sides.stage": {
-   "text": "Show time! Puff loves the stage; Rumble likes the back row. How might each feel?",
+   "text": "Show time! Puff loves the stage; Rumble's knees wobble. How might each feel?",
    "speaker": "snug"
   },
   "tb.m.sides.stage": {
-   "text": "Puff loves the stage: excited. Rumble likes the back row: nervous.",
+   "text": "Puff loves the stage: excited. Rumble's knees wobble: he might feel nervous.",
    "speaker": "snug"
   },
   "tb.s.sides.pairs": {
@@ -1373,11 +1440,11 @@
    "speaker": "snug"
   },
   "tb.s.sides.climb": {
-   "text": "New climbing wall! Hoot loves climbing; Bobbo likes staying low. How might each feel?",
+   "text": "Climbing wall! Hoot loves it; Bobbo grips the rail. How might each feel?",
    "speaker": "snug"
   },
   "tb.m.sides.climb": {
-   "text": "Hoot loves climbing: excited. Bobbo likes staying low: nervous.",
+   "text": "Hoot loves climbing: excited. Bobbo grips the rail: he might feel nervous.",
    "speaker": "snug"
   },
   "tb.s.sides.windy": {
@@ -1389,11 +1456,11 @@
    "speaker": "snug"
   },
   "tb.s.sides.storm": {
-   "text": "Thunder! Gloop loves storms; Puff wants to be inside. How might each feel?",
+   "text": "Thunder! Gloop loves storms; Puff covers her ears. How might each feel?",
    "speaker": "snug"
   },
   "tb.m.sides.storm": {
-   "text": "Gloop loves storms: excited. Puff wants to be inside: nervous.",
+   "text": "Gloop loves storms: excited. Puff covers her ears: she might feel nervous.",
    "speaker": "snug"
   },
   "tb.s.sides.newhut": {
@@ -1413,11 +1480,11 @@
    "speaker": "snug"
   },
   "tb.s.sides.wheel": {
-   "text": "The big wheel! Rumble loves it; Zuzu likes the little train. How might each feel?",
+   "text": "The big wheel! Rumble loves it; Zuzu's hands shake. How might each feel?",
    "speaker": "snug"
   },
   "tb.m.sides.wheel": {
-   "text": "Rumble loves the big wheel: excited. Zuzu likes the little train: nervous.",
+   "text": "Rumble loves the big wheel: excited. Zuzu's hands shake: she might feel nervous.",
    "speaker": "snug"
   },
   "tb.s.sides.lanterns": {
@@ -1517,11 +1584,11 @@
    "speaker": "snug"
   },
   "tb.s.joke.lantern": {
-   "text": "Rumble joked about Gloop's lantern and laughed. Gloop didn't. How might each feel?",
+   "text": "Rumble joked about Hoot's lantern and laughed. Hoot didn't. How might each feel?",
    "speaker": "snug"
   },
   "tb.m.joke.lantern": {
-   "text": "Rumble laughed: he might feel happy. Gloop looks down: sad, or angry.",
+   "text": "Rumble laughed: he might feel happy. Hoot looks down: sad, or angry.",
    "speaker": "snug"
   },
   "tb.s.help.rain": {
@@ -1573,11 +1640,11 @@
    "speaker": "snug"
   },
   "tb.s.help.goose": {
-   "text": "A goose waddles by. Bring each friend an idea that fits what they wanted.",
+   "text": "A goose waddles by. Bring each friend an idea that fits how they feel.",
    "speaker": "snug"
   },
   "tb.m.help.goose": {
-   "text": "Gloop loves birds: watch the goose. Zuzu wants to keep back: stand back together.",
+   "text": "Gloop is excited: watch the goose together. Zuzu is nervous: stand back together.",
    "speaker": "snug"
   },
   "tb.c.idea.watchgoose": {
@@ -1589,11 +1656,11 @@
    "speaker": "snug"
   },
   "tb.s.help.show": {
-   "text": "Show time! Bring each friend an idea that fits what they wanted.",
+   "text": "Show time! Bring each friend an idea that fits how they feel.",
    "speaker": "snug"
   },
   "tb.m.help.show": {
-   "text": "Puff loves singing: clap for her. Hoot wants to help backstage: pull the curtain.",
+   "text": "Puff is excited to sing: clap for her. Hoot is nervous: help with the curtain.",
    "speaker": "snug"
   },
   "tb.c.idea.clap": {
@@ -1609,7 +1676,7 @@
    "speaker": "snug"
   },
   "tb.m.help.race": {
-   "text": "Rumble has a partner: cheer for his boat. Bobbo wants a partner: ask him!",
+   "text": "Rumble is racing his boat: cheer for it. Bobbo wants a partner: ask him!",
    "speaker": "snug"
   },
   "tb.c.idea.cheerboat": {
@@ -1653,11 +1720,11 @@
    "speaker": "snug"
   },
   "tb.s.help.wall": {
-   "text": "Climbing wall! Bring each friend an idea that fits what they wanted.",
+   "text": "Climbing wall! Bring each friend an idea that fits how they feel.",
    "speaker": "snug"
   },
   "tb.m.help.wall": {
-   "text": "Zuzu loves climbing: cheer her on. Rumble likes it low: use the low steps.",
+   "text": "Zuzu is excited: cheer her climb. Rumble is nervous: try the low steps.",
    "speaker": "snug"
   },
   "tb.c.idea.cheerclimb": {
@@ -1669,11 +1736,11 @@
    "speaker": "snug"
   },
   "tb.s.help.storm": {
-   "text": "Thunder! Bring each friend an idea that fits what they wanted.",
+   "text": "Thunder! Bring each friend an idea that fits how they feel.",
    "speaker": "snug"
   },
   "tb.m.help.storm": {
-   "text": "Bobbo loves storms: watch the clouds. Puff wants to be inside: walk her back.",
+   "text": "Bobbo is excited: watch the clouds. Puff is nervous: walk her back to the hut.",
    "speaker": "snug"
   },
   "tb.c.idea.clouds": {
@@ -1733,11 +1800,11 @@
    "speaker": "snug"
   },
   "tb.s.help.fair": {
-   "text": "At the fair! Bring each friend an idea that fits what they wanted.",
+   "text": "At the fair! Bring each friend an idea that fits how they feel.",
    "speaker": "snug"
   },
   "tb.m.help.fair": {
-   "text": "Hoot loves the big wheel: ride it. Gloop likes the little train: ride that!",
+   "text": "Hoot is excited: ride the big wheel. Gloop is nervous: ride the little train.",
    "speaker": "snug"
   },
   "tb.c.idea.ride": {
@@ -1749,15 +1816,15 @@
    "speaker": "snug"
   },
   "tb.c.listen.nod": {
-   "text": "Turns to them and nods",
+   "text": "Nods and lets them finish",
    "speaker": "snug"
   },
   "tb.c.listen.wait": {
-   "text": "Turns to them and waits",
+   "text": "Waits quietly for them to finish",
    "speaker": "snug"
   },
   "tb.c.listen.fidget": {
-   "text": "Turns to them, squeezing a stone",
+   "text": "Squeezes a stone and lets them finish",
    "speaker": "snug"
   },
   "tb.c.listen.over": {
@@ -1765,7 +1832,7 @@
    "speaker": "snug"
   },
   "tb.c.listen.away": {
-   "text": "Plays ball, facing away",
+   "text": "Runs off to play ball",
    "speaker": "snug"
   },
   "tb.s.listen.kite": {
@@ -1773,7 +1840,7 @@
    "speaker": "snug"
   },
   "tb.m.listen.kite": {
-   "text": "Gloop turns to Zuzu and lets them finish. That's listening.",
+   "text": "Gloop pays attention and lets Zuzu finish. That's listening.",
    "speaker": "snug"
   },
   "tb.s.listen.shell": {
@@ -1781,7 +1848,7 @@
    "speaker": "snug"
   },
   "tb.m.listen.shell": {
-   "text": "Hoot turns to Puff and lets them finish. That's listening.",
+   "text": "Hoot pays attention and lets Puff finish. That's listening.",
    "speaker": "snug"
   },
   "tb.s.listen.song": {
@@ -1789,7 +1856,7 @@
    "speaker": "snug"
   },
   "tb.m.listen.song": {
-   "text": "Rumble turns to Bobbo, squeezing a stone, and lets them finish. That's listening.",
+   "text": "Rumble squeezes a stone and lets Bobbo finish. That's listening.",
    "speaker": "snug"
   },
   "tb.s.listen.dream": {
@@ -1797,7 +1864,7 @@
    "speaker": "snug"
   },
   "tb.m.listen.dream": {
-   "text": "Zuzu turns to Gloop and lets them finish. That's listening.",
+   "text": "Zuzu pays attention and lets Gloop finish. That's listening.",
    "speaker": "snug"
   },
   "tb.s.listen.boat": {
@@ -1805,7 +1872,7 @@
    "speaker": "snug"
   },
   "tb.m.listen.boat": {
-   "text": "Puff turns to Rumble and lets them finish. That's listening.",
+   "text": "Puff pays attention and lets Rumble finish. That's listening.",
    "speaker": "snug"
   },
   "tb.s.listen.camp": {
@@ -1813,7 +1880,7 @@
    "speaker": "snug"
   },
   "tb.m.listen.camp": {
-   "text": "Bobbo turns to Hoot, squeezing a stone, and lets them finish. That's listening.",
+   "text": "Bobbo squeezes a stone and lets Hoot finish. That's listening.",
    "speaker": "snug"
   },
   "tb.s.listen.puzzle": {
@@ -1821,7 +1888,7 @@
    "speaker": "snug"
   },
   "tb.m.listen.puzzle": {
-   "text": "Rumble turns to Zuzu and lets them finish. That's listening.",
+   "text": "Rumble pays attention and lets Zuzu finish. That's listening.",
    "speaker": "snug"
   },
   "tb.s.listen.goose": {
@@ -1829,7 +1896,7 @@
    "speaker": "snug"
   },
   "tb.m.listen.goose": {
-   "text": "Gloop turns to Bobbo and lets them finish. That's listening.",
+   "text": "Gloop pays attention and lets Bobbo finish. That's listening.",
    "speaker": "snug"
   },
   "tb.s.listen.cake": {
@@ -1837,7 +1904,7 @@
    "speaker": "snug"
   },
   "tb.m.listen.cake": {
-   "text": "Zuzu turns to Puff, squeezing a stone, and lets them finish. That's listening.",
+   "text": "Zuzu squeezes a stone and lets Puff finish. That's listening.",
    "speaker": "snug"
   },
   "tb.s.listen.bike": {
@@ -1845,7 +1912,7 @@
    "speaker": "snug"
   },
   "tb.m.listen.bike": {
-   "text": "Hoot turns to Rumble and lets them finish. That's listening.",
+   "text": "Hoot pays attention and lets Rumble finish. That's listening.",
    "speaker": "snug"
   },
   "tb.s.listen.stones": {
@@ -1853,7 +1920,7 @@
    "speaker": "snug"
   },
   "tb.m.listen.stones": {
-   "text": "Puff turns to Gloop, squeezing a stone, and lets them finish. That's listening.",
+   "text": "Puff squeezes a stone and lets Gloop finish. That's listening.",
    "speaker": "snug"
   },
   "tb.s.listen.lantern": {
@@ -1861,7 +1928,7 @@
    "speaker": "snug"
   },
   "tb.m.listen.lantern": {
-   "text": "Rumble turns to Hoot and lets them finish. That's listening.",
+   "text": "Rumble pays attention and lets Hoot finish. That's listening.",
    "speaker": "snug"
   },
   "tb.c.topic.0": {
@@ -1910,7 +1977,7 @@
   },
   "tb.c.ask.kite.no": {
    "text": "Kites are boring.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.ask.shell": {
    "text": "Puff tells Hoot about a shell she found. What could Hoot ask to hear more?",
@@ -1926,7 +1993,7 @@
   },
   "tb.c.ask.shell.no": {
    "text": "Shells are boring.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.ask.song": {
    "text": "Bobbo tells Rumble about his new song. What could Rumble ask to hear more?",
@@ -1950,7 +2017,7 @@
   },
   "tb.c.ask.song.no": {
    "text": "I don't like songs.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.ask.boat": {
    "text": "Rumble tells Puff about his paper boat. What could Puff ask to hear more?",
@@ -1966,7 +2033,7 @@
   },
   "tb.c.ask.boat.no": {
    "text": "Boats are silly.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.ask.camp": {
    "text": "Hoot tells Bobbo about the camp trip. What could Bobbo ask to hear more?",
@@ -1990,7 +2057,7 @@
   },
   "tb.c.ask.camp.no": {
    "text": "Camp sounds boring.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.ask.puzzle": {
    "text": "Zuzu tells Rumble about her puzzle. What could Rumble ask to hear more?",
@@ -2006,7 +2073,7 @@
   },
   "tb.c.ask.puzzle.no": {
    "text": "Puzzles are too easy.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.ask.goose": {
    "text": "Bobbo tells Gloop about a goose he saw. What could Gloop ask to hear more?",
@@ -2030,7 +2097,7 @@
   },
   "tb.c.ask.goose.no": {
    "text": "Geese are boring.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.ask.cake": {
    "text": "Puff tells Zuzu about the cake she baked. What could Zuzu ask to hear more?",
@@ -2046,7 +2113,7 @@
   },
   "tb.c.ask.cake.no": {
    "text": "I don't care about cake.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.ask.bike": {
    "text": "Rumble tells Hoot about his bike ride. What could Hoot ask to hear more?",
@@ -2070,7 +2137,7 @@
   },
   "tb.c.ask.bike.no": {
    "text": "Bikes are boring.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.ask.stones": {
    "text": "Gloop tells Puff about his creek stones. What could Puff ask to hear more?",
@@ -2086,7 +2153,7 @@
   },
   "tb.c.ask.stones.no": {
    "text": "Stones are just rocks.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.ask.lantern": {
    "text": "Hoot tells Rumble about his lantern. What could Rumble ask to hear more?",
@@ -2110,7 +2177,7 @@
   },
   "tb.c.ask.lantern.no": {
    "text": "Lanterns are silly.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.ask.fair": {
    "text": "Zuzu tells Bobbo about the fair. What could Bobbo ask to hear more?",
@@ -2126,7 +2193,7 @@
   },
   "tb.c.ask.fair.no": {
    "text": "The fair is boring.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.sorry.tower": {
    "text": "Gloop bumped Zuzu's tower by accident. Which is a real sorry?",
@@ -2142,7 +2209,7 @@
   },
   "tb.c.but.tower": {
    "text": "Sorry, but your tower was right in the way of my feet.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.missing.tower": {
    "text": "Gloop says: \"Sorry I bumped your tower.\" What could Gloop add?",
@@ -2170,7 +2237,7 @@
   },
   "tb.c.but.paint": {
    "text": "Sorry, but your drawing was too close to me.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.missing.paint": {
    "text": "Zuzu says: \"Sorry I spilled paint on your drawing.\" What could Zuzu add?",
@@ -2198,7 +2265,7 @@
   },
   "tb.c.but.castle": {
    "text": "Sorry, but you built it right in the middle of the path.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.missing.castle": {
    "text": "Bobbo says: \"Sorry I stepped on your castle.\" What could Bobbo add?",
@@ -2226,7 +2293,7 @@
   },
   "tb.c.but.splash": {
    "text": "Sorry, but you were standing too close.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.missing.splash": {
    "text": "Puff says: \"Sorry! Can I help you wipe it off?\" What could Puff add?",
@@ -2254,7 +2321,7 @@
   },
   "tb.c.but.book": {
    "text": "Sorry, but that old page was already loose and falling out anyway.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.missing.book": {
    "text": "Hoot says: \"Sorry I tore your book's page.\" What could Hoot add?",
@@ -2282,7 +2349,7 @@
   },
   "tb.c.but.kite": {
    "text": "Sorry, but it was a wobbly kite anyway.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.missing.kite": {
    "text": "Rumble says: \"Sorry! Can I help you fix it?\" What could Rumble add?",
@@ -2310,7 +2377,7 @@
   },
   "tb.c.but.poster": {
    "text": "Sorry, but your poster was on my table where I always sit.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.missing.poster": {
    "text": "Gloop says: \"Sorry I spilled juice on your poster.\" What could Gloop add?",
@@ -2338,7 +2405,7 @@
   },
   "tb.c.but.crayon": {
    "text": "Sorry, but it was only a short little crayon anyway.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.missing.crayon": {
    "text": "Zuzu says: \"Sorry! You can use mine.\" What could Zuzu add?",
@@ -2366,7 +2433,7 @@
   },
   "tb.c.but.boat": {
    "text": "Sorry, but you left it on the bench.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.missing.boat": {
    "text": "Bobbo says: \"Sorry I squashed your boat.\" What could Bobbo add?",
@@ -2394,7 +2461,7 @@
   },
   "tb.c.but.shell": {
    "text": "Sorry, but you stopped walking much too fast in front of me.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.missing.shell": {
    "text": "Puff says: \"Sorry! Can I help find your shell?\" What could Puff add?",
@@ -2422,7 +2489,7 @@
   },
   "tb.c.but.clay": {
    "text": "Sorry, but it was too near the edge.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.missing.clay": {
    "text": "Hoot says: \"Sorry I knocked your frog off.\" What could Hoot add?",
@@ -2450,7 +2517,7 @@
   },
   "tb.c.but.hat": {
    "text": "Sorry, but you put it on my seat, so it's your fault.",
-   "speaker": "snug"
+   "speaker": "narrator"
   },
   "tb.s.missing.hat": {
    "text": "Rumble says: \"Sorry I sat on your hat.\" What could Rumble add?",
@@ -2512,8 +2579,8 @@
    "text": "Bobbo needs to move the big, heavy table.",
    "speaker": "snug"
   },
-  "tb.c.card.strap": {
-   "text": "Rumble's bag strap snapped off.",
+  "tb.c.card.shed": {
+   "text": "Rumble's ball rolled under the heavy shed.",
    "speaker": "snug"
   },
   "tb.c.card.roof": {
@@ -2540,6 +2607,10 @@
    "text": "Zuzu's kite string is tangled.",
    "speaker": "snug"
   },
+  "tb.c.card.strap": {
+   "text": "Rumble's bag strap snapped off.",
+   "speaker": "snug"
+  },
   "tb.c.card.lid": {
    "text": "Gloop can't open his snack box.",
    "speaker": "snug"
@@ -2549,7 +2620,7 @@
    "speaker": "snug"
   },
   "tb.c.card.lostfair": {
-   "text": "Puff can't find her club group at the fair.",
+   "text": "Puff sees that Hoot is lost at the fair.",
    "speaker": "snug"
   },
   "tb.c.card.unkind": {
@@ -2569,7 +2640,7 @@
    "speaker": "snug"
   },
   "tb.c.card.lostpath": {
-   "text": "Hoot is lost on the creek path.",
+   "text": "Gloop sees that Rumble is lost on the creek path.",
    "speaker": "snug"
   },
   "tb.c.card.take": {
@@ -2585,7 +2656,7 @@
    "speaker": "snug"
   },
   "tb.c.lamp.try": {
-   "text": "I can try first",
+   "text": "Try it first",
    "speaker": "snug"
   },
   "tb.c.lamp.ask": {
@@ -2628,8 +2699,8 @@
    "text": "Someone keeps bumping Hoot on purpose. He told a busy grown-up. What could he do?",
    "speaker": "snug"
   },
-  "tb.s.another.secret": {
-   "text": "Zuzu was told an unsafe secret. She told a busy grown-up. What could she do?",
+  "tb.s.another.hide": {
+   "text": "Someone keeps hiding Zuzu's bag. She told a busy grown-up. What could she do?",
    "speaker": "snug"
   },
   "tb.s.another.leftout": {
@@ -2637,7 +2708,7 @@
    "speaker": "snug"
   },
   "tb.s.another.frame": {
-   "text": "Gloop saw a broken climbing frame. He told a busy grown-up. What could he do?",
+   "text": "Gloop saw a broken jungle gym. He told a busy grown-up. What could he do?",
    "speaker": "snug"
   },
   "tb.s.another.scare": {
@@ -2649,11 +2720,11 @@
    "speaker": "snug"
   },
   "tb.c.another.right.1": {
-   "text": "Tell the club leader instead",
+   "text": "Tell a different grown-up",
    "speaker": "snug"
   },
   "tb.c.another.right.2": {
-   "text": "Tell a grown-up at home",
+   "text": "Tell another grown-up nearby",
    "speaker": "snug"
   },
   "tb.c.another.secret.0": {

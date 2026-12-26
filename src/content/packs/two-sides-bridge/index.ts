@@ -21,7 +21,7 @@ const pack: ContentPack = {
   title: "Feelings: Snug's Two-Sides Bridge (ages 6–9)",
   topics: [
     { id: "sel.talk", subject: "sel", title: "Talking and listening", description: "Showing you are listening, asking a good follow-up question, and giving a real apology (CASEL: relationship skills)." },
-    { id: "sel.help", subject: "sel", title: "Getting help", description: "Knowing which problems to try first, when to ask for help, and when to tell a trusted grown-up right away (CASEL: self-management, relationship skills)." },
+    { id: "sel.help", subject: "sel", title: "Getting help", description: "Knowing which problems to try first, when to ask for help, and when to tell a trusted grown-up right away (CASEL: relationship skills)." },
   ],
   skills: [
     {
@@ -30,7 +30,7 @@ const pack: ContentPack = {
       topic: "sel.talk",
       ages: [6, 11],
       prerequisites: [],
-      objective: "Tell what listening looks like (turned to the friend, letting them finish, never only eye contact) and choose a follow-up question that helps a friend tell more.",
+      objective: "Tell what listening looks like (paying attention and letting the friend finish; eye contact is never required) and choose a follow-up question that helps a friend tell more.",
     },
     {
       id: "sel.talk.apology",
@@ -61,7 +61,7 @@ const pack: ContentPack = {
       gameType: "feelings game",
       blurb: "Help Snug build a bridge across Wobble Creek by understanding how each friend feels!",
       parentDescription:
-        "Zuzu and Gloop live on opposite banks of Wobble Creek, and every time a child understands how a friend might feel, Snug and Hoot lay a plank of the bridge. Short, everyday stories at the creek, the club hut, the fair and the camp (never at home) practise finer feeling words (proud, excited, disappointed, then frustrated, nervous and lonely, and two feelings at once), how the same event can feel different to two friends, a joke that felt different to each friend, what could help each friend, what listening looks like and a good follow-up question, a real sorry (it says what happened and tries to make it right), and when to try first, ask for help, or tell a trusted grown-up right away, and to tell another grown-up if the first one can't help. Several feelings are accepted where they fit, and a choice that doesn't fit gets a gentle question, never a wrong sound. Everything is spoken and captioned, and nothing is timed. It practises feeling words, seeing both sides, listening, apologising and asking for help through stories; it is not therapy or assessment. Try this together: talk about which grown-ups your child could go to for help, and that if one grown-up can't help, they can tell another.",
+        "Zuzu and Gloop live on opposite banks of Wobble Creek, and every time a child understands how a friend might feel, Snug and Hoot lay a plank of the bridge. Short, everyday stories at the creek, the club hut, the fair and the camp (never at home) practise finer feeling words (proud, excited, disappointed, then frustrated, nervous and lonely, and two feelings at once), how the same event can feel different to two friends, a joke that felt different to each friend, what could help each friend, what listening looks like and a good follow-up question, a real sorry (one useful way: say sorry, say what happened and try to make it right), and when to try first, ask for help, or tell a trusted grown-up right away (one useful way to sort problems), and to tell another grown-up if the first one can't help. Several feelings are accepted where they fit, and a choice that doesn't fit gets a gentle question, never a wrong sound. Everything is spoken and captioned, and nothing is timed. It practices feeling words, seeing both sides, listening, apologizing and asking for help through stories; it is not therapy or assessment. Try this together: talk about which grown-ups your child could go to for help, and that if one grown-up can't help, they can tell another.",
       characters: ["snug", "hoot", "zuzu", "gloop", "bobbo", "puff", "rumble"],
       load: () => import("../../../games/two-sides-bridge/TwoSidesBridge"),
       loadDefinition: () => import("../../../games/two-sides-bridge/definition").then((m) => m.twoSidesBridge),

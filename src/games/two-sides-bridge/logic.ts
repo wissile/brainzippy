@@ -45,11 +45,13 @@ export const CUE: Partial<Record<Feel, string>> = {
  *  - a feeling on the other side of the face (a smile vs a frown) → the face
  *  - a feeling on the same side → the situation clue of the fitting feeling (done, coming soon, missed, again and again…)
  */
-export function nameHint(accepted: readonly Feel[], picked: string): string {
+const CUE_LINE = { done: "tb.hint.cue.done", managed: "tb.hint.cue.managed", next: "tb.hint.cue.next", worry: "tb.hint.cue.worry" } as const;
+export function nameHint(accepted: readonly Feel[], picked: string, cue?: keyof typeof CUE_LINE): string {
   const right = accepted[0]!;
   if (picked === "lonely" && accepted.includes("happy")) return "tb.hint.lonely";
-  if (accepted.length > 1 && accepted.some(good) !== accepted.every(good)) return "tb.hint.cue.next";
+  if (accepted.length > 1 && accepted.some(good) !== accepted.every(good)) return cue ? CUE_LINE[cue] : "tb.hint.cue.next";
   if (good(picked) !== good(right)) return good(right) ? "tb.hint.up" : "tb.hint.down";
+  if (cue) return CUE_LINE[cue];
   return CUE[right] ?? "tb.hint.down";
 }
 
@@ -69,7 +71,8 @@ export function firstWrong(ex: Exercise, v: AnswerValue | null): { item: string;
 export function sortMiss(ex: Exercise, v: AnswerValue | null): "now" | "try" | "self" | "reach" | null {
   const given = asMap(v);
   const cards = cardsOf(ex);
-  const wrong = (c: SignalCard) => given[c.id] !== undefined && !lampsFor(c.level).includes(given[c.id] as Lamp);
+  const three = lampsOf(ex) === 3;
+  const wrong = (c: SignalCard) => given[c.id] !== undefined && !lampsFor(c.level, three).includes(given[c.id] as Lamp);
   if (cards.some((c) => c.level === "now" && wrong(c))) return "now";
   if (cards.some((c) => c.level !== "now" && wrong(c) && given[c.id] === "now")) return "try";
   if (cards.some((c) => c.level === "try" && wrong(c))) return "self";
@@ -82,7 +85,7 @@ export function hintFor(s: Pick<ExerciseState, "exercise" | "lastAnswer">): stri
   const v = s.lastAnswer;
   switch (formOf(ex)) {
     case "name":
-      return nameHint(nameScOf(ex).accepted, asString(v));
+      return nameHint(nameScOf(ex).accepted, asString(v), nameScOf(ex).cue);
     case "which":
       return `tb.hint.which.${whichOf(ex).asked}`;
     case "sides": {
@@ -101,7 +104,9 @@ export function hintFor(s: Pick<ExerciseState, "exercise" | "lastAnswer">): stri
     }
     case "help": {
       const w = firstWrong(ex, v);
-      return w?.given === "stop" ? "tb.hint.stop" : "tb.hint.wanted";
+      if (w?.given === "stop") return "tb.hint.stop";
+      // both bubbles show the same thing: the feeling decides
+      return byFeeling(ex) ? "tb.hint.feel" : "tb.hint.wanted";
     }
     case "listen":
       return asString(v) === "over" ? "tb.hint.over" : "tb.hint.away";
@@ -110,7 +115,9 @@ export function hintFor(s: Pick<ExerciseState, "exercise" | "lastAnswer">): stri
     case "sorry":
       return asString(v) === "run" ? "tb.hint.sorry.more" : "tb.hint.sorry.but";
     case "missing":
-      return asString(v) === "blame" ? "tb.hint.sorry.but" : "tb.hint.whatever";
+      if (asString(v) === "blame") return "tb.hint.sorry.but";
+      // "Whatever." points at the part this sorry is still missing (a fix, or saying what happened)
+      return SORRIES[ex.params?.sc ?? 0]!.missing === "what" ? "tb.hint.whatever.what" : "tb.hint.whatever";
     case "sort":
       return `tb.hint.${sortMiss(ex, v) ?? "try"}`;
     case "another":
@@ -121,7 +128,13 @@ export function hintFor(s: Pick<ExerciseState, "exercise" | "lastAnswer">): stri
 // ---------------------------------------------------------------- the worked model
 
 /** What the board says for the worked model (after Snug's "Let's look together."), then what to press. */
-export function modelLines(ex: Exercise): string[] {
+/** Both friends' bubbles show the same thing (a finale where the feeling decides what could help). */
+export const byFeeling = (ex: Exercise): boolean => {
+  const h = helpScOf(ex);
+  return h.a.want === h.b.want;
+};
+
+export function modelLines(ex: Exercise, last: AnswerValue | null = null): string[] {
   const p = ex.params ?? {};
   switch (formOf(ex)) {
     case "name": {
@@ -144,7 +157,10 @@ export function modelLines(ex: Exercise): string[] {
     case "missing":
       return [`tb.m.missing.${sorryId(ex)}`, "tb.model.tap"];
     case "sort":
-      return cardsOf(ex).some((c) => c.level === "now") ? ["tb.m.sort.now", "tb.m.keep", "tb.m.trouble", "tb.model.sort"] : ["tb.m.sort.two", "tb.model.sort"];
+      if (!cardsOf(ex).some((c) => c.level === "now")) return ["tb.m.sort.two", "tb.model.sort"];
+      // a small problem on the other small-problem lamp: the model explains that rule too (content review M2c)
+      const m = sortMiss(ex, last);
+      return [...(m === "self" || m === "reach" ? ["tb.m.sort.two"] : []), "tb.m.sort.now", "tb.m.keep", "tb.m.trouble", "tb.model.sort"];
     case "another":
       return ["tb.m.another", "tb.m.trouble", "tb.model.tap"];
   }

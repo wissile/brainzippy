@@ -10,7 +10,7 @@ import { FEEL_WORD, FRIEND_NAME, LAMP_TEXT, POSE_OF, isFeel, lampsFor, type Feel
 import {
   GAME_OF, GAME_TITLE, anotherScOf, askScOf, cardsOf, formOf, helpScOf, listenScOf, nameScOf, sidesScOf, sorryScOf, whichOf, type Form,
 } from "./generator";
-import { modelLines } from "./logic";
+import { GOOD, modelLines } from "./logic";
 import {
   Ghost, type ReadItem, addPlank, fitGrid, focusSel, plankStore, useAfterMiss, useCommon, useDrag, useMissFocus, useReadLabels,
   useReadyCue, useSize,
@@ -95,7 +95,7 @@ function useModelSpeech(st: P["st"]) {
     said.current = key;
     let alive = true;
     void (async () => {
-      for (const l of modelLines(st.exercise)) {
+      for (const l of modelLines(st.exercise, st.lastAnswer)) {
         if (!alive) return;
         await audio.speak(l);
       }
@@ -138,7 +138,7 @@ function CardArt({ art, ex }: { art?: string; ex: Exercise }) {
     return <ListenArt pic={id as ListenPic} talker={sc.talker} listener={sc.listener} />;
   }
   if (id === "run") return <RunOff />;
-  return <Picture id={id as Pic} />;
+  return <Picture id={id as Pic} friend={art.split("~")[2] as FriendId | undefined} />;
 }
 type CardLook = "face" | "pic" | "sentence";
 const lookOf = (ex: Exercise): CardLook => {
@@ -184,9 +184,10 @@ function PickScene({ ex, clue, solved }: { ex: Exercise; clue: boolean; solved: 
   switch (formOf(ex)) {
     case "name": {
       const sc = nameScOf(ex);
+      const face: FaceId = ex.params?.vf ? (GOOD.includes(sc.accepted[0]!) ? "happy" : "sad") : sc.face;
       return (
         <span className="tb-scene-row">
-          <Critter friend={sc.friend} face={sc.face} clue={clue} />
+          <Critter friend={sc.friend} face={face} clue={clue} />
           <Bubble clue={clue}><Picture id={sc.prop} /></Bubble>
         </span>
       );
@@ -237,7 +238,7 @@ function PickScene({ ex, clue, solved }: { ex: Exercise; clue: boolean; solved: 
       return (
         <span className="tb-scene-row">
           <Critter friend={sc.friend} face={solved ? "content" : "nervous"} />
-          <span className="tb-problem"><span className="tb-problem-pic"><Picture id={sc.pic} /></span><span className="tb-problem-text">{sc.problem}</span></span>
+          <span className="tb-problem"><span className="tb-problem-pic"><Picture id={sc.pic} friend={sc.friend} /></span><span className="tb-problem-text">{sc.problem}</span></span>
           <span className={`tb-grownup ${clue ? "is-clue" : ""}`}><svg viewBox="-8 -4 100 100" aria-hidden="true"><GrownUp x={36} y={64} s={1.15} busy /></svg></span>
         </span>
       );
@@ -517,7 +518,7 @@ function SortBoard(props: P) {
   const order = useRef<string[]>([]);
   const cards = cardsOf(ex);
   const levelOf = (id: string) => cards.find((c) => c.id === id)?.level ?? "try";
-  const fits = (card: string, lamp: string) => lampsFor(levelOf(card)).includes(lamp as Lamp);
+  const fits = (card: string, lamp: string) => lampsFor(levelOf(card), a.targets.length === 3).includes(lamp as Lamp);
   const complete = a.items.every((it) => assign[it.id] !== undefined);
   useReadyCue(complete, canAct, st.attempts, speaking, props.say);
   useReadLabels(st, [...a.targets.flatMap(sayOf), ...a.items.flatMap(sayOf)], !canAct || st.attempts > 0 || selected !== null || Object.keys(assign).length > 0);
