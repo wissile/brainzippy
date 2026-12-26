@@ -166,11 +166,15 @@ function wrongValue(ex: Exercise, n: 1 | 2): AnswerValue {
       const bad = a.targets.filter((t) => !fits(first, t.id));
       return { ...a.pairs, [first]: bad[Math.min(n - 1, bad.length - 1)]!.id };
     }
-    // two friends can't hold the same card: the first friend gets a card that doesn't fit and isn't the second's
+    // two friends: the first miss swaps their cards (both wrong, so neither locks); the second gives each another card
+    // that doesn't fit (the stop card, a spare, or the other friend's second feeling)
     const second = a.items[1]!.id;
-    const cand = a.targets.filter((t) => !fits(first, t.id) && t.id !== a.pairs[second]);
-    if (cand.length) return { ...a.pairs, [first]: cand[Math.min(n - 1, cand.length - 1)]!.id };
-    return { [first]: a.pairs[second]!, [second]: a.accept?.[second]?.[0] ?? a.pairs[second]! };
+    const nfA = a.targets.map((t) => t.id).filter((t) => !fits(first, t));
+    const nfB = a.targets.map((t) => t.id).filter((t) => !fits(second, t));
+    if (n === 1) return { [first]: a.pairs[second]!, [second]: a.pairs[first]! };
+    const a2 = nfA.find((t) => t !== a.pairs[second]) ?? a.pairs[second]!;
+    const b2 = nfB.find((t) => t !== a.pairs[first] && t !== a2) ?? nfB.find((t) => t !== a2)!;
+    return { [first]: a2, [second]: b2 };
   }
   throw new Error("kind");
 }

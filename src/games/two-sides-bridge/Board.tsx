@@ -121,9 +121,9 @@ function Critter({ friend, face, cls = "", clue = false, label = true }: { frien
 function Bubble({ children, cls = "", clue = false }: { children: React.ReactNode; cls?: string; clue?: boolean }) {
   return <span className={`tb-bubble ${cls} ${clue ? "is-clue" : ""}`}>{children}</span>;
 }
-function FeelChip({ feel }: { feel: Feel }) {
+function FeelChip({ feel, row = false }: { feel: Feel; row?: boolean }) {
   return (
-    <span className="tb-chip">
+    <span className={`tb-chip ${row ? "is-row" : ""}`}>
       <span className="tb-chip-face"><FeelFace feel={feel} /></span>
       <span className="tb-chip-word">{FEEL_WORD[feel]}</span>
     </span>
@@ -418,12 +418,12 @@ function PairBoard(props: P) {
       >
         <span className="tb-friend-top" aria-hidden="true">
           {s.want ? <span className={`tb-thought-wrap ${clue ? "is-clue" : ""}`}><ThoughtBubble pic={s.want} /></span> : null}
-          {s.feel && <FeelChip feel={s.feel} />}
         </span>
         <span className={`tb-friend-critter ${clue && isJoke ? "is-clue" : ""}`} aria-hidden="true">
           <FeelingCritter friend={s.friend} face={s.face} pose={isFeel(s.face) ? POSE_OF[s.face] : "relaxed"} label="" />
         </span>
         <span className="tb-name" aria-hidden="true">{name}</span>
+        {s.feel ? <span aria-hidden="true" className="tb-feel-row"><FeelChip feel={s.feel} row /></span> : <span aria-hidden="true" />}
         <span className={`tb-slot ${card ? "is-full" : ""}`} aria-hidden="true">
           {card ? (
             <span className="tb-slot-card">
@@ -540,7 +540,9 @@ function SortBoard(props: P) {
   }, busy);
   const [poolRef, pool] = useSize<HTMLDivElement>();
   const free = a.items.filter((it) => assign[it.id] === undefined);
-  const g = fitGrid(Math.max(1, a.items.length), pool.w, pool.h, 1.5, 8, 130, 64);
+  const g = fitGrid(Math.max(1, a.items.length), pool.w, pool.h, 1.7, 8, 130, 64);
+  // a short card shows its words only (they are spoken too): the picture never squeezes the words out of the card
+  const noPic = g.ch < 100;
   const descId = descIdOf(ex.id);
   const lampLive = (l: string) => canAct && (selected ? !locked || fits(selected, l) : a.items.some((it) => assign[it.id] === l && !okLocked.includes(it.id)));
   const dragged = drag.drag ? a.items.find((o) => o.id === drag.drag!.id) : undefined;
@@ -592,7 +594,7 @@ function SortBoard(props: P) {
             <button
               key={it.id}
               type="button"
-              className={`tb-item ${selected === it.id ? "is-picked" : ""} ${wasBack ? "is-back" : ""} ${isModel ? "is-model" : ""} ${drag.drag?.id === it.id ? "is-dragging" : ""}`}
+              className={`tb-item ${noPic ? "no-pic" : ""} ${selected === it.id ? "is-picked" : ""} ${wasBack ? "is-back" : ""} ${isModel ? "is-model" : ""} ${drag.drag?.id === it.id ? "is-dragging" : ""}`}
               style={{ width: g.cw, height: g.ch }}
               data-testid="item"
               data-value={it.id}
