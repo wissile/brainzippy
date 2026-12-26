@@ -436,15 +436,19 @@ for (const vp of [VP["1280x800"]!, VP["390x844"]!, VP["863x360"]!]) {
       };
       const cycle = async (m: string) => {
         const order: string[] = [];
-        // the cycle ends back on the first control, matched by identity (testid / tag), not by its label: a label that
-        // changes mid-cycle (a caption ending, a counter ticking) must not make the loop run on round the page twice
-        const first = (await focusInfo(page)).what.replace(/ ".*$/, "");
+        // one cycle = until a control comes round again (matched by identity, testid / tag, not by its label). Under CI
+        // load the starting focus can still be on an element outside the Tab order while the board settles, so the
+        // cycle is not anchored on it; <body> twice before any control repeats still means focus fell out of the page
+        const start = (await focusInfo(page)).what.replace(/ ".*$/, "");
+        const seen = new Set<string>(start === "body" ? [] : [start]);
         for (let t = 0; t < 40; t++) {
           await page.keyboard.press("Tab");
           const f = await focusInfo(page);
+          const id = f.what.replace(/ ".*$/, "");
+          if (id !== "body" && seen.has(id)) { order.push(id); break; }
           note(m, [f]);
-          order.push(f.what.replace(/ ".*$/, ""));
-          if (t > 2 && order.at(-1) === first) break;
+          order.push(id);
+          if (id !== "body") seen.add(id);
         }
         const bodies = order.filter((o) => o === "body").length;
         if (bodies > 1) issues.push(`${k} ${m}: one Tab cycle passed <body> ${bodies} times (focus falls out of the page)`);
