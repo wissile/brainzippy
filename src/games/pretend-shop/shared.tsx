@@ -168,7 +168,24 @@ export function focusSel(root: HTMLElement | null, ...sels: string[]): boolean {
  * the first enabled match. Retries for a few frames, because the board's state and the tray's Ready update in
  * different renders. Only acts if focus was inside the board / tray (or lost), so mouse and touch users are unaffected.
  */
+/**
+ * Input modality, as the runner tracks it: focus is only ever moved for keyboard users. A programmatic focus after a
+ * mouse or touch press shows no focus ring (it would look like a suggestion), and it would leave a keyboard user who
+ * then presses Tab without the ring they need (QA M5).
+ */
+let keyboardModality = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Tab" || e.key.startsWith("Arrow") || e.key === "Enter" || e.key === " ") keyboardModality = true;
+  }, true);
+  window.addEventListener("pointerdown", () => {
+    keyboardModality = false;
+  }, true);
+}
+export const isKeyboardUser = () => keyboardModality;
+
 export function focusSoon(root: () => HTMLElement | null, ...sels: string[]) {
+  if (!keyboardModality) return;
   const a = document.activeElement as HTMLElement | null;
   const inside = !a || a === document.body || !!root()?.contains(a) || !!a.closest(".tray");
   if (!inside) return;

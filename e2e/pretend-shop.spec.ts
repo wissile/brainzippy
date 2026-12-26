@@ -522,7 +522,8 @@ test("reduced motion: nothing loops on the board, the jar is full at once, the m
   const st = await glow.evaluate((e) => { const c = getComputedStyle(e); return { ring: getComputedStyle(e, "::after").borderTopStyle, anim: c.animationName }; });
   expect(st.ring).toBe("dashed");
   expect(st.anim).toBe("none");
-  await glow.focus();
+  // a keyboard user reaching the model by Tab sees the solid ink focus ring on top of the still cue
+  for (let i = 0; i < 40 && !(await glow.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press("Tab");
   expect(await glow.evaluate((e) => getComputedStyle(e).outlineStyle)).toBe("solid");
   const loops = await page.evaluate(() => document.getAnimations().filter((a) => {
     const t = (a.effect as KeyframeEffect | null)?.target as Element | null;
