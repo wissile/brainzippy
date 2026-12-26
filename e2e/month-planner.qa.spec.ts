@@ -327,7 +327,7 @@ const auditPage = (page: Page, state: string) =>
     const cap = document.querySelector('[data-testid="live-caption"]')?.textContent?.trim() ?? "";
     let capShown = "";
     if (cap) {
-      const vis = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="speech-bubble"], .subtitle p, .helper-bubble, .prompt-caption, .speech-bubble')).filter((e) => shownEl(e) && e.textContent?.trim() === cap);
+      const vis = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="speech-bubble"], .subtitle p, .helper-bubble, .prompt-caption, .speech-bubble, [data-testid="reward-caption"]')).filter((e) => shownEl(e) && e.textContent?.trim() === cap);
       if (!vis.length) bad.push(`caption "${cap.slice(0, 50)}" is only in the live region (not on screen)`);
       else {
         const r = vis[0]!.getBoundingClientRect();
@@ -703,7 +703,7 @@ const watchCaptions = (page: Page) => page.addInitScript(() => {
     last = text;
     if (!text) return;
     window.setTimeout(() => {
-      const vis = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="speech-bubble"], .subtitle p, .helper-bubble, .prompt-caption, .speech-bubble')).find((e) => {
+      const vis = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="speech-bubble"], .subtitle p, .helper-bubble, .prompt-caption, .speech-bubble, [data-testid="reward-caption"]')).find((e) => {
         if (e.closest(".sr-only") || e.textContent?.trim() !== text) return false;
         const r = e.getBoundingClientRect();
         const cs = getComputedStyle(e);
