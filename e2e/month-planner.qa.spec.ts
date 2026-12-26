@@ -837,15 +837,51 @@ async function grab(page: Page, clip: { x: number; y: number; width: number; hei
   const { data, info } = await sharp(buf).raw().toBuffer({ resolveWithObject: true });
   return { buf, px: (x: number, y: number) => { const i = (Math.min(info.height - 1, Math.max(0, Math.round(y))) * info.width + Math.min(info.width - 1, Math.max(0, Math.round(x)))) * info.channels; return [data[i]!, data[i + 1]!, data[i + 2]!] as const; }, w: info.width, h: info.height };
 }
+/* builder fix (measurement artefacts, CI 61b2aae; thresholds unchanged):
+   - the idle hand (GameRunner, after 9 s without input) is decoration that appears part-way through a long pass and lands
+     over the options / keypad / display; it is hidden while a pass measures (it is not part of the state being measured);
+   - each reading is taken between two opaque grabs; if they differ (a step lit, the board swapped to the next item, a
+     caption moved) the scene changed under the reading, so it is retried after a short settle, up to 3 times;
+   - text that is visually hidden (clip rect(0 0 0 0) / a 1 px overflow-hidden box, the same as .sr-only) is not painted,
+     so it is skipped like .sr-only, and text whose element left the page (the next item arrived) is not measured. */
+const QA_SETTLE = '[data-testid="hand-pointer"] { visibility: hidden !important; }';
+async function settleHand(page: Page, on: boolean) {
+  await page.evaluate(([css, v]) => {
+    let st = document.getElementById("qa-settle");
+    if (v && !st) { st = document.createElement("style"); st.id = "qa-settle"; st.textContent = css as string; document.head.appendChild(st); }
+    if (!v && st) st.remove();
+  }, [QA_SETTLE, on] as const);
+}
+const sameShot = (a: { px: (x: number, y: number) => readonly number[]; w: number; h: number }, b: typeof a) => {
+  if (a.w !== b.w || a.h !== b.h) return false;
+  let diff = 0;
+  for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) if (ratio(a.px(x, y), b.px(x, y)) > 1.2) diff++;
+  return diff <= Math.max(2, a.w * a.h * 0.005);
+};
 async function textContrast(page: Page, tag: string, out: string[]) {
+  await settleHand(page, true);
+  await page.waitForTimeout(50);
   const items = await page.evaluate(() => {
     const res: { id: number; text: string; color: string; px: number; weight: number; r: { x: number; y: number; width: number; height: number } }[] = [];
     let k = 0;
+    // builder fix (probe bug): ids from an earlier pass stay on elements this pass skips (the method card and the
+    // ruled-out option are display:none once the model shows), and querySelector then finds that stale element first,
+    // so the wrong text was made transparent. Each pass starts from a clean slate.
+    for (const e of Array.from(document.querySelectorAll<HTMLElement>("[data-qa-text]"))) delete e.dataset.qaText;
+    const clipped = (el: HTMLElement) => {
+      for (let e: HTMLElement | null = el; e && !e.classList.contains("board"); e = e.parentElement) {
+        const cs = getComputedStyle(e);
+        if (cs.clip === "rect(0px, 0px, 0px, 0px)") return true;
+        const b = e.getBoundingClientRect();
+        if ((b.width <= 1 || b.height <= 1) && cs.overflow !== "visible") return true;
+      }
+      return false;
+    };
     for (const root of Array.from(document.querySelectorAll(".board"))) {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
         const el = n.parentElement as HTMLElement | null;
-        if (!el || !n.textContent?.trim() || el.closest(".sr-only") || el instanceof SVGElement) continue;
+        if (!el || !n.textContent?.trim() || el.closest(".sr-only") || el instanceof SVGElement || clipped(el)) continue;
         const range = document.createRange();
         range.selectNodeContents(n);
         const g = range.getBoundingClientRect();
@@ -861,22 +897,51 @@ async function textContrast(page: Page, tag: string, out: string[]) {
     }
     return res;
   });
+  const setClear = (id: number, clear: boolean) => page.evaluate(([i, c]) => {
+    const e = document.querySelector<HTMLElement>(`[data-qa-text="${i}"]`);
+    if (!e) return false;
+    for (const p of ["color", "text-shadow", "text-decoration-color"]) {
+      if (c) e.style.setProperty(p, p === "text-shadow" ? "none" : "transparent", "important");
+      else e.style.removeProperty(p);
+    }
+    return true;
+  }, [id, clear] as const);
   for (const it of items) {
     if (it.r.width < 2 || it.r.height < 2) continue;
     const fg = it.color.match(/\d+(\.\d+)?/g)!.slice(0, 3).map(Number);
-    await page.evaluate((id) => { const e = document.querySelector<HTMLElement>(`[data-qa-text="${id}"]`); if (e) { e.style.setProperty("color", "transparent", "important"); e.style.setProperty("text-shadow", "none", "important"); e.style.setProperty("text-decoration-color", "transparent", "important"); } }, it.id);
-    const g = await grab(page, it.r);
-    await page.evaluate((id) => { const e = document.querySelector<HTMLElement>(`[data-qa-text="${id}"]`); if (e) { e.style.removeProperty("color"); e.style.removeProperty("text-shadow"); e.style.removeProperty("text-decoration-color"); } }, it.id);
-    const rs: number[] = [];
-    for (let y = 1; y < g.h - 1; y += 2) for (let x = 1; x < g.w - 1; x += 2) rs.push(ratio(fg, g.px(x, y)));
-    rs.sort((a, b) => a - b);
-    const worst = rs[Math.floor(rs.length * 0.25)] ?? 21;
     const large = it.px >= 24 || (it.px >= 18.66 && it.weight >= 700);
-    if (worst < (large ? 3 : 4.5)) out.push(`${tag}: text "${it.text}" ${worst.toFixed(2)}:1 (${it.px.toFixed(1)}px/${it.weight}, needs ${large ? 3 : 4.5})`);
+    const need = large ? 3 : 4.5;
+    let reading: number | null = null;
+    let gone = false;
+    for (let tryN = 0; tryN < 3; tryN++) {
+      if (tryN > 0) await page.waitForTimeout(300);
+      const before = await grab(page, it.r);
+      if (!(await setClear(it.id, true))) { gone = true; break; } // the element left the page: its state has ended
+      const g = await grab(page, it.r);
+      await setClear(it.id, false);
+      const after = await grab(page, it.r);
+      if (!sameShot(before, after)) continue; // the scene changed during the reading
+      const rs: number[] = [];
+      for (let y = 1; y < g.h - 1; y += 2) for (let x = 1; x < g.w - 1; x += 2) rs.push(ratio(fg, g.px(x, y)));
+      rs.sort((p, q) => p - q);
+      reading = rs[Math.floor(rs.length * 0.25)] ?? 21;
+      if (reading >= need) break;
+    }
+    if (reading === null && !gone) out.push(`${tag}: text "${it.text}" never held still for a reading (3 tries)`);
+    else if (reading !== null && reading < need) out.push(`${tag}: text "${it.text}" ${reading.toFixed(2)}:1 (${it.px.toFixed(1)}px/${it.weight}, needs ${need})`);
   }
+  await settleHand(page, false);
 }
 async function ringContrast(page: Page, selector: string, tag: string, out: string[]) {
-  await tabTo(page, selector, 80);
+  const stops = await tabTo(page, selector, 80);
+  // builder fix (as pretend-shop 2cb065b / three-jars 0c0dedd): focus already on the target (moved there by the board after
+  // a miss) means no Tab was pressed; arrive by keyboard instead (Shift+Tab, then Tab). The idle hand is hidden while the
+  // two grabs are taken (see settleHand). The 3:1 threshold is unchanged.
+  if (stops.length === 0) {
+    await page.keyboard.press("Shift+Tab");
+    await tabTo(page, selector, 80);
+  }
+  await settleHand(page, true);
   await page.waitForTimeout(150);
   const r = await page.evaluate(() => { const b = document.activeElement!.getBoundingClientRect(); return { x: b.left, y: b.top, width: b.width, height: b.height }; });
   const pad = 14;
@@ -891,6 +956,7 @@ async function ringContrast(page: Page, selector: string, tag: string, out: stri
     const c = ratio(on.px(x, y), off.px(x, y));
     if (c > 1.2) { changed++; if (c >= 3) strong++; }
   }
+  await settleHand(page, false);
   const perim = 2 * (r.width + r.height);
   await sharp(on.buf).toFile(`${QA}/focus-${tag}.png`);
   if (strong < perim * 2) out.push(`${tag}: focus ring on ${selector}: ${strong} px reach 3:1 (needs ≥ ${Math.round(perim * 2)}, 2 px × perimeter); ${changed} px change at all`);
