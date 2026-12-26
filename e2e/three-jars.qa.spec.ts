@@ -470,7 +470,8 @@ for (const vp of VIEWPORTS) {
             await check(`${c.tag} reward`, `${c.tag}-reward`, "reward");
             const won = await keep(page);
             if (!ex.closer && won.saved !== "" && Number(won.saved) !== Number(before.saved) + 1) misc.push(`${c.tag}: finishing the model did not add a coin to the Save jar (${before.saved} → ${won.saved})`);
-            if (Number(won.stars) < Number(before.stars)) misc.push(`${c.tag}: stars went down after the model (${before.stars} → ${won.stars})`);
+            // stars "" = the stars element was absent at that instant (the closer ends the round), as for saved above
+            if (won.stars !== "" && Number(won.stars) < Number(before.stars)) misc.push(`${c.tag}: stars went down after the model (${before.stars} → ${won.stars})`);
           }
           await nextExercise(page, ex.id);
         } catch (e) {

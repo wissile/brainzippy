@@ -124,7 +124,8 @@
 .tj-toy-pic { width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; }
 .tj-toy-pic svg { height: 100%; max-width: 100%; }
 .tj-tag-chip { padding: 0 10px; border-radius: 8px 999px 999px 8px; background: #fff8e4; border: 3px solid var(--ink); font: 800 1.05rem/1.25 var(--font-display); color: var(--ink); white-space: nowrap; }
-.tj-fair { width: 100%; height: 100%; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 0.8fr); gap: 6px; padding: 6px; align-items: center; }
+/* the jar column is the wider one: its kind stacks need the room, the toy only needs its picture and tag */
+.tj-fair { width: 100%; height: 100%; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1.4fr) minmax(0, 0.7fr); gap: 6px; padding: 6px; align-items: center; }
 .tj-fair > .tj-jar-panel { grid-row: 1; grid-column: 1; }
 .tj-fair > .tj-fair-toy { grid-row: 1; grid-column: 2; }
 .tj-board.mode-buy .tj-fair { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
@@ -143,7 +144,7 @@
 .tj-jar-glass { grid-area: 1 / 1; display: block; width: 100%; height: 100%; }
 .tj-jar-glass svg { width: 100%; height: 100%; }
 .tj-jar-inside { grid-area: 1 / 1; display: flex; padding: 22% 9% 7%; min-height: 0; min-width: 0; }
-.tj-jar-tag { position: absolute; right: 6%; bottom: 6%; padding: 0 8px; border-radius: 999px; background: #fff; border: 2.5px solid var(--ink); font: 800 0.95rem/1.3 var(--font-display); color: var(--ink); }
+.tj-jar-tag { position: absolute; right: 1%; top: 2%; padding: 0 8px; border-radius: 999px; background: #fff; border: 2.5px solid var(--ink); font: 800 0.95rem/1.3 var(--font-display); color: var(--ink); }
 .tj-jar-coins { flex: 1; display: grid; gap: 6px; justify-content: safe center; align-content: safe center; min-width: 0; min-height: 0; }
 .tj-jc { position: relative; display: grid; place-items: center; border-radius: 50%; }
 .tj-jc-coin { display: block; aspect-ratio: 1; }
@@ -152,6 +153,9 @@
 .tj-jc-n { position: absolute; left: 50%; top: calc(100% - 4px); translate: -50% 0; z-index: 1; pointer-events: none; padding: 0 5px; border-radius: 999px; background: #fff; border: 2px solid var(--ink); font: 800 0.8rem/1.25 var(--font-display); color: var(--ink); white-space: nowrap; }
 .tj-touch { background: rgba(255, 255, 255, 0.7); border: 3px dashed var(--ink); }
 .tj-touch.is-touched { border-style: solid; background: #fff6cc; }
+/* a touch coin: the coin, then a slot for its running total inside the button (clear of the coin's numeral, QA L3) */
+.tj-touch { padding: 0; border-radius: 24px; align-content: start; }
+.tj-touch .tj-jc-n { position: static; translate: none; }
 .tj-count { width: 100%; height: 100%; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; }
 .tj-track { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; padding: 3px 8px; border-radius: 14px; background: #fff3d6; border: 2.5px solid var(--ink); }
 .tj-track-word { font: 800 0.9rem/1.2 var(--font-display); color: var(--ink); }
@@ -281,7 +285,7 @@
 /* the unit is ink on a white pill (≥ 4.5:1 at any card colour, QA M5) */
 .tj-num-u { margin-top: 4px; padding: 1px 7px; border-radius: 999px; background: #fff; color: var(--ink); font: 800 0.9rem/1.1 var(--font-display); }
 .tj-num.is-out .tj-num-u { background: #fff; color: #4a4458; }
-.tj-num-x { position: absolute; right: 6px; top: 4px; font: 800 1rem/1 var(--font-display); color: var(--ink); background: #ffd6d6; border: 2px solid var(--ink); border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center; }
+.tj-num-x { position: absolute; right: 3px; top: 1px; font: 800 0.9rem/1 var(--font-display); color: var(--ink); background: #ffd6d6; border: 2px solid var(--ink); border-radius: 50%; width: 20px; height: 20px; display: grid; place-items: center; }
 .tj-num.is-out { filter: grayscale(1); opacity: 1; background: #ebe8f0; transform: none; animation: none; }
 .tj-num.is-out .tj-num-n { -webkit-text-stroke-color: #6a6475; color: #f4f2f7; }
 .tj-num.is-model { animation: tj-halo 1.1s ease-in-out infinite; box-shadow: 0 0 0 5px #fff, 0 0 18px 7px rgba(255, 212, 59, 0.95); }
@@ -359,6 +363,7 @@
 .tj-track { flex-wrap: nowrap; overflow: hidden; justify-content: center; min-width: 0; }
 .tj-track-word { flex: none; }
 .tj-track-n { flex: none; }
+.tj-track-n.is-hidden { display: none; }
 .tj-track-more { flex: none; font: 800 0.9rem/1.2 var(--font-display); color: var(--ink); }
 
 /* small (race) charts: each column's amount above its stack, so the dollars can be read on a phone (QA M2) */
@@ -366,3 +371,6 @@
 .tj-chart.is-small { row-gap: 6px; }
 .tj-chart.is-small .tj-col { padding-top: 22px; }
 .tj-col-amt { position: absolute; top: 4px; left: 50%; translate: -50% 0; font: 800 0.75rem/1.2 var(--font-display); color: var(--ink); white-space: nowrap; }
+/* small charts, in the worked model and the reward only (lit columns): a column that has reached the goal shows its
+   amount on a green pill, so "first to the goal" reads even when the stacks are short; never before the answer */
+.tj-chart.is-small .tj-col.is-lit.reached .tj-col-amt { padding: 0 3px; border-radius: 999px; background: #c9f0b5; box-shadow: 0 0 0 1.5px var(--ink); }
